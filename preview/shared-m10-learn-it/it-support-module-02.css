@@ -1,0 +1,37 @@
+/* Module 4 (IT Help Desk, key its-02). The page reuses Module 1's inner
+ * classes (its01-hero, its01-section, its01-lesson, its01-check, its01-dg)
+ * and Module 2's table classes (its10-table), so it looks the same. Only its
+ * shell and what those modules have no class for live here, scoped with
+ * its02-: the older evidence uploads, inline commands, the card sort and the
+ * red battery strip in the dock diagram. The rail layout for .its02-shell is
+ * in module-labs.css. Loaded after it-support-module-01.css and -10.css. */
+
+.its02-shell { min-height: 100vh; color: #172033; background: rgba(248, 250, 252, .76); overflow-x: clip; }
+.its02-shell :focus-visible { outline: 3px solid var(--its-accent-border); outline-offset: 2px; }
+
+/* The saved-progress line under the hero's description. */
+.its02-hero-status { margin: 14px 0 0; color: rgba(255, 255, 255, .76); font: 13px/1.6 var(--mn-font-body); }
+
+/* Upload boxes from before the simulator version of Labs 4.1 and 4.2. */
+.its02-older-evidence { margin-top: 14px; }
+.its02-older-evidence summary { cursor: pointer; color: var(--its-navy); font: 600 13px/1.5 var(--mn-font-body); }
+.its02-older-evidence[open] summary { margin-bottom: 12px; }
+.its02-evidence-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.its02-evidence-grid.its02-evidence-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* A command or path inside reading text and tables. It may wrap anywhere,
+   so a long command never makes the page scroll sideways. */
+.its02-code { padding: 1px 5px; color: var(--mn-theme-text, #172d42); background: var(--mn-theme-surface-raised, #edf3f8); border: 1px solid var(--mn-theme-border, #cfdae5); border-radius: 5px; font: 12.5px/1.5 var(--mn-font-technical); overflow-wrap: anywhere; }
+
+/* The cloud models card sort: one card per row, its three boxes beside it. */
+.its02-sort-list { margin: 0; padding: 0; list-style: none; }
+.its02-sort-card { margin-bottom: 16px; color: #334155; }
+.its02-sort-boxes { display: flex; flex-wrap: wrap; gap: 6px; }
+.its02-sort-boxes .its02-sort-box { width: auto; min-width: 88px; justify-content: center; font-weight: 700; }
+
+/* Dock diagram: the swollen-battery warning strip. */
+.its01-dg-box.its02-dg-warn { fill: #fef2f2; stroke: #dc2626; stroke-width: 2.5; }
+
+@media (max-width: 940px) {
+  .its02-evidence-grid, .its02-evidence-grid-3 { grid-template-columns: 1fr; }
+}
