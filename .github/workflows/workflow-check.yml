@@ -1,6 +1,8 @@
 # Checks the workflow files on every pull request. Read-only: no secrets,
-# no write token, and it runs no code from the pull request (actionlint only
-# reads the YAML; the ref check is grep). Never use pull_request_target here.
+# no write token. Never use pull_request_target here.
+#   check        pinned actionlint, and the production ref only in its guard line
+#   build-steps  deploy-staging.yml's build steps and publish check, run on
+#                student-portal's current master (tests/run-build-steps.sh)
 name: Workflow check
 
 on:
@@ -46,3 +48,24 @@ jobs:
             exit 1
           fi
           echo "Production ref appears only as the PRODUCTION_REF guard in deploy-staging.yml."
+
+  # Runs deploy-staging.yml's own build steps and its publish check on
+  # student-portal's current master, so a file publish would refuse is found
+  # here and not in a deploy. student-portal is only copied and read; none of
+  # its code runs.
+  build-steps:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/checkout@v7
+        with:
+          repository: Mission-Next-Technical-Academy/student-portal
+          ref: master
+          path: student-portal
+          persist-credentials: false
+
+      - name: Build steps and publish check on student-portal master
+        run: bash tests/run-build-steps.sh student-portal

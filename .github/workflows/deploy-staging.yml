@@ -254,6 +254,27 @@ jobs:
           print('simulator origin is hostname-guarded')
           PY
 
+      # Nested repository folders (for example
+      # portal/imported-labs/mission-next-labs/.github/) are never served to
+      # students, and publish refuses any .git or .github folder.
+      - name: Remove .git and .github folders from the build
+        run: |
+          set -euo pipefail
+          removed="$(find _site -mindepth 1 \( -name .git -o -name .github \) -prune -print | sort)"
+          if [ -z "$removed" ]; then
+            echo "No .git or .github folders in the build."
+            exit 0
+          fi
+          {
+            echo "### Removed from the build"
+            echo "Not served to students; publish refuses them."
+          } >> "$GITHUB_STEP_SUMMARY"
+          while IFS= read -r path; do
+            rm -rf -- "$path"
+            echo "Removed ${path#_site/}"
+            echo "- \`${path#_site/}\`" >> "$GITHUB_STEP_SUMMARY"
+          done <<< "$removed"
+
       - uses: actions/upload-artifact@v7
         with:
           name: staging-build
@@ -285,6 +306,30 @@ jobs:
           name: staging-build
           path: build
 
+      # The build ran branch code, so its own checks can't be trusted: check
+      # again here, strictly. tests/run-build-steps.sh runs this exact step.
+      - name: Check the build before publishing
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          BUILD_DIR: build
+        run: |
+          set -euo pipefail
+          build="$BUILD_DIR"
+          [ -n "$STAGING_SUPABASE_URL" ] || { echo "::error::STAGING_SUPABASE_URL is empty. Nothing was published."; exit 1; }
+          if [ -n "$PREVIEW" ] && { ! [[ "$PREVIEW" =~ ^(hdesk|shared)-[a-z0-9._-]+$ ]] || [[ "$PREVIEW" == *..* ]]; }; then
+            echo "::error::Bad preview name. Nothing was published."; exit 1
+          fi
+          if grep -rIl "$PRODUCTION_REF" "$build"; then
+            echo "::error::The files above reference the PRODUCTION Supabase project. Nothing was published."; exit 1
+          fi
+          grep -q "$STAGING_SUPABASE_URL" "$build/supabase-config.js" || { echo "::error::supabase-config.js does not point at the staging project. Nothing was published."; exit 1; }
+          grep -Eqx '[0-9a-f]{40}' "$build/deploy-sha.txt" || { echo "::error::deploy-sha.txt does not hold a full commit SHA. Nothing was published."; exit 1; }
+          # No links, no .git or .github folder and no preview/ may reach the site branch.
+          if [ -n "$(find "$build" \( -type l -o -name .git -o -name .github -o -path "$build/preview" \) -print -quit)" ]; then
+            echo "::error::The build holds a link, a .git or .github folder, or a preview/ folder. Nothing was published."; exit 1
+          fi
+          echo "The build passed the publish checks."
+
       - name: Write the build to the site branch
         id: publish
         working-directory: repo
@@ -297,24 +342,6 @@ jobs:
           git config user.email '41898333+github-actions[bot]@users.noreply.github.com'
           build="$GITHUB_WORKSPACE/build"
           owner="${SOURCE_REPO%%/*}"
-
-          if [ "$EVENT" = workflow_dispatch ]; then
-            [ -n "$STAGING_SUPABASE_URL" ] || { echo "::error::STAGING_SUPABASE_URL is empty. Nothing was published."; exit 1; }
-            # The build job checked this too; check again before writing.
-            if [ -n "$PREVIEW" ] && { ! [[ "$PREVIEW" =~ ^(hdesk|shared)-[a-z0-9._-]+$ ]] || [[ "$PREVIEW" == *..* ]]; }; then
-              echo "::error::Bad preview name. Nothing was published."; exit 1
-            fi
-            if grep -rIl "$PRODUCTION_REF" "$build"; then
-              echo "::error::The files above reference the PRODUCTION Supabase project. Nothing was published."; exit 1
-            fi
-            grep -q "$STAGING_SUPABASE_URL" "$build/supabase-config.js"
-            grep -Eqx '[0-9a-f]{40}' "$build/deploy-sha.txt"
-            # The build ran branch code, so its own checks can't be trusted:
-            # no links, no .git and no preview/ may reach the site branch.
-            if [ -n "$(find "$build" \( -type l -o -name .git -o -name .github -o -path "$build/preview" \) -print -quit)" ]; then
-              echo "::error::The build holds a link, a .git or .github folder, or a preview/ folder. Nothing was published."; exit 1
-            fi
-          fi
 
           # Removes a preview folder when its branch is gone, or when every
           # pull request for the branch is closed and the newest one closed
