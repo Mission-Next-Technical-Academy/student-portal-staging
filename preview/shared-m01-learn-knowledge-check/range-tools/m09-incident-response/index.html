@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Incident Response Commander — Module 9</title>
+  <style>
+    html, body { margin: 0; padding: 0; background: #111827; color: #f9fafb; font-family: system-ui, sans-serif; }
+    #m09-boot-status { padding: 24px; color: #9ca3af; font-size: 13px; }
+  </style>
+
+    <link rel="stylesheet" href="../../theme.css?v=20261005-theme" />
+    <script src="../../theme.js?v=20261005-theme"></script>
+  <meta name="robots" content="noindex, nofollow" />
+</head>
+<body>
+  <div id="m09-boot-status">Loading Incident Response Console…</div>
+  <div id="m09-root"></div>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" crossorigin="anonymous"></script>
+  <script type="text/babel" src="incident-response.jsx"></script>
+  <script type="text/babel">
+    const statusEl = document.getElementById('m09-boot-status');
+    if (!window.React || !window.ReactDOM || !window.IncidentResponseConsole) {
+      statusEl.textContent = 'Failed to load Incident Response dependencies.';
+    } else {
+      const mode = new URLSearchParams(location.search).get('mode') === 'prove' ? 'prove' : 'practice';
+      statusEl.remove();
+      const root = ReactDOM.createRoot(document.getElementById('m09-root'));
+      root.render(<window.IncidentResponseConsole mode={mode} />);
+    }
+  </script>
+<div id="mnt-staging-badge" aria-hidden="true" style="position:fixed;left:12px;bottom:12px;z-index:2147483647;pointer-events:none;padding:6px 10px;border-radius:6px;background:#b45309;color:#fff;font:600 12px/1.2 system-ui,sans-serif;letter-spacing:.04em;box-shadow:0 1px 4px rgba(0,0,0,.25)">STAGING PREVIEW shared-m01-learn-knowledge-check · synthetic data only</div>
+</body>
+</html>
