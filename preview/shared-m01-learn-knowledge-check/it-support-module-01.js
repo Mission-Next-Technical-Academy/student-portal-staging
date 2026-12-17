@@ -963,19 +963,20 @@ async function its01ReceiveCoachCompletion(event) {
   // Submit first: Lab 1.5 counts as complete only once the portal has its
   // attempt (saved now, or already waiting or approved).
   const received = await itsSubmitWalkthroughLabs(user, 'its-01', [ITS01_LAB2_KEY], work);
-  its01Learn.user = user;
+  const stillSignedIn = await itsStillSignedIn(user);
+  if (stillSignedIn) its01Learn.user = user;
   if (received) {
     const saved = LabRuntime.load(ITS01_STATE_ID, user, ITS01_DEFAULT_STATE);
     saved.consoleStarted = true;
     saved.consoleCompleted = true;
     LabRuntime.save(ITS01_STATE_ID, user, saved);
-    its01State = saved;
+    if (stillSignedIn) its01State = saved;
     if (typeof markModuleLabComplete === 'function') markModuleLabComplete(user, 'it-support', 'its-01', ITS01_LAB2_KEY);
   }
   itsConfirmCoachReceipt(event, received);
 
-  const mounted = Boolean(document.querySelector('.its01-shell'));
-  if (!mounted) return;
+  // Another student signed in meanwhile: their page is not redrawn or scrolled.
+  if (!stillSignedIn || !document.querySelector('.its01-shell')) return;
   its01Learn.rerender();
   const section = document.getElementById('its01-lab-1-2');
   if (section) section.scrollIntoView({ block: 'start' });
@@ -1030,6 +1031,8 @@ async function its01ReceivePracticeCompletion(event) {
   }
   if (saved && typeof markModuleLabComplete === 'function') markModuleLabComplete(user, 'it-support', 'its-01', ITS01_PRACTICE_KEY);
   reply(saved, saved ? '' : 'save-failed');
+  // Another student signed in meanwhile: their page is not redrawn.
+  if (!(await itsStillSignedIn(user))) return;
   its01Learn.user = user;
   if (document.querySelector('.its01-shell')) its01Learn.rerender();
 }

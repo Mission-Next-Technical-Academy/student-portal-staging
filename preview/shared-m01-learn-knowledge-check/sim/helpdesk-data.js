@@ -570,7 +570,7 @@ const HD_ITS04_CATEGORIES = {
   Access:['Account lockout', 'MFA'],
 };
 // Module 9 (key its-04): the people, computers, servers, directory, changes and
-// phone of Lab 9.1 and Lab 9.2. The users and computers are set-level only
+// phone of Lab 9.8 and Lab 9.9. The users and computers are set-level only
 // (a set's users and computers), never in HD_USERS or HD_COMPUTERS, so no older
 // shift sees them. NS-WS-0318 (Hannah Cole) and NS-WS-0233 (Leah Brooks) are
 // reused from HD_COMPUTERS. NS-LT-0416 and NS-LT-0418 have no OU and a trust of
@@ -652,7 +652,7 @@ const HD_ITS08_CATEGORIES = {
   Request:['Hardware', 'Software', 'Access'],
   Access:['Password reset', 'Account unlock'],
 };
-// Module 10 (key its-08): the people and computers of Lab 10.1 and Lab 10.2.
+// Module 10 (key its-08): the people and computers of Lab 10.6 and Lab 10.7.
 // Set-level only (a set's users and computers), never in HD_USERS or
 // HD_COMPUTERS, so no older shift sees them. NS-LT-0131 (Sofia Martin) is the
 // shared row in HD_COMPUTERS; it is not repeated here. Every computer's clock
@@ -688,7 +688,7 @@ const HD_ITS09_CATEGORIES = {
   Software:['Email (Exchange Online)'],
   Network:['VPN'],
 };
-// Module 11 (key its-09): the people and computers of Lab 11.1 and Lab 11.2.
+// Module 11 (key its-09): the people and computers of Lab 11.8 and Lab 11.9.
 // Set-level only (a set's users and computers), never in HD_USERS or
 // HD_COMPUTERS, so no older shift sees them. Celia Morales, Alana Kealoha
 // (enabled here: she is back from leave), Bianca Ferreira and Zoe Lin are
@@ -709,7 +709,7 @@ const HD_ITS09_USERS = [
   { id:'u-1043', employeeId:'E-71043', phone:'ext. 4564', name:'Bianca Ferreira', username:'bferreira', email:'bianca.ferreira@northstar.example', department:'Customer Service', title:'Customer Service Team Lead', ou:'OU=Customer Service,OU=Users,DC=northstar,DC=example', enabled:true, locked:false, passwordAge:27, groups:['GG-CustomerService-Users'], manager:'Nadia Flores', mfa:'Registered' },
   { id:'u-1046', employeeId:'E-71046', phone:'ext. 4567', name:'Zoe Lin', username:'zlin', email:'zlin@northstar.example', department:'Sales', title:'Account Executive', ou:'OU=Sales,OU=Users,DC=northstar,DC=example', enabled:true, locked:false, passwordAge:22, groups:['GG-Sales-Users', 'GG-CRM-Users'], manager:'Tara Singh', mfa:'Registered' },
 ];
-// NS-WS-0458 is Riley Morgan's own Service Desk workstation (Lab 11.1 Part A runs
+// NS-WS-0458 is Riley Morgan's own Service Desk workstation (Lab 11.8 Part A runs
 // whoami /groups there). NS-WS-0457 is Celia Morales's desk PC on floor 4.
 const HD_ITS09_COMPUTERS = [
   { name:'NS-WS-0456', user:'Harold Jenkins', os:'Windows 11 Enterprise 24H2', ip:'10.20.20.232', ou:'OU=Finance,OU=Workstations', trust:'Healthy', bitlocker:'Protected', lastSeen:'1 minute ago', health:'Healthy' },
@@ -720,7 +720,7 @@ const HD_ITS09_COMPUTERS = [
 const HD_ITS09_LAB_SERVERS = hdIts05BaselineServers();
 const HD_ITS09_LAB_DIRECTORY = hdIts05BaselineDirectory();
 
-// Module 11 (key its-09): the servers, directory and change log of Lab 11.2.
+// Module 11 (key its-09): the servers, directory and change log of Lab 11.9.
 // Set-level only, so no older shift sees them. The company zone has no MX
 // record (the baseline directory's only one is left out), and CHG-7803 is last
 // night's DNS clean-up. Sara Ito's account is read by ticket 11-B. Nothing here
@@ -769,7 +769,7 @@ const HD_PRACTICE_SETS = {
   'its-10': { title:'Module 2 practice tickets', tickets:['HD-2155', 'HD-2156', 'HD-2184', 'HD-2185', 'HD-2157'], complete:['HD-2155', 'HD-2156', 'HD-2157'], now:'2026-08-19T13:00:00Z', queue:true, queueList:'mine',
     intro:{ title:'Lab 2.6 · Practice It', text:'Work these 3 tickets: INC0010155 (Omar Haddad, calendar access for his assistant), INC0010412 (Ines Calder, reception badge printer) and INC0010377 (Marcus Lee, Outlook password prompts). Open each one and do the work. When you are done with a ticket, press “Check my work” on it to see feedback. If a ticket is not in your list, change the List to All incidents. Practice is not graded.' },
     nextDay:{ unlock:[{ ticket:'HD-2155', done:['converted', 'resolved', 'escalated'] }, { ticket:'HD-2156', done:['resolved', 'escalated'] }, { ticket:'HD-2157', attempts:2 }] } },
-  // Module 3 Lab 3.2: each ticket runs on its own clock (console.now), so the
+  // Module 3 Lab 3.6: each ticket runs on its own clock (console.now), so the
   // set has none. HD-2165 counts as done when it is Resolved; the other two
   // count as done by their rules (handed on, with the follow-up set).
   'its-11': { title:'Module 3 practice tickets', tickets:['HD-2165', 'HD-2166', 'HD-2167'], complete:['HD-2165', 'HD-2166', 'HD-2167'], queue:true, queueList:'all',
@@ -807,7 +807,7 @@ const HD_PRACTICE_SETS = {
   // computers, servers, directory and tenant are the set's (HD_ITS06_*).
   'its-06': { title:'Module 8 practice tickets', tickets:['HD-2198', 'HD-2199', 'HD-2200', 'HD-2201'], complete:['HD-2198', 'HD-2199', 'HD-2200', 'HD-2201'], queue:true, queueList:'all', kbArticles:HD_ITS06_KB_ARTICLES,
     users:HD_ITS06_USERS, computers:HD_ITS06_COMPUTERS, servers:HD_ITS06_SERVERS, directory:HD_ITS06_PRACTICE_DIRECTORY, cloud:HD_ITS06_PRACTICE_CLOUD },
-  // Module 9 Lab 9.2: each ticket runs on its own clock (console.now), so the set
+  // Module 9 Lab 9.9: each ticket runs on its own clock (console.now), so the set
   // has none. 9-A, 9-C, 9-D and 9-E (HD-2214, HD-2219, HD-2220, HD-2221) count as
   // done when Resolved. 9-B (HD-2215) counts as done when it is with Network
   // Operations and has a complete work note. HD-2216 to HD-2218 are the related
@@ -816,7 +816,7 @@ const HD_PRACTICE_SETS = {
   'its-04': { title:'Module 9 practice tickets', tickets:['HD-2214', 'HD-2215', 'HD-2216', 'HD-2217', 'HD-2218', 'HD-2219', 'HD-2220', 'HD-2221'], complete:['HD-2214', 'HD-2215', 'HD-2219', 'HD-2220', 'HD-2221'], queue:true, queueList:'all', kbArticles:HD_ITS04_KB_ARTICLES,
     users:HD_ITS04_USERS, computers:HD_ITS04_COMPUTERS, servers:HD_ITS04_PRACTICE_SERVERS, directory:HD_ITS04_PRACTICE_DIRECTORY, cloud:HD_ITS04_PRACTICE_CLOUD,
     done:{ 'HD-2215':[{ group:'Network Operations' }, { note:true }] } },
-  // Module 10 Lab 10.2: each ticket runs on its own clock (console.now), so the
+  // Module 10 Lab 10.7: each ticket runs on its own clock (console.now), so the
   // set has none. 10-B (HD-2224) counts as done when Resolved. 10-A (HD-2223)
   // stays open for its 16:00 check, so it counts as done once the follow-up is
   // set and the note is written. 10-C (HD-2225) counts as done when it is with
@@ -825,7 +825,7 @@ const HD_PRACTICE_SETS = {
   'its-08': { title:'Module 10 practice tickets', tickets:['HD-2223', 'HD-2224', 'HD-2225'], complete:['HD-2223', 'HD-2224', 'HD-2225'], queue:true, queueList:'all', kbArticles:HD_ITS08_KB_ARTICLES,
     users:HD_ITS08_USERS, computers:HD_ITS08_COMPUTERS, servers:HD_ITS08_PRACTICE_SERVERS, directory:HD_ITS08_PRACTICE_DIRECTORY,
     done:{ 'HD-2223':[{ followUpAt:'16:00' }, { note:true }, { not:{ status:'Resolved' } }], 'HD-2225':[{ group:'Desktop Support (Tier 2)' }, { note:true }, { not:{ status:'Resolved' } }] } },
-  // Module 11 Lab 11.2: each ticket runs on its own clock (console.now), so the set
+  // Module 11 Lab 11.9: each ticket runs on its own clock (console.now), so the set
   // has none. 11-A, 11-B and 11-C (SEC-2227, SEC-2228, SEC-2231) all count as done
   // when they are with Security Operations (SOC) after a warm handoff and have a
   // complete note (11-B also has its two related reports linked). 11-D and 11-E (HD-2239,
@@ -848,8 +848,8 @@ const HD_PRACTICE_SETS = {
 const HD_COACHED_SETS = {
   'its-10-guided': { title:'Lab 2.5 · Guided Lab: Queue Shift', tickets:['HD-2158', 'HD-2159', 'HD-2160', 'SEC-2163', 'HD-2162', 'SR-2161'], now:'2026-08-18T08:35:00Z', queue:true,
     workOrder:{ tickets:['HD-2158', 'HD-2159', 'HD-2160', 'SEC-2163', 'HD-2162', 'SR-2161'], groups:[['HD-2158'], ['HD-2159', 'HD-2160', 'SEC-2163'], ['HD-2162'], ['SR-2161']] } },
-  // Module 3 Lab 3.1: one live call on a fixed clock (Wednesday 10:10).
-  'its-11-guided': { title:'Lab 3.1 · Guided Lab: a frustrated caller', tickets:['HD-2164'], now:'2026-08-19T10:10:00Z' },
+  // Module 3 Lab 3.5: one live call on a fixed clock (Wednesday 10:10).
+  'its-11-guided': { title:'Lab 3.5 · Guided Lab: a frustrated caller', tickets:['HD-2164'], now:'2026-08-19T10:10:00Z' },
   // Module 4: Lab 4.3 (coach hd-m02) on Wednesday 09:15, and the virtual
   // desktop ticket that ends Lab 4.2 (coach hd-m02-server).
   'its-02-guided': { title:'Lab 4.3 · Guided Lab: printers and peripherals', tickets:['HD-2134'], now:'2026-08-19T09:15:00Z' },
@@ -870,22 +870,22 @@ const HD_COACHED_SETS = {
   // lockout source is Tier 2 work here. It is no part of the lab record.
   'its-06-extension': { title:'Lab 8.1 extension (optional, not part of your lab record): HD-2101', tickets:['HD-2101'], now:'2026-08-19T08:12:00Z', hd2101Tier2:true, kbArticles:HD_ITS06_KB_ARTICLES, directory:HD_ITS06_EXT_DIRECTORY,
     ticketOverrides:{ 'HD-2101':{ priority:'', businessImpact:'', sla:'', subcategory:'General', console:HD_ITS06_HD2101_CONSOLE } } },
-  // Module 9: Lab 9.1 (coach hd-m04) on Thursday 08:40. Part A is HD-2212, Part B
+  // Module 9: Lab 9.8 (coach hd-m04) on Thursday 08:40. Part A is HD-2212, Part B
   // is HD-2213 (its own clock, 09:05) and Part C is the request RITM0010164
   // (SR-2222). NS-APP01 is healthy and CHG-7802 and the intranet record are in
   // this set only.
-  'its-04-guided': { title:'Lab 9.1 · Guided Lab: the connectivity checklist', tickets:['HD-2212', 'HD-2213', 'SR-2222'], now:'2026-08-20T08:40:00Z', kbArticles:HD_ITS04_KB_ARTICLES,
+  'its-04-guided': { title:'Lab 9.8 · Guided Lab: the connectivity checklist', tickets:['HD-2212', 'HD-2213', 'SR-2222'], now:'2026-08-20T08:40:00Z', kbArticles:HD_ITS04_KB_ARTICLES,
     users:HD_ITS04_USERS, computers:HD_ITS04_COMPUTERS, servers:HD_ITS04_LAB_SERVERS, directory:HD_ITS04_LAB_DIRECTORY, changes:HD_ITS04_LAB_CHANGES },
-  // Module 10: Lab 10.1 (coach hd-m08) on Monday 09:00. Part A is HD-2255 (its own
+  // Module 10: Lab 10.6 (coach hd-m08) on Monday 09:00. Part A is HD-2255 (its own
   // clock, 09:05) and Part B is HD-2110 (its own clock, 09:20). hideEventsFrom
   // hides the shared NETLOGON row of NS-LT-0131 so the set's own row shows.
-  'its-08-guided': { title:'Lab 10.1 · Guided Lab: two remote sessions', tickets:['HD-2255', 'HD-2110'], now:'2026-08-24T09:00:00Z', kbArticles:HD_ITS08_KB_ARTICLES,
+  'its-08-guided': { title:'Lab 10.6 · Guided Lab: two remote sessions', tickets:['HD-2255', 'HD-2110'], now:'2026-08-24T09:00:00Z', kbArticles:HD_ITS08_KB_ARTICLES,
     users:HD_ITS08_USERS, computers:HD_ITS08_COMPUTERS, servers:HD_ITS08_LAB_SERVERS, directory:HD_ITS08_LAB_DIRECTORY, hideEventsFrom:['NS-LT-0131'] },
-  // Module 11: Lab 11.1 (coach hd-m09) on Thursday. Part A is SEC-2135 (its own
+  // Module 11: Lab 11.8 (coach hd-m09) on Thursday. Part A is SEC-2135 (its own
   // clock, 08:55), Part B is SEC-2226 (09:10) and Part C is the floor 4 drill
   // HD-2232 to HD-2238 (10:10). The mail, Intune and sign-in screens are each
   // ticket's own cloud block. advance: "Advance 30 minutes" in Part C, twice.
-  'its-09-guided': { title:'Lab 11.1 · Guided Lab: report it, lock it, run the major incident', tickets:['SEC-2135', 'SEC-2226', 'HD-2232', 'HD-2233', 'HD-2234', 'HD-2235', 'HD-2236', 'HD-2237', 'HD-2238'], now:'2026-08-27T08:55:00Z', queue:true, advance:{ minutes:30, max:2 }, kbArticles:HD_ITS09_KB_ARTICLES,
+  'its-09-guided': { title:'Lab 11.8 · Guided Lab: report it, lock it, run the major incident', tickets:['SEC-2135', 'SEC-2226', 'HD-2232', 'HD-2233', 'HD-2234', 'HD-2235', 'HD-2236', 'HD-2237', 'HD-2238'], now:'2026-08-27T08:55:00Z', queue:true, advance:{ minutes:30, max:2 }, kbArticles:HD_ITS09_KB_ARTICLES,
     users:HD_ITS09_USERS, computers:HD_ITS09_COMPUTERS, servers:HD_ITS09_LAB_SERVERS, directory:HD_ITS09_LAB_DIRECTORY },
 };
 
@@ -1108,7 +1108,7 @@ const HD_TICKET_TEMPLATES = [
         { area:'Documentation', checks:[{ note:true }, { comment:true }], good:'A complete Reported / Tried / Result note, and a friendly customer note in plain words.', fix:'Write a Reported / Tried / Result note and a friendly, plain-words customer note for Leah.' },
       ],
     } }),
-  hdTicket({ id:'HD-2152', requester:'Ravi Shah', department:'Sales', category:'Hardware', subcategory:'Laptop – damage', priority:'P3', contactType:'Email', ci:'NS-LT-0215', businessImpact:'Client demo on Thursday', sla:'2 business days', createdMinutesAgo:31,
+  hdTicket({ id:'HD-2152', requester:'Ravi Shah', department:'Sales', category:'Hardware', subcategory:'Laptop – damage', priority:'P4', contactType:'Email', ci:'NS-LT-0215', businessImpact:'Client demo on Thursday', sla:'5 business days', createdMinutesAgo:31,
     description:'Subject: dropped my laptop. I knocked my laptop off the desk and the screen is cracked across one corner. I can still see most of it. I have a client demo on Thursday. Can you fix it?',
     symptoms:['Screen cracked across one corner','Most of the screen still visible'], logs:[], systemState:['Laptop NS-LT-0215 assigned to Ravi Shah'],
     plausibleCauses:['Display driver fault','Physical damage: a Tier 2 repair','Screen brightness setting'], correctPath:['Identify: the four questions, safety first','Search the KB by symptom words','Verify Ravi before the loaner (KB-0071, KB-0024)','Offer a loaner','Escalate to Desktop Support with a full handoff','Tell Ravi what happens next','Document'],
@@ -1138,7 +1138,7 @@ const HD_TICKET_TEMPLATES = [
         { id:'soc', text:'Route to Security Operations (SOC): Category Security › Suspicious request, Caller Unverified', status:'Escalated', group:'Security Operations (SOC)', code:'Routed to Security Operations', category:'Security', subcategory:'Suspicious request', caller:'Unverified', feedback:'Not the right owner: nothing here is suspicious. Physical damage goes to Desktop Support (KB-0071).' },
       ] },
       comments: true,
-      priorityReason:'P3: one person, with a deadline this week.',
+      priorityReason:'P4: one person, with a deadline this week.',
       notes: { parts:['reported', 'tried', 'result'], nextAction:true, jargon:['KB-0071', 'Tier 2', 'CI', 'NS-LT-0215'] },
       simpleStates: true,
       feedback: [
@@ -1245,7 +1245,7 @@ const HD_TICKET_TEMPLATES = [
   hdTicket({ id:'SR-2107', ownSet:true, requester:'Grace Kim', department:'Human Resources', category:'Service Request', subcategory:'Group membership', priority:'P3', businessImpact:'Recruiter cannot upload forms', sla:'2 business days', createdMinutesAgo:188, description:'Approved request: restore contributor access to the HR onboarding folder.', symptoms:['Read access works','Manager approval attached'], logs:['AD group history: removed from GG-HR-Contributors during transfer'], systemState:['Member of GG-HR-Readers','Not member of GG-HR-Contributors'], plausibleCauses:['NTFS ACL issue','Missing group membership'], correctPath:['Validate approval','Add authorized group','Refresh user token','Verify effective access','Document change'], hiddenRootCause:'User was removed from the contributor group during a role transfer.', expectedResolution:'Add GG-HR-Contributors, refresh sign-in token, verify upload, document approval.', escalationCriteria:['No data-owner approval','Requested permission exceeds role'] }),
   hdTicket({ id:'HD-2108', ownSet:true, requester:'Amir Patel', department:'Operations', category:'Incident', subcategory:'Group Policy', priority:'P3', businessImpact:'One user lacks mapped drive', sla:'2 business days', createdMinutesAgo:201, description:'My Operations drive disappeared after my laptop was replaced.', symptoms:['Group membership correct','UNC path works manually'], logs:['gpresult: Operations Drive Mapping absent','Computer DN: CN=NS-LT-0145,CN=Computers'], systemState:['User in GG-Operations-Drive','Computer in default Computers container'], plausibleCauses:['Disconnected drive','GPO scope','File server outage'], correctPath:['Verify authorization','Run gpresult','Check computer OU','Move computer through approved admin task','Refresh policy and verify'], hiddenRootCause:'Replacement computer object was never moved into the Operations workstation OU.', expectedResolution:'Move the computer to the correct OU, run policy refresh, verify O: mapping.', escalationCriteria:['GPO link or security filtering change required','Replication/SYSVOL issue'] }),
   hdTicket({ id:'HD-2109', ownSet:true, requester:'Noah Williams', department:'Sales', category:'Incident', subcategory:'Windows profile', priority:'P3', businessImpact:'Sales user cannot access normal desktop', sla:'2 business days', createdMinutesAgo:167, description:'Windows signed me into a blank desktop and my shortcuts are missing.', symptoms:['Temporary profile notification','Another user signs in normally'], logs:['User Profile Service 1511: logged on with temporary profile'], systemState:['C:\\Users\\nwilliams exists','Profile registry entry ends in .bak'], plausibleCauses:['Cloud sync issue','Corrupt profile mapping','Malware'], correctPath:['Protect user data','Confirm temporary-profile evidence','Repair or rebuild per runbook','Restore data','Verify sign-in'], hiddenRootCause:'Corrupt ProfileList registry mapping after interrupted update.', expectedResolution:'Repair/rebuild the profile using the approved runbook and verify data and application access.', escalationCriteria:['Encrypted data inaccessible','Repeated corruption or compromise indicators'] }),
-  // Module 10 (key its-08) Lab 10.1 Part B (coach hd-m08, HD_COACHED_SETS
+  // Module 10 (key its-08) Lab 10.6 Part B (coach hd-m08, HD_COACHED_SETS
   // 'its-08-guided'): Sofia Martin's laptop after Desktop Support restored it from
   // an older image. Tier 1 collects the evidence over Remote Support and hands it
   // to Desktop Support; it never repairs or rejoins. expectedResolution holds the
@@ -1549,8 +1549,8 @@ const HD_TICKET_TEMPLATES = [
         { area:'Documentation', checks:[{ note:true, missing:'Write a Reported / Tried / Result note that lists all three attempts.' }, { commentPattern:'reopen|reply', missing:'Tell Marcus in a customer note how to reopen the ticket by replying.' }], good:'A complete note, and a customer note that tells Marcus how to reopen the ticket.', fix:'Write a Reported / Tried / Result note with all three attempts. Tell Marcus in a customer note how to reopen the ticket by replying.' },
       ],
     } }),
-  // Module 3 Practice It. Lab 3.1 (coach, HD_COACHED_SETS 'its-11-guided') is
-  // one live call; Lab 3.2 (HD_PRACTICE_SETS 'its-11') is three tickets, each
+  // Module 3 Practice It. Lab 3.5 (coach, HD_COACHED_SETS 'its-11-guided') is
+  // one live call; Lab 3.6 (HD_PRACTICE_SETS 'its-11') is three tickets, each
   // on its own clock (console.now). Worked with the communication features in
   // ui/helpdesk.js. No typed commands. Practice feedback only, never points.
   hdTicket({ id:'HD-2164', ownSet:true, number:'INC0010440', requester:'Wes Turner', department:'Marketing', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-19T10:10:00Z', shortDescription:'Laptop very slow',
@@ -3239,9 +3239,9 @@ const HD_TICKET_TEMPLATES = [
         { area:'Documentation', checks:[{ notePattern:'below minimum|OS version', missing:'Name the failing rule (OS version below minimum) in your note.' }, { note:true, missing:'Write a Reported / Tried / Result note.' }, { attached:'KB-0105', missing:'Attach KB-0105 to the ticket.' }, { comment:true, missing:'Write a customer note for Omar in plain words, with no internal terms.' }, { status:'Resolved', missing:'Resolve the ticket.' }], good:'The note names the failing rule.', fix:'Name the failing rule (OS version below minimum) in a Reported / Tried / Result note, attach KB-0105 and resolve the ticket. A customer note could say: "Hi Omar, your phone is getting work email again. It had fallen behind on a required update, so it was blocked from company mail until the update was in. Now that it’s updated, everything’s back. Updates like this keep company data safe on your phone, so it’s worth installing them when they pop up. We’re closing your ticket now; call us if anything stops working. – Riley"' },
       ],
     } }),
-  // Module 9 (key its-04) Practice It. Lab 9.1 (coach hd-m04, HD_COACHED_SETS
+  // Module 9 (key its-04) Practice It. Lab 9.8 (coach hd-m04, HD_COACHED_SETS
   // 'its-04-guided') is HD-2212 (Part A), HD-2213 (Part B) and the request
-  // RITM0010164 (SR-2222, Part C). Lab 9.2 (HD_PRACTICE_SETS 'its-04') is tickets
+  // RITM0010164 (SR-2222, Part C). Lab 9.9 (HD_PRACTICE_SETS 'its-04') is tickets
   // 9-A to 9-E (HD-2214 to HD-2221; HD-2216 to HD-2218 are 9-B's linked
   // children). The people, computers, servers, directory and phone are the
   // set's (HD_ITS04_*). expectedResolution holds the model work note. Practice
@@ -3642,7 +3642,7 @@ const HD_TICKET_TEMPLATES = [
         ], good:'A short "next time" line.', fix:'Write a Reported / Tried / Result note, attach KB-0109 and resolve the ticket. A customer note could say: "Hi Gabriel, you’re all set. Company drives and the intranet only open inside Northstar’s network, so from home the laptop needs the Northstar VPN app connected first. We’ve connected it, and your drive and the intranet are open. I’ve sent you a short guide for next time: connect the VPN first, then open your files. – Riley"' },
       ],
     } }),
-  // Module 11 (key its-09) Practice It. Lab 11.1 (coach hd-m09, HD_COACHED_SETS
+  // Module 11 (key its-09) Practice It. Lab 11.8 (coach hd-m09, HD_COACHED_SETS
   // 'its-09-guided') is SEC-2135 (Part A), SEC-2226 (Part B) and the floor 4
   // drill HD-2232 to HD-2238 (Part C). The people and computers are the set's
   // (HD_ITS09_*). The mail, Intune, sign-in and alert screens are each ticket's
@@ -3865,8 +3865,8 @@ const HD_TICKET_TEMPLATES = [
     description:'I forgot my password after the long weekend. I’m on the 2nd floor. Can you reset it?',
     symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
     console:{ now:'2026-08-27T10:10:00Z', matrix:{ impact:'3', urgency:'2' }, comments:true } }),
-  // Module 10 (key its-08) Practice It. Lab 10.1 (coach hd-m08, HD_COACHED_SETS
-  // 'its-08-guided') is HD-2255 (Part A) and HD-2110 (Part B, above). Lab 10.2
+  // Module 10 (key its-08) Practice It. Lab 10.6 (coach hd-m08, HD_COACHED_SETS
+  // 'its-08-guided') is HD-2255 (Part A) and HD-2110 (Part B, above). Lab 10.7
   // (HD_PRACTICE_SETS 'its-08') is tickets 10-A to 10-C (HD-2223 to HD-2225). The
   // people and computers are the set's (HD_ITS08_*). expectedResolution holds the
   // model work note. Practice feedback only, never points: critical errors are
@@ -4092,7 +4092,7 @@ const HD_TICKET_TEMPLATES = [
         ], good:'The exact pattern is in Tried, and Desktop Support can start where you stopped.', fix:'Write a Reported / Tried / Result / Next action note with the exact pattern in Tried. A customer note could say: "Hi Victor, thanks for the clear description, it helped a lot. Those beeps are your computer’s own start-up check telling us it found a hardware problem, probably a part that loosened when the desk was moved. Please leave it switched off; our desktop team will check it, and we’ll let you know when it’s ready. The PC at the end of the row has your files. If you ever smell burning from a computer, switch it off at the wall and call us straight away. – Riley"' },
       ],
     } }),
-  // Module 11 (key its-09) Practice It, Lab 11.2: tickets 11-A to 11-E (SEC-2227,
+  // Module 11 (key its-09) Practice It, Lab 11.9: tickets 11-A to 11-E (SEC-2227,
   // SEC-2228, SEC-2231, HD-2239, HD-2245) with the related reports SEC-2229 and
   // SEC-2230 and the children HD-2240 to HD-2244 and HD-2246 to HD-2251. Each runs
   // on its own clock (console.now). expectedResolution holds the model work note.

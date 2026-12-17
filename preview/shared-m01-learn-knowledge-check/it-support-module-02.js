@@ -1601,7 +1601,7 @@ async function its02ReceiveCoachCompletion(event) {
 
 // Lab 4.4's completion: the practice set says its four tickets are done
 // (ui/helpdesk.js hdPracticeReport). Saved once, as a lab attempt with no
-// score and no answers, the way Module 3's Lab 3.2 is.
+// score and no answers, the way Module 3's Lab 3.6 is.
 const ITS02_PRACTICE_LOCK_MS = 15000;
 function its02StorageGet(key) { try { return localStorage.getItem(key); } catch (_) { return null; } }
 function its02StorageSet(key, value) { try { localStorage.setItem(key, value); } catch (_) { /* storage blocked: no lock */ } }

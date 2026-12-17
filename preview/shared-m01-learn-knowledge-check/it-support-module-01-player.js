@@ -143,7 +143,7 @@ const ITS01_PLAYER = {
       ],
     },
     // No blocks, no Check Your Understanding box: the orientation check is the page.
-    { title: 'Orientation Check', at: [], body: 'orientation' },
+    { title: 'Orientation Check', at: [], parts: ['orientation'] },
   ],
   // Lessons 1.1 to 1.3. `at` counts from the block after the lesson's "Reading N" heading.
   1: [

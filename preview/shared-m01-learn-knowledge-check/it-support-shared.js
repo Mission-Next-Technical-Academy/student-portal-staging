@@ -328,6 +328,13 @@ function itsLabCritical(user, labKey) {
   return itsLabReturned(user, labKey) && itsLabAttempt(user, labKey).criticalError === true;
 }
 
+// After an await: true only while the student the work started for is still
+// the one signed in, so a late save never points the page at the wrong account.
+async function itsStillSignedIn(user) {
+  const now = typeof currentUser === 'function' ? await currentUser() : null;
+  return Boolean(user && now && now.userId === user.userId);
+}
+
 function itsLabReturned(user, labKey) {
   const attempt = itsLabAttempt(user, labKey);
   return !!(attempt && attempt.completedAt && !attempt.supersededAt && attempt.redoRequested === true);
@@ -673,7 +680,7 @@ function itsCleanCoachWork(input, coachId) {
   if (!input || typeof input !== 'object' || input.version !== 1 || !Array.isArray(input.tickets)) return null;
   const vm = ITS_VM_COACHES.includes(coachId) ? itsCleanVmState(input.vm) : null;
   const text = (value, max) => typeof value === 'string' ? value.slice(0, max) : '';
-  // Up to 12 tickets: Module 11's Lab 11.1 sends nine (three tickets and the
+  // Up to 12 tickets: Module 11's Lab 11.8 sends nine (three tickets and the
   // six that belong to its major-incident drill), in the simulator's own order.
   const tickets = input.tickets.slice(0, 12).filter((ticket) => ticket && typeof ticket === 'object' && /^[A-Z]{2,4}-\d{4}$/.test(ticket.id || '')).map((ticket) => ({
     id: text(ticket.id, 16),
@@ -730,7 +737,7 @@ function itsCleanCoachWork(input, coachId) {
   // The investigation's oldest events go first, then history and notes.
   while (JSON.stringify(work).length > 48 * 1024 && work.investigation && work.investigation.events.length) work.investigation.events.shift();
   while (JSON.stringify(work).length > 48 * 1024) {
-    // A ticket's last work note stays: Lab 11.1 and Lab 10.1 need one note on
+    // A ticket's last work note stays: Lab 11.8 and Lab 10.6 need one note on
     // some tickets to count as finished (2026-11-30).
     const ticket = work.tickets.find((entry) => entry.statusHistory.length || entry.notes.length > 1 || (entry.customerComments || []).length);
     if (!ticket) break;
