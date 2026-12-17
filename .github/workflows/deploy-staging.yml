@@ -468,7 +468,11 @@ jobs:
             echo "### Pages deploy"
             echo "- Root commit: \`$(cat _site/deploy-sha.txt)\`"
             for sha in _site/preview/*/deploy-sha.txt; do
-              [ -f "$sha" ] && echo "- $(basename "$(dirname "$sha")"): \`$(cat "$sha")\`"
+              # An if, not "&&": with no previews the glob stays literal, and a
+              # failed test as the step's last command would fail the deploy.
+              if [ -f "$sha" ]; then
+                echo "- $(basename "$(dirname "$sha")"): \`$(cat "$sha")\`"
+              fi
             done
           } >> "$GITHUB_STEP_SUMMARY"
 
