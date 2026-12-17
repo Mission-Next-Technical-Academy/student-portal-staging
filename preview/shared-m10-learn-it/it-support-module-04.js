@@ -1269,7 +1269,7 @@ let its04SortUser = null;
 // True once the account reported it didn't save the finished sort; True while a save is on its way.
 let its04SortFailed = false;
 let its04SortSaving = false;
-// Counts sort saves: only the newest one, for the same student, clears its04SortSaving.
+// Counts sort saves (and changes of student): only the newest save clears its04SortSaving.
 let its04SortSaveToken = 0;
 function its04SortCard(card) {
   const picks = its04SortPicks[card.id] || [];
@@ -1353,8 +1353,9 @@ function its04SaveSort(fromRetry) {
   its04SortSaving = true;
   const token = ++its04SortSaveToken;
   its04Save((ok) => {
-    const sameUser = Boolean(its04Learn.user && its04Learn.user.userId === userId);
-    if (token === its04SortSaveToken && sameUser) its04SortSaving = false;
+    // The newest save releases the flag even after a sign-out; a change of
+    // student bumps the token, so an older student's save never does.
+    if (token === its04SortSaveToken) its04SortSaving = false;
     const state = its04State;
     if (ok !== false || !state || !its04Learn.user || its04Learn.user.userId !== userId || state[doneAt] !== at) { its04Learn.draw(); return; }
     state[done] = false;

@@ -370,13 +370,20 @@ const HdeskLearn = (() => {
     const lockOn = (user = m.user) => Boolean(cfg.lock && !staff(user) && !cfg.lock.isOpen(state() || {}, user));
     const locked = (step, user = m.user) => Boolean(step && lockOn(user) && step.num !== cfg.lock.startStep);
 
+    // A lab's status, with the rule the module cards use (helpDeskProveStates in
+    // app.js): an approval below the pass mark counts as returned, unless the lab
+    // takes an official grade, whose approval is the instructor's grade.
+    function labStatus(user, labKey) {
+      const status = itsLabStatus(user, labKey);
+      const official = typeof labTakesOfficialGrade === 'function' && labTakesOfficialGrade(labKey);
+      return status === 'passed' && (itsLabAttempt(user, labKey) || {}).belowPass && !official ? 'returned' : status;
+    }
+
     // 'done', 'review' (submitted, waiting for the instructor), 'returned' or 'todo'.
     function stepState(user, step) {
       if (step.reading !== undefined) return doneDate(rid(step.reading), user) ? 'done' : 'todo';
       if (step.check) return checkCompleted(step.check) ? 'done' : 'todo';
-      const status = itsLabStatus(user, step.labKey);
-      // An approval below the pass mark is not a pass.
-      if (status === 'passed' && (itsLabAttempt(user, step.labKey) || {}).belowPass) return 'review';
+      const status = labStatus(user, step.labKey);
       if (status === 'passed' || status === 'practice') return 'done';
       return status === 'waiting' ? 'review' : status === 'returned' ? 'returned' : 'todo';
     }
@@ -1154,8 +1161,9 @@ const HdeskLearn = (() => {
     function proveScreen(prog) {
       const user = m.user;
       const prove = cfg.prove;
-      const returned = itsLabReturned(user, prove.labKey);
-      const submitted = itsLabSubmitted(user, prove.labKey);
+      const status = labStatus(user, prove.labKey);
+      const returned = status === 'returned';
+      const submitted = status === 'waiting' || status === 'passed';
       const step = steps.find((entry) => entry.labKey === prove.labKey);
       // The ticket count is the rubric's, which matches ui/helpdesk-data.js (a unit test checks it).
       const tickets = (typeof HDESK_PROVE_RUBRICS !== 'undefined' && HDESK_PROVE_RUBRICS[prove.labKey] || {}).ticketCount;
@@ -1183,7 +1191,7 @@ const HdeskLearn = (() => {
       <ul class="hdl-prove-facts">${facts.map((fact) => `<li>${esc(fact)}</li>`).join('')}</ul>
       ${before}
       ${itsLabStatusHtml(user, prove.labKey, { label: 'Prove It', prefix: 'its01', pendingText: prove.pendingText || 'Press Submit in the simulator when you finish the queue.' })}
-      ${itsLabStatus(user, prove.labKey) === 'passed' && typeof markedLabLinkHtml === 'function' ? `<p>${markedLabLinkHtml(prove.labKey, 'See your score and feedback')}</p>` : ''}
+      ${status === 'passed' && typeof markedLabLinkHtml === 'function' ? `<p>${markedLabLinkHtml(prove.labKey, 'See your score and feedback')}</p>` : ''}
       ${itsRedoNoticeHtml(user, [{ key: prove.labKey, action: 'Reopen the Prove It, make your changes, then press Resubmit in the simulator. You can resubmit once for each return.' }])}
     </section>`;
     }
