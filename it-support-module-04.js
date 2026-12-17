@@ -1283,8 +1283,8 @@ function its04SortCard(card) {
   }).join('');
   const feedback = last === undefined ? ''
     : settled
-      ? `<p class="its01-check-result is-right"><i class="ri-check-line" aria-hidden="true"></i> <strong>Right box: ${esc(card.answer)}.</strong></p><p class="its01-check-why">${esc(card.why)}</p>`
-      : `<p class="its01-check-result is-wrong"><i class="ri-close-line" aria-hidden="true"></i> <strong>Not this box.</strong> Try another.</p><p class="its01-check-why">${esc(ITS04_CARD_SORT.whyNot[last] || '')} ${esc(ITS04_CARD_SORT.really[card.id] || '')}</p>`;
+      ? `<p class="its01-check-result is-right"><i class="ri-check-line" aria-hidden="true"></i> <strong>Right.</strong></p><p class="its01-check-why">${esc(card.why)}</p>`
+      : `<p class="its01-check-result is-wrong"><i class="ri-close-line" aria-hidden="true"></i> <strong>Not quite.</strong> Try another.</p><p class="its01-check-why">${esc(ITS04_CARD_SORT.whyNot[last] || '')} ${esc(ITS04_CARD_SORT.really[card.id] || '')}</p>`;
   const art = ITS04_SORT_ART[card.id];
   return `<li class="its02-sort-card">
     ${art ? `<svg class="its04-sort-art" viewBox="0 0 64 40" aria-hidden="true" focusable="false">${art}</svg>` : ''}

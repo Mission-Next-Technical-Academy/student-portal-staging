@@ -786,7 +786,7 @@ const HD_PRACTICE_SETS = {
   // the related records 5-B links; they are not worked.
   'its-03': { title:'Module 5 practice tickets', tickets:['HD-2181', 'HD-2182', 'HD-2187', 'HD-2188', 'HD-2183', 'HD-2186'], complete:['HD-2181', 'HD-2182', 'HD-2183', 'HD-2186'], queue:true, queueList:'all', hideEventsFrom:['NS-LT-0081'],
     done:{ 'HD-2181':[{ group:'Desktop Support (Tier 2)' }, { note:true }] } },
-  // Module 6 Lab 6.2: each ticket runs on its own clock (console.now). 6-B
+  // Module 6 Lab 6.6: each ticket runs on its own clock (console.now). 6-B
   // (HD-2178) is closed once it is converted to its request.
   // 6-B is converted to a request, which closes the incident at once; it
   // counts as done only once Zoom is installed and the note is written.
@@ -856,8 +856,8 @@ const HD_COACHED_SETS = {
   'its-02-server': { title:'Lab 4.10 · Guided Lab: snapshot, server and a virtual desktop', tickets:['HD-2173'], now:'2026-08-20T10:30:00Z' },
   // Module 5: Lab 5.5 (coach hd-m03) on Wednesday 10:30.
   'its-03-guided': { title:'Lab 5.5 · Guided Lab: the slow-computer sequence and system repair', tickets:['HD-2180'], now:'2026-08-19T10:30:00Z', hideEventsFrom:['NS-LT-0081'] },
-  // Module 6: Lab 6.1 (coach hd-m07) on Wednesday 10:30.
-  'its-07-guided': { title:'Lab 6.1 · Guided Lab: endpoint check', tickets:['HD-2176'], now:'2026-08-19T10:30:00Z', kbArticles:HD_ITS07_KB_ARTICLES },
+  // Module 6: Lab 6.5 (coach hd-m07) on Wednesday 10:30.
+  'its-07-guided': { title:'Lab 6.5 · Guided Lab: Endpoint Check', tickets:['HD-2176'], now:'2026-08-19T10:30:00Z', kbArticles:HD_ITS07_KB_ARTICLES },
   // Module 7: Lab 7.1 (coach hd-m05) on Wednesday 08:00. HD-2190 is the incident
   // the student raises from HD-2189; it stays out of the shift until then.
   'its-05-guided': { title:'Lab 7.1 · Guided Lab: the morning server check', tickets:['HD-2189', 'HD-2190'], now:'2026-08-19T08:00:00Z', kbArticles:HD_ITS05_KB_ARTICLES,
@@ -2293,14 +2293,14 @@ const HD_TICKET_TEMPLATES = [
         { area:'Documentation', checks:[{ note:true, missing:'Write a Reported / Tried / Result note with a Next action.' }, { comment:true, missing:'Write a customer note for Evan in plain words, with no internal terms.' }, { commentPattern:'call|again|happens', missing:'Tell Evan what to do if it shuts off again on a hard surface.' }, { status:'Resolved', missing:'Resolve the ticket once Evan confirms the export finished.' }], good:'A complete note, a plain-words customer note that says what to do if it returns, and the ticket resolved.', fix:'Write a Reported / Tried / Result note and a plain-words customer note, for example: "Hi Evan, your laptop was shutting itself off to protect itself from heat. Sitting on the folders blocked the air vents underneath. On the bare desk it stayed cool and your export finished. Keep it on a hard, flat surface, and if it ever shuts off like that again, call us and our desktop team will check the fan. – Riley"' },
       ],
     } }),
-  // Module 6 (key its-07) Practice It. Lab 6.1 (coach hd-m07, HD_COACHED_SETS
-  // 'its-07-guided') is HD-2176; Lab 6.2 (HD_PRACTICE_SETS 'its-07') is tickets
+  // Module 6 (key its-07) Practice It. Lab 6.5 (coach hd-m07, HD_COACHED_SETS
+  // 'its-07-guided') is HD-2176; Lab 6.6 (HD_PRACTICE_SETS 'its-07') is tickets
   // 6-A to 6-C (HD-2177, HD-2178, HD-2179). Each ticket's computer is in
   // console.machines (ui/helpdesk.js "Software install tools" and "Security,
   // browser and OneDrive tools"). expectedResolution holds the model work
   // note. Practice feedback only, never points: critical errors are feedback
   // here, never a score.
-  // Lab 6.1: a routine endpoint check (install, update and remove an app,
+  // Lab 6.5: a routine endpoint check (install, update and remove an app,
   // repair Teams, protection, one extension, an admin-password request and a
   // OneDrive file name).
   hdTicket({ id:'HD-2176', ownSet:true, number:'INC0010486', requester:'Leah Brooks', department:'Marketing', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-19T10:12:00Z', shortDescription:'Notepad++, Teams freezing, OneDrive red X',

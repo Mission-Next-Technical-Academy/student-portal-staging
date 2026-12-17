@@ -382,7 +382,8 @@ const ITS02_PARTS = {
       const verdict = picked === undefined ? '' : picked === card.answer ? `<strong>Right.</strong> ${k.text(card.why)}` : `<strong>Not quite.</strong> ${k.text(card.ifWrong[picked])}`;
       return `<div class="hdl-sortline"><p>${k.text(card.label)}</p>${k.toggle(`sort${i}`, options, picked)}
         <p class="hdl-verdict" data-live="sort${i}" aria-live="polite">${verdict}</p></div>`;
-    }).join('')}<p class="hdl-count">${right} of ${sort.cards.length} in the right box</p></div>`;
+    }).join('')}<p class="hdl-count">${right} of ${sort.cards.length} in the right box</p>
+      <p class="hdl-count" role="status" tabindex="-1" data-k="sort-status">${its02SortSaveFailed && right === sort.cards.length ? '<i class="ri-error-warning-line" aria-hidden="true"></i> Your result didn’t save. Try again.' : ''}</p>${its02SortSaveFailed && right === sort.cards.length ? '<button type="button" class="its01-check-reset" data-its02-sort-retry data-k="sort-retry"><i class="ri-refresh-line" aria-hidden="true"></i> Try again</button>' : ''}</div>`;
   },
 
   // 4.2 page 1: the four network modes.

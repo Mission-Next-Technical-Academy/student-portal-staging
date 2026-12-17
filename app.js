@@ -9570,6 +9570,8 @@ function wireCommon() {
       if (chip.getAttribute('aria-disabled') === 'true') { showModuleNavLock(chip); return; }
       const target = document.getElementById(chip.dataset.mnavChipScroll);
       revealCourseCardTarget(target);
+      // Keyboard focus follows the row to its section, so closing the drawer doesn't drop it.
+      if (target) { target.setAttribute('tabindex', '-1'); target.focus({ preventScroll: true }); }
       markModuleNavCurrent(chip, true);
       // Close the phone drawer after a row tap, as the section links do.
       if (document.getElementById('mquick-nav-drawer') && window.innerWidth <= 920) setModuleNavDrawerOpen(false);
@@ -10008,13 +10010,14 @@ function wireModuleNavCurrentRow() {
       if (box.height > 0 && box.top <= line) current = link;
     });
     // At the very bottom the last sections can't reach the line: keep the row
-    // the student chose while its section is on screen.
+    // the student chose while its section is on screen and has not reached the line.
+    // Once it has, the section being read (current) takes the highlight.
     const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
     const chosen = rail.querySelector('[aria-current="true"]');
     if (atBottom && chosen && chosen.getAttribute('aria-disabled') !== 'true') {
       const chosenTarget = document.getElementById(chosen.dataset.mnavChipScroll || chosen.dataset.mquickNavScroll);
       const chosenBox = chosenTarget?.getBoundingClientRect();
-      if (chosenBox && chosenBox.height > 0 && chosenBox.top < window.innerHeight && chosenBox.bottom > 0) return;
+      if (chosenBox && chosenBox.height > 0 && chosenBox.top < window.innerHeight && chosenBox.bottom > 0 && chosenBox.top > line) return;
     }
     if (current && current.getAttribute('aria-current') !== 'true') markModuleNavCurrent(current);
   };
@@ -10057,6 +10060,8 @@ function wireModuleQuickNavRail() {
       const scrollId = link.dataset.mquickNavScroll;
       const target = document.getElementById(scrollId);
       revealCourseCardTarget(target);
+      // Keyboard focus follows the row to its section, so closing the drawer doesn't drop it.
+      if (target) { target.setAttribute('tabindex', '-1'); target.focus({ preventScroll: true }); }
       // Close the drawer on mobile after clicking a link
       const drawer = document.getElementById('mquick-nav-drawer');
       const toggle = document.querySelector('[data-mquick-nav-toggle]');

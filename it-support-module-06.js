@@ -936,8 +936,8 @@ function its06SortCard(card) {
   const fields = card.fields.map(([name, value]) => `<div><dt>${esc(name)}</dt><dd>${esc(value)}</dd></div>`).join('');
   const feedback = last === undefined ? ''
     : settled
-      ? `<p class="its01-check-result is-right"><i class="ri-check-line" aria-hidden="true"></i> <strong>Right box: ${esc(card.answer)}.</strong></p><p class="its01-check-why">${esc(card.why)}</p>`
-      : `<p class="its01-check-result is-wrong"><i class="ri-close-line" aria-hidden="true"></i> <strong>Not this box.</strong> Try another.</p><p class="its01-check-why">${esc(ITS06_CARD_SORT.whyNot[last] || '')}</p>`;
+      ? `<p class="its01-check-result is-right"><i class="ri-check-line" aria-hidden="true"></i> <strong>Right.</strong></p><p class="its01-check-why">${esc(card.why)}</p>`
+      : `<p class="its01-check-result is-wrong"><i class="ri-close-line" aria-hidden="true"></i> <strong>Not quite.</strong> Try another.</p><p class="its01-check-why">${esc(ITS06_CARD_SORT.whyNot[last] || '')}</p>`;
   return `<li class="its02-sort-card">
     <p class="its01-check-prompt" id="${lid}">${esc(card.name)}${card.role ? ` <small>(${esc(card.role)})</small>` : ''}</p>
     <dl class="its06-sort-fields" aria-labelledby="${lid}">${fields}</dl>

@@ -32,7 +32,7 @@
     // HD-2197 (Part B) and SR-2207, the linked request RITM0010162 the student
     // closes in Part B. The optional HD-2101 extension sends nothing.
     'lab-its-06-identity-access': ['HD-2196', 'HD-2197', 'SR-2207'],
-    // Module 6 (key its-07), from 2026-11-24: Lab 6.1 is HD-2176.
+    // Module 6 (key its-07), from 2026-11-24: Lab 6.5 is HD-2176.
     'lab-its-07-app-cert': ['HD-2176'],
     // Module 10 (key its-08), from 2026-11-27: Lab 10.6 is HD-2255 (Part A,
     // Quick Assist) and HD-2110 rewritten (Part B, Remote Support).
@@ -73,8 +73,8 @@
     'lab-its-06-identity-access': 'Module 08 · Lab 8.7 · Guided Lab: an identity morning',
     'lab-its-06-practice-tickets': 'Module 08 · Lab 8.8 · Practice tickets (not graded)',
     'lab-its-06-prove-it': 'Module 08 · Prove It: Independent Ticket',
-    'lab-its-07-app-cert': 'Module 06 · Lab 6.1 · Guided Lab: endpoint check',
-    'lab-its-07-practice-tickets': 'Module 06 · Lab 6.2 · Practice tickets (not graded)',
+    'lab-its-07-app-cert': 'Module 06 · Lab 6.5 · Guided Lab: Endpoint Check',
+    'lab-its-07-practice-tickets': 'Module 06 · Lab 6.6 · Practice tickets (not graded)',
     'lab-its-07-prove-it': 'Module 06 · Prove It: Independent Ticket',
     'lab-its-08-unfamiliar-problems': 'Module 10 · Two remote sessions',
     'lab-its-08-practice-tickets': 'Module 10 · Lab 10.7 · Practice tickets (not graded)',
@@ -448,10 +448,10 @@
   const LAB_CONSOLE = {
     'HD-2180': { articles: ['KB-0084', 'KB-0083'], questions: ['lumencam', 'recycle', 'restart', 'apps'],
       prompt: 'Lab 5.5 runs on NS-WS-0277’s tool screens. Look in the ticket history for the order: measure (Task Manager, Storage, Windows Update, Event ID 100), then fix (startup app with Noah’s OK, temporary files with his OK for the Recycle Bin, DISM then sfc, chkdsk, restart), then verify (Event ID 100 again, Noah confirms).' },
-    // Module 6 Lab 6.1 (from 2026-11-24), worked the same way on NS-WS-0233.
+    // Module 6 Lab 6.5 (from 2026-11-24), worked the same way on NS-WS-0233.
     // The lab ends with a note and Resolve, no customer comment (comment:false).
     'HD-2176': { articles: ['KB-0080', 'KB-0058'], questions: ['teams'], comment: false,
-      prompt: 'Lab 6.1 runs on NS-WS-0233’s tool screens and PowerShell. Look in the ticket history for: Notepad++ installed and later removed with winget, 7-Zip updated, Teams repaired (Leah confirms it opens), Windows Security read and a quick scan, Weather Now Tab removed after KB-0080, the admin password declined with a software request, and the OneDrive file renamed.' },
+      prompt: 'Lab 6.5 runs on NS-WS-0233’s tool screens and PowerShell. Look in the ticket history for: Notepad++ installed and later removed with winget, 7-Zip updated, Teams repaired (Leah confirms it opens), Windows Security read and a quick scan, Weather Now Tab removed after KB-0080, the admin password declined with a software request, and the OneDrive file renamed.' },
     // Module 7 Lab 7.1 (from 2026-11-25): a read-only morning server check on
     // HD-2189, and HD-2190, the incident the student raises and writes. Both
     // end with a note, no customer comment.

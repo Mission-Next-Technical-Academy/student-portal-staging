@@ -846,8 +846,9 @@ main[class*="m1"] > details[class*="section-collapsible"][open] > summary::after
      display: none, which can't be transitioned — kept as display: flex
      here and hidden instead via opacity/transform/pointer-events, so the
      open state animates in rather than popping. */
-  .mquick-nav-drawer { position: absolute; top: 64px; left: 12px; width: 260px; max-height: calc(100vh - 200px); z-index: 49; box-shadow: 0 8px 24px rgba(0, 0, 0, .18); border-radius: 12px; display: flex; opacity: 0; transform: translateY(-8px); pointer-events: none; transition: opacity .18s ease, transform .18s ease; }
-  .mquick-nav-drawer:not([hidden]) { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .mquick-nav-drawer { position: absolute; top: 64px; left: 12px; width: 260px; max-height: calc(100vh - 200px); z-index: 49; box-shadow: 0 8px 24px rgba(0, 0, 0, .18); border-radius: 12px; display: flex; opacity: 0; transform: translateY(-8px); pointer-events: none; visibility: hidden; transition: opacity .18s ease, transform .18s ease, visibility .18s; }
+  /* A closed drawer is also out of the Tab order (visibility), not only invisible. */
+  .mquick-nav-drawer:not([hidden]) { opacity: 1; transform: translateY(0); pointer-events: auto; visibility: visible; }
   /* Phone and tablet: 44 px tap targets in the open drawer. */
   .munified-row, .munified-child-link, .munified-nav .mnav-review { min-height: 44px; }
   .munified-group-toggle { min-width: 44px; min-height: 44px; margin: 0; }

@@ -487,6 +487,7 @@ let its02User = null;
 // checks' confirmed state follow the student signed in). options.onResult
 // hears a resend of this browser's unconfirmed save (LabRuntime.loadCaseState).
 function its02Load(user, options) {
+  if (!its02User || !user || its02User.userId !== user.userId) its02SortSaveFailed = false;
   its02User = user;
   // Saved to the student's account (module_progress.case_state), so added-file
   // names come back in any browser after sign-in.
@@ -848,21 +849,40 @@ function its02SortDone(ui) {
   return ITS02_CARD_SORT.cards.every((card, i) => ui[`sort${i}`] === card.answer);
 }
 
+// True after the sort's completion didn't save: the part shows the failure and Try again.
+let its02SortSaveFailed = false;
+
 // Saves the card sort's completion the first time every card is right. A
-// failed save takes the tick off again, so a later pick tries once more.
+// failed save takes the tick off again and shows Try again; a later pick also
+// tries once more.
 function its02SortChanged(key, value, ui) {
   if (!/^sort\d$/.test(key) || !its02State || its02State.cardSortCompleted === true || !its02SortDone(ui)) return;
+  its02SortSave();
+}
+
+function its02SortSave() {
   const at = new Date().toISOString();
   const userId = its02User && its02User.userId;
   its02State.cardSortCompleted = true;
   its02State.cardSortCompletedAt = at;
+  its02SortSaveFailed = false;
   its02Save((ok) => {
     const state = its02State;
     if (ok !== false || !state || !its02User || its02User.userId !== userId || state.cardSortCompletedAt !== at) return;
     state.cardSortCompleted = false;
     state.cardSortCompletedAt = null;
+    its02SortSaveFailed = true;
     its02Save();
+    its02Learn.refresh();
   });
+}
+
+// Try again: the picks are still in page memory, so save the sort again
+// without changing them. Focus goes to the part's status line.
+function its02SortRetry() {
+  if (!its02SortSaveFailed || !its02State || !its02SortDone(its02Learn.ui)) return;
+  its02SortSave();
+  its02Learn.draw('sort-status');
 }
 
 /* ---------- Labs 4.9 to 4.11: a coach in the simulator ---------- */
@@ -959,6 +979,8 @@ function its02SubmitLab(labKey) {
     its02RenderEvidenceLab(labKey);
   }).then((saved) => {
     if (saved && typeof markModuleLabComplete === 'function') markModuleLabComplete(its02User, 'it-support', 'its-02', labKey);
+    // Module Home's summary follows the saved attempt; a failed write leaves it.
+    if (saved) its02Learn.refreshHome();
     return saved;
   });
 }
@@ -976,6 +998,7 @@ function its02ResubmitLab(labKey) {
     its02Save();
     if (typeof markModuleLabComplete === 'function') markModuleLabComplete(its02User, 'it-support', 'its-02', labKey);
     its02RenderEvidenceLab(labKey);
+    its02Learn.refreshHome();
     return true;
   });
 }
@@ -1056,6 +1079,10 @@ function its02OnClick(event) {
   const submit = event.target.closest('[data-its-submit]');
   if (submit) {
     its02SubmitLab(submit.dataset.itsSubmit);
+    return;
+  }
+  if (event.target.closest('[data-its02-sort-retry]')) {
+    its02SortRetry();
     return;
   }
   const resubmit = event.target.closest('[data-its-resubmit]');

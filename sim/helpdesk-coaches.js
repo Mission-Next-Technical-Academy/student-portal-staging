@@ -52,7 +52,7 @@
     // on their sheet (portal/admin-sheets/hdesk.js). The optional extension
     // (hd-m06-ext) sends nothing, so it has no entry.
     'hd-m06': ['HD-2196', 'HD-2197', 'SR-2207'],
-    // Module 6 (key its-07) Lab 6.1. Older attempts keep HD-2119 on their
+    // Module 6 (key its-07) Lab 6.5. Older attempts keep HD-2119 on their
     // sheet (portal/admin-sheets/hdesk.js).
     'hd-m07': ['HD-2176'],
     // Module 10 (key its-08) Lab 10.6. Older attempts keep HD-2110 and HD-2111
@@ -949,7 +949,7 @@
   });
 
   /* ---------------------------------------------------------- hd-m07 ---- */
-  /* Module 6 (key its-07) Lab 6.1, the endpoint check on HD-2176 (coached set
+  /* Module 6 (key its-07) Lab 6.5, the endpoint check on HD-2176 (coached set
    * its-07-guided). Feedback only, no points. Every check reads saved state
    * (the ticket, the computer, the command history), never a tick box, so a
    * step done early passes when it comes up. The five winget lines are typed:

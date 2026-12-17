@@ -830,7 +830,7 @@ const HdeskLearn = (() => {
       return `<ul class="hdl-cards">${list.map((card, i) => {
         const shown = open.includes(String(i));
         return `<li>${partButton('add', key, i, shown, 'hdl-flip', `<strong>${esc(card.name)}</strong><span>${text(card.front)}</span>${shown ? '' : `<em>${esc(prompt)} →</em>`}`, 'aria-expanded')}
-      <div class="hdl-flip-back" data-live="${key}" aria-live="polite">${shown ? card.back : ''}</div></li>`;
+      <div class="hdl-flip-back" data-live="${key}:${i}" aria-live="polite">${shown ? card.back : ''}</div></li>`;
       }).join('')}</ul>`;
     }
 
@@ -1274,8 +1274,13 @@ ${options.after ? options.after() : ''}
       if (again) again.focus({ preventScroll: true });
     }
 
+    // The live region waiting to be refilled: { part, page, timer }.
+    let pendingLive = null;
+
     // Redraws the player in place. Focus stays on the control that was used, and
-    // the part's live region is refilled so it is announced.
+    // the part's live region is refilled so it is announced. A redraw of the same
+    // page before the refill (a save landing) keeps the announcement; a newer pick
+    // replaces it, and another page or Module Home cancels it.
     function draw(focusKey, livePart) {
       const main = document.querySelector(`${SHELL} [data-hdl-main]`);
       if (!main || !m.player || !m.user) return;
@@ -1286,12 +1291,27 @@ ${options.after ? options.after() : ''}
       const control = (key && main.querySelector(`[data-k="${key}"]`))
         || ((key || held) && (main.querySelector('[data-hdl-done]') || main.querySelector('[data-hdl-page-title]')));
       if (control) control.focus({ preventScroll: true });
-      if (!livePart) return;
-      main.querySelectorAll(`[data-live="${livePart}"]`).forEach((live) => {
-        const html = live.innerHTML;
-        live.innerHTML = '';
-        setTimeout(() => { live.innerHTML = html; }, 100);
-      });
+      const page = `${m.player.reading}:${m.player.page}`;
+      if (pendingLive) clearTimeout(pendingLive.timer);
+      if (livePart) pendingLive = { part: livePart, page };
+      else if (!pendingLive || pendingLive.page !== page) { pendingLive = null; return; }
+      const pending = pendingLive;
+      // The regions are found again when the timer fires, so a redraw in between
+      // never leaves the refill on a region that is no longer on the page.
+      const regions = () => {
+        const now = document.querySelector(`${SHELL} [data-hdl-main]`);
+        const found = [];
+        if (now) now.querySelectorAll(`[data-live="${pending.part}"]`).forEach((live) => found.push(live));
+        return found;
+      };
+      const html = regions().map((live) => live.innerHTML);
+      regions().forEach((live) => { live.innerHTML = ''; });
+      pending.timer = setTimeout(() => {
+        if (pendingLive !== pending) return;
+        pendingLive = null;
+        if (!m.player || `${m.player.reading}:${m.player.page}` !== pending.page) return;
+        regions().forEach((live, i) => { live.innerHTML = html[i] === undefined ? live.innerHTML : html[i]; });
+      }, 100);
     }
 
     function focusTitle() {
@@ -1463,8 +1483,10 @@ ${options.after ? options.after() : ''}
         // A switch above a ticket card announces the card itself.
         const holder = part.closest('.hdl-part');
         const ticketed = part.dataset.hdlSet && holder && holder.querySelector('[data-live="ticket"]');
+        // A flip card announces only its own back (its region is named by the card's data-k).
+        const flip = String(part.className || '').split(' ').includes('hdl-flip');
         if (m.player) saveIfLast(m.player.reading);
-        draw(part.dataset.k, ticketed ? 'ticket' : key);
+        draw(part.dataset.k, ticketed ? 'ticket' : flip ? part.dataset.k : key);
         return true;
       }
       return false;

@@ -2370,8 +2370,14 @@ function itsLabCounterText(user, labKeys) {
   const waitingCount = count('waiting');
   const returnedCount = count('returned');
   const hasPractice = labKeys.some(itsLabIsPractice);
+  // The page header's words: "2 Practice Labs · 1 Prove It" (a module with no Practice It labs says "N labs").
+  const practiceCount = labKeys.filter(itsLabIsPractice).length;
+  const proveCount = labKeys.length - practiceCount;
+  const labsText = hasPractice
+    ? [`${practiceCount} Practice Lab${practiceCount === 1 ? '' : 's'}`, proveCount ? `${proveCount} Prove It` : ''].filter(Boolean).join(' · ')
+    : `${labKeys.length} lab${labKeys.length === 1 ? '' : 's'}`;
   return [
-    `${labKeys.length} lab${labKeys.length === 1 ? '' : 's'}`,
+    labsText,
     hasPractice ? `${count('practice')} practice complete` : '',
     waitingCount ? `${waitingCount} waiting for review` : '',
     `${count('passed')} passed`,
