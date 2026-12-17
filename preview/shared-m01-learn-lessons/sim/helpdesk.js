@@ -632,6 +632,13 @@ function hdProveUpgrade(saved) {
 // other tickets keep their work. A completion already saved stays saved.
 function hdPracticeSetUpgrade(saved) {
   if (!HD_PRACTICE_SET || !saved || !Array.isArray(saved.tickets)) return saved;
+  // A pre-set priority (console.priorityReason) is the data's, and the student
+  // can't change it: a saved ticket takes the current priority and target, so
+  // the badge matches the reason (HD-2152 moved P3 to P4 on 2026-12-17).
+  saved.tickets.forEach(ticket => {
+    const template = HD_TICKET_TEMPLATES.find(item => item.id === ticket.id);
+    if (template && template.console && template.console.priorityReason) Object.assign(ticket, { priority:template.priority, sla:template.sla });
+  });
   // A ticket another one raises (console.raise, Module 7) joins only when raised.
   const raised = saved.tickets.map(ticket => hdRaiseConfig(ticket)).filter(Boolean).map(config => config.ticket);
   const missing = HD_PRACTICE_SET.set.tickets.filter(id => !raised.includes(id) && !saved.tickets.some(ticket => ticket.id === id));
