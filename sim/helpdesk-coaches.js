@@ -35,7 +35,7 @@
   // deliberately excluded; this is only the student's recorded work.
   const HD_COACH_TICKET_IDS = {
     'hd-m01': ['HD-2150'],
-    // Module 4 (key its-02) Lab 4.3. Older attempts keep HD-2106 and HD-2112
+    // Module 4 (key its-02) Lab 4.11. Older attempts keep HD-2106 and HD-2112
     // on their sheet (portal/admin-sheets/hdesk.js).
     'hd-m02': ['HD-2134'],
     'hd-m02-server': ['HD-2173'],
@@ -63,7 +63,7 @@
     'hd-m09': ['SEC-2135', 'SEC-2226', 'HD-2232', 'HD-2233', 'HD-2234', 'HD-2235', 'HD-2236', 'HD-2237', 'HD-2238'],
     'hd-m10': ['HD-2158', 'HD-2159', 'HD-2160', 'SR-2161', 'HD-2162', 'SEC-2163'],
     'hd-m11': ['HD-2164'],
-    // Module 4 (key its-02) Lab 4.1 builds a VM and works no ticket. An
+    // Module 4 (key its-02) Lab 4.9 builds a VM and works no ticket. An
     // empty list, not a missing one: no tickets are sent.
     'hd-m02-vm': [],
   };
@@ -339,10 +339,10 @@
 
   /* ---------------------------------------------------------- hd-m02 ---- */
   /* Module 4 (key its-02). Three coached labs, feedback only, no points:
-   *   hd-m02-vm      Lab 4.1, build a Windows 11 client VM (the VM screen).
-   *   hd-m02-server  Lab 4.2, snapshot, a server VM, ping both ways, then the
+   *   hd-m02-vm      Lab 4.9, build a Windows 11 client VM (the VM screen).
+   *   hd-m02-server  Lab 4.10, snapshot, a server VM, ping both ways, then the
    *                  virtual desktop ticket HD-2173 (coached set its-02-server).
-   *   hd-m02         Lab 4.3, printers and peripherals on HD-2134 (coached
+   *   hd-m02         Lab 4.11, printers and peripherals on HD-2134 (coached
    *                  set its-02-guided). Its old two-ticket steps (HD-2106 and
    *                  HD-2112) were replaced on 2026-11-23; both tickets stay in
    *                  the data for Module 12 and older attempts.
@@ -389,12 +389,12 @@
   hd2ForgetStale('hd-m02', 'its-02-guided');
   hd2ForgetStale('hd-m02-server', 'its-02-server');
 
-  /* ------------------------------------------------------- Lab 4.1 ------ */
+  /* ------------------------------------------------------- Lab 4.9 ------ */
   MODULE_COACHES.push({
     id: 'hd-m02-vm', module: 4, name: 'Guided Lab: build a Windows client VM', role: 'Tier 1 Help Desk Technician',
     summary: 'Build a Windows 11 client VM on a simulated host: check the host’s CPU, then choose the name, install image, memory, CPU cores, disk and network mode, and start it. Nothing is installed on your computer. The lab checks your settings; there is no score.',
     completionToken: 'hd-m02-vm', home: '#/helpdesk/vm-manager',
-    // Your VMs are kept: Lab 4.2 uses this one. A redo shows what you built.
+    // Your VMs are kept: Lab 4.10 uses this one. A redo shows what you built.
     resetState: () => {},
     allow: HD2_VM_ROUTES,
     steps: [
@@ -465,26 +465,26 @@
         route: '#/helpdesk/vm-manager', target: '[data-hd-vm-finish]',
         title: 'Finish the Lab',
         instruction: 'VM built. Read the four cards on where Tier 1 meets VMs at work, then press <strong>Finish</strong> to send your work to your course page.',
-        body: 'Your VM settings count once your course page confirms it saved them. There is no score. Keep NS-TEST-W11: Lab 4.2 uses it.',
+        body: 'Your VM settings count once your course page confirms it saved them. There is no score. Keep NS-TEST-W11: Lab 4.10 uses it.',
         finish: { label: 'Finish', href: itsPortalUrl('#/program/it-support/module/4', 'hd-m02-vm') },
       },
     ],
   });
 
-  /* ------------------------------------------------------- Lab 4.2 ------ */
+  /* ------------------------------------------------------- Lab 4.10 ------ */
   const HD2_SERVER_TICKET = 'HD-2173';
   MODULE_COACHES.push({
     id: 'hd-m02-server', module: 4, name: 'Guided Lab: snapshot, server and a virtual desktop', role: 'Tier 1 Help Desk Technician',
     summary: 'Take a snapshot of NS-TEST-W11 and undo a change with it, build a server VM, put both VMs on an Internal network and ping both ways, then help a user whose virtual desktop is stuck. Checked, not graded.',
     completionToken: 'hd-m02-server', home: '#/helpdesk/vm-manager',
-    // The ticket set is fresh; the VMs from Lab 4.1 are kept.
+    // The ticket set is fresh; the VMs from Lab 4.9 are kept.
     resetState: () => { if (typeof hdUseTicketSet === 'function') hdUseTicketSet('its-02-server'); },
     allow: [...HD2_VM_ROUTES, '#/helpdesk/tickets', '#/helpdesk/ticket', '#/helpdesk/virtual-desktops', '#/helpdesk/knowledge-base'],
     steps: [
       {
         route: '#/helpdesk/vm-manager', target: '#hd-vm-snapshot-name, [data-hd-vm-snapshot]',
         title: 'Take a Snapshot',
-        instruction: 'Select <strong>NS-TEST-W11</strong>. Click <strong>Take Snapshot</strong> and name it <code>Before-change</code>. (No NS-TEST-W11 in the list? Build it as in Lab 4.1 first.)',
+        instruction: 'Select <strong>NS-TEST-W11</strong>. Click <strong>Take Snapshot</strong> and name it <code>Before-change</code>. (No NS-TEST-W11 in the list? Build it as in Lab 4.9 first.)',
         body: 'Why: a snapshot is a checkpoint before a risky change, not a backup: it lives on the same disk. Success looks like: the snapshot is listed.',
         waitLabel: 'Next Step: Snapshot Taken',
         check: () => { const vm = hd2Vm('NS-TEST-W11'); return Boolean(vm && vm.installed) && vm.snapshots.some((s) => s.name.toLowerCase() === 'before-change'); },
@@ -596,7 +596,7 @@
     ],
   });
 
-  /* ------------------------------------------------------- Lab 4.3 ------ */
+  /* ------------------------------------------------------- Lab 4.11 ------ */
   const HD2_ID = 'HD-2134';
   MODULE_COACHES.push({
     id: 'hd-m02', module: 4, name: 'Guided Lab: printers and peripherals', role: 'Tier 1 Help Desk Technician',

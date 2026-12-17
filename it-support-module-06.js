@@ -367,7 +367,7 @@ function its06DiagramWords(key) {
   if (key === 'hybrid') {
     return `From left to right. A box: ${d.left.title}, ${d.left.sub}: ${d.left.lines.join('; ')}. An arrow labeled ${d.arrow}, into a box: ${d.right.title}, ${d.right.sub}. From it, arrows to three app tiles: ${d.apps.join(', ')}. Under them, ${d.consolesLabel}: ${d.consoles.map((c) => `${c.title}: ${c.text}`).join('. ')}.`;
   }
-  return `Two phones side by side. ${d.company.label}: the whole phone sits inside a shaded box labeled ${d.company.zone}. ${d.personal.label}: only two app icons, ${d.personal.apps.join(' and ')}, sit inside a small shaded box labeled ${d.personal.zone}. An arrow from each phone goes through a gate labeled ${d.gate} to a tile: ${d.mail}.`;
+  return `Two kinds of phone. ${d.company.label}: the whole phone sits inside a shaded box labeled ${d.company.zone}. ${d.personal.label}: only two app icons, ${d.personal.apps.join(' and ')}, sit inside a small shaded box labeled ${d.personal.zone}. An arrow from each phone goes through a gate labeled ${d.gate} to a tile: ${d.mail}.`;
 }
 
 // Splits text into lines of at most max characters, at word breaks.
@@ -942,7 +942,7 @@ function its06SortCard(card) {
     <p class="its01-check-prompt" id="${lid}">${esc(card.name)}${card.role ? ` <small>(${esc(card.role)})</small>` : ''}</p>
     <dl class="its06-sort-fields" aria-labelledby="${lid}">${fields}</dl>
     <div class="its02-sort-boxes" role="group" aria-labelledby="${lid}">${buttons}</div>
-    <div class="its01-check-feedback" id="${lid}-feedback" tabindex="-1" aria-live="polite">${feedback}</div>
+    <div class="its01-check-feedback" id="${lid}-feedback" tabindex="-1" data-live="sort-${esc(card.id)}" aria-live="polite">${feedback}</div>
   </li>`;
 }
 
@@ -1085,7 +1085,8 @@ function its06Sort(cardId, bucket) {
   if (picks.includes(card.answer) || picks.includes(bucket)) return;
   its06SortPicks[cardId] = picks.concat(bucket);
   if (its06State && its06SortDone() && !its06SortCompleted()) its06SortSave();
-  its06Learn.refresh();
+  // Focus stays on the button; the card's explanation is announced again.
+  its06Learn.refresh(`sort-${cardId}`);
 }
 
 // Ticks the card sort and saves it. Only an explicit false from the save takes

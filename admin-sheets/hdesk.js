@@ -12,8 +12,8 @@
   // show as ungraded context.
   const TICKETS_BY_LAB = {
     'lab-its-01-ticket-triage': ['HD-2150'],
-    // Module 4 (key its-02), from 2026-11-23: Lab 4.3 is HD-2134 and Lab 4.2
-    // ends with HD-2173. Lab 4.4 is a practice-set completion now; its
+    // Module 4 (key its-02), from 2026-11-23: Lab 4.11 is HD-2134 and Lab 4.10
+    // ends with HD-2173. Lab 4.12 is a practice-set completion now; its
     // walkthrough attempts from before then hold HD-2112 (see the
     // registrations at the end of this file).
     'lab-its-02-device-manager': ['HD-2134'],
@@ -45,7 +45,7 @@
   };
   // Lab 1.5 used HD-2101 until 2026-11-09: an attempt saved before then holds
   // HD-2101 and no HD-2150, and keeps the sheet it was worked against.
-  // Lab 4.3 walked HD-2106 until 2026-11-23, and Module 5's lab walked HD-2109
+  // Lab 4.11 walked HD-2106 until 2026-11-23, and Module 5's lab walked HD-2109
   // and Module 6's lab HD-2119 until 2026-11-24, the same way. Module 7's lab
   // walked HD-2108 and HD-2117 until 2026-11-25, Module 8's lab SR-2107
   // and HD-2118 until 2026-11-26, and Module 9's lab HD-2104 and HD-2105 until
@@ -57,10 +57,10 @@
     'lab-its-01-lms-validation': 'Module 01 · LMS & Environment Validation',
     'lab-its-01-ticket-triage': 'Module 01 · Guided Ticket Triage',
     'lab-its-01-practice-tickets': 'Module 01 · Lab 1.6 · Practice tickets',
-    'lab-its-02-vm-build': 'Module 04 · Lab 4.1 · Guided Lab: build a Windows client VM (checked, not graded)',
-    'lab-its-02-vm-snapshot-server': 'Module 04 · Lab 4.2 · Guided Lab: snapshot, server and a virtual desktop (checked, not graded)',
-    'lab-its-02-device-manager': 'Module 04 · Lab 4.3 · Guided Lab: printers and peripherals',
-    'lab-its-02-print-spooler': 'Module 04 · Lab 4.4 · Practice tickets (not graded)',
+    'lab-its-02-vm-build': 'Module 04 · Lab 4.9 · Guided Lab: build a Windows client VM (checked, not graded)',
+    'lab-its-02-vm-snapshot-server': 'Module 04 · Lab 4.10 · Guided Lab: snapshot, server and a virtual desktop (checked, not graded)',
+    'lab-its-02-device-manager': 'Module 04 · Lab 4.11 · Guided Lab: printers and peripherals',
+    'lab-its-02-print-spooler': 'Module 04 · Lab 4.12 · Practice tickets (not graded)',
     'lab-its-03-blank-desktop': 'Module 05 · Lab 5.5 · Guided Lab: the slow-computer sequence and system repair',
     'lab-its-03-practice-tickets': 'Module 05 · Lab 5.6 · Practice tickets (not graded)',
     'lab-its-03-prove-it': 'Module 05 · Prove It: Independent Ticket',
@@ -572,7 +572,7 @@
       const call = workTickets(result).find((ticket) => ticket.id === CALL_ID);
       if (call) return callSections(call);
     }
-    // A card holding Lab 4.3 and Lab 4.4 grades both labs' tickets, in course order.
+    // A card holding Lab 4.11 and Lab 4.12 grades both labs' tickets, in course order.
     const cardKeys = new Set([key].concat(ctx.rows.map((row) => row && row.lab_key)));
     // Tickets shown from a lab's earlier list. Module 10 keeps HD-2110 in both
     // its lists, so only the tickets new to the lab decide which list an
@@ -588,7 +588,7 @@
       return current;
     };
     // Another lab in the card counts only when its tickets were saved: a
-    // newer Lab 4.4 practice record holds none.
+    // newer Lab 4.12 practice record holds none.
     const savedAny = (list) => list.some((id) => tickets.some((ticket) => ticket.id === id));
     const ids = Array.from(new Set(Object.keys(TICKETS_BY_LAB).filter((labKey) => cardKeys.has(labKey) && (labKey === key || savedAny(ticketsFor(labKey)))).flatMap(ticketsFor)));
     return ids.flatMap((id) => {
@@ -773,7 +773,7 @@
     const describe = (vm) => `${VM_IMAGES[vm.image] || vm.image || 'no image'} · ${vm.memoryGb} GB · ${vm.cores} cores · ${vm.diskGb} GB ${vm.diskType === 'fixed' ? 'fixed' : 'dynamic'} disk · ${vm.network} · ${vm.installed ? 'installed' : 'not installed'}`;
     const pings = (vm) => (Array.isArray(vm.pings) ? vm.pings : []).map((p) => `${p.to} on ${p.mode || '?'}: ${p.ok ? 'replies' : 'timed out'}`);
     const client = find('NS-TEST-W11');
-    // Lab 4.2 moves the client to Internal on purpose, so its network isn't checked there.
+    // Lab 4.10 moves the client to Internal on purpose, so its network isn't checked there.
     const fields = Object.keys(VM_TARGET).filter((field) => ctx.row.lab_key === 'lab-its-02-vm-build' || field !== 'network');
     const checks = fields.map((field) => ({
       label: `NS-TEST-W11 ${field}`, expected: String(VM_TARGET[field]),
@@ -806,7 +806,7 @@
       sections: practiceCompletionSections,
     });
   });
-  // Module 4's Lab 4.4 (from 2026-11-23): a practice-set completion; an
+  // Module 4's Lab 4.12 (from 2026-11-23): a practice-set completion; an
   // earlier walkthrough attempt keeps its HD-2112 sheet.
   AdminSubmissionSheet.register('lab-its-02-print-spooler', {
     title: TITLES['lab-its-02-print-spooler'],

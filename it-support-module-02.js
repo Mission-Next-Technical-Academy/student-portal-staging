@@ -1,25 +1,31 @@
 /* Module 4 (key its-02) — IT Help Desk & Career Accelerator ('it-support').
  * Fictional org, tickets and policy text; no real systems are involved.
  *
- * This file holds the Learn It content and the code that draws it:
+ * This file holds the Learn It content and Module 4's labs:
  *   - Lesson 4.1: Reading 1 (virtualization and the cloud), with a diagram
  *     and the cloud models card sort.
  *   - Lesson 4.2: what to know before you build (network modes, snapshots,
- *     servers), "Your first commands" with the commands table, and the
- *     Lesson 4.2 check (not graded; it saves only that it was completed).
- *   - Lesson 4.3: Reading 2 (docks, monitors, peripherals, battery safety),
- *     Reading 2b (the parts inside a computer, with the 5.4 symptom table;
- *     its "Mark as done" key is its-02-reading-2b) and the Hardware check
- *     (eight questions, complete at 6 of 8; saved with the other checks).
- *   - Lesson 4.4: Reading 3 (printers, in the right order, with a printer
- *     care section; it gets no key of its own). The A+ check
- *     (seven questions, all four lessons) is filed with this lesson.
+ *     servers) and "Your first commands" with the commands table. It has no
+ *     "Reading N" heading; its saved done mark is its-02-reading-1b.
+ *   - Lessons 4.3 and 4.4: the filed lesson its-02-lesson-03 holds Reading 2
+ *     (docks, monitors, peripherals, battery safety) and Reading 2b (the parts
+ *     inside a computer, with the 5.4 symptom table; its done mark is
+ *     its-02-reading-2b).
+ *   - Lesson 4.5: Reading 3 (printers, in the right order, with a printer
+ *     care section).
+ *   - Knowledge Checks 4.6 (virtual machines), 4.7 (hardware) and 4.8 (A+),
+ *     each a screen of its own, with a 70% pass mark.
  *   - The labs' state and cards, drawn further down this file.
  *
- * Block types (its02Blocks): h (sub-heading), h5 (a smaller heading under
- * it), p, ul, ol, note ({ title, text }), table ({ caption, head, rows }),
- * diagram (a key of ITS02_DIAGRAMS), cardsort (the cloud models card sort)
- * and check (a key of ITS02_CHECKS). In p, ul, ol and table text, **...** is
+ * The shared engine (it-support-learn-engine.js) draws Module Home, the
+ * lessons one page at a time (pages: it-support-module-02-player.js), the
+ * Knowledge Check screens and the Prove It screen from this data.
+ *
+ * Block types (HdeskLearn's blocks): h (sub-heading), h5 (a smaller heading
+ * under it), p, ul, ol, note ({ title, text }), table ({ caption, head, rows })
+ * and diagram (a key of ITS02_DIAGRAMS). cardsort and check blocks are not
+ * drawn by the engine: the card sort is a part of the player's data and each
+ * check is a Knowledge Check step. In p, ul, ol and table text, **...** is
  * emphasized and `...` is inline code. bin/its-curriculum-check.js reads each
  * lesson's title and minutes from this file: they must match portal/data.js.
  */
@@ -76,7 +82,7 @@ const ITS02_LESSONS = [
       { p: 'For support, SaaS means the vendor fixes the service. So your first job is telling a vendor outage from a problem on the user’s own computer.' },
       { cardsort: true },
     ],
-    comingUp: 'Build NS-TEST-W11, a Windows client VM, step by step in the simulator (Lab 4.1).',
+    comingUp: 'Build NS-TEST-W11, a Windows client VM, step by step in the simulator (Lab 4.9).',
   },
   {
     id: 'its-02-lesson-02', number: '4.2', icon: 'ri-history-line',
@@ -108,7 +114,7 @@ const ITS02_LESSONS = [
         'A parameter starts with a dash and narrows the command: `-Name`, `-PrinterName`, `-Port`.',
         'The pipe `|` hands one command’s result to the next: `Get-Printer -Name NS-HR-LABEL01 | Format-List Name, PortName, DriverName` gets one printer, then lists three facts about it.',
         'Read the output for the one line that answers your question, and copy that line into your work note as evidence.',
-        'Your first command is `ping` followed by an address, typed in a VM’s console in Lab 4.2: it asks another machine to answer.',
+        'Your first command is `ping` followed by an address, typed in a VM’s console in Lab 4.10: it asks another machine to answer.',
         'In the simulator, PowerShell opens from the ticket, already connected to the user’s computer. It is a training shell: if it doesn’t know a command it says so and lists the ones it supports.',
       ] },
       { table: {
@@ -128,19 +134,19 @@ const ITS02_LESSONS = [
       { p: 'In this module the coach shows each command in full, so you can type it exactly.' },
       { check: 'build' },
     ],
-    comingUp: 'Snapshot your client VM, build a server VM, ping both ways and help a user on a virtual desktop (Lab 4.2).',
+    comingUp: 'Snapshot your client VM, build a server VM, ping both ways and help a user on a virtual desktop (Lab 4.10).',
   },
   {
     id: 'its-02-lesson-03', number: '4.3', icon: 'ri-hard-drive-2-line',
     title: 'Windows Device & Storage Management', minutes: 90,
-    learn: [
-      'Work out why everything on a dock is dead, starting where the power comes in',
-      'Check a webcam, headset or Bluetooth device in the right order',
-      'Handle a swollen battery safely',
-      'Name the parts inside a computer and say what a laptop or phone symptom points to',
-    ],
+    // This filed lesson holds Readings 2 (Lesson 4.3) and 2b (Lesson 4.4): each
+    // reading's What You'll Learn lines sit on its heading block.
     blocks: [
-      { h: 'Reading 2 · Docks, Monitors, Peripherals and Battery Safety' },
+      { h: 'Reading 2 · Docks, Monitors, Peripherals and Battery Safety', learn: [
+        'Work out why everything on a dock is dead, starting where the power comes in',
+        'Check a webcam, headset or Bluetooth device in the right order',
+        'Handle a swollen battery safely',
+      ] },
       { h5: 'Docks and Monitors' },
       { p: 'A **docking station** adds power, monitors, Ethernet and USB through one cable. A **port replicator** is simpler.' },
       { p: '**USB-C is a shape.** Whether it carries video or charging depends on the port. Thunderbolt ports (lightning-bolt icon) do everything.' },
@@ -168,7 +174,9 @@ const ITS02_LESSONS = [
       { h5: 'Battery Safety' },
       { p: 'A **swollen battery** is a fire risk. Signs: a lifted trackpad, gaps in the case, heat. The user saves their work, unplugs, shuts down, and puts the device on a hard surface. The battery is then replaced. It is never charged or pressed on.' },
       { p: '**ESD:** static can kill parts, so anyone opening a device wears a wrist strap. Desk-side work like this is Tier 2, or follows a KB article.' },
-      { h: 'Reading 2b · Inside the Computer: Parts a Tier 1 Technician Names and Checks' },
+      { h: 'Reading 2b · Inside the Computer: Parts a Tier 1 Technician Names and Checks', learn: [
+        'Name the parts inside a computer and say what a laptop or phone symptom points to',
+      ] },
       { p: 'You won’t open many cases at Northstar: work inside a computer goes to Desktop Support. But you’ll name parts on every hardware ticket, read their specs in the asset record, and tell a user what’s happening. This lesson gives you the words.' },
       { p: '**The board and the brain.**' },
       { ul: [
@@ -241,9 +249,8 @@ const ITS02_LESSONS = [
         ],
       } },
     ],
-    // Drawn after the last reading, so "Mark as done" stays at the end of Reading 2b.
-    after: [{ check: 'hardware' }],
-    comingUp: 'Fix a dock and a camera problem in Lab 4.3, then work four more tickets in Lab 4.4.',
+    // Reading 2b ends this filed lesson, so this line shows on Lesson 4.4's Done card only (comingUpOnLast).
+    comingUp: 'In Lab 4.11, fix camera, monitor and printer problems. Then work four more tickets in Lab 4.12.',
   },
   {
     id: 'its-02-lesson-04', number: '4.4', icon: 'ri-printer-line',
@@ -289,7 +296,7 @@ const ITS02_LESSONS = [
       { h5: 'Print Quality' },
       { p: 'Smears, streaks, faded or blank pages are usually a supply or a part. The printer’s **supplies page** shows what’s low. Hardware repairs go to the print vendor.' },
     ],
-    comingUp: 'Take the A+ check below, then fix a stuck queue and an offline printer in Lab 4.3.',
+    comingUp: 'Take the three Knowledge Checks. Then, in Lab 4.11, fix a stuck queue and an offline printer, and add a printer by its address.',
   },
 ];
 
@@ -319,10 +326,17 @@ const ITS02_CARD_SORT = {
   ],
 };
 
+/* Steps 4.6, 4.7 and 4.8: three Knowledge Checks, each a screen of its own
+ * (drawn by the engine; its h1 adds the step number). Each passes at 70% and
+ * saves to its own completed and completed-at fields. The student answers every
+ * question with no feedback, submits, then sees every result at once: a right
+ * answer shows its why line, a wrong answer its ifWrong line, which never names
+ * or hints at the right answer. ifWrong has null on the right answer. The
+ * engine shows the questions and each question's choices in a random order on
+ * every attempt, so no choice may depend on its place. */
 const ITS02_CHECKS = {
   build: {
-    title: 'Lesson 4.2 check',
-    intro: 'Four questions on virtual machines. Not graded: it’s complete when you’ve worked through all four.',
+    title: 'Knowledge Check: Virtual Machines',
     questions: [
       { q: 'Which network mode lets two VMs talk only to each other?',
         choices: ['NAT', 'Host-only', 'Internal', 'Bridged'], answer: 2,
@@ -335,19 +349,17 @@ const ITS02_CHECKS = {
       { q: 'Is a snapshot a backup?',
         choices: ['Yes, it protects you if the disk fails', 'Yes, as long as you take one every day', 'No, it only works on a server VM', 'No, it lives on the same disk as the VM'], answer: 3,
         why: 'A snapshot is a checkpoint before a risky change. It lives on the same disk as the VM, so a failed disk takes both.',
-        ifWrong: ['A real backup protects you if the original is lost. Ask where this copy is kept, and what happens to it if that disk fails.', 'Taking one more often doesn’t make it safer. Ask where each copy is kept.', 'Snapshots work on client VMs and server VMs alike, so that isn’t the reason.', null] },
+        ifWrong: ['Taking a snapshot does not protect you from a failed disk.', 'How often you take one does not change what it can protect you from.', 'Snapshots work on client VMs and server VMs alike.', null] },
       { q: 'Two VMs can’t reach each other. What do you check first?',
         choices: ['The host’s free disk space', 'Their network mode', 'The name of each snapshot', 'The install image each VM was built from'], answer: 1,
         why: 'The network mode decides who a VM can reach. Two VMs set to modes that don’t connect them can’t talk, however well each one runs.',
         ifWrong: ['Free disk space affects whether a VM can start or grow. It doesn’t decide who a running VM can reach.', null, 'A snapshot’s name is only a label. It has no effect on the network.', 'The install image only matters while the VM is being built. It doesn’t decide who the VM can reach afterwards.'] },
     ],
   },
-  // Lesson 4.3, after Reading 2b. Eight questions, one per hardware topic
-  // (A+ Core 1: 1.2, 3.1, 3.3, 3.4, 3.5, 3.6, 3.8, 5.4). Authored answers B D C A
-  // D A C B; the page shuffles the options on every attempt.
+  // Eight questions, one per hardware topic (A+ Core 1: 1.2, 3.1, 3.3, 3.4,
+  // 3.5, 3.6, 3.8, 5.4), on the parts in Lesson 4.4 and the printer care in 4.5.
   hardware: {
-    title: 'Hardware check',
-    intro: 'Eight questions on the parts in Lesson 4.4 and the printer care in Lesson 4.5, so read that lesson first if you haven’t yet. It’s complete when 6 of your first answers are right. You can do it again as often as you like: the answers move each time.',
+    title: 'Knowledge Check: Hardware',
     questions: [
       { q: 'Which laptop feature lets a user sign in with a fingerprint?',
         choices: ['NFC', 'A biometric reader', 'A webcam privacy shutter', 'A smart card reader'], answer: 1,
@@ -380,17 +392,17 @@ const ITS02_CHECKS = {
       { q: 'Since an app update, a user’s phone battery is empty by midday and the phone feels warm. What first?',
         choices: ['Replace the phone', 'Check battery use by app, then update, restrict or remove the app using it', 'Factory reset the phone', 'Turn off Wi-Fi permanently'], answer: 1,
         why: 'The update points at one app working in the background; battery use by app shows which.',
-        ifWrong: ['Nothing points at the hardware.', null, 'A reset wipes everything for one app’s problem.', 'Wi-Fi isn’t the cause, and the user needs it.'] },
+        ifWrong: ['Nothing points at the hardware.', null, 'A reset wipes everything before anyone knows the cause.', 'Wi-Fi isn’t the cause, and the user needs it.'] },
     ],
   },
+  // Seven questions in the style of the A+ Core 1 exam, on Lessons 4.1 to 4.5.
   aplus: {
-    title: 'A+ check',
-    intro: 'Seven questions in the style of the A+ Core 1 exam, on all four lessons. It’s complete when 5 of your first answers are right.',
+    title: 'Knowledge Check: A+',
     questions: [
       { q: 'A company wants to run many servers directly on bare-metal hardware with the best performance. Which should it use?',
         choices: ['Type 2 hypervisor', 'Type 1 hypervisor', 'Container runtime', 'Emulator'], answer: 1,
         why: 'A Type 1 hypervisor runs straight on the server’s hardware with no ordinary operating system underneath, so nothing else takes a share of the performance (Lesson 4.1).',
-        ifWrong: ['A Type 2 hypervisor is an app on a normal OS, so that OS sits between it and the hardware.', null, 'A container runtime packages single apps that share one OS. It doesn’t run whole servers on bare metal.', 'An emulator imitates different hardware in software, which is slower, not faster.'] },
+        ifWrong: ['That kind runs as an app, which adds a layer that costs performance.', null, 'A container runtime packages single apps that share one OS. It doesn’t run whole servers on bare metal.', 'An emulator imitates different hardware in software, which is slower, not faster.'] },
       { q: 'A company pays for email and office apps that the provider fully manages. Which model is this?',
         choices: ['IaaS', 'PaaS', 'SaaS', 'DaaS'], answer: 2,
         why: 'A finished app you just use, with the provider running everything behind it, is SaaS. Microsoft 365 is the example (Lesson 4.1).',
@@ -402,11 +414,11 @@ const ITS02_CHECKS = {
       { q: 'A user connects a laptop to a desk dock and nothing attached to the dock works, but the laptop does. What should be checked first?',
         choices: ['Monitor drivers', 'The dock’s power and connection', 'Reinstall Windows', 'Replace the monitors'], answer: 1,
         why: 'When everything attached to a dock is dead, start with what they all share: the dock’s power and light, then its cable and port (Lesson 4.3).',
-        ifWrong: ['A driver problem wouldn’t take out the keyboard and both monitors at the same moment.', null, 'The laptop is working, so Windows isn’t the problem.', 'Two monitors and a keyboard failing together points at the dock, not at the monitors.'] },
+        ifWrong: ['A driver problem wouldn’t take out the keyboard and both monitors at the same moment.', null, 'The laptop is working, so Windows isn’t the problem.', 'New monitors would not explain why other attached things stopped at the same moment.'] },
       { q: 'A user’s phone case is bulging and the device is hot. What should the technician do first?',
         choices: ['Run a battery calibration', 'Power it down, stop charging it, and arrange safe replacement and disposal', 'Update the OS', 'Replace the charger'], answer: 1,
         why: 'A swollen battery is a fire risk: power it down, stop charging it, and have it replaced and disposed of safely (Lesson 4.3).',
-        ifWrong: ['Calibration keeps a damaged battery in use.', null, 'Software can’t fix a battery that is physically swelling.', 'The charger isn’t the fault, and charging a swollen battery adds to the risk.'] },
+        ifWrong: ['Calibration keeps a damaged battery in use.', null, 'Software can’t fix a battery that is physically swelling.', 'A different charger does nothing for a case that is already bulging.'] },
       { q: 'A new printer prints pages of random symbols. What is the most likely cause?',
         choices: ['Low toner', 'Incorrect print driver', 'Faulty fuser', 'Paper jam'], answer: 1,
         why: 'The driver translates the document into the printer’s language. The wrong driver prints symbols (Lesson 4.5).',
@@ -429,19 +441,20 @@ const ITS02_LAB24_KEY = 'lab-its-02-print-spooler';
 // submitted), its name, prompt, and the Resubmit label used when faculty
 // return it.
 const ITS02_EVIDENCE_LABS = {
-  [ITS02_LAB21_KEY]: { fields: ['evDesktop', 'evVmSettings'], label: 'Lab 4.1', pendingText: 'Finish Lab 4.1 in the simulator to complete this lab.', resubmitLabel: 'Resubmit Lab 4.1' },
-  [ITS02_LAB22_KEY]: { fields: ['evSnapshot', 'evPing1', 'evPing2'], label: 'Lab 4.2', pendingText: 'Finish Lab 4.2 in the simulator to complete this lab.', resubmitLabel: 'Resubmit Lab 4.2' },
+  [ITS02_LAB21_KEY]: { fields: ['evDesktop', 'evVmSettings'], label: 'Lab 4.9', pendingText: 'Finish Lab 4.9 in the simulator to complete this lab.', resubmitLabel: 'Resubmit Lab 4.9' },
+  [ITS02_LAB22_KEY]: { fields: ['evSnapshot', 'evPing1', 'evPing2'], label: 'Lab 4.10', pendingText: 'Finish Lab 4.10 in the simulator to complete this lab.', resubmitLabel: 'Resubmit Lab 4.10' },
 };
 const ITS02_EVIDENCE_FIELD_BY_INPUT = {
   'its02-ev-desktop': 'evDesktop', 'its02-ev-vmsettings': 'evVmSettings',
   'its02-ev-snapshot': 'evSnapshot', 'its02-ev-ping1': 'evPing1', 'its02-ev-ping2': 'evPing2',
 };
-// Each coached lab runs its own coach in the simulator, and Lab 4.4 is the
+// Students see the labs as Labs 4.9 to 4.12 (their step numbers on Module Home;
+// the keys and the section ids its02-lab-2-1 to 2-4 are older). Each coached lab runs its own coach in the simulator, and Lab 4.12 is the
 // practice set ?practice=its-02. The VM labs are checked, not graded.
 const ITS02_COACH_LABS = {
-  'hd-m02-vm': { labKey: ITS02_LAB21_KEY, label: 'Lab 4.1', start: 'Start Lab 4.1 in the simulator', section: 'its02-lab-2-1' },
-  'hd-m02-server': { labKey: ITS02_LAB22_KEY, label: 'Lab 4.2', start: 'Start Lab 4.2 in the simulator', section: 'its02-lab-2-2' },
-  'hd-m02': { labKey: ITS02_LAB23_KEY, label: 'Lab 4.3', start: 'Start Lab 4.3 walkthrough', section: 'its02-lab-2-3' },
+  'hd-m02-vm': { labKey: ITS02_LAB21_KEY, label: 'Lab 4.9', start: 'Start Lab 4.9 in the simulator', section: 'its02-lab-2-1' },
+  'hd-m02-server': { labKey: ITS02_LAB22_KEY, label: 'Lab 4.10', start: 'Start Lab 4.10 in the simulator', section: 'its02-lab-2-2' },
+  'hd-m02': { labKey: ITS02_LAB23_KEY, label: 'Lab 4.11', start: 'Start Lab 4.11 walkthrough', section: 'its02-lab-2-3' },
 };
 const ITS02_COACH_INCOMPLETE = 'Your lab wasn’t saved: it isn’t finished yet. Your work is still in the simulator. Finish every step there, then press Finish again.';
 // The student's practice VMs, saved beside this page's own state (ui/helpdesk.js VM screen).
@@ -450,12 +463,11 @@ const ITS02_PRACTICE_TICKETS = ['HD-2169', 'HD-2170', 'HD-2171', 'HD-2172'];
 const ITS02_WALKTHROUGH_LAB_KEYS = [ITS02_LAB23_KEY];
 // Module 4's Prove It (?prove=its-02). It gates Module 4's completion.
 const ITS02_PROVE_KEY = 'lab-its-02-prove-it';
-const ITS02_ALL_LAB_KEYS = [ITS02_LAB21_KEY, ITS02_LAB22_KEY, ITS02_LAB23_KEY, ITS02_LAB24_KEY, ITS02_PROVE_KEY];
 const ITS02_WALKTHROUGH_START = ITS02_COACH_LABS['hd-m02'].start;
 
 // Saved to the account with the labs' state: the earlier evidence files'
-// names, whether a coach was started, and when the card sort and the two
-// checks were completed. Never answers or a score.
+// names, whether a coach was started, and when the card sort and the three
+// Knowledge Checks were passed. Never answers or a score.
 const ITS02_DEFAULT_STATE = {
   evDesktop: null, evVmSettings: null,
   evSnapshot: null, evPing1: null, evPing2: null,
@@ -467,23 +479,18 @@ const ITS02_DEFAULT_STATE = {
 };
 
 let its02State = null;
-// The readings' "Mark as done" keys are its-02-reading-<n> (itsReadingKey).
-const ITS02_READING_NUMBERS = itsReadingNumbersIn(ITS02_LESSONS.flatMap((lesson) => lesson.blocks));
+// The lessons' done marks are its-02-reading-<id> (itsReadingKey): 1, 1b, 2, 2b
+// and 3, saved by the engine (Lesson 4.2 is 1b, named by its heading below).
 let its02User = null;
-itsReadingsRegister('its-02', () => its02User, () => its02RefreshRail());
 
-function its02Load(user) {
-  // Check and card sort picks live in page memory: a different student
-  // signing in without a reload starts them fresh.
-  const userId = user && user.userId;
-  if (userId !== its02PicksUser) {
-    its02PicksUser = userId;
-    its02ResetPicks();
-  }
+// Called by the engine on every draw (HdeskLearn: its page memory and the
+// checks' confirmed state follow the student signed in). options.onResult
+// hears a resend of this browser's unconfirmed save (LabRuntime.loadCaseState).
+function its02Load(user, options) {
   its02User = user;
   // Saved to the student's account (module_progress.case_state), so added-file
   // names come back in any browser after sign-in.
-  its02State = LabRuntime.loadCaseState(ITS02_LAB_ID, 'its-02', user, ITS02_DEFAULT_STATE);
+  its02State = LabRuntime.loadCaseState(ITS02_LAB_ID, 'its-02', user, ITS02_DEFAULT_STATE, options);
   // The simulator's popup message is the only way a walkthrough is recorded;
   // a return by link only shows that it wasn't (see itsNoteCoachReturn).
   Object.keys(ITS02_COACH_LABS).forEach((coachId) => itsNoteCoachReturn(user, coachId, [ITS02_COACH_LABS[coachId].labKey]));
@@ -496,7 +503,6 @@ function its02Load(user) {
     .then((changed) => {
       if (!changed || its02User !== user) return;
       Object.keys(ITS02_EVIDENCE_LABS).forEach(its02RenderEvidenceLab);
-      its02RenderHeroStatus();
     });
   if (typeof markModuleContentOpened === 'function') markModuleContentOpened(user, 'it-support', 'its-02');
   return its02State;
@@ -525,8 +531,9 @@ function its02Save(onResult) {
 /* Each diagram is drawn as inline SVG from the data below: a wide layout and
  * a narrow (phone) one, switched by a container query in the stylesheet. The
  * look comes from Module 1's its01-dg-* classes and follows the page's theme
- * variables; its02-dg-warn is the red battery strip. Words are spec
- * section 6's. */
+ * variables; its02-dg-warn is the red battery strip. Text is laid out at the
+ * engine's sizes (HdeskLearn.DG), which its stylesheet sets: 16 px at 1,280 px
+ * wide, and 16 px or more on a phone. Words are spec section 6's. */
 const ITS02_DIAGRAMS = {
   cloud: {
     title: 'One real computer, many virtual ones',
@@ -595,74 +602,44 @@ function its02DiagramWords(key) {
   return `Four boxes with arrows between them, and numbered steps under the box each acts on. ${hops}.`;
 }
 
-// Splits text into lines of at most max characters, at word breaks.
-function its02Wrap(text, max) {
-  const lines = [];
-  let line = '';
-  String(text).split(/\s+/).forEach((word) => {
-    if (line && (line.length + 1 + word.length) > max) { lines.push(line); line = word; } else line = line ? `${line} ${word}` : word;
-  });
-  if (line) lines.push(line);
-  return lines;
+// The engine's text sizes, by layout (HdeskLearn.DG), and its box drawing.
+// A box with warn: true gets the red outline (its02-dg-warn).
+const ITS02_DG = HdeskLearn.DG;
+const its02BoxHeight = HdeskLearn.svg.boxHeight;
+function its02Box(box, x, y, w, h, g) {
+  const drawn = HdeskLearn.svg.box(box, x, y, w, h, g);
+  return box.warn ? drawn.replace('its01-dg-box', 'its01-dg-box its02-dg-warn') : drawn;
 }
-
-const ITS02_DG = { pad: 12, title: 15, text: 13, lh: 18, charW: 0.56 };
-
-// One box's wrapped lines: [{ text, cls, dy }], laid out for width w.
-function its02BoxLines(box, w) {
-  const inner = w - ITS02_DG.pad * 2;
-  const titleMax = Math.max(6, Math.floor(inner / (ITS02_DG.title * ITS02_DG.charW)));
-  const textMax = Math.max(6, Math.floor(inner / (ITS02_DG.text * ITS02_DG.charW)));
-  const out = [];
-  let dy = 0;
-  const push = (text, cls) => { out.push({ text, cls, dy }); dy += ITS02_DG.lh; };
-  its02Wrap(box.title || '', titleMax).forEach((text) => { if (text) push(text, 'its01-dg-title'); });
-  if (box.text) its02Wrap(box.text, textMax).forEach((text) => push(text, 'its01-dg-text'));
-  return out;
-}
-function its02BoxHeight(box, w) {
-  const lines = its02BoxLines(box, w);
-  const used = lines.length ? lines[lines.length - 1].dy + ITS02_DG.lh : 0;
-  return ITS02_DG.pad * 2 + used + 4;
-}
-function its02Box(box, x, y, w, h) {
-  const cls = box.warn ? ' its02-dg-warn' : (box.hl ? ' its01-dg-hl' : '');
-  const text = its02BoxLines(box, w).map((line) => `<text class="${line.cls}" x="${x + ITS02_DG.pad}" y="${y + ITS02_DG.pad + 14 + line.dy}">${esc(line.text)}</text>`).join('');
-  return `<rect class="its01-dg-box${cls}" x="${x}" y="${y}" width="${w}" height="${h}" rx="10"/>${text}`;
-}
-function its02Arrow(x1, y1, x2, y2, id, hl, both) {
-  const ref = `url(#${id}${hl ? '-hl' : ''})`;
-  return `<line class="its01-dg-line${hl ? ' its01-dg-line-hl' : ''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" marker-end="${ref}"${both ? ` marker-start="${ref}"` : ''}/>`;
-}
-function its02Markers(id) {
-  const marker = (suffix, cls) => `<marker id="${id}${suffix}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="${cls}" d="M0,0 L10,5 L0,10 z"/></marker>`;
-  return `<defs>${marker('', 'its01-dg-head')}${marker('-hl', 'its01-dg-head its01-dg-head-hl')}</defs>`;
-}
+const its02Arrow = HdeskLearn.svg.arrow;
+const its02Markers = HdeskLearn.svg.markers;
 function its02Svg(key, layout, width, height, body) {
-  const d = ITS02_DIAGRAMS[key];
-  return `<svg class="its01-dg-${layout}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(d.title)}" aria-describedby="its02-dg-${key}-desc" focusable="false">${body}</svg>`;
+  return HdeskLearn.svg.frame(ITS02_DIAGRAMS[key].title, `its02-dg-${key}-desc`, layout, width, height, body);
 }
 function its02Badge(n, cx, cy) {
-  return `<circle class="its01-dg-num" cx="${cx}" cy="${cy}" r="12"/><text class="its01-dg-num-text" x="${cx}" y="${cy + 5}" text-anchor="middle">${esc(n)}</text>`;
+  return `<circle class="its01-dg-num" cx="${cx}" cy="${cy}" r="14"/><text class="its01-dg-num-text" x="${cx}" y="${cy + 5}" text-anchor="middle">${esc(n)}</text>`;
 }
 // A box of the same height as its row-mates: the tallest one sets it.
-function its02RowHeight(boxes, w) { return Math.max(...boxes.map((b) => its02BoxHeight(b, w))); }
+function its02RowHeight(boxes, w, g) { return Math.max(...boxes.map((b) => its02BoxHeight(b, w, g))); }
 
 // One hypervisor stack, drawn top down: guests, then the layers from the
 // top layer to the hardware. Returns { svg, h }.
-function its02Stack(stack, x, y, w) {
-  let body = `<text class="its01-dg-title" x="${x}" y="${y + 15}">${esc(stack.title)}</text>`;
-  let top = y + 26;
+function its02Stack(stack, x, y, w, g) {
+  let body = `<text class="its01-dg-title" x="${x}" y="${y + g.title}">${esc(stack.title)}</text>`;
+  let top = y + g.title + 12;
   const gap = 8;
-  const gw = (w - gap * (stack.guests - 1)) / stack.guests;
+  // As many guests in a row as keep "Guest VM" inside its box at this text size.
+  const need = Math.ceil('Guest VM'.length * g.title * g.charW) + g.pad * 2 + 2;
+  let cols = stack.guests;
+  while (cols > 1 && (w - gap * (cols - 1)) / cols < need) cols -= 1;
+  const gw = (w - gap * (cols - 1)) / cols;
   const guest = { title: 'Guest VM', text: stack.guestText, hl: true };
-  const gh = its02BoxHeight(guest, gw);
-  for (let i = 0; i < stack.guests; i += 1) body += its02Box(guest, x + i * (gw + gap), top, gw, gh);
-  top += gh + gap;
+  const gh = its02BoxHeight(guest, gw, g);
+  for (let i = 0; i < stack.guests; i += 1) body += its02Box(guest, x + (i % cols) * (gw + gap), top + Math.floor(i / cols) * (gh + gap), gw, gh, g);
+  top += Math.ceil(stack.guests / cols) * (gh + gap);
   stack.layers.slice().reverse().forEach((layer) => {
     const box = { title: layer };
-    const h = its02BoxHeight(box, w);
-    body += its02Box(box, x, top, w, h);
+    const h = its02BoxHeight(box, w, g);
+    body += its02Box(box, x, top, w, h, g);
     top += h + gap;
   });
   return { svg: body, h: top - gap - y };
@@ -670,6 +647,7 @@ function its02Stack(stack, x, y, w) {
 
 function its02CloudSvg(layout) {
   const d = ITS02_DIAGRAMS.cloud;
+  const g = ITS02_DG[layout];
   const id = `its02-dg-cloud-${layout}-arrow`;
   let body = its02Markers(id);
   const wide = layout === 'wide';
@@ -679,52 +657,53 @@ function its02CloudSvg(layout) {
   let y = 4;
   if (wide) {
     const sw = 372;
-    const stacks = d.stacks.map((s, i) => its02Stack(s, i * (sw + 24), y, sw));
+    const stacks = d.stacks.map((s, i) => its02Stack(s, i * (sw + 24), y, sw, g));
     stacks.forEach((s) => { body += s.svg; });
     y += Math.max(...stacks.map((s) => s.h)) + 22;
   } else {
     d.stacks.forEach((s) => {
-      const drawn = its02Stack(s, x0, y, inner);
+      const drawn = its02Stack(s, x0, y, inner, g);
       body += drawn.svg;
       y += drawn.h + 20;
     });
   }
-  const cells = d.cells.map((text) => ({ text }));
+  // "IaaS: you rent..." is drawn as the model's name (title) over its words.
+  const cells = d.cells.map((cell) => ({ title: cell.slice(0, cell.indexOf(':')), text: cell.slice(cell.indexOf(': ') + 2) }));
   if (wide) {
     const cw = (inner - 24) / 3;
-    const h = its02RowHeight(cells, cw);
-    cells.forEach((c, i) => { body += its02Box(c, x0 + i * (cw + 12), y, cw, h); });
+    const h = its02RowHeight(cells, cw, g);
+    cells.forEach((c, i) => { body += its02Box(c, x0 + i * (cw + 12), y, cw, h, g); });
     y += h;
   } else {
     cells.forEach((c, i) => {
-      const h = its02BoxHeight(c, inner);
-      body += its02Box(c, x0, y, inner, h);
+      const h = its02BoxHeight(c, inner, g);
+      body += its02Box(c, x0, y, inner, h, g);
       y += h + (i < cells.length - 1 ? 8 : 0);
     });
   }
   y += 16;
   body += its02Arrow(x0 + 4, y, x0 + inner - 4, y, id, true);
-  y += 20;
+  y += g.lh;
   body += `<text class="its01-dg-label its01-dg-label-hl" x="${x0 + inner / 2}" y="${y}" text-anchor="middle">${esc(d.arrow)}</text>`;
   return its02Svg('cloud', layout, width, y + 8, body);
 }
 
 // One network-mode panel: its words, then the outside network, the host with
 // its own OS, and two VMs, with a line only where traffic can flow.
-function its02ModePanel(panel, x, y, w, id) {
-  const caption = { title: panel.text };
-  const ch = its02BoxHeight(caption, w) - ITS02_DG.pad;
-  let body = its02BoxLines(caption, w).map((line) => `<text class="its01-dg-sub" x="${x + 2}" y="${y + 14 + line.dy}">${esc(line.text)}</text>`).join('');
+function its02ModePanel(panel, x, y, w, id, g) {
+  const lines = HdeskLearn.svg.wrap(panel.text, Math.max(8, Math.floor((w - 4) / (g.text * g.charW))));
+  let body = lines.map((line, i) => `<text class="its01-dg-sub" x="${x + 2}" y="${y + g.text + i * g.lh}">${esc(line)}</text>`).join('');
+  const ch = lines.length * g.lh + 8;
   const top = y + ch;
-  const outside = { x: x + 20, y: top, w: w - 40, h: 30 };
-  const host = { x: x + 6, y: top + 56, w: w - 12, h: 118 };
-  const os = { w: 74, h: 26 }; os.x = x + (w - os.w) / 2; os.y = host.y + 24;
-  const vmW = Math.min(64, (host.w - 36) / 2);
-  const vms = [0, 1].map((i) => ({ x: i ? host.x + host.w - 12 - vmW : host.x + 12, y: host.y + 74, w: vmW, h: 30 }));
+  const outside = { x: x + 20, y: top, w: w - 40, h: 34 };
+  const host = { x: x + 6, y: top + 60, w: w - 12, h: 130 };
+  const os = { w: 92, h: 30 }; os.x = x + (w - os.w) / 2; os.y = host.y + 30;
+  const vmW = Math.min(72, (host.w - 36) / 2);
+  const vms = [0, 1].map((i) => ({ x: i ? host.x + host.w - 12 - vmW : host.x + 12, y: host.y + 84, w: vmW, h: 34 }));
   const rect = (r, cls) => `<rect class="${cls}" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="8"/>`;
-  const label = (text, r, dy = 0) => `<text class="its01-dg-label" x="${r.x + r.w / 2}" y="${r.y + r.h / 2 + 4 + dy}" text-anchor="middle">${esc(text)}</text>`;
+  const label = (text, r, dy = 0) => `<text class="its01-dg-label" x="${r.x + r.w / 2}" y="${r.y + r.h / 2 + 5 + dy}" text-anchor="middle">${esc(text)}</text>`;
   body += rect(outside, 'its01-dg-box') + label('Network / internet', outside);
-  body += rect(host, 'its01-dg-band') + `<text class="its01-dg-label" x="${host.x + 8}" y="${host.y + 15}">Host</text>`;
+  body += rect(host, 'its01-dg-band') + `<text class="its01-dg-label" x="${host.x + 8}" y="${host.y + 20}">Host</text>`;
   body += rect(os, 'its01-dg-box') + label('Host OS', os);
   vms.forEach((vm) => { body += rect(vm, 'its01-dg-box its01-dg-hl') + label('VM', vm); });
   const vmTop = (vm) => [vm.x + vm.w / 2, vm.y];
@@ -740,22 +719,29 @@ function its02ModePanel(panel, x, y, w, id) {
     body += line([vms[0].x + vms[0].w, vms[0].y + vms[0].h / 2], [vms[1].x, vms[1].y + vms[1].h / 2]);
     if (panel.mode === 'hostonly') vms.forEach((vm) => { body += line(vmTop(vm), osBottom); });
   }
-  return { svg: body, h: ch + 56 + 118 };
+  return { svg: body, h: ch + 60 + 130 };
 }
 
+// Wide: two panels across, two rows. Narrow: one column.
 function its02ModesSvg(layout) {
   const d = ITS02_DIAGRAMS.modes;
+  const g = ITS02_DG[layout];
   const id = `its02-dg-modes-${layout}-arrow`;
   let body = its02Markers(id);
   if (layout === 'wide') {
-    const w = 180, gap = 16;
-    const drawn = d.panels.map((p, i) => its02ModePanel(p, i * (w + gap), 4, w, id));
-    drawn.forEach((p) => { body += p.svg; });
-    return its02Svg('modes', layout, 4 * w + 3 * gap, 4 + Math.max(...drawn.map((p) => p.h)) + 6, body);
+    const w = 372, gap = 24;
+    let y = 4;
+    for (let row = 0; row < d.panels.length; row += 2) {
+      const pair = d.panels.slice(row, row + 2);
+      const h = Math.max(...pair.map((p) => its02ModePanel(p, 0, 0, w, id, g).h));
+      pair.forEach((p, i) => { body += its02ModePanel(p, i * (w + gap), y, w, id, g).svg; });
+      y += h + 22;
+    }
+    return its02Svg('modes', layout, 2 * w + gap, y - 12, body);
   }
   let y = 4;
   d.panels.forEach((p) => {
-    const drawn = its02ModePanel(p, 10, y, 300, id);
+    const drawn = its02ModePanel(p, 10, y, 300, id, g);
     body += drawn.svg;
     y += drawn.h + 22;
   });
@@ -764,57 +750,62 @@ function its02ModesSvg(layout) {
 
 function its02DockSvg(layout) {
   const d = ITS02_DIAGRAMS.dock;
+  const g = ITS02_DG[layout];
   const id = `its02-dg-dock-${layout}-arrow`;
   let body = its02Markers(id);
-  const strip = { text: d.strip, warn: true };
+  // The warning's first sentence is the strip's title, the rest its words.
+  const cut = d.strip.indexOf('. ') + 1;
+  const strip = { title: d.strip.slice(0, cut), text: d.strip.slice(cut + 1), warn: true };
   if (layout === 'wide') {
-    const w = 136, gap = 22, width = 5 * w + 4 * gap;
-    const h = its02RowHeight(d.steps, w);
+    const w = 138, gap = 22, width = 5 * w + 4 * gap;
+    const h = its02RowHeight(d.steps, w, g);
     d.steps.forEach((s, i) => {
       const x = i * (w + gap);
-      body += its02Box(s, x, 4, w, h);
+      body += its02Box(s, x, 4, w, h, g);
       if (i) body += its02Arrow(x - gap + 3, 4 + h / 2, x - 3, 4 + h / 2, id);
     });
-    const sh = its02BoxHeight(strip, width);
-    body += its02Box(strip, 0, 4 + h + 22, width, sh);
+    const sh = its02BoxHeight(strip, width, g);
+    body += its02Box(strip, 0, 4 + h + 22, width, sh, g);
     return its02Svg('dock', layout, width, 4 + h + 22 + sh + 4, body);
   }
   const x = 10, w = 300;
   let y = 4;
   d.steps.forEach((s, i) => {
     if (i) { body += its02Arrow(x + w / 2, y + 3, x + w / 2, y + 21, id); y += 24; }
-    const h = its02BoxHeight(s, w);
-    body += its02Box(s, x, y, w, h);
+    const h = its02BoxHeight(s, w, g);
+    body += its02Box(s, x, y, w, h, g);
     y += h;
   });
   y += 20;
-  const sh = its02BoxHeight(strip, w);
-  body += its02Box(strip, x, y, w, sh);
+  const sh = its02BoxHeight(strip, w, g);
+  body += its02Box(strip, x, y, w, sh, g);
   return its02Svg('dock', layout, 320, y + sh + 4, body);
 }
 
 // A numbered fix step: a badge beside a highlighted box.
-function its02PrintStep(step, x, y, w) {
+function its02PrintStep(step, x, y, w, g) {
   const box = { text: step.text, hl: true };
-  const h = its02BoxHeight(box, w - 30);
-  return { svg: `${its02Badge(step.n, x + 12, y + h / 2)}${its02Box(box, x + 30, y, w - 30, h)}`, h };
+  const h = its02BoxHeight(box, w - 34, g);
+  return { svg: `${its02Badge(step.n, x + 14, y + h / 2)}${its02Box(box, x + 34, y, w - 34, h, g)}`, h };
 }
 
+// Wide: the four stops in a row, with each stop's fix steps under it.
 function its02PrintSvg(layout) {
   const d = ITS02_DIAGRAMS.print;
+  const g = ITS02_DG[layout];
   const id = `its02-dg-print-${layout}-arrow`;
   let body = its02Markers(id);
   if (layout === 'wide') {
     const w = 174, gap = 24, width = 4 * w + 3 * gap;
-    const h = its02RowHeight(d.hops, w);
+    const h = its02RowHeight(d.hops, w, g);
     let bottom = 4 + h;
     d.hops.forEach((hop, i) => {
       const x = i * (w + gap);
-      body += its02Box(hop, x, 4, w, h);
+      body += its02Box(hop, x, 4, w, h, g);
       if (i) body += its02Arrow(x - gap + 3, 4 + h / 2, x - 3, 4 + h / 2, id);
       let y = 4 + h + 18;
       (hop.steps || []).forEach((step) => {
-        const drawn = its02PrintStep(step, x, y, w);
+        const drawn = its02PrintStep(step, x, y, w, g);
         body += drawn.svg;
         y += drawn.h + 10;
       });
@@ -826,12 +817,12 @@ function its02PrintSvg(layout) {
   let y = 4;
   d.hops.forEach((hop, i) => {
     if (i) { body += its02Arrow(x + w / 2, y + 3, x + w / 2, y + 21, id); y += 24; }
-    const h = its02BoxHeight(hop, w);
-    body += its02Box(hop, x, y, w, h);
+    const h = its02BoxHeight(hop, w, g);
+    body += its02Box(hop, x, y, w, h, g);
     y += h;
     (hop.steps || []).forEach((step) => {
       y += 10;
-      const drawn = its02PrintStep(step, x + 16, y, w - 16);
+      const drawn = its02PrintStep(step, x + 16, y, w - 16, g);
       body += drawn.svg;
       y += drawn.h;
     });
@@ -841,274 +832,40 @@ function its02PrintSvg(layout) {
 
 const ITS02_DIAGRAM_DRAW = { cloud: its02CloudSvg, modes: its02ModesSvg, dock: its02DockSvg, print: its02PrintSvg };
 
-function its02Diagram(key) {
-  const d = ITS02_DIAGRAMS[key];
-  const draw = ITS02_DIAGRAM_DRAW[key];
-  if (!d || !draw) return '';
-  return `<figure class="its01-dg" data-its02-diagram="${esc(key)}">
-    <p class="its01-dg-heading">${esc(d.title)}</p>
-    ${draw('wide')}
-    ${draw('narrow')}
-    <p class="its01-sr-only" id="its02-dg-${esc(key)}-desc">${esc(its02DiagramWords(key))}</p>
-    <figcaption>${esc(d.caption)}</figcaption>
-  </figure>`;
-}
 
-/* ------------------------------------------------------------- Lessons */
+/* ------------------------------------------------- The cloud models card sort */
 
-// Escaped text; **...** becomes emphasized text and `...` inline code. Both
-// run on the escaped text, so no markup gets in.
-function its02Text(text) {
-  return esc(text)
-    .replace(/`([^`]+)`/g, '<code class="its02-code">$1</code>')
-    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-}
-
-function its02Table(table) {
-  const caption = esc(table.caption);
-  const head = table.head.map((cell) => `<th scope="col">${esc(cell)}</th>`).join('');
-  const rows = table.rows.map((row) => `<tr>${row.map((cell) => `<td>${its02Text(cell)}</td>`).join('')}</tr>`).join('');
-  return `<div class="its10-table-wrap" tabindex="0" role="region" aria-label="${caption}"><table class="its10-table"><caption>${caption}</caption><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
-}
-
-function its02Blocks(blocks) {
-  return blocks.map((block) => {
-    if (block.h) return `<h4>${esc(itsLessonTitle(4, block.h))}</h4>`;
-    if (block.h5) return `<h5>${esc(block.h5)}</h5>`;
-    if (block.p) return `<p>${its02Text(block.p)}</p>`;
-    if (block.ul) return `<ul>${block.ul.map((item) => `<li>${its02Text(item)}</li>`).join('')}</ul>`;
-    if (block.ol) return `<ol>${block.ol.map((item) => `<li>${its02Text(item)}</li>`).join('')}</ol>`;
-    if (block.table) return its02Table(block.table);
-    if (block.diagram) return its02Diagram(block.diagram);
-    if (block.cardsort) return its02CardSort();
-    if (block.check) return its02Check(block.check);
-    if (block.note) return `<div class="its01-note"><strong>${esc(block.note.title)}</strong><p>${esc(block.note.text)}</p></div>`;
-    return '';
-  }).join('');
-}
-
-function its02LessonCard(lesson) {
-  return `<details class="its01-lesson" data-its02-lesson="${esc(lesson.id)}">
-    <summary><span class="its01-lesson-icon"><i class="${esc(lesson.icon)}" aria-hidden="true"></i></span><span><strong>${esc(itsLessonCardLabel(4, lesson))} · ${esc(lesson.title)}</strong><small>${formatInstructionalMinutes(lesson.minutes)}</small></span><i class="ri-arrow-down-s-line its01-chevron" aria-hidden="true"></i></summary>
-    <div class="its01-lesson-body">
-      <h4>What You’ll Learn</h4>
-      <ul>${lesson.learn.map((item) => `<li>${esc(item)}</li>`).join('')}</ul>
-      ${itsBlocksWithReadings(lesson.blocks, its02Blocks, its02User, 'its-02')}
-      ${lesson.after ? its02Blocks(lesson.after) : ''}
-      ${lesson.comingUp ? `<div class="its01-preview"><i class="ri-arrow-right-circle-line" aria-hidden="true"></i><span><strong>Coming up in your lab:</strong> ${esc(lesson.comingUp)}</span></div>` : ''}
-    </div>
-  </details>`;
-}
-
-/* ------------------------------------------- Card sort and the two checks */
-
-/* Picks live in page memory only (a reload starts again), by the choice's
- * place in the data, never its place on screen. Only "complete" and its time
- * are saved to the account, never a pick or a score. Nothing here is a lab
- * attempt or gates anything.
- *   its02SortPicks: { cardId: [every box picked, in order] }.
- *   its02CheckAnswers[key]: { questionIndex: the first pick }, the one that counts.
- *   its02CheckPicks[key]: { questionIndex: [every pick, in order] }.
- * The card sort is complete once every card is in its box. The Lesson 4.2
- * check is complete once every question has a first answer, right or wrong.
- * The A+ check is complete when 70% or more of the first answers are right
- * (5 of 7), as on Modules 1 to 3. */
-const ITS02_LETTERS = ['A', 'B', 'C', 'D'];
+/* The card sort is a part of Lesson 4.1 (it-support-module-02-player.js). Its
+ * picks live in page memory only (a reload starts again). Only "complete" and
+ * its time are saved to the account (cardSortCompleted, cardSortCompletedAt),
+ * once every card is in its right box: never a pick or a score. Nothing here
+ * is a lab attempt or gates anything. */
 const ITS02_CHECK_PASS_TENTHS = 7;
-// Each check's saved fields and its rule for "complete".
-const ITS02_CHECK_RULES = {
-  build: { done: 'buildCheckCompleted', at: 'buildCheckCompletedAt', needsPass: false },
-  aplus: { done: 'aplusCheckCompleted', at: 'aplusCheckCompletedAt', needsPass: true },
-  // 6 of 8 (70%). reshuffle: "Start again" shows the options in a new order.
-  hardware: { done: 'hardwareCheckCompleted', at: 'hardwareCheckCompletedAt', needsPass: true, reshuffle: true },
-};
-let its02SortPicks = {};
-let its02CheckAnswers = { build: {}, aplus: {}, hardware: {} };
-let its02CheckPicks = { build: {}, aplus: {}, hardware: {} };
-let its02SaveFailed = { sort: false, build: false, aplus: false, hardware: false };
-// True while a passing activity's save is still on its way. Start again is off
-// until it settles, so a failed save can still offer Try again.
-let its02Saving = { sort: false, build: false, aplus: false, hardware: false };
-// A random seed per reshuffling check, kept in page memory. It changes on every
-// page load and every "Start again", so each attempt shows the options in a new
-// order, and it stays the same while one attempt is on screen.
-const its02NewSeed = () => Math.random().toString(36).slice(2, 10);
-let its02CheckAttempts = { hardware: its02NewSeed() };
-let its02PicksUser = null;
 
-function its02ResetPicks() {
-  its02SortPicks = {};
-  its02CheckAnswers = { build: {}, aplus: {}, hardware: {} };
-  its02CheckPicks = { build: {}, aplus: {}, hardware: {} };
-  its02SaveFailed = { sort: false, build: false, aplus: false, hardware: false };
-  its02Saving = { sort: false, build: false, aplus: false, hardware: false };
-  its02CheckAttempts = { hardware: its02NewSeed() };
+// The part's keys are sort0, sort1, sort2: the engine records each pick (the
+// box's name) under its key and tells onPart. Complete when every card's latest pick is right.
+function its02SortDone(ui) {
+  return ITS02_CARD_SORT.cards.every((card, i) => ui[`sort${i}`] === card.answer);
 }
 
-function its02Day(iso) {
-  const date = iso ? new Date(iso) : null;
-  return date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '';
-}
-
-// The order a student sees a question's choices in: shuffled from their
-// anonymous id and the question, so it differs between students and stays the
-// same for one student on every redraw and reload.
-function its02ChoiceOrder(key, index) {
-  const question = ITS02_CHECKS[key].questions[index];
-  // A reshuffling check adds its attempt seed, so the options move on every
-  // attempt; the other checks' seeds are unchanged.
-  const attempt = ITS02_CHECK_RULES[key].reshuffle ? (its02CheckAttempts[key] || '') : '';
-  const seed = `${its02User ? LabRuntime.anonymousStudentId(its02User) : ''}|its-02|${key}|${index}${attempt ? `|attempt${attempt}` : ''}`;
-  let n = 2166136261;
-  for (const ch of seed) n = Math.imul(n ^ ch.charCodeAt(0), 16777619) >>> 0;
-  const order = question.choices.map((_, c) => c);
-  for (let i = order.length - 1; i > 0; i -= 1) {
-    n = (Math.imul(n, 1664525) + 1013904223) >>> 0;
-    const j = Math.floor((n / 4294967296) * (i + 1));
-    [order[i], order[j]] = [order[j], order[i]];
-  }
-  return order;
-}
-
-function its02CheckDone(key) {
-  return ITS02_CHECKS[key].questions.every((_, i) => Object.prototype.hasOwnProperty.call(its02CheckAnswers[key], i));
-}
-// Whole numbers only, so 4.9 of 7 can never round up to a pass.
-function its02CheckPassed(key) {
-  if (!ITS02_CHECK_RULES[key].needsPass) return true;
-  const questions = ITS02_CHECKS[key].questions;
-  const right = questions.filter((question, i) => its02CheckAnswers[key][i] === question.answer).length;
-  return right * 10 >= questions.length * ITS02_CHECK_PASS_TENTHS;
-}
-// The fewest right first answers that pass: 5 of 7, 6 of 8.
-function its02CheckRightCount(key) {
-  return ITS02_CHECKS[key].questions.filter((question, i) => its02CheckAnswers[key][i] === question.answer).length;
-}
-function its02CheckNeeded(key) {
-  return Math.ceil((ITS02_CHECKS[key].questions.length * ITS02_CHECK_PASS_TENTHS) / 10);
-}
-function its02CheckCompleted(key) {
-  return Boolean(its02State && its02State[ITS02_CHECK_RULES[key].done] === true);
-}
-function its02SortDone() {
-  return ITS02_CARD_SORT.cards.every((card) => (its02SortPicks[card.id] || []).includes(card.answer));
-}
-function its02SortCompleted() {
-  return Boolean(its02State && its02State.cardSortCompleted === true);
-}
-
-function its02CheckQuestion(key, question, index) {
-  const picks = its02CheckPicks[key][index] || [];
-  const last = picks.length ? picks[picks.length - 1] : undefined;
-  const settled = picks.includes(question.answer);
-  const qid = `its02-${key}-q${index}`;
-  // A right pick after a wrong first pick is right but doesn't count.
-  const late = settled && picks[0] !== question.answer;
-  // Only the student's own picks are marked: a wrong pick never marks or
-  // names the right answer.
-  const choices = its02ChoiceOrder(key, index).map((c, place) => {
-    const picked = picks.includes(c);
-    const cls = picked ? (c === question.answer ? ` is-answer${late && ITS02_CHECK_RULES[key].needsPass ? ' is-late' : ''}` : ' is-wrong') : '';
-    return `<button type="button" class="its01-choice${cls}" data-its02-answer="${key}" data-q="${index}" data-choice="${c}" aria-pressed="${picked}" ${settled || picked ? 'disabled' : ''}><span>${ITS02_LETTERS[place]}</span> ${esc(question.choices[c])}</button>`;
-  }).join('');
-  const why = settled && question.why ? `<p class="its01-check-why">${esc(question.why)}</p>` : '';
-  const reason = !settled && last !== undefined && question.ifWrong && question.ifWrong[last] ? ` Here’s why: ${esc(question.ifWrong[last])}` : '';
-  // An ungraded check (needsPass false) always completes, so nothing in it
-  // "doesn't count": it keeps the old "try another answer" wording.
-  const counts = ITS02_CHECK_RULES[key].needsPass;
-  const feedback = last === undefined ? ''
-    : settled
-      ? (late && counts
-        ? `<p class="its01-check-result is-late"><i class="ri-check-line" aria-hidden="true"></i> <strong>Right, but not counted.</strong> Your first answer was wrong, so this one doesn’t count. You can retake the check.</p>${why}`
-        : `<p class="its01-check-result is-right"><i class="ri-check-line" aria-hidden="true"></i> <strong>Correct.</strong></p>${why}`)
-      : `<p class="its01-check-result is-wrong"><i class="ri-close-line" aria-hidden="true"></i> <strong>Not quite.</strong>${reason}${counts ? ' This one won’t count; you can retake the check.' : ' Try another answer.'}</p>`;
-  return `<li class="its01-check-q">
-    <p class="its01-check-prompt" id="${qid}">${esc(question.q)}</p>
-    <div class="its01-choices" role="group" aria-labelledby="${qid}">${choices}</div>
-    <div class="its01-check-feedback" id="${qid}-feedback" tabindex="-1" aria-live="polite">${feedback}</div>
-  </li>`;
-}
-
-// The status line under a check or the card sort: a completion the account
-// didn't save asks to try the save again; a failed full pass asks for a
-// retake (no score shown); otherwise a saved completion shows with its date.
-function its02Footer(key, opts) {
-  const reset = opts.anyAnswered ? `<button type="button" class="its01-check-reset" data-its02-reset="${key}"${its02Saving[key] ? ' disabled' : ''}><i class="ri-restart-line" aria-hidden="true"></i> Start again</button>` : '';
-  const retry = opts.saveFailed ? `<button type="button" class="its01-check-reset" data-its02-retry="${key}"><i class="ri-refresh-line" aria-hidden="true"></i> Try again</button>` : '';
-  let status = '';
-  if (opts.saveFailed) status = '<i class="ri-error-warning-line" aria-hidden="true"></i> Your result didn’t save. Try again.';
-  else if (opts.retake) status = esc(opts.retake);
-  else if (opts.completed) {
-    const day = its02Day(opts.completedAt);
-    status = `<i class="ri-check-line" aria-hidden="true"></i> ${esc(opts.title)} complete${day ? ` (${esc(day)})` : ''}. You can do it again any time.`;
-  }
-  return `<div class="its01-check-footer" data-its02-footer="${key}"><p class="its01-check-status" role="status" tabindex="-1">${status}</p><span class="its01-check-actions">${retry}${reset}</span></div>`;
-}
-
-function its02Check(key) {
-  const check = ITS02_CHECKS[key];
-  const rule = ITS02_CHECK_RULES[key];
-  const footer = its02Footer(key, {
-    title: check.title,
-    anyAnswered: Object.keys(its02CheckAnswers[key]).length > 0,
-    saveFailed: its02SaveFailed[key] && its02CheckDone(key) && its02CheckPassed(key),
-    retake: its02CheckDone(key) && !its02CheckPassed(key) ? `${its02CheckRightCount(key)} of ${check.questions.length} first answers right; you need ${its02CheckNeeded(key)}. Press Start again to retake the check.` : '',
-    completed: its02CheckCompleted(key),
-    completedAt: its02State && its02State[rule.at],
+// Saves the card sort's completion the first time every card is right. A
+// failed save takes the tick off again, so a later pick tries once more.
+function its02SortChanged(key, value, ui) {
+  if (!/^sort\d$/.test(key) || !its02State || its02State.cardSortCompleted === true || !its02SortDone(ui)) return;
+  const at = new Date().toISOString();
+  const userId = its02User && its02User.userId;
+  its02State.cardSortCompleted = true;
+  its02State.cardSortCompletedAt = at;
+  its02Save((ok) => {
+    const state = its02State;
+    if (ok !== false || !state || !its02User || its02User.userId !== userId || state.cardSortCompletedAt !== at) return;
+    state.cardSortCompleted = false;
+    state.cardSortCompletedAt = null;
+    its02Save();
   });
-  return `<div class="its01-check" data-its02-check="${key}" id="its02-check-${key}">
-    <h3>${esc(check.title)}</h3>
-    <p class="its01-instruction">${esc(check.intro)}</p>
-    <ol class="its01-check-list">${check.questions.map((question, i) => its02CheckQuestion(key, question, i)).join('')}</ol>
-    ${footer}
-  </div>`;
 }
 
-// The cloud models card sort: one row of box buttons under each card. A
-// wrong box says why and the student picks again; the right box says why and
-// the card is settled. Feedback only, no score.
-function its02SortCard(card) {
-  const picks = its02SortPicks[card.id] || [];
-  const last = picks.length ? picks[picks.length - 1] : undefined;
-  const settled = picks.includes(card.answer);
-  const lid = `its02-sort-${card.id}`;
-  const buttons = ITS02_CARD_SORT.buckets.map((bucket) => {
-    const picked = picks.includes(bucket);
-    const cls = picked ? (bucket === card.answer ? ' is-answer' : ' is-wrong') : '';
-    return `<button type="button" class="its01-choice its02-sort-box${cls}" data-its02-sort="${esc(card.id)}" data-bucket="${esc(bucket)}" aria-pressed="${picked}" ${settled || picked ? 'disabled' : ''}>${esc(bucket)}</button>`;
-  }).join('');
-  const feedback = last === undefined ? ''
-    : settled
-      ? `<p class="its01-check-result is-right"><i class="ri-check-line" aria-hidden="true"></i> <strong>Right box: ${esc(card.answer)}.</strong></p><p class="its01-check-why">${esc(card.why)}</p>`
-      : `<p class="its01-check-result is-wrong"><i class="ri-close-line" aria-hidden="true"></i> <strong>Not this box.</strong> Try another.</p><p class="its01-check-why">${esc(card.ifWrong[last] || '')}</p>`;
-  return `<li class="its02-sort-card">
-    <p class="its01-check-prompt" id="${lid}">${esc(card.label)}</p>
-    <div class="its02-sort-boxes" role="group" aria-labelledby="${lid}">${buttons}</div>
-    <div class="its01-check-feedback" id="${lid}-feedback" tabindex="-1" aria-live="polite">${feedback}</div>
-  </li>`;
-}
-
-function its02CardSort() {
-  const footer = its02Footer('sort', {
-    title: ITS02_CARD_SORT.title,
-    anyAnswered: Object.keys(its02SortPicks).length > 0,
-    saveFailed: its02SaveFailed.sort && its02SortDone(),
-    completed: its02SortCompleted(),
-    completedAt: its02State && its02State.cardSortCompletedAt,
-  });
-  return `<div class="its01-check its02-sort" data-its02-cardsort id="its02-cardsort">
-    <h3>${esc(ITS02_CARD_SORT.title)}</h3>
-    <p class="its01-instruction">${esc(ITS02_CARD_SORT.intro)}</p>
-    <ul class="its02-sort-list">${ITS02_CARD_SORT.cards.map(its02SortCard).join('')}</ul>
-    ${footer}
-  </div>`;
-}
-
-function its02Lessons() {
-  return `<div class="its01-lesson-grid">${ITS02_LESSONS.map(its02LessonCard).join('')}</div>`;
-}
-
-/* ---------- Labs 4.1 to 4.3: a coach in the simulator ---------- */
+/* ---------- Labs 4.9 to 4.11: a coach in the simulator ---------- */
 
 // The coach's Start button, its notice and the lab's status line.
 function its02CoachLaunch(coachId) {
@@ -1134,7 +891,7 @@ function its02OlderEvidence(labKey, tiles) {
 
 function its02Lab21() {
   return `<section class="its01-section its01-lab-section" id="its02-lab-2-1" aria-labelledby="its02-lab-2-1-title">
-    <div class="its01-section-heading"><span>1</span><div><p class="its01-kicker">Practice It · coached</p><h2 id="its02-lab-2-1-title">Lab 4.1 · Guided Lab: build a Windows client VM (checked, not graded)</h2></div></div>
+    <div class="its01-section-heading"><span>1</span><div><p class="its01-kicker">Practice It · coached</p><h2 id="its02-lab-2-1-title">Lab 4.9 · Guided Lab: build a Windows client VM (checked, not graded)</h2></div></div>
     <p class="its01-instruction">In the simulator, build a Windows 11 client VM on a simulated host: 4 GB of memory, 2 CPU cores, a 64 GB dynamically allocated disk and NAT networking, then start it. The VM is simulated: nothing is installed on your computer, and it isn’t a real Windows installation. Your VMs are saved to your account.</p>
     ${its02CoachLaunch('hd-m02-vm')}
     ${itsLabSubmitted(its02User, ITS02_LAB21_KEY) ? '' : its02OlderEvidence(ITS02_LAB21_KEY, `<div class="its02-evidence-grid" id="its02-lab21-grid">
@@ -1148,8 +905,8 @@ function its02Lab21() {
 
 function its02Lab22() {
   return `<section class="its01-section its01-lab-section" id="its02-lab-2-2" aria-labelledby="its02-lab-2-2-title">
-    <div class="its01-section-heading"><span>2</span><div><p class="its01-kicker">Practice It · coached</p><h2 id="its02-lab-2-2-title">Lab 4.2 · Guided Lab: snapshot, server and a virtual desktop (checked, not graded)</h2></div></div>
-    <p class="its01-instruction">In the simulator, snapshot the client VM you built in Lab 4.1, undo a change with it, build a Windows Server VM, put both on an Internal network and ping both ways. Then help a user whose virtual desktop is stuck.</p>
+    <div class="its01-section-heading"><span>2</span><div><p class="its01-kicker">Practice It · coached</p><h2 id="its02-lab-2-2-title">Lab 4.10 · Guided Lab: snapshot, server and a virtual desktop (checked, not graded)</h2></div></div>
+    <p class="its01-instruction">In the simulator, snapshot the client VM you built in Lab 4.9, undo a change with it, build a Windows Server VM, put both on an Internal network and ping both ways. Then help a user whose virtual desktop is stuck.</p>
     ${its02CoachLaunch('hd-m02-server')}
     ${itsLabSubmitted(its02User, ITS02_LAB22_KEY) ? '' : its02OlderEvidence(ITS02_LAB22_KEY, `<div class="its02-evidence-grid its02-evidence-grid-3" id="its02-lab22-grid">
       ${itswEvidenceTile({ id: 'its02-ev-snapshot', user: its02User, field: 'evSnapshot', hint: 'A screenshot of the snapshot list showing "Clean Install."', file: its02State.evSnapshot })}
@@ -1200,7 +957,6 @@ function its02SubmitLab(labKey) {
   if (!ITS02_EVIDENCE_LABS[labKey] || !its02State || !its02EvidenceReady(labKey)) return Promise.resolve(false);
   return itsSubmitEvidenceLab(its02User, 'its-02', labKey, its02EvidenceAttemptFields(labKey), ITS02_EVIDENCE_LABS[labKey].fields, () => {
     its02RenderEvidenceLab(labKey);
-    its02RenderHeroStatus();
   }).then((saved) => {
     if (saved && typeof markModuleLabComplete === 'function') markModuleLabComplete(its02User, 'it-support', 'its-02', labKey);
     return saved;
@@ -1220,53 +976,32 @@ function its02ResubmitLab(labKey) {
     its02Save();
     if (typeof markModuleLabComplete === 'function') markModuleLabComplete(its02User, 'it-support', 'its-02', labKey);
     its02RenderEvidenceLab(labKey);
-    its02RenderHeroStatus();
     return true;
   });
 }
 
-/* ---------- Lab 4.3 (coach hd-m02) and Lab 4.4 (practice tickets) ---------- */
+/* ---------- Lab 4.11 (coach hd-m02) and Lab 4.12 (practice tickets) ---------- */
 
 function its02Lab34() {
   return `<section class="its01-section its01-lab-section" id="its02-lab-2-3" aria-labelledby="its02-lab-2-3-title">
     <div class="its01-section-heading"><span>3</span><div><p class="its01-kicker">Practice It · coached</p><h2 id="its02-lab-2-3-title">${esc(itsLabTitle(ITS02_LAB23_KEY))}</h2></div></div>
     <p class="its01-instruction">Work one printer ticket end to end in the IT Service Desk simulator: check the queue, clear a stuck job in the right order, put the printer back online and test it. Then add a label printer by its address, fix a webcam with a driver rollback and set up two monitors on a dock. A coach spotlights each step for you. Practice: not graded. Feedback only, no score.</p>
     ${its02CoachLaunch('hd-m02')}
-    ${itsLabStatusHtml(its02User, ITS02_LAB23_KEY, { label: 'Lab 4.3', prefix: 'its01', pendingText: 'Complete the guided walkthrough in the simulator to finish this lab.' })}
+    ${itsLabStatusHtml(its02User, ITS02_LAB23_KEY, { label: 'Lab 4.11', prefix: 'its01', pendingText: 'Complete the guided walkthrough in the simulator to finish this lab.' })}
     ${itsRedoNoticeHtml(its02User, [{ key: ITS02_LAB23_KEY, action: 'Run the walkthrough again to resubmit this lab.' }])}
   </section>
   <section class="its01-section its01-lab-section" id="its02-lab-2-4" aria-labelledby="its02-lab-2-4-title">
     <div class="its01-section-heading"><span>4</span><div><p class="its01-kicker">Practice It · on your own</p><h2 id="its02-lab-2-4-title">${esc(itsLabTitle(ITS02_LAB24_KEY))}</h2></div></div>
     <p class="its01-instruction">Work four tickets on your own: dead monitors on a dock, a laptop battery that may be swelling, a badge printer with a guest waiting, and a virtual desktop stuck on a black screen. Set each ticket’s fields, search the knowledge base, and press Check my work on a ticket for feedback.</p>
-    <p class="its01-instruction">Practice: not graded. Your answers aren’t sent. Finish all four tickets; the simulator then tells this page, and your account records that you completed Lab 4.4.</p>
+    <p class="its01-instruction">Practice: not graded. Your answers aren’t sent. Finish all four tickets; the simulator then tells this page, and your account records that you completed Lab 4.12.</p>
     <a class="itsw-evidence-button" data-its02-practice-launch href="${esc(its02PracticeHref(its02User))}" target="_blank" rel="opener"><i class="ri-play-list-line" aria-hidden="true"></i> Open the practice tickets</a>
-    ${itsLabStatusHtml(its02User, ITS02_LAB24_KEY, { label: 'Lab 4.4', prefix: 'its01', pendingText: 'Finish all four tickets in the simulator to complete this lab.' })}
+    ${itsLabStatusHtml(its02User, ITS02_LAB24_KEY, { label: 'Lab 4.12', prefix: 'its01', pendingText: 'Finish all four tickets in the simulator to complete this lab.' })}
   </section>`;
 }
 
-// Module 4's Prove It, on Module 3's pattern: a new ticket in the simulator
-// (?prove=its-02), reviewed by the instructor. Practice It is recommended
-// first, never required. A submitted attempt has nothing left to open. What
-// it shows comes from the server's attempt (itsLabStatus); the simulator
-// reports back by message (itsProveReceiveMessage).
-function its02Prove() {
-  const user = its02User;
-  const returned = itsLabReturned(user, ITS02_PROVE_KEY);
-  return `<section class="its01-section its01-lab-section" id="its02-prove-it" aria-labelledby="its02-prove-it-title">
-    <div class="its01-section-heading"><span>5</span><div><p class="its01-kicker">Prove It · Assessment Lab · instructor reviewed</p><h2 id="its02-prove-it-title">${esc(itsLabTitle(ITS02_PROVE_KEY))}</h2></div></div>
-    <p class="its01-instruction">Work a new ticket on your own in the IT Service Desk simulator: no coach, no hints and no feedback before you submit. Set the ticket fields, check what you need on the user’s computer, fix what you can, decide what happens next, and write a work note and a reply to the user. Plan on about 20 minutes. Your instructor reviews your work.</p>
-    ${itsLabRail(user, [ITS02_LAB23_KEY]).isComplete ? '' : '<p class="its01-instruction">Work Lab 4.3, the guided printer lab, first: it prepares you for this.</p>'}
-    ${itsLabSubmitted(user, ITS02_PROVE_KEY) ? '' : `<a class="itsw-evidence-button" data-its02-prove-launch href="${esc(itsProveLaunchHref('its-02', user))}" target="_blank" rel="opener">
-      <i class="${returned ? 'ri-restart-line' : 'ri-terminal-box-line'}" aria-hidden="true"></i> ${returned ? 'Reopen the Prove It' : 'Start the Prove It'}
-    </a>`}
-    ${itsLabStatusHtml(user, ITS02_PROVE_KEY, { label: 'Prove It', prefix: 'its01', pendingText: 'Press Submit in the simulator when you finish the ticket.' })}
-    ${itsLabStatus(user, ITS02_PROVE_KEY) === 'passed' && typeof markedLabLinkHtml === 'function' ? `<p>${markedLabLinkHtml(ITS02_PROVE_KEY, 'See your score and feedback')}</p>` : ''}
-    ${itsRedoNoticeHtml(user, [{ key: ITS02_PROVE_KEY, action: 'Reopen the Prove It, make your changes, then press Resubmit in the simulator. You can resubmit once for each return.' }])}
-  </section>`;
-}
 // A Prove It message changed the attempt: show it if this page is open.
 function its02ProveChanged() {
-  if (document.querySelector('.its02-shell')) render();
+  if (document.querySelector('.its02-shell')) its02Learn.rerender();
 }
 // The practice set opens in its own saved shift (?practice=its-02), named by
 // the anonymous student id, never the email.
@@ -1275,213 +1010,75 @@ function its02PracticeHref(user) {
   return `${SIM_ORIGIN}?practice=its-02&student=${encodeURIComponent(student)}#/helpdesk/tickets`;
 }
 
-/* The rail. The lessons, the five labs and the A+ check count toward the
- * module's percent (shown only; it saves nothing); Sources doesn't. The A+
- * check comes last, so it never locks a lab (moduleNavStatuses locks only
- * rows after an unfinished one), and neverLocked keeps it and the Prove It
- * open. The card sort and the Lesson 4.2 check sit inside their lessons and
- * show their own saved status there. */
-function its02NavSections(user) {
-  return [
-    { id: 'lessons', title: 'Foundation lessons', type: 'lecture', phase: 'learn', isComplete: itsReadingsComplete(user, 'its-02', ITS02_READING_NUMBERS), nonBlocking: true, scrollId: 'its02-lessons' },
-    { id: 'client-vm', title: 'Build the client VM', type: 'lab', ...itsLabRail(user, [ITS02_LAB21_KEY]), scrollId: 'its02-lab-2-1' },
-    { id: 'recovery', title: 'Snapshot and recovery', type: 'lab', ...itsLabRail(user, [ITS02_LAB22_KEY]), scrollId: 'its02-lab-2-2' },
-    { id: 'service-desk', title: 'Printers and peripherals', type: 'lab', ...itsLabRail(user, [ITS02_LAB23_KEY]), scrollId: 'its02-lab-2-3' },
-    { id: 'practice', title: 'Practice tickets', type: 'lab', ...itsLabRail(user, [ITS02_LAB24_KEY]), scrollId: 'its02-lab-2-4' },
-    // Named so the platform's generic Assessment Lab box isn't added
-    // (normalizeModuleStages).
-    { id: 'assessment', title: 'Assessment Lab', type: 'review', neverLocked: true, ...itsLabRail(user, [ITS02_PROVE_KEY]), scrollId: 'its02-prove-it' },
-    { id: 'learn-check', title: 'A+ check', type: 'quiz', phase: 'learn', neverLocked: true, isComplete: its02CheckCompleted('aplus'), scrollId: 'its02-checks' },
-    { id: 'sources', title: 'Sources & Further Reading', type: 'read', isComplete: null, scrollId: 'its02-sources', gated: false, supplemental: true },
-  ];
-}
-function its02Rail(user) {
-  return moduleProgressShell(its02NavSections(user), { moduleKey: 'its02', stageKey: 'its-02' });
-}
+/* Module Home's rows, in order (the engine draws the header card, path,
+ * progress card and step groups). Students see five lessons, 4.1 to 4.5: the
+ * filed lesson its-02-lesson-03 holds Readings 2 and 2b, shown as 4.3 and 4.4.
+ * Then three Knowledge Checks, then the labs numbered on from the last check:
+ * their number here is the number students see in each lab's title. No row
+ * shows minutes (no "about"): the filed minutes stay in the lessons and
+ * portal/data.js. */
+const ITS02_STEPS = [
+  { num: '4.1', section: 'learn', icon: 'ri-cpu-line', reading: 1, target: 'its02-reading-1', short: 'Virtualization and the Cloud', title: 'Virtualization and the Cloud: What, Why and What It Takes' },
+  { num: '4.2', section: 'learn', icon: 'ri-history-line', reading: '1b', target: 'its02-reading-1b', short: 'Before You Build', title: 'Before You Build: Network Modes, Snapshots and Servers' },
+  { num: '4.3', section: 'learn', icon: 'ri-hard-drive-2-line', reading: 2, target: 'its02-reading-2', short: 'Docks and Peripherals', title: 'Docks, Monitors, Peripherals and Battery Safety' },
+  { num: '4.4', section: 'learn', icon: 'ri-computer-line', reading: '2b', target: 'its02-reading-2b', short: 'Inside the Computer', title: 'Inside the Computer: Parts a Tier 1 Technician Names and Checks' },
+  { num: '4.5', section: 'learn', icon: 'ri-printer-line', reading: 3, target: 'its02-reading-3', short: 'Printers', title: 'Printers: Deploy, Queue, Offline, in the Right Order' },
+  { num: '4.6', section: 'learn', icon: 'ri-question-line', check: 'build', target: 'its02-check-build', short: 'Virtual Machines Check', title: 'Knowledge Check: Virtual Machines' },
+  { num: '4.7', section: 'learn', icon: 'ri-question-line', check: 'hardware', target: 'its02-check-hardware', short: 'Hardware Check', title: 'Knowledge Check: Hardware' },
+  { num: '4.8', section: 'learn', icon: 'ri-question-line', check: 'aplus', target: 'its02-check-aplus', short: 'A+ Check', title: 'Knowledge Check: A+' },
+  { num: '4.9', section: 'practice', icon: 'ri-tools-line', labKey: ITS02_LAB21_KEY, target: 'its02-lab-2-1', short: 'Build the VM', title: 'Guided Lab: Build a Windows Client VM' },
+  { num: '4.10', section: 'practice', icon: 'ri-tools-line', labKey: ITS02_LAB22_KEY, target: 'its02-lab-2-2', short: 'Snapshot and Server', title: 'Guided Lab: Snapshot, Server and a Virtual Desktop' },
+  { num: '4.11', section: 'practice', icon: 'ri-tools-line', labKey: ITS02_LAB23_KEY, target: 'its02-lab-2-3', short: 'Printers Lab', title: 'Guided Lab: Printers and Peripherals' },
+  { num: '4.12', section: 'practice', icon: 'ri-tools-line', labKey: ITS02_LAB24_KEY, target: 'its02-lab-2-4', short: 'Practice Tickets', title: 'Practice Tickets' },
+  { num: '4.13', section: 'prove', icon: 'ri-award-line', labKey: ITS02_PROVE_KEY, target: 'its02-prove-it', short: 'Independent Ticket', title: 'Assessment Lab' },
+];
+// The Prove It card's sentences before this page moved to the engine, word for word.
+const ITS02_PROVE_SUMMARY = 'Work a new ticket on your own in the IT Service Desk simulator: no coach, no hints and no feedback before you submit. Set the ticket fields, check what you need on the user’s computer, fix what you can, decide what happens next, and write a work note and a reply to the user. Plan on about 20 minutes. Your instructor reviews your work.';
 
-function its02Learn() {
-  return `<section class="its01-section" id="its02-lessons" aria-labelledby="its02-lessons-title">
-    <div class="its01-section-heading"><span>L</span><div><p class="its01-kicker">Learn It</p><h2 id="its02-lessons-title">Five Lessons</h2></div></div>
-    <p class="its01-instruction">Lesson 4.1 has the cloud models card sort; Lesson 4.2 has what to know before you build, your first commands and a short check; the Hardware check follows Lessons 4.3 and 4.4. Open each lesson, then take the A+ check below.</p>
-    ${its02Lessons()}
-  </section>`;
-}
-
-function its02Checks() {
-  return `<section class="its01-section" id="its02-checks" aria-labelledby="its02-checks-title">
-    <div class="its01-section-heading"><span><i class="ri-question-line" aria-hidden="true"></i></span><div><p class="its01-kicker">Learn It · Lesson 4.5 · Not Graded</p><h2 id="its02-checks-title">Check Your Understanding</h2></div></div>
-    <p class="its01-instruction">Choose an answer. A wrong answer tells you why it’s wrong, and you try again; a right one tells you why it’s right. Your first answer to each question is the one that counts. Not graded: your answers aren’t sent to your instructor.</p>
-    ${its02Check('aplus')}
-  </section>`;
-}
-
+// Module Home and the screens are the engine's; below Home, Module 4's labs
+// and Further Reading. The lab sections keep their ids (the step targets).
 function viewItsModuleTwo(user, program) {
-  its02Load(user);
-  const module = program.modules['its-02'];
-  return `<div class="its02-shell">
-    ${moduleTopbar(user, program)}
-    ${its02Rail(user)}
-    <main class="its01-main">
-      <section class="its01-hero" aria-labelledby="its02-title"><div><p class="its01-kicker">Module 4 · ${formatInstructionalMinutes(module.durationMinutes)} · Week ${esc(String(module.week))}</p><h1 id="its02-title">${esc(module.title)}</h1><p class="its01-lede">${esc(ITS02_OBJECTIVE)}</p><p class="its02-hero-status">Your progress: <span id="its02-status">${itsLabCounterText(user, ITS02_ALL_LAB_KEYS)}</span></p></div><dl class="its01-progress" aria-label="What this module has"><div><dt>Lessons</dt><dd>5</dd></div><div><dt>Practice Labs</dt><dd>4</dd></div><div><dt>Prove It</dt><dd>1</dd></div></dl></section>
-
-      ${its02Learn()}
-      ${its02Checks()}
-      ${its02Lab21()}
+  return its02Learn.view(user, program, {
+    after: () => `${its02Lab21()}
       ${its02Lab22()}
       ${its02Lab34()}
-      ${its02Prove()}
 
-      <section class="its01-section" id="its02-sources" aria-labelledby="its02-sources-title"><div class="its01-section-heading"><span><i class="ri-book-open-line" aria-hidden="true"></i></span><div><p class="its01-kicker">Reference — not a graded step</p><h2 id="its02-sources-title">Sources &amp; Further Reading</h2></div></div>${moduleSourcesBlock(ITS02_SOURCES)}</section>
-    </main>
-  </div>`;
-}
-
-function its02RenderHeroStatus() {
-  const status = document.getElementById('its02-status');
-  if (status) status.textContent = itsLabCounterText(its02User, ITS02_ALL_LAB_KEYS);
-}
-
-/* ----------------------------------------------------------- Re-renders */
-
-// Updates the rail's rows and percent in place, so its open groups, drawer
-// and listeners stay as they are.
-function its02RefreshRail() {
-  const rail = document.querySelector('.its02-shell [data-mquick-nav-rail]');
-  if (!rail || !its02User) return;
-  const holder = document.createElement('div');
-  holder.innerHTML = its02Rail(its02User);
-  const fresh = holder.querySelector('[data-mquick-nav-rail]');
-  if (!fresh) return;
-  const percent = rail.querySelector('.munified-percent');
-  const freshPercent = fresh.querySelector('.munified-percent');
-  if (percent && freshPercent) percent.textContent = freshPercent.textContent;
-  fresh.querySelectorAll('a.munified-row').forEach((row) => {
-    const old = rail.querySelector(`a.munified-row[href="${row.getAttribute('href')}"]`);
-    if (!old) return;
-    old.className = row.className;
-    ['aria-disabled', 'data-mnav-locked-reason', 'data-mnav-locked-target'].forEach((name) => {
-      if (row.hasAttribute(name)) old.setAttribute(name, row.getAttribute(name)); else old.removeAttribute(name);
-    });
-    old.innerHTML = row.innerHTML;
+      <section class="its01-section" id="its02-sources" aria-labelledby="its02-sources-title"><div class="its01-section-heading"><span><i class="ri-book-open-line" aria-hidden="true"></i></span><div><p class="its01-kicker">Reference — not a graded step</p><h2 id="its02-sources-title">Sources &amp; Further Reading</h2></div></div>${moduleSourcesBlock(ITS02_SOURCES)}</section>`,
   });
-}
-
-// Redraws one activity ('sort', 'build' or 'aplus') in place; a lesson that
-// holds it stays open. focusId: the feedback element to move focus to.
-function its02RenderActivity(key, focusId) {
-  const selector = key === 'sort' ? '[data-its02-cardsort]' : `[data-its02-check="${key}"]`;
-  const el = document.querySelector(`.its02-shell ${selector}`);
-  if (el) el.outerHTML = key === 'sort' ? its02CardSort() : its02Check(key);
-  if (focusId) {
-    const target = document.getElementById(focusId);
-    if (target && typeof target.focus === 'function') target.focus({ preventScroll: true });
-  }
-  its02RefreshRail();
-}
-
-function its02FocusStatus(key) {
-  const status = document.querySelector(`.its02-shell [data-its02-footer="${key}"] .its01-check-status`);
-  if (status && typeof status.focus === 'function') status.focus({ preventScroll: true });
 }
 
 /* -------------------------------------------------------------- Actions */
 
-// The saved fields of an activity: the card sort's, or a check's.
-function its02DoneFields(key) {
-  return key === 'sort' ? { done: 'cardSortCompleted', at: 'cardSortCompletedAt' } : ITS02_CHECK_RULES[key];
-}
-function its02ActivityReady(key) {
-  return key === 'sort' ? its02SortDone() : its02CheckDone(key) && its02CheckPassed(key);
-}
-
-// Ticks the activity and saves it, as Module 1's checks do. Only an explicit
-// false from the save takes the tick off again (an unknown result leaves it),
-// and only if the same student still has the same completion (a render
-// reloads its02State, so it's matched by its time, not by object). The untick
-// is saved the same way, so this page, this browser's copy and the session's
-// copy of the row agree.
-function its02SaveDone(key) {
-  const fields = its02DoneFields(key);
-  const userId = its02User && its02User.userId;
-  const at = new Date().toISOString();
-  its02State[fields.done] = true;
-  its02State[fields.at] = at;
-  its02SaveFailed[key] = false;
-  its02Saving[key] = true;
-  its02Save((ok) => {
-    its02Saving[key] = false;
-    const state = its02State;
-    if (ok !== false || !state || !its02User || its02User.userId !== userId || state[fields.at] !== at) {
-      // Start again comes back once the save has settled.
-      const resetButton = document.querySelector(`.its02-shell [data-its02-reset="${key}"]`);
-      if (resetButton) resetButton.disabled = false;
-      return;
-    }
-    state[fields.done] = false;
-    state[fields.at] = null;
-    its02SaveFailed[key] = true;
-    its02Save();
-    // Keep focus where it was, unless it was on a button this render removes.
-    const active = document.activeElement;
-    const footer = document.querySelector(`.its02-shell [data-its02-footer="${key}"]`);
-    const focusInFooter = Boolean(footer && active && footer.contains && footer.contains(active));
-    its02RenderActivity(key);
-    // An answer button the redraw removed also loses focus: move it to the status line.
-    const focusRemoved = Boolean(active && active !== document.body && typeof document.contains === 'function' && !document.contains(active));
-    if (focusInFooter || focusRemoved) its02FocusStatus(key);
-  });
-}
-
-// One pick on one check question. Saved as complete the first time the rule
-// for that check is met.
-function its02Answer(key, index, choice) {
-  const check = ITS02_CHECKS[key];
-  const question = check && check.questions[index];
-  if (!question || !(choice >= 0 && choice < question.choices.length)) return;
-  const picks = its02CheckPicks[key][index] || [];
-  if (picks.includes(question.answer) || picks.includes(choice)) return;
-  its02CheckPicks[key][index] = picks.concat(choice);
-  if (its02CheckAnswers[key][index] === undefined) its02CheckAnswers[key][index] = choice;
-  if (its02State && its02ActivityReady(key) && !its02CheckCompleted(key)) its02SaveDone(key);
-  its02RenderActivity(key, `its02-${key}-q${index}-feedback`);
-}
-
-// One box picked for one card in the card sort.
-function its02Sort(cardId, bucket) {
-  const card = ITS02_CARD_SORT.cards.find((c) => c.id === cardId);
-  if (!card || !ITS02_CARD_SORT.buckets.includes(bucket)) return;
-  const picks = its02SortPicks[cardId] || [];
-  if (picks.includes(card.answer) || picks.includes(bucket)) return;
-  its02SortPicks[cardId] = picks.concat(bucket);
-  if (its02State && its02SortDone() && !its02SortCompleted()) its02SaveDone('sort');
-  its02RenderActivity('sort', `its02-sort-${cardId}-feedback`);
-}
-
-// Try again: the picks are still in page memory, so save the completion again.
-function its02RetrySave(key) {
-  if (!its02SaveFailed[key] || !its02State || !its02ActivityReady(key)) return;
-  its02SaveDone(key);
-  its02RenderActivity(key);
-  its02FocusStatus(key);
-}
-
-function its02ResetActivity(key) {
-  if (its02Saving[key]) return;
-  if (key === 'sort') its02SortPicks = {};
-  else {
-    its02CheckAnswers[key] = {}; its02CheckPicks[key] = {};
-    if (ITS02_CHECK_RULES[key].reshuffle) its02CheckAttempts[key] = its02NewSeed();
+// The engine wires the page (lessons, Knowledge Checks, Prove It); Module 4
+// adds the evidence inputs and buttons, and the coach launches.
+// The clicks the engine doesn't take: the lab buttons.
+function its02OnClick(event) {
+  const submit = event.target.closest('[data-its-submit]');
+  if (submit) {
+    its02SubmitLab(submit.dataset.itsSubmit);
+    return;
   }
-  its02SaveFailed[key] = false;
-  its02RenderActivity(key);
-  const selector = key === 'sort' ? '[data-its02-cardsort] [data-its02-sort]' : `[data-its02-check="${key}"] [data-its02-answer]`;
-  const first = document.querySelector(`.its02-shell ${selector}`);
-  if (first && typeof first.focus === 'function') first.focus({ preventScroll: true });
+  const resubmit = event.target.closest('[data-its-resubmit]');
+  if (resubmit && !resubmit.disabled) {
+    its02ResubmitLab(resubmit.dataset.itsResubmit);
+    return;
+  }
+  const launch = event.target.closest('[data-its02-console-launch]');
+  if (launch) {
+    const coachId = ITS02_COACH_LABS[launch.dataset.its02ConsoleLaunch] ? launch.dataset.its02ConsoleLaunch : 'hd-m02';
+    const lab = ITS02_COACH_LABS[coachId];
+    if (itsLaunchWalkthrough(event, launch, its02User, coachId)) {
+      its02State.consoleStarted = true;
+      its02Save();
+    }
+    itsRefreshWalkthroughNotice(its02User, coachId, [lab.labKey], lab.start, ITS02_COACH_INCOMPLETE);
+  }
 }
 
 function wireItsModuleTwoLab() {
   const shell = document.querySelector('.its02-shell');
   if (!shell || !its02State) return;
+  its02Learn.wire(its02OnClick);
 
   shell.addEventListener('change', (event) => {
     const evidenceInput = event.target.closest('[data-itsw-evidence-input]');
@@ -1490,49 +1087,6 @@ function wireItsModuleTwoLab() {
       if (!file) return;
       const id = evidenceInput.dataset.itswEvidenceInput;
       its02AddEvidence(id, file);
-    }
-  });
-
-  shell.addEventListener('click', (event) => {
-    const answer = event.target.closest('[data-its02-answer]');
-    if (answer) {
-      if (!answer.disabled) its02Answer(answer.dataset.its02Answer, Number(answer.dataset.q), Number(answer.dataset.choice));
-      return;
-    }
-    const sort = event.target.closest('[data-its02-sort]');
-    if (sort) {
-      if (!sort.disabled) its02Sort(sort.dataset.its02Sort, sort.dataset.bucket);
-      return;
-    }
-    const reset = event.target.closest('[data-its02-reset]');
-    if (reset) {
-      its02ResetActivity(reset.dataset.its02Reset);
-      return;
-    }
-    const retry = event.target.closest('[data-its02-retry]');
-    if (retry) {
-      its02RetrySave(retry.dataset.its02Retry);
-      return;
-    }
-    const submit = event.target.closest('[data-its-submit]');
-    if (submit) {
-      its02SubmitLab(submit.dataset.itsSubmit);
-      return;
-    }
-    const resubmit = event.target.closest('[data-its-resubmit]');
-    if (resubmit && !resubmit.disabled) {
-      its02ResubmitLab(resubmit.dataset.itsResubmit);
-      return;
-    }
-    const launch = event.target.closest('[data-its02-console-launch]');
-    if (launch) {
-      const coachId = ITS02_COACH_LABS[launch.dataset.its02ConsoleLaunch] ? launch.dataset.its02ConsoleLaunch : 'hd-m02';
-      const lab = ITS02_COACH_LABS[coachId];
-      if (itsLaunchWalkthrough(event, launch, its02User, coachId)) {
-        its02State.consoleStarted = true;
-        its02Save();
-      }
-      itsRefreshWalkthroughNotice(its02User, coachId, [lab.labKey], lab.start, ITS02_COACH_INCOMPLETE);
     }
   });
 }
@@ -1592,14 +1146,15 @@ async function its02ReceiveCoachCompletion(event) {
   }
   itsConfirmCoachReceipt(event, received);
 
+  its02Learn.user = user;
   const mounted = Boolean(document.querySelector('.its02-shell'));
   if (!mounted) return;
-  render();
+  its02Learn.rerender();
   const section = document.getElementById(lab.section);
   if (section) section.scrollIntoView({ block: 'start' });
 }
 
-// Lab 4.4's completion: the practice set says its four tickets are done
+// Lab 4.12's completion: the practice set says its four tickets are done
 // (ui/helpdesk.js hdPracticeReport). Saved once, as a lab attempt with no
 // score and no answers, the way Module 3's Lab 3.6 is.
 const ITS02_PRACTICE_LOCK_MS = 15000;
@@ -1622,7 +1177,7 @@ async function its02ReceivePracticeCompletion(event) {
   if (tickets.length !== ITS02_PRACTICE_TICKETS.length || !ITS02_PRACTICE_TICKETS.every((id) => tickets.includes(id))) { reply(false, 'incomplete'); return; }
   if (itsLabSubmitted(user, ITS02_LAB24_KEY)) { reply(true); return; }
   if (itsLabSubmitting(user, ITS02_LAB24_KEY)) { reply(false, 'busy'); return; }
-  // The database allows one waiting attempt on Lab 4.4's key (it keeps its
+  // The database allows one waiting attempt on Lab 4.12's key (it keeps its
   // course_module_labs row after the its02 Prove It migration moved the
   // gate); another tab in this browser may be saving right now (the lock).
   const lock = `mnt.practice-save.${user.userId}.${ITS02_LAB24_KEY}`;
@@ -1640,7 +1195,8 @@ async function its02ReceivePracticeCompletion(event) {
   if (saved && typeof markModuleLabComplete === 'function') markModuleLabComplete(user, 'it-support', 'its-02', ITS02_LAB24_KEY);
   reply(saved, saved ? '' : 'save-failed');
   its02User = user;
-  if (document.querySelector('.its02-shell')) render();
+  its02Learn.user = user;
+  if (document.querySelector('.its02-shell')) its02Learn.rerender();
 }
 
 function its02OnMessage(event) {
@@ -1651,6 +1207,32 @@ function its02OnMessage(event) {
     its02ReceivePracticeCompletion(event),
   ]);
 }
+
+const its02Learn = HdeskLearn.register({
+  moduleKey: 'its-02', moduleNumber: 4, program: 'it-support',
+  keepPrefix: 'its02-player-',
+  lessons: ITS02_LESSONS,
+  player: ITS02_PLAYER,
+  parts: ITS02_PARTS,
+  diagrams: { data: ITS02_DIAGRAMS, draw: ITS02_DIAGRAM_DRAW, words: its02DiagramWords },
+  steps: ITS02_STEPS,
+  objective: ITS02_OBJECTIVE,
+  // Lesson 4.2 has no "Reading N" heading (the capstone gate has no reading
+  // 1b): this heading starts its reading 1b.
+  headingReadings: { '1b': 'Before You Build: Network Modes, Snapshots and Servers' },
+  comingUpOnLast: true,
+  onPart: its02SortChanged,
+  checks: {
+    build: { data: ITS02_CHECKS.build, saved: ['buildCheckCompleted', 'buildCheckCompletedAt'], passTenths: ITS02_CHECK_PASS_TENTHS },
+    hardware: { data: ITS02_CHECKS.hardware, saved: ['hardwareCheckCompleted', 'hardwareCheckCompletedAt'], passTenths: ITS02_CHECK_PASS_TENTHS },
+    aplus: { data: ITS02_CHECKS.aplus, saved: ['aplusCheckCompleted', 'aplusCheckCompletedAt'], passTenths: ITS02_CHECK_PASS_TENTHS },
+  },
+  // Open, with no lock: whether the Prove It waits for the labs is not decided.
+  prove: { labKey: ITS02_PROVE_KEY, prepLabKey: ITS02_LAB23_KEY, prepLabName: 'Lab 4.11', summary: ITS02_PROVE_SUMMARY, nextModule: 5, pendingText: 'Press Submit in the simulator when you finish the ticket.' },
+  state: { id: ITS02_LAB_ID, load: its02Load, save: its02Save, get: () => its02State },
+});
+// A saved "done" from elsewhere (itsReadingSet) redraws Module Home.
+itsReadingsRegister('its-02', () => its02Learn.user, () => its02Learn.refreshHome());
 
 registerModuleLab({
   program: 'it-support', moduleNumber: 4, moduleKey: 'its-02',

@@ -182,6 +182,15 @@ const HdeskLearn = (() => {
     const sections = cfg.sections || SECTIONS;
     const players = cfg.player;
     const rid = (reading) => itsReadingParse(String(reading));
+    // A reading's ID from its heading block: the "Reading N" number, or, for a
+    // filed lesson with no such heading, the ID cfg.headingReadings gives that
+    // heading's exact text ({ '1b': 'Before You Build: …' }). 0 if none.
+    const readingOf = (block) => {
+      const filed = itsReadingNumberOf(block);
+      if (filed || !cfg.headingReadings || !block || typeof block.h !== 'string') return filed;
+      const found = Object.keys(cfg.headingReadings).find((key) => cfg.headingReadings[key] === block.h);
+      return found === undefined ? 0 : rid(found);
+    };
 
     const m = {
       config: cfg, hash: HASH,
@@ -607,11 +616,12 @@ const HdeskLearn = (() => {
     function blocks(list) {
       return list.map((block) => {
         if (block.h) {
-          const reading = itsReadingNumberOf(block);
+          const reading = readingOf(block);
           // Students see the lesson numbers, from the steps. The data keeps
           // 'Reading N', which names the saved done mark.
           const step = reading && stepOfReading(reading);
-          const heading = !reading ? block.h : step ? block.h.replace(/^Reading \S+/, `Lesson ${step.num}`) : block.h.replace(/^Reading /, `Lesson ${N}.`);
+          const named = itsReadingNumberOf(block);
+          const heading = !reading ? block.h : !named ? `Lesson ${step ? step.num : `${N}.${reading}`} · ${block.h}` : step ? block.h.replace(/^Reading \S+/, `Lesson ${step.num}`) : block.h.replace(/^Reading /, `Lesson ${N}.`);
           return `<h4${reading ? ` id="${P}-reading-${reading}"` : ''}>${esc(heading)}</h4>`;
         }
         if (block.h5) return `<h5>${esc(block.h5)}</h5>`;
@@ -645,7 +655,7 @@ const HdeskLearn = (() => {
       for (const lesson of cfg.lessons) {
         let start = -1;
         for (let i = 0; i <= lesson.blocks.length; i += 1) {
-          const number = i < lesson.blocks.length ? itsReadingNumberOf(lesson.blocks[i]) : -1;
+          const number = i < lesson.blocks.length ? readingOf(lesson.blocks[i]) : -1;
           if (start >= 0 && number) return { lesson, blocks: lesson.blocks.slice(start, i), head: lesson.blocks[start - 1], first: start === 1, last: i === lesson.blocks.length };
           if (number === want) start = i + 1;
         }
@@ -1015,7 +1025,7 @@ const HdeskLearn = (() => {
       const done = Boolean(doneDate(id));
       const open = pageOpen(id);
       const right = done ? pages.length : pages.filter((_, i) => pageRight(id, i)).length;
-      const pageTitle = (p) => p.title || list[p.h].h5;
+      const pageTitle = (p) => p.title || list[p.h].h5 || list[p.h].h;
       const last = index === pages.length - 1;
       const canGo = !last && (done || pageRight(id, index));
       const rows = pages.map((p, i) => {
@@ -1374,8 +1384,9 @@ ${options.after ? options.after() : ''}
 
     // The module's own save changed something a gate or the lock reads:
     // redraw what is open.
-    function refresh() {
-      if (m.player) { saveIfLast(m.player.reading); draw(); } else if (m.screen) screenDraw(); else rerender();
+    // livePart: on a player page, the data-live region to announce again after the redraw.
+    function refresh(livePart) {
+      if (m.player) { saveIfLast(m.player.reading); draw(undefined, livePart); } else if (m.screen) screenDraw(); else rerender();
     }
 
     // Opens a step: a lesson, a screen, or a section on Module Home.
@@ -1447,6 +1458,8 @@ ${options.after ? options.after() : ''}
           m.ui[key] = [...new Set([...seen(key), value])];
           m.ui[`${key}-current`] = value;
         }
+        // The module may act on a part's pick (cfg.onPart), such as saving a finished sort.
+        if (typeof cfg.onPart === 'function') cfg.onPart(key, value, m.ui);
         // A switch above a ticket card announces the card itself.
         const holder = part.closest('.hdl-part');
         const ticketed = part.dataset.hdlSet && holder && holder.querySelector('[data-live="ticket"]');

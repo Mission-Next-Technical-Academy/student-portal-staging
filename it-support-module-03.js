@@ -591,7 +591,7 @@ function wireItsModuleFivePage() {
 // Lab 5.5's finished work, read from the cleaned snapshot (itsCleanCoachWork):
 // HD-2180 resolved. The coach checks all sixteen steps in order before it
 // shows Finish; the saved work keeps no step list, so the page checks the end,
-// as Module 4's Lab 4.3 does. An old tab could still send an early message.
+// as Module 4's Lab 4.11 does. An old tab could still send an early message.
 const ITS03_LAB1_TICKET = 'HD-2180';
 function its03Lab1Complete(work) {
   const ticket = work && Array.isArray(work.tickets) ? work.tickets.find((entry) => entry.id === ITS03_LAB1_TICKET) : null;

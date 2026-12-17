@@ -1,36 +1,44 @@
-/* Module 4 (IT Help Desk, key its-02). The page reuses Module 1's inner
- * classes (its01-hero, its01-section, its01-lesson, its01-check, its01-dg)
- * and Module 2's table classes (its10-table), so it looks the same. Only its
- * shell and what those modules have no class for live here, scoped with
- * its02-: the older evidence uploads, inline commands, the card sort and the
- * red battery strip in the dock diagram. The rail layout for .its02-shell is
- * in module-labs.css. Loaded after it-support-module-01.css and -10.css. */
+/* Module 4 (IT Help Desk, key its-02). The page's shell, Module Home, player
+ * and screens are the shared engine's (it-support-learn-engine.css, hdl-), and
+ * the reference table is Module 2's (its10-table). Here: what only Module 4 has,
+ * scoped with its02-: the older evidence uploads, the red battery strip in the
+ * dock diagram and the drawings in Lessons 4.1, 4.2 and 4.4 (a host and its VM,
+ * a disk, a motherboard). Loaded after it-support-module-01.css and
+ * it-support-learn-engine.css. */
 
-.its02-shell { min-height: 100vh; color: #172033; background: rgba(248, 250, 252, .76); overflow-x: clip; }
-.its02-shell :focus-visible { outline: 3px solid var(--its-accent-border); outline-offset: 2px; }
-
-/* The saved-progress line under the hero's description. */
-.its02-hero-status { margin: 14px 0 0; color: rgba(255, 255, 255, .76); font: 13px/1.6 var(--mn-font-body); }
-
-/* Upload boxes from before the simulator version of Labs 4.1 and 4.2. */
+/* Upload boxes from before the simulator version of Labs 4.9 and 4.10. */
 .its02-older-evidence { margin-top: 14px; }
-.its02-older-evidence summary { cursor: pointer; color: var(--its-navy); font: 600 13px/1.5 var(--mn-font-body); }
+.its02-older-evidence summary { cursor: pointer; color: var(--its-navy); font: 600 16px/1.5 var(--mn-font-body); }
 .its02-older-evidence[open] summary { margin-bottom: 12px; }
 .its02-evidence-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .its02-evidence-grid.its02-evidence-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
-/* A command or path inside reading text and tables. It may wrap anywhere,
-   so a long command never makes the page scroll sideways. */
-.its02-code { padding: 1px 5px; color: var(--mn-theme-text, #172d42); background: var(--mn-theme-surface-raised, #edf3f8); border: 1px solid var(--mn-theme-border, #cfdae5); border-radius: 5px; font: 12.5px/1.5 var(--mn-font-technical); overflow-wrap: anywhere; }
-
-/* The cloud models card sort: one card per row, its three boxes beside it. */
-.its02-sort-list { margin: 0; padding: 0; list-style: none; }
-.its02-sort-card { margin-bottom: 16px; color: #334155; }
-.its02-sort-boxes { display: flex; flex-wrap: wrap; gap: 6px; }
-.its02-sort-boxes .its02-sort-box { width: auto; min-width: 88px; justify-content: center; font-weight: 700; }
-
 /* Dock diagram: the swollen-battery warning strip. */
 .its01-dg-box.its02-dg-warn { fill: #fef2f2; stroke: #dc2626; stroke-width: 2.5; }
+
+/* Lesson 4.1: a host bar with one VM in it. The VM's width follows the pick,
+   and every state also says so in words. */
+.its02-host { position: relative; display: flex; align-items: stretch; min-height: 64px; margin: 12px 0; padding: 8px; border: 2px solid var(--hdl-rule-dark); border-radius: 12px; background: var(--mn-light-slate); }
+.its02-host-name { position: absolute; top: 4px; right: 12px; color: var(--hdl-muted); font-size: 16px; }
+.its02-host-vm { display: flex; align-items: center; justify-content: center; min-width: 48px; border-radius: 8px; background: var(--mn-mission-blue); color: #fff; font-size: 16px; font-weight: 700; transition: width .2s; }
+.its02-host.is-little .its02-host-vm { width: 12%; }
+.its02-host.is-share .its02-host-vm { width: 40%; }
+.its02-host.is-much .its02-host-vm { width: 92%; background: var(--hdl-red); }
+
+/* Lesson 4.2: a host disk holding a VM and its snapshot. A failed disk grays both. */
+.its02-disk { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 12px 0; padding: 12px 16px; border: 2px solid var(--hdl-rule-dark); border-radius: 12px; background: var(--mn-light-slate); }
+.its02-disk-name { flex: 1 1 100%; color: var(--mn-mission-blue-dark); font-size: 16px; font-weight: 700; }
+.its02-disk-item { padding: 8px 16px; border: 2px solid var(--mn-mission-blue); border-radius: 8px; background: #fff; color: var(--mn-mission-blue-dark); font-size: 16px; font-weight: 700; }
+.its02-disk.is-fails { border-style: dashed; border-color: var(--hdl-red); background: var(--hdl-rule); }
+.its02-disk.is-fails .its02-disk-name { color: var(--hdl-red-dark); }
+.its02-disk.is-fails .its02-disk-item { border-color: var(--hdl-muted); background: #dde2e8; color: var(--hdl-muted); text-decoration: line-through; }
+
+/* Lesson 4.4: a simple motherboard. A button lights the part it names. */
+.its02-board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px 0; padding: 12px; border: 2px solid var(--hdl-rule-dark); border-radius: 12px; background: var(--hdl-green-wash); }
+.its02-board-name { grid-column: 1 / -1; color: var(--hdl-green-dark); font-size: 16px; font-weight: 700; }
+.its02-board-part { padding: 12px; border: 2px solid var(--hdl-rule-dark); border-radius: 8px; background: #fff; color: var(--mn-steel-gray); font-size: 16px; text-align: center; }
+.its02-board.is-lit { border-color: var(--mn-signal-orange); box-shadow: 0 0 0 3px #ffe3d3; }
+.its02-board-part.is-lit { border-color: var(--mn-signal-orange); background: #ffe3d3; font-weight: 700; }
 
 @media (max-width: 940px) {
   .its02-evidence-grid, .its02-evidence-grid-3 { grid-template-columns: 1fr; }
