@@ -57,7 +57,11 @@ permissions: {}
 
 # One queue per preview folder: a newer run for the same branch cancels the
 # older one, so an older commit can never overwrite a newer one. Root deploys
-# share one queue and never cancel each other; the hourly clean-up has its own.
+# share one queue and never cancel a running deploy, but GitHub keeps only one
+# waiting run per queue: if a third root deploy arrives while one runs and one
+# waits, the waiting one shows "cancelled". Start that one again (Staging sync
+# or Staging test branch) if its commit is still the one you need. The hourly
+# clean-up has its own queue.
 concurrency:
   group: deploy-staging-${{ github.event_name == 'schedule' && 'cleanup' || inputs.preview || 'root' }}
   cancel-in-progress: ${{ github.event_name == 'workflow_dispatch' && inputs.preview != '' }}
@@ -104,7 +108,8 @@ jobs:
             echo "::error::The preview name must look like hdesk-<words> or shared-<words> (lowercase letters, digits, . _ -)."
             exit 1
           fi
-          echo "Staging target: $STAGING_SUPABASE_URL (${PREVIEW:+preview/$PREVIEW/}${PREVIEW:-site root})"
+          if [ -n "$PREVIEW" ]; then dest="preview/$PREVIEW/"; else dest="the site root"; fi
+          echo "Staging target: $STAGING_SUPABASE_URL ($dest)"
 
       - name: Check out student-portal (${{ env.DEPLOY_REF }})
         uses: actions/checkout@v7
@@ -132,7 +137,7 @@ jobs:
             echo "### Staging deploy"
             echo "- Requested ref: \`$DEPLOY_REF\`"
             echo "- Built commit: \`$built\`"
-            echo "- Goes to: ${PREVIEW:+\`preview/$PREVIEW/\`}${PREVIEW:-the site root}"
+            if [ -n "$PREVIEW" ]; then echo "- Goes to: \`preview/$PREVIEW/\`"; else echo "- Goes to: the site root"; fi
           } >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/setup-node@v7
@@ -294,6 +299,7 @@ jobs:
           owner="${SOURCE_REPO%%/*}"
 
           if [ "$EVENT" = workflow_dispatch ]; then
+            [ -n "$STAGING_SUPABASE_URL" ] || { echo "::error::STAGING_SUPABASE_URL is empty. Nothing was published."; exit 1; }
             # The build job checked this too; check again before writing.
             if [ -n "$PREVIEW" ] && { ! [[ "$PREVIEW" =~ ^(hdesk|shared)-[a-z0-9._-]+$ ]] || [[ "$PREVIEW" == *..* ]]; }; then
               echo "::error::Bad preview name. Nothing was published."; exit 1
@@ -305,8 +311,8 @@ jobs:
             grep -Eqx '[0-9a-f]{40}' "$build/deploy-sha.txt"
             # The build ran branch code, so its own checks can't be trusted:
             # no links, no .git and no preview/ may reach the site branch.
-            if [ -n "$(find "$build" \( -type l -o -name .git -o -path "$build/preview" \) -print -quit)" ]; then
-              echo "::error::The build holds a link, a .git folder or a preview/ folder. Nothing was published."; exit 1
+            if [ -n "$(find "$build" \( -type l -o -name .git -o -name .github -o -path "$build/preview" \) -print -quit)" ]; then
+              echo "::error::The build holds a link, a .git or .github folder, or a preview/ folder. Nothing was published."; exit 1
             fi
           fi
 
@@ -362,6 +368,10 @@ jobs:
               git rm -rfq . 2>/dev/null || true
               git clean -fdqx
             else
+              if [ "$EVENT" = schedule ]; then
+                echo "::notice::The site branch does not exist yet, so there is nothing to clean up."
+                echo "deploy=false" >> "$GITHUB_OUTPUT"; exit 0
+              fi
               echo "::error::The site branch does not exist yet. Run a root deploy first (preview empty, ref staging)."; exit 1
             fi
 
@@ -442,6 +452,7 @@ jobs:
         run: |
           set -euo pipefail
           rm -rf _site/.git
+          [ -n "$STAGING_SUPABASE_URL" ] || { echo "::error::STAGING_SUPABASE_URL is empty. Not deploying."; exit 1; }
           test -f _site/index.html
           test -f _site/.nojekyll
           # Root and every preview: no trace of the production project.
