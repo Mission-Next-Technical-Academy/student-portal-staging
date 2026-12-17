@@ -1,47 +1,17 @@
-/* Module 11 (IT Help Desk, key its-09). The page reuses Module 1's inner
- * classes (its01-hero, its01-section, its01-lesson, its01-check, its01-dg) and
- * Module 2's table classes (its10-table), so it looks the same. Only its shell
- * and what those modules have no class for live here, scoped with its09-:
- * inline commands, the diagram markers (the red stop branch, the grey side box,
- * the red note, the numbered badges, the thin rules and the small labels).
- * Loaded after it-support-module-01.css, -02.css and -10.css. */
-
-.its09-shell { min-height: 100vh; color: #172033; background: rgba(248, 250, 252, .76); overflow-x: clip; }
-.its09-shell :focus-visible { outline: 3px solid var(--its-accent-border); outline-offset: 2px; }
-
-/* The saved-progress line under the hero's description. */
-.its09-hero-status { margin: 14px 0 0; color: rgba(255, 255, 255, .76); font: 13px/1.6 var(--mn-font-body); }
-
-/* The shared rail as a left pane beside main, as on Module 1
-   (module-labs.css does this for .its01-shell). */
-@media (min-width: 961px) {
-  .its09-shell > .munified-nav {
-    float: left;
-    margin: 12px 24px 24px max(20px, calc((100vw - 1180px) / 2));
-  }
-  .its09-shell > .munified-nav ~ main {
-    display: flow-root;
-    width: auto;
-    margin-left: 0;
-    margin-right: max(20px, calc((100vw - 1180px) / 2));
-  }
-}
-
-/* A command or path inside reading text and tables. It may wrap anywhere,
-   so a long command never makes the page scroll sideways. */
-.its09-code { padding: 1px 5px; color: var(--mn-theme-text, #172d42); background: var(--mn-theme-surface-raised, #edf3f8); border: 1px solid var(--mn-theme-border, #cfdae5); border-radius: 5px; font: 12.5px/1.5 var(--mn-font-technical); overflow-wrap: anywhere; }
+/* Module 11 (IT Help Desk, key its-09). The page's shell, Module Home, player
+ * and screens are the shared engine's (it-support-learn-engine.css, hdl-),
+ * and the reference table is Module 2's (its10-table). Here: what only
+ * Module 11's diagrams have, scoped with its09-: the red stop branch, the
+ * numbered badges and thin rules of the example email.
+ * Loaded after it-support-module-01.css and it-support-learn-engine.css. */
 
 /* Diagrams: a stop branch gets a dashed red outline, so it never relies on
    colour alone. */
 .its01-dg-box.its09-dg-gone { fill: #fef2f2; stroke: #dc2626; stroke-width: 2; stroke-dasharray: 6 4; }
-/* A side note: grey, with a dashed outline. */
-.its01-dg-box.its09-dg-grey { fill: #e2e8f0; stroke: #94a3b8; stroke-width: 1.5; stroke-dasharray: 6 4; }
-/* The small labels beside an arrow. */
-.its09-dg-label { fill: var(--its-navy); font: 700 13px var(--mn-font-body); }
-/* A red note in a diagram. */
-.its09-dg-redtext { fill: #b91c1c; font: 700 13px var(--mn-font-body); }
-/* A numbered badge on the example email: a filled circle with a white number. */
+/* A numbered badge on the example email: a filled circle with a white number.
+   Its number is 16 px or more, like the diagram's other text. */
 .its09-dg-badge { fill: var(--its-navy); }
-.its09-dg-badgetext { fill: #ffffff; font: 700 13px var(--mn-font-body); }
+.its09-dg-badgetext { fill: #ffffff; font: 700 16px var(--mn-font-body); }
+.its01-dg-narrow .its09-dg-badgetext { font-size: 18px; }
 /* A thin rule between the rows of the example email. */
 .its09-dg-rule { stroke: #cbd5e1; stroke-width: 1; }

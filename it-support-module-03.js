@@ -1,21 +1,27 @@
 /* Module 5 (key its-03) — IT Help Desk & Career Accelerator ('it-support').
  * Fictional org, tickets, and policy text; no real systems are involved.
  *
- * This file holds the Learn It content and the code that draws it:
+ * This file holds the Learn It content and Module 5's labs:
  *   - Lesson 5.1: Reading 1, your Windows toolbox (the tools table, account
  *     versus profile, the Mac equivalents), with a diagram.
- *   - Lesson 5.2: Reading 2 (slow machines, blue screens and the repair
- *     ladder, with a diagram) and Reading 3 (storage, updates and BitLocker
- *     recovery, with a diagram).
- *   - The A+ check: four questions in the style of the A+ Core 1 exam
- *     (objectives 5.1 and 5.2), with a "why" line for a right answer and an
- *     "if wrong" line for each wrong one.
+ *   - The filed lesson its-03-lesson-02 holds Reading 2 (slow machines, blue
+ *     screens and the repair ladder, with a diagram), shown as Lesson 5.2, and
+ *     Reading 3 (storage, updates and BitLocker recovery, with a diagram),
+ *     shown as Lesson 5.3.
+ *   - The Knowledge Check (5.4): four questions in the style of the A+ Core 1
+ *     exam (objectives 5.1 and 5.2) and one on Lessons 5.1 and 5.3, with a
+ *     "why" line for a right answer and an "if wrong" line for each wrong one.
  *
- * Block types (its03Blocks): h (sub-heading), h5 (a smaller heading under
- * it), p, ul, ol, note ({ title, text }), table ({ caption, head, rows }) and
- * diagram (a key of ITS03_DIAGRAMS). In p, ul, ol and table text, **...** is
- * emphasized and `...` is inline code. bin/its-curriculum-check.js reads each
- * lesson's title and minutes from this file: they must match portal/data.js.
+ * The shared engine (it-support-learn-engine.js) draws Module Home, the
+ * lessons one page at a time (pages: it-support-module-03-player.js), the
+ * Knowledge Check and the Prove It screens from this data.
+ *
+ * Block types (HdeskLearn's blocks): h (sub-heading), h5 (a smaller heading
+ * under it), p, ul, ol, note ({ title, text }), table ({ caption, head, rows })
+ * and diagram (a key of ITS03_DIAGRAMS). In p, ul, ol and table text, **...**
+ * is emphasized and `...` is inline code. bin/its-curriculum-check.js reads
+ * each lesson's title and minutes from this file: they must match
+ * portal/data.js.
  */
 
 const ITS03_LESSONS = [
@@ -57,7 +63,7 @@ const ITS03_LESSONS = [
         'Disk Utility ≈ Disk Management.',
       ] },
     ],
-    comingUp: 'Work a slow desk PC through its tool screens in the guided lab (Lab 5.1).',
+    comingUp: 'Work a slow desk PC through its tool screens in the guided lab (Lab 5.5).',
   },
   {
     id: 'its-03-lesson-02', number: '5.2', icon: 'ri-hard-drive-2-line',
@@ -122,13 +128,13 @@ const ITS03_LESSONS = [
       { p: 'Tier 1 may give the key only after both of these checks:' },
       { ul: [
         'Verify the caller (KB-0024).',
-        'Match the Key ID shown on the user’s screen to the key stored in AD or Entra (KB-0083).',
+        'Match the Key ID shown on the user’s screen to the key stored in AD (KB-0083).',
       ] },
       { p: 'To find a stored key, open Active Directory › Computers, find the computer by its name and open its BitLocker Recovery tab. You’ll do this once in the lab before you need it on a ticket.' },
       { p: 'Read the key aloud in groups. Never send it by email or chat. Note in the ticket that it was released so it can be rotated.' },
       { diagram: 'bitlocker' },
     ],
-    comingUp: 'Repair the slow desk PC in the guided lab (Lab 5.1), then work the four practice tickets (Lab 5.2).',
+    comingUp: 'Repair the slow desk PC in the guided lab (Lab 5.5), then work the four practice tickets (Lab 5.6).',
   },
 ];
 
@@ -137,7 +143,8 @@ const ITS03_LESSONS = [
 /* Each diagram is drawn as inline SVG from the data below: a wide layout and
  * a narrow (phone) one, switched by a container query in the stylesheet. The
  * look comes from the its01-dg-* classes and follows the page's theme
- * variables. */
+ * variables. Text is laid out at the engine's sizes (HdeskLearn.DG), which its
+ * stylesheet sets: 16 px at 1,280 px wide, and 16 px or more on a phone. */
 const ITS03_DIAGRAMS = {
   profile: {
     title: 'Account or profile? One is the sign-in, the other is your stuff',
@@ -193,41 +200,33 @@ function its03DiagramWords(key) {
   }
   if (key === 'ladder') {
     const steps = d.steps.map((s, i) => `${i + 1}, ${s.title}${s.text ? ` (${s.text})` : ''}${i === d.steps.length - 1 ? `, marked ${d.tier2}` : ''}`).join('. Then ');
-    return `Seven steps rising from left to right, with arrows between them. ${steps}. Under the ladder, six checks. ${d.checksTitle}: ${d.checks.join('; ')}.`;
+    return `Seven steps in order, from the lowest rung to the highest, with arrows between them. ${steps}. Beside the ladder, six checks. ${d.checksTitle}: ${d.checks.join('; ')}.`;
   }
   const steps = d.steps.map((s) => `${s.num}: ${s.title}`).join('. Then ');
   return `Four boxes with arrows between them. ${steps}. Under all four, in a red outline: ${d.strip}.`;
 }
 
-// Splits text into lines of at most max characters, at word breaks.
-function its03Wrap(text, max) {
-  const lines = [];
-  let line = '';
-  String(text).split(/\s+/).forEach((word) => {
-    if (line && (line.length + 1 + word.length) > max) { lines.push(line); line = word; } else line = line ? `${line} ${word}` : word;
-  });
-  if (line) lines.push(line);
-  return lines;
-}
+// The engine's text sizes, by layout (HdeskLearn.DG), and its line wrap.
+const ITS03_DG = HdeskLearn.DG;
+const its03Wrap = HdeskLearn.svg.wrap;
 
-const ITS03_DG = { pad: 12, title: 15, text: 13, lh: 18, charW: 0.56, gap: 5, indent: 9 };
-
-// One box's wrapped lines: [{ text, cls, dx, dy }], laid out for width w.
-// With box.bullets, each item in box.lines starts with a bullet and gets a
-// little space above it.
-function its03BoxLines(box, w) {
-  const inner = w - ITS03_DG.pad * 2;
-  const titleMax = Math.max(8, Math.floor(inner / (ITS03_DG.title * ITS03_DG.charW)));
-  const textMax = Math.max(8, Math.floor(inner / (ITS03_DG.text * ITS03_DG.charW)));
+// One box's wrapped lines: [{ text, cls, dx, dy }], laid out for width w at
+// the layout's sizes g. With box.bullets, each item in box.lines starts with a
+// bullet and gets a little space above it.
+function its03BoxLines(box, w, g) {
+  const inner = w - g.pad * 2;
+  const titleMax = Math.max(8, Math.floor(inner / (g.title * g.charW)));
+  const textMax = Math.max(8, Math.floor(inner / (g.text * g.charW)));
+  const indent = Math.round(2 * g.text * g.charW);
   const out = [];
   let dy = 0;
-  const push = (text, cls, dx = 0) => { out.push({ text, cls, dx, dy }); dy += ITS03_DG.lh; };
+  const push = (text, cls, dx = 0) => { out.push({ text, cls, dx, dy }); dy += g.lh; };
   its03Wrap(box.title || '', titleMax).forEach((text) => push(text, 'its01-dg-title'));
   if (box.sub) its03Wrap(box.sub, textMax).forEach((text) => push(text, 'its01-dg-sub'));
   (box.lines || []).forEach((item, i) => {
     if (box.bullets) {
-      if (i || out.length) dy += ITS03_DG.gap;
-      its03Wrap(item, textMax - 3).forEach((text, j) => push(j ? text : `• ${text}`, 'its01-dg-text', j ? ITS03_DG.indent : 0));
+      if (i || out.length) dy += 6;
+      its03Wrap(item, textMax - 3).forEach((text, j) => push(j ? text : `• ${text}`, 'its01-dg-text', j ? indent : 0));
     } else {
       its03Wrap(item, textMax).forEach((text) => push(text, 'its01-dg-text'));
     }
@@ -235,56 +234,50 @@ function its03BoxLines(box, w) {
   if (box.text) its03Wrap(box.text, textMax).forEach((text) => push(text, 'its01-dg-text'));
   return out;
 }
-function its03BoxHeight(box, w) {
-  const lines = its03BoxLines(box, w);
-  const used = lines.length ? lines[lines.length - 1].dy + ITS03_DG.lh : 0;
-  return ITS03_DG.pad * 2 + used + 4;
+function its03BoxHeight(box, w, g) {
+  const lines = its03BoxLines(box, w, g);
+  const used = lines.length ? lines[lines.length - 1].dy + g.lh : 0;
+  return g.pad * 2 + used + 4;
 }
-function its03Box(box, x, y, w, h) {
+function its03Box(box, x, y, w, h, g) {
   // warn = the red outline; tier2 = the different colour for the top rung.
   const cls = box.warn ? ' its03-dg-warn' : (box.tier2 ? ' its03-dg-tier2' : (box.hl ? ' its01-dg-hl' : ''));
-  const text = its03BoxLines(box, w).map((line) => `<text class="${line.cls}" x="${x + ITS03_DG.pad + line.dx}" y="${y + ITS03_DG.pad + 14 + line.dy}">${esc(line.text)}</text>`).join('');
+  const text = its03BoxLines(box, w, g).map((line) => `<text class="${line.cls}" x="${x + g.pad + line.dx}" y="${y + g.pad + g.title - 1 + line.dy}">${esc(line.text)}</text>`).join('');
   return `<rect class="its01-dg-box${cls}" x="${x}" y="${y}" width="${w}" height="${h}" rx="10"/>${text}`;
 }
-function its03Arrow(x1, y1, x2, y2, id, hl, both) {
-  const ref = `url(#${id}${hl ? '-hl' : ''})`;
-  return `<line class="its01-dg-line${hl ? ' its01-dg-line-hl' : ''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" marker-end="${ref}"${both ? ` marker-start="${ref}"` : ''}/>`;
-}
-function its03Markers(id) {
-  const marker = (suffix, cls) => `<marker id="${id}${suffix}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="${cls}" d="M0,0 L10,5 L0,10 z"/></marker>`;
-  return `<defs>${marker('', 'its01-dg-head')}${marker('-hl', 'its01-dg-head its01-dg-head-hl')}</defs>`;
-}
+const its03Arrow = HdeskLearn.svg.arrow;
+const its03Markers = HdeskLearn.svg.markers;
 function its03Svg(key, layout, width, height, body) {
-  const d = ITS03_DIAGRAMS[key];
-  return `<svg class="its01-dg-${layout}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(d.title)}" aria-describedby="its03-dg-${key}-desc" focusable="false">${body}</svg>`;
+  return HdeskLearn.svg.frame(ITS03_DIAGRAMS[key].title, `its03-dg-${key}-desc`, layout, width, height, body);
 }
 // A numbered circle, centred on cx, cy.
 function its03Badge(letter, cx, cy) {
   return `<circle class="its01-dg-num" cx="${cx}" cy="${cy}" r="14"/><text class="its01-dg-num-text" x="${cx}" y="${cy + 5}" text-anchor="middle">${esc(letter)}</text>`;
 }
 // The strip under a diagram: one full-width highlighted box (warn: red outline).
-function its03Strip(text, y, width, warn) {
+function its03Strip(text, y, width, warn, g) {
   const box = warn ? { text, warn: true } : { text, hl: true };
-  const h = its03BoxHeight(box, width);
-  return { svg: its03Box(box, 0, y, width, h), h };
+  const h = its03BoxHeight(box, width, g);
+  return { svg: its03Box(box, 0, y, width, h, g), h };
 }
 
 function its03BitlockerSvg(layout) {
   const d = ITS03_DIAGRAMS.bitlocker;
+  const g = ITS03_DG[layout];
   const id = `its03-dg-bitlocker-${layout}-arrow`;
   let body = its03Markers(id);
 
   if (layout === 'wide') {
     const w = 168, gap = 32, width = 4 * w + 3 * gap;
     const top = 34;
-    const h = Math.max(...d.steps.map((s) => its03BoxHeight(s, w)));
+    const h = Math.max(...d.steps.map((s) => its03BoxHeight(s, w, g)));
     d.steps.forEach((s, i) => {
       const x = i * (w + gap);
       body += its03Badge(s.num, x + w / 2, 15);
-      body += its03Box(s, x, top, w, h);
+      body += its03Box(s, x, top, w, h, g);
       if (i) body += its03Arrow(x - gap + 4, top + h / 2, x - 4, top + h / 2, id);
     });
-    const strip = its03Strip(d.strip, top + h + 18, width, true);
+    const strip = its03Strip(d.strip, top + h + 18, width, true, g);
     body += strip.svg;
     return its03Svg('bitlocker', layout, width, top + h + 18 + strip.h + 4, body);
   }
@@ -295,26 +288,27 @@ function its03BitlockerSvg(layout) {
     if (i) { body += its03Arrow(x + w / 2, y + 3, x + w / 2, y + gap - 3, id); y += gap; }
     body += its03Badge(s.num, x + w / 2, y + 15);
     y += 34;
-    const h = its03BoxHeight(s, w);
-    body += its03Box(s, x, y, w, h);
+    const h = its03BoxHeight(s, w, g);
+    body += its03Box(s, x, y, w, h, g);
     y += h;
   });
   y += 18;
-  const strip = its03Strip(d.strip, y, w, true);
+  const strip = its03Strip(d.strip, y, w, true, g);
   body += `<g transform="translate(${x} 0)">${strip.svg}</g>`;
   return its03Svg('bitlocker', layout, width, y + strip.h + 4, body);
 }
 
 function its03ProfileSvg(layout) {
   const d = ITS03_DIAGRAMS.profile;
+  const g = ITS03_DG[layout];
   let body = '';
   const cards = d.cards.map((c) => ({ ...c, bullets: true }));
 
   if (layout === 'wide') {
-    const cw = 372, gap = 24, width = 2 * cw + gap;
-    const h = Math.max(...cards.map((c) => its03BoxHeight(c, cw)));
-    cards.forEach((c, i) => { body += its03Box(c, i * (cw + gap), 4, cw, h); });
-    const strip = its03Strip(d.strip, 4 + h + 18, width);
+    const cw = 368, gap = 24, width = 2 * cw + gap;
+    const h = Math.max(...cards.map((c) => its03BoxHeight(c, cw, g)));
+    cards.forEach((c, i) => { body += its03Box(c, i * (cw + gap), 4, cw, h, g); });
+    const strip = its03Strip(d.strip, 4 + h + 18, width, false, g);
     body += strip.svg;
     return its03Svg('profile', layout, width, 4 + h + 18 + strip.h + 4, body);
   }
@@ -322,63 +316,69 @@ function its03ProfileSvg(layout) {
   const width = 320, x = 10, w = 300;
   let y = 4;
   cards.forEach((c) => {
-    const h = its03BoxHeight(c, w);
-    body += its03Box(c, x, y, w, h);
+    const h = its03BoxHeight(c, w, g);
+    body += its03Box(c, x, y, w, h, g);
     y += h + 14;
   });
   y += 4;
-  const strip = its03Strip(d.strip, y, w);
+  const strip = its03Strip(d.strip, y, w, false, g);
   body += `<g transform="translate(${x} 0)">${strip.svg}</g>`;
   return its03Svg('profile', layout, width, y + strip.h + 4, body);
 }
 
+// Wide: the rungs rise from the bottom (Restart) to the top (Reset this PC),
+// with the six checks beside them. Narrow: one column, Restart first.
 function its03LadderSvg(layout) {
   const d = ITS03_DIAGRAMS.ladder;
+  const g = ITS03_DG[layout];
   const id = `its03-dg-ladder-${layout}-arrow`;
   const last = d.steps.length - 1;
   const steps = d.steps.map((s, i) => ({ ...s, tier2: i === last }));
   const checks = d.checks.map((text) => ({ text }));
   const heading = (text, x, y) => `<text class="its01-dg-title" x="${x}" y="${y}">${esc(text)}</text>`;
+  const fit = (room) => Math.floor(room / (g.title * g.charW));
+  const tier2 = (x, y) => `<text class="its01-dg-label its03-dg-tier2-label" x="${x}" y="${y}">${esc(d.tier2)}</text>`;
   let body = its03Markers(id);
 
   if (layout === 'wide') {
-    const w = 111, gap = 20, rise = 26, width = 7 * w + 6 * gap;
-    const top = 26;
-    const h = Math.max(...steps.map((s) => its03BoxHeight(s, w)));
-    steps.forEach((s, i) => {
-      const x = i * (w + gap);
-      const y = top + (last - i) * rise;
-      body += its03Box(s, x, y, w, h);
-      if (i) body += its03Arrow(x - gap + 2, y + rise + h / 2, x - 2, y + h / 2, id);
+    const lw = 380, colGap = 40, cw = 340, gap = 26, width = lw + colGap + cw;
+    body += tier2(g.pad, g.llh - 4);
+    let y = g.llh + 6;
+    // Top rung first, so each arrow points up to the rung above it.
+    for (let i = last; i >= 0; i -= 1) {
+      if (i < last) { body += its03Arrow(lw / 2, y + gap - 3, lw / 2, y + 3, id); y += gap; }
+      const h = its03BoxHeight(steps[i], lw, g);
+      body += its03Box(steps[i], 0, y, lw, h, g);
+      y += h;
+    }
+    const x0 = lw + colGap;
+    const titleLines = its03Wrap(d.checksTitle, fit(cw));
+    titleLines.forEach((line, i) => { body += heading(line, x0, g.title + i * g.lh); });
+    let cy = g.title + (titleLines.length - 1) * g.lh + 12;
+    checks.forEach((c) => {
+      const h = its03BoxHeight(c, cw, g);
+      body += its03Box(c, x0, cy, cw, h, g);
+      cy += h + 10;
     });
-    body += `<text class="its03-dg-tier2-label" x="${last * (w + gap) + w / 2}" y="${top - 9}" text-anchor="middle">${esc(d.tier2)}</text>`;
-    const gridTop = top + last * rise + h + 28;
-    body += heading(d.checksTitle, 0, gridTop);
-    const cgap = 14, cw = (width - 2 * cgap) / 3;
-    const rowH = [0, 1].map((r) => Math.max(...checks.slice(r * 3, r * 3 + 3).map((c) => its03BoxHeight(c, cw))));
-    checks.forEach((c, i) => {
-      const r = Math.floor(i / 3);
-      const y = gridTop + 12 + (r ? rowH[0] + cgap : 0);
-      body += its03Box(c, (i % 3) * (cw + cgap), y, cw, rowH[r]);
-    });
-    return its03Svg('ladder', layout, width, gridTop + 12 + rowH[0] + cgap + rowH[1] + 4, body);
+    return its03Svg('ladder', layout, width, Math.max(y, cy - 10) + 4, body);
   }
 
   const width = 320, x = 10, w = 300, gap = 26;
   let y = 4;
   steps.forEach((s, i) => {
     if (i) { body += its03Arrow(x + w / 2, y + 3, x + w / 2, y + gap - 3, id); y += gap; }
-    if (i === last) { body += `<text class="its03-dg-tier2-label" x="${x + ITS03_DG.pad}" y="${y + 14}">${esc(d.tier2)}</text>`; y += 22; }
-    const h = its03BoxHeight(s, w);
-    body += its03Box(s, x, y, w, h);
+    if (i === last) { body += tier2(x + g.pad, y + g.llh - 4); y += g.llh + 4; }
+    const h = its03BoxHeight(s, w, g);
+    body += its03Box(s, x, y, w, h, g);
     y += h;
   });
   y += 24;
-  its03Wrap(d.checksTitle, 34).forEach((line, i) => { body += heading(line, x + ITS03_DG.pad, y + i * ITS03_DG.lh); });
-  y += (its03Wrap(d.checksTitle, 34).length - 1) * ITS03_DG.lh + 12;
+  const titleLines = its03Wrap(d.checksTitle, fit(w - g.pad));
+  titleLines.forEach((line, i) => { body += heading(line, x + g.pad, y + i * g.lh); });
+  y += (titleLines.length - 1) * g.lh + 12;
   checks.forEach((c) => {
-    const h = its03BoxHeight(c, w);
-    body += its03Box(c, x, y, w, h);
+    const h = its03BoxHeight(c, w, g);
+    body += its03Box(c, x, y, w, h, g);
     y += h + 10;
   });
   return its03Svg('ladder', layout, width, y, body);
@@ -386,94 +386,44 @@ function its03LadderSvg(layout) {
 
 const ITS03_DIAGRAM_DRAW = { profile: its03ProfileSvg, ladder: its03LadderSvg, bitlocker: its03BitlockerSvg };
 
-function its03Diagram(key) {
-  const d = ITS03_DIAGRAMS[key];
-  const draw = ITS03_DIAGRAM_DRAW[key];
-  if (!d || !draw) return '';
-  return `<figure class="its01-dg" data-its03-diagram="${esc(key)}">
-    <p class="its01-dg-heading">${esc(d.title)}</p>
-    ${draw('wide')}
-    ${draw('narrow')}
-    <p class="its01-sr-only" id="its03-dg-${esc(key)}-desc">${esc(its03DiagramWords(key))}</p>
-    <figcaption>${esc(d.caption)}</figcaption>
-  </figure>`;
-}
-
-/* ------------------------------------------------------------- Lessons */
-
-// Escaped text; **...** becomes emphasized text and `...` inline code. Both
-// run on the escaped text, so no markup gets in.
-function its03Text(text) {
-  return esc(text)
-    .replace(/`([^`]+)`/g, '<code class="its03-code">$1</code>')
-    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-}
-
-function its03Table(table) {
-  const caption = esc(table.caption);
-  const head = table.head.map((cell) => `<th scope="col">${esc(cell)}</th>`).join('');
-  const rows = table.rows.map((row) => `<tr>${row.map((cell) => `<td>${its03Text(cell)}</td>`).join('')}</tr>`).join('');
-  return `<div class="its10-table-wrap" tabindex="0" role="region" aria-label="${caption}"><table class="its10-table"><caption>${caption}</caption><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
-}
-
-function its03Blocks(blocks) {
-  return blocks.map((block) => {
-    if (block.h) return `<h4>${esc(itsLessonTitle(5, block.h))}</h4>`;
-    if (block.h5) return `<h5>${esc(block.h5)}</h5>`;
-    if (block.p) return `<p>${its03Text(block.p)}</p>`;
-    if (block.ul) return `<ul>${block.ul.map((item) => `<li>${its03Text(item)}</li>`).join('')}</ul>`;
-    if (block.ol) return `<ol>${block.ol.map((item) => `<li>${its03Text(item)}</li>`).join('')}</ol>`;
-    if (block.table) return its03Table(block.table);
-    if (block.diagram) return its03Diagram(block.diagram);
-    if (block.note) return `<div class="its01-note"><strong>${esc(block.note.title)}</strong><p>${esc(block.note.text)}</p></div>`;
-    return '';
-  }).join('');
-}
-
-function its03LessonCard(lesson) {
-  return `<details class="its01-lesson" data-its03-lesson="${esc(lesson.id)}">
-    <summary><span class="its01-lesson-icon"><i class="${esc(lesson.icon)}" aria-hidden="true"></i></span><span><strong>${esc(itsLessonCardLabel(5, lesson))} · ${esc(lesson.title)}</strong><small>${formatInstructionalMinutes(lesson.minutes)}</small></span><i class="ri-arrow-down-s-line its01-chevron" aria-hidden="true"></i></summary>
-    <div class="its01-lesson-body">
-      <h4>What You’ll Learn</h4>
-      <ul>${lesson.learn.map((item) => `<li>${esc(item)}</li>`).join('')}</ul>
-      ${itsBlocksWithReadings(lesson.blocks, its03Blocks, its03User, 'its-03')}
-      ${lesson.comingUp ? `<div class="its01-preview"><i class="ri-arrow-right-circle-line" aria-hidden="true"></i><span><strong>Coming up in your lab:</strong> ${esc(lesson.comingUp)}</span></div>` : ''}
-    </div>
-  </details>`;
-}
-
 /* ------------------------------------------------------ Knowledge check */
 
-/* An A+ Core 1 check (objectives 5.1 and 5.2). Same shape as one entry of
- * Module 1's checks: a right pick shows its why line, a wrong pick shows its
- * ifWrong line (never the right answer). ifWrong has null on the right answer.
- * The choices are shown in data order, not shuffled. */
+/* Step 5.4, a screen of its own (drawn by the engine). An A+ Core 1 check
+ * (objectives 5.1 and 5.2) plus one question on Lessons 5.1 and 5.3. The
+ * student answers all five with no right/wrong feedback, submits, then sees
+ * every result at once: a right answer shows its why line, a wrong answer its
+ * ifWrong line, which never names or hints at the right answer. ifWrong has
+ * null on the right answer. Picks are saved by position, so a new question
+ * only ever goes at the end. */
 const ITS03_CHECK = {
-  title: 'A+ check',
-  intro: 'Four questions in the style of the A+ Core 1 exam (objectives 5.1 and 5.2), on blue screens, start-up and drive problems, and overheating (Lesson 5.2). It’s complete when 3 or more of your first answers are right. Retake it as often as you like.',
+  title: 'Knowledge Check',
   questions: [
     { q: 'A PC shows a blue screen whose stop code names a .sys file right after a new device was installed. What should the technician do first?',
       choices: ['Replace the RAM', 'Roll back or update that device’s driver', 'Reinstall Windows', 'Replace the motherboard'], answer: 1,
       why: 'The stop code names a driver file, and the crashes began right after that device was installed, so the newest change is the first suspect. Ask what changed (Lesson 5.2).',
-      ifWrong: ['Bad memory can cause blue screens, but nothing here points at memory, and the stop code names a driver.', null, 'Reinstalling Windows is the top of the repair ladder, not the first rung.', 'Hardware is replaced only after software causes are ruled out.'] },
+      ifWrong: ['Bad memory can cause blue screens, but nothing in this question points at memory.', null, 'Reinstalling Windows is the top of the repair ladder, not the first rung.', 'That is a costly first step, and nothing here points at the motherboard.'] },
     { q: 'A desktop displays “No boot device found” after it was moved. What should be checked first?',
       choices: ['The monitor cable', 'Windows Update', 'The drive’s cables and the BIOS/UEFI boot order', 'The RAM speed'], answer: 2,
       why: 'The message means the PC can’t find a drive to start from. A move can loosen a drive cable, and the boot order may point at the wrong device (Lesson 5.2).',
-      ifWrong: ['The monitor is showing you the message, so it works.', 'Windows hasn’t started, so Windows Update can’t be reached yet.', null, 'Memory speed doesn’t stop a drive from being found.'] },
+      ifWrong: ['The monitor is showing you the message, so it works.', 'Windows hasn’t started, so Windows Update can’t be reached yet.', null, 'Memory speed has nothing to do with this message.'] },
     { q: 'A user hears clicking from their laptop’s hard drive and gets S.M.A.R.T. warnings. What should be done first?',
       choices: ['Back up the data immediately', 'Defragment the drive', 'Reinstall the OS', 'Increase virtual memory'], answer: 0,
       why: 'Clicking and S.M.A.R.T. warnings mean the drive is failing, and the data is what can’t be replaced. Save it first, then deal with the drive (Lesson 5.2).',
-      ifWrong: [null, 'Defragmenting makes a failing drive work harder.', 'Reinstalling writes to a failing drive and saves nothing.', 'Virtual memory is about running out of RAM, not drive health.'] },
+      ifWrong: [null, 'Defragmenting makes a failing drive work harder.', 'Reinstalling writes heavily to a drive that is already failing.', 'Virtual memory is about running out of RAM, not drive health.'] },
     { q: 'A PC restarts at random under heavy load, and its fans are very loud. What is the most likely cause?',
       choices: ['A corrupt user profile', 'A wrong printer driver', 'A DNS failure', 'Overheating from dust or failed cooling'], answer: 3,
       why: 'Restarts under load with the fans at full speed point at heat. Check the vents and look for Event ID 41 (Lesson 5.2).',
       ifWrong: ['A corrupt profile changes the desktop and settings after sign-in; it doesn’t restart the PC.', 'A printer driver affects printing only.', 'A DNS failure stops names from resolving; the PC stays on.', null] },
+    { q: 'Elodie’s laptop stops at a BitLocker recovery screen. She asks you to reset her password so she can get in. What do you do?',
+      choices: ['Reset her password, then have her type the new one on that screen', 'Repair her Windows profile so that the screen stops asking her', 'Verify her, match the Key ID, then read her the recovery key', 'Reset the PC and keep her files so that the screen goes away'], answer: 2,
+      why: 'A password belongs to the account and is used at sign-in. This screen asks for the drive’s recovery key, which you release only after both checks (Lessons 5.1 and 5.3).',
+      ifWrong: ['A password belongs to the sign-in, and this laptop has not reached the sign-in.', 'The profile holds files and settings. It has nothing to do with this screen.', null, 'Resetting the PC is a Tier 2 decision, and a heavy step for a locked screen.'] },
   ],
 };
 
 /* ------------------------------------------------------- Objective, sources */
 
-// The weekly objective, shown in the hero.
+// The weekly objective, shown in the header card.
 // Spec section 7's weekly objective, with the A+ Core 1 objective numbers
 // from the 220-1201 exam (5.1 and 5.2).
 const ITS03_OBJECTIVE = 'By Friday you can find your way around Windows’ support tools, both on screen and in PowerShell. You can work a “slow computer” ticket in the right order, recognize a temporary or corrupted profile, repair system files, handle a blue screen, and help a user through a BitLocker recovery screen safely. A+ Core 1: 5.1 Troubleshoot (blue screens, performance, overheating) · 5.2 Drives (boot device, S.M.A.R.T.).';
@@ -487,44 +437,32 @@ const ITS03_SOURCES = [
 /* ----------------------------------------------------------- Page state */
 
 // Saved to the student's account (module_progress.case_state): the
-// knowledge check's "complete" and its time, and whether the walkthrough was
-// started. Never answers or a score.
+// knowledge check's "complete" and its time, the student's own picks on that
+// check (so a reload shows them again), and whether the walkthrough was
+// started. Never a score: the check is not graded and gates only its step's tick.
 const ITS03_STATE_ID = 'its03-page-v1';
-// Students see the guided lab as Lab 5.1; its key is older than that
+// Students see the guided lab as Lab 5.5; its key is older than that
 // numbering. Since 2026-11-24 Module 5's Prove It gates completion (the its03
-// Prove It migration) and Lab 5.1 is Practice It. It keeps its
+// Prove It migration) and Lab 5.5 is Practice It. It keeps its
 // course_module_labs row, so its walkthrough record still saves.
 const ITS03_LAB1_KEY = 'lab-its-03-blank-desktop';
 const ITS03_PRACTICE_KEY = 'lab-its-03-practice-tickets';
 const ITS03_PROVE_KEY = 'lab-its-03-prove-it';
-const ITS03_LAB_KEYS = [ITS03_LAB1_KEY, ITS03_PRACTICE_KEY, ITS03_PROVE_KEY];
 const ITS03_COACH_ID = 'hd-m03';
-const ITS03_LAB1_START = 'Start Lab 5.1 walkthrough';
+const ITS03_LAB1_START = 'Start Lab 5.5 walkthrough';
 
 const ITS03_DEFAULT_STATE = {
-  checkCompleted: false, checkCompletedAt: null,
+  checkCompleted: false, checkCompletedAt: null, checkPicks: null,
   consoleStarted: false, consoleCompleted: false,
 };
 
 let its03State = null;
-// The readings' "Mark as done" keys are its-03-reading-<n> (itsReadingKey).
-const ITS03_READING_NUMBERS = itsReadingNumbersIn(ITS03_LESSONS.flatMap((lesson) => lesson.blocks));
-let its03User = null;
-itsReadingsRegister('its-03', () => its03User, () => its03RefreshRail());
 
-function its03Load(user) {
-  // Check answers live in page memory: a different student signing in
-  // without a reload starts the check fresh.
-  const userId = user && user.userId;
-  if (userId !== its03CheckAnswersUser) {
-    its03CheckAnswersUser = userId;
-    its03CheckAnswers = {};
-    its03CheckPicks = {};
-    its03CheckSaveFailed = false;
-    its03CheckSaving = false;
-  }
-  its03User = user;
-  its03State = LabRuntime.loadCaseState(ITS03_STATE_ID, 'its-03', user, ITS03_DEFAULT_STATE);
+// Called by the engine on every draw (HdeskLearn: its page memory and the
+// check's confirmed state follow the student signed in). options.onResult
+// hears a resend of this browser's unconfirmed save (LabRuntime.loadCaseState).
+function its03Load(user, options) {
+  its03State = LabRuntime.loadCaseState(ITS03_STATE_ID, 'its-03', user, ITS03_DEFAULT_STATE, options);
   // The simulator's popup message is the only way a walkthrough is recorded;
   // a return by link only shows that it wasn't (see itsNoteCoachReturn).
   itsNoteCoachReturn(user, ITS03_COACH_ID, [ITS03_LAB1_KEY]);
@@ -532,147 +470,39 @@ function its03Load(user) {
   return its03State;
 }
 
+// With onResult, the caller hears whether the account saved it (the engine's check save).
 function its03Save(onResult) {
-  if (its03User && its03State) LabRuntime.saveCaseState(ITS03_STATE_ID, 'its-03', its03User, its03State, onResult ? { onResult } : {});
+  const user = its03Learn.user;
+  if (user && its03State) LabRuntime.saveCaseState(ITS03_STATE_ID, 'its-03', user, its03State, onResult ? { onResult } : {});
 }
 
-function its03Day(iso) {
-  const date = iso ? new Date(iso) : null;
-  return date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '';
-}
-
-/* ------------------------------------------------------- Knowledge check */
-
-/* One check, answered one question at a time, as on Modules 1 and 2. A wrong
- * pick shows why that choice is wrong, never the right answer, and the student
- * picks again. A right pick shows the Why. Only the first pick on each question
- * counts. The check is complete when 70% or more of the first picks are right
- * (3 of 4). Once complete it stays complete; Start again is a retake. No lab
- * attempt, no lab key, gates nothing. */
-const ITS03_LETTERS = ['A', 'B', 'C', 'D'];
+// Done when a submitted result is 70% or more (4 of 5): only then is it saved
+// to the account, with the answers. Not graded: no lab attempt, no score
+// saved, gates nothing. A lower retake saves nothing, so a saved pass stays.
+// An older pass (3 of 4 first picks, no picks saved) still counts as done.
 const ITS03_CHECK_PASS_TENTHS = 7;
-
-// This page's picks, kept in page memory only (a reload starts again), by the
-// choice's place in ITS03_CHECK:
-//   its03CheckAnswers: { questionIndex: the first pick }, the one that counts.
-//   its03CheckPicks: { questionIndex: [every pick, in order] }.
-let its03CheckAnswers = {};
-let its03CheckPicks = {};
-let its03CheckSaveFailed = false;
-// True while a passing check's save is still on its way. Start again is off
-// until it settles, so a failed save can still offer Try again.
-let its03CheckSaving = false;
-let its03CheckAnswersUser = null;
-
-function its03CheckDone() {
-  return ITS03_CHECK.questions.every((_, i) => Object.prototype.hasOwnProperty.call(its03CheckAnswers, i));
-}
-// Whole numbers only, so 2.8 of 4 can never round down to a pass.
-function its03CheckPassed() {
-  const total = ITS03_CHECK.questions.length;
-  const right = ITS03_CHECK.questions.filter((question, i) => its03CheckAnswers[i] === question.answer).length;
-  return right * 10 >= total * ITS03_CHECK_PASS_TENTHS;
-}
-function its03CheckCompleted() {
-  return Boolean(its03State && its03State.checkCompleted === true);
-}
-
-function its03CheckQuestion(question, index) {
-  const picks = its03CheckPicks[index] || [];
-  const last = picks.length ? picks[picks.length - 1] : undefined;
-  const settled = picks.includes(question.answer);
-  // A right pick after a wrong first pick is right but doesn't count.
-  const late = settled && picks[0] !== question.answer;
-  // Only the student's own picks are marked: a wrong pick never marks or
-  // names the right answer.
-  // In data order, as on Module 1: spec section 8.1 already moved the right
-  // answers (B, C, A, D).
-  const choices = question.choices.map((text, c) => {
-    const picked = picks.includes(c);
-    const cls = picked ? (c === question.answer ? ` is-answer${late ? ' is-late' : ''}` : ' is-wrong') : '';
-    return `<button type="button" class="its01-choice${cls}" data-its03-answer data-q="${index}" data-choice="${c}" aria-pressed="${picked}" ${settled || picked ? 'disabled' : ''}><span>${ITS03_LETTERS[c]}</span> ${esc(text)}</button>`;
-  }).join('');
-  const why = settled && question.why ? `<p class="its01-check-why">${esc(question.why)}</p>` : '';
-  const reason = !settled && last !== undefined && question.ifWrong && question.ifWrong[last] ? ` Here’s why: ${esc(question.ifWrong[last])}` : '';
-  const feedback = last === undefined ? ''
-    : settled
-      ? (late
-        ? `<p class="its01-check-result is-late"><i class="ri-check-line" aria-hidden="true"></i> <strong>Right, but not counted.</strong> Your first answer was wrong, so this one doesn’t count. You can retake the check.</p>${why}`
-        : `<p class="its01-check-result is-right"><i class="ri-check-line" aria-hidden="true"></i> <strong>Correct.</strong></p>${why}`)
-      : `<p class="its01-check-result is-wrong"><i class="ri-close-line" aria-hidden="true"></i> <strong>Not quite.</strong>${reason} This one won’t count; you can retake the check.</p>`;
-  return `<li class="its01-check-q">
-    <p class="its01-check-prompt" id="its03-check-q${index}">${esc(question.q)}</p>
-    <div class="its01-choices" role="group" aria-labelledby="its03-check-q${index}">${choices}</div>
-    <div class="its01-check-feedback" id="its03-check-q${index}-feedback" tabindex="-1" aria-live="polite">${feedback}</div>
-  </li>`;
-}
-
-// The status line: a completion the account didn't save asks to try the save
-// again; a failed full pass asks for a retake (no score shown); otherwise a
-// saved completion shows with its date.
-function its03CheckFooter() {
-  const anyAnswered = Object.keys(its03CheckAnswers).length > 0;
-  const reset = anyAnswered ? '<button type="button" class="its01-check-reset" data-its03-check-reset' + (its03CheckSaving ? ' disabled' : '') + '><i class="ri-restart-line" aria-hidden="true"></i> Start again</button>' : '';
-  const saveFailed = its03CheckSaveFailed && its03CheckDone() && its03CheckPassed();
-  const retry = saveFailed ? '<button type="button" class="its01-check-reset" data-its03-check-retry><i class="ri-refresh-line" aria-hidden="true"></i> Try again</button>' : '';
-  let status = '';
-  if (saveFailed) {
-    status = '<i class="ri-error-warning-line" aria-hidden="true"></i> Your result didn’t save. Try again.';
-  } else if (its03CheckDone() && !its03CheckPassed()) {
-    const right = ITS03_CHECK.questions.filter((question, i) => its03CheckAnswers[i] === question.answer).length;
-    status = `${right} of ${ITS03_CHECK.questions.length} first answers right; you need ${Math.ceil((ITS03_CHECK.questions.length * ITS03_CHECK_PASS_TENTHS) / 10)}. Press Start again to retake the check.`;
-  } else if (its03CheckCompleted()) {
-    const day = its03Day(its03State.checkCompletedAt);
-    status = `<i class="ri-check-line" aria-hidden="true"></i> ${esc(ITS03_CHECK.title)} complete${day ? ` (${esc(day)})` : ''}. You can retake it any time.`;
-  }
-  return `<div class="its01-check-footer" data-its03-check-footer><p class="its01-check-status" role="status" tabindex="-1">${status}</p><span class="its01-check-actions">${retry}${reset}</span></div>`;
-}
-
-function its03Check() {
-  return `<div class="its01-check" data-its03-check id="its03-check">
-    <h3>${esc(ITS03_CHECK.title)}</h3>
-    <p class="its01-instruction">${esc(ITS03_CHECK.intro)}</p>
-    <ol class="its01-check-list">${ITS03_CHECK.questions.map((question, i) => its03CheckQuestion(question, i)).join('')}</ol>
-    ${its03CheckFooter()}
-  </div>`;
-}
 
 /* ------------------------------------------------------------- Sections */
 
-function its03Learn() {
-  return `<section class="its01-section" id="its03-lessons" aria-labelledby="its03-lessons-title">
-    <div class="its01-section-heading"><span>L</span><div><p class="its01-kicker">Learn It</p><h2 id="its03-lessons-title">Three Lessons</h2></div></div>
-    <p class="its01-instruction">Open each lesson for its text, the toolbox table and the diagrams, then try the A+ check below.</p>
-    <div class="its01-lesson-grid">${ITS03_LESSONS.map(its03LessonCard).join('')}</div>
-  </section>`;
-}
-
-function its03Checks() {
-  return `<section class="its01-section" id="its03-checks" aria-labelledby="its03-checks-title">
-    <div class="its01-section-heading"><span><i class="ri-question-line" aria-hidden="true"></i></span><div><p class="its01-kicker">Learn It · not graded</p><h2 id="its03-checks-title">Check Your Understanding</h2></div></div>
-    <p class="its01-instruction">Choose an answer. A wrong answer tells you why it’s wrong, and you try again; a right one tells you why it’s right. Your first answer to each question is the one that counts. Not graded: your answers aren’t sent to your instructor, and only that you completed the check is saved to your account.</p>
-    ${its03Check()}
-  </section>`;
-}
-
-// Lab 5.1: the hd-m03 coach on Noah Williams's slow desk PC (HD-2180) in the
+// Lab 5.5: the hd-m03 coach on Noah Williams's slow desk PC (HD-2180) in the
 // IT Service Desk simulator (ui/helpdesk-coaches.js). Feedback only: no score.
 function its03Lab1() {
-  const button = itsWalkthroughButton(its03User, [ITS03_LAB1_KEY]);
+  const user = its03Learn.user;
+  const button = itsWalkthroughButton(user, [ITS03_LAB1_KEY]);
   return `<section class="its01-section its01-lab-section" id="its03-lab-5-1" aria-labelledby="its03-lab-5-1-title">
     <div class="its01-section-heading"><span>1</span><div><p class="its01-kicker">Practice It · coached</p><h2 id="its03-lab-5-1-title">${esc(itsLabTitle(ITS03_LAB1_KEY))}</h2></div></div>
     <p class="its01-instruction">Noah Williams says his desk PC has been crawling since Monday. In the IT Service Desk simulator you set the ticket’s fields, then work Lesson 5.2’s order on his PC: Task Manager, Startup apps and the Software Catalog, Storage, Windows Update, Event Viewer and Reliability Monitor. You free space the safe way, type the repair commands, restart to finish the update, walk the Safe Mode route, look up where the PC’s BitLocker recovery key is stored, then prove the fix and write the note. A coach guides each of the sixteen steps.</p>
     <p class="its01-instruction">The coach names the goal of each typed step; open Show me the command if you need it. Practice: not graded. Feedback only, no score.</p>
-    <a class="itsw-evidence-button" data-its03-console-launch href="${esc(itsCoachLaunchHref(ITS03_COACH_ID, its03User))}" target="_blank" rel="opener">
+    <a class="itsw-evidence-button" data-its03-console-launch href="${esc(itsCoachLaunchHref(ITS03_COACH_ID, user))}" target="_blank" rel="opener">
       <i class="${button.icon}" aria-hidden="true"></i> ${{ redo: 'Redo the walkthrough', review: 'Review the walkthrough', start: ITS03_LAB1_START }[button.mode]}
     </a>
-    ${itsWalkthroughNoticeHtml(its03User, ITS03_COACH_ID, [ITS03_LAB1_KEY], ITS03_LAB1_START)}
-    ${itsLabStatusHtml(its03User, ITS03_LAB1_KEY, { label: 'Lab 5.1', prefix: 'its01', pendingText: 'Complete the guided walkthrough in the simulator to finish this lab.' })}
-    ${itsRedoNoticeHtml(its03User, [{ key: ITS03_LAB1_KEY, action: 'Run the walkthrough again to resubmit this lab.' }])}
+    ${itsWalkthroughNoticeHtml(user, ITS03_COACH_ID, [ITS03_LAB1_KEY], ITS03_LAB1_START)}
+    ${itsLabStatusHtml(user, ITS03_LAB1_KEY, { label: 'Lab 5.5', prefix: 'its01', pendingText: 'Complete the guided walkthrough in the simulator to finish this lab.' })}
+    ${itsRedoNoticeHtml(user, [{ key: ITS03_LAB1_KEY, action: 'Run the walkthrough again to resubmit this lab.' }])}
   </section>`;
 }
 
-// Lab 5.2, Module 5's four unguided tickets, not graded: the simulator opens
+// Lab 5.6, Module 5's four unguided tickets, not graded: the simulator opens
 // just these tickets (and the two related dock tickets 5-B links) in their
 // own saved shift (?practice=its-03, ui/helpdesk.js), with feedback but no
 // score. Opened with an opener, so once all four are done the simulator can
@@ -682,40 +512,21 @@ function its03PracticeTicketsHref(user) {
   return `${SIM_ORIGIN}?practice=its-03&student=${encodeURIComponent(student)}#/helpdesk/tickets`;
 }
 function its03PracticeTickets() {
+  const user = its03Learn.user;
   return `<section class="its01-section its01-lab-section" id="its03-practice-tickets" aria-labelledby="its03-practice-tickets-title">
     <div class="its01-section-heading"><span>2</span><div><p class="its01-kicker">Practice It · on your own</p><h2 id="its03-practice-tickets-title">${esc(itsLabTitle(ITS03_PRACTICE_KEY))}</h2></div></div>
     <p class="its01-instruction">Four tickets to work on your own, each a different problem: Noah Williams says all his files are gone (5-A), Lisa Park’s laptop shows a blue screen every time she docks it (5-B), Dina Foster is at the airport with a BitLocker recovery screen (5-C), and Evan Parker’s laptop keeps shutting off during the payroll export (5-D). On each one, set the Category, CI, Impact and Urgency yourself, use the tool screens and the knowledge base, and press Check my work for feedback.</p>
-    <p class="its01-instruction">Practice: not graded. Your answers aren’t sent. Finish all four tickets: resolve each one you can fix at Tier 1, or escalate it to the right team with a note they can act on. Check my work shows what is still missing. The simulator then tells this page, and your account records that you completed Lab 5.2.</p>
-    <a class="itsw-evidence-button" data-its03-practice-launch href="${esc(its03PracticeTicketsHref(its03User))}" target="_blank" rel="opener">
+    <p class="its01-instruction">Practice: not graded. Your answers aren’t sent. Finish all four tickets: resolve each one you can fix at Tier 1, or escalate it to the right team with a note they can act on. Check my work shows what is still missing. The simulator then tells this page, and your account records that you completed Lab 5.6.</p>
+    <a class="itsw-evidence-button" data-its03-practice-launch href="${esc(its03PracticeTicketsHref(user))}" target="_blank" rel="opener">
       <i class="ri-play-list-line" aria-hidden="true"></i> Open the practice tickets
     </a>
-    ${itsLabStatusHtml(its03User, ITS03_PRACTICE_KEY, { label: 'Lab 5.2', prefix: 'its01', pendingText: 'Finish all four tickets: resolve each one, or escalate it with a note.' })}
+    ${itsLabStatusHtml(user, ITS03_PRACTICE_KEY, { label: 'Lab 5.6', prefix: 'its01', pendingText: 'Finish all four tickets: resolve each one, or escalate it with a note.' })}
   </section>`;
 }
 
-// Module 5's Prove It, on Module 4's pattern: a new ticket in the simulator
-// (?prove=its-03), reviewed by the instructor. Practice It is recommended
-// first, never required. A submitted attempt has nothing left to open. What
-// it shows comes from the server's attempt (itsLabStatus); the simulator
-// reports back by message (itsProveReceiveMessage).
-function its03Prove() {
-  const user = its03User;
-  const returned = itsLabReturned(user, ITS03_PROVE_KEY);
-  return `<section class="its01-section its01-lab-section" id="its03-prove-it" aria-labelledby="its03-prove-it-title">
-    <div class="its01-section-heading"><span>3</span><div><p class="its01-kicker">Prove It · Assessment Lab · instructor reviewed</p><h2 id="its03-prove-it-title">${esc(itsLabTitle(ITS03_PROVE_KEY))}</h2></div></div>
-    <p class="its01-instruction">Work a new ticket on your own in the IT Service Desk simulator: no coach, no hints and no feedback before you submit. Set the ticket fields, check what you need on the user’s computer with the tool screens, fix what you can, decide what happens next, and write a work note and a reply to the user. Plan on about 20 minutes. Your instructor reviews your work.</p>
-    ${itsLabRail(user, [ITS03_LAB1_KEY]).isComplete ? '' : '<p class="its01-instruction">Work Lab 5.1, the guided lab, first: it prepares you for this.</p>'}
-    ${itsLabSubmitted(user, ITS03_PROVE_KEY) ? '' : `<a class="itsw-evidence-button" data-its03-prove-launch href="${esc(itsProveLaunchHref('its-03', user))}" target="_blank" rel="opener">
-      <i class="${returned ? 'ri-restart-line' : 'ri-terminal-box-line'}" aria-hidden="true"></i> ${returned ? 'Reopen the Prove It' : 'Start the Prove It'}
-    </a>`}
-    ${itsLabStatusHtml(user, ITS03_PROVE_KEY, { label: 'Prove It', prefix: 'its01', pendingText: 'Press Submit in the simulator when you finish the ticket.' })}
-    ${itsLabStatus(user, ITS03_PROVE_KEY) === 'passed' && typeof markedLabLinkHtml === 'function' ? `<p>${markedLabLinkHtml(ITS03_PROVE_KEY, 'See your score and feedback')}</p>` : ''}
-    ${itsRedoNoticeHtml(user, [{ key: ITS03_PROVE_KEY, action: 'Reopen the Prove It, make your changes, then press Resubmit in the simulator. You can resubmit once for each return.' }])}
-  </section>`;
-}
 // A Prove It message changed the attempt: show it if this page is open.
 function its03ProveChanged() {
-  if (document.querySelector('.its03-shell')) render();
+  if (document.querySelector('.its03-shell')) its03Learn.rerender();
 }
 
 function its03Sources() {
@@ -730,191 +541,54 @@ function its03Sources() {
   </div>`;
 }
 
-/* The rail. The readings, the three labs and the A+ check count
- * toward the module's percent (shown only; it saves nothing); Sources
- * doesn't. The check comes last in the list, so it never locks a lab
- * (moduleNavStatuses locks only rows after an unfinished one), and
- * neverLocked keeps it open while Lab 5.1 isn't done. */
-function its03NavSections(user) {
-  return [
-    { id: 'lessons', title: 'Lessons', type: 'lecture', phase: 'learn', isComplete: itsReadingsComplete(user, 'its-03', ITS03_READING_NUMBERS), nonBlocking: true, scrollId: 'its03-lessons' },
-    { id: 'guided-lab', title: 'Guided slow-computer walkthrough', navTitle: 'Lab 5.1 · Guided Lab', type: 'lab', ...itsLabRail(user, [ITS03_LAB1_KEY]), scrollId: 'its03-lab-5-1' },
-    // Counts toward the percent, but never locked: the practice tickets can
-    // be opened at any time.
-    { id: 'unguided', title: 'Lab 5.2 · Practice tickets', navTitle: 'Lab 5.2 · Practice tickets', type: 'lab', phase: 'practice', neverLocked: true, ...itsLabRail(user, [ITS03_PRACTICE_KEY]), scrollId: 'its03-practice-tickets' },
-    // Named so the platform's generic Assessment Lab box isn't added
-    // (normalizeModuleStages).
-    { id: 'assessment', title: 'Assessment Lab', type: 'review', neverLocked: true, ...itsLabRail(user, [ITS03_PROVE_KEY]), scrollId: 'its03-prove-it' },
-    { id: 'learn-check', title: 'A+ check', type: 'quiz', phase: 'learn', neverLocked: true, isComplete: its03CheckCompleted(), scrollId: 'its03-check' },
-    { id: 'sources', title: 'Sources & Further Reading', type: 'read', isComplete: null, scrollId: 'its03-sources', gated: false, supplemental: true },
-  ];
-}
-function its03Rail(user) {
-  return moduleProgressShell(its03NavSections(user), { moduleKey: 'its03', stageKey: 'its-03' });
-}
+/* ------------------------------------------------------ Module 5 home */
 
+/* Module Home's rows, in order (the engine draws the header card, path,
+ * progress card and step groups; they replaced the left rail). Readings 2 and
+ * 3 live in the filed lesson its-03-lesson-02, but students see three lessons.
+ * No row shows minutes (no "about"): the filed minutes stay in the lessons and
+ * portal/data.js. Lab numbers match their step: the guided lab is Lab 5.5 and
+ * the practice tickets Lab 5.6 (their keys never change). */
+const ITS03_STEPS = [
+  { num: '5.1', section: 'learn', icon: 'ri-book-open-line', reading: 1, target: 'its03-reading-1', short: 'Windows Toolbox', title: 'Your Windows Toolbox' },
+  { num: '5.2', section: 'learn', icon: 'ri-book-open-line', reading: 2, target: 'its03-reading-2', short: 'Slow and Blue Screens', title: 'Slow Machines, Blue Screens and the Repair Ladder' },
+  { num: '5.3', section: 'learn', icon: 'ri-book-open-line', reading: 3, target: 'its03-reading-3', short: 'Storage and BitLocker', title: 'Storage, Updates and BitLocker Recovery' },
+  { num: '5.4', section: 'learn', icon: 'ri-question-line', check: 'check', target: 'its03-checks', short: 'Knowledge Check', title: 'Knowledge Check' },
+  { num: '5.5', section: 'practice', icon: 'ri-tools-line', labKey: ITS03_LAB1_KEY, target: 'its03-lab-5-1', short: 'Guided Lab', title: 'Guided Lab' },
+  { num: '5.6', section: 'practice', icon: 'ri-tools-line', labKey: ITS03_PRACTICE_KEY, target: 'its03-practice-tickets', short: 'Practice Tickets', title: 'Practice Tickets' },
+  { num: '5.7', section: 'prove', icon: 'ri-award-line', labKey: ITS03_PROVE_KEY, target: 'its03-prove-it', short: 'Independent Ticket', title: 'Assessment Lab' },
+];
+// The Prove It card's sentences before this page moved to the engine, word for word.
+const ITS03_PROVE_SUMMARY = 'Work a new ticket on your own in the IT Service Desk simulator: no coach, no hints and no feedback before you submit. Set the ticket fields, check what you need on the user’s computer with the tool screens, fix what you can, decide what happens next, and write a work note and a reply to the user. Plan on about 20 minutes. Your instructor reviews your work.';
+
+// Module Home and the screens are the engine's; below Home, Module 5's labs
+// and Further Reading.
 function viewItsModuleFivePage(user, program) {
-  its03Load(user);
-  const module = program.modules['its-03'];
-  return `<div class="its03-shell">
-    ${moduleTopbar(user, program)}
-    ${its03Rail(user)}
-    <main class="its01-main">
-      <section class="its01-hero" aria-labelledby="its03-title"><div><p class="its01-kicker">Module ${esc(String(module.number))} · ${formatInstructionalMinutes(module.durationMinutes)} · Week ${esc(String(module.week))}</p><h1 id="its03-title">${esc(module.title)}</h1><p class="its01-lede">${esc(ITS03_OBJECTIVE)}</p><p class="its03-hero-status" id="its03-status">Your progress: ${itsLabCounterText(user, ITS03_LAB_KEYS)}</p></div><dl class="its01-progress" aria-label="What this module has"><div><dt>Lessons</dt><dd>3</dd></div><div><dt>Practice Labs</dt><dd>2</dd></div><div><dt>Prove It</dt><dd>1</dd></div></dl></section>
-
-      ${its03Learn()}
-      ${its03Checks()}
-      ${its03Lab1()}
+  return its03Learn.view(user, program, {
+    after: () => `${its03Lab1()}
       ${its03PracticeTickets()}
-      ${its03Prove()}
 
-      <section class="its01-section" id="its03-sources" aria-labelledby="its03-sources-title"><div class="its01-section-heading"><span><i class="ri-book-open-line" aria-hidden="true"></i></span><div><p class="its01-kicker">Reference — not a graded step</p><h2 id="its03-sources-title">Sources &amp; Further Reading</h2></div></div>${its03Sources()}</section>
-    </main>
-  </div>`;
-}
-
-/* ----------------------------------------------------------- Re-renders */
-
-// Updates the rail's rows and percent in place, so its open groups, drawer
-// and listeners stay as they are.
-function its03RefreshRail() {
-  const rail = document.querySelector('.its03-shell [data-mquick-nav-rail]');
-  if (!rail || !its03User) return;
-  const holder = document.createElement('div');
-  holder.innerHTML = its03Rail(its03User);
-  const fresh = holder.querySelector('[data-mquick-nav-rail]');
-  if (!fresh) return;
-  const percent = rail.querySelector('.munified-percent');
-  const freshPercent = fresh.querySelector('.munified-percent');
-  if (percent && freshPercent) percent.textContent = freshPercent.textContent;
-  fresh.querySelectorAll('a.munified-row').forEach((row) => {
-    const old = rail.querySelector(`a.munified-row[href="${row.getAttribute('href')}"]`);
-    if (!old) return;
-    old.className = row.className;
-    ['aria-disabled', 'data-mnav-locked-reason', 'data-mnav-locked-target'].forEach((name) => {
-      if (row.hasAttribute(name)) old.setAttribute(name, row.getAttribute(name)); else old.removeAttribute(name);
-    });
-    old.innerHTML = row.innerHTML;
+      <section class="its01-section" id="its03-sources" aria-labelledby="its03-sources-title"><div class="its01-section-heading"><span><i class="ri-book-open-line" aria-hidden="true"></i></span><div><p class="its01-kicker">Reference — not a graded step</p><h2 id="its03-sources-title">Sources &amp; Further Reading</h2></div></div>${its03Sources()}</section>`,
   });
 }
 
-function its03RenderCheck(focusIndex) {
-  const el = document.querySelector('.its03-shell [data-its03-check]');
-  if (el) el.outerHTML = its03Check();
-  if (focusIndex !== undefined) {
-    const target = document.getElementById(`its03-check-q${focusIndex}-feedback`);
-    if (target && typeof target.focus === 'function') target.focus({ preventScroll: true });
-  }
-  its03RefreshRail();
-}
-
-/* -------------------------------------------------------------- Actions */
-
-// One pick on one question, as on Module 1. The check is complete, and saved
-// as such (complete and its time only), the first time a full pass of first
-// picks passes.
-function its03Answer(index, choice) {
-  const question = ITS03_CHECK.questions[index];
-  if (!question || !(choice >= 0 && choice < question.choices.length)) return;
-  const picks = its03CheckPicks[index] || [];
-  if (picks.includes(question.answer) || picks.includes(choice)) return;
-  its03CheckPicks[index] = picks.concat(choice);
-  if (its03CheckAnswers[index] === undefined) its03CheckAnswers[index] = choice;
-  if (its03State && its03CheckDone() && its03CheckPassed() && its03State.checkCompleted !== true) its03SaveCheckDone();
-  its03RenderCheck(index);
-}
-
-// Ticks the check and saves it, as Module 1's checks do. Only an explicit
-// false from the save takes the tick off again (an unknown result leaves it),
-// and only if the same student still has the same completion (a render
-// reloads its03State, so it's matched by its time, not by object). The untick
-// is saved the same way, so this page, this browser's copy and the session's
-// copy of the row agree.
-function its03SaveCheckDone() {
-  const userId = its03User && its03User.userId;
-  const at = new Date().toISOString();
-  its03State.checkCompleted = true;
-  its03State.checkCompletedAt = at;
-  its03CheckSaveFailed = false;
-  its03CheckSaving = true;
-  its03Save((ok) => {
-    its03CheckSaving = false;
-    const state = its03State;
-    if (ok !== false || !state || !its03User || its03User.userId !== userId || state.checkCompletedAt !== at) {
-      // Start again comes back once the save has settled.
-      const resetButton = document.querySelector('.its03-shell [data-its03-check-reset]');
-      if (resetButton) resetButton.disabled = false;
-      return;
-    }
-    state.checkCompleted = false;
-    state.checkCompletedAt = null;
-    its03CheckSaveFailed = true;
-    its03Save();
-    // Keep focus where it was, unless it was on a button this render removes.
-    const active = document.activeElement;
-    const footer = document.querySelector('.its03-shell [data-its03-check-footer]');
-    const focusInFooter = Boolean(footer && active && footer.contains && footer.contains(active));
-    its03RenderCheck();
-    // An answer button the redraw removed also loses focus: move it to the status line.
-    const focusRemoved = Boolean(active && active !== document.body && typeof document.contains === 'function' && !document.contains(active));
-    if (focusInFooter || focusRemoved) its03FocusCheckStatus();
-  });
-}
-
-function its03FocusCheckStatus() {
-  const status = document.querySelector('.its03-shell [data-its03-check-footer] .its01-check-status');
-  if (status && typeof status.focus === 'function') status.focus({ preventScroll: true });
-}
-
-// Try again: the answers are still in page memory, so save the pass again.
-function its03RetryCheckSave() {
-  if (!its03CheckSaveFailed || !its03State || !its03CheckDone() || !its03CheckPassed()) return;
-  its03SaveCheckDone();
-  its03RenderCheck();
-  its03FocusCheckStatus();
-}
-
-function its03ResetCheck() {
-  if (its03CheckSaving) return;
-  its03CheckAnswers = {};
-  its03CheckPicks = {};
-  its03CheckSaveFailed = false;
-  its03RenderCheck();
-  const first = document.querySelector('.its03-shell [data-its03-check] [data-its03-answer]');
-  if (first && typeof first.focus === 'function') first.focus({ preventScroll: true });
-}
-
+// The engine wires the page; Module 5 adds its Lab 5.5 launch.
 function wireItsModuleFivePage() {
-  const shell = document.querySelector('.its03-shell');
-  if (!shell || !its03State) return;
-  shell.addEventListener('click', (event) => {
-    const answer = event.target.closest('[data-its03-answer]');
-    if (answer) {
-      if (!answer.disabled) its03Answer(Number(answer.dataset.q), Number(answer.dataset.choice));
-      return;
-    }
-    if (event.target.closest('[data-its03-check-reset]')) {
-      its03ResetCheck();
-      return;
-    }
-    if (event.target.closest('[data-its03-check-retry]')) {
-      its03RetryCheckSave();
-      return;
-    }
+  its03Learn.wire((event) => {
     const launch = event.target.closest('[data-its03-console-launch]');
     if (launch) {
-      if (itsLaunchWalkthrough(event, launch, its03User, ITS03_COACH_ID)) {
+      if (itsLaunchWalkthrough(event, launch, its03Learn.user, ITS03_COACH_ID)) {
         its03State.consoleStarted = true;
         its03Save();
       }
-      itsRefreshWalkthroughNotice(its03User, ITS03_COACH_ID, [ITS03_LAB1_KEY], ITS03_LAB1_START);
+      itsRefreshWalkthroughNotice(its03Learn.user, ITS03_COACH_ID, [ITS03_LAB1_KEY], ITS03_LAB1_START);
     }
   });
 }
 
-/* ------------------------------------------- Lab 5.1 and Lab 5.2 saves */
+/* ------------------------------------------- Lab 5.5 and Lab 5.6 saves */
 
-// Lab 5.1's finished work, read from the cleaned snapshot (itsCleanCoachWork):
+// Lab 5.5's finished work, read from the cleaned snapshot (itsCleanCoachWork):
 // HD-2180 resolved. The coach checks all sixteen steps in order before it
 // shows Finish; the saved work keeps no step list, so the page checks the end,
 // as Module 4's Lab 4.3 does. An old tab could still send an early message.
@@ -942,27 +616,29 @@ async function its03ReceiveCoachCompletion(event) {
   }
   itsIncompleteWalkthroughs.delete(coachKey);
 
-  // Submit first: Lab 5.1 counts as complete only once the portal has its
+  // Submit first: Lab 5.5 counts as complete only once the portal has its
   // attempt (saved now, or already waiting or approved).
   const received = await itsSubmitWalkthroughLabs(user, 'its-03', [ITS03_LAB1_KEY], work);
-  its03User = user;
+  const stillSignedIn = await itsStillSignedIn(user);
+  if (stillSignedIn) its03Learn.user = user;
   if (received) {
     const saved = LabRuntime.load(ITS03_STATE_ID, user, ITS03_DEFAULT_STATE);
     saved.consoleStarted = true;
     saved.consoleCompleted = true;
     LabRuntime.save(ITS03_STATE_ID, user, saved);
-    its03State = saved;
+    if (stillSignedIn) its03State = saved;
     if (typeof markModuleLabComplete === 'function') markModuleLabComplete(user, 'it-support', 'its-03', ITS03_LAB1_KEY);
   }
   itsConfirmCoachReceipt(event, received);
 
-  if (!document.querySelector('.its03-shell')) return;
-  render();
+  // Another student signed in meanwhile: their page is not redrawn or scrolled.
+  if (!stillSignedIn || !document.querySelector('.its03-shell')) return;
+  its03Learn.rerender();
   const section = document.getElementById('its03-lab-5-1');
   if (section) section.scrollIntoView({ block: 'start' });
 }
 
-// Lab 5.2's completion: the simulator's practice set says its four tickets
+// Lab 5.6's completion: the simulator's practice set says its four tickets
 // are done (ui/helpdesk.js hdPracticeReport; the set's `complete` and `done`
 // rules in ui/helpdesk-data.js). Saved once, as a lab attempt with no score
 // and no answers: completion, its time and the ticket ids. Every message gets
@@ -1016,11 +692,13 @@ async function its03ReceivePracticeCompletion(event) {
   }
   if (saved && typeof markModuleLabComplete === 'function') markModuleLabComplete(user, 'it-support', 'its-03', ITS03_PRACTICE_KEY);
   reply(saved, saved ? '' : 'save-failed');
-  its03User = user;
-  if (document.querySelector('.its03-shell')) render();
+  // Another student signed in meanwhile: their page is not redrawn.
+  if (!(await itsStillSignedIn(user))) return;
+  its03Learn.user = user;
+  if (document.querySelector('.its03-shell')) its03Learn.rerender();
 }
 
-// The student's saved Lab 5.2 record, read from the database: the attempt
+// The student's saved Lab 5.6 record, read from the database: the attempt
 // (in the shape latestLabAttemptByKey holds), false when there is none, or
 // null when the read failed. A superseded or returned record doesn't count.
 async function its03SavedPracticeAttempt(user) {
@@ -1031,11 +709,11 @@ async function its03SavedPracticeAttempt(user) {
       .eq('user_id', user.userId).eq('lab_key', ITS03_PRACTICE_KEY)
       .not('completed_at', 'is', null)
       .order('completed_at', { ascending: false });
-    if (error) { console.error('Lab 5.2 completion read failed', error); return null; }
+    if (error) { console.error('Lab 5.6 completion read failed', error); return null; }
     const row = Array.isArray(data) ? data.find((entry) => entry && !entry.superseded_at && entry.redo_requested !== true) : null;
     return row ? { completedAt: row.completed_at, reviewedAt: row.reviewed_at || null, redoRequested: row.redo_requested === true, supersededAt: row.superseded_at || null } : false;
   } catch (error) {
-    console.error('Lab 5.2 completion read threw', error);
+    console.error('Lab 5.6 completion read threw', error);
     return null;
   }
 }
@@ -1044,6 +722,24 @@ function its03OnMessage(event) {
   itsProveReceiveMessage(event, { moduleKey: 'its-03', labKey: ITS03_PROVE_KEY, onChange: its03ProveChanged });
   return Promise.all([its03ReceivePracticeCompletion(event), its03ReceiveCoachCompletion(event)]);
 }
+
+const its03Learn = HdeskLearn.register({
+  moduleKey: 'its-03', moduleNumber: 5, program: 'it-support',
+  keepPrefix: 'its03-player-',
+  lessons: ITS03_LESSONS,
+  player: ITS03_PLAYER,
+  parts: ITS03_PARTS,
+  diagrams: { data: ITS03_DIAGRAMS, draw: ITS03_DIAGRAM_DRAW, words: its03DiagramWords },
+  steps: ITS03_STEPS,
+  objective: ITS03_OBJECTIVE,
+  // Reading 3 ends the filed lesson its-03-lesson-02: its "Coming up" shows on 5.3's Done card only.
+  comingUpOnLast: true,
+  checks: { check: { data: ITS03_CHECK, saved: ['checkCompleted', 'checkCompletedAt', 'checkPicks'], passTenths: ITS03_CHECK_PASS_TENTHS } },
+  prove: { labKey: ITS03_PROVE_KEY, prepLabKey: ITS03_LAB1_KEY, prepLabName: 'Lab 5.5', summary: ITS03_PROVE_SUMMARY, nextModule: 6, pendingText: 'Press Submit in the simulator when you finish the ticket.' },
+  state: { id: ITS03_STATE_ID, load: its03Load, save: its03Save, get: () => its03State },
+});
+// A saved "done" from elsewhere (itsReadingSet) redraws Module Home.
+itsReadingsRegister('its-03', () => its03Learn.user, () => its03Learn.refreshHome());
 
 registerModuleLab({
   program: 'it-support', moduleNumber: 5, moduleKey: 'its-03',

@@ -632,6 +632,13 @@ function hdProveUpgrade(saved) {
 // other tickets keep their work. A completion already saved stays saved.
 function hdPracticeSetUpgrade(saved) {
   if (!HD_PRACTICE_SET || !saved || !Array.isArray(saved.tickets)) return saved;
+  // A pre-set priority (console.priorityReason) is the data's, and the student
+  // can't change it: a saved ticket takes the current priority and target, so
+  // the badge matches the reason (HD-2152 moved P3 to P4 on 2026-12-17).
+  saved.tickets.forEach(ticket => {
+    const template = HD_TICKET_TEMPLATES.find(item => item.id === ticket.id);
+    if (template && template.console && template.console.priorityReason) Object.assign(ticket, { priority:template.priority, sla:template.sla });
+  });
   // A ticket another one raises (console.raise, Module 7) joins only when raised.
   const raised = saved.tickets.map(ticket => hdRaiseConfig(ticket)).filter(Boolean).map(config => config.ticket);
   const missing = HD_PRACTICE_SET.set.tickets.filter(id => !raised.includes(id) && !saved.tickets.some(ticket => ticket.id === id));
@@ -711,7 +718,7 @@ function hdComputers() {
   const extra = hdSetExtra('computers');
   return extra.length ? [...HD_COMPUTERS, ...extra] : HD_COMPUTERS;
 }
-// An article marked practiceOnly (KB-0059, Lab 1.2's printer steps) never
+// An article marked practiceOnly (KB-0059, Lab 1.6's printer steps) never
 // shows in a Prove It: it would hand over the Prove It's fix.
 // A practice or coached set may add its own articles (kbArticles, Module 6):
 // they show only in that set, never in the shared shift or a Prove It.
@@ -2766,7 +2773,7 @@ function hdConvertToRequest(id) {
   if (HD_PROVE && hdProveLocked()) return;
   const ticket = hdTicketById(id); const config = ticket && hdConsole(ticket).convert; if (!config || ticket.request) return;
   if (!HD_PROVE && ['Resolved', 'Closed', 'Canceled'].includes(ticket.status)) { toast('This ticket is closed, so it can’t be converted.'); return; }
-  // needsTriage (Lab 2.1's request): triage it before converting, because
+  // needsTriage (Lab 2.5's request): triage it before converting, because
   // converting locks Impact, Urgency and the classification.
   const triage = hdClassification(ticket);
   if (config.needsTriage && (!ticket.priority || !triage.category || !triage.ci)) { toast('Triage it first: set Category, Configuration item, Impact and Urgency, then convert.'); return; }
@@ -3319,7 +3326,7 @@ const HD_QUEUE_SORTS = { number:'Number', ...HD_QUEUE_COLUMNS };
 const HD_QUEUE_LISTS = { unassigned:'Assigned to my group › Unassigned', mine:'Assigned to my group › All open', all:'All incidents' };
 function hdQueueView() {
   const view = hdState.queueView = hdState.queueView || {};
-  // queueList: the list a set opens on (Lab 2.2 starts on All open, so the
+  // queueList: the list a set opens on (Lab 2.6 starts on All open, so the
   // tickets already assigned to Riley show); otherwise Unassigned.
   if (!HD_QUEUE_LISTS[view.list]) { const set = hdActiveSet(); view.list = set && HD_QUEUE_LISTS[set.queueList] ? set.queueList : 'unassigned'; }
   view.columns = Array.isArray(view.columns) ? view.columns.filter(key => HD_QUEUE_COLUMNS[key]) : [];
@@ -8284,7 +8291,7 @@ function hdNetIpconfig(command, machine, computerName) {
       if (option === 'release') {
         if (!hdNetUp(adapter)) { notes.push(`No operation can be performed on ${adapter.name} while it has its media disconnected.`); return; }
         const was = ip.address || '';
-        // Releasing an APIPA address is the same evidence as reading it (Lab 9.1 Part A).
+        // Releasing an APIPA address is the same evidence as reading it (Lab 9.8 Part A).
         if (hdNetApipa(was) && hdNetLinked(adapter)) hdWinSeen(machine, 'ipconfig:apipa');
         adapter.ip = { dhcp:true, address:'', mask:'', gateway:'', dnsServers:[], dhcpServer:'', ...(typeof ip.suffix === 'string' ? { suffix:ip.suffix } : {}) };
         hdMachineAction(computerName, 'ip-release', `released ${adapter.name}'s address (${was || 'none'})`, { adapter:adapter.name, from:was });
@@ -8323,7 +8330,7 @@ function hdNetPing(command, machine) {
   const resolved = hdNetResolve(net, target);
   hdWinSeen(machine, `ping:${resolved.shown}`);
   if (resolved.failed) { hdLastCommandResult = `could not find host ${resolved.shown}`; return `Ping request could not find host ${target}. Please check the name and try again.`; }
-  // A reply from the PC's remembered answer, before any flush: Lab 9.1 Part B's
+  // A reply from the PC's remembered answer, before any flush: Lab 9.8 Part B's
   // coach reads this to tell a student who flushed first what they missed
   // (feedback only; nothing waits for it).
   if (resolved.cached && !HD_PROVE) {
@@ -8621,7 +8628,7 @@ function hdNetPanel(computerName, panel, adapterName) {
   if (panel === 'hardware' && adapter) { hdWinSeen(machine, `net-adapter:${adapter.name}`); hdProveOpened(`net-adapter:${computerName}:${adapter.name}`, `Settings › Network & internet › ${adapter.name} › Hardware properties · ${computerName}`); }
   if (panel === 'wifi' && adapter && hdNetWifiUp(adapter)) { hdWinSeen(machine, 'wifi-properties'); hdProveOpened(`wifi-properties:${computerName}`, `Settings › Network & internet › Wi-Fi › ${adapter.wifi.ssid} › Properties · ${computerName}`); }
   if (panel === 'known' && adapter) { hdWinSeen(machine, 'known-networks'); hdProveOpened(`known-networks:${computerName}`, `Settings › Wi-Fi › Manage known networks · ${computerName}`); }
-  // Edit IP settings opened: Module 9's Lab 9.1 step 8 and its Prove It (a chat message waits for it) read this.
+  // Edit IP settings opened: Module 9's Lab 9.8 step 8 and its Prove It (a chat message waits for it) read this.
   if (panel === 'edit' && adapter) hdWinSeen(machine, `net-edit:${adapter.name}`);
   hdSave(); render();
 }
@@ -12483,7 +12490,7 @@ VIEWS['helpdesk/environment'] = () => `${hdPageHeader('Enterprise Map', `${HD_OR
 /* ---------- Prove It: a queue shift (Module 2) ----------
  * On when the Prove shift says queue: true. Several short tickets on the
  * shift's fixed clock (hdShiftNow). On each ticket the student sets Impact and
- * Urgency (Priority calculates, as in Lab 2.1), a Class, an optional parent
+ * Urgency (Priority calculates, as in Lab 2.5), a Class, an optional parent
  * ticket and a reason; they put the queue in work order with Move up and Move
  * down, and rewrite the ticket the shift marks `rewrite`. A ticket with
  * `arrives` joins the queue later (hdProveQueueArrive). The screens show only
@@ -13237,7 +13244,7 @@ function hdProveSetField(field, value) {
   hdProveSyncSubmit();
 }
 // Module 3: only values the ticket offers. Priority is Impact x Urgency, as in
-// Lab 2.1, and redraws in place; nothing says whether a choice is right.
+// Lab 2.5, and redraws in place; nothing says whether a choice is right.
 function hdProveMatrixValue(field, value) {
   const spec = hdProveSpec();
   const text = String(value || '');

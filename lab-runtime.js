@@ -10,6 +10,9 @@ const LabRuntime = (() => {
   const PREFIX = 'mnt-portal.lab-state.v1';
   const CASE_STATE_DEBOUNCE_MS = 300;
   const pendingCaseStateWrites = new Map();
+  // Saves this session wrote into the profile copy before the server
+  // confirmed them: '<marker key>@<savedAt>'. A confirmed write removes its own.
+  const unconfirmedCaseStates = new Set();
   let caseStateFlushListenersRegistered = false;
 
   function hashText(value) {
@@ -88,7 +91,16 @@ const LabRuntime = (() => {
     return `${storageKey(labId, user)}.unsynced`;
   }
 
-  function loadCaseState(labId, moduleKey, user, defaults = {}) {
+  // True while this browser's last case-state save for the lab hasn't been
+  // confirmed by the server (the marker above). Reads only; changes nothing.
+  function isCaseStateUnsynced(labId, user) {
+    try { return localStorage.getItem(unsyncedKey(labId, user)) !== null; } catch (_) { return false; }
+  }
+
+  // options.onResult(ok) is optional: when this load sends the cached copy
+  // to the server again (below), it hears that write's result, as
+  // saveCaseState's onResult does. A load that sends nothing never calls it.
+  function loadCaseState(labId, moduleKey, user, defaults = {}, options = {}) {
     const localState = load(labId, user, defaults);
     const moduleState = user && user.remoteCaseState && user.remoteCaseState[moduleKey];
     const remoteState = moduleState && typeof moduleState === 'object' && moduleState[labId]
@@ -107,9 +119,12 @@ const LabRuntime = (() => {
       const unsyncedAt = localStorage.getItem(unsyncedKey(labId, user));
       if (unsyncedAt && localState.savedAt === unsyncedAt
         && (!remoteState.savedAt || unsyncedAt > remoteState.savedAt)) {
-        return saveCaseState(labId, moduleKey, user, localState, { debounceMs: 1 });
+        return saveCaseState(labId, moduleKey, user, localState, { debounceMs: 1, onResult: options.onResult });
       }
-      localStorage.removeItem(unsyncedKey(labId, user));
+      // This session's profile copy is written before the server confirms
+      // it. While that write waits, runs or has failed, a redraw reads that
+      // copy back: it proves nothing, so the marker stays (2026-12-16).
+      if (!unconfirmedCaseStates.has(`${unsyncedKey(labId, user)}@${unsyncedAt}`)) localStorage.removeItem(unsyncedKey(labId, user));
       const hydratedState = { ...localState, ...remoteState };
       save(labId, user, hydratedState);
       return hydratedState;
@@ -117,7 +132,7 @@ const LabRuntime = (() => {
     // One-time migration: if this origin already has work and the shared row
     // does not yet contain this lab, copy it up instead of stranding it.
     if (!stateMatchesFreshDefault(labId, user, localState, defaults)) {
-      saveCaseState(labId, moduleKey, user, localState, { debounceMs: 1 });
+      saveCaseState(labId, moduleKey, user, localState, { debounceMs: 1, onResult: options.onResult });
     }
     return localState;
   }
@@ -144,6 +159,7 @@ const LabRuntime = (() => {
       .then((ok) => ok, () => false)
       .then((saved) => {
         const marker = unsyncedKey(pending.labId, pending.user);
+        if (saved === true) unconfirmedCaseStates.delete(`${marker}@${savedAt}`);
         if (saved === true && localStorage.getItem(marker) === savedAt) localStorage.removeItem(marker);
         const result = saved === true || saved === false ? saved : undefined;
         // Report the write's result to every caller whose save this one carries.
@@ -192,6 +208,7 @@ const LabRuntime = (() => {
     state.savedAt = new Date().toISOString();
     save(labId, user, state);
     localStorage.setItem(unsyncedKey(labId, user), state.savedAt);
+    unconfirmedCaseStates.add(`${unsyncedKey(labId, user)}@${state.savedAt}`);
     // loadCaseState() lets the server copy win. Keep this session's copy of
     // that row current now, or a reload before the debounced write lands
     // hands back the pre-save snapshot and silently discards the learner's
@@ -221,7 +238,7 @@ const LabRuntime = (() => {
     return saveCaseState(labId, moduleKey, user, fresh, { debounceMs: 1 });
   }
 
-  return { anonymousStudentId, load, save, reset, storageKey, loadCaseState, saveCaseState, resetCaseState, flushAllCaseStateWrites, clearStudentLocalState, isFreshState: stateMatchesFreshDefault };
+  return { anonymousStudentId, load, save, reset, storageKey, loadCaseState, saveCaseState, resetCaseState, flushAllCaseStateWrites, clearStudentLocalState, isFreshState: stateMatchesFreshDefault, isCaseStateUnsynced };
 })();
 
 /* Shared mechanics for the knowledge checks used by SOC modules. Question
