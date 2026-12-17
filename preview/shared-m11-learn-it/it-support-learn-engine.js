@@ -604,8 +604,10 @@ const HdeskLearn = (() => {
         }
         if (block.h5) return `<h5>${esc(block.h5)}</h5>`;
         if (block.p) return `<p>${text(block.p)}</p>`;
-        if (block.ul) return `<ul>${block.ul.map((item) => `<li>${text(item)}</li>`).join('')}</ul>`;
-        if (block.ol) return `<ol>${block.ol.map((item) => `<li>${text(item)}</li>`).join('')}</ol>`;
+        // An item may be several lines (an array): one line each, never joined by a comma.
+        const itemHtml = (item) => `<li>${[].concat(item).map(text).join('<br>')}</li>`;
+        if (block.ul) return `<ul>${block.ul.map(itemHtml).join('')}</ul>`;
+        if (block.ol) return `<ol>${block.ol.map(itemHtml).join('')}</ol>`;
         if (block.table) return table(block.table);
         if (block.diagram) return diagram(block.diagram);
         if (block.note) return `<div class="its01-note"><strong>${esc(block.note.title)}</strong><p>${esc(block.note.text)}</p></div>`;
