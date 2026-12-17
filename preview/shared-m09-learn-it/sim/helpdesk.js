@@ -711,7 +711,7 @@ function hdComputers() {
   const extra = hdSetExtra('computers');
   return extra.length ? [...HD_COMPUTERS, ...extra] : HD_COMPUTERS;
 }
-// An article marked practiceOnly (KB-0059, Lab 1.2's printer steps) never
+// An article marked practiceOnly (KB-0059, Lab 1.6's printer steps) never
 // shows in a Prove It: it would hand over the Prove It's fix.
 // A practice or coached set may add its own articles (kbArticles, Module 6):
 // they show only in that set, never in the shared shift or a Prove It.

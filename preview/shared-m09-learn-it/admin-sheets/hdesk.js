@@ -43,7 +43,7 @@
     'lab-its-09-security-incidents': ['SEC-2135', 'SEC-2226', 'HD-2232', 'HD-2233', 'HD-2234', 'HD-2235', 'HD-2236', 'HD-2237'],
     'lab-its-11-handoff-documentation': ['HD-2113', 'HD-2124'],
   };
-  // Lab 1.2 used HD-2101 until 2026-11-09: an attempt saved before then holds
+  // Lab 1.5 used HD-2101 until 2026-11-09: an attempt saved before then holds
   // HD-2101 and no HD-2150, and keeps the sheet it was worked against.
   // Lab 4.3 walked HD-2106 until 2026-11-23, and Module 5's lab walked HD-2109
   // and Module 6's lab HD-2119 until 2026-11-24, the same way. Module 7's lab
@@ -56,7 +56,7 @@
     // Retired 2026-11-10; kept so its past attempts still open.
     'lab-its-01-lms-validation': 'Module 01 · LMS & Environment Validation',
     'lab-its-01-ticket-triage': 'Module 01 · Guided Ticket Triage',
-    'lab-its-01-practice-tickets': 'Module 01 · Lab 1.2 · Practice tickets',
+    'lab-its-01-practice-tickets': 'Module 01 · Lab 1.6 · Practice tickets',
     'lab-its-02-vm-build': 'Module 04 · Lab 4.1 · Guided Lab: build a Windows client VM (checked, not graded)',
     'lab-its-02-vm-snapshot-server': 'Module 04 · Lab 4.2 · Guided Lab: snapshot, server and a virtual desktop (checked, not graded)',
     'lab-its-02-device-manager': 'Module 04 · Lab 4.3 · Guided Lab: printers and peripherals',
@@ -329,7 +329,7 @@
     ];
   }
 
-  // HD-2101 (Lab 1.2) is worked on the simulated machines: the sheet reads its
+  // HD-2101 (Lab 1.5) is worked on the simulated machines: the sheet reads its
   // investigation (outcomes, typed commands and key results) instead of the
   // step checklist and diagnosis dropdown, which that ticket doesn't show.
   const INVESTIGATION_CHECKS = [
@@ -387,7 +387,7 @@
     ];
   }
 
-  // HD-2150 (Lab 1.2 from 2026-11-09) is worked through the console alone:
+  // HD-2150 (Lab 1.5 from 2026-11-09) is worked through the console alone:
   // the sheet reads its console work (how the caller was verified, the
   // unlock, the chat, the customer comment) instead of the step checklist and
   // diagnosis dropdown, which that ticket doesn't show. Practice It: a failing
@@ -697,7 +697,7 @@
     return [section];
   }
 
-  // Lab 1.2, the practice tickets: a completion record only (no score, no
+  // Lab 1.6, the practice tickets: a completion record only (no score, no
   // answers), saved when the simulator reports all three tickets closed.
   // Practice It is never reviewed: nothing here is a decision.
   function practiceCompletionSections(result, ctx) {

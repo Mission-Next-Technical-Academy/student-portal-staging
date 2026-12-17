@@ -356,6 +356,8 @@ a.hdl-mod:hover { transform: translateX(2px); border-color: var(--hdl-rule); }
 .hdl-lock { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 24px; border-left: 6px solid var(--mn-signal-orange); }
 .hdl-shell .hdl-lock p { margin: 0; color: var(--mn-mission-blue-dark); font-size: 18px; font-weight: 700; }
 .hdl-lock i { color: var(--mn-signal-orange); }
+/* A [label](jump:id) link in lesson text: reads as a link, acts as a button (2026-12-17). */
+.hdl-jump { display: inline; padding: 0; border: 0; background: none; color: var(--mn-mission-blue); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
 @media (max-width: 760px) {
   .hdl-hub { grid-template-columns: minmax(0, 1fr); }
   .hdl-hub-cell { grid-row: auto; grid-column: auto; }

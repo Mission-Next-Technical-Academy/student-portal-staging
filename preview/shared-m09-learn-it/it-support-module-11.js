@@ -89,7 +89,7 @@ const ITS11_LESSONS = [
       { p: 'VIP users (executives and people in critical roles) often get a faster response under company policy, but the same process:' },
       { ul: [
         'Verification, consent and approvals still apply.',
-        'A VIP flag never means skipping security steps, as you practiced in Lab 1.2 with the caller from the CFO’s office.',
+        'A VIP flag never means skipping security steps, as you practiced in Lab 1.6 with the caller from the CFO’s office.',
       ] },
       { diagram: 'channels' },
       { h: 'Reading 3 · Escalating Well and Keeping Users Informed' },

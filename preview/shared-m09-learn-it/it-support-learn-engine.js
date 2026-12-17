@@ -51,9 +51,13 @@ const HdeskLearn = (() => {
   /* ------------------------------------------------------ Text and blocks */
 
   // Escaped text; **...** becomes emphasized text and `...` inline code. Both
-  // run on the escaped text, so no markup gets in.
+  // run on the escaped text, so no markup gets in. [label](https://...) and
+  // [label](mailto:...) become links; [label](jump:id) becomes a button that
+  // closes the lesson and scrolls Module Home to that id (2026-12-17).
   function text(value) {
     return esc(value)
+      .replace(/\[([^\]]+)\]\(((?:https|mailto):[^)\s]+)\)/g, (_, label, url) => `<a href="${url}"${url.startsWith('https:') ? ' target="_blank" rel="noopener noreferrer"' : ''}>${label}</a>`)
+      .replace(/\[([^\]]+)\]\(jump:([a-z0-9-]+)\)/g, '<button type="button" class="hdl-jump" data-hdl-jump="$2">$1</button>')
       .replace(/`([^`]+)`/g, '<code class="hdl-code">$1</code>')
       .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
   }
@@ -417,7 +421,8 @@ const HdeskLearn = (() => {
       const nodes = list.map((step, i) => {
         const section = sections.find((entry) => entry.id === step.section);
         const first = i > 0 && list[i - 1].section !== step.section;
-        const inner = `<span class="hdl-circle" aria-hidden="true">${step.state === 'done' ? '<i class="ri-check-line"></i>' : step.num}</span><span class="hdl-node-label" aria-hidden="true">${esc(step.short)}</span>`;
+        // step.circle: an icon class for a step whose number is a word (Start Here).
+        const inner = `<span class="hdl-circle" aria-hidden="true">${step.state === 'done' ? '<i class="ri-check-line"></i>' : step.circle ? `<i class="${step.circle}"></i>` : step.num}</span><span class="hdl-node-label" aria-hidden="true">${esc(step.short)}</span>`;
         return `<li class="hdl-node is-${step.look}${first ? ' is-first' : ''}">${stepLink(step, 'hdl-node-link', inner, `Step ${step.num}, ${section.title}: ${step.short}, ${step.label}`)}</li>`;
       }).join('');
       return `<div class="hdl-path-heads" style="--hdl-cols:${list.length}">${heads}</div><ol class="hdl-nodes" style="--hdl-cols:${list.length}">${nodes}</ol>`;
@@ -916,12 +921,13 @@ const HdeskLearn = (() => {
 
     /* ------------------------------------------------------ Lesson page */
 
+    // page.body names a part drawn after the page's blocks (a page with no blocks).
     function pageBlocks(page, list) {
       return page.at.map((i) => {
         const swap = page.swap && page.swap[i];
         const after = page.after && page.after[i];
         return `${swap ? cfg.parts[swap](list, kit) : blocks([list[i]])}${after ? cfg.parts[after](list, kit) : ''}`;
-      }).join('');
+      }).join('') + (page.body ? cfg.parts[page.body](list, kit) : '');
     }
 
     // A wrong pick says why (never the right answer) and the student tries again. Not graded and not saved.
@@ -974,7 +980,7 @@ const HdeskLearn = (() => {
       return `<div class="hdl-card hdl-done" role="status" tabindex="-1" data-hdl-done data-live="done">
     <span class="hdl-done-pill">${step.num} · Done</span>
     <h2>${esc((sourceOf(id) && sourceOf(id).doneTitle) || 'You Finished the Lesson')}</h2>
-    <p>${all && total ? `All ${total} checks answered. ` : ''}${esc((sourceOf(id) && sourceOf(id).doneText) || `This lesson now counts as done on Module ${N} Home.`)}</p>
+    <p>${all && total && !(sourceOf(id) && sourceOf(id).noCount) ? `All ${total} checks answered. ` : ''}${esc((sourceOf(id) && sourceOf(id).doneText) || `This lesson now counts as done on Module ${N} Home.`)}</p>
     ${comingUp ? `<div class="its01-preview"><i class="ri-arrow-right-circle-line" aria-hidden="true"></i><span><strong>Coming up in your lab:</strong> ${esc(comingUp)}</span></div>` : ''}
     ${next ? `<button type="button" class="hdl-continue" data-hdl-next="${next.num}" data-k="next-step">Next: ${next.num} · ${esc(next.title)}</button>` : ''}
   </div>`;
@@ -1006,10 +1012,12 @@ const HdeskLearn = (() => {
         const ticked = done || pageRight(id, i);
         return `<li><button type="button" class="hdl-toc-row${ticked ? ' is-done' : ''}" data-hdl-page="${i}" data-k="page:${i}"${i === index ? ' aria-current="step"' : ''}${i > open ? ' disabled' : ''}><span class="hdl-toc-mark" aria-hidden="true">${ticked ? '<i class="ri-check-line"></i>' : i + 1}</span><span>${esc(pageTitle(p))}</span>${ticked ? '<span class="its01-sr-only">, done</span>' : ''}</button></li>`;
       }).join('');
-      return `${crumbs(prog, step.num)}
+      // A source lesson (Start Here) may name its own eyebrow, heading and breadcrumb.
+      const own = sourceOf(id) || {};
+      return `${crumbs(prog, own.crumb || step.num)}
     <section class="hdl-header" aria-labelledby="${P}-title"><div class="hdl-header-top">
-      <p class="hdl-eyebrow">Learn It · Lesson ${step.num}</p>
-      <h1 id="${P}-title">${step.num} · ${esc(step.title)}</h1>
+      <p class="hdl-eyebrow">${esc(own.eyebrow || `Learn It · Lesson ${step.num}`)}</p>
+      <h1 id="${P}-title">${esc(own.heading || `${step.num} · ${step.title}`)}</h1>
       <p class="hdl-lede">${right} of ${pages.length} Complete</p>
     </div></section>
     <div class="hdl-player">
@@ -1522,11 +1530,29 @@ ${options.after ? options.after() : ''}
         c.failed = true;
         cfg.state.save();
       }
-      screenDraw(ok === false ? 'retry' : 'next-step');
+      redraw(ok === false ? 'retry' : 'next-step');
       refreshHome();
     }
 
+    // A check in a lesson page (Start Here's orientation check) redraws the
+    // player; a check screen redraws itself.
+    function redraw(focusKey) {
+      if (m.player) draw(); else screenDraw(focusKey);
+    }
+
     // One choice on the open question. Nothing says whether it is right.
+    // A check drawn inside a lesson page (Start Here's orientation check) sets
+    // answers itself: checkBegin starts a new attempt (a new shuffle) once, and
+    // checkSet records one answer. Submit, Retake and Try Again are checkAction.
+    function checkBegin(id) {
+      const c = m.checks[id];
+      if (c && c.at === 'intro') { c.order = newCheckOrder(id); c.at = 0; }
+    }
+    function checkSet(id, q, choice) {
+      const c = m.checks[id];
+      if (c && !c.saving && c.at !== 'results') c.answers[q] = choice;
+    }
+
     // The open check's screen, or else the module's first check.
     const currentCheck = () => (m.checks[m.screen] ? m.screen : Object.keys(m.checks)[0]);
 
@@ -1559,7 +1585,7 @@ ${options.after ? options.after() : ''}
         if (state() && checkPassed(id) && picksDiffer(id)) saveCheck(id);
       } else if (action === 'retry' && c.failed && checkDone(id) && checkPassed(id)) {
         saveCheck(id);
-        screenDraw();
+        redraw();
         return;
       } else if (action === 'retry' && c.failed && c.resend && state()) {
         Object.assign(state(), JSON.parse(JSON.stringify(c.resend.fields)));
@@ -1569,13 +1595,13 @@ ${options.after ? options.after() : ''}
         c.failed = false;
         c.saving = true;
         cfg.state.save((ok) => settleCheck(id, seq, userId, written, ok));
-        screenDraw();
+        redraw();
         return;
       } else if (action === 'next-step') {
         showOnHome(stepAfter(checkStep(id)));
         return;
       } else return;
-      screenDraw();
+      redraw();
     }
 
     /* ---------------------------------------------------------- Wire */
@@ -1585,6 +1611,12 @@ ${options.after ? options.after() : ''}
       const shell = document.querySelector(SHELL);
       if (!shell || !state()) return;
       shell.addEventListener('click', (event) => {
+        const jump = event.target.closest('[data-hdl-jump]');
+        if (jump) {
+          event.preventDefault();
+          (m.player ? show(null) : Promise.resolve()).then(() => focusOnHome(jump.dataset.hdlJump));
+          return;
+        }
         if (playerClick(event)) return;
         // Module Home, the breadcrumb's Module link, Not Yet and Review Lessons
         // point at the page already open: they close the screen.
@@ -1654,6 +1686,7 @@ ${options.after ? options.after() : ''}
       pop, show, save, pick, go, draw, focusTitle, playerHtml, playerClick, kit,
       stepsOf, moduleList, home, refreshHome, rerender, showOnHome,
       screenShow, screenPop, screenDraw, screenEntry, checkAction, checkChoose, checkCompleted, readSavedPicks, picksDiffer,
+      checkBegin, checkSet, checkOrder, checkRight, checkDone, checkPassed,
     });
     return m;
   }
