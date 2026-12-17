@@ -51,9 +51,13 @@ const HdeskLearn = (() => {
   /* ------------------------------------------------------ Text and blocks */
 
   // Escaped text; **...** becomes emphasized text and `...` inline code. Both
-  // run on the escaped text, so no markup gets in.
+  // run on the escaped text, so no markup gets in. [label](https://...) and
+  // [label](mailto:...) become links; [label](jump:id) becomes a button that
+  // closes the lesson and scrolls Module Home to that id (2026-12-17).
   function text(value) {
     return esc(value)
+      .replace(/\[([^\]]+)\]\(((?:https|mailto):[^)\s]+)\)/g, (_, label, url) => `<a href="${url}"${url.startsWith('https:') ? ' target="_blank" rel="noopener noreferrer"' : ''}>${label}</a>`)
+      .replace(/\[([^\]]+)\]\(jump:([a-z0-9-]+)\)/g, '<button type="button" class="hdl-jump" data-hdl-jump="$2">$1</button>')
       .replace(/`([^`]+)`/g, '<code class="hdl-code">$1</code>')
       .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
   }
@@ -103,7 +107,7 @@ const HdeskLearn = (() => {
     const titleMax = Math.max(8, Math.floor(inner / (g.title * g.charW)));
     const textMax = Math.max(8, Math.floor(inner / (g.text * g.charW)));
     const out = [];
-    wrap(box.title, titleMax).forEach((line) => out.push({ text: line, cls: 'its01-dg-title' }));
+    if (box.title) wrap(box.title, titleMax).forEach((line) => out.push({ text: line, cls: 'its01-dg-title' }));
     if (box.sub) wrap(box.sub, textMax).forEach((line) => out.push({ text: line, cls: 'its01-dg-sub' }));
     (box.lines || []).forEach((item) => {
       wrap(item, textMax).forEach((line) => out.push({ text: line, cls: 'its01-dg-text' }));
@@ -366,13 +370,20 @@ const HdeskLearn = (() => {
     const lockOn = (user = m.user) => Boolean(cfg.lock && !staff(user) && !cfg.lock.isOpen(state() || {}, user));
     const locked = (step, user = m.user) => Boolean(step && lockOn(user) && step.num !== cfg.lock.startStep);
 
+    // A lab's status, with the rule the module cards use (helpDeskProveStates in
+    // app.js): an approval below the pass mark counts as returned, unless the lab
+    // takes an official grade, whose approval is the instructor's grade.
+    function labStatus(user, labKey) {
+      const status = itsLabStatus(user, labKey);
+      const official = typeof labTakesOfficialGrade === 'function' && labTakesOfficialGrade(labKey);
+      return status === 'passed' && (itsLabAttempt(user, labKey) || {}).belowPass && !official ? 'returned' : status;
+    }
+
     // 'done', 'review' (submitted, waiting for the instructor), 'returned' or 'todo'.
     function stepState(user, step) {
       if (step.reading !== undefined) return doneDate(rid(step.reading), user) ? 'done' : 'todo';
       if (step.check) return checkCompleted(step.check) ? 'done' : 'todo';
-      const status = itsLabStatus(user, step.labKey);
-      // An approval below the pass mark is not a pass.
-      if (status === 'passed' && (itsLabAttempt(user, step.labKey) || {}).belowPass) return 'review';
+      const status = labStatus(user, step.labKey);
       if (status === 'passed' || status === 'practice') return 'done';
       return status === 'waiting' ? 'review' : status === 'returned' ? 'returned' : 'todo';
     }
@@ -417,7 +428,8 @@ const HdeskLearn = (() => {
       const nodes = list.map((step, i) => {
         const section = sections.find((entry) => entry.id === step.section);
         const first = i > 0 && list[i - 1].section !== step.section;
-        const inner = `<span class="hdl-circle" aria-hidden="true">${step.state === 'done' ? '<i class="ri-check-line"></i>' : step.num}</span><span class="hdl-node-label" aria-hidden="true">${esc(step.short)}</span>`;
+        // step.circle: an icon class for a step whose number is a word (Start Here).
+        const inner = `<span class="hdl-circle" aria-hidden="true">${step.state === 'done' ? '<i class="ri-check-line"></i>' : step.circle ? `<i class="${step.circle}"></i>` : step.num}</span><span class="hdl-node-label" aria-hidden="true">${esc(step.short)}</span>`;
         return `<li class="hdl-node is-${step.look}${first ? ' is-first' : ''}">${stepLink(step, 'hdl-node-link', inner, `Step ${step.num}, ${section.title}: ${step.short}, ${step.label}`)}</li>`;
       }).join('');
       return `<div class="hdl-path-heads" style="--hdl-cols:${list.length}">${heads}</div><ol class="hdl-nodes" style="--hdl-cols:${list.length}">${nodes}</ol>`;
@@ -554,7 +566,7 @@ const HdeskLearn = (() => {
         <div class="hdl-header-top">
           <p class="hdl-eyebrow">Module ${N} · ${formatInstructionalMinutes(module.durationMinutes)} · Week ${Math.ceil(N / 2)}</p>
           <h1 id="${P}-title">${esc(title(module.title))}</h1>
-          <p class="hdl-lede">${esc(cfg.objective)}</p>
+          <p class="hdl-lede">${text(cfg.objective)}</p>
           <div class="hdl-header-row">
             <div class="hdl-boxes" data-hdl-boxes>${boxes(list)}</div>
             <div class="hdl-modules">
@@ -610,7 +622,8 @@ const HdeskLearn = (() => {
         if (block.ol) return `<ol>${block.ol.map(itemHtml).join('')}</ol>`;
         if (block.table) return table(block.table);
         if (block.diagram) return diagram(block.diagram);
-        if (block.note) return `<div class="its01-note"><strong>${esc(block.note.title)}</strong><p>${esc(block.note.text)}</p></div>`;
+        // A note's text is one paragraph, or a list of paragraphs.
+        if (block.note) return `<div class="its01-note"><strong>${esc(block.note.title)}</strong>${[].concat(block.note.text).map((paragraph) => `<p>${text(paragraph)}</p>`).join('')}</div>`;
         return '';
       }).join('');
     }
@@ -628,13 +641,12 @@ const HdeskLearn = (() => {
     function reading(id) {
       const want = rid(id);
       const source = sourceOf(want);
-      if (source) return { lesson: cfg.lessons[source.lesson], blocks: cfg.lessons[source.lesson].blocks, first: true, last: true };
+      if (source) return { lesson: cfg.lessons[source.lesson], blocks: cfg.lessons[source.lesson].blocks, head: {}, first: true, last: true };
       for (const lesson of cfg.lessons) {
         let start = -1;
         for (let i = 0; i <= lesson.blocks.length; i += 1) {
           const number = i < lesson.blocks.length ? itsReadingNumberOf(lesson.blocks[i]) : -1;
-          // head: the reading's own heading block, which may carry its own learn and comingUp (Module 11).
-          if (start >= 0 && number) return { lesson, blocks: lesson.blocks.slice(start, i), first: start === 1, last: i === lesson.blocks.length, head: lesson.blocks[start - 1] };
+          if (start >= 0 && number) return { lesson, blocks: lesson.blocks.slice(start, i), head: lesson.blocks[start - 1], first: start === 1, last: i === lesson.blocks.length };
           if (number === want) start = i + 1;
         }
       }
@@ -813,6 +825,7 @@ const HdeskLearn = (() => {
     }
 
     // A table as a set of buttons, one per row; the detail shows the other cells.
+    // Cells may use **bold** and `code`, as in a table block. An empty cell is left out.
     function explorer(key, data, hint, noun, samples) {
       const found = seen(key);
       const current = ui(`${key}-current`);
@@ -820,7 +833,7 @@ const HdeskLearn = (() => {
       return `<div class="hdl-part"><p class="hdl-part-label">${esc(data.caption)}. ${esc(hint)}</p>
     <div class="hdl-explore">${data.rows.map((cells, i) => partButton('add', key, i, current === String(i), `hdl-explore-item${found.includes(String(i)) ? ' is-seen' : ''}`,
     `<strong>${found.includes(String(i)) ? '<i class="ri-check-line" aria-hidden="true"></i> ' : ''}${text(cells[0])}</strong>${samples ? `<span>${esc(samples[i])}</span>` : ''}`)).join('')}</div>
-    <div class="hdl-detail" data-live="${key}" aria-live="polite">${row ? `<strong>${text(row[0])}</strong>${row.slice(1).map((cell, i) => `<p><b>${esc(data.head[i + 1])}:</b> ${text(cell)}</p>`).join('')}` : ''}</div>
+    <div class="hdl-detail" data-live="${key}" aria-live="polite">${row ? `<strong>${text(row[0])}</strong>${row.slice(1).map((cell, i) => (cell ? `<p><b>${esc(data.head[i + 1])}:</b> ${text(cell)}</p>` : '')).join('')}` : ''}</div>
     <p class="hdl-count">${found.length} of ${data.rows.length}${noun ? ` ${noun}` : ''} explored</p></div>`;
     }
 
@@ -895,7 +908,7 @@ const HdeskLearn = (() => {
       return `<div class="hdl-part"><p class="hdl-part-label">${esc(heading)}</p>
     <div class="hdl-hub">${groupList.map((group, i) => `<div class="hdl-hub-cell${group.hub ? ' is-hub' : ''}" style="--hdl-row:${Number(group.row)};--hdl-col:${Number(group.col)}">${partButton('add', key, i, current === String(i), `hdl-hub-item${found.includes(String(i)) ? ' is-seen' : ''}`,
     `<strong>${found.includes(String(i)) ? '<i class="ri-check-line" aria-hidden="true"></i> ' : ''}${esc(group.name)}</strong>`)}</div>`).join('')}</div>
-    <div class="hdl-detail" data-live="${key}" aria-live="polite">${chosen ? `<strong>${esc(chosen.name)}</strong><p><b>Owns:</b> ${esc(chosen.owns)}</p>` : ''}</div>
+    <div class="hdl-detail" data-live="${key}" aria-live="polite">${chosen ? `<strong>${esc(chosen.name)}</strong><p>${chosen.label === '' ? '' : `<b>${esc(chosen.label || 'Owns')}:</b> `}${text(chosen.owns)}</p>` : ''}</div>
     <p class="hdl-count">${found.length} of ${groupList.length} groups explored</p></div>`;
     }
 
@@ -917,12 +930,13 @@ const HdeskLearn = (() => {
 
     /* ------------------------------------------------------ Lesson page */
 
+    // page.body names a part drawn after the page's blocks (a page with no blocks).
     function pageBlocks(page, list) {
       return page.at.map((i) => {
         const swap = page.swap && page.swap[i];
         const after = page.after && page.after[i];
         return `${swap ? cfg.parts[swap](list, kit) : blocks([list[i]])}${after ? cfg.parts[after](list, kit) : ''}`;
-      }).join('');
+      }).join('') + (page.body ? cfg.parts[page.body](list, kit) : '');
     }
 
     // A wrong pick says why (never the right answer) and the student tries again. Not graded and not saved.
@@ -954,9 +968,11 @@ const HdeskLearn = (() => {
   </section>`;
     }
 
-    function playerDone(id, lesson, lastReading, head) {
+    // A reading's own "What You'll Learn" and "Coming up" sit on its heading block
+    // ({ h, learn, comingUp }); otherwise the filed lesson's apply (see playerHtml).
+    function playerDone(id, lesson, lastReading, head = {}) {
+      const comingUp = head.comingUp || (lastReading || !cfg.comingUpOnLast ? lesson.comingUp : '');
       const pages = players[id];
-      const comingUp = head && head.comingUp ? head.comingUp : (lesson.comingUp && (lastReading || !cfg.comingUpOnLast) ? lesson.comingUp : '');
       const save = m.saves[id];
       const unsaved = !sourceOf(id) && !doneDate(id) && pages.every((_, i) => pageRight(id, i));
       if (save === 'saving') return '<div class="hdl-card hdl-done" role="status" tabindex="-1" data-hdl-done><p>Saving…</p></div>';
@@ -973,7 +989,7 @@ const HdeskLearn = (() => {
       return `<div class="hdl-card hdl-done" role="status" tabindex="-1" data-hdl-done data-live="done">
     <span class="hdl-done-pill">${step.num} · Done</span>
     <h2>${esc((sourceOf(id) && sourceOf(id).doneTitle) || 'You Finished the Lesson')}</h2>
-    <p>${all && total ? `All ${total} checks answered. ` : ''}${esc((sourceOf(id) && sourceOf(id).doneText) || `This lesson now counts as done on Module ${N} Home.`)}</p>
+    <p>${all && total && !(sourceOf(id) && sourceOf(id).noCount) ? `All ${total} checks answered. ` : ''}${esc((sourceOf(id) && sourceOf(id).doneText) || `This lesson now counts as done on Module ${N} Home.`)}</p>
     ${comingUp ? `<div class="its01-preview"><i class="ri-arrow-right-circle-line" aria-hidden="true"></i><span><strong>Coming up in your lab:</strong> ${esc(comingUp)}</span></div>` : ''}
     ${next ? `<button type="button" class="hdl-continue" data-hdl-next="${next.num}" data-k="next-step">Next: ${next.num} · ${esc(next.title)}</button>` : ''}
   </div>`;
@@ -992,8 +1008,8 @@ const HdeskLearn = (() => {
       const { reading: id, page: index } = m.player;
       const pages = players[id];
       const page = pages[index];
-      const { lesson, blocks: list, first, last: lastReading, head } = reading(id);
-      const learn = head && head.learn ? head.learn : (first ? lesson.learn : null);
+      const { lesson, blocks: list, head, first, last: lastReading } = reading(id);
+      const learn = head.learn || (first ? lesson.learn : null);
       const step = stepOfReading(id);
       const done = Boolean(doneDate(id));
       const open = pageOpen(id);
@@ -1005,10 +1021,12 @@ const HdeskLearn = (() => {
         const ticked = done || pageRight(id, i);
         return `<li><button type="button" class="hdl-toc-row${ticked ? ' is-done' : ''}" data-hdl-page="${i}" data-k="page:${i}"${i === index ? ' aria-current="step"' : ''}${i > open ? ' disabled' : ''}><span class="hdl-toc-mark" aria-hidden="true">${ticked ? '<i class="ri-check-line"></i>' : i + 1}</span><span>${esc(pageTitle(p))}</span>${ticked ? '<span class="its01-sr-only">, done</span>' : ''}</button></li>`;
       }).join('');
-      return `${crumbs(prog, step.num)}
+      // A source lesson (Start Here) may name its own eyebrow, heading and breadcrumb.
+      const own = sourceOf(id) || {};
+      return `${crumbs(prog, own.crumb || step.num)}
     <section class="hdl-header" aria-labelledby="${P}-title"><div class="hdl-header-top">
-      <p class="hdl-eyebrow">Learn It · Lesson ${step.num}</p>
-      <h1 id="${P}-title">${step.num} · ${esc(step.title)}</h1>
+      <p class="hdl-eyebrow">${esc(own.eyebrow || `Learn It · Lesson ${step.num}`)}</p>
+      <h1 id="${P}-title">${esc(own.heading || `${step.num} · ${step.title}`)}</h1>
       <p class="hdl-lede">${right} of ${pages.length} Complete</p>
     </div></section>
     <div class="hdl-player">
@@ -1021,7 +1039,7 @@ const HdeskLearn = (() => {
         <article class="hdl-card hdl-page its01-lesson-body">
           <p class="hdl-page-eyebrow">Page ${index + 1} of ${pages.length}</p>
           <h2 tabindex="-1" data-hdl-page-title>${esc(pageTitle(page))}</h2>
-          ${index === 0 && learn ? `<h4>What You’ll Learn</h4><ul>${learn.map((item) => `<li>${esc(item)}</li>`).join('')}</ul>` : ''}
+          ${index === 0 && learn ? `<h4>What You’ll Learn</h4><ul>${learn.map((item) => `<li>${text(item)}</li>`).join('')}</ul>` : ''}
           ${pageBlocks(page, list)}
           ${pageCheck(id, index)}
         </article>
@@ -1055,10 +1073,10 @@ const HdeskLearn = (() => {
       const picked = m.checks[id].answers[q];
       const has = picked !== undefined;
       // Roving tabindex: the picked choice, or the first one shown, takes Tab.
-      const options = order.c[q].map((c, spot) => `<button type="button" role="radio" class="hdl-option" aria-checked="${picked === c}" tabindex="${(has ? picked === c : spot === 0) ? 0 : -1}" data-hdl-choice="${c}" data-k="choice:${c}"><span class="hdl-option-letter" aria-hidden="true">${LETTERS[spot]}</span><span>${esc(question.choices[c])}</span></button>`).join('');
+      const options = order.c[q].map((c, spot) => `<button type="button" role="radio" class="hdl-option" aria-checked="${picked === c}" tabindex="${(has ? picked === c : spot === 0) ? 0 : -1}" data-hdl-choice="${c}" data-k="choice:${c}"><span class="hdl-option-letter" aria-hidden="true">${LETTERS[spot]}</span><span>${text(question.choices[c])}</span></button>`).join('');
       const last = index === total - 1;
       return `<p class="hdl-page-eyebrow">Question ${index + 1} of ${total}</p>
-    <h2 id="${P}-quiz-q" tabindex="-1" data-hdl-quiz-focus>${esc(question.q)}</h2>
+    <h2 id="${P}-quiz-q" tabindex="-1" data-hdl-quiz-focus>${text(question.q)}</h2>
     <div class="hdl-options" role="radiogroup" aria-labelledby="${P}-quiz-q">${options}</div>
     <div class="hdl-pager">
       <button type="button" class="hdl-back" data-hdl-quiz="back" data-k="back"${index ? '' : ' disabled'}>Back</button>
@@ -1100,9 +1118,9 @@ const HdeskLearn = (() => {
         const why = ok ? question.why : question.ifWrong[answer];
         return `<li class="hdl-result ${ok ? 'is-right' : 'is-wrong'}">
       <p class="hdl-page-eyebrow">Question ${i + 1}</p>
-      <p class="hdl-result-q">${esc(question.q)}</p>
-      <p class="hdl-result-answer"><span>Your answer: <strong>${esc(question.choices[answer])}</strong></span> <span class="hdl-result-chip">${ok ? '<i class="ri-check-line" aria-hidden="true"></i> Correct' : '<i class="ri-close-line" aria-hidden="true"></i> Incorrect'}</span></p>
-      <p class="hdl-result-why">${esc(why)}</p>
+      <p class="hdl-result-q">${text(question.q)}</p>
+      <p class="hdl-result-answer"><span>Your answer: <strong>${text(question.choices[answer])}</strong></span> <span class="hdl-result-chip">${ok ? '<i class="ri-check-line" aria-hidden="true"></i> Correct' : '<i class="ri-close-line" aria-hidden="true"></i> Incorrect'}</span></p>
+      <p class="hdl-result-why">${text(why)}</p>
     </li>`;
       }).join('');
       const next = stepAfter(checkStep(id));
@@ -1145,8 +1163,9 @@ const HdeskLearn = (() => {
     function proveScreen(prog) {
       const user = m.user;
       const prove = cfg.prove;
-      const returned = itsLabReturned(user, prove.labKey);
-      const submitted = itsLabSubmitted(user, prove.labKey);
+      const status = labStatus(user, prove.labKey);
+      const returned = status === 'returned';
+      const submitted = status === 'waiting' || status === 'passed';
       const step = steps.find((entry) => entry.labKey === prove.labKey);
       // The ticket count is the rubric's, which matches ui/helpdesk-data.js (a unit test checks it).
       const tickets = (typeof HDESK_PROVE_RUBRICS !== 'undefined' && HDESK_PROVE_RUBRICS[prove.labKey] || {}).ticketCount;
@@ -1174,7 +1193,7 @@ const HdeskLearn = (() => {
       <ul class="hdl-prove-facts">${facts.map((fact) => `<li>${esc(fact)}</li>`).join('')}</ul>
       ${before}
       ${itsLabStatusHtml(user, prove.labKey, { label: 'Prove It', prefix: 'its01', pendingText: prove.pendingText || 'Press Submit in the simulator when you finish the queue.' })}
-      ${itsLabStatus(user, prove.labKey) === 'passed' && typeof markedLabLinkHtml === 'function' ? `<p>${markedLabLinkHtml(prove.labKey, 'See your score and feedback')}</p>` : ''}
+      ${status === 'passed' && typeof markedLabLinkHtml === 'function' ? `<p>${markedLabLinkHtml(prove.labKey, 'See your score and feedback')}</p>` : ''}
       ${itsRedoNoticeHtml(user, [{ key: prove.labKey, action: 'Reopen the Prove It, make your changes, then press Resubmit in the simulator. You can resubmit once for each return.' }])}
     </section>`;
     }
@@ -1521,11 +1540,29 @@ ${options.after ? options.after() : ''}
         c.failed = true;
         cfg.state.save();
       }
-      screenDraw(ok === false ? 'retry' : 'next-step');
+      redraw(ok === false ? 'retry' : 'next-step');
       refreshHome();
     }
 
+    // A check in a lesson page (Start Here's orientation check) redraws the
+    // player; a check screen redraws itself.
+    function redraw(focusKey) {
+      if (m.player) draw(); else screenDraw(focusKey);
+    }
+
     // One choice on the open question. Nothing says whether it is right.
+    // A check drawn inside a lesson page (Start Here's orientation check) sets
+    // answers itself: checkBegin starts a new attempt (a new shuffle) once, and
+    // checkSet records one answer. Submit, Retake and Try Again are checkAction.
+    function checkBegin(id) {
+      const c = m.checks[id];
+      if (c && c.at === 'intro') { c.order = newCheckOrder(id); c.at = 0; }
+    }
+    function checkSet(id, q, choice) {
+      const c = m.checks[id];
+      if (c && !c.saving && c.at !== 'results') c.answers[q] = choice;
+    }
+
     // The open check's screen, or else the module's first check.
     const currentCheck = () => (m.checks[m.screen] ? m.screen : Object.keys(m.checks)[0]);
 
@@ -1558,7 +1595,7 @@ ${options.after ? options.after() : ''}
         if (state() && checkPassed(id) && picksDiffer(id)) saveCheck(id);
       } else if (action === 'retry' && c.failed && checkDone(id) && checkPassed(id)) {
         saveCheck(id);
-        screenDraw();
+        redraw();
         return;
       } else if (action === 'retry' && c.failed && c.resend && state()) {
         Object.assign(state(), JSON.parse(JSON.stringify(c.resend.fields)));
@@ -1568,13 +1605,13 @@ ${options.after ? options.after() : ''}
         c.failed = false;
         c.saving = true;
         cfg.state.save((ok) => settleCheck(id, seq, userId, written, ok));
-        screenDraw();
+        redraw();
         return;
       } else if (action === 'next-step') {
         showOnHome(stepAfter(checkStep(id)));
         return;
       } else return;
-      screenDraw();
+      redraw();
     }
 
     /* ---------------------------------------------------------- Wire */
@@ -1584,6 +1621,12 @@ ${options.after ? options.after() : ''}
       const shell = document.querySelector(SHELL);
       if (!shell || !state()) return;
       shell.addEventListener('click', (event) => {
+        const jump = event.target.closest('[data-hdl-jump]');
+        if (jump) {
+          event.preventDefault();
+          (m.player ? show(null) : Promise.resolve()).then(() => focusOnHome(jump.dataset.hdlJump));
+          return;
+        }
         if (playerClick(event)) return;
         // Module Home, the breadcrumb's Module link, Not Yet and Review Lessons
         // point at the page already open: they close the screen.
@@ -1653,6 +1696,7 @@ ${options.after ? options.after() : ''}
       pop, show, save, pick, go, draw, focusTitle, playerHtml, playerClick, kit,
       stepsOf, moduleList, home, refreshHome, rerender, showOnHome,
       screenShow, screenPop, screenDraw, screenEntry, checkAction, checkChoose, checkCompleted, readSavedPicks, picksDiffer,
+      checkBegin, checkSet, checkOrder, checkRight, checkDone, checkPassed,
     });
     return m;
   }

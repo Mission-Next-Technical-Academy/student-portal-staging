@@ -328,6 +328,13 @@ function itsLabCritical(user, labKey) {
   return itsLabReturned(user, labKey) && itsLabAttempt(user, labKey).criticalError === true;
 }
 
+// After an await: true only while the student the work started for is still
+// the one signed in, so a late save never points the page at the wrong account.
+async function itsStillSignedIn(user) {
+  const now = typeof currentUser === 'function' ? await currentUser() : null;
+  return Boolean(user && now && now.userId === user.userId);
+}
+
 function itsLabReturned(user, labKey) {
   const attempt = itsLabAttempt(user, labKey);
   return !!(attempt && attempt.completedAt && !attempt.supersededAt && attempt.redoRequested === true);
@@ -730,7 +737,7 @@ function itsCleanCoachWork(input, coachId) {
   // The investigation's oldest events go first, then history and notes.
   while (JSON.stringify(work).length > 48 * 1024 && work.investigation && work.investigation.events.length) work.investigation.events.shift();
   while (JSON.stringify(work).length > 48 * 1024) {
-    // A ticket's last work note stays: Lab 11.8 and Lab 10.1 need one note on
+    // A ticket's last work note stays: Lab 11.8 and Lab 10.6 need one note on
     // some tickets to count as finished (2026-11-30).
     const ticket = work.tickets.find((entry) => entry.statusHistory.length || entry.notes.length > 1 || (entry.customerComments || []).length);
     if (!ticket) break;
@@ -2590,7 +2597,8 @@ function itsReadingNumberOf(block) {
 
 // Students see each reading as "Lesson N.M": its place among the module's
 // lessons. The saved keys and the data's "Reading N" headings don't change.
-const ITS_LESSON_ORDER = { 1: { 1: 2, 2: 3, 3: 4 }, 4: { 2: 3, '2b': 4, 3: 5 } };
+// Module 1 has no entry: Start Here is not a numbered lesson, so Reading N is Lesson 1.N.
+const ITS_LESSON_ORDER = { 4: { 2: 3, '2b': 4, 3: 5 } };
 function itsLessonNumber(moduleNumber, reading) {
   return `${moduleNumber}.${(ITS_LESSON_ORDER[moduleNumber] || {})[reading] || reading}`;
 }

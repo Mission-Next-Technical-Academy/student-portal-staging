@@ -570,7 +570,7 @@ const HD_ITS04_CATEGORIES = {
   Access:['Account lockout', 'MFA'],
 };
 // Module 9 (key its-04): the people, computers, servers, directory, changes and
-// phone of Lab 9.1 and Lab 9.2. The users and computers are set-level only
+// phone of Lab 9.8 and Lab 9.9. The users and computers are set-level only
 // (a set's users and computers), never in HD_USERS or HD_COMPUTERS, so no older
 // shift sees them. NS-WS-0318 (Hannah Cole) and NS-WS-0233 (Leah Brooks) are
 // reused from HD_COMPUTERS. NS-LT-0416 and NS-LT-0418 have no OU and a trust of
@@ -652,7 +652,7 @@ const HD_ITS08_CATEGORIES = {
   Request:['Hardware', 'Software', 'Access'],
   Access:['Password reset', 'Account unlock'],
 };
-// Module 10 (key its-08): the people and computers of Lab 10.1 and Lab 10.2.
+// Module 10 (key its-08): the people and computers of Lab 10.6 and Lab 10.7.
 // Set-level only (a set's users and computers), never in HD_USERS or
 // HD_COMPUTERS, so no older shift sees them. NS-LT-0131 (Sofia Martin) is the
 // shared row in HD_COMPUTERS; it is not repeated here. Every computer's clock
@@ -807,7 +807,7 @@ const HD_PRACTICE_SETS = {
   // computers, servers, directory and tenant are the set's (HD_ITS06_*).
   'its-06': { title:'Module 8 practice tickets', tickets:['HD-2198', 'HD-2199', 'HD-2200', 'HD-2201'], complete:['HD-2198', 'HD-2199', 'HD-2200', 'HD-2201'], queue:true, queueList:'all', kbArticles:HD_ITS06_KB_ARTICLES,
     users:HD_ITS06_USERS, computers:HD_ITS06_COMPUTERS, servers:HD_ITS06_SERVERS, directory:HD_ITS06_PRACTICE_DIRECTORY, cloud:HD_ITS06_PRACTICE_CLOUD },
-  // Module 9 Lab 9.2: each ticket runs on its own clock (console.now), so the set
+  // Module 9 Lab 9.9: each ticket runs on its own clock (console.now), so the set
   // has none. 9-A, 9-C, 9-D and 9-E (HD-2214, HD-2219, HD-2220, HD-2221) count as
   // done when Resolved. 9-B (HD-2215) counts as done when it is with Network
   // Operations and has a complete work note. HD-2216 to HD-2218 are the related
@@ -816,7 +816,7 @@ const HD_PRACTICE_SETS = {
   'its-04': { title:'Module 9 practice tickets', tickets:['HD-2214', 'HD-2215', 'HD-2216', 'HD-2217', 'HD-2218', 'HD-2219', 'HD-2220', 'HD-2221'], complete:['HD-2214', 'HD-2215', 'HD-2219', 'HD-2220', 'HD-2221'], queue:true, queueList:'all', kbArticles:HD_ITS04_KB_ARTICLES,
     users:HD_ITS04_USERS, computers:HD_ITS04_COMPUTERS, servers:HD_ITS04_PRACTICE_SERVERS, directory:HD_ITS04_PRACTICE_DIRECTORY, cloud:HD_ITS04_PRACTICE_CLOUD,
     done:{ 'HD-2215':[{ group:'Network Operations' }, { note:true }] } },
-  // Module 10 Lab 10.2: each ticket runs on its own clock (console.now), so the
+  // Module 10 Lab 10.7: each ticket runs on its own clock (console.now), so the
   // set has none. 10-B (HD-2224) counts as done when Resolved. 10-A (HD-2223)
   // stays open for its 16:00 check, so it counts as done once the follow-up is
   // set and the note is written. 10-C (HD-2225) counts as done when it is with
@@ -870,16 +870,16 @@ const HD_COACHED_SETS = {
   // lockout source is Tier 2 work here. It is no part of the lab record.
   'its-06-extension': { title:'Lab 8.1 extension (optional, not part of your lab record): HD-2101', tickets:['HD-2101'], now:'2026-08-19T08:12:00Z', hd2101Tier2:true, kbArticles:HD_ITS06_KB_ARTICLES, directory:HD_ITS06_EXT_DIRECTORY,
     ticketOverrides:{ 'HD-2101':{ priority:'', businessImpact:'', sla:'', subcategory:'General', console:HD_ITS06_HD2101_CONSOLE } } },
-  // Module 9: Lab 9.1 (coach hd-m04) on Thursday 08:40. Part A is HD-2212, Part B
+  // Module 9: Lab 9.8 (coach hd-m04) on Thursday 08:40. Part A is HD-2212, Part B
   // is HD-2213 (its own clock, 09:05) and Part C is the request RITM0010164
   // (SR-2222). NS-APP01 is healthy and CHG-7802 and the intranet record are in
   // this set only.
-  'its-04-guided': { title:'Lab 9.1 · Guided Lab: the connectivity checklist', tickets:['HD-2212', 'HD-2213', 'SR-2222'], now:'2026-08-20T08:40:00Z', kbArticles:HD_ITS04_KB_ARTICLES,
+  'its-04-guided': { title:'Lab 9.8 · Guided Lab: the connectivity checklist', tickets:['HD-2212', 'HD-2213', 'SR-2222'], now:'2026-08-20T08:40:00Z', kbArticles:HD_ITS04_KB_ARTICLES,
     users:HD_ITS04_USERS, computers:HD_ITS04_COMPUTERS, servers:HD_ITS04_LAB_SERVERS, directory:HD_ITS04_LAB_DIRECTORY, changes:HD_ITS04_LAB_CHANGES },
-  // Module 10: Lab 10.1 (coach hd-m08) on Monday 09:00. Part A is HD-2255 (its own
+  // Module 10: Lab 10.6 (coach hd-m08) on Monday 09:00. Part A is HD-2255 (its own
   // clock, 09:05) and Part B is HD-2110 (its own clock, 09:20). hideEventsFrom
   // hides the shared NETLOGON row of NS-LT-0131 so the set's own row shows.
-  'its-08-guided': { title:'Lab 10.1 · Guided Lab: two remote sessions', tickets:['HD-2255', 'HD-2110'], now:'2026-08-24T09:00:00Z', kbArticles:HD_ITS08_KB_ARTICLES,
+  'its-08-guided': { title:'Lab 10.6 · Guided Lab: two remote sessions', tickets:['HD-2255', 'HD-2110'], now:'2026-08-24T09:00:00Z', kbArticles:HD_ITS08_KB_ARTICLES,
     users:HD_ITS08_USERS, computers:HD_ITS08_COMPUTERS, servers:HD_ITS08_LAB_SERVERS, directory:HD_ITS08_LAB_DIRECTORY, hideEventsFrom:['NS-LT-0131'] },
   // Module 11: Lab 11.8 (coach hd-m09) on Thursday. Part A is SEC-2135 (its own
   // clock, 08:55), Part B is SEC-2226 (09:10) and Part C is the floor 4 drill
@@ -1245,7 +1245,7 @@ const HD_TICKET_TEMPLATES = [
   hdTicket({ id:'SR-2107', ownSet:true, requester:'Grace Kim', department:'Human Resources', category:'Service Request', subcategory:'Group membership', priority:'P3', businessImpact:'Recruiter cannot upload forms', sla:'2 business days', createdMinutesAgo:188, description:'Approved request: restore contributor access to the HR onboarding folder.', symptoms:['Read access works','Manager approval attached'], logs:['AD group history: removed from GG-HR-Contributors during transfer'], systemState:['Member of GG-HR-Readers','Not member of GG-HR-Contributors'], plausibleCauses:['NTFS ACL issue','Missing group membership'], correctPath:['Validate approval','Add authorized group','Refresh user token','Verify effective access','Document change'], hiddenRootCause:'User was removed from the contributor group during a role transfer.', expectedResolution:'Add GG-HR-Contributors, refresh sign-in token, verify upload, document approval.', escalationCriteria:['No data-owner approval','Requested permission exceeds role'] }),
   hdTicket({ id:'HD-2108', ownSet:true, requester:'Amir Patel', department:'Operations', category:'Incident', subcategory:'Group Policy', priority:'P3', businessImpact:'One user lacks mapped drive', sla:'2 business days', createdMinutesAgo:201, description:'My Operations drive disappeared after my laptop was replaced.', symptoms:['Group membership correct','UNC path works manually'], logs:['gpresult: Operations Drive Mapping absent','Computer DN: CN=NS-LT-0145,CN=Computers'], systemState:['User in GG-Operations-Drive','Computer in default Computers container'], plausibleCauses:['Disconnected drive','GPO scope','File server outage'], correctPath:['Verify authorization','Run gpresult','Check computer OU','Move computer through approved admin task','Refresh policy and verify'], hiddenRootCause:'Replacement computer object was never moved into the Operations workstation OU.', expectedResolution:'Move the computer to the correct OU, run policy refresh, verify O: mapping.', escalationCriteria:['GPO link or security filtering change required','Replication/SYSVOL issue'] }),
   hdTicket({ id:'HD-2109', ownSet:true, requester:'Noah Williams', department:'Sales', category:'Incident', subcategory:'Windows profile', priority:'P3', businessImpact:'Sales user cannot access normal desktop', sla:'2 business days', createdMinutesAgo:167, description:'Windows signed me into a blank desktop and my shortcuts are missing.', symptoms:['Temporary profile notification','Another user signs in normally'], logs:['User Profile Service 1511: logged on with temporary profile'], systemState:['C:\\Users\\nwilliams exists','Profile registry entry ends in .bak'], plausibleCauses:['Cloud sync issue','Corrupt profile mapping','Malware'], correctPath:['Protect user data','Confirm temporary-profile evidence','Repair or rebuild per runbook','Restore data','Verify sign-in'], hiddenRootCause:'Corrupt ProfileList registry mapping after interrupted update.', expectedResolution:'Repair/rebuild the profile using the approved runbook and verify data and application access.', escalationCriteria:['Encrypted data inaccessible','Repeated corruption or compromise indicators'] }),
-  // Module 10 (key its-08) Lab 10.1 Part B (coach hd-m08, HD_COACHED_SETS
+  // Module 10 (key its-08) Lab 10.6 Part B (coach hd-m08, HD_COACHED_SETS
   // 'its-08-guided'): Sofia Martin's laptop after Desktop Support restored it from
   // an older image. Tier 1 collects the evidence over Remote Support and hands it
   // to Desktop Support; it never repairs or rejoins. expectedResolution holds the
@@ -3239,9 +3239,9 @@ const HD_TICKET_TEMPLATES = [
         { area:'Documentation', checks:[{ notePattern:'below minimum|OS version', missing:'Name the failing rule (OS version below minimum) in your note.' }, { note:true, missing:'Write a Reported / Tried / Result note.' }, { attached:'KB-0105', missing:'Attach KB-0105 to the ticket.' }, { comment:true, missing:'Write a customer note for Omar in plain words, with no internal terms.' }, { status:'Resolved', missing:'Resolve the ticket.' }], good:'The note names the failing rule.', fix:'Name the failing rule (OS version below minimum) in a Reported / Tried / Result note, attach KB-0105 and resolve the ticket. A customer note could say: "Hi Omar, your phone is getting work email again. It had fallen behind on a required update, so it was blocked from company mail until the update was in. Now that it’s updated, everything’s back. Updates like this keep company data safe on your phone, so it’s worth installing them when they pop up. We’re closing your ticket now; call us if anything stops working. – Riley"' },
       ],
     } }),
-  // Module 9 (key its-04) Practice It. Lab 9.1 (coach hd-m04, HD_COACHED_SETS
+  // Module 9 (key its-04) Practice It. Lab 9.8 (coach hd-m04, HD_COACHED_SETS
   // 'its-04-guided') is HD-2212 (Part A), HD-2213 (Part B) and the request
-  // RITM0010164 (SR-2222, Part C). Lab 9.2 (HD_PRACTICE_SETS 'its-04') is tickets
+  // RITM0010164 (SR-2222, Part C). Lab 9.9 (HD_PRACTICE_SETS 'its-04') is tickets
   // 9-A to 9-E (HD-2214 to HD-2221; HD-2216 to HD-2218 are 9-B's linked
   // children). The people, computers, servers, directory and phone are the
   // set's (HD_ITS04_*). expectedResolution holds the model work note. Practice
@@ -3865,8 +3865,8 @@ const HD_TICKET_TEMPLATES = [
     description:'I forgot my password after the long weekend. I’m on the 2nd floor. Can you reset it?',
     symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
     console:{ now:'2026-08-27T10:10:00Z', matrix:{ impact:'3', urgency:'2' }, comments:true } }),
-  // Module 10 (key its-08) Practice It. Lab 10.1 (coach hd-m08, HD_COACHED_SETS
-  // 'its-08-guided') is HD-2255 (Part A) and HD-2110 (Part B, above). Lab 10.2
+  // Module 10 (key its-08) Practice It. Lab 10.6 (coach hd-m08, HD_COACHED_SETS
+  // 'its-08-guided') is HD-2255 (Part A) and HD-2110 (Part B, above). Lab 10.7
   // (HD_PRACTICE_SETS 'its-08') is tickets 10-A to 10-C (HD-2223 to HD-2225). The
   // people and computers are the set's (HD_ITS08_*). expectedResolution holds the
   // model work note. Practice feedback only, never points: critical errors are

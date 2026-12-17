@@ -42,7 +42,7 @@
     // Module 5 (key its-03) Lab 5.5. Older attempts keep HD-2109 on their
     // sheet (portal/admin-sheets/hdesk.js).
     'hd-m03': ['HD-2180'],
-    // Module 9 (key its-04) Lab 9.1. Older attempts keep HD-2104 and HD-2105
+    // Module 9 (key its-04) Lab 9.8. Older attempts keep HD-2104 and HD-2105
     // (the instructor sheet's EARLIER_TICKETS_BY_LAB).
     'hd-m04': ['HD-2212', 'HD-2213', 'SR-2222'],
     // Module 7 (key its-05) Lab 7.1. Older attempts keep HD-2108 and HD-2117
@@ -55,7 +55,7 @@
     // Module 6 (key its-07) Lab 6.1. Older attempts keep HD-2119 on their
     // sheet (portal/admin-sheets/hdesk.js).
     'hd-m07': ['HD-2176'],
-    // Module 10 (key its-08) Lab 10.1. Older attempts keep HD-2110 and HD-2111
+    // Module 10 (key its-08) Lab 10.6. Older attempts keep HD-2110 and HD-2111
     // (the instructor sheet's EARLIER_TICKETS_BY_LAB).
     'hd-m08': ['HD-2255', 'HD-2110'],
     // Module 11 (key its-09) Lab 11.8. Older attempts keep SEC-2114 and SEC-2115
@@ -1702,7 +1702,7 @@
   });
 
   /* ---------------------------------------------------------- hd-m04 ---- */
-  /* Module 9 (key its-04) Lab 9.1, the connectivity checklist (coached set
+  /* Module 9 (key its-04) Lab 9.8, the connectivity checklist (coached set
    * its-04-guided): Part A on HD-2212 (Jonah Pryce, a dead wall jack), Part B
    * on HD-2213 (Farah Qureshi, an intranet whose address moved), Part C on
    * the request SR-2222 (a new starter's laptop joined to the domain).
@@ -1845,7 +1845,7 @@
         route: '#/helpdesk/powershell', target: '#hd-ps-input',
         title: 'Check the Services: File Shares and DNS',
         instruction: 'On NS-WS-0319, check that the file share service and the DNS service answer. The port number says which service. <details><summary>Show me the command</summary><code>Test-NetConnection files.northstar.example -Port 445</code>, then <code>Test-NetConnection dc01.northstar.example -Port 53</code></details>',
-        body: 'Why: Checklist question 6: are the services there? The port number says which service (Table 8). Success looks like: Both <strong>TcpTestSucceeded : True</strong>. File shares (445) and DNS (53) answer.',
+        body: 'Why: Checklist question 6: are the services there? The port number says which service (Table 9 in Lesson 9.3). Success looks like: Both <strong>TcpTestSucceeded : True</strong>. File shares (445) and DNS (53) answer.',
         waitLabel: 'Next Step: Ports 445 and 53 Tested',
         check: () => hd4Run(HD4_A, HD4_PC_A, HD4_TESTNET, 'port:files.northstar.example:445', 'ip-renew')
           && hd4Run(HD4_A, HD4_PC_A, HD4_TESTNET, 'port:dc01.northstar.example:53', 'ip-renew'),
@@ -1977,7 +1977,7 @@
   });
 
   /* ---------------------------------------------------------- hd-m08 ---- */
-  /* Module 10 (key its-08) Lab 10.1, two remote sessions (coached set
+  /* Module 10 (key its-08) Lab 10.6, two remote sessions (coached set
    * its-08-guided): Part A on HD-2255 (Marisol Vega, a headset that plays
    * nothing after docking, fixed over Quick Assist), Part B on HD-2110 (Sofia
    * Martin, a laptop that won’t sign in after a restore, reached with Remote
@@ -2046,7 +2046,7 @@
         route: '#/helpdesk/remote-support', target: '#hd-remote-say, [data-hd-remote-say]',
         title: 'Say Your Opening Before You Connect',
         instruction: 'In <strong>Say to the user</strong>, type your opening. Say that she’s verified, ask her permission to connect, ask her to close anything personal, and promise to tell her what you’re doing. The checker ticks the four habits and names any that are missing. Say it in your own words, before you connect. If you already connected, open the <strong>Dashboard</strong>, press <strong>Reset Shift</strong>, then start the lab again from your course page.',
-        body: 'Why: The four habits start before you connect (Table 2). Success looks like: The checker ticks all four: <strong>verify · consent · privacy · narration</strong> (and names any missing).',
+        body: 'Why: The four habits start before you connect (Table 2 in Lesson 10.1). Success looks like: The checker ticks all four: <strong>verify · consent · privacy · narration</strong> (and names any missing).',
         waitLabel: 'Next Step: Opening Has All Four Habits',
         check: () => hd2Rule(HD8_A, { remoteOpening: true }),
       },
@@ -2054,7 +2054,7 @@
         route: '#/helpdesk/remote-support', target: '[data-hd-remote-tool="quick-assist"], [data-hd-qa-start], [data-hd-remote-tools]',
         title: 'Make a Quick Assist Code',
         instruction: 'Open <strong>Remote Support</strong>, choose <strong>Quick Assist</strong> and generate a code. Read the code to Marisol in <strong>Say to the user</strong>. If the code expires, make a new one.',
-        body: 'Why: She’s signed in, so Quick Assist fits (diagram 2). Typing your code is her choosing to let you in. Success looks like: Marisol types it. Status: <strong>Waiting for permission</strong>.',
+        body: 'Why: She’s signed in, so Quick Assist fits (diagram 2 in Lesson 10.1). Typing your code is her choosing to let you in. Success looks like: Marisol types it. Status: <strong>Waiting for permission</strong>.',
         waitLabel: 'Next Step: Code Made and Entered',
         check: () => hd2Did(HD8_A, 'remote-code') && hd2Did(HD8_A, 'remote-code-entered'),
       },
@@ -2154,7 +2154,7 @@
         route: '#/helpdesk/remote-support', target: '[data-hd-remote-tab="console"], #hd-remote-cmd',
         title: 'Rule Out the Network and DNS',
         instruction: 'In the session’s <strong>Command console</strong>, type the two lines and check the domain controller answers and its name resolves. <details><summary>Show me the command</summary><code>ping NS-DC01</code>, then <code>nslookup northstar.example</code> (<code>Resolve-DnsName northstar.example</code> earns the same)</details>',
-        body: 'Why: One hypothesis at a time. Rule out the network and DNS first (Module 9; Table 4). Success looks like: Replies from 10.20.0.10; <code>northstar.example</code> returns 10.20.0.10 and 10.20.0.11. <strong>Network and DNS fine</strong>.',
+        body: 'Why: One hypothesis at a time. Rule out the network and DNS first (Table 4 in Lesson 10.2). Success looks like: Replies from 10.20.0.10; <code>northstar.example</code> returns 10.20.0.10 and 10.20.0.11. <strong>Network and DNS fine</strong>.',
         waitLabel: 'Next Step: Ping and Nslookup Typed on NS-LT-0131',
         check: () => hd8Typed(hd4Ping('ns-dc01(\\.northstar\\.example)?')) && hd8Typed(hd4Lookup('northstar\\.example')),
       },
@@ -2162,7 +2162,7 @@
         route: '#/helpdesk/remote-support', target: '[data-hd-remote-tab="console"], #hd-remote-cmd',
         title: 'Rule Out the Clock',
         instruction: 'In the Command console, check the PC’s clock and its time source, then prove the PC can reach its time source. Type both lines. <details><summary>Show me the command</summary><code>w32tm /query /status</code>, then <code>w32tm /resync</code></details>',
-        body: 'Why: A wrong clock also stops a domain sign-in (Table 4). Check it, and prove the PC can reach its time source. Success looks like: Source <strong>NS-DC01.northstar.example</strong>, Last Successful Sync Time <strong>today 08:58</strong>; resync: “The command completed successfully.” <strong>Time ruled out</strong>.',
+        body: 'Why: A wrong clock also stops a domain sign-in (Table 4 in Lesson 10.2). Check it, and prove the PC can reach its time source. Success looks like: Source <strong>NS-DC01.northstar.example</strong>, Last Successful Sync Time <strong>today 08:58</strong>; resync: “The command completed successfully.” <strong>Time ruled out</strong>.',
         waitLabel: 'Next Step: Clock Checked and Resynced',
         check: () => hd8Typed('^w32tm(\\.exe)?\\s+/query\\s+(?:\\S+\\s+)*/status(\\s|$)') && hd8Typed('^w32tm(\\.exe)?\\s+/resync(\\s|$)')
           && hd2Did(HD8_B, 'clock-resync', (a) => a.result === 'success'),
@@ -2196,7 +2196,7 @@
         route: '#/helpdesk/ticket', target: '.hd-team-messages, [data-hd-team]',
         title: 'Message Desktop Support',
         instruction: 'On INC0010537, use <strong>Message another team</strong> and choose <strong>Desktop Support</strong>. Write the handoff: the exact error, WO-3308, one user, the four checks and their results, what you didn’t try and why (no repair or rejoin: that is Desktop Support’s account), and the 10:00 handover.',
-        body: 'Why: Stop and escalate: the fix needs an account you don’t have (Table 3). Success looks like: The handoff names the exact error, WO-3308, one user, the four checks and their results, what you didn’t try and why, and the 10:00 handover.',
+        body: 'Why: Stop and escalate: the fix needs an account you don’t have (Table 3 in Lesson 10.2). Success looks like: The handoff names the exact error, WO-3308, one user, the four checks and their results, what you didn’t try and why, and the 10:00 handover.',
         waitLabel: 'Next Step: Desktop Support Messaged',
         check: () => hd2Rule(HD8_B, { teamMessage: 'desktop-ns-lt-0131' }),
       },
@@ -2222,7 +2222,7 @@
         route: '#/helpdesk/powershell', target: '#hd-ps-input',
         title: 'Know Your Tools: Which Remote Protocol a Server Allows',
         instruction: 'In the Service Desk’s own <strong>PowerShell</strong> (not the remote console), test whether the domain controller NS-DC01 accepts Remote Desktop, then whether it accepts SSH. Then decide what each result means. <details><summary>Show me the command</summary><code>Test-NetConnection NS-DC01 -Port 3389</code>, then <code>Test-NetConnection NS-DC01 -Port 22</code></details>',
-        body: 'Why: Which remote protocol a server allows (Table 1; Module 9’s ports). Success looks like: Port 3389 <strong>True</strong>: Remote Desktop is open, for admins. Port 22 <strong>False</strong>: no SSH on this Windows server.',
+        body: 'Why: Which remote protocol a server allows (Table 1 in Lesson 10.1; Module 9’s ports). Success looks like: Port 3389 <strong>True</strong>: Remote Desktop is open, for admins. Port 22 <strong>False</strong>: no SSH on this Windows server.',
         waitLabel: 'Next Step: Ports 3389 and 22 Tested',
         check: () => hd8TypedAnywhere(HD8_PORT(3389)) && hd8TypedAnywhere(HD8_PORT(22)),
       },
