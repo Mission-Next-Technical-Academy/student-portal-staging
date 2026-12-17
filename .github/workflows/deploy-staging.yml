@@ -19,8 +19,8 @@
 # replaces only its own folder. The deploy job then uploads the whole `site`
 # branch as it is when the job starts.
 #
-# A preview folder is removed when its branch no longer exists, or when the
-# branch has a closed pull request and no open one. That check runs on every
+# A preview folder is removed when its branch no longer exists, or when every
+# pull request for it is closed and the newest closed after the previewed commit. That check runs on every
 # root deploy (every merge to master starts one) and once an hour.
 #
 # Jobs:
@@ -54,6 +54,13 @@ on:
 
 # Each job asks for exactly what it needs.
 permissions: {}
+
+# One queue per preview folder: a newer run for the same branch cancels the
+# older one, so an older commit can never overwrite a newer one. Root deploys
+# share one queue and never cancel each other; the hourly clean-up has its own.
+concurrency:
+  group: deploy-staging-${{ github.event_name == 'schedule' && 'cleanup' || inputs.preview || 'root' }}
+  cancel-in-progress: ${{ github.event_name == 'workflow_dispatch' && inputs.preview != '' }}
 
 env:
   SOURCE_REPO: Mission-Next-Technical-Academy/student-portal
@@ -296,27 +303,48 @@ jobs:
             fi
             grep -q "$STAGING_SUPABASE_URL" "$build/supabase-config.js"
             grep -Eqx '[0-9a-f]{40}' "$build/deploy-sha.txt"
+            # The build ran branch code, so its own checks can't be trusted:
+            # no links, no .git and no preview/ may reach the site branch.
+            if [ -n "$(find "$build" \( -type l -o -name .git -o -path "$build/preview" \) -print -quit)" ]; then
+              echo "::error::The build holds a link, a .git folder or a preview/ folder. Nothing was published."; exit 1
+            fi
           fi
 
-          # Removes preview folders whose branch is gone, or whose branch has a
-          # closed pull request and no open one. A branch with no pull request
-          # yet keeps its preview (/staging-check runs before the PR opens).
+          # Removes a preview folder when its branch is gone, or when every
+          # pull request for the branch is closed and the newest one closed
+          # after the previewed commit. A branch with no pull request yet keeps
+          # its preview (/staging-check runs before the PR opens), and so does
+          # a reused branch with newer commits than its old closed PR. Any
+          # read error keeps the preview.
           prune() {
             [ -d preview ] || return 0
-            local dir slug branch prs
+            local dir slug branch heads prs sha committed
             for dir in preview/*/; do
               [ -d "$dir" ] || continue
               slug="$(basename "$dir")"
               [[ "$slug" =~ ^(hdesk|shared)-[a-z0-9._-]+$ ]] || continue
               branch="${slug/-//}"
-              if [ -z "$(git ls-remote "https://github.com/$SOURCE_REPO.git" "refs/heads/$branch")" ]; then
+              if ! heads="$(git ls-remote "https://github.com/$SOURCE_REPO.git" "refs/heads/$branch")"; then
+                echo "::warning::Could not read branch $branch; keeping preview/$slug/."; continue
+              fi
+              if [ -z "$heads" ]; then
                 echo "Removing preview/$slug/: branch $branch no longer exists"
                 rm -rf "preview/$slug"; continue
               fi
-              if ! prs="$(gh api "repos/$SOURCE_REPO/pulls?head=$owner:$branch&state=all&per_page=100" --jq '[.[].state] | join(" ")')"; then
+              # "<states> <newest closed_at>", for example "closed 2026-12-17T10:00:00Z".
+              if ! prs="$(gh api "repos/$SOURCE_REPO/pulls?head=$owner:$branch&state=all&per_page=100" \
+                     --jq '([.[].state] | join(" ")) + " " + ([.[].closed_at // empty] | max // "")')"; then
                 echo "::warning::Could not read pull requests for $branch; keeping preview/$slug/."; continue
               fi
-              if [ -n "$prs" ] && [[ " $prs " != *" open "* ]]; then
+              [ -n "${prs// /}" ] || continue
+              [[ " $prs " != *" open "* ]] || continue
+              sha="$(tr -d '[:space:]' < "preview/$slug/deploy-sha.txt" 2>/dev/null || true)"
+              if ! [[ "$sha" =~ ^[0-9a-f]{40}$ ]] \
+                 || ! committed="$(gh api "repos/$SOURCE_REPO/commits/$sha" --jq .commit.committer.date)"; then
+                echo "::warning::Could not read the previewed commit for $branch; keeping preview/$slug/."; continue
+              fi
+              # ISO 8601 UTC times compare correctly as text.
+              if [[ "${prs##* }" > "$committed" ]]; then
                 echo "Removing preview/$slug/: every pull request for $branch is closed"
                 rm -rf "preview/$slug"
               fi
