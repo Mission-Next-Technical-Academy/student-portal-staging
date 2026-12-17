@@ -249,7 +249,7 @@ jobs:
           print('simulator origin is hostname-guarded')
           PY
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: staging-build
           path: _site
@@ -274,7 +274,7 @@ jobs:
           ref: main
           path: repo
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         if: github.event_name == 'workflow_dispatch'
         with:
           name: staging-build
