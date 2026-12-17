@@ -35,35 +35,35 @@
   // deliberately excluded; this is only the student's recorded work.
   const HD_COACH_TICKET_IDS = {
     'hd-m01': ['HD-2150'],
-    // Module 4 (key its-02) Lab 4.3. Older attempts keep HD-2106 and HD-2112
+    // Module 4 (key its-02) Lab 4.11. Older attempts keep HD-2106 and HD-2112
     // on their sheet (portal/admin-sheets/hdesk.js).
     'hd-m02': ['HD-2134'],
     'hd-m02-server': ['HD-2173'],
     // Module 5 (key its-03) Lab 5.5. Older attempts keep HD-2109 on their
     // sheet (portal/admin-sheets/hdesk.js).
     'hd-m03': ['HD-2180'],
-    // Module 9 (key its-04) Lab 9.1. Older attempts keep HD-2104 and HD-2105
+    // Module 9 (key its-04) Lab 9.8. Older attempts keep HD-2104 and HD-2105
     // (the instructor sheet's EARLIER_TICKETS_BY_LAB).
     'hd-m04': ['HD-2212', 'HD-2213', 'SR-2222'],
     // Module 7 (key its-05) Lab 7.1. Older attempts keep HD-2108 and HD-2117
     // on their sheet (portal/admin-sheets/hdesk.js).
     'hd-m05': ['HD-2189', 'HD-2190'],
-    // Module 8 (key its-06) Lab 8.1. Older attempts keep SR-2107 and HD-2118
+    // Module 8 (key its-06) Lab 8.7. Older attempts keep SR-2107 and HD-2118
     // on their sheet (portal/admin-sheets/hdesk.js). The optional extension
     // (hd-m06-ext) sends nothing, so it has no entry.
     'hd-m06': ['HD-2196', 'HD-2197', 'SR-2207'],
     // Module 6 (key its-07) Lab 6.5. Older attempts keep HD-2119 on their
     // sheet (portal/admin-sheets/hdesk.js).
     'hd-m07': ['HD-2176'],
-    // Module 10 (key its-08) Lab 10.1. Older attempts keep HD-2110 and HD-2111
+    // Module 10 (key its-08) Lab 10.6. Older attempts keep HD-2110 and HD-2111
     // (the instructor sheet's EARLIER_TICKETS_BY_LAB).
     'hd-m08': ['HD-2255', 'HD-2110'],
-    // Module 11 (key its-09) Lab 11.1. Older attempts keep SEC-2114 and SEC-2115
+    // Module 11 (key its-09) Lab 11.8. Older attempts keep SEC-2114 and SEC-2115
     // (the instructor sheet's EARLIER_TICKETS_BY_LAB).
     'hd-m09': ['SEC-2135', 'SEC-2226', 'HD-2232', 'HD-2233', 'HD-2234', 'HD-2235', 'HD-2236', 'HD-2237', 'HD-2238'],
     'hd-m10': ['HD-2158', 'HD-2159', 'HD-2160', 'SR-2161', 'HD-2162', 'SEC-2163'],
     'hd-m11': ['HD-2164'],
-    // Module 4 (key its-02) Lab 4.1 builds a VM and works no ticket. An
+    // Module 4 (key its-02) Lab 4.9 builds a VM and works no ticket. An
     // empty list, not a missing one: no tickets are sent.
     'hd-m02-vm': [],
   };
@@ -339,10 +339,10 @@
 
   /* ---------------------------------------------------------- hd-m02 ---- */
   /* Module 4 (key its-02). Three coached labs, feedback only, no points:
-   *   hd-m02-vm      Lab 4.1, build a Windows 11 client VM (the VM screen).
-   *   hd-m02-server  Lab 4.2, snapshot, a server VM, ping both ways, then the
+   *   hd-m02-vm      Lab 4.9, build a Windows 11 client VM (the VM screen).
+   *   hd-m02-server  Lab 4.10, snapshot, a server VM, ping both ways, then the
    *                  virtual desktop ticket HD-2173 (coached set its-02-server).
-   *   hd-m02         Lab 4.3, printers and peripherals on HD-2134 (coached
+   *   hd-m02         Lab 4.11, printers and peripherals on HD-2134 (coached
    *                  set its-02-guided). Its old two-ticket steps (HD-2106 and
    *                  HD-2112) were replaced on 2026-11-23; both tickets stay in
    *                  the data for Module 12 and older attempts.
@@ -389,12 +389,12 @@
   hd2ForgetStale('hd-m02', 'its-02-guided');
   hd2ForgetStale('hd-m02-server', 'its-02-server');
 
-  /* ------------------------------------------------------- Lab 4.1 ------ */
+  /* ------------------------------------------------------- Lab 4.9 ------ */
   MODULE_COACHES.push({
     id: 'hd-m02-vm', module: 4, name: 'Guided Lab: build a Windows client VM', role: 'Tier 1 Help Desk Technician',
     summary: 'Build a Windows 11 client VM on a simulated host: check the host’s CPU, then choose the name, install image, memory, CPU cores, disk and network mode, and start it. Nothing is installed on your computer. The lab checks your settings; there is no score.',
     completionToken: 'hd-m02-vm', home: '#/helpdesk/vm-manager',
-    // Your VMs are kept: Lab 4.2 uses this one. A redo shows what you built.
+    // Your VMs are kept: Lab 4.10 uses this one. A redo shows what you built.
     resetState: () => {},
     allow: HD2_VM_ROUTES,
     steps: [
@@ -465,26 +465,26 @@
         route: '#/helpdesk/vm-manager', target: '[data-hd-vm-finish]',
         title: 'Finish the Lab',
         instruction: 'VM built. Read the four cards on where Tier 1 meets VMs at work, then press <strong>Finish</strong> to send your work to your course page.',
-        body: 'Your VM settings count once your course page confirms it saved them. There is no score. Keep NS-TEST-W11: Lab 4.2 uses it.',
+        body: 'Your VM settings count once your course page confirms it saved them. There is no score. Keep NS-TEST-W11: Lab 4.10 uses it.',
         finish: { label: 'Finish', href: itsPortalUrl('#/program/it-support/module/4', 'hd-m02-vm') },
       },
     ],
   });
 
-  /* ------------------------------------------------------- Lab 4.2 ------ */
+  /* ------------------------------------------------------- Lab 4.10 ------ */
   const HD2_SERVER_TICKET = 'HD-2173';
   MODULE_COACHES.push({
     id: 'hd-m02-server', module: 4, name: 'Guided Lab: snapshot, server and a virtual desktop', role: 'Tier 1 Help Desk Technician',
     summary: 'Take a snapshot of NS-TEST-W11 and undo a change with it, build a server VM, put both VMs on an Internal network and ping both ways, then help a user whose virtual desktop is stuck. Checked, not graded.',
     completionToken: 'hd-m02-server', home: '#/helpdesk/vm-manager',
-    // The ticket set is fresh; the VMs from Lab 4.1 are kept.
+    // The ticket set is fresh; the VMs from Lab 4.9 are kept.
     resetState: () => { if (typeof hdUseTicketSet === 'function') hdUseTicketSet('its-02-server'); },
     allow: [...HD2_VM_ROUTES, '#/helpdesk/tickets', '#/helpdesk/ticket', '#/helpdesk/virtual-desktops', '#/helpdesk/knowledge-base'],
     steps: [
       {
         route: '#/helpdesk/vm-manager', target: '#hd-vm-snapshot-name, [data-hd-vm-snapshot]',
         title: 'Take a Snapshot',
-        instruction: 'Select <strong>NS-TEST-W11</strong>. Click <strong>Take Snapshot</strong> and name it <code>Before-change</code>. (No NS-TEST-W11 in the list? Build it as in Lab 4.1 first.)',
+        instruction: 'Select <strong>NS-TEST-W11</strong>. Click <strong>Take Snapshot</strong> and name it <code>Before-change</code>. (No NS-TEST-W11 in the list? Build it as in Lab 4.9 first.)',
         body: 'Why: a snapshot is a checkpoint before a risky change, not a backup: it lives on the same disk. Success looks like: the snapshot is listed.',
         waitLabel: 'Next Step: Snapshot Taken',
         check: () => { const vm = hd2Vm('NS-TEST-W11'); return Boolean(vm && vm.installed) && vm.snapshots.some((s) => s.name.toLowerCase() === 'before-change'); },
@@ -596,7 +596,7 @@
     ],
   });
 
-  /* ------------------------------------------------------- Lab 4.3 ------ */
+  /* ------------------------------------------------------- Lab 4.11 ------ */
   const HD2_ID = 'HD-2134';
   MODULE_COACHES.push({
     id: 'hd-m02', module: 4, name: 'Guided Lab: printers and peripherals', role: 'Tier 1 Help Desk Technician',
@@ -1345,12 +1345,12 @@
   });
 
   /* ---------------------------------------------------------- hd-m06 ---- */
-  /* Module 8 (key its-06) Lab 8.1, an identity morning (coached set
+  /* Module 8 (key its-06) Lab 8.7, an identity morning (coached set
    * its-06-guided): Part A on HD-2196 (Noah Williams, a lockout that comes
    * back), Part B on HD-2197 and its request SR-2207 (Sam Rivera, a new work
    * phone). Feedback only, no points. Every check reads saved state (the
    * tickets, the shift's screen list, the command history, the phone), never
-   * a tick box, so a step done early passes when it comes up. Lab 8.1 types
+   * a tick box, so a step done early passes when it comes up. Lab 8.7 types
    * cmdkey /list (required) and Get-ADUser (or reads the same pane); ticket
    * 8-C types the third line, whoami /groups. Every other step passes from its
    * screen or from its optional command, which earn the same evidence key. Phone and cloud changes record on whichever ticket is
@@ -1629,7 +1629,7 @@
     ],
   });
 
-  /* hd-m06-ext: the optional extension of Lab 8.1 (coached set
+  /* hd-m06-ext: the optional extension of Lab 8.7 (coached set
    * its-06-extension), HD-2101 with its lockout source shown as Tier 2 work.
    * It has no completion token and is not in HD_COACH_TICKET_IDS, so nothing
    * is sent and nothing reaches the lab record. Tier 1 reads the source and
@@ -1649,7 +1649,7 @@
     home: '#/helpdesk/tickets',
     resetState: () => {
       if (typeof hdUseTicketSet === 'function') hdUseTicketSet('its-06-extension');
-      // HD-2101 starts open, for the same reason as Lab 8.1's HD-2196.
+      // HD-2101 starts open, for the same reason as Lab 8.7's HD-2196.
       if (typeof hdState !== 'undefined' && hdState) { hdState.selectedTicketId = HD6E_ID; hdState.openedTicketId = HD6E_ID; }
     },
     allow: ['#/helpdesk/dashboard', '#/helpdesk/tickets', '#/helpdesk/ticket', '#/helpdesk/windows', '#/helpdesk/powershell', '#/helpdesk/active-directory',
@@ -1702,7 +1702,7 @@
   });
 
   /* ---------------------------------------------------------- hd-m04 ---- */
-  /* Module 9 (key its-04) Lab 9.1, the connectivity checklist (coached set
+  /* Module 9 (key its-04) Lab 9.8, the connectivity checklist (coached set
    * its-04-guided): Part A on HD-2212 (Jonah Pryce, a dead wall jack), Part B
    * on HD-2213 (Farah Qureshi, an intranet whose address moved), Part C on
    * the request SR-2222 (a new starter's laptop joined to the domain).
@@ -1845,7 +1845,7 @@
         route: '#/helpdesk/powershell', target: '#hd-ps-input',
         title: 'Check the Services: File Shares and DNS',
         instruction: 'On NS-WS-0319, check that the file share service and the DNS service answer. The port number says which service. <details><summary>Show me the command</summary><code>Test-NetConnection files.northstar.example -Port 445</code>, then <code>Test-NetConnection dc01.northstar.example -Port 53</code></details>',
-        body: 'Why: Checklist question 6: are the services there? The port number says which service (Table 8). Success looks like: Both <strong>TcpTestSucceeded : True</strong>. File shares (445) and DNS (53) answer.',
+        body: 'Why: Checklist question 6: are the services there? The port number says which service (Table 9 in Lesson 9.3). Success looks like: Both <strong>TcpTestSucceeded : True</strong>. File shares (445) and DNS (53) answer.',
         waitLabel: 'Next Step: Ports 445 and 53 Tested',
         check: () => hd4Run(HD4_A, HD4_PC_A, HD4_TESTNET, 'port:files.northstar.example:445', 'ip-renew')
           && hd4Run(HD4_A, HD4_PC_A, HD4_TESTNET, 'port:dc01.northstar.example:53', 'ip-renew'),
@@ -1977,7 +1977,7 @@
   });
 
   /* ---------------------------------------------------------- hd-m08 ---- */
-  /* Module 10 (key its-08) Lab 10.1, two remote sessions (coached set
+  /* Module 10 (key its-08) Lab 10.6, two remote sessions (coached set
    * its-08-guided): Part A on HD-2255 (Marisol Vega, a headset that plays
    * nothing after docking, fixed over Quick Assist), Part B on HD-2110 (Sofia
    * Martin, a laptop that won’t sign in after a restore, reached with Remote
@@ -2046,7 +2046,7 @@
         route: '#/helpdesk/remote-support', target: '#hd-remote-say, [data-hd-remote-say]',
         title: 'Say Your Opening Before You Connect',
         instruction: 'In <strong>Say to the user</strong>, type your opening. Say that she’s verified, ask her permission to connect, ask her to close anything personal, and promise to tell her what you’re doing. The checker ticks the four habits and names any that are missing. Say it in your own words, before you connect. If you already connected, open the <strong>Dashboard</strong>, press <strong>Reset Shift</strong>, then start the lab again from your course page.',
-        body: 'Why: The four habits start before you connect (Table 2). Success looks like: The checker ticks all four: <strong>verify · consent · privacy · narration</strong> (and names any missing).',
+        body: 'Why: The four habits start before you connect (Table 2 in Lesson 10.1). Success looks like: The checker ticks all four: <strong>verify · consent · privacy · narration</strong> (and names any missing).',
         waitLabel: 'Next Step: Opening Has All Four Habits',
         check: () => hd2Rule(HD8_A, { remoteOpening: true }),
       },
@@ -2054,7 +2054,7 @@
         route: '#/helpdesk/remote-support', target: '[data-hd-remote-tool="quick-assist"], [data-hd-qa-start], [data-hd-remote-tools]',
         title: 'Make a Quick Assist Code',
         instruction: 'Open <strong>Remote Support</strong>, choose <strong>Quick Assist</strong> and generate a code. Read the code to Marisol in <strong>Say to the user</strong>. If the code expires, make a new one.',
-        body: 'Why: She’s signed in, so Quick Assist fits (diagram 2). Typing your code is her choosing to let you in. Success looks like: Marisol types it. Status: <strong>Waiting for permission</strong>.',
+        body: 'Why: She’s signed in, so Quick Assist fits (diagram 2 in Lesson 10.1). Typing your code is her choosing to let you in. Success looks like: Marisol types it. Status: <strong>Waiting for permission</strong>.',
         waitLabel: 'Next Step: Code Made and Entered',
         check: () => hd2Did(HD8_A, 'remote-code') && hd2Did(HD8_A, 'remote-code-entered'),
       },
@@ -2154,7 +2154,7 @@
         route: '#/helpdesk/remote-support', target: '[data-hd-remote-tab="console"], #hd-remote-cmd',
         title: 'Rule Out the Network and DNS',
         instruction: 'In the session’s <strong>Command console</strong>, type the two lines and check the domain controller answers and its name resolves. <details><summary>Show me the command</summary><code>ping NS-DC01</code>, then <code>nslookup northstar.example</code> (<code>Resolve-DnsName northstar.example</code> earns the same)</details>',
-        body: 'Why: One hypothesis at a time. Rule out the network and DNS first (Module 9; Table 4). Success looks like: Replies from 10.20.0.10; <code>northstar.example</code> returns 10.20.0.10 and 10.20.0.11. <strong>Network and DNS fine</strong>.',
+        body: 'Why: One hypothesis at a time. Rule out the network and DNS first (Table 4 in Lesson 10.2). Success looks like: Replies from 10.20.0.10; <code>northstar.example</code> returns 10.20.0.10 and 10.20.0.11. <strong>Network and DNS fine</strong>.',
         waitLabel: 'Next Step: Ping and Nslookup Typed on NS-LT-0131',
         check: () => hd8Typed(hd4Ping('ns-dc01(\\.northstar\\.example)?')) && hd8Typed(hd4Lookup('northstar\\.example')),
       },
@@ -2162,7 +2162,7 @@
         route: '#/helpdesk/remote-support', target: '[data-hd-remote-tab="console"], #hd-remote-cmd',
         title: 'Rule Out the Clock',
         instruction: 'In the Command console, check the PC’s clock and its time source, then prove the PC can reach its time source. Type both lines. <details><summary>Show me the command</summary><code>w32tm /query /status</code>, then <code>w32tm /resync</code></details>',
-        body: 'Why: A wrong clock also stops a domain sign-in (Table 4). Check it, and prove the PC can reach its time source. Success looks like: Source <strong>NS-DC01.northstar.example</strong>, Last Successful Sync Time <strong>today 08:58</strong>; resync: “The command completed successfully.” <strong>Time ruled out</strong>.',
+        body: 'Why: A wrong clock also stops a domain sign-in (Table 4 in Lesson 10.2). Check it, and prove the PC can reach its time source. Success looks like: Source <strong>NS-DC01.northstar.example</strong>, Last Successful Sync Time <strong>today 08:58</strong>; resync: “The command completed successfully.” <strong>Time ruled out</strong>.',
         waitLabel: 'Next Step: Clock Checked and Resynced',
         check: () => hd8Typed('^w32tm(\\.exe)?\\s+/query\\s+(?:\\S+\\s+)*/status(\\s|$)') && hd8Typed('^w32tm(\\.exe)?\\s+/resync(\\s|$)')
           && hd2Did(HD8_B, 'clock-resync', (a) => a.result === 'success'),
@@ -2196,7 +2196,7 @@
         route: '#/helpdesk/ticket', target: '.hd-team-messages, [data-hd-team]',
         title: 'Message Desktop Support',
         instruction: 'On INC0010537, use <strong>Message another team</strong> and choose <strong>Desktop Support</strong>. Write the handoff: the exact error, WO-3308, one user, the four checks and their results, what you didn’t try and why (no repair or rejoin: that is Desktop Support’s account), and the 10:00 handover.',
-        body: 'Why: Stop and escalate: the fix needs an account you don’t have (Table 3). Success looks like: The handoff names the exact error, WO-3308, one user, the four checks and their results, what you didn’t try and why, and the 10:00 handover.',
+        body: 'Why: Stop and escalate: the fix needs an account you don’t have (Table 3 in Lesson 10.2). Success looks like: The handoff names the exact error, WO-3308, one user, the four checks and their results, what you didn’t try and why, and the 10:00 handover.',
         waitLabel: 'Next Step: Desktop Support Messaged',
         check: () => hd2Rule(HD8_B, { teamMessage: 'desktop-ns-lt-0131' }),
       },
@@ -2222,7 +2222,7 @@
         route: '#/helpdesk/powershell', target: '#hd-ps-input',
         title: 'Know Your Tools: Which Remote Protocol a Server Allows',
         instruction: 'In the Service Desk’s own <strong>PowerShell</strong> (not the remote console), test whether the domain controller NS-DC01 accepts Remote Desktop, then whether it accepts SSH. Then decide what each result means. <details><summary>Show me the command</summary><code>Test-NetConnection NS-DC01 -Port 3389</code>, then <code>Test-NetConnection NS-DC01 -Port 22</code></details>',
-        body: 'Why: Which remote protocol a server allows (Table 1; Module 9’s ports). Success looks like: Port 3389 <strong>True</strong>: Remote Desktop is open, for admins. Port 22 <strong>False</strong>: no SSH on this Windows server.',
+        body: 'Why: Which remote protocol a server allows (Table 1 in Lesson 10.1; Module 9’s ports). Success looks like: Port 3389 <strong>True</strong>: Remote Desktop is open, for admins. Port 22 <strong>False</strong>: no SSH on this Windows server.',
         waitLabel: 'Next Step: Ports 3389 and 22 Tested',
         check: () => hd8TypedAnywhere(HD8_PORT(3389)) && hd8TypedAnywhere(HD8_PORT(22)),
       },
@@ -2353,7 +2353,7 @@
     return MODULE_COACHES[MODULE_COACHES.length - 1];
   }
 
-  /* hd-m09 — Module 11 (key its-09) Lab 11.1, report it, lock it, run the major
+  /* hd-m09 — Module 11 (key its-09) Lab 11.8, report it, lock it, run the major
    * incident (coached set its-09-guided). Part A: SEC-2135, a reported phish
    * nobody clicked. Part B: SEC-2226, a stolen company phone. Part C: HD-2232,
    * the floor 4 power drill, with children HD-2233 to HD-2237 and HD-2238 left
@@ -2500,7 +2500,7 @@
       {
         route: '#/helpdesk/ticket', target: '.hd-comments, #hd-comment-input',
         title: 'Reply to Grace',
-        instruction: 'Reply to Grace with a <strong>customer note</strong> in plain words. Thank her, say IT never asks for a password by email, that it’s reported and kept, and that the security team will remove it from everyone’s inbox.',
+        instruction: 'Reply to Grace with a <strong>customer note</strong> (Additional comments in ServiceNow) in plain words. Thank her, say IT never asks for a password by email, that it’s reported and kept, and that the security team will remove it from everyone’s inbox.',
         body: 'Why: She did the right thing; say so, and what happens next. Success looks like: The jargon check passes. A model customer note: Hi Grace, thank you for checking with us first. You were right: that email isn’t from us. Northstar IT never asks for your password by email. It’s reported and kept as evidence, and our security team is removing it from everyone who received it. You don’t need to do anything else; please don’t forward it. – Riley',
         waitLabel: 'Next Step: Reply Posted',
         check: () => hd2Rule(HD9_A, { comment: true }),
@@ -2605,7 +2605,7 @@
       {
         route: '#/helpdesk/ticket', target: '.hd-comments, #hd-comment-input',
         title: 'Update Every Child Through the Parent',
-        instruction: 'Post a <strong>customer note on the parent</strong>. Give people a workaround they can use now, and say when the next update will come: <strong>by 10:40</strong>, 30 minutes from now on the shift clock.',
+        instruction: 'Post a <strong>customer note (Additional comments in ServiceNow) on the parent</strong>. Give people a workaround they can use now, and say when the next update will come: <strong>by 10:40</strong>, 30 minutes from now on the shift clock.',
         body: 'Why: One message on the parent reaches every child.',
         waitLabel: 'Next Step: Update Posted on the Parent',
         nudge: 'Not yet. Your update on the parent should tell callers what to do in the meantime and when the next update comes: by 10:40.',
@@ -2868,7 +2868,7 @@
     ],
   });
 
-  /* hd-m11 — Module 3 (key its-11): Lab 3.1, a frustrated caller. One ticket,
+  /* hd-m11 — Module 3 (key its-11): Lab 3.5, a frustrated caller. One ticket,
    * eight steps, then Finish. Wes Turner calls about a slow laptop with a
    * deadline today. Every check reads the saved ticket state, so it passes
    * whatever order the student works in. The mood meter is feedback only:

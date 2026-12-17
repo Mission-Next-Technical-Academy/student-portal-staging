@@ -4,16 +4,14 @@
  * at a time, each ending in one to three ungraded questions. Reading text is
  * never copied here: a page lists the positions of its blocks within its
  * reading (the blocks after that reading's "Reading N" heading in
- * ITS07_LESSONS; Readings 2 and 3 are the two `parts` of its-07-lesson-02).
+ * ITS07_LESSONS; Readings 2 and 3 share its-07-lesson-02).
  * An h5 block named by `h` is the page's title. `parts` adds Module 6's own
  * interactive parts below: `swap` replaces a block, `after` follows one. They
  * draw with the engine's shared parts (its07Kit).
  *
- * Prove It safety: the reading text that teaches the cause (an
- * unwanted browser add-on on a slow PC) shows as written, with no practice
- * on it. No question or part here uses a slow PC or browser, an added
- * extension or toolbar, an unwanted app, an allowed item in protection
- * history, or the order of cleanup steps.
+ * Prove It safety: reading text shows as written, with no practice on the
+ * graded ticket's topic. tests/hdesk-m06-player.test.js checks the questions
+ * and parts for it.
  *
  * Saved to the account: only the reading's done date (itsReadingSet), once every
  * question is right. An unfinished reading's page and picks are also kept in
@@ -205,7 +203,7 @@ const ITS07_PLAYER = {
       ],
     },
     {
-      // No part and no practice here: the text teaches the cause behind the Prove It.
+      // No part and no practice here: the text is shown as written (Prove It safety).
       title: 'Unwanted App or Malware?', at: [4, 5, 6, 7, 8],
       check: {
         q: 'Defender keeps blocking a file, and the user asks you to add an exclusion so it opens. What do you do?',

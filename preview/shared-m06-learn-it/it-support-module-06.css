@@ -1,47 +1,22 @@
-/* Module 8 (IT Help Desk, key its-06). The page reuses Module 1's inner
- * classes (its01-hero, its01-section, its01-lesson, its01-check, its01-dg),
- * Module 2's table classes (its10-table) and Module 4's card sort classes
- * (its02-sort-list, its02-sort-card, its02-sort-boxes, its02-sort-box), so it
- * looks the same. Only its shell and what those modules have no class for live
- * here, scoped with its06-: inline commands, the diagram markers, zones,
- * phones and lock, the small labels, the person icon, the card sort's account
- * fields and the optional extension. Loaded after it-support-module-01.css,
- * -02.css and -10.css. */
-
-.its06-shell { min-height: 100vh; color: #172033; background: rgba(248, 250, 252, .76); overflow-x: clip; }
-.its06-shell :focus-visible { outline: 3px solid var(--its-accent-border); outline-offset: 2px; }
-
-/* The shared rail as a left pane beside main, as on Module 1
-   (module-labs.css does this for .its01-shell). */
-@media (min-width: 961px) {
-  .its06-shell > .munified-nav {
-    float: left;
-    margin: 12px 24px 24px max(20px, calc((100vw - 1180px) / 2));
-  }
-  .its06-shell > .munified-nav ~ main {
-    display: flow-root;
-    width: auto;
-    margin-left: 0;
-    margin-right: max(20px, calc((100vw - 1180px) / 2));
-  }
-}
-
-/* A command or path inside reading text and tables. It may wrap anywhere,
-   so a long command never makes the page scroll sideways. */
-.its06-code { padding: 1px 5px; color: var(--mn-theme-text, #172d42); background: var(--mn-theme-surface-raised, #edf3f8); border: 1px solid var(--mn-theme-border, #cfdae5); border-radius: 5px; font: 12.5px/1.5 var(--mn-font-technical); overflow-wrap: anywhere; }
-
-/* The saved-progress line under the hero's description. */
-.its06-hero-status { margin: 14px 0 0; color: rgba(255, 255, 255, .76); font: 13px/1.6 var(--mn-font-body); }
+/* Module 8 (IT Help Desk, key its-06). The page's shell, Module Home, player
+ * and screens are the shared engine's (it-support-learn-engine.css, hdl-), the
+ * reference tables are Module 2's (its10-table), and the card sort uses Module
+ * 4's classes (its02-sort-list, its02-sort-card, its02-sort-boxes,
+ * its02-sort-box). Here: what only Module 8 has, scoped with its06-: the
+ * diagram markers, zones, phones and lock, the person icon, the card sort's
+ * account fields, the parts' sample sign-in row and phone table, and the
+ * optional extension. Diagram text takes the engine's sizes (its01-dg-title,
+ * -text, -sub and -label). Loaded after it-support-module-01.css and
+ * it-support-learn-engine.css. */
 
 /* Diagrams: access taken away (a group removed, an account disabled) gets a
    dashed outline, so it never relies on colour alone. */
 .its01-dg-box.its06-dg-gone { fill: #fef2f2; stroke: #dc2626; stroke-width: 2; stroke-dasharray: 6 4; }
-/* The small labels beside an arrow or over a branch. */
-.its06-dg-label { fill: var(--its-navy); font: 700 13px var(--mn-font-body); }
 /* The person on the joiner, mover, leaver diagram. */
 .its06-dg-icon { fill: #f8fafc; stroke: #475569; stroke-width: 1.75; }
-/* The marker word under a group's name: added, removed or stays. */
-.its06-dg-tag { font: 700 12px var(--mn-font-body); letter-spacing: .04em; text-transform: uppercase; }
+/* The marker word under a group's name: added, removed or stays. Its size is
+   the engine's text size (it also carries its01-dg-text). */
+.its06-dg-tag { font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 .its06-dg-tag-added { fill: var(--its-accent-hover); }
 .its06-dg-tag-removed { fill: var(--mn-theme-danger, var(--its-navy)); }
 .its06-dg-tag-stays { fill: var(--its-navy); }
@@ -55,12 +30,25 @@
 .its06-dg-app { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.5; }
 
 /* The card sort: each account's fields as small lines, label then value. */
-.its06-sort-fields { margin: 4px 0 10px; display: grid; gap: 2px; font-size: 13px; }
+.its06-sort-fields { margin: 4px 0 10px; display: grid; gap: 2px; font-size: 16px; }
 .its06-sort-fields > div { display: flex; flex-wrap: wrap; gap: 4px 8px; }
 .its06-sort-fields dt { margin: 0; font-weight: 700; }
 .its06-sort-fields dt::after { content: ':'; }
 .its06-sort-fields dd { margin: 0; overflow-wrap: anywhere; }
 
-/* The optional extension inside Lab 8.1: set apart from the lab record. */
+/* Lesson 8.3: the sign-in row sample, with the part a button names lit up; and the
+   menu path's stops. */
+.its06-sample { margin: 8px 0; padding: 10px 14px; border: 1px solid var(--mn-theme-border, #cfdae5); border-radius: 8px; background: #fff; font-size: 16px; overflow-wrap: anywhere; }
+.its06-sample-part { padding: 2px 6px; border-radius: 4px; }
+.its06-sample-part.is-lit { background: var(--its-accent-wash); box-shadow: inset 0 -3px 0 var(--mn-signal-orange); font-weight: 700; }
+.its06-path { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.its06-chip { padding: 4px 10px; border: 1px solid var(--mn-mission-blue); border-radius: 999px; background: #fff; font-size: 16px; }
+
+/* Lesson 8.4: Table 5 for one kind of phone, a label and its answer on each row. */
+.its06-sides > div { margin: 0 0 8px; }
+.its06-sides dt { margin: 0; font-weight: 700; }
+.its06-sides dd { margin: 0; overflow-wrap: anywhere; }
+
+/* The optional extension inside Lab 8.7: set apart from the lab record. */
 .its06-extension { margin-top: 18px; padding: 12px 14px; border-left: 3px solid var(--its-accent-border); background: var(--its-accent-wash); border-radius: 0 10px 10px 0; }
 .its06-extension > p:first-child { margin-top: 0; }

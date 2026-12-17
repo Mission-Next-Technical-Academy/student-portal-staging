@@ -591,7 +591,7 @@ function wireItsModuleFivePage() {
 // Lab 5.5's finished work, read from the cleaned snapshot (itsCleanCoachWork):
 // HD-2180 resolved. The coach checks all sixteen steps in order before it
 // shows Finish; the saved work keeps no step list, so the page checks the end,
-// as Module 4's Lab 4.3 does. An old tab could still send an early message.
+// as Module 4's Lab 4.11 does. An old tab could still send an early message.
 const ITS03_LAB1_TICKET = 'HD-2180';
 function its03Lab1Complete(work) {
   const ticket = work && Array.isArray(work.tickets) ? work.tickets.find((entry) => entry.id === ITS03_LAB1_TICKET) : null;
@@ -619,18 +619,20 @@ async function its03ReceiveCoachCompletion(event) {
   // Submit first: Lab 5.5 counts as complete only once the portal has its
   // attempt (saved now, or already waiting or approved).
   const received = await itsSubmitWalkthroughLabs(user, 'its-03', [ITS03_LAB1_KEY], work);
-  its03Learn.user = user;
+  const stillSignedIn = await itsStillSignedIn(user);
+  if (stillSignedIn) its03Learn.user = user;
   if (received) {
     const saved = LabRuntime.load(ITS03_STATE_ID, user, ITS03_DEFAULT_STATE);
     saved.consoleStarted = true;
     saved.consoleCompleted = true;
     LabRuntime.save(ITS03_STATE_ID, user, saved);
-    its03State = saved;
+    if (stillSignedIn) its03State = saved;
     if (typeof markModuleLabComplete === 'function') markModuleLabComplete(user, 'it-support', 'its-03', ITS03_LAB1_KEY);
   }
   itsConfirmCoachReceipt(event, received);
 
-  if (!document.querySelector('.its03-shell')) return;
+  // Another student signed in meanwhile: their page is not redrawn or scrolled.
+  if (!stillSignedIn || !document.querySelector('.its03-shell')) return;
   its03Learn.rerender();
   const section = document.getElementById('its03-lab-5-1');
   if (section) section.scrollIntoView({ block: 'start' });
@@ -690,6 +692,8 @@ async function its03ReceivePracticeCompletion(event) {
   }
   if (saved && typeof markModuleLabComplete === 'function') markModuleLabComplete(user, 'it-support', 'its-03', ITS03_PRACTICE_KEY);
   reply(saved, saved ? '' : 'save-failed');
+  // Another student signed in meanwhile: their page is not redrawn.
+  if (!(await itsStillSignedIn(user))) return;
   its03Learn.user = user;
   if (document.querySelector('.its03-shell')) its03Learn.rerender();
 }

@@ -90,81 +90,69 @@ const ITS07_LESSONS = [
   {
     id: 'its-07-lesson-02', number: '6.2', icon: 'ri-shield-check-line',
     title: 'Diagnosing Application Problems & Endpoint Security Hygiene', minutes: 60,
-    parts: [
-      {
-        number: '6.2', heading: 'Admin Rights, UAC and Least Privilege', icon: 'ri-shield-keyhole-line',
-        learn: [
-          'Say what UAC is, and why standard users can’t approve it',
-          'Say why admin rights are never given to users',
-          'Say where a request for software that isn’t in the Software Catalog goes',
+    // Readings 2 (Lesson 6.2) and 3 (Lesson 6.3): each one's What You'll Learn and
+    // Coming up sit on its heading block.
+    blocks: [
+      { h: 'Reading 2 · Admin Rights, UAC and Least Privilege', learn: [
+        'Say what UAC is, and why standard users can’t approve it',
+        'Say why admin rights are never given to users',
+        'Say where a request for software that isn’t in the Software Catalog goes',
+      ], comingUp: 'In the guided lab (Lab 6.5) a user asks you for the admin password. Choose your response.' },
+      { p: 'UAC (User Account Control) asks for admin approval before a system change. Northstar users are standard users, and local admin rights are never given to users (KB-0058), not even “just for today.”' },
+      { p: 'A user with admin rights can be tricked into installing malware that then controls the whole machine.' },
+      { p: 'Instead, the technician installs the app if it is in the Software Catalog, or the user installs it from Company Portal. Software that isn’t in the Software Catalog goes through a software request (RITM) for review.' },
+      { diagram: 'uac' },
+      { p: 'Least privilege means people get only what their job needs.' },
+      { p: 'That’s why requests for admin rights, new software and access always go through approval, and why you never use an admin account to install something that isn’t approved “to be nice.”' },
+      { h: 'Reading 3 · Endpoint Hygiene and Cloud File Sync', learn: [
+        'Run a Tier 1 endpoint check: protection, updates and extensions',
+        'Tell an unwanted app from malware, and say who handles each',
+        'Read OneDrive’s icons and fix the cause of a red X',
+      ], comingUp: 'Check protection, remove an extension that isn’t approved and fix a red X in the guided lab (Lab 6.5), then work the three practice tickets (Lab 6.6).' },
+      { h5: 'Endpoint Hygiene' },
+      { p: 'Endpoint hygiene is part of Tier 1. Check these:' },
+      { ul: [
+        'Microsoft Defender is on and current.',
+        'Machines that have fallen behind on updates (flag them).',
+        'Unwanted browser extensions or toolbars (a common cause of “my browser is slow and full of ads”).',
+      ] },
+      { p: 'Never turn security tools off to “fix” an app. Malware signs (unexpected pop-ups, redirects, ransom notes, disabled security tools) mean you stop and escalate to the SOC.' },
+      { p: 'Unwanted app or malware? Defender labels toolbars, search add-ons and bundled “helper” apps as potentially unwanted apps (PUA). They slow a PC and change the browser, but they aren’t an attack, so Tier 1 handles them:' },
+      { ul: [
+        'Remove the extension from the browser’s Extensions page.',
+        'Undo any “Allowed” choice in Windows Security so Defender removes the app.',
+        'Run a quick scan.',
+        'Tell the user how it got there (KB-0080).',
+      ] },
+      { p: 'If Defender names malware instead, stop and escalate.' },
+      { table: {
+        caption: 'Unwanted app or malware?',
+        head: ['', 'Potentially unwanted app (PUA)', 'Malware'],
+        rows: [
+          ['What it is', 'A toolbar, search add-on or bundled “helper” app the user didn’t mean to keep', 'Software built to steal, spy, lock files or take control'],
+          ['What you see', 'A slow or changed browser, ads, an extension that isn’t approved (KB-0080), “PUA” in Defender’s protection history', 'A trojan, ransomware or script named by Defender, ransom notes, renamed files, security tools switched off'],
+          ['Who handles it', 'Tier 1: remove it the approved way (KB-0080)', 'The SOC: stop and escalate. Don’t clean it up'],
         ],
-        blocks: [
-          { h: 'Reading 2 · Admin Rights, UAC and Least Privilege' },
-          { p: 'UAC (User Account Control) asks for admin approval before a system change. Northstar users are standard users, and local admin rights are never given to users (KB-0058), not even “just for today.”' },
-          { p: 'A user with admin rights can be tricked into installing malware that then controls the whole machine.' },
-          { p: 'Instead, the technician installs the app if it is in the Software Catalog, or the user installs it from Company Portal. Software that isn’t in the Software Catalog goes through a software request (RITM) for review.' },
-          { diagram: 'uac' },
-          { p: 'Least privilege means people get only what their job needs.' },
-          { p: 'That’s why requests for admin rights, new software and access always go through approval, and why you never use an admin account to install something that isn’t approved “to be nice.”' },
+      } },
+      { diagram: 'pua' },
+      { h5: 'File Synchronization (A+ 4.2)' },
+      { p: 'OneDrive keeps files the same across devices and in the cloud. Its icons tell the story.' },
+      { table: {
+        caption: 'OneDrive status icons',
+        head: ['Icon', 'Meaning', 'What to do'],
+        rows: [
+          ['Cloud', 'The file is online only', 'Nothing. It downloads when opened'],
+          ['Green tick', 'The file is on this device and in the cloud', 'Nothing'],
+          ['Circling arrows', 'Syncing now', 'Wait'],
+          ['Red X', 'A file can’t sync', 'Click the OneDrive icon › View sync problems, and fix the cause it names'],
         ],
-        comingUp: 'In the guided lab (Lab 6.5) a user asks you for the admin password. Choose your response.',
-      },
-      {
-        number: '6.3', heading: 'Endpoint Hygiene and Cloud File Sync', icon: 'ri-cloud-line',
-        learn: [
-          'Run a Tier 1 endpoint check: protection, updates and extensions',
-          'Tell an unwanted app from malware, and say who handles each',
-          'Read OneDrive’s icons and fix the cause of a red X',
-        ],
-        blocks: [
-          { h: 'Reading 3 · Endpoint Hygiene and Cloud File Sync' },
-          { h5: 'Endpoint Hygiene' },
-          { p: 'Endpoint hygiene is part of Tier 1. Check these:' },
-          { ul: [
-            'Microsoft Defender is on and current.',
-            'Machines that have fallen behind on updates (flag them).',
-            'Unwanted browser extensions or toolbars (a common cause of “my browser is slow and full of ads”).',
-          ] },
-          { p: 'Never turn security tools off to “fix” an app. Malware signs (unexpected pop-ups, redirects, ransom notes, disabled security tools) mean you stop and escalate to the SOC.' },
-          { p: 'Unwanted app or malware? Defender labels toolbars, search add-ons and bundled “helper” apps as potentially unwanted apps (PUA). They slow a PC and change the browser, but they aren’t an attack, so Tier 1 handles them:' },
-          { ul: [
-            'Remove the extension from the browser’s Extensions page.',
-            'Undo any “Allowed” choice in Windows Security so Defender removes the app.',
-            'Run a quick scan.',
-            'Tell the user how it got there (KB-0080).',
-          ] },
-          { p: 'If Defender names malware instead, stop and escalate.' },
-          { table: {
-            caption: 'Unwanted app or malware?',
-            head: ['', 'Potentially unwanted app (PUA)', 'Malware'],
-            rows: [
-              ['What it is', 'A toolbar, search add-on or bundled “helper” app the user didn’t mean to keep', 'Software built to steal, spy, lock files or take control'],
-              ['What you see', 'A slow or changed browser, ads, an extension that isn’t approved (KB-0080), “PUA” in Defender’s protection history', 'A trojan, ransomware or script named by Defender, ransom notes, renamed files, security tools switched off'],
-              ['Who handles it', 'Tier 1: remove it the approved way (KB-0080)', 'The SOC: stop and escalate. Don’t clean it up'],
-            ],
-          } },
-          { diagram: 'pua' },
-          { h5: 'File Synchronization (A+ 4.2)' },
-          { p: 'OneDrive keeps files the same across devices and in the cloud. Its icons tell the story.' },
-          { table: {
-            caption: 'OneDrive status icons',
-            head: ['Icon', 'Meaning', 'What to do'],
-            rows: [
-              ['Cloud', 'The file is online only', 'Nothing. It downloads when opened'],
-              ['Green tick', 'The file is on this device and in the cloud', 'Nothing'],
-              ['Circling arrows', 'Syncing now', 'Wait'],
-              ['Red X', 'A file can’t sync', 'Click the OneDrive icon › View sync problems, and fix the cause it names'],
-            ],
-          } },
-          { p: 'OneDrive won’t sync a file whose name contains any of `" * : < > ? / \\ |`, or whose full path is longer than 400 characters. It also stops when the storage quota is reached or the user is signed out.' },
-          { ul: [
-            'A name with a character it doesn’t allow: rename the file.',
-            'A path that is too long: shorten a folder name or move the file up a level.',
-          ] },
-          { p: 'Fix the cause; don’t unlink or reset OneDrive first, which can create duplicate files.' },
-        ],
-        comingUp: 'Check protection, remove an extension that isn’t approved and fix a red X in the guided lab (Lab 6.5), then work the three practice tickets (Lab 6.6).',
-      },
+      } },
+      { p: 'OneDrive won’t sync a file whose name contains any of `" * : < > ? / \\ |`, or whose full path is longer than 400 characters. It also stops when the storage quota is reached or the user is signed out.' },
+      { ul: [
+        'A name with a character it doesn’t allow: rename the file.',
+        'A path that is too long: shorten a folder name or move the file up a level.',
+      ] },
+      { p: 'Fix the cause; don’t unlink or reset OneDrive first, which can create duplicate files.' },
     ],
   },
 ];
@@ -579,7 +567,7 @@ function its07Sources() {
 
 /* Module Home's rows, in order (the engine draws the header card, path,
  * progress card and step groups; they replaced the left rail). Readings 2 and
- * 3 are the two parts of the filed lesson its-07-lesson-02, but students see
+ * 3 share the filed lesson its-07-lesson-02, but students see
  * three lessons. No row shows minutes (no "about"): the filed minutes stay in
  * the lessons and portal/data.js. Lab numbers match their step: the guided lab
  * is Lab 6.5 and the practice tickets Lab 6.6 (their keys never change). */
@@ -626,7 +614,7 @@ function wireItsModuleSixPage() {
 // Lab 6.5's finished work, read from the cleaned snapshot (itsCleanCoachWork):
 // HD-2176 resolved. The coach checks all eleven steps in order before it
 // shows Finish; the saved work keeps no step list, so the page checks the end,
-// as Module 4's Lab 4.3 does. An old tab could still send an early message.
+// as Module 4's Lab 4.11 does. An old tab could still send an early message.
 const ITS07_LAB1_TICKET = 'HD-2176';
 function its07Lab1Complete(work) {
   const ticket = work && Array.isArray(work.tickets) ? work.tickets.find((entry) => entry.id === ITS07_LAB1_TICKET) : null;

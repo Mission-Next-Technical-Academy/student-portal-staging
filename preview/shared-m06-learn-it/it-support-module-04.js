@@ -10,17 +10,21 @@
  *   - The "Name it" card sort, inside Reading 1: twelve cards, each put in one
  *     of three boxes. A wrong box says why and the student tries again. No
  *     score.
- *   - Two knowledge checks: the Learn It check (six program questions, after
- *     Reading 3) and the A+ check (ten questions, after Reading 5). Each has a
- *     "why" line for a right answer and an "if wrong" line for each wrong one.
- *     The choices are shuffled per student and per attempt.
- *   - Three lab cards: Lab 9.1 (the guided lab, coach hd-m04), Lab 9.2 (the
- *     practice tickets) and the Prove It.
+ *   - Two Knowledge Checks (steps 9.6 and 9.7): the Learn It check (six
+ *     program questions) and the A+ check (ten questions). Each has a "why"
+ *     line for a right answer and an "if wrong" line for each wrong one. The
+ *     engine shuffles the questions and choices per attempt.
+ *   - Lab 9.8 (the guided lab, coach hd-m04), Lab 9.9 (the practice tickets)
+ *     and the Prove It (step 9.10).
  *
- * Block types (its04Blocks): h (sub-heading), h5 (a smaller heading under
- * it), p, ul, ol, note ({ title, text }), table ({ caption, head, rows }),
- * diagram (a key of ITS04_DIAGRAMS) and cardsort (the card sort). In p, ul,
- * ol, table and check text, **...** is emphasized and `...` is inline code.
+ * The shared Help Desk Learn It engine (it-support-learn-engine.js) draws the
+ * Module Home, the lesson player, the checks and the Prove It screen. The
+ * player pages and interactive parts are in it-support-module-04-player.js.
+ *
+ * Block types: h (sub-heading), h5 (a smaller heading under it), p, ul, ol,
+ * note ({ title, text }), table ({ caption, head, rows }), diagram (a key of
+ * ITS04_DIAGRAMS) and cardsort (the card sort). In p, ul, ol, table and check
+ * text, **...** is emphasized and `...` is inline code.
  * bin/its-curriculum-check.js reads each filed lesson's title and minutes from
  * this file: the title must match portal/data.js, and the minutes are the
  * filed lesson minutes plus that lesson's share of the lab (the checker's
@@ -37,9 +41,9 @@ const ITS04_LESSONS = [
         number: 1, icon: 'ri-router-line', heading: 'How a Network Fits Together', time: 'about 12 minutes',
         learn: [
           'Follow the path from a PC to the internet, and say which part is yours and which is Network Operations’',
-          'Name the cable, connector and internet connection types you will meet (Tables 2 and 4)',
-          'Say what each network tool is for (Table 3)',
-          'Tell a LAN, a WLAN, a WAN and the other network sizes apart (Table 4)',
+          'Name the cable, connector and internet connection types you will meet (Table 2 on page 7 and Table 4 on page 9 of this lesson)',
+          'Say what each network tool is for (Table 3 on page 8 of this lesson)',
+          'Tell a LAN, a WLAN, a WAN and the other network sizes apart (Table 5 on page 9 of this lesson)',
         ],
         blocks: [
           { h: 'Reading 1 · How a Network Fits Together' },
@@ -62,7 +66,7 @@ const ITS04_LESSONS = [
           ] },
           { p: 'Northstar’s main circuit is fiber, with a **cellular** (5G) backup that has a monthly data cap.' },
           { p: 'Other connection types you’ll see on the exam are **satellite** (a dish; high latency) and a **WISP** (a fixed antenna aimed at a provider’s tower).' },
-          { p: 'Network sizes have names too (Table 4):' },
+          { p: 'Network sizes have names too (Table 5 on page 9 of this lesson):' },
           { ul: [
             'A **PAN** around one person.',
             'A **LAN** in one building.',
@@ -84,7 +88,7 @@ const ITS04_LESSONS = [
             '**Coax** uses the screw-on **F-type**.',
             'A phone line uses the smaller **RJ11**.',
           ] },
-          { p: 'At the desk you’ll meet USB (2.0, 3.0, USB-C), Thunderbolt, HDMI, DisplayPort, DVI and VGA, which you first saw on the docks and monitors earlier in the course (Table 2).' },
+          { p: 'At the desk you’ll meet USB (2.0, 3.0, USB-C), Thunderbolt, HDMI, DisplayPort, DVI and VGA, which you first saw on the docks and monitors earlier in the course (Table 2 on page 7 of this lesson).' },
           { p: 'Physical work belongs to **Network Operations**. They use:' },
           { ul: [
             'A **cable stripper**, a **crimper** and a **punchdown tool** to build cables and jacks.',
@@ -94,7 +98,7 @@ const ITS04_LESSONS = [
             'A **Wi-Fi analyzer** to see the airwaves.',
             'A **network tap** to copy traffic.',
           ] },
-          { p: 'You’ll read their results as evidence and know what each tool is for (Table 3). Your side of the chain is the PC, its cable, the jack it plugs into, and its settings.' },
+          { p: 'You’ll read their results as evidence and know what each tool is for (Table 3 on page 8 of this lesson). Your side of the chain is the PC, its cable, the jack it plugs into, and its settings.' },
           { table: {
             caption: 'Table 1 · The boxes on the way out',
             head: ['Device', 'What it does', 'What a Tier 1 technician notices'],
@@ -151,7 +155,7 @@ const ITS04_LESSONS = [
             ],
           } },
           { table: {
-            caption: 'Table 4 · Network types',
+            caption: 'Table 5 · Network types',
             head: ['Network type', 'Size', 'Example at Northstar'],
             rows: [
               ['**PAN** (personal area network)', 'Around one person', 'A Bluetooth headset (Module 8)'],
@@ -165,7 +169,7 @@ const ITS04_LESSONS = [
           { diagram: 'path' },
           { cardsort: true },
         ],
-        comingUp: 'You’ll work out why a new starter’s desk has no internet, one checklist question at a time, in the guided lab (Lab 9.1, Part A).',
+        comingUp: 'You’ll work out why a new starter’s desk has no internet, one checklist question at a time, in the guided lab (Lab 9.8, Part A).',
       },
       {
         number: 2, icon: 'ri-hashtag', heading: 'Addresses', time: 'about 10 minutes',
@@ -196,7 +200,7 @@ const ITS04_LESSONS = [
             '**Dynamic**: DHCP hands one out and renews it automatically; `ipconfig /all` says **DHCP Enabled: Yes**. Every Northstar PC is dynamic.',
             '**Static**: someone typed the address in; it says **DHCP Enabled: No**. Only servers, printers and network equipment have static addresses here.',
           ] },
-          { p: 'If DHCP doesn’t answer at all, Windows gives itself an **APIPA** address, 169.254.x.x, which can reach nothing.' },
+          { p: 'If DHCP doesn’t answer at all, Windows gives itself an **APIPA** address, 169.254.x.x. It reaches other 169.254 devices on the same local network, nothing past the router.' },
           { p: '**One cause to know by sight: a static address left from another network.** A laptop that was given a fixed address for a home setup or another office keeps it when it comes back.' },
           { p: 'For example, an adapter with 192.168.0.20, gateway 192.168.0.1 and DHCP Enabled: No can’t talk to anything at Northstar, because nothing here uses those addresses.' },
           { p: 'Windows then sends traffic through any other adapter that does work, such as guest Wi-Fi. The user sees “the internet works, but nothing at work does”: guest Wi-Fi reaches websites, but not company names or file shares.' },
@@ -211,13 +215,13 @@ const ITS04_LESSONS = [
           ] },
           { p: 'Changing someone’s settings without writing down the old values is a serious mistake, because they may need them back.' },
           { table: {
-            caption: 'Table 5 · Read an address',
+            caption: 'Table 6 · Read an address',
             head: ['You see', 'It is', 'What it means'],
             rows: [
               ['`10.20.10.141`', 'A **private** IPv4 address (Northstar uses 10.20.x.x)', 'Inside the company. Private ranges: 10.x.x.x, 172.16–31.x.x, 192.168.x.x'],
               ['`203.0.113.40`', 'A **public** IPv4 address', 'On the internet; Northstar’s router shares one with everyone inside'],
               ['`192.168.0.20` at the office', 'A private address from **another** network, usually a home router', 'It doesn’t belong here; nothing at Northstar will answer it'],
-              ['`169.254.33.10`', '**APIPA** (automatic private IP addressing)', 'The PC asked DHCP for an address, got no answer, and gave itself one. It can reach nothing'],
+              ['`169.254.33.10`', '**APIPA** (automatic private IP addressing)', 'The PC asked DHCP for an address, got no answer, and gave itself one. It reaches other 169.254 devices on the same local network, nothing past the router'],
               ['`fe80::4a1c:…`', 'An **IPv6** link-local address (128 bits, written in hex)', 'Every adapter has one; it’s normal to see it next to IPv4'],
               ['Subnet mask `255.255.255.0` (also written /24)', 'Which part of the address is the network', 'Devices with the same first three numbers here are “local”'],
               ['Default gateway `10.20.10.1`', 'The router’s address on this network', 'No gateway means the PC can’t leave its own network'],
@@ -227,7 +231,7 @@ const ITS04_LESSONS = [
           } },
           { diagram: 'address' },
         ],
-        comingUp: 'You’ll read a PC’s address, mask, gateway and DNS servers on screen, and see what each number is for, in the guided lab (Lab 9.1, Part A).',
+        comingUp: 'You’ll read a PC’s address, mask, gateway and DNS servers on screen, and see what each number is for, in the guided lab (Lab 9.8, Part A).',
       },
     ],
   },
@@ -240,12 +244,12 @@ const ITS04_LESSONS = [
         learn: [
           'Work any “can’t connect” ticket through the six checklist questions, in order',
           'Say whether a problem is one person’s or many, and what to do in each case',
-          'Read the output of `ping`, `tracert`, `nslookup` and `Test-NetConnection` (Table 7)',
-          'Match the common ports to their services, and say how TCP and UDP differ (Table 8)',
+          'Read the output of `ping`, `tracert`, `nslookup` and `Test-NetConnection` (Table 8 on page 6 of this lesson)',
+          'Match the common ports to their services, and say how TCP and UDP differ (Table 9 on page 7 of this lesson)',
         ],
         blocks: [
           { h: 'Reading 3 · The Connectivity Checklist' },
-          { p: 'Every “can’t connect” ticket gets the same six questions, in the same order (Table 6, KB-0108). Asking them in order stops you guessing, and the answers become your work note.' },
+          { p: 'Every “can’t connect” ticket gets the same six questions, in the same order (Table 7 on page 5 of this lesson; KB-0108). Asking them in order stops you guessing, and the answers become your work note.' },
           { ol: [
             '**First: one person, or many?** One person points at their device or its connection. Many people in one place, or on one service, point at something shared, so link the tickets to one parent and escalate the parent quickly with the area, the start time and the evidence (Module 2).',
             '**Then the link**.',
@@ -254,7 +258,7 @@ const ITS04_LESSONS = [
             '**Then names** (`nslookup`).',
             '**Last the service** (`Test-NetConnection <host> -Port <n>`).',
           ] },
-          { p: 'Table 7 shows how to read what comes back. One reply on its own proves little; a pattern of replies tells you where the break is.' },
+          { p: 'Table 8 (on page 6 of this lesson) shows how to read what comes back. One reply on its own proves little; a pattern of replies tells you where the break is.' },
           { p: 'Some network problems aren’t “down” at all. Each of these points the checklist at a different place:' },
           { ul: [
             '**Slow speeds** and **high latency** (replies that take long) make pages crawl.',
@@ -264,7 +268,7 @@ const ITS04_LESSONS = [
             '**Port flapping** is a switch port going up and down.',
             '**Authentication failures** mean the network refused the device or the person.',
           ] },
-          { p: '**Ports** say which service you’re talking to (Table 8). A server listens on a port for each service: 443 for secure web, 445 for file shares, 53 for DNS, 3389 for Remote Desktop, and so on.' },
+          { p: '**Ports** say which service you’re talking to (Table 9 on page 7 of this lesson). A server listens on a port for each service: 443 for secure web, 445 for file shares, 53 for DNS, 3389 for Remote Desktop, and so on.' },
           { p: 'That’s why `Test-NetConnection NS-FILE01 -Port 445` is such a good question: if it says True, the network and the file service are both fine, and the problem is somewhere else.' },
           { p: '**TCP** checks that everything arrived (web, mail, files); **UDP** just sends, which is faster (DNS lookups, DHCP, calls).' },
           { p: 'Two rules sit on top of the checklist:' },
@@ -274,7 +278,7 @@ const ITS04_LESSONS = [
           ] },
           { p: 'Your fixes are on the user’s side: a cable, a jack, a fresh address, a cleared cache, one setting, the VPN.' },
           { table: {
-            caption: 'Table 6 · The connectivity checklist (KB-0108; in this order, every time)',
+            caption: 'Table 7 · The connectivity checklist (KB-0108; in this order, every time)',
             head: ['#', 'Question', 'How to check', 'If it fails, it’s…'],
             rows: [
               ['1', 'One person, or many?', 'Ask; search the queue for the same area or service', 'Many: link them to one parent and escalate (KB-0063, KB-0108)'],
@@ -287,7 +291,7 @@ const ITS04_LESSONS = [
           } },
           { diagram: 'ladder' },
           { table: {
-            caption: 'Table 7 · Read the output',
+            caption: 'Table 8 · Read the output',
             head: ['You see', 'It means'],
             rows: [
               ['`Reply from 10.20.10.1: bytes=32 time=2ms`', 'Reachable; “time” is the **latency**'],
@@ -313,7 +317,7 @@ const ITS04_LESSONS = [
             ],
           } },
           { table: {
-            caption: 'Table 8 · Ports you’ll meet (TCP unless marked)',
+            caption: 'Table 9 · Ports you’ll meet (TCP unless marked)',
             head: ['Port', 'Service', 'Port', 'Service'],
             rows: [
               ['20–21', 'FTP (file transfer)', '137–139', 'NetBIOS / NetBT (old Windows naming)'],
@@ -327,7 +331,7 @@ const ITS04_LESSONS = [
           } },
           { p: '**TCP** sets up a conversation and checks everything arrived (web, mail, file shares). **UDP** just sends, which is faster but unchecked (DNS lookups, DHCP, voice and video calls).' },
           { table: {
-            caption: 'Table 11 · The commands in this module',
+            caption: 'Table 10 · The commands in this module',
             head: ['Typed', 'What it tells you or does'],
             rows: [
               ['`ipconfig`', 'Each adapter’s address, mask and gateway'],
@@ -354,7 +358,7 @@ const ITS04_LESSONS = [
             '`nltest /dsgetdc:northstar.example` (finds a domain controller)',
           ] },
         ],
-        comingUp: 'You’ll test the path and the services from a PC in the guided lab (Lab 9.1, Part A). Then you’ll work a ticket where many people have the same slow internet, in the practice tickets (Lab 9.2).',
+        comingUp: 'You’ll test the path and the services from a PC in the guided lab (Lab 9.8, Part A). Then you’ll work a ticket where many people have the same slow internet, in the practice tickets (Lab 9.9).',
       },
     ],
   },
@@ -365,14 +369,14 @@ const ITS04_LESSONS = [
       {
         number: 4, icon: 'ri-wifi-line', heading: 'Wi-Fi, DHCP and DNS from the Desk', time: 'about 10 minutes',
         learn: [
-          'Compare the three Wi-Fi bands, and say which one reaches furthest and which is fastest (Table 9)',
+          'Compare the three Wi-Fi bands, and say which one reaches furthest and which is fastest (Table 11 on page 6 of this lesson)',
           'Tell Northstar-Corp from Northstar-Guest, and say who joins each',
           'Release and renew an address, and say when that will not help',
           'Tell when a PC is holding an old DNS answer, and clear it with `ipconfig /flushdns`',
         ],
         blocks: [
           { h: 'Reading 4 · Wi-Fi, DHCP and DNS from the Desk' },
-          { p: '**Wi-Fi** uses three bands (Table 9):' },
+          { p: '**Wi-Fi** uses three bands (Table 11 on page 6 of this lesson):' },
           { ul: [
             '**2.4 GHz** reaches furthest but is slowest, and it has only three channels that don’t overlap (1, 6 and 11), shared with microwaves and Bluetooth.',
             '**5 GHz** is faster with more channels.',
@@ -396,7 +400,7 @@ const ITS04_LESSONS = [
           { p: 'So if `ping intranet` and `nslookup intranet` give **different addresses**, the PC is holding an old answer, usually because something moved, and `ipconfig /flushdns` empties the cache.' },
           { p: 'If `nslookup` says **Non-existent domain**, look at which server it asked: a home router or guest Wi-Fi can’t answer for company names.' },
           { table: {
-            caption: 'Table 9 · Wi-Fi at Northstar: the three bands',
+            caption: 'Table 11 · Wi-Fi at Northstar: the three bands',
             head: ['', '2.4 GHz', '5 GHz', '6 GHz (Wi-Fi 6E and 7)'],
             rows: [
               ['Range', 'Longest, through walls', 'Shorter', 'Shortest'],
@@ -406,7 +410,7 @@ const ITS04_LESSONS = [
             ],
           } },
           { table: {
-            caption: 'Table 9 · Wi-Fi at Northstar: the standards',
+            caption: 'Table 12 · Wi-Fi at Northstar: the standards',
             head: ['Standard', 'Also called', 'Bands'],
             rows: [
               ['802.11n', 'Wi-Fi 4', '2.4 and 5 GHz'],
@@ -416,7 +420,7 @@ const ITS04_LESSONS = [
             ],
           } },
           { table: {
-            caption: 'Table 9 · Wi-Fi at Northstar: the two networks',
+            caption: 'Table 13 · Wi-Fi at Northstar: the two networks',
             head: ['Network', 'Security', 'Who joins', 'How'],
             rows: [
               ['**Northstar-Corp**', 'WPA3-Enterprise (802.1X)', 'Company laptops and company phones only', 'A certificate installed by Intune; there is no password to give'],
@@ -432,7 +436,7 @@ const ITS04_LESSONS = [
           { p: 'Channels and power are set by regulation in each country, which is why the access points, not the laptops, choose them.' },
           { diagram: 'names' },
         ],
-        comingUp: 'You’ll find out why one laptop can’t open the intranet when the person beside it can, in the guided lab (Lab 9.1, Part B).',
+        comingUp: 'You’ll find out why one laptop can’t open the intranet when the person beside it can, in the guided lab (Lab 9.8, Part B).',
       },
     ],
   },
@@ -444,8 +448,8 @@ const ITS04_LESSONS = [
         number: 5, icon: 'ri-lock-line', heading: 'VPN, Joining the Domain, and Saying It Plainly', time: 'about 10 minutes',
         learn: [
           'Say what a VPN does, and when to check it first',
-          'Name the three things a domain join needs, and read the three join errors (Table 10)',
-          'Write a work note for the next technician and a customer note the user can understand',
+          'Name the three things a domain join needs, and read the three join errors (Table 14 on page 4 of this lesson)',
+          'Write a work note for the next technician and a customer note (Additional comments in ServiceNow) the user can understand',
         ],
         blocks: [
           { h: 'Reading 5 · VPN, Joining the Domain, and Saying It Plainly' },
@@ -453,20 +457,20 @@ const ITS04_LESSONS = [
           { p: 'A **virtual private network (VPN)** builds an encrypted tunnel from the laptop to Northstar’s VPN gateway (`vpn.northstar.example`) and gives the laptop a company address and company DNS.' },
           { p: 'Northstar’s **Northstar VPN Client** sends only company traffic through the tunnel, so the home internet works as it always did.' },
           { p: 'If someone at home says “email and websites work, but the drive can’t be found”, check the VPN before anything else (KB-0109).' },
-          { p: '**Joining the domain.** A new company computer has to be **joined** to `northstar.example` before anyone can sign in with a work account and get Northstar’s policies. A join needs three things (diagram 5):' },
+          { p: '**Joining the domain.** A new company computer has to be **joined** to `northstar.example` before anyone can sign in with a work account and get Northstar’s policies. A join needs three things (diagram 5 on page 4 of this lesson):' },
           { ul: [
             'The computer on the **corporate network**, so it uses company DNS and can find a domain controller.',
             'The **provisioning account**, which the Service Desk vault uses for you so no one types a password (KB-0097).',
             'The **right OU**, the user’s department under Workstations, so the right policies arrive (Module 7).',
           ] },
           { p: 'After the restart, `gpupdate /force` applies policy straight away, and the computer object shows in Active Directory › Computers.' },
-          { p: 'Table 10 shows the three errors you’ll meet. “Could not be contacted” is almost always DNS.' },
+          { p: 'Table 14 (on page 4 of this lesson) shows the three errors you’ll meet. “Could not be contacted” is almost always DNS.' },
           { p: '**Saying it plainly.** Your work note is for the next technician: exact evidence, commands and results. Your customer note (Additional comments in ServiceNow) is for the person. Greet the customer by name, state what happened in plain words, state what they need to do, if anything, and tell them what happens next.' },
           { p: 'The technician writes “DHCP failed; the NIC self-assigned an APIPA address; renewed the lease.”' },
           { p: 'The user reads “Your computer hadn’t picked up its network address, so it couldn’t reach anything. It has one now.”' },
           { p: 'Leave out addresses, acronyms and team jargon, and never promise a time you can’t keep.' },
           { table: {
-            caption: 'Table 10 · When a domain join fails',
+            caption: 'Table 14 · When a domain join fails',
             head: ['The error says', 'It’s almost always', 'Do this'],
             rows: [
               ['“An Active Directory Domain Controller (AD DC) for the domain "northstar.example" could not be contacted.”', '**DNS**: the PC isn’t using company DNS (guest Wi-Fi, a home network, a typed DNS server)', 'Put it on the corporate network; check `ipconfig /all` shows 10.20.0.10; `nslookup northstar.example` returns the domain controllers'],
@@ -476,24 +480,20 @@ const ITS04_LESSONS = [
           } },
           { diagram: 'inside' },
         ],
-        comingUp: 'You’ll join a new starter’s laptop to the domain in the guided lab (Lab 9.1, Part C), and explain a fix in words the user can follow in Part B.',
+        comingUp: 'You’ll join a new starter’s laptop to the domain in the guided lab (Lab 9.8, Part C), and explain a fix in words the user can follow in Part B.',
       },
     ],
   },
 ];
 
-// The page shows one card per reading: five cards for the four filed lessons.
-// Readings 1 and 2 belong to one filed lesson (its-04-lesson-01), so both
-// cards carry its id and say they share its minutes.
-function its04Cards() {
-  return ITS04_LESSONS.flatMap((lesson) => lesson.readings.map((reading) => ({
-    id: lesson.id, number: lesson.number, reading: reading.number, icon: reading.icon, heading: reading.heading,
-    minutesText: `Reading time: ${reading.time} · ${lesson.readings.length > 1
-      ? `Lessons ${lesson.readings.map((r) => itsLessonNumber(9, r.number)).join(' and ')} together: ${formatInstructionalMinutes(lesson.minutes)}`
-      : formatInstructionalMinutes(lesson.minutes)}`,
-    learn: reading.learn, blocks: reading.blocks, comingUp: reading.comingUp,
-  })));
-}
+// The engine reads one flat list of blocks per filed lesson, with a block
+// { h: 'Reading N · …' } starting each reading. Each reading's "What You'll
+// Learn" and "Coming up" ride on its heading block, so Lessons 9.1 and 9.2
+// (one filed lesson, its-04-lesson-01) each show their own.
+const ITS04_ENGINE_LESSONS = ITS04_LESSONS.map((lesson) => ({
+  id: lesson.id, number: lesson.number, title: lesson.title, minutes: lesson.minutes,
+  blocks: lesson.readings.flatMap((reading) => reading.blocks.map((block, i) => (i ? block : { ...block, learn: reading.learn, comingUp: reading.comingUp }))),
+}));
 
 /* ------------------------------------------------------------ Diagrams */
 
@@ -585,7 +585,7 @@ function its04DiagramWords(key) {
   const d = ITS04_DIAGRAMS[key];
   if (key === 'path') {
     const chain = d.chain.map((b) => [b.title].concat(b.lines || []).join(', ')).join(', then an arrow to ');
-    return `From left to right. A chain of boxes, each with an arrow to the next: ${chain}. From the switch, a lightning icon labeled ${d.poe} feeds two boxes: ${d.poeDevices.map((b) => b.title).join(' and ')}. Two lines leave the router and firewall: a thick line to a box, ${d.ont.title}, ${d.ont.sub}, and a thin dashed line to a box, ${d.cellular.title}. Under the PC and the wall jack: ${d.yours}. Under the closet equipment: ${d.theirs}.`;
+    return `From left to right. A chain of boxes, each with an arrow to the next: ${chain}. From the switch, a lightning icon labeled ${d.poe} feeds two boxes: ${d.poeDevices.map((b) => b.title).join(' and ')}. Two lines leave the router and firewall: a thick line to a box, ${d.ont.title}, ${d.ont.sub}, and a thin dashed line to a box, ${d.cellular.title}. Above the PC and the wall jack, a bracket: ${d.yours}. Above the closet equipment, a second bracket: ${d.theirs}.`;
   }
   if (key === 'address') {
     const good = d.good.rows.map((r) => `${r.name} ${r.value}, ${r.call}`).join('; ');
@@ -602,51 +602,18 @@ function its04DiagramWords(key) {
   return `On the left, a box: ${d.laptop.title}, ${d.laptop.lines.join(', ')}. A tunnel runs from it across a cloud labeled ${d.cloud}, to a box: ${d.gateway.title}, ${d.gateway.lines.join(', ')}, then into a box: ${d.office.title}, ${d.office.lines.join(', ')}. The tunnel is labeled ${d.tunnel}. Below, ${d.joinHeading}, as three checkboxes: ${d.ticks.join('; ')}.`;
 }
 
-// Splits text into lines of at most max characters, at word breaks.
-function its04Wrap(text, max) {
-  const lines = [];
-  let line = '';
-  String(text).split(/\s+/).forEach((word) => {
-    if (line && (line.length + 1 + word.length) > max) { lines.push(line); line = word; } else line = line ? `${line} ${word}` : word;
-  });
-  if (line) lines.push(line);
-  return lines;
-}
-
-const ITS04_DG = { pad: 12, title: 15, text: 13, lh: 18, charW: 0.56, gap: 5, indent: 9 };
-
-// How many characters of a font size fit in a width.
-function its04Max(width, size) {
-  return Math.max(6, Math.floor(width / (size * ITS04_DG.charW)));
-}
-
-// One box's wrapped lines: [{ text, cls, dx, dy }], laid out for width w.
-function its04BoxLines(box, w) {
-  const inner = w - ITS04_DG.pad * 2;
-  const titleMax = Math.max(8, Math.floor(inner / (ITS04_DG.title * ITS04_DG.charW)));
-  const textMax = Math.max(8, Math.floor(inner / (ITS04_DG.text * ITS04_DG.charW)));
-  const out = [];
-  let dy = 0;
-  const push = (text, cls) => { out.push({ text, cls, dx: 0, dy }); dy += ITS04_DG.lh; };
-  its04Wrap(box.title || '', titleMax).forEach((text) => push(text, 'its01-dg-title'));
-  if (box.sub) its04Wrap(box.sub, textMax).forEach((text) => push(text, 'its01-dg-sub'));
-  (box.lines || []).forEach((item) => its04Wrap(item, textMax).forEach((text) => push(text, 'its01-dg-text')));
-  if (box.text) its04Wrap(box.text, textMax).forEach((text) => push(text, 'its01-dg-text'));
-  return out;
-}
-function its04BoxHeight(box, w) {
-  const lines = its04BoxLines(box, w);
-  const used = lines.length ? lines[lines.length - 1].dy + ITS04_DG.lh : 0;
-  return ITS04_DG.pad * 2 + used + 4;
-}
-function its04Box(box, x, y, w, h) {
-  // gone = a red dashed outline (a failure branch); hl = the highlighted box.
-  const cls = box.gone ? ' its04-dg-gone' : (box.hl ? ' its01-dg-hl' : '');
-  const text = its04BoxLines(box, w).map((line) => `<text class="${line.cls}" x="${x + ITS04_DG.pad + line.dx}" y="${y + ITS04_DG.pad + 14 + line.dy}">${esc(line.text)}</text>`).join('');
-  return `<rect class="its01-dg-box${cls}" x="${x}" y="${y}" width="${w}" height="${h}" rx="10"/>${text}`;
-}
-function its04Arrow(x1, y1, x2, y2, id) {
-  return `<line class="its01-dg-line" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" marker-end="url(#${id})"/>`;
+/* The engine draws the shapes and sizes the text (HdeskLearn.svg, HdeskLearn.DG):
+ * 16 px at 1,280 px wide and 16 px or more on a phone. Every length below is in
+ * diagram units, laid out for the layout's own sizes (g). */
+const ITS04_DG = HdeskLearn.DG;
+const its04Wrap = HdeskLearn.svg.wrap;
+const its04BoxHeight = HdeskLearn.svg.boxHeight;
+const its04Arrow = HdeskLearn.svg.arrow;
+const its04Markers = HdeskLearn.svg.markers;
+// gone = a red dashed outline (a failure branch); hl = the highlighted box.
+function its04Box(box, x, y, w, h, g) {
+  const shape = HdeskLearn.svg.box(box, x, y, w, h, g);
+  return box.gone ? shape.replace('its01-dg-box', 'its01-dg-box its04-dg-gone') : shape;
 }
 // An arrow for a failure branch: the same line, drawn in red.
 function its04RedArrow(x1, y1, x2, y2, id) {
@@ -656,28 +623,28 @@ function its04RedArrow(x1, y1, x2, y2, id) {
 function its04Line(x1, y1, x2, y2, cls) {
   return `<line class="its01-dg-line${cls ? ` ${cls}` : ''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
 }
-function its04Markers(id) {
-  return `<defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="its01-dg-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>`;
-}
 function its04Svg(key, layout, width, height, body) {
-  const d = ITS04_DIAGRAMS[key];
-  return `<svg class="its01-dg-${layout}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(d.title)}" aria-describedby="its04-dg-${key}-desc" focusable="false">${body}</svg>`;
+  return HdeskLearn.svg.frame(ITS04_DIAGRAMS[key].title, `its04-dg-${key}-desc`, layout, width, height, body);
 }
-// A small label: anchor 'middle' centres it on x.
-function its04Label(text, x, y, anchor) {
-  return `<text class="its04-dg-label" x="${x}" y="${y}"${anchor ? ` text-anchor="${anchor}"` : ''}>${esc(text)}</text>`;
+// A small bold label (one or more lines); anchor 'middle' centres it on x.
+function its04Label(text, x, y, anchor, max, g) {
+  return its04Wrap(text, max).map((line, i) => `<text class="its01-dg-label its04-dg-label" x="${x}" y="${y + i * g.llh}"${anchor ? ` text-anchor="${anchor}"` : ''}>${esc(line)}</text>`).join('');
 }
-// Plain text lines, one per wrapped line, starting at y.
-function its04TextLines(text, max, x, y, anchor, cls) {
-  return its04Wrap(text, max).map((line, i) => `<text class="${cls || 'its01-dg-text'}" x="${x}" y="${y + i * ITS04_DG.lh}"${anchor ? ` text-anchor="${anchor}"` : ''}>${esc(line)}</text>`).join('');
+// How many characters fit in a width at the layout's text size.
+function its04Fit(width, g) {
+  return Math.max(6, Math.floor(width / (g.text * g.charW)));
+}
+// Plain text in the callout/mono style, one wrapped line per row.
+function its04TextLines(text, max, x, y, anchor, cls, g) {
+  return its04Wrap(text, max).map((line, i) => `<text class="its01-dg-text ${cls || ''}" x="${x}" y="${y + i * g.lh}"${anchor ? ` text-anchor="${anchor}"` : ''}>${esc(line)}</text>`).join('');
 }
 // A heading in the title style.
 function its04Heading(text, x, y) {
   return `<text class="its01-dg-title" x="${x}" y="${y}">${esc(text)}</text>`;
 }
-// A bracket under a stretch of the drawing: a line with two short ends.
+// A bracket over a stretch of the drawing: a line with two short ends pointing down.
 function its04Bracket(x1, x2, y) {
-  return `<path class="its01-dg-line" d="M${x1} ${y - 8} V${y} H${x2} V${y - 8}"/>`;
+  return `<path class="its01-dg-line" d="M${x1} ${y + 8} V${y} H${x2} V${y + 8}"/>`;
 }
 // A tick mark (the check passed) and a cross (the check failed).
 function its04Tick(x, y) {
@@ -696,156 +663,182 @@ function its04Broom(x, y) {
 }
 
 /* Diagram 1: from the desk to the internet. */
+// Wide: the desk chain across the top (PC to switch), the power branch and the
+// router below it, then the two internet lines. Narrow: one column.
 function its04PathSvg(layout) {
   const d = ITS04_DIAGRAMS.path;
+  const g = ITS04_DG[layout];
   const id = `its04-dg-path-${layout}-arrow`;
   let body = its04Markers(id);
 
   if (layout === 'wide') {
-    const width = 768, top = 4, w = 108, step = 132;
-    const boxes = d.chain.concat([d.ont]);
-    const h = Math.max(...boxes.map((b) => its04BoxHeight(b, w)));
-    const mid = top + h / 2;
-    for (let i = 0; i < 4; i += 1) body += its04Arrow(i * step + w + 2, mid, (i + 1) * step - 2, mid, id);
-    // The thick line to the fiber box; the thin dashed line to the backup.
-    body += its04Line(4 * step + w, mid, 5 * step, mid, 'its04-dg-fiber');
-    const trunkX = 3 * step + w / 2, apX = trunkX - 150, phX = trunkX - 40, devW = 96;
-    const cellX = 4 * step, cellW = w;
-    const devY = top + h + 66, busY = top + h + 30;
-    const devH = Math.max(...d.poeDevices.map((b) => its04BoxHeight(b, devW)), its04BoxHeight(d.cellular, cellW));
-    body += its04Line(trunkX, top + h, trunkX, busY) + its04Line(apX + devW / 2, busY, phX + devW / 2, busY);
+    const width = 768, w = 168, step = 200;
+    const yoursMax = its04Fit(2 * step - 32 - 12, g);
+    const yoursLines = its04Wrap(d.yours, yoursMax).length;
+    // The two owners' labels sit above the chain, each over its own boxes.
+    body += its04Label(d.yours, (2 * step - 32) / 2, g.llh - 4, 'middle', yoursMax, g) + its04Label(d.theirs, 2 * step + (width - 2 * step) / 2, g.llh - 4, 'middle', its04Fit(width - 2 * step, g), g);
+    const bracketY = yoursLines * g.llh + 6;
+    body += its04Bracket(0, 2 * step - 32, bracketY) + its04Bracket(2 * step, width, bracketY);
+    const top = bracketY + 18;
+    const chain = d.chain.slice(0, 4);
+    const h = Math.max(...chain.map((b) => its04BoxHeight(b, w, g)));
+    chain.forEach((b, i) => { body += its04Box(b, i * step, top, w, h, g); });
+    for (let i = 0; i < 3; i += 1) body += its04Arrow(i * step + w + 2, top + h / 2, (i + 1) * step - 2, top + h / 2, id);
+    // The power branch: a trunk from the switch to a bus, then down to each device.
+    const bottom = top + h, trunkX = 3 * step + 40, busY = bottom + 34, devY = bottom + 66, devW = 150;
+    const apX = 240, phX = 410;
+    const devH = Math.max(...d.poeDevices.map((b) => its04BoxHeight(b, devW, g)));
+    body += its04Line(trunkX, bottom, trunkX, busY) + its04Line(apX + devW / 2, busY, trunkX, busY);
     body += its04Arrow(apX + devW / 2, busY, apX + devW / 2, devY - 2, id) + its04Arrow(phX + devW / 2, busY, phX + devW / 2, devY - 2, id);
-    body += its04Line(cellX + cellW / 2, top + h, cellX + cellW / 2, devY, 'its04-dg-cell');
-    body += its04Bolt(trunkX + 6, top + h + 6) + its04Label(d.poe, trunkX + 24, top + h + 22);
-    boxes.forEach((b, i) => { body += its04Box(b, i * step, top, w, h); });
-    body += its04Box(d.poeDevices[0], apX, devY, devW, devH) + its04Box(d.poeDevices[1], phX, devY, devW, devH) + its04Box(d.cellular, cellX, devY, cellW, devH);
-    const bY = devY + devH + 22;
-    body += its04Bracket(0, 240, bY) + its04TextLines(d.yours, 30, 120, bY + 16, 'middle', 'its04-dg-label');
-    body += its04Bracket(264, width, bY) + its04Label(d.theirs, (264 + width) / 2, bY + 16, 'middle');
-    return its04Svg('path', layout, width, bY + 16 + its04Wrap(d.yours, 30).length * ITS04_DG.lh + 4, body);
+    body += its04Bolt(trunkX + 6, bottom + 6) + its04Label(d.poe, trunkX + 24, bottom + 22, null, 8, g);
+    body += its04Box(d.poeDevices[0], apX, devY, devW, devH, g) + its04Box(d.poeDevices[1], phX, devY, devW, devH, g);
+    // The router, then the fiber (thick) and cellular (thin, dashed) lines.
+    const routerX = 3 * step, routerH = its04BoxHeight(d.chain[4], w, g);
+    body += its04Arrow(routerX + w - 28, bottom + 2, routerX + w - 28, devY - 2, id) + its04Box(d.chain[4], routerX, devY, w, Math.max(routerH, devH), g);
+    const routerBottom = devY + Math.max(routerH, devH), outY = routerBottom + 52, outW = 150;
+    const ontX = 436, cellX = width - outW;
+    const outH = Math.max(its04BoxHeight(d.ont, outW, g), its04BoxHeight(d.cellular, outW, g));
+    const fiberX = routerX + 28, jogY = routerBottom + 26;
+    body += its04Line(fiberX, routerBottom, fiberX, jogY, 'its04-dg-fiber') + its04Line(fiberX, jogY, ontX + outW / 2, jogY, 'its04-dg-fiber') + its04Line(ontX + outW / 2, jogY, ontX + outW / 2, outY, 'its04-dg-fiber');
+    body += its04Line(cellX + outW / 2, routerBottom, cellX + outW / 2, outY, 'its04-dg-cell');
+    body += its04Box(d.ont, ontX, outY, outW, outH, g) + its04Box(d.cellular, cellX, outY, outW, outH, g);
+    return its04Svg('path', layout, width, outY + outH + 4, body);
   }
 
   const width = 320, x = 10, w = 300, cx = 160;
+  const max = its04Fit(w, g);
   let y = 4;
-  const yoursLines = its04Wrap(d.yours, 36);
-  body += its04TextLines(d.yours, 36, x, y + 12, null, 'its04-dg-label');
-  y += yoursLines.length * ITS04_DG.lh + 4;
+  const yoursLines = its04Wrap(d.yours, max).length;
+  body += its04Label(d.yours, x, y + g.llh - 4, null, max, g);
+  y += yoursLines * g.llh + 6;
   const stack = (box, bw, bx) => {
-    const h = its04BoxHeight(box, bw);
-    body += its04Box(box, bx, y, bw, h);
+    const h = its04BoxHeight(box, bw, g);
+    body += its04Box(box, bx, y, bw, h, g);
     y += h;
   };
   stack(d.chain[0], w, x);
-  body += its04Arrow(cx, y + 2, cx, y + 22, id);
-  y += 24;
+  body += its04Arrow(cx, y + 2, cx, y + 26, id);
+  y += 28;
   stack(d.chain[1], w, x);
   // The next stretch belongs to Network Operations: its tag sits on the left
   // and the arrow runs down the right.
-  body += its04Arrow(290, y + 2, 290, y + 44, id);
-  body += its04Label(d.theirs, x, y + 28);
-  y += 46;
+  const theirsLines = its04Wrap(d.theirs, its04Fit(w - 40, g)).length;
+  const gap = Math.max(48, theirsLines * g.llh + 20);
+  body += its04Arrow(300, y + 2, 300, y + gap - 2, id);
+  body += its04Label(d.theirs, x, y + g.llh + 6, null, its04Fit(w - 40, g), g);
+  y += gap;
   stack(d.chain[2], w, x);
-  body += its04Arrow(cx, y + 2, cx, y + 22, id);
-  y += 24;
+  body += its04Arrow(cx, y + 2, cx, y + 26, id);
+  y += 28;
   stack(d.chain[3], w, x);
   // The power branch (left) and the main chain (right) leave the switch.
   const switchBottom = y;
-  const devW = 88, apX = x, phX = x + devW + 8;
-  const devH = Math.max(...d.poeDevices.map((b) => its04BoxHeight(b, devW)));
-  const busY = switchBottom + 30, devY = switchBottom + 56;
-  const trunkX = apX + devW + 4;
+  const devW = 130, apX = x, phX = x + devW + 16;
+  const devH = Math.max(...d.poeDevices.map((b) => its04BoxHeight(b, devW, g)));
+  const busY = switchBottom + 30, devY = switchBottom + 60;
+  const trunkX = x + devW + 8;
   body += its04Line(trunkX, switchBottom, trunkX, busY) + its04Line(apX + devW / 2, busY, phX + devW / 2, busY);
   body += its04Arrow(apX + devW / 2, busY, apX + devW / 2, devY - 2, id) + its04Arrow(phX + devW / 2, busY, phX + devW / 2, devY - 2, id);
-  body += its04Bolt(trunkX + 6, switchBottom + 6) + its04Label(d.poe, trunkX + 24, switchBottom + 22);
-  body += its04Box(d.poeDevices[0], apX, devY, devW, devH) + its04Box(d.poeDevices[1], phX, devY, devW, devH);
-  y = devY + devH + 28;
-  body += its04Arrow(250, switchBottom + 2, 250, y - 2, id);
+  body += its04Bolt(trunkX + 6, switchBottom + 6) + its04Label(d.poe, trunkX + 24, switchBottom + 22, null, 8, g);
+  body += its04Box(d.poeDevices[0], apX, devY, devW, devH, g) + its04Box(d.poeDevices[1], phX, devY, devW, devH, g);
+  y = devY + devH + 30;
+  body += its04Arrow(304, switchBottom + 2, 304, y - 2, id);
   stack(d.chain[4], w, x);
   const routerBottom = y;
-  y += 44;
-  const outW = 140, ontH = its04BoxHeight(d.ont, outW), cellH = its04BoxHeight(d.cellular, outW), outH = Math.max(ontH, cellH);
-  body += its04Line(80, routerBottom, 80, y, 'its04-dg-fiber') + its04Line(240, routerBottom, 240, y, 'its04-dg-cell');
-  body += its04Box(d.ont, x, y, outW, outH) + its04Box(d.cellular, x + outW + 20, y, outW, outH);
+  y += 48;
+  const outW = 142, outH = Math.max(its04BoxHeight(d.ont, outW, g), its04BoxHeight(d.cellular, outW, g));
+  body += its04Line(x + outW / 2, routerBottom, x + outW / 2, y, 'its04-dg-fiber') + its04Line(x + outW + 16 + outW / 2, routerBottom, x + outW + 16 + outW / 2, y, 'its04-dg-cell');
+  body += its04Box(d.ont, x, y, outW, outH, g) + its04Box(d.cellular, x + outW + 16, y, outW, outH, g);
   return its04Svg('path', layout, width, y + outH + 4, body);
 }
 
 /* Diagram 2: read an address. */
-function its04MockBlock(block, x, y, w, pitch, grey, withCalls, wide, id) {
-  const rows = block.rows;
-  const h = 36 + rows.length * pitch + 8;
+// One ipconfig block. Wide: name and value on one line, the callout to the
+// right behind an arrow. Narrow: the name, the value and the callout each on
+// their own line, because the two columns would not fit side by side.
+function its04MockBlock(block, x, y, w, g, grey, withCalls, wide, id) {
+  const mono = (text, cx, cy) => `<text class="its01-dg-text its04-dg-mono${grey ? ' its04-dg-mono-grey' : ''}" x="${cx}" y="${cy}">${esc(text)}</text>`;
+  const pitch = wide ? g.lh + 6 : (withCalls ? 3 : 2) * g.lh + 10;
+  const heading = its04Wrap(block.heading, Math.floor((w - 24) / (g.title * g.charW)));
+  const head = 14 + heading.length * g.lh;
+  const h = head + 8 + block.rows.length * pitch;
   let svg = `<rect class="its04-dg-mock${grey ? ' its04-dg-mock-grey' : ''}" x="${x}" y="${y}" width="${w}" height="${h}" rx="10"/>`;
-  svg += `<text class="${grey ? 'its04-dg-grey-title' : 'its01-dg-title'}" x="${x + 12}" y="${y + 24}">${esc(block.heading)}</text>`;
-  rows.forEach((row, i) => {
-    const top = y + 36 + i * pitch;
-    svg += `<text class="${grey ? 'its04-dg-mono its04-dg-mono-grey' : 'its04-dg-mono'}" x="${x + 12}" y="${top + 14}">${esc(row.name)}</text>`;
-    svg += `<text class="${grey ? 'its04-dg-mono its04-dg-mono-grey' : 'its04-dg-mono'}" x="${x + 140}" y="${top + 14}">${esc(row.value)}</text>`;
-    if (withCalls && row.call) {
-      if (wide) {
-        svg += its04Arrow(x + w + 32, top + 10, x + w + 4, top + 10, id);
-        svg += `<text class="its04-dg-callout" x="${x + w + 40}" y="${top + 14}">${esc(row.call)}</text>`;
-      } else {
-        svg += `<text class="its04-dg-callout" x="${x + 24}" y="${top + 30}">${esc(row.call)}</text>`;
+  heading.forEach((line, i) => { svg += `<text class="its01-dg-title${grey ? ' its04-dg-grey-title' : ''}" x="${x + 12}" y="${y + 26 + i * g.lh}">${esc(line)}</text>`; });
+  block.rows.forEach((row, i) => {
+    const top = y + head + 8 + i * pitch;
+    if (wide) {
+      svg += mono(row.name, x + 12, top + 14) + mono(row.value, x + 170, top + 14);
+      if (withCalls && row.call) {
+        svg += its04Arrow(x + w + 36, top + 8, x + w + 4, top + 8, id);
+        svg += `<text class="its01-dg-label its04-dg-callout" x="${x + w + 44}" y="${top + 14}">${esc(row.call)}</text>`;
       }
+      return;
     }
+    svg += mono(row.name, x + 12, top + 14) + mono(row.value, x + 28, top + 14 + g.lh);
+    if (withCalls && row.call) svg += `<text class="its01-dg-label its04-dg-callout" x="${x + 28}" y="${top + 14 + 2 * g.lh}">${esc(row.call)}</text>`;
   });
   return { svg, h };
 }
 
 function its04AddressSvg(layout) {
   const d = ITS04_DIAGRAMS.address;
+  const g = ITS04_DG[layout];
   const id = `its04-dg-address-${layout}-arrow`;
   const wide = layout === 'wide';
   const width = wide ? 768 : 320;
   const x = wide ? 0 : 10, bw = wide ? 330 : 300;
   let body = its04Markers(id);
   let y = 4;
-  const good = its04MockBlock(d.good, x, y, bw, wide ? 22 : 38, false, true, wide, id);
+  const good = its04MockBlock(d.good, x, y, bw, g, false, true, wide, id);
   body += good.svg;
   y += good.h + 20;
-  const other = its04MockBlock(d.other, x, y, bw, 22, true, false, wide, id);
+  const other = its04MockBlock(d.other, x, y, bw, g, true, false, wide, id);
   body += other.svg;
-  y += other.h + 18;
-  body += its04Label(d.toggleLabel, x, y + 10);
-  body += `<rect class="its04-dg-toggle-on" x="${x}" y="${y + 18}" width="150" height="30" rx="6"/><text class="its04-dg-toggle-text" x="${x + 75}" y="${y + 38}" text-anchor="middle">${esc(d.toggle[0])}</text>`;
-  body += `<rect class="its04-dg-toggle-off" x="${x + 150}" y="${y + 18}" width="100" height="30" rx="6"/><text class="its04-dg-toggle-text its04-dg-toggle-text-off" x="${x + 200}" y="${y + 38}" text-anchor="middle">${esc(d.toggle[1])}</text>`;
-  return its04Svg('address', layout, width, y + 18 + 30 + 6, body);
+  y += other.h + 22;
+  body += its04Label(d.toggleLabel, x, y + 12, null, 40, g);
+  // Two segments: Automatic (DHCP) is on, Manual is off.
+  const onW = wide ? 200 : 190, offW = wide ? 110 : 100, ty = y + 22, th = 38;
+  body += `<rect class="its04-dg-toggle-on" x="${x}" y="${ty}" width="${onW}" height="${th}" rx="6"/><text class="its01-dg-text its04-dg-toggle-text" x="${x + onW / 2}" y="${ty + 25}" text-anchor="middle">${esc(d.toggle[0])}</text>`;
+  body += `<rect class="its04-dg-toggle-off" x="${x + onW}" y="${ty}" width="${offW}" height="${th}" rx="6"/><text class="its01-dg-text its04-dg-toggle-text its04-dg-toggle-text-off" x="${x + onW + offW / 2}" y="${ty + 25}" text-anchor="middle">${esc(d.toggle[1])}</text>`;
+  return its04Svg('address', layout, width, ty + th + 6, body);
 }
 
 /* Diagram 3: the checklist as a ladder. Rung 6 is drawn at the top. */
 function its04LadderSvg(layout) {
   const d = ITS04_DIAGRAMS.ladder;
+  const g = ITS04_DG[layout];
   const id = `its04-dg-ladder-${layout}-arrow`;
   const wide = layout === 'wide';
   const width = wide ? 768 : 320;
   const fullX = wide ? 0 : 10, fullW = wide ? 768 : 300;
-  const rungX = wide ? 0 : 10, rungW = wide ? 340 : 300;
-  const branchX = wide ? 420 : 40, branchW = wide ? 348 : 206;
-  const tickX = wide ? 170 : 286;
-  const gap = wide ? 32 : 30;
+  const rungX = wide ? 0 : 10, rungW = wide ? 372 : 300;
+  const branchX = wide ? 420 : 40, branchW = wide ? 348 : 240;
+  const tickX = wide ? 186 : 294;
+  const gap = wide ? 34 : 36;
   let body = its04Markers(id);
   let y = 4;
   const strip = { text: d.top, hl: true };
-  const stripH = its04BoxHeight(strip, fullW);
-  body += its04Box(strip, fullX, y, fullW, stripH);
+  const stripH = its04BoxHeight(strip, fullW, g);
+  body += its04Box(strip, fullX, y, fullW, stripH, g);
   let above = y + stripH;
   y += stripH + gap;
   d.rungs.slice().reverse().forEach((r) => {
     const rung = { title: `${r.n} · ${r.q}`, text: r.how };
     const branch = { title: 'It’s…', text: r.bad, gone: true };
-    const rH = its04BoxHeight(rung, rungW), bH = its04BoxHeight(branch, branchW);
+    const rH = its04BoxHeight(rung, rungW, g), bH = its04BoxHeight(branch, branchW, g);
     // The tick arrow climbs from this rung to the one above it.
-    body += its04Arrow(tickX, y - 2, tickX, above + 2, id) + its04Tick(tickX + (wide ? 12 : -24), (y + above) / 2 - 4);
+    body += its04Arrow(tickX, y - 2, tickX, above + 2, id) + its04Tick(tickX + (wide ? 12 : 8), (y + above) / 2 - 4);
     if (wide) {
       const h = Math.max(rH, bH);
-      body += its04Box(rung, rungX, y, rungW, h) + its04Box(branch, branchX, y, branchW, h);
+      body += its04Box(rung, rungX, y, rungW, h, g) + its04Box(branch, branchX, y, branchW, h, g);
       body += its04RedArrow(rungX + rungW + 2, y + h / 2, branchX - 2, y + h / 2, id);
       above = y + h;
       y += h + gap;
     } else {
-      body += its04Box(rung, rungX, y, rungW, rH);
+      body += its04Box(rung, rungX, y, rungW, rH, g);
       const by = y + rH + 14;
       body += its04Line(24, y + rH, 24, by + bH / 2, 'its04-dg-redline') + its04RedArrow(24, by + bH / 2, branchX - 2, by + bH / 2, id);
-      body += its04Box(branch, branchX, by, branchW, bH);
+      body += its04Box(branch, branchX, by, branchW, bH, g);
       above = y + rH;
       y = by + bH + gap;
     }
@@ -855,189 +848,161 @@ function its04LadderSvg(layout) {
 
 /* Diagram 4: two ways a name gets an address, with the Wi-Fi reach figure. */
 // Three half-discs from one access point: the widest is 2.4 GHz.
-function its04Bands(cx, cy, scale) {
+function its04Bands(cx, cy, scale, g) {
   const radii = [96, 64, 34].map((r) => r * scale);
   const names = ITS04_DIAGRAMS.names.bands;
   let svg = '';
   radii.forEach((r, i) => { svg += `<path class="its04-dg-band its04-dg-band-${i + 1}" d="M${cx - r} ${cy} A${r} ${r} 0 0 1 ${cx + r} ${cy} Z"/>`; });
-  const ys = [cy - 76 * scale, cy - 46 * scale, cy - 12 * scale];
-  names.forEach((name, i) => { svg += its04Label(name, cx, ys[i] + 4, 'middle'); });
+  // Each name sits in the middle of its band (the smallest arc has no inner edge).
+  const ys = [(radii[0] + radii[1]) / 2, (radii[1] + radii[2]) / 2, radii[2] / 2 + 4].map((r) => cy - r);
+  names.forEach((name, i) => { svg += its04Label(name, cx, ys[i] + 5, 'middle', 12, g); });
   svg += `<circle class="its04-dg-ap" cx="${cx}" cy="${cy}" r="5"/>`;
   return svg;
 }
 
+// Wide: the PC on the left, the two answers on the right, then the Wi-Fi reach
+// figure below. Narrow: one column.
 function its04NamesSvg(layout) {
   const d = ITS04_DIAGRAMS.names;
+  const g = ITS04_DG[layout];
   const id = `its04-dg-names-${layout}-arrow`;
   const wide = layout === 'wide';
   const width = wide ? 768 : 320;
   const top = 4;
-  const pcX = wide ? 0 : 10, pcW = wide ? 212 : 300;
+  const pcX = wide ? 0 : 10, pcW = wide ? 260 : 300;
   const cacheW = pcW - 28, cacheX = pcX + 14;
   const cache = { text: d.cache };
-  const cacheH = its04BoxHeight(cache, cacheW);
-  const cacheY = top + 30, cacheBottom = cacheY + cacheH;
+  const cacheH = its04BoxHeight(cache, cacheW, g);
+  const cacheY = top + 36, cacheBottom = cacheY + cacheH;
+  const flush = (cx0) => `<text class="its01-dg-text its04-dg-mono" x="${cx0 + 44}" y="${cacheBottom + 48}">${esc(d.flush)}</text>`;
+  // The broom sweeps the cache box.
+  const sweep = (cx0) => its04Broom(cx0 + 14, cacheBottom + 26) + its04Arrow(cx0 + 26, cacheBottom + 24, cx0 + 26, cacheBottom + 2, id);
+  const reachScale = 1.4, reachRadius = 96 * reachScale;
   let body = its04Markers(id);
 
   if (wide) {
-    const askY = cacheBottom + 18, retY = askY + 34, pcH = retY + 14 - top;
+    const farX = 500, farW = 268, mid = (pcW + farX) / 2, labelMax = its04Fit(farX - pcW - 8, g);
     const cMid = cacheY + cacheH / 2;
-    body += its04Box({ title: d.pc }, pcX, top, pcW, pcH) + its04Box(cache, cacheX, cacheY, cacheW, cacheH);
-    // The broom sweeps the cache box.
-    body += its04Broom(pcX + 14, cacheBottom + 26) + its04Arrow(pcX + 26, cacheBottom + 24, pcX + 26, cacheBottom + 2, id);
-    body += `<text class="its04-dg-mono" x="${pcX + 50}" y="${cacheBottom + 46}">${esc(d.flush)}</text>`;
+    const askY = cacheBottom + 26, retY = askY + 38;
+    const pcBottom = cacheBottom + 70;
+    body += its04Box({ title: d.pc }, pcX, top, pcW, pcBottom - top, g) + its04Box(cache, cacheX, cacheY, cacheW, cacheH, g);
+    body += sweep(pcX) + flush(pcX);
     // ping stops at the cache: it only gets the old answer.
-    const farX = 360, farW = 170;
-    body += its04Arrow(cacheX + cacheW + 2, cMid, farX - 6, cMid, id) + its04Cross(farX - 28, cMid);
-    body += its04Label(d.ping, (pcW + farX) / 2, cMid - 8, 'middle');
-    body += its04Box(d.old, farX, cMid - 32, farW, 64);
+    const oldH = its04BoxHeight(d.old, farW, g);
+    body += its04Arrow(cacheX + cacheW + 2, cMid, farX - 6, cMid, id) + its04Cross(farX - 34, cMid);
+    body += its04Label(d.ping, mid, cMid - 10, 'middle', labelMax, g);
+    body += its04Box(d.old, farX, cMid - oldH / 2, farW, oldH, g);
     // nslookup skips the cache and asks the DNS server itself.
+    const dnsH = its04BoxHeight({ title: d.dns }, farW, g);
     body += its04Arrow(pcW + 2, askY, farX - 4, askY, id) + its04Arrow(farX - 4, retY, pcW + 4, retY, id);
-    body += its04Label(d.nslookup, (pcW + farX) / 2, askY - 6, 'middle');
-    body += its04Box({ title: d.dns }, farX, (askY + retY) / 2 - 23, farW, 46);
-    body += its04Label(d.answer, (pcW + farX) / 2, retY + 18, 'middle');
-    // The Wi-Fi reach figure.
-    body += its04Heading(d.reachTitle, 560, top + 14) + its04Bands(664, top + 30 + 96 + 8, 1);
-    const bottom = Math.max(top + pcH, retY + 24, top + 30 + 96 + 8 + 10);
-    return its04Svg('names', layout, width, bottom + 4, body);
+    body += its04Label(d.nslookup, mid, askY - 8, 'middle', labelMax, g);
+    body += its04Box({ title: d.dns }, farX, (askY + retY) / 2 - dnsH / 2, farW, dnsH, g);
+    body += its04Label(d.answer, mid, retY + g.llh + 4, 'middle', labelMax, g);
+    // The Wi-Fi reach figure, centred under the flow.
+    const reachTop = Math.max(pcBottom, retY + g.llh + 10) + 26;
+    body += its04Heading(d.reachTitle, width / 2 - (d.reachTitle.length * g.title * g.charW) / 2, reachTop + g.title);
+    const bandsCy = reachTop + g.title + 16 + reachRadius;
+    body += its04Bands(width / 2, bandsCy, reachScale, g);
+    return its04Svg('names', layout, width, bandsCy + 14, body);
   }
 
   const bx = 40, bw = 270, trunkX = 16, cx = 160;
-  const pcBottom = cacheBottom + 62;
-  body += its04Box({ title: d.pc }, pcX, top, pcW, pcBottom - top) + its04Box(cache, cacheX, cacheY, cacheW, cacheH);
-  body += its04Broom(pcX + 14, cacheBottom + 26) + its04Arrow(pcX + 26, cacheBottom + 24, pcX + 26, cacheBottom + 2, id);
-  body += `<text class="its04-dg-mono" x="${pcX + 50}" y="${cacheBottom + 46}">${esc(d.flush)}</text>`;
-  let y = pcBottom + 34;
-  const oldH = its04BoxHeight(d.old, bw);
+  const pcBottom = cacheBottom + 72;
+  body += its04Box({ title: d.pc }, pcX, top, pcW, pcBottom - top, g) + its04Box(cache, cacheX, cacheY, cacheW, cacheH, g);
+  body += sweep(pcX) + flush(pcX);
+  const labelMax = its04Fit(bw, g);
+  let y = pcBottom + 40;
+  const oldH = its04BoxHeight(d.old, bw, g);
   const dnsBox = { title: d.dns, lines: [d.answer] };
-  const dnsH = its04BoxHeight(dnsBox, bw);
-  const oldMid = y + oldH / 2, dnsTop = y + oldH + 38, dnsMid = dnsTop + dnsH / 2;
+  const dnsH = its04BoxHeight(dnsBox, bw, g);
+  const oldMid = y + oldH / 2, dnsTop = y + oldH + 52, dnsMid = dnsTop + dnsH / 2;
   body += its04Line(trunkX, pcBottom, trunkX, dnsMid);
   body += its04Arrow(trunkX, oldMid, bx - 2, oldMid, id) + its04Cross(trunkX + 14, oldMid);
   body += its04Arrow(trunkX, dnsMid, bx - 2, dnsMid, id);
-  body += its04Label(d.ping, bx, y - 8) + its04Box(d.old, bx, y, bw, oldH);
-  body += its04Label(d.nslookup, bx, dnsTop - 8) + its04Box(dnsBox, bx, dnsTop, bw, dnsH);
-  y = dnsTop + dnsH + 28;
-  body += its04Heading(d.reachTitle, pcX, y + 14);
-  body += its04Bands(cx, y + 30 + 96 + 8, 1);
-  return its04Svg('names', layout, width, y + 30 + 96 + 8 + 14, body);
+  body += its04Label(d.ping, bx, y - 10, null, labelMax, g) + its04Box(d.old, bx, y, bw, oldH, g);
+  body += its04Label(d.nslookup, bx, dnsTop - 10, null, labelMax, g) + its04Box(dnsBox, bx, dnsTop, bw, dnsH, g);
+  y = dnsTop + dnsH + 30;
+  body += its04Heading(d.reachTitle, pcX, y + g.title);
+  const bandsCy = y + g.title + 16 + reachRadius;
+  body += its04Bands(cx, bandsCy, reachScale, g);
+  return its04Svg('names', layout, width, bandsCy + 14, body);
 }
 
 /* Diagram 5: inside or outside. */
 function its04InsideSvg(layout) {
   const d = ITS04_DIAGRAMS.inside;
+  const g = ITS04_DG[layout];
   const wide = layout === 'wide';
   const width = wide ? 768 : 320;
   let body = '';
-  // The three tick boxes for a domain join, drawn at (x, y).
-  const ticks = (x, y, colW, maxChars) => d.ticks.map((text, i) => {
-    const tx = wide ? x + i * (colW + 12) : x;
-    const ty = wide ? y : y + i * 44;
-    return `<rect class="its04-dg-check" x="${tx}" y="${ty}" width="18" height="18" rx="3"/>${its04Tick(tx + 3, ty + 10)}${its04TextLines(text, maxChars, tx + 28, ty + 14, null, 'its04-dg-label')}`;
-  }).join('');
+  // The three tick boxes for a domain join, drawn at (x, y): a row on a wide
+  // screen, a column on a phone. Returns the drawing and its height.
+  const ticks = (x, y, colW) => {
+    const max = its04Fit(colW - 28, g);
+    const rows = d.ticks.map((text) => its04Wrap(text, max).length);
+    const rowH = Math.max(...rows) * g.lh + 14;
+    const svg = d.ticks.map((text, i) => {
+      const tx = wide ? x + i * (colW + 12) : x;
+      const ty = wide ? y : y + rows.slice(0, i).reduce((sum, n) => sum + n * g.lh + 14, 0);
+      return `<rect class="its04-dg-check" x="${tx}" y="${ty}" width="18" height="18" rx="3"/>${its04Tick(tx + 3, ty + 10)}${its04TextLines(text, max, tx + 28, ty + 15, null, '', g)}`;
+    }).join('');
+    return { svg, h: wide ? rowH : rows.reduce((sum, n) => sum + n * g.lh + 14, 0) };
+  };
 
   if (wide) {
-    const laptopW = 140, gwX = 390, gwW = 200, offX = 630, offW = 138;
+    const laptopW = 170, gwX = 254, gwW = 240, offX = 578, offW = 190;
     const laptop = d.laptop, gw = d.gateway, office = d.office;
-    const lH = its04BoxHeight(laptop, laptopW), gH = its04BoxHeight(gw, gwW), oH = its04BoxHeight(office, offW);
+    const lH = its04BoxHeight(laptop, laptopW, g), gH = its04BoxHeight(gw, gwW, g), oH = its04BoxHeight(office, offW, g);
     const blockH = Math.max(lH, gH, oH);
-    const mid = 4 + 60 + blockH / 2;
-    body += `<ellipse class="its04-dg-cloud" cx="265" cy="${mid}" rx="85" ry="40"/>`;
+    const tunnelMax = its04Fit(offX - laptopW - 16, g);
+    const tunnelLines = its04Wrap(d.tunnel, tunnelMax).length;
+    const mid = 4 + tunnelLines * g.llh + 40 + blockH / 2;
+    const cloudCx = (laptopW + gwX) / 2;
     body += `<rect class="its04-dg-tunnel" x="${laptopW}" y="${mid - 11}" width="${offX - laptopW}" height="22" rx="11"/>`;
-    body += `<text class="its04-dg-label" x="265" y="${mid - 18}" text-anchor="middle">${esc(d.cloud)}</text>`;
-    body += its04Label(d.tunnel, (laptopW + offX) / 2, mid - 52, 'middle');
-    body += its04Box(laptop, 0, mid - lH / 2, laptopW, lH) + its04Box(gw, gwX, mid - gH / 2, gwW, gH) + its04Box(office, offX, mid - oH / 2, offW, oH);
-    const y2 = mid + blockH / 2 + 26;
-    body += its04Heading(d.joinHeading, 0, y2 + 14);
-    body += ticks(0, y2 + 30, 248, 27);
-    return its04Svg('inside', layout, width, y2 + 30 + 36 + 8, body);
+    body += `<ellipse class="its04-dg-cloud" cx="${cloudCx}" cy="${mid}" rx="40" ry="34"/>`;
+    body += `<text class="its01-dg-label its04-dg-label" x="${cloudCx}" y="${mid + 5}" text-anchor="middle">${esc(d.cloud)}</text>`;
+    body += its04Label(d.tunnel, (laptopW + offX) / 2, 4 + g.llh - 4, 'middle', tunnelMax, g);
+    body += its04Box(laptop, 0, mid - lH / 2, laptopW, lH, g) + its04Box(gw, gwX, mid - gH / 2, gwW, gH, g) + its04Box(office, offX, mid - oH / 2, offW, oH, g);
+    const y2 = mid + blockH / 2 + 28;
+    body += its04Heading(d.joinHeading, 0, y2 + g.title);
+    const row = ticks(0, y2 + g.title + 16, 248);
+    body += row.svg;
+    return its04Svg('inside', layout, width, y2 + g.title + 16 + row.h, body);
   }
 
   const x = 10, w = 300, cx = 160;
   let y = 4;
-  const lH = its04BoxHeight(d.laptop, w);
+  const lH = its04BoxHeight(d.laptop, w, g);
   const bandTop = y + lH;
-  const cloudCy = bandTop + 56;
-  const labelTop = cloudCy + 56;
-  const gwTop = labelTop + 84;
-  const gH = its04BoxHeight(d.gateway, w);
+  const cloudCy = bandTop + 50;
+  const tunnelMax = its04Fit(120, g);
+  const tunnelLines = its04Wrap(d.tunnel, tunnelMax).length;
+  const labelTop = cloudCy + 62;
+  const gwTop = labelTop + tunnelLines * g.llh + 16;
+  const gH = its04BoxHeight(d.gateway, w, g);
   const offTop = gwTop + gH + 30;
-  const oH = its04BoxHeight(d.office, w);
+  const oH = its04BoxHeight(d.office, w, g);
   body += `<ellipse class="its04-dg-cloud" cx="${cx}" cy="${cloudCy}" rx="80" ry="36"/>`;
   body += `<rect class="its04-dg-tunnel" x="${cx - 9}" y="${bandTop}" width="18" height="${offTop - bandTop}" rx="9"/>`;
-  body += `<text class="its04-dg-label" x="${cx - 18}" y="${cloudCy + 5}" text-anchor="end">${esc(d.cloud)}</text>`;
-  body += its04TextLines(d.tunnel, 16, cx + 20, labelTop + 4, null, 'its04-dg-label');
-  body += its04Box(d.laptop, x, y, w, lH) + its04Box(d.gateway, x, gwTop, w, gH) + its04Box(d.office, x, offTop, w, oH);
-  y = offTop + oH + 26;
-  body += its04Heading(d.joinHeading, x, y + 14);
-  body += ticks(x, y + 30, w, 30);
-  return its04Svg('inside', layout, width, y + 30 + 3 * 44 + 4, body);
+  body += `<text class="its01-dg-label its04-dg-label" x="${cx - 18}" y="${cloudCy + 5}" text-anchor="end">${esc(d.cloud)}</text>`;
+  body += its04Label(d.tunnel, cx + 20, labelTop + 4, null, tunnelMax, g);
+  body += its04Box(d.laptop, x, y, w, lH, g) + its04Box(d.gateway, x, gwTop, w, gH, g) + its04Box(d.office, x, offTop, w, oH, g);
+  y = offTop + oH + 28;
+  // The heading is wider than a phone at title size, so it wraps.
+  const headLines = its04Wrap(d.joinHeading, Math.floor(w / (g.title * g.charW)));
+  headLines.forEach((line, i) => { body += its04Heading(line, x, y + g.title + i * (g.title + 4)); });
+  const headH = g.title + (headLines.length - 1) * (g.title + 4);
+  const column = ticks(x, y + headH + 16, w);
+  body += column.svg;
+  return its04Svg('inside', layout, width, y + headH + 16 + column.h, body);
 }
 
 const ITS04_DIAGRAM_DRAW = { path: its04PathSvg, address: its04AddressSvg, ladder: its04LadderSvg, names: its04NamesSvg, inside: its04InsideSvg };
 
 // The readings point at their diagrams by number ("diagram 5"), so each
-// figure's visible heading carries its number.
+// figure's visible heading, drawn by the engine, carries its number.
 const ITS04_DIAGRAM_NUMBER = { path: 1, address: 2, ladder: 3, names: 4, inside: 5 };
-
-function its04Diagram(key) {
-  const d = ITS04_DIAGRAMS[key];
-  const draw = ITS04_DIAGRAM_DRAW[key];
-  if (!d || !draw) return '';
-  return `<figure class="its01-dg" data-its04-diagram="${esc(key)}">
-    <p class="its01-dg-heading">Diagram ${ITS04_DIAGRAM_NUMBER[key]} · ${esc(d.title)}</p>
-    ${draw('wide')}
-    ${draw('narrow')}
-    <p class="its01-sr-only" id="its04-dg-${esc(key)}-desc">${esc(its04DiagramWords(key))}</p>
-    ${d.caption ? `<figcaption>${esc(d.caption)}</figcaption>` : ''}
-  </figure>`;
-}
-
-/* ------------------------------------------------------------- Lessons */
-
-// Escaped text; **...** becomes emphasized text and `...` inline code. Both
-// run on the escaped text, so no markup gets in.
-function its04Text(text) {
-  return esc(text)
-    .replace(/`([^`]+)`/g, '<code class="its04-code">$1</code>')
-    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-}
-
-// An empty header cell (the row-label column) gets a hidden label, so a
-// screen reader doesn't meet an empty header.
-function its04Table(table) {
-  const caption = esc(table.caption);
-  const head = table.head.map((cell) => `<th scope="col">${cell ? esc(cell) : '<span class="its01-sr-only">Item</span>'}</th>`).join('');
-  const rows = table.rows.map((row) => `<tr>${row.map((cell) => `<td>${its04Text(cell)}</td>`).join('')}</tr>`).join('');
-  return `<div class="its10-table-wrap" tabindex="0" role="region" aria-label="${caption}"><table class="its10-table"><caption>${caption}</caption><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
-}
-
-function its04Blocks(blocks) {
-  return blocks.map((block) => {
-    if (block.h) return `<h4>${esc(itsLessonTitle(9, block.h))}</h4>`;
-    if (block.h5) return `<h5>${esc(block.h5)}</h5>`;
-    if (block.p) return `<p>${its04Text(block.p)}</p>`;
-    if (block.ul) return `<ul>${block.ul.map((item) => `<li>${its04Text(item)}</li>`).join('')}</ul>`;
-    if (block.ol) return `<ol>${block.ol.map((item) => `<li>${its04Text(item)}</li>`).join('')}</ol>`;
-    if (block.table) return its04Table(block.table);
-    if (block.diagram) return its04Diagram(block.diagram);
-    if (block.cardsort) return its04CardSort();
-    if (block.note) return `<div class="its01-note"><strong>${esc(block.note.title)}</strong>${[].concat(block.note.text).map((text) => `<p>${its04Text(text)}</p>`).join('')}</div>`;
-    return '';
-  }).join('');
-}
-
-function its04LessonCard(card) {
-  return `<details class="its01-lesson" data-its04-lesson="${esc(card.id)}" data-its04-reading="${esc(String(card.reading))}">
-    <summary><span class="its01-lesson-icon"><i class="${esc(card.icon)}" aria-hidden="true"></i></span><span><strong>Lesson ${esc(itsLessonNumber(9, card.reading))} · ${esc(card.heading)}</strong><small>${esc(card.minutesText)}</small></span><i class="ri-arrow-down-s-line its01-chevron" aria-hidden="true"></i></summary>
-    <div class="its01-lesson-body">
-      <h4>What You’ll Learn</h4>
-      <ul>${card.learn.map((item) => `<li>${its04Text(item)}</li>`).join('')}</ul>
-      ${itsBlocksWithReadings(card.blocks, its04Blocks, its04User, 'its-04')}
-      ${card.comingUp ? `<div class="its01-preview"><i class="ri-arrow-right-circle-line" aria-hidden="true"></i><span><strong>Coming up in your lab:</strong> ${esc(card.comingUp)}</span></div>` : ''}
-    </div>
-  </details>`;
-}
+const ITS04_DIAGRAM_HEADINGS = Object.fromEntries(Object.entries(ITS04_DIAGRAMS).map(([key, d]) => [key, { ...d, title: `Diagram ${ITS04_DIAGRAM_NUMBER[key]} · ${d.title}`, caption: d.caption || '' }]));
 
 /* ------------------------------------------------------ "Name it" card sort */
 
@@ -1057,40 +1022,40 @@ const ITS04_CARD_SORT = {
   cards: [
     { id: 'rj45', name: 'RJ45 on Cat 6', answer: 'Network cable or connector',
       desc: 'An eight-pin plug on twisted-pair cable.',
-      why: 'The office network cable: it carries 1 Gbps to 100 m (Table 2).' },
+      why: 'The office network cable: it carries 1 Gbps to 100 m (Table 2 on page 7 of this lesson).' },
     { id: 'usbc', name: 'USB-C', answer: 'Desk cable or connector',
       desc: 'A small oval plug on a laptop, phone or dock.',
-      why: 'A connector for a device at the desk. Not every USB-C port carries video (Table 2).' },
+      why: 'A connector for a device at the desk. Not every USB-C port carries video (Table 2 on page 7 of this lesson).' },
     { id: 'toner', name: 'Toner probe', answer: 'Tool',
       desc: 'A wand that finds which cable goes to which wall jack.',
-      why: 'Network Operations use it to find which cable in the closet goes to which wall jack (Table 3).' },
+      why: 'Network Operations use it to find which cable in the closet goes to which wall jack (Table 3 on page 8 of this lesson).' },
     { id: 'lc', name: 'LC fiber', answer: 'Network cable or connector',
       desc: 'A small, square, push-in connector on a glass cable.',
-      why: 'Fiber carries light, not electricity, and is not troubled by electrical interference (Table 2).' },
+      why: 'Fiber carries light, not electricity, and is not troubled by electrical interference (Table 2 on page 7 of this lesson).' },
     { id: 'hdmi', name: 'HDMI', answer: 'Desk cable or connector',
       desc: 'A wide, flat plug that carries picture and sound to a screen.',
-      why: 'A video cable for monitors and docks at the desk (Table 2).' },
+      why: 'A video cable for monitors and docks at the desk (Table 2 on page 7 of this lesson).' },
     { id: 'tester', name: 'Cable tester', answer: 'Tool',
       desc: 'Checks that every wire is connected, in the right order.',
-      why: 'Network Operations use it, and the result comes to you as evidence (Table 3).' },
+      why: 'Network Operations use it, and the result comes to you as evidence (Table 3 on page 8 of this lesson).' },
     { id: 'ftype', name: 'F-type on coax', answer: 'Network cable or connector',
       desc: 'A screw-on connector on a round cable.',
-      why: 'Coax with an F-type connector brings cable internet and TV into the building (Table 2).' },
+      why: 'Coax with an F-type connector brings cable internet and TV into the building (Table 2 on page 7 of this lesson).' },
     { id: 'displayport', name: 'DisplayPort', answer: 'Desk cable or connector',
       desc: 'A video plug with one cut corner.',
-      why: 'A video cable from a PC to a monitor (Table 2).' },
+      why: 'A video cable from a PC to a monitor (Table 2 on page 7 of this lesson).' },
     { id: 'punchdown', name: 'Punchdown tool', answer: 'Tool',
       desc: 'Presses wires into a patch panel or the back of a wall jack.',
-      why: 'Network Operations use it when they finish a cable at the closet or the jack (Table 3).' },
+      why: 'Network Operations use it when they finish a cable at the closet or the jack (Table 3 on page 8 of this lesson).' },
     { id: 'rj11', name: 'RJ11', answer: 'Network cable or connector',
       desc: 'A smaller plug than RJ45, with 2 to 4 wires.',
-      why: 'The phone-line plug, and DSL internet uses it (Table 2).' },
+      why: 'The phone-line plug, and DSL internet uses it (Table 2 on page 7 of this lesson).' },
     { id: 'lightning', name: 'Lightning', answer: 'Desk cable or connector',
       desc: 'A small charging and data plug on Apple phones.',
-      why: 'A connector for a device at the desk (Table 2).' },
+      why: 'A connector for a device at the desk (Table 2 on page 7 of this lesson).' },
     { id: 'analyzer', name: 'Wi-Fi analyzer', answer: 'Tool',
       desc: 'Shows nearby networks, their channels and their signal.',
-      why: 'Network Operations use it. The Wi-Fi details screen shows you the same facts for one laptop (Table 3).' },
+      why: 'Network Operations use it. The Wi-Fi details screen shows you the same facts for one laptop (Table 3 on page 8 of this lesson).' },
   ],
   // What each card really is, shown under a wrong box (spec 8.5: a wrong
   // drop explains, in one line, what the card really is).
@@ -1129,24 +1094,25 @@ const ITS04_SORT_ART = {
 
 /* ------------------------------------------------------- Knowledge checks */
 
-/* Two checks, each answered one question at a time. A right pick shows its why
- * line, a wrong pick shows its ifWrong line (never the right answer). ifWrong
- * is keyed by the choice's place in the data and has null on the right answer.
- * The choices are shuffled per student, per question and per attempt
- * (its04ChoiceOrder), so no line refers to a choice by its letter.
- *   - learn: six program questions, after Reading 3. Complete at 5 of 6.
- *   - aplus: ten questions on A+ Core 1 objectives 2.1, 2.2, 2.4, 2.5, 2.6,
- *     2.7, 2.8 and 3.2 (one each) and 5.5 (two), after Reading 5. Complete at
- *     7 of 10. */
+/* Steps 9.6 and 9.7, screens of their own (drawn by the engine). The student
+ * answers every question with no right/wrong feedback, submits, then sees every
+ * result at once: a right answer shows its why line, a wrong answer its
+ * ifWrong line, which never names or hints at the right answer. ifWrong has
+ * null on the right answer. The engine shuffles the questions and each
+ * question's choices on every attempt, so no line refers to a choice by its
+ * place. Answers are tracked by position, so a new question goes in the old
+ * one's place.
+ *   - learn (9.6): six program questions. Pass at 5 of 6 (70%).
+ *   - aplus (9.7): ten questions on A+ Core 1 objectives 2.1, 2.2, 2.4, 2.5,
+ *     2.6, 2.7, 2.8 and 3.2 (one each) and 5.5 (two). Pass at 7 of 10. */
 const ITS04_CHECKS = {
   learn: {
-    title: 'Learn It Knowledge Check',
-    intro: 'Six questions on this module’s lessons so far and on plain-language replies (Module 3): the connectivity checklist, reading command output, and what goes in a customer note. They are program checks, not A+ questions. It’s complete when 5 of your first answers are right. Retake it as often as you like.',
+    title: 'Knowledge Check',
     questions: [
       { q: 'A new starter says, “My computer says there’s no internet. The person next to me is fine.” What do you check first?',
         choices: ['The DNS servers in `ipconfig /all`', 'Whether there’s a link: the cable, the wall jack and the light next to the network port', 'The DHCP scope on the server', 'The proxy settings'], answer: 1,
-        why: 'The checklist starts with one-or-many (here, one) and then the link. With no link there is no address problem to look at yet (Lesson 9.3, Table 6).',
-        ifWrong: ['This comes later, once there’s a link and an address.', null, 'A scope is a many-users question, and it’s Server & Identity’s.', 'This comes later, once there’s a link and an address.'] },
+        why: 'The checklist starts with one-or-many (here, one) and then the link. With no link there is no address problem to look at yet (Table 7 in Lesson 9.3).',
+        ifWrong: ['The checklist asks other questions before this one.', null, 'A scope is a many-users question, and it’s Server & Identity’s.', 'The checklist asks other questions before this one.'] },
       { q: 'Four people on the same floor report “the internet is really slow” within ten minutes. What should you do?',
         choices: ['Work each ticket separately, oldest first', 'Link them to one parent ticket and escalate the parent with the area, the start time and the evidence', 'Restart the floor’s switch', 'Tell them to restart their laptops'], answer: 1,
         why: 'Many people in one place point at something shared. One parent carries the escalation and every update (Module 2’s linking, KB-0063 and KB-0108).',
@@ -1154,28 +1120,27 @@ const ITS04_CHECKS = {
       { q: 'You’re about to change a setting on a user’s PC. What do you do first?',
         choices: ['Change it and check whether it helps', 'Write down what the setting is now and tell the user what you’re about to change', 'Ask Tier 2 for permission', 'Restart the PC'], answer: 1,
         why: 'Recording the old value means you can put it back, and the next technician can see what changed. Telling the user is respect, and it stops surprises (Lesson 9.3).',
-        ifWrong: ['This loses the original value.', null, 'A Tier 1 change on the user’s own PC doesn’t need Tier 2.', 'A restart changes nothing about the setting.'] },
+        ifWrong: ['After a change like this, you may not be able to say how the PC was set before.', null, 'A Tier 1 change on the user’s own PC doesn’t need Tier 2.', 'A restart changes nothing about the setting.'] },
       { q: 'A user’s Teams calls break up and freeze, but web pages and email feel fine. Which network symptoms fit best?',
         choices: ['APIPA', 'Jitter and high latency', 'A DNS failure', 'A duplicate MAC address'], answer: 1,
         why: 'Voice and video need steady, fast replies. Replies that arrive late (latency) or unevenly (jitter) break up calls while a web page just loads a little slower (Lesson 9.3).',
-        ifWrong: ['With APIPA nothing works at all.', null, 'A DNS failure stops names from working, not calls from flowing.', 'A duplicate MAC is rare and drops the connection entirely.'] },
+        ifWrong: ['With APIPA the PC reaches other 169.254 devices on the same local network, nothing past the router, so web pages and email would fail too.', null, 'A DNS failure stops names from working, not calls from flowing.', 'A duplicate MAC is rare and drops the connection entirely.'] },
       { q: '`ping intranet.northstar.example` shows `[10.20.0.45]` and times out. `nslookup intranet.northstar.example` returns `10.20.0.50`. What’s most likely?',
         choices: ['The intranet server is down', 'The PC has an old answer cached, so `ipconfig /flushdns` should fix it', 'The DNS server is wrong', 'The network cable is faulty'], answer: 1,
-        why: '`ping` uses the PC’s cache; `nslookup` asks the DNS server. Two addresses for one name means the PC remembered an old one (Lesson 9.4, Table 7).',
-        ifWrong: ['This wouldn’t give two different addresses.', null, 'The DNS server gave the right, new address.', 'This wouldn’t give two different addresses.'] },
-      { q: 'Which line belongs in the **customer note**, not the work note?',
+        why: '`ping` uses the PC’s cache; `nslookup` asks the DNS server. Two addresses for one name means the PC remembered an old one (Lesson 9.4; Table 8 in Lesson 9.3).',
+        ifWrong: ['This wouldn’t give two different addresses.', null, 'The DNS server answered what it was asked. This choice doesn’t explain the timeout.', 'This wouldn’t give two different addresses.'] },
+      { q: 'Which line belongs in **Customer notes (Additional comments in ServiceNow)**, not the work note?',
         choices: ['“DHCP lease renewed; APIPA cleared; gateway 10.20.10.1 replies.”', '“Your computer hadn’t picked up its network address, so it couldn’t reach anything. It has one now, and everything’s working.”', '“Jack 2F-14 not patched at port 2-14.”', '“Escalated to Network Operations.”'], answer: 1,
-        why: 'A customer note says what happened in plain words and what happens next; the technical evidence goes in the work note (Lesson 9.5).',
+        why: 'A customer note greets the customer by name, states what happened in plain words, states what they need to do, if anything, and tells them what happens next. The technical evidence goes in the work note (Lesson 9.5).',
         ifWrong: ['This is evidence for the next technician.', null, 'This is evidence for the next technician.', 'This is part of the note’s Next action; the user hears “our network team will connect your desk’s socket”.'] },
     ],
   },
   aplus: {
-    title: 'A+ check (Core 1: 2.1, 2.2, 2.4, 2.5, 2.6, 2.7, 2.8, 3.2, 5.5)',
-    intro: 'Ten questions in the style of the A+ Core 1 exam, on networking: ports and protocols (2.1), wireless (2.2), VPN (2.4), hardware (2.5), IP addressing (2.6), internet connection types (2.7), network tools (2.8), cables and connectors (3.2) and troubleshooting network issues (5.5, two questions). It’s complete when 7 of your first answers are right. Retake it as often as you like.',
+    title: 'Knowledge Check',
     questions: [
       { q: 'A workstation shows the address 169.254.12.40. What does it mean?',
         choices: ['Someone set a static address', 'The PC couldn’t get an address from DHCP', 'The PC is using IPv6', 'The DNS server is wrong'], answer: 1,
-        why: '169.254.x.x is APIPA, the address Windows gives itself when no DHCP server answers (Lesson 9.2, Table 5).',
+        why: '169.254.x.x is APIPA, the address Windows gives itself when no DHCP server answers (Table 6 in Lesson 9.2).',
         ifWrong: ['A static address is whatever someone typed, and it’s rarely 169.254.', null, 'IPv6 addresses are written in hex with colons.', 'DNS problems don’t change the address.'] },
       { q: 'A user can reach a server by its IP address but not by its name. What’s the most likely cause?',
         choices: ['DHCP', 'DNS', 'A bad cable', 'The wrong subnet mask'], answer: 1,
@@ -1183,36 +1148,36 @@ const ITS04_CHECKS = {
         ifWrong: ['This would stop the address from working too.', null, 'This would stop the address from working too.', 'This would stop the address from working too.'] },
       { q: 'Which port does a Windows file share (SMB) use?',
         choices: ['443', '3389', '445', '53'], answer: 2,
-        why: 'SMB uses TCP 445, which is why `Test-NetConnection NS-FILE01 -Port 445` tells you whether the file service answers (Table 8; Module 7).',
+        why: 'SMB uses TCP 445, which is why `Test-NetConnection NS-FILE01 -Port 445` tells you whether the file service answers (Table 9 in Lesson 9.3; Module 7).',
         ifWrong: ['443 is HTTPS.', '3389 is Remote Desktop.', null, '53 is DNS.'] },
       { q: 'In a crowded office, a user’s Wi-Fi is slow on 2.4 GHz. The laptop and the access point both support 5 GHz. What should you recommend?',
         choices: ['Stay on 2.4 GHz for its range', 'Connect on the 5 GHz band', 'Switch to WEP', 'Turn off the firewall'], answer: 1,
-        why: '5 GHz has more channels and less interference; 2.4 GHz has only three that don’t overlap and shares the air with microwaves and Bluetooth (Table 9).',
+        why: '5 GHz has more channels and less interference; 2.4 GHz has only three that don’t overlap and shares the air with microwaves and Bluetooth (Table 11 in Lesson 9.4).',
         ifWrong: ['Range doesn’t help a crowded band.', null, 'WEP is broken security and changes nothing about speed.', 'The firewall isn’t the cause, and Tier 1 never turns it off.'] },
       { q: 'A new access point must go on a ceiling with no power outlet nearby. What lets it run from its network cable alone?',
         choices: ['A patch panel', 'Power over Ethernet (a PoE switch or injector)', 'A cable modem', 'A loopback plug'], answer: 1,
-        why: 'PoE sends power down the same cable as the data (Table 1).',
+        why: 'PoE sends power down the same cable as the data (Table 1 in Lesson 9.1).',
         ifWrong: ['A patch panel only connects cables.', null, 'A modem brings in the internet.', 'A loopback plug tests a port.'] },
       { q: 'Which is a **private** IPv4 address?',
         choices: ['8.8.8.8', '172.20.4.10', '169.254.10.5', '64.233.160.1'], answer: 1,
-        why: 'The private ranges are 10.x.x.x, 172.16–31.x.x and 192.168.x.x (Table 5).',
+        why: 'The private ranges are 10.x.x.x, 172.16–31.x.x and 192.168.x.x (Table 6 in Lesson 9.2).',
         ifWrong: ['This is a public internet address.', null, 'This is APIPA, not a range a network hands out.', 'This is a public internet address.'] },
       { q: 'A rural site has no cable or fiber. It gets internet through a fixed outdoor antenna pointed at the provider’s tower. Which connection type is this?',
         choices: ['DSL', 'Satellite', 'WISP', 'A cellular hotspot'], answer: 2,
-        why: 'A wireless internet service provider uses a fixed antenna aimed at its tower (Table 4).',
+        why: 'A wireless internet service provider uses a fixed antenna aimed at its tower (Table 4 in Lesson 9.1).',
         ifWrong: ['DSL uses the phone line.', 'Satellite uses a dish aimed at the sky.', null, 'A hotspot shares a phone’s cellular data.'] },
       { q: 'A technician needs to find which patch-panel port an unlabeled wall jack is wired to. Which tool is it?',
         choices: ['A loopback plug', 'A toner probe', 'A crimper', 'A Wi-Fi analyzer'], answer: 1,
-        why: 'A toner probe puts a tone on the cable at the jack and finds it in the closet (Table 3).',
+        why: 'A toner probe puts a tone on the cable at the jack and finds it in the closet (Table 3 in Lesson 9.1).',
         ifWrong: ['This tests a port.', null, 'This puts connectors on cables.', 'This shows wireless networks.'] },
       { q: 'A new cable run must carry 10 Gbps over 90 meters. Which cable meets it?',
         choices: ['Cat 5e', 'Cat 6', 'Cat 6a', 'RG6 coax'], answer: 2,
-        why: 'Cat 6a carries 10 Gbps to 100 m (Table 2).',
+        why: 'Cat 6a carries 10 Gbps to 100 m (Table 2 in Lesson 9.1).',
         ifWrong: ['Cat 5e tops out at 1 Gbps.', 'Cat 6 carries 10 Gbps only to about 55 m.', null, 'RG6 is for cable internet and TV.'] },
-      { q: 'A user works from home. Websites and email work, but the company intranet and file shares “can’t be found”. `ipconfig /all` shows the DNS server is 192.168.0.1. What should they do first?',
-        choices: ['Flush the DNS cache', 'Connect the company VPN', 'Release and renew the address', 'Rejoin the domain'], answer: 1,
-        why: 'At home the laptop uses the home router’s DNS, which doesn’t know company names. The VPN connects to the company network and brings company DNS with it (Lesson 9.5).',
-        ifWrong: ['The cache isn’t the problem: the home DNS never knew the names.', null, 'The home address is fine for the internet.', 'The laptop is still joined; it just can’t reach the company.'] },
+      { q: 'A sales rep will work from a hotel and worries that others on the hotel network could read company traffic. What protects it?',
+        choices: ['A longer password on the Windows account', 'An encrypted VPN tunnel to the company', 'A privacy filter fitted over the screen', 'A shielded network cable to the wall jack'], answer: 1,
+        why: 'A VPN builds an encrypted tunnel from the laptop to the company’s VPN gateway, so others on the hotel network cannot read what goes through it (Lesson 9.5).',
+        ifWrong: ['That guards the sign-in, not what travels across the network.', null, 'It stops people looking over a shoulder, not reading network traffic.', 'Shielding blocks electrical noise, not other people on a network.'] },
     ],
   },
 };
@@ -1235,8 +1200,10 @@ const ITS04_SOURCES = [
 // and the card sort's "complete" and its time, and whether the walkthrough was
 // started. Never answers or a score.
 const ITS04_STATE_ID = 'its04-page-v1';
-// Since 2026-11-27 Module 9's Prove It gates completion (the its04 Prove It
-// migration) and Lab 9.1 is Practice It. It keeps its course_module_labs
+// Students see the guided lab as Lab 9.8 and the practice tickets as Lab 9.9
+// (their steps on Module Home); the keys are older than that numbering. Since
+// 2026-11-27 Module 9's Prove It gates completion (the its04 Prove It
+// migration) and the guided lab is Practice It. It keeps its course_module_labs
 // row, so its walkthrough record still saves. The practice tickets lab has
 // its own lab key, and so has the Prove It.
 const ITS04_LAB1_KEY = 'lab-its-04-connectivity';
@@ -1244,7 +1211,7 @@ const ITS04_PRACTICE_KEY = 'lab-its-04-practice-tickets';
 const ITS04_PROVE_KEY = 'lab-its-04-prove-it';
 const ITS04_LAB_KEYS = [ITS04_LAB1_KEY, ITS04_PRACTICE_KEY, ITS04_PROVE_KEY];
 const ITS04_COACH_ID = 'hd-m04';
-const ITS04_LAB1_START = 'Start Lab 9.1 walkthrough';
+const ITS04_LAB1_START = 'Start Lab 9.8 walkthrough';
 
 const ITS04_DEFAULT_STATE = {
   consoleStarted: false, consoleCompleted: false,
@@ -1254,27 +1221,26 @@ const ITS04_DEFAULT_STATE = {
 };
 
 let its04State = null;
-// The readings' "Mark as done" keys are its-04-reading-<n> (itsReadingKey).
-const ITS04_READING_NUMBERS = itsReadingNumbersIn(ITS04_LESSONS.flatMap((lesson) => lesson.readings).flatMap((reading) => reading.blocks));
-let its04User = null;
-itsReadingsRegister('its-04', () => its04User, () => its04RefreshRail());
+// The engine reads and writes each reading's done date (its-04-reading-<n>) itself.
+const ITS04_CHECK_PASS_TENTHS = 7;
+// The card sort's saved completion fields (the checks' go to the engine below).
+const ITS04_SORT_SAVED = ['cardSortCompleted', 'cardSortCompletedAt'];
 
-function its04Load(user) {
-  // Check answers and card sort picks live in page memory: a different
-  // student signing in without a reload starts every one fresh.
+// Called by the engine on every draw (HdeskLearn: its page memory and the
+// check's confirmed state follow the student signed in). options.onResult
+// hears a resend of this browser's unconfirmed save (LabRuntime.loadCaseState).
+function its04Load(user, options) {
+  // Card sort picks live in page memory: a different student signing in
+  // without a reload starts them fresh.
   const userId = user && user.userId;
-  if (userId !== its04CheckAnswersUser) {
-    its04CheckAnswersUser = userId;
-    Object.keys(its04CheckAnswers).forEach((key) => {
-      its04CheckAnswers[key] = {};
-      its04CheckPicks[key] = {};
-      its04CheckAttempt[key] = 0;
-    });
-    Object.keys(its04CheckSaveFailed).forEach((key) => { its04CheckSaveFailed[key] = false; its04CheckSaving[key] = false; });
+  if (userId !== its04SortUser) {
+    its04SortUser = userId;
     its04SortPicks = {};
+    its04SortFailed = false;
+    its04SortSaving = false;
+    its04SortSaveToken += 1;
   }
-  its04User = user;
-  its04State = LabRuntime.loadCaseState(ITS04_STATE_ID, 'its-04', user, ITS04_DEFAULT_STATE);
+  its04State = LabRuntime.loadCaseState(ITS04_STATE_ID, 'its-04', user, ITS04_DEFAULT_STATE, options);
   // The simulator's popup message is the only way a walkthrough is recorded;
   // a return by link only shows that it wasn't (see itsNoteCoachReturn).
   itsNoteCoachReturn(user, ITS04_COACH_ID, [ITS04_LAB1_KEY]);
@@ -1282,168 +1248,29 @@ function its04Load(user) {
   return its04State;
 }
 
+// With onResult, the caller hears whether the account saved it (the engine's check save).
 function its04Save(onResult) {
-  if (its04User && its04State) LabRuntime.saveCaseState(ITS04_STATE_ID, 'its-04', its04User, its04State, onResult ? { onResult } : {});
+  const user = its04Learn.user;
+  if (user && its04State) LabRuntime.saveCaseState(ITS04_STATE_ID, 'its-04', user, its04State, onResult ? { onResult } : {});
 }
 
-function its04Day(iso) {
-  const date = iso ? new Date(iso) : null;
-  return date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '';
-}
-
-// A lab's minutes, from the course data (LABS in portal/data.js).
-function its04LabMinutes(labKey) {
-  const lab = typeof LABS !== 'undefined' ? LABS.find((item) => item.key === labKey) : null;
-  return lab && lab.instructionalMinutes ? lab.instructionalMinutes : 0;
-}
-
-/* ------------------------------------------------------- Knowledge checks */
-
-/* One question at a time, as on Module 1. A wrong pick shows why that choice is
- * wrong, never the right answer, and the student picks again. A right pick
- * shows the Why. Only the first pick on each question counts. A check is
- * complete the first time a full pass of first picks is 70% or more (whole
- * numbers only: correct x 10 >= total x 7), so 5 of 6 on the Learn It check
- * and 7 of 10 on the A+ check. Once complete it stays complete; Start again is
- * a retake. No lab attempt, no lab key, gates nothing. */
-const ITS04_LETTERS = ['A', 'B', 'C', 'D'];
-const ITS04_CHECK_PASS_TENTHS = 7;
-// The saved completion fields for each check, and for the card sort.
-const ITS04_CHECK_SAVED = {
-  learn: ['learnCheckCompleted', 'learnCheckCompletedAt'],
-  aplus: ['aplusCheckCompleted', 'aplusCheckCompletedAt'],
-  sort: ['cardSortCompleted', 'cardSortCompletedAt'],
-};
-
-// This page's picks, by check, kept in page memory only (a reload starts
-// every check again), by the choice's place in the data (not the place shown):
-//   its04CheckAnswers: { questionIndex: the first pick }, the one that counts.
-//   its04CheckPicks: { questionIndex: [every pick, in order] }.
-//   its04CheckAttempt: how many times the check was started again; it is part
-//   of the shuffle, so a retake shows the choices in a new order.
-//   its04SortPicks: { cardId: [every box picked, in order] } for the card sort.
-const its04CheckAnswers = { learn: {}, aplus: {} };
-const its04CheckPicks = { learn: {}, aplus: {} };
-// Activities whose completion the account reported it didn't save (page memory).
-const its04CheckSaveFailed = { learn: false, aplus: false, sort: false };
-// True while a passing check's save is still on its way. Start again is off
-// until it settles, so a failed save can still offer Try again.
-const its04CheckSaving = { learn: false, aplus: false, sort: false };
-const its04CheckAttempt = { learn: 0, aplus: 0 };
-let its04SortPicks = {};
-let its04CheckAnswersUser = null;
-
-// The order a student sees a question's choices in: shuffled from their
-// anonymous id, the check, the question and the attempt, so it differs between
-// students and between retakes, and stays the same for one student on every
-// redraw and reload of the same attempt.
-function its04ChoiceOrder(checkId, index) {
-  const question = ITS04_CHECKS[checkId].questions[index];
-  const seed = `${its04User ? LabRuntime.anonymousStudentId(its04User) : ''}|its-04|${checkId}|${index}|${its04CheckAttempt[checkId]}`;
-  let n = 2166136261;
-  for (const ch of seed) n = Math.imul(n ^ ch.charCodeAt(0), 16777619) >>> 0;
-  const order = question.choices.map((_, c) => c);
-  for (let i = order.length - 1; i > 0; i -= 1) {
-    n = (Math.imul(n, 1664525) + 1013904223) >>> 0;
-    const j = Math.floor((n / 4294967296) * (i + 1));
-    [order[i], order[j]] = [order[j], order[i]];
-  }
-  return order;
-}
-
-// Every question has a first pick: a full pass, ready to count.
-function its04CheckDone(checkId) {
-  return ITS04_CHECKS[checkId].questions.every((_, i) => Object.prototype.hasOwnProperty.call(its04CheckAnswers[checkId], i));
-}
-function its04CheckRightCount(checkId) {
-  return ITS04_CHECKS[checkId].questions.filter((question, i) => its04CheckAnswers[checkId][i] === question.answer).length;
-}
-// Whole numbers only, so 6 of 10 (60%) or 4 of 6 (66.7%) can never round
-// up to a pass.
-function its04CheckPassed(checkId) {
-  const total = ITS04_CHECKS[checkId].questions.length;
-  return its04CheckRightCount(checkId) * 10 >= total * ITS04_CHECK_PASS_TENTHS;
-}
-// How many first picks a full pass needs.
-function its04CheckNeeded(checkId) {
-  return Math.ceil((ITS04_CHECKS[checkId].questions.length * ITS04_CHECK_PASS_TENTHS) / 10);
-}
-// A check or the card sort is saved as complete.
-function its04CheckCompleted(checkId) {
-  return Boolean(its04State && its04State[ITS04_CHECK_SAVED[checkId][0]] === true);
-}
-// The card sort is done once every card is in its right box.
-function its04SortDone() {
-  return ITS04_CARD_SORT.cards.every((card) => (its04SortPicks[card.id] || []).includes(card.answer));
-}
-// An activity ready to save: a full passing check, or a finished card sort.
-function its04Ready(checkId) {
-  return checkId === 'sort' ? its04SortDone() : its04CheckDone(checkId) && its04CheckPassed(checkId);
-}
-
-function its04CheckQuestion(checkId, question, index) {
-  const picks = its04CheckPicks[checkId][index] || [];
-  const last = picks.length ? picks[picks.length - 1] : undefined;
-  const settled = picks.includes(question.answer);
-  // A right pick after a wrong first pick is right but doesn't count.
-  const late = settled && picks[0] !== question.answer;
-  // Only the student's own picks are marked: a wrong pick never marks or
-  // names the right answer. data-choice stays the data index; the letter
-  // comes from the place the choice is shown in.
-  const choices = its04ChoiceOrder(checkId, index).map((c, place) => {
-    const picked = picks.includes(c);
-    const cls = picked ? (c === question.answer ? ` is-answer${late ? ' is-late' : ''}` : ' is-wrong') : '';
-    return `<button type="button" class="its01-choice${cls}" data-its04-answer data-check="${checkId}" data-q="${index}" data-choice="${c}" aria-pressed="${picked}" ${settled || picked ? 'disabled' : ''}><span>${ITS04_LETTERS[place]}</span> ${its04Text(question.choices[c])}</button>`;
-  }).join('');
-  const why = settled && question.why ? `<p class="its01-check-why">${its04Text(question.why)}</p>` : '';
-  const reason = !settled && last !== undefined && question.ifWrong && question.ifWrong[last] ? ` Here’s why: ${its04Text(question.ifWrong[last])}` : '';
-  const feedback = last === undefined ? ''
-    : settled
-      ? (late
-        ? `<p class="its01-check-result is-late"><i class="ri-check-line" aria-hidden="true"></i> <strong>Right, but not counted.</strong> Your first answer was wrong, so this one doesn’t count. You can retake the check.</p>${why}`
-        : `<p class="its01-check-result is-right"><i class="ri-check-line" aria-hidden="true"></i> <strong>Correct.</strong></p>${why}`)
-      : `<p class="its01-check-result is-wrong"><i class="ri-close-line" aria-hidden="true"></i> <strong>Not quite.</strong>${reason} This one won’t count; you can retake the check.</p>`;
-  return `<li class="its01-check-q">
-    <p class="its01-check-prompt" id="its04-${checkId}-q${index}">${its04Text(question.q)}</p>
-    <div class="its01-choices" role="group" aria-labelledby="its04-${checkId}-q${index}">${choices}</div>
-    <div class="its01-check-feedback" id="its04-${checkId}-q${index}-feedback" tabindex="-1" aria-live="polite">${feedback}</div>
-  </li>`;
-}
-
-// The status line: a completion the account didn't save asks to try the save
-// again; a failed full pass asks for a retake (no score shown); otherwise a
-// saved completion shows with its date.
-function its04CheckFooter(checkId) {
-  const anyAnswered = Object.keys(its04CheckAnswers[checkId]).length > 0;
-  const reset = anyAnswered ? `<button type="button" class="its01-check-reset" data-its04-check-reset="${checkId}"${its04CheckSaving[checkId] ? ' disabled' : ''}><i class="ri-restart-line" aria-hidden="true"></i> Start again</button>` : '';
-  const saveFailed = its04CheckSaveFailed[checkId] && its04CheckDone(checkId) && its04CheckPassed(checkId);
-  const retry = saveFailed ? `<button type="button" class="its01-check-reset" data-its04-check-retry="${checkId}"><i class="ri-refresh-line" aria-hidden="true"></i> Try again</button>` : '';
-  let status = '';
-  if (saveFailed) {
-    status = '<i class="ri-error-warning-line" aria-hidden="true"></i> Your result didn’t save. Try again.';
-  } else if (its04CheckDone(checkId) && !its04CheckPassed(checkId)) {
-    status = `${its04CheckRightCount(checkId)} of ${ITS04_CHECKS[checkId].questions.length} first answers right; you need ${its04CheckNeeded(checkId)}. Press Start again to retake the check.`;
-  } else if (its04CheckCompleted(checkId)) {
-    const day = its04Day(its04State[ITS04_CHECK_SAVED[checkId][1]]);
-    status = `<i class="ri-check-line" aria-hidden="true"></i> ${esc(ITS04_CHECKS[checkId].title)} complete${day ? ` (${esc(day)})` : ''}. You can retake it any time.`;
-  }
-  return `<div class="its01-check-footer" data-its04-check-footer="${checkId}"><p class="its01-check-status" role="status" tabindex="-1">${status}</p><span class="its01-check-actions">${retry}${reset}</span></div>`;
-}
-
-function its04Check(checkId) {
-  const check = ITS04_CHECKS[checkId];
-  return `<div class="its01-check" data-its04-check="${checkId}" id="its04-check-${checkId}">
-    <h3>${esc(check.title)}</h3>
-    <p class="its01-instruction">${esc(check.intro)}</p>
-    <p class="its01-instruction">Choose an answer. A wrong answer tells you why it’s wrong, and you try again; a right one tells you why it’s right. Your first answer to each question is the one that counts. Not graded: your answers aren’t sent to your instructor, and only that you completed the check is saved to your account.</p>
-    <ol class="its01-check-list">${check.questions.map((question, i) => its04CheckQuestion(checkId, question, i)).join('')}</ol>
-    ${its04CheckFooter(checkId)}
-  </div>`;
+// The "Name it" card sort's saved "complete" (and its time), read by its status line.
+function its04SortCompleted() {
+  return Boolean(its04State && its04State[ITS04_SORT_SAVED[0]] === true);
 }
 
 // One card of the card sort: its name and one line about it, then one row of
 // box buttons. A wrong box says why and the student picks again; the right
-// box shows the card's line and settles it. Feedback only, no score.
+// box shows the card's line and settles it. Feedback only, no score. The picks
+// are page memory (a different student signing in starts fresh); a finished
+// sort saves its "complete".
+let its04SortPicks = {};
+let its04SortUser = null;
+// True once the account reported it didn't save the finished sort; True while a save is on its way.
+let its04SortFailed = false;
+let its04SortSaving = false;
+// Counts sort saves (and changes of student): only the newest save clears its04SortSaving.
+let its04SortSaveToken = 0;
 function its04SortCard(card) {
   const picks = its04SortPicks[card.id] || [];
   const last = picks.length ? picks[picks.length - 1] : undefined;
@@ -1456,34 +1283,38 @@ function its04SortCard(card) {
   }).join('');
   const feedback = last === undefined ? ''
     : settled
-      ? `<p class="its01-check-result is-right"><i class="ri-check-line" aria-hidden="true"></i> <strong>Right box: ${esc(card.answer)}.</strong></p><p class="its01-check-why">${esc(card.why)}</p>`
-      : `<p class="its01-check-result is-wrong"><i class="ri-close-line" aria-hidden="true"></i> <strong>Not this box.</strong> Try another.</p><p class="its01-check-why">${esc(ITS04_CARD_SORT.whyNot[last] || '')} ${esc(ITS04_CARD_SORT.really[card.id] || '')}</p>`;
+      ? `<p class="its01-check-result is-right"><i class="ri-check-line" aria-hidden="true"></i> <strong>Right.</strong></p><p class="its01-check-why">${esc(card.why)}</p>`
+      : `<p class="its01-check-result is-wrong"><i class="ri-close-line" aria-hidden="true"></i> <strong>Not quite.</strong> Try another.</p><p class="its01-check-why">${esc(ITS04_CARD_SORT.whyNot[last] || '')} ${esc(ITS04_CARD_SORT.really[card.id] || '')}</p>`;
   const art = ITS04_SORT_ART[card.id];
   return `<li class="its02-sort-card">
     ${art ? `<svg class="its04-sort-art" viewBox="0 0 64 40" aria-hidden="true" focusable="false">${art}</svg>` : ''}
     <p class="its01-check-prompt" id="${lid}">${esc(card.name)}</p>
     <p class="its04-sort-desc">${esc(card.desc)}</p>
     <div class="its02-sort-boxes" role="group" aria-labelledby="${lid}">${buttons}</div>
-    <div class="its01-check-feedback" id="${lid}-feedback" tabindex="-1" aria-live="polite">${feedback}</div>
+    <div class="its01-check-feedback" id="${lid}-feedback" data-k="sort-${esc(card.id)}" tabindex="-1" aria-live="polite">${feedback}</div>
   </li>`;
 }
 
-// The card sort's status line: the same kinds as a check's, with no score.
+const its04Day = (iso) => HdeskLearn.day(iso);
+
+// The card sort's status line: a finished sort that didn't save asks to try
+// again; a saved one shows its date. No score.
 function its04SortFooter() {
   const anyAnswered = Object.keys(its04SortPicks).length > 0;
-  const reset = anyAnswered ? '<button type="button" class="its01-check-reset" data-its04-sort-reset' + (its04CheckSaving.sort ? ' disabled' : '') + '><i class="ri-restart-line" aria-hidden="true"></i> Start again</button>' : '';
-  const saveFailed = its04CheckSaveFailed.sort && its04SortDone();
-  const retry = saveFailed ? '<button type="button" class="its01-check-reset" data-its04-check-retry="sort"><i class="ri-refresh-line" aria-hidden="true"></i> Try again</button>' : '';
+  const reset = anyAnswered ? `<button type="button" class="its01-check-reset" data-its04-sort-reset data-k="sort-reset"${its04SortSaving ? ' disabled' : ''}><i class="ri-restart-line" aria-hidden="true"></i> Start again</button>` : '';
+  const saveFailed = its04SortFailed && its04SortDone();
+  const retry = saveFailed ? '<button type="button" class="its01-check-reset" data-its04-sort-retry data-k="sort-retry"><i class="ri-refresh-line" aria-hidden="true"></i> Try again</button>' : '';
   let status = '';
   if (saveFailed) {
     status = '<i class="ri-error-warning-line" aria-hidden="true"></i> Your result didn’t save. Try again.';
-  } else if (its04CheckCompleted('sort')) {
-    const day = its04Day(its04State[ITS04_CHECK_SAVED.sort[1]]);
+  } else if (its04SortCompleted()) {
+    const day = its04Day(its04State[ITS04_SORT_SAVED[1]]);
     status = `<i class="ri-check-line" aria-hidden="true"></i> ${esc(ITS04_CARD_SORT.title)} complete${day ? ` (${esc(day)})` : ''}. You can do it again any time.`;
   }
-  return `<div class="its01-check-footer" data-its04-check-footer="sort"><p class="its01-check-status" role="status" tabindex="-1">${status}</p><span class="its01-check-actions">${retry}${reset}</span></div>`;
+  return `<div class="its01-check-footer" data-live="sort-status"><p class="its01-check-status" role="status" tabindex="-1" data-k="sort-status">${status}</p><span class="its01-check-actions">${retry}${reset}</span></div>`;
 }
 
+// The card sort part (Lesson 9.1, page 10): drawn in place of its block.
 function its04CardSort() {
   return `<div class="its01-check its02-sort" data-its04-cardsort id="its04-cardsort">
     <h3>${esc(ITS04_CARD_SORT.title)}</h3>
@@ -1493,42 +1324,76 @@ function its04CardSort() {
   </div>`;
 }
 
-/* ------------------------------------------------------------- Sections */
-
-// Each check sits right after the reading card it follows (as on Module 1's
-// page), outside the card, so a rail link to it never lands inside a closed
-// card. The Learn It check comes after Reading 3 and the A+ check after
-// Reading 5.
-const ITS04_CHECK_AFTER_READING = { 3: ['learn'], 5: ['aplus'] };
-
-function its04Learn() {
-  return `<section class="its01-section" id="its04-lessons" aria-labelledby="its04-lessons-title">
-    <div class="its01-section-heading"><span>L</span><div><p class="its01-kicker">Learn It</p><h2 id="its04-lessons-title">Lessons 9.1 to 9.5</h2></div></div>
-    <p class="its01-instruction">Lessons 9.1 and 9.2 share their time. Open each lesson for its text, tables and diagram. The Name it card sort is in Lesson 9.1. The Learn It check comes after Lesson 9.3, and the A+ check after Lesson 9.5.</p>
-    ${its04Cards().map((card) => `<div class="its01-lesson-grid">${its04LessonCard(card)}</div>${(ITS04_CHECK_AFTER_READING[card.reading] || []).map(its04Check).join('')}`).join('')}
-  </section>`;
+// A box picked for a card. A finished sort saves "complete" (and its time) once.
+function its04Sort(cardId, bucket) {
+  const card = ITS04_CARD_SORT.cards.find((c) => c.id === cardId);
+  if (!card || !ITS04_CARD_SORT.buckets.includes(bucket)) return;
+  const picks = its04SortPicks[cardId] || [];
+  if (picks.includes(card.answer) || picks.includes(bucket)) return;
+  its04SortPicks[cardId] = picks.concat(bucket);
+  if (its04State && its04SortDone() && !its04SortCompleted()) its04SaveSort();
+  its04Learn.draw(`sort-${cardId}`);
 }
 
-// Lab 9.1: the hd-m04 coach on two tickets (HD-2212 and HD-2213) and a
+function its04SortDone() {
+  return ITS04_CARD_SORT.cards.every((card) => (its04SortPicks[card.id] || []).includes(card.answer));
+}
+
+// Ticks the sort and saves it. Only an explicit false from the save takes the
+// tick off again (an unknown result leaves it), and only if the same student
+// still has the same completion (matched by its time, not by object).
+// fromRetry: a failed retry puts focus back on Try again.
+function its04SaveSort(fromRetry) {
+  const [done, doneAt] = ITS04_SORT_SAVED;
+  const userId = its04Learn.user && its04Learn.user.userId;
+  const at = new Date().toISOString();
+  its04State[done] = true;
+  its04State[doneAt] = at;
+  its04SortFailed = false;
+  its04SortSaving = true;
+  const token = ++its04SortSaveToken;
+  its04Save((ok) => {
+    // The newest save releases the flag even after a sign-out; a change of
+    // student bumps the token, so an older student's save never does.
+    if (token === its04SortSaveToken) its04SortSaving = false;
+    const state = its04State;
+    if (ok !== false || !state || !its04Learn.user || its04Learn.user.userId !== userId || state[doneAt] !== at) { its04Learn.draw(); return; }
+    state[done] = false;
+    state[doneAt] = null;
+    its04SortFailed = true;
+    its04Save();
+    its04Learn.draw(fromRetry ? 'sort-retry' : undefined);
+  });
+}
+
+// Start again on the card sort: every card goes back to no box.
+function its04ResetSort() {
+  if (its04SortSaving) return;
+  its04SortPicks = {};
+  its04SortFailed = false;
+  its04Learn.draw('sort-reset');
+}
+
+// Lab 9.8: the hd-m04 coach on two tickets (HD-2212 and HD-2213) and a
 // request (SR-2222, RITM0010164) in the IT Service Desk simulator
 // (ui/helpdesk-coaches.js). Feedback only: no score.
 function its04Lab1() {
-  const button = itsWalkthroughButton(its04User, [ITS04_LAB1_KEY]);
+  const user = its04Learn.user;
+  const button = itsWalkthroughButton(user, [ITS04_LAB1_KEY]);
   return `<section class="its01-section its01-lab-section" id="its04-lab-9-1" aria-labelledby="its04-lab-9-1-title">
     <div class="its01-section-heading"><span>1</span><div><p class="its01-kicker">Practice It · coached</p><h2 id="its04-lab-9-1-title">${esc(itsLabTitle(ITS04_LAB1_KEY))}</h2></div></div>
-    <p class="its01-instruction">${its04Text('It is Thursday morning at the Service Desk. In the IT Service Desk simulator you work two calls and a request with the connectivity checklist. Part A is INC0010523: Jonah Pryce started today in Purchasing, and his desk PC says there’s no internet. You find out whether it is one person or many, check the link, read the floor 2 network closet, move him to a working jack, renew his address, test the path and the services, and hand the dead jack to Network Operations. Part B is INC0010524: Farah Qureshi’s docked laptop can’t open the intranet, though the person beside her can. You read both adapters and the Wi-Fi, compare `ping` with `nslookup`, find this morning’s change, clear the old answer and prove the fix. Part C is RITM0010164: you join Kenji Watanabe’s new laptop to the domain with the provisioning account, in the Logistics OU, and check it in Active Directory. A coach guides you through each step.')}</p>
+    <p class="its01-instruction">${HdeskLearn.text('It is Thursday morning at the Service Desk. In the IT Service Desk simulator you work two calls and a request with the connectivity checklist. Part A is INC0010523: Jonah Pryce started today in Purchasing, and his desk PC says there’s no internet. You find out whether it is one person or many, check the link, read the floor 2 network closet, move him to a working jack, renew his address, test the path and the services, and hand the dead jack to Network Operations. Part B is INC0010524: Farah Qureshi’s docked laptop can’t open the intranet, though the person beside her can. You read both adapters and the Wi-Fi, compare `ping` with `nslookup`, find this morning’s change, clear the old answer and prove the fix. Part C is RITM0010164: you join Kenji Watanabe’s new laptop to the domain with the provisioning account, in the Logistics OU, and check it in Active Directory. A coach guides you through each step.')}</p>
     <p class="its01-instruction">The coach names the goal of each typed step; open Show me the command if you need it. Practice: not graded. Feedback only, no score.</p>
-    <p class="its01-instruction" data-its04-lab-minutes>Time: ${formatInstructionalMinutes(its04LabMinutes(ITS04_LAB1_KEY))}</p>
-    <a class="itsw-evidence-button" data-its04-console-launch href="${esc(itsCoachLaunchHref(ITS04_COACH_ID, its04User))}" target="_blank" rel="opener">
+    <a class="itsw-evidence-button" data-its04-console-launch href="${esc(itsCoachLaunchHref(ITS04_COACH_ID, user))}" target="_blank" rel="opener">
       <i class="${button.icon}" aria-hidden="true"></i> ${{ redo: 'Redo the walkthrough', review: 'Review the walkthrough', start: ITS04_LAB1_START }[button.mode]}
     </a>
-    ${itsWalkthroughNoticeHtml(its04User, ITS04_COACH_ID, [ITS04_LAB1_KEY], ITS04_LAB1_START)}
-    ${itsLabStatusHtml(its04User, ITS04_LAB1_KEY, { label: 'Lab 9.1', prefix: 'its01', pendingText: 'Complete the guided walkthrough in the simulator to finish this lab.' })}
-    ${itsRedoNoticeHtml(its04User, [{ key: ITS04_LAB1_KEY, action: 'Run the walkthrough again to resubmit this lab.' }])}
+    ${itsWalkthroughNoticeHtml(user, ITS04_COACH_ID, [ITS04_LAB1_KEY], ITS04_LAB1_START)}
+    ${itsLabStatusHtml(user, ITS04_LAB1_KEY, { label: 'Lab 9.8', prefix: 'its01', pendingText: 'Complete the guided walkthrough in the simulator to finish this lab.' })}
+    ${itsRedoNoticeHtml(user, [{ key: ITS04_LAB1_KEY, action: 'Run the walkthrough again to resubmit this lab.' }])}
   </section>`;
 }
 
-// Lab 9.2, the module's five unguided tickets, not graded: the simulator opens
+// Lab 9.9, the module's five unguided tickets, not graded: the simulator opens
 // just these tickets in their own saved shift (?practice=its-04,
 // ui/helpdesk.js), with feedback but no score. Opened with an opener, so once
 // all five are done the simulator can report it (its04ReceivePracticeCompletion).
@@ -1537,42 +1402,23 @@ function its04PracticeTicketsHref(user) {
   return `${SIM_ORIGIN}?practice=its-04&student=${encodeURIComponent(student)}#/helpdesk/tickets`;
 }
 function its04PracticeTickets() {
+  const user = its04Learn.user;
   return `<section class="its01-section its01-lab-section" id="its04-lab-9-2" aria-labelledby="its04-lab-9-2-title">
     <div class="its01-section-heading"><span>2</span><div><p class="its01-kicker">Practice It · on your own</p><h2 id="its04-lab-9-2-title">${esc(itsLabTitle(ITS04_PRACTICE_KEY))}</h2></div></div>
     <p class="its01-instruction">Five tickets on your own in the IT Service Desk simulator, in the same queue: 9-A, Teams calls that keep breaking up; 9-B, the internet crawling for a whole site (it arrives with three more tickets about it); 9-C, a new starter’s laptop that won’t join the domain; 9-D, a phone that won’t connect to the work Wi-Fi; 9-E, a remote worker who can’t open the Sales drive from home. Work each to Resolved (or handed to the right team), with “Check my work” feedback and no score.</p>
-    <p class="its01-instruction">Practice: not graded. Your answers aren’t sent. Finish all five tickets: work each one to Resolved, or hand it to the right team, and give it your work note. Check my work shows what is still missing. The simulator then tells this page, and your account records that you completed Lab 9.2.</p>
-    <p class="its01-instruction" data-its04-lab-minutes>Time: ${formatInstructionalMinutes(its04LabMinutes(ITS04_PRACTICE_KEY))}</p>
-    <a class="itsw-evidence-button" data-its04-practice-launch href="${esc(its04PracticeTicketsHref(its04User))}" target="_blank" rel="opener">
+    <p class="its01-instruction">Practice: not graded. Your answers aren’t sent. Finish all five tickets: work each one to Resolved, or hand it to the right team, and give it your work note. Check my work shows what is still missing. The simulator then tells this page, and your account records that you completed Lab 9.9.</p>
+    <a class="itsw-evidence-button" data-its04-practice-launch href="${esc(its04PracticeTicketsHref(user))}" target="_blank" rel="opener">
       <i class="ri-play-list-line" aria-hidden="true"></i> Open the practice tickets
     </a>
-    ${itsLabStatusHtml(its04User, ITS04_PRACTICE_KEY, { label: 'Lab 9.2', prefix: 'its01', pendingText: 'Finish all five tickets: work each to Resolved, or hand it to the right team, and give it your work note.' })}
+    ${itsLabStatusHtml(user, ITS04_PRACTICE_KEY, { label: 'Lab 9.9', prefix: 'its01', pendingText: 'Finish all five tickets: work each to Resolved, or hand it to the right team, and give it your work note.' })}
   </section>`;
 }
 
-// Module 9's Prove It, on Module 8's pattern: a new ticket in the simulator
-// (the its-04 Prove shift, itsProveLaunchHref), reviewed by the instructor.
-// Practice It is recommended first, never required. A submitted attempt has
-// nothing left to open. What it shows comes from the server's attempt
-// (itsLabStatus); the simulator reports back by message (itsProveReceiveMessage).
-function its04Prove() {
-  const user = its04User;
-  const returned = itsLabReturned(user, ITS04_PROVE_KEY);
-  return `<section class="its01-section its01-lab-section" id="its04-prove-it" aria-labelledby="its04-prove-it-title">
-    <div class="its01-section-heading"><span>3</span><div><p class="its01-kicker">Prove It · Assessment Lab · instructor reviewed</p><h2 id="its04-prove-it-title">${esc(itsLabTitle(ITS04_PROVE_KEY))}</h2></div></div>
-    <p class="its01-instruction">Work a new ticket on your own in the IT Service Desk simulator: no coach, no hints and no feedback before you submit. Set the ticket fields, chat with the user, check the laptop with the connectivity checklist, fix what is yours to fix, and write a key finding, a work note and a reply. Type the checklist’s commands in PowerShell: the commands you type are part of your evidence. Plan on about 35 minutes. Your instructor reviews your work.</p>
-    <p class="its01-instruction" data-its04-lab-minutes>Time: ${formatInstructionalMinutes(its04LabMinutes(ITS04_PROVE_KEY))}</p>
-    ${itsLabRail(user, [ITS04_LAB1_KEY]).isComplete ? '' : '<p class="its01-instruction">Work Lab 9.1, the guided lab, first: it prepares you for this.</p>'}
-    ${itsLabSubmitted(user, ITS04_PROVE_KEY) ? '' : `<a class="itsw-evidence-button" data-its04-prove-launch href="${esc(itsProveLaunchHref('its-04', user))}" target="_blank" rel="opener">
-      <i class="${returned ? 'ri-restart-line' : 'ri-terminal-box-line'}" aria-hidden="true"></i> ${returned ? 'Reopen the Prove It' : 'Start the Prove It'}
-    </a>`}
-    ${itsLabStatusHtml(user, ITS04_PROVE_KEY, { label: 'Prove It', prefix: 'its01', pendingText: 'Press Submit in the simulator when you finish the ticket.' })}
-    ${itsLabStatus(user, ITS04_PROVE_KEY) === 'passed' && typeof markedLabLinkHtml === 'function' ? `<p>${markedLabLinkHtml(ITS04_PROVE_KEY, 'See your score and feedback')}</p>` : ''}
-    ${itsRedoNoticeHtml(user, [{ key: ITS04_PROVE_KEY, action: 'Reopen the Prove It, make your changes, then press Resubmit in the simulator. You can resubmit once for each return.' }])}
-  </section>`;
-}
-// A Prove It message changed the attempt: show it if this page is open.
+// The Prove It step is the engine's instructions screen (steps below); it stays
+// open as it is today (the lock decision is Megan's). A Prove It message
+// changed the attempt: redraw if this page is open.
 function its04ProveChanged() {
-  if (document.querySelector('.its04-shell')) render();
+  if (document.querySelector('.its04-shell')) its04Learn.rerender();
 }
 
 function its04Sources() {
@@ -1587,200 +1433,44 @@ function its04Sources() {
   </div>`;
 }
 
-/* The rail. The readings, the three labs and both checks count toward the
- * module's percent (shown only; it saves nothing); Sources doesn't. The checks
- * come last in the list, so they never lock a lab (moduleNavStatuses locks
- * only rows after an unfinished one), and neverLocked keeps them open while
- * Lab 9.1 isn't done. The card sort sits inside Reading 1's card and shows its
- * own saved status there: a rail link would land inside a closed card. */
-function its04NavSections(user) {
-  return [
-    { id: 'lessons', title: 'Lessons', type: 'lecture', phase: 'learn', isComplete: itsReadingsComplete(user, 'its-04', ITS04_READING_NUMBERS), nonBlocking: true, scrollId: 'its04-lessons' },
-    { id: 'guided-lab', title: 'Guided connectivity checklist walkthrough', navTitle: 'Lab 9.1 · Guided Lab', type: 'lab', ...itsLabRail(user, [ITS04_LAB1_KEY]), scrollId: 'its04-lab-9-1' },
-    // Counts toward the percent, but never locked: the practice tickets can
-    // be opened at any time.
-    { id: 'unguided', title: 'Lab 9.2 · Practice tickets', navTitle: 'Lab 9.2 · Practice tickets', type: 'lab', phase: 'practice', neverLocked: true, ...itsLabRail(user, [ITS04_PRACTICE_KEY]), scrollId: 'its04-lab-9-2' },
-    // Named so the platform's generic Assessment Lab box isn't added
-    // (normalizeModuleStages).
-    { id: 'assessment', title: 'Assessment Lab', type: 'review', neverLocked: true, ...itsLabRail(user, [ITS04_PROVE_KEY]), scrollId: 'its04-prove-it' },
-    { id: 'learn-check', title: ITS04_CHECKS.learn.title, type: 'quiz', phase: 'learn', neverLocked: true, isComplete: its04CheckCompleted('learn'), doneLabel: 'Complete', scrollId: 'its04-check-learn' },
-    { id: 'aplus-check', title: ITS04_CHECKS.aplus.title, type: 'quiz', phase: 'learn', neverLocked: true, isComplete: its04CheckCompleted('aplus'), doneLabel: 'Complete', scrollId: 'its04-check-aplus' },
-    { id: 'sources', title: 'Sources & Further Reading', type: 'read', isComplete: null, scrollId: 'its04-sources', gated: false, supplemental: true },
-  ];
-}
-function its04Rail(user) {
-  return moduleProgressShell(its04NavSections(user), { moduleKey: 'its04', stageKey: 'its-04' });
-}
+/* ------------------------------------------------------ Module 9 home */
 
+/* Module Home's rows, in order (the engine draws the header card, path,
+ * progress card and step groups; they replaced the left rail). Lessons 9.1
+ * and 9.2 share the filed lesson its-04-lesson-01, but each is its own step
+ * with its own done date (its-04-reading-1 and -2). No row shows minutes (no
+ * "about"): the filed minutes stay in the lessons and portal/data.js. Lab
+ * numbers match their step: the guided lab is Lab 9.8 and the practice tickets
+ * Lab 9.9 (their keys never change). */
+const ITS04_STEPS = [
+  { num: '9.1', section: 'learn', icon: 'ri-router-line', reading: 1, target: 'its04-reading-1', short: 'How a Network Fits Together', title: 'How a Network Fits Together' },
+  { num: '9.2', section: 'learn', icon: 'ri-hashtag', reading: 2, target: 'its04-reading-2', short: 'Addresses', title: 'Addresses' },
+  { num: '9.3', section: 'learn', icon: 'ri-list-check', reading: 3, target: 'its04-reading-3', short: 'The Connectivity Checklist', title: 'The Connectivity Checklist' },
+  { num: '9.4', section: 'learn', icon: 'ri-wifi-line', reading: 4, target: 'its04-reading-4', short: 'Wi-Fi, DHCP and DNS', title: 'Wi-Fi, DHCP and DNS from the Desk' },
+  { num: '9.5', section: 'learn', icon: 'ri-lock-line', reading: 5, target: 'its04-reading-5', short: 'VPN, Domain and Plain Words', title: 'VPN, Joining the Domain, and Saying It Plainly' },
+  { num: '9.6', section: 'learn', icon: 'ri-question-line', check: 'learn', target: 'its04-checks', short: 'Knowledge Check', title: 'Knowledge Check' },
+  { num: '9.7', section: 'learn', icon: 'ri-question-line', check: 'aplus', target: 'its04-checks-2', short: 'Knowledge Check', title: 'Knowledge Check' },
+  { num: '9.8', section: 'practice', icon: 'ri-tools-line', labKey: ITS04_LAB1_KEY, target: 'its04-lab-9-1', short: 'Guided Lab', title: 'Guided Lab' },
+  { num: '9.9', section: 'practice', icon: 'ri-tools-line', labKey: ITS04_PRACTICE_KEY, target: 'its04-lab-9-2', short: 'Practice Tickets', title: 'Practice Tickets' },
+  { num: '9.10', section: 'prove', icon: 'ri-award-line', labKey: ITS04_PROVE_KEY, target: 'its04-prove-it', short: 'Independent Ticket', title: 'Assessment Lab' },
+];
+// The Prove It card's sentences before this page moved to the engine, word for word.
+const ITS04_PROVE_SUMMARY = 'Work a new ticket on your own in the IT Service Desk simulator: no coach, no hints and no feedback before you submit. Set the ticket fields, chat with the user, check the laptop with the connectivity checklist, fix what is yours to fix, and write a key finding, a work note and a reply. Type the checklist’s commands in PowerShell: the commands you type are part of your evidence. Plan on about 35 minutes. Your instructor reviews your work.';
+
+// Module Home and the screens are the engine's; below Home, Module 9's labs
+// and Further Reading.
 function viewItsModuleNinePage(user, program) {
-  its04Load(user);
-  const module = program.modules['its-04'];
-  return `<div class="its04-shell">
-    ${moduleTopbar(user, program)}
-    ${its04Rail(user)}
-    <main class="its01-main">
-      <section class="its01-hero" aria-labelledby="its04-title"><div><p class="its01-kicker">Module ${esc(String(module.number))} · ${formatInstructionalMinutes(module.durationMinutes)} · Week ${esc(String(module.week))}</p><h1 id="its04-title">${esc(module.title)}</h1><p class="its01-lede">${its04Text(ITS04_OBJECTIVE)}</p><p class="its04-hero-status" id="its04-status">Your progress: ${itsLabCounterText(user, ITS04_LAB_KEYS)}</p></div><dl class="its01-progress" aria-label="What this module has"><div><dt>Lessons</dt><dd>${its04Cards().length}</dd></div><div><dt>Practice Labs</dt><dd>2</dd></div><div><dt>Prove It</dt><dd>1</dd></div></dl></section>
-
-      ${its04Learn()}
-      ${its04Lab1()}
+  return its04Learn.view(user, program, {
+    after: () => `${its04Lab1()}
       ${its04PracticeTickets()}
-      ${its04Prove()}
 
-      <section class="its01-section" id="its04-sources" aria-labelledby="its04-sources-title"><div class="its01-section-heading"><span><i class="ri-book-open-line" aria-hidden="true"></i></span><div><p class="its01-kicker">Reference — not a graded step</p><h2 id="its04-sources-title">Sources &amp; Further Reading</h2></div></div>${its04Sources()}</section>
-    </main>
-  </div>`;
-}
-
-/* ----------------------------------------------------------- Re-renders */
-
-// Updates the rail's rows and percent in place, so its open groups, drawer
-// and listeners stay as they are.
-function its04RefreshRail() {
-  const rail = document.querySelector('.its04-shell [data-mquick-nav-rail]');
-  if (!rail || !its04User) return;
-  const holder = document.createElement('div');
-  holder.innerHTML = its04Rail(its04User);
-  const fresh = holder.querySelector('[data-mquick-nav-rail]');
-  if (!fresh) return;
-  const percent = rail.querySelector('.munified-percent');
-  const freshPercent = fresh.querySelector('.munified-percent');
-  if (percent && freshPercent) percent.textContent = freshPercent.textContent;
-  fresh.querySelectorAll('a.munified-row').forEach((row) => {
-    const old = rail.querySelector(`a.munified-row[href="${row.getAttribute('href')}"]`);
-    if (!old) return;
-    old.className = row.className;
-    ['aria-disabled', 'data-mnav-locked-reason', 'data-mnav-locked-target'].forEach((name) => {
-      if (row.hasAttribute(name)) old.setAttribute(name, row.getAttribute(name)); else old.removeAttribute(name);
-    });
-    old.innerHTML = row.innerHTML;
+      <section class="its01-section" id="its04-sources" aria-labelledby="its04-sources-title"><div class="its01-section-heading"><span><i class="ri-book-open-line" aria-hidden="true"></i></span><div><p class="its01-kicker">Reference — not a graded step</p><h2 id="its04-sources-title">Sources &amp; Further Reading</h2></div></div>${its04Sources()}</section>`,
   });
 }
 
-// Redraws one activity ('learn', 'aplus' or 'sort') in place. focusId: the
-// feedback element to move focus to.
-function its04RenderCheck(checkId, focusId) {
-  const selector = checkId === 'sort' ? '[data-its04-cardsort]' : `[data-its04-check="${checkId}"]`;
-  const el = document.querySelector(`.its04-shell ${selector}`);
-  if (el) el.outerHTML = checkId === 'sort' ? its04CardSort() : its04Check(checkId);
-  if (focusId) {
-    const target = document.getElementById(focusId);
-    if (target && typeof target.focus === 'function') target.focus({ preventScroll: true });
-  }
-  its04RefreshRail();
-}
-
-/* -------------------------------------------------------------- Actions */
-
-// One pick on one question, as on Module 1. A check is complete, and saved as
-// such (complete and its time only), the first time a full pass of first picks
-// passes.
-function its04Answer(checkId, index, choice) {
-  const check = ITS04_CHECKS[checkId];
-  const question = check && check.questions[index];
-  if (!question || !(choice >= 0 && choice < question.choices.length)) return;
-  const picks = its04CheckPicks[checkId][index] || [];
-  if (picks.includes(question.answer) || picks.includes(choice)) return;
-  its04CheckPicks[checkId][index] = picks.concat(choice);
-  if (its04CheckAnswers[checkId][index] === undefined) its04CheckAnswers[checkId][index] = choice;
-  const [done] = ITS04_CHECK_SAVED[checkId];
-  if (its04State && its04Ready(checkId) && its04State[done] !== true) its04SaveCheckDone(checkId);
-  its04RenderCheck(checkId, `its04-${checkId}-q${index}-feedback`);
-}
-
-// One box picked for one card in the card sort. It is complete, and saved as
-// such (complete and its time only), once every card is in its right box.
-function its04Sort(cardId, bucket) {
-  const card = ITS04_CARD_SORT.cards.find((c) => c.id === cardId);
-  if (!card || !ITS04_CARD_SORT.buckets.includes(bucket)) return;
-  const picks = its04SortPicks[cardId] || [];
-  if (picks.includes(card.answer) || picks.includes(bucket)) return;
-  its04SortPicks[cardId] = picks.concat(bucket);
-  if (its04State && its04SortDone() && !its04CheckCompleted('sort')) its04SaveCheckDone('sort');
-  its04RenderCheck('sort', `its04-sort-${cardId}-feedback`);
-}
-
-// Ticks an activity and saves it, as Module 1's checks do. Only an explicit
-// false from the save takes the tick off again (an unknown result leaves it),
-// and only if the same student still has the same completion (a render reloads
-// its04State, so it's matched by its time, not by object). The untick is saved
-// the same way, so this page, this browser's copy and the session's copy of
-// the row agree.
-function its04SaveCheckDone(checkId) {
-  const [done, doneAt] = ITS04_CHECK_SAVED[checkId];
-  const userId = its04User && its04User.userId;
-  const at = new Date().toISOString();
-  its04State[done] = true;
-  its04State[doneAt] = at;
-  its04CheckSaveFailed[checkId] = false;
-  its04CheckSaving[checkId] = true;
-  its04Save((ok) => {
-    its04CheckSaving[checkId] = false;
-    const state = its04State;
-    if (ok !== false || !state || !its04User || its04User.userId !== userId || state[doneAt] !== at) {
-      // Start again comes back once the save has settled.
-      const resetButton = document.querySelector(checkId === 'sort' ? '.its04-shell [data-its04-sort-reset]' : `.its04-shell [data-its04-check-reset="${checkId}"]`);
-      if (resetButton) resetButton.disabled = false;
-      return;
-    }
-    state[done] = false;
-    state[doneAt] = null;
-    its04CheckSaveFailed[checkId] = true;
-    its04Save();
-    // Keep focus where it was, unless it was on a button this render removes.
-    const active = document.activeElement;
-    const footer = document.querySelector(`.its04-shell [data-its04-check-footer="${checkId}"]`);
-    const focusInFooter = Boolean(footer && active && footer.contains && footer.contains(active));
-    its04RenderCheck(checkId);
-    // An answer button the redraw removed also loses focus: move it to the status line.
-    const focusRemoved = Boolean(active && active !== document.body && typeof document.contains === 'function' && !document.contains(active));
-    if (focusInFooter || focusRemoved) its04FocusCheckStatus(checkId);
-  });
-}
-
-function its04FocusCheckStatus(checkId) {
-  const status = document.querySelector(`.its04-shell [data-its04-check-footer="${checkId}"] .its01-check-status`);
-  if (status && typeof status.focus === 'function') status.focus({ preventScroll: true });
-}
-
-// Try again: the answers are still in page memory, so save the pass again.
-function its04RetryCheckSave(checkId) {
-  if (!ITS04_CHECK_SAVED[checkId] || !its04CheckSaveFailed[checkId] || !its04State || !its04Ready(checkId)) return;
-  its04SaveCheckDone(checkId);
-  its04RenderCheck(checkId);
-  its04FocusCheckStatus(checkId);
-}
-
-// Start again: a new attempt, so the choices come back in a new order.
-function its04ResetCheck(checkId) {
-  if (!ITS04_CHECKS[checkId] || its04CheckSaving[checkId]) return;
-  its04CheckAnswers[checkId] = {};
-  its04CheckPicks[checkId] = {};
-  its04CheckSaveFailed[checkId] = false;
-  its04CheckAttempt[checkId] += 1;
-  its04RenderCheck(checkId);
-  const first = document.querySelector(`.its04-shell [data-its04-check="${checkId}"] [data-its04-answer]`);
-  if (first && typeof first.focus === 'function') first.focus({ preventScroll: true });
-}
-
-// Start again on the card sort: every card goes back to no box.
-function its04ResetSort() {
-  if (its04CheckSaving.sort) return;
-  its04SortPicks = {};
-  its04CheckSaveFailed.sort = false;
-  its04RenderCheck('sort');
-  const first = document.querySelector('.its04-shell [data-its04-cardsort] [data-its04-sort]');
-  if (first && typeof first.focus === 'function') first.focus({ preventScroll: true });
-}
-
+// The engine wires the page; Module 9 adds its card sort and its guided lab launch.
 function wireItsModuleNinePage() {
-  const shell = document.querySelector('.its04-shell');
-  if (!shell || !its04State) return;
-  shell.addEventListener('click', (event) => {
-    const answer = event.target.closest('[data-its04-answer]');
-    if (answer) {
-      if (!answer.disabled) its04Answer(answer.dataset.check, Number(answer.dataset.q), Number(answer.dataset.choice));
-      return;
-    }
+  its04Learn.wire((event) => {
     const sort = event.target.closest('[data-its04-sort]');
     if (sort) {
       if (!sort.disabled) its04Sort(sort.dataset.its04Sort, sort.dataset.bucket);
@@ -1790,30 +1480,24 @@ function wireItsModuleNinePage() {
       its04ResetSort();
       return;
     }
-    const reset = event.target.closest('[data-its04-check-reset]');
-    if (reset) {
-      its04ResetCheck(reset.dataset.its04CheckReset);
-      return;
-    }
-    const retry = event.target.closest('[data-its04-check-retry]');
-    if (retry) {
-      its04RetryCheckSave(retry.dataset.its04CheckRetry);
+    if (event.target.closest('[data-its04-sort-retry]')) {
+      if (its04State && its04SortDone() && its04SortFailed) { its04SaveSort(true); its04Learn.draw('sort-status'); }
       return;
     }
     const launch = event.target.closest('[data-its04-console-launch]');
     if (launch) {
-      if (itsLaunchWalkthrough(event, launch, its04User, ITS04_COACH_ID)) {
+      if (itsLaunchWalkthrough(event, launch, its04Learn.user, ITS04_COACH_ID)) {
         its04State.consoleStarted = true;
         its04Save();
       }
-      itsRefreshWalkthroughNotice(its04User, ITS04_COACH_ID, [ITS04_LAB1_KEY], ITS04_LAB1_START);
+      itsRefreshWalkthroughNotice(its04Learn.user, ITS04_COACH_ID, [ITS04_LAB1_KEY], ITS04_LAB1_START);
     }
   });
 }
 
-/* ------------------------------------------- Lab 9.1 and Lab 9.2 saves */
+/* ------------------------------------------- Lab 9.8 and Lab 9.9 saves */
 
-// Lab 9.1's finished work, read from the cleaned snapshot (itsCleanCoachWork):
+// Lab 9.8's finished work, read from the cleaned snapshot (itsCleanCoachWork):
 // HD-2212 and HD-2213 resolved, and an entry for SR-2222. SR-2222 is the
 // request record whose number is RITM0010164. The cleaned work doesn't keep
 // the request's own state; the coach checks that the request is Closed
@@ -1847,27 +1531,29 @@ async function its04ReceiveCoachCompletion(event) {
   }
   itsIncompleteWalkthroughs.delete(coachKey);
 
-  // Submit first: Lab 9.1 counts as complete only once the portal has its
+  // Submit first: Lab 9.8 counts as complete only once the portal has its
   // attempt (saved now, or already waiting or approved).
   const received = await itsSubmitWalkthroughLabs(user, 'its-04', [ITS04_LAB1_KEY], work);
-  its04User = user;
+  const stillSignedIn = await itsStillSignedIn(user);
+  if (stillSignedIn) its04Learn.user = user;
   if (received) {
     const saved = LabRuntime.load(ITS04_STATE_ID, user, ITS04_DEFAULT_STATE);
     saved.consoleStarted = true;
     saved.consoleCompleted = true;
     LabRuntime.save(ITS04_STATE_ID, user, saved);
-    its04State = saved;
+    if (stillSignedIn) its04State = saved;
     if (typeof markModuleLabComplete === 'function') markModuleLabComplete(user, 'it-support', 'its-04', ITS04_LAB1_KEY);
   }
   itsConfirmCoachReceipt(event, received);
 
-  if (!document.querySelector('.its04-shell')) return;
-  render();
+  // Another student signed in meanwhile: their page is not redrawn or scrolled.
+  if (!stillSignedIn || !document.querySelector('.its04-shell')) return;
+  its04Learn.rerender();
   const section = document.getElementById('its04-lab-9-1');
   if (section) section.scrollIntoView({ block: 'start' });
 }
 
-// Lab 9.2's completion: the simulator's practice set says its five tickets
+// Lab 9.9's completion: the simulator's practice set says its five tickets
 // are done (ui/helpdesk.js hdPracticeReport; the set's `complete` and `done`
 // rules in ui/helpdesk-data.js). Saved once, as a lab attempt with no score
 // and no answers: completion, its time and the ticket ids. Every message gets
@@ -1921,11 +1607,13 @@ async function its04ReceivePracticeCompletion(event) {
   }
   if (saved && typeof markModuleLabComplete === 'function') markModuleLabComplete(user, 'it-support', 'its-04', ITS04_PRACTICE_KEY);
   reply(saved, saved ? '' : 'save-failed');
-  its04User = user;
-  if (document.querySelector('.its04-shell')) render();
+  // Another student signed in meanwhile: their page is not redrawn.
+  if (!(await itsStillSignedIn(user))) return;
+  its04Learn.user = user;
+  if (document.querySelector('.its04-shell')) its04Learn.rerender();
 }
 
-// The student's saved Lab 9.2 record, read from the database: the attempt
+// The student's saved Lab 9.9 record, read from the database: the attempt
 // (in the shape latestLabAttemptByKey holds), false when there is none, or
 // null when the read failed. A superseded or returned record doesn't count.
 async function its04SavedPracticeAttempt(user) {
@@ -1936,11 +1624,11 @@ async function its04SavedPracticeAttempt(user) {
       .eq('user_id', user.userId).eq('lab_key', ITS04_PRACTICE_KEY)
       .not('completed_at', 'is', null)
       .order('completed_at', { ascending: false });
-    if (error) { console.error('Lab 9.2 completion read failed', error); return null; }
+    if (error) { console.error('Lab 9.9 completion read failed', error); return null; }
     const row = Array.isArray(data) ? data.find((entry) => entry && !entry.superseded_at && entry.redo_requested !== true) : null;
     return row ? { completedAt: row.completed_at, reviewedAt: row.reviewed_at || null, redoRequested: row.redo_requested === true, supersededAt: row.superseded_at || null } : false;
   } catch (error) {
-    console.error('Lab 9.2 completion read threw', error);
+    console.error('Lab 9.9 completion read threw', error);
     return null;
   }
 }
@@ -1949,6 +1637,33 @@ function its04OnMessage(event) {
   itsProveReceiveMessage(event, { moduleKey: 'its-04', labKey: ITS04_PROVE_KEY, onChange: its04ProveChanged });
   return Promise.all([its04ReceivePracticeCompletion(event), its04ReceiveCoachCompletion(event)]);
 }
+
+const its04Learn = HdeskLearn.register({
+  moduleKey: 'its-04',
+  moduleNumber: 9,
+  program: 'it-support',
+  keepPrefix: 'its04-player-',
+  lessons: ITS04_ENGINE_LESSONS,
+  player: ITS04_PLAYER,
+  parts: ITS04_PARTS,
+  diagrams: { data: ITS04_DIAGRAM_HEADINGS, draw: ITS04_DIAGRAM_DRAW, words: its04DiagramWords },
+  steps: ITS04_STEPS,
+  objective: ITS04_OBJECTIVE,
+  checks: {
+    learn: { data: ITS04_CHECKS.learn, saved: ['learnCheckCompleted', 'learnCheckCompletedAt'], passTenths: ITS04_CHECK_PASS_TENTHS },
+    aplus: { data: ITS04_CHECKS.aplus, saved: ['aplusCheckCompleted', 'aplusCheckCompletedAt'], passTenths: ITS04_CHECK_PASS_TENTHS },
+  },
+  prove: {
+    labKey: ITS04_PROVE_KEY,
+    prepLabKey: ITS04_LAB1_KEY,
+    prepLabName: 'Lab 9.8',
+    summary: ITS04_PROVE_SUMMARY,
+    nextModule: 10,
+    pendingText: 'Press Submit in the simulator when you finish the ticket.',
+  },
+  state: { id: ITS04_STATE_ID, load: its04Load, save: its04Save, get: () => its04State },
+});
+itsReadingsRegister('its-04', () => its04Learn.user, () => its04Learn.refreshHome());
 
 registerModuleLab({
   program: 'it-support', moduleNumber: 9, moduleKey: 'its-04',
