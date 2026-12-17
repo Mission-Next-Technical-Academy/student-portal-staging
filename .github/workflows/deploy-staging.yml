@@ -1,21 +1,40 @@
 # Deploy the staging site.
 #
-# Builds a branch (default: `staging`) of Mission-Next-Technical-Academy/student-portal
+# Builds a branch or commit of Mission-Next-Technical-Academy/student-portal
 # — the single source of truth for all code — and publishes it to this repo's
 # GitHub Pages site, pointed at the STAGING Supabase project instead of production.
 #
 # This repo only hosts the built staging site. Never commit portal code here.
 #
-# Run it from this repo: Actions → "Deploy staging site" → Run workflow.
+# Two kinds of deploy:
+#   - root (preview input empty): the build becomes the site root. Staging
+#     sync and Staging test branch in student-portal start this one.
+#   - preview (preview input = hdesk-<words> or shared-<words>): the build
+#     goes only into preview/<preview>/. student-portal's Staging preview
+#     workflow starts this one. Every preview uses the same staging database.
 #
-# student-portal's "Staging sync" workflow also dispatches it after every merge
-# to master (STAGING_DEPLOY_TOKEN; see student-portal's
-# docs/operations/STAGING_AUTOMATION.md). Every run builds and deploys.
+# Every Pages deploy replaces the whole site, so built files are kept on the
+# `site` branch of this repo: root files at the top, previews under preview/.
+# A root deploy replaces everything except preview/; a preview deploy
+# replaces only its own folder. The deploy job then uploads the whole `site`
+# branch as it is when the job starts.
+#
+# A preview folder is removed when its branch no longer exists, or when every
+# pull request for it is closed and the newest closed after the previewed commit. That check runs on every
+# root deploy (every merge to master starts one) and once an hour.
+#
+# Jobs:
+#   build    runs the branch's code (ci-check.sh); read-only token
+#   publish  runs no branch code; writes the build to the `site` branch
+#   deploy   uploads the `site` branch to Pages, one deploy at a time
 #
 # Repository variables this workflow needs (Settings → Secrets and variables →
 # Actions → Variables tab). Both are public by design; neither is a secret:
 #   STAGING_SUPABASE_URL              https://<staging-ref>.supabase.co
 #   STAGING_SUPABASE_PUBLISHABLE_KEY  sb_publishable_...  (never a secret or service-role key)
+#
+# Rollback: revert this file. A root deploy then replaces the whole site again
+# (previews disappear); the `site` branch can stay, nothing reads it.
 name: Deploy staging site
 
 on:
@@ -25,16 +44,27 @@ on:
         description: student-portal branch or full 40-character commit SHA to deploy
         required: true
         default: staging
+      preview:
+        description: Leave empty for the site root. For a branch preview, the branch name with / changed to - (for example hdesk-fix-notes)
+        required: false
+        default: ''
+  schedule:
+    # Removes previews of closed pull requests. Builds nothing.
+    - cron: '17 * * * *'
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+# Each job asks for exactly what it needs.
+permissions: {}
 
-# Never let two deploys race; queue them instead.
+# One queue per preview folder: a newer run for the same branch cancels the
+# older one, so an older commit can never overwrite a newer one. Root deploys
+# share one queue and never cancel a running deploy, but GitHub keeps only one
+# waiting run per queue: if a third root deploy arrives while one runs and one
+# waits, the waiting one shows "cancelled". Start that one again (Staging sync
+# or Staging test branch) if its commit is still the one you need. The hourly
+# clean-up has its own queue.
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: deploy-staging-${{ github.event_name == 'schedule' && 'cleanup' || inputs.preview || 'root' }}
+  cancel-in-progress: ${{ github.event_name == 'workflow_dispatch' && inputs.preview != '' }}
 
 env:
   SOURCE_REPO: Mission-Next-Technical-Academy/student-portal
@@ -46,10 +76,14 @@ env:
   # A branch name or a full commit SHA (Staging sync sends the SHA).
   # Passed to scripts through the environment, never pasted into them.
   DEPLOY_REF: ${{ inputs.ref || 'staging' }}
+  PREVIEW: ${{ inputs.preview || '' }}
 
 jobs:
   build:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Check the staging settings before building anything
         run: |
@@ -70,7 +104,12 @@ jobs:
             echo "::error::STAGING_SUPABASE_PUBLISHABLE_KEY must be a publishable key (sb_publishable_...), never a secret or service-role key."
             exit 1
           fi
-          echo "Staging target: $STAGING_SUPABASE_URL"
+          if [ -n "$PREVIEW" ] && { ! [[ "$PREVIEW" =~ ^(hdesk|shared)-[a-z0-9._-]+$ ]] || [[ "$PREVIEW" == *..* ]]; }; then
+            echo "::error::The preview name must look like hdesk-<words> or shared-<words> (lowercase letters, digits, . _ -)."
+            exit 1
+          fi
+          if [ -n "$PREVIEW" ]; then dest="preview/$PREVIEW/"; else dest="the site root"; fi
+          echo "Staging target: $STAGING_SUPABASE_URL ($dest)"
 
       - name: Check out student-portal (${{ env.DEPLOY_REF }})
         uses: actions/checkout@v7
@@ -98,6 +137,7 @@ jobs:
             echo "### Staging deploy"
             echo "- Requested ref: \`$DEPLOY_REF\`"
             echo "- Built commit: \`$built\`"
+            if [ -n "$PREVIEW" ]; then echo "- Goes to: \`preview/$PREVIEW/\`"; else echo "- Goes to: the site root"; fi
           } >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/setup-node@v7
@@ -123,7 +163,8 @@ jobs:
           sed -i "s|release.js?v=[^\"]*|release.js?v=${BUILD_VERSION}|" _site/index.html
           echo "Deploying staging version ${BUILD_VERSION} from ${DEPLOY_REF}"
 
-          # deploy-sha.txt: the deployed student-portal commit, for people.
+          # deploy-sha.txt: the deployed student-portal commit, for people and
+          # for /staging-check, which waits until it shows the branch commit.
           git rev-parse HEAD > _site/deploy-sha.txt
 
       - name: Point the site at the staging database
@@ -153,14 +194,16 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import pathlib
+          import os, pathlib
 
+          preview = os.environ.get('PREVIEW', '')
+          label = f'STAGING PREVIEW {preview} · synthetic data only' if preview else 'STAGING · synthetic data only'
           meta = '<meta name="robots" content="noindex, nofollow" />'
           badge = ('<div id="mnt-staging-badge" aria-hidden="true" style="position:fixed;left:12px;bottom:12px;'
                    'z-index:2147483647;pointer-events:none;padding:6px 10px;border-radius:6px;'
                    'background:#b45309;color:#fff;font:600 12px/1.2 system-ui,sans-serif;'
                    'letter-spacing:.04em;box-shadow:0 1px 4px rgba(0,0,0,.25)">'
-                   'STAGING · synthetic data only</div>')
+                   f'{label}</div>')
           pages = 0
           for page in pathlib.Path('_site').rglob('*.html'):
               html = page.read_text(errors='ignore')
@@ -181,6 +224,7 @@ jobs:
           test -f _site/vendor/tailwind.js
           test -f _site/m360/index.html
           test -f _site/m360-entry.js
+          test ! -e _site/preview
           grep -q 'src="m360-entry.js?v=' _site/index.html
           grep -Eq "version: '1\.[0-9]+-staging\." _site/release.js
           grep -Eqx '[0-9a-f]{40}' _site/deploy-sha.txt
@@ -210,18 +254,233 @@ jobs:
           print('simulator origin is hostname-guarded')
           PY
 
+      - uses: actions/upload-artifact@v7
+        with:
+          name: staging-build
+          path: _site
+          include-hidden-files: true
+          retention-days: 1
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    # Hourly runs skip build and only remove previews of closed pull requests.
+    if: ${{ !cancelled() && (github.event_name == 'schedule' || needs.build.result == 'success') }}
+    runs-on: ubuntu-latest
+    # Writes the `site` branch. Runs no student-portal code: the build is
+    # only copied as files.
+    permissions:
+      contents: write
+    outputs:
+      deploy: ${{ steps.publish.outputs.deploy }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          path: repo
+
+      - uses: actions/download-artifact@v8
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: staging-build
+          path: build
+
+      - name: Write the build to the site branch
+        id: publish
+        working-directory: repo
+        env:
+          EVENT: ${{ github.event_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898333+github-actions[bot]@users.noreply.github.com'
+          build="$GITHUB_WORKSPACE/build"
+          owner="${SOURCE_REPO%%/*}"
+
+          if [ "$EVENT" = workflow_dispatch ]; then
+            [ -n "$STAGING_SUPABASE_URL" ] || { echo "::error::STAGING_SUPABASE_URL is empty. Nothing was published."; exit 1; }
+            # The build job checked this too; check again before writing.
+            if [ -n "$PREVIEW" ] && { ! [[ "$PREVIEW" =~ ^(hdesk|shared)-[a-z0-9._-]+$ ]] || [[ "$PREVIEW" == *..* ]]; }; then
+              echo "::error::Bad preview name. Nothing was published."; exit 1
+            fi
+            if grep -rIl "$PRODUCTION_REF" "$build"; then
+              echo "::error::The files above reference the PRODUCTION Supabase project. Nothing was published."; exit 1
+            fi
+            grep -q "$STAGING_SUPABASE_URL" "$build/supabase-config.js"
+            grep -Eqx '[0-9a-f]{40}' "$build/deploy-sha.txt"
+            # The build ran branch code, so its own checks can't be trusted:
+            # no links, no .git and no preview/ may reach the site branch.
+            if [ -n "$(find "$build" \( -type l -o -name .git -o -name .github -o -path "$build/preview" \) -print -quit)" ]; then
+              echo "::error::The build holds a link, a .git or .github folder, or a preview/ folder. Nothing was published."; exit 1
+            fi
+          fi
+
+          # Removes a preview folder when its branch is gone, or when every
+          # pull request for the branch is closed and the newest one closed
+          # after the previewed commit. A branch with no pull request yet keeps
+          # its preview (/staging-check runs before the PR opens), and so does
+          # a reused branch with newer commits than its old closed PR. Any
+          # read error keeps the preview.
+          prune() {
+            [ -d preview ] || return 0
+            local dir slug branch heads prs sha committed
+            for dir in preview/*/; do
+              [ -d "$dir" ] || continue
+              slug="$(basename "$dir")"
+              [[ "$slug" =~ ^(hdesk|shared)-[a-z0-9._-]+$ ]] || continue
+              branch="${slug/-//}"
+              if ! heads="$(git ls-remote "https://github.com/$SOURCE_REPO.git" "refs/heads/$branch")"; then
+                echo "::warning::Could not read branch $branch; keeping preview/$slug/."; continue
+              fi
+              if [ -z "$heads" ]; then
+                echo "Removing preview/$slug/: branch $branch no longer exists"
+                rm -rf "preview/$slug"; continue
+              fi
+              # "<states> <newest closed_at>", for example "closed 2026-12-17T10:00:00Z".
+              if ! prs="$(gh api "repos/$SOURCE_REPO/pulls?head=$owner:$branch&state=all&per_page=100" \
+                     --jq '([.[].state] | join(" ")) + " " + ([.[].closed_at // empty] | max // "")')"; then
+                echo "::warning::Could not read pull requests for $branch; keeping preview/$slug/."; continue
+              fi
+              [ -n "${prs// /}" ] || continue
+              [[ " $prs " != *" open "* ]] || continue
+              sha="$(tr -d '[:space:]' < "preview/$slug/deploy-sha.txt" 2>/dev/null || true)"
+              if ! [[ "$sha" =~ ^[0-9a-f]{40}$ ]] \
+                 || ! committed="$(gh api "repos/$SOURCE_REPO/commits/$sha" --jq .commit.committer.date)"; then
+                echo "::warning::Could not read the previewed commit for $branch; keeping preview/$slug/."; continue
+              fi
+              # ISO 8601 UTC times compare correctly as text.
+              if [[ "${prs##* }" > "$committed" ]]; then
+                echo "Removing preview/$slug/: every pull request for $branch is closed"
+                rm -rf "preview/$slug"
+              fi
+            done
+          }
+
+          # Each attempt starts again from the newest `site`, so parallel
+          # previews never overwrite each other: they touch different folders.
+          for attempt in 1 2 3 4 5 6; do
+            if git fetch --quiet --depth 1 origin site 2>/dev/null; then
+              git checkout --quiet -B site FETCH_HEAD
+              git clean -fdqx
+            elif [ "$EVENT" = workflow_dispatch ] && [ -z "$PREVIEW" ]; then
+              git checkout --quiet --orphan site
+              git rm -rfq . 2>/dev/null || true
+              git clean -fdqx
+            else
+              if [ "$EVENT" = schedule ]; then
+                echo "::notice::The site branch does not exist yet, so there is nothing to clean up."
+                echo "deploy=false" >> "$GITHUB_OUTPUT"; exit 0
+              fi
+              echo "::error::The site branch does not exist yet. Run a root deploy first (preview empty, ref staging)."; exit 1
+            fi
+
+            if [ "$EVENT" = workflow_dispatch ] && [ -n "$PREVIEW" ]; then
+              if [ ! -f index.html ]; then
+                echo "::error::The site branch has no root site yet. Run a root deploy first (preview empty, ref staging)."; exit 1
+              fi
+              rm -rf "preview/$PREVIEW"
+              mkdir -p "preview/$PREVIEW"
+              cp -R "$build/." "preview/$PREVIEW/"
+              # .nojekyll only matters at the site root.
+              rm -f "preview/$PREVIEW/.nojekyll"
+              message="Preview $PREVIEW at $(cat "$build/deploy-sha.txt")"
+            elif [ "$EVENT" = workflow_dispatch ]; then
+              find . -mindepth 1 -maxdepth 1 ! -name .git ! -name preview -exec rm -rf {} +
+              cp -R "$build/." .
+              prune
+              message="Root at $(cat "$build/deploy-sha.txt")"
+            else
+              prune
+              message="Remove previews of closed pull requests"
+            fi
+
+            # Stage by name: deletions of tracked files, then what was written.
+            git add --update
+            if [ "$EVENT" = workflow_dispatch ] && [ -n "$PREVIEW" ]; then
+              git add -- "preview/$PREVIEW"
+            elif [ "$EVENT" = workflow_dispatch ]; then
+              find . -mindepth 1 -maxdepth 1 ! -name .git ! -name preview -print0 | xargs -0 git add --
+            fi
+            if git diff --cached --quiet; then
+              echo "Nothing changed on the site branch."
+              # A dispatch still deploys (for example a rerun after a failed deploy).
+              [ "$EVENT" = workflow_dispatch ] && echo "deploy=true" >> "$GITHUB_OUTPUT" || echo "deploy=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            git commit --quiet -m "$message"
+            if git push --quiet origin site; then
+              echo "deploy=true" >> "$GITHUB_OUTPUT"
+              {
+                echo "### Site branch"
+                echo "- $message"
+                echo "- Previews now on the site: $(find preview -mindepth 1 -maxdepth 1 -type d -printf '%f ' 2>/dev/null || true)"
+              } >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            echo "Another deploy updated the site branch first; trying again ($attempt)."
+            sleep $((attempt * 3 + RANDOM % 5))
+          done
+          echo "::error::Could not update the site branch after 6 tries."
+          exit 1
+
+  deploy:
+    needs: publish
+    if: ${{ !cancelled() && needs.publish.result == 'success' && needs.publish.outputs.deploy == 'true' }}
+    runs-on: ubuntu-latest
+    # One Pages deploy at a time. A waiting deploy can be replaced by a newer
+    # one; that is fine, because every deploy uploads the newest `site`
+    # branch, which holds every earlier publish.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: site
+          path: _site
+          persist-credentials: false
+
+      - name: Check the whole site before upload
+        run: |
+          set -euo pipefail
+          rm -rf _site/.git
+          [ -n "$STAGING_SUPABASE_URL" ] || { echo "::error::STAGING_SUPABASE_URL is empty. Not deploying."; exit 1; }
+          test -f _site/index.html
+          test -f _site/.nojekyll
+          # Root and every preview: no trace of the production project.
+          if grep -rIl "$PRODUCTION_REF" _site; then
+            echo "::error::The files above reference the PRODUCTION Supabase project. Not deploying."
+            exit 1
+          fi
+          for config in _site/supabase-config.js _site/preview/*/supabase-config.js; do
+            [ -f "$config" ] || continue
+            grep -q "$STAGING_SUPABASE_URL" "$config" || { echo "::error::$config does not point at the staging project. Not deploying."; exit 1; }
+          done
+          {
+            echo "### Pages deploy"
+            echo "- Root commit: \`$(cat _site/deploy-sha.txt)\`"
+            for sha in _site/preview/*/deploy-sha.txt; do
+              # An if, not "&&": with no previews the glob stays literal, and a
+              # failed test as the step's last command would fail the deploy.
+              if [ -f "$sha" ]; then
+                echo "- $(basename "$(dirname "$sha")"): \`$(cat "$sha")\`"
+              fi
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
           include-hidden-files: true
 
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
       - id: deployment
         uses: actions/deploy-pages@v5

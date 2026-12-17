@@ -1,0 +1,48 @@
+# Checks the workflow files on every pull request. Read-only: no secrets,
+# no write token, and it runs no code from the pull request (actionlint only
+# reads the YAML; the ref check is grep). Never use pull_request_target here.
+name: Workflow check
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # actionlint 1.7.12 (includes shellcheck), pinned by image digest.
+      - name: actionlint
+        uses: docker://rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+        with:
+          args: -color
+
+      # The production Supabase project may appear in exactly one place: the
+      # PRODUCTION_REF guard value in deploy-staging.yml, which the deploy
+      # checks search for. It is split here so this file never names it.
+      - name: No production project ref in any workflow
+        env:
+          PROD_A: eokvngifir
+          PROD_B: jgfozzbieu
+        run: |
+          set -euo pipefail
+          ref="$PROD_A$PROD_B"
+          hits="$(grep -rn --include='*.yml' --include='*.yaml' "$ref" .github/workflows || true)"
+          allowed='.github/workflows/deploy-staging.yml:[0-9]+:  PRODUCTION_REF: '"$ref"'$'
+          bad="$(printf '%s\n' "$hits" | grep -Ev "^$|$allowed" || true)"
+          if [ -n "$bad" ]; then
+            echo "::error::A workflow names the production Supabase project outside the PRODUCTION_REF guard:"
+            printf '%s\n' "$bad"
+            exit 1
+          fi
+          if [ "$(printf '%s\n' "$hits" | grep -Ec "$allowed")" != 1 ]; then
+            echo "::error::deploy-staging.yml must define PRODUCTION_REF exactly once; its production checks depend on it."
+            exit 1
+          fi
+          echo "Production ref appears only as the PRODUCTION_REF guard in deploy-staging.yml."
