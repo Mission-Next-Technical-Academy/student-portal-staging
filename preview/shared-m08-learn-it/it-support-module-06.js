@@ -278,16 +278,13 @@ const ITS06_LESSONS = [
 ];
 
 // The engine's lessons: each filed lesson with its readings' blocks one after
-// another (each reading starts at its "Reading N" heading). The first reading
-// gives the lesson's own learn and comingUp lines; every reading's lines are
-// also kept by its number, so Lesson 8.4 shows its own (learnFor, comingUpFor).
-// Lessons and lesson rows show no minutes.
+// another (each reading starts at its "Reading N" heading). Each reading's own
+// learn and comingUp lines sit on that heading block, as the engine reads them,
+// so Lesson 8.4 shows its own. Lessons and lesson rows show no minutes.
 const ITS06_ENGINE_LESSONS = ITS06_LESSONS.map((lesson) => ({
   id: lesson.id, number: lesson.number, title: lesson.title, minutes: lesson.minutes, icon: lesson.readings[0].icon,
   learn: lesson.readings[0].learn,
-  learnFor: Object.fromEntries(lesson.readings.map((reading) => [reading.number, reading.learn])),
-  comingUpFor: Object.fromEntries(lesson.readings.map((reading) => [reading.number, reading.comingUp])),
-  blocks: lesson.readings.flatMap((reading) => reading.blocks),
+  blocks: lesson.readings.flatMap((reading) => reading.blocks.map((block, i) => (i === 0 ? { ...block, learn: reading.learn, comingUp: reading.comingUp } : block))),
 }));
 
 /* ------------------------------------------------------------ Diagrams */

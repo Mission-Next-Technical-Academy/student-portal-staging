@@ -40,7 +40,7 @@
    menu path's stops. */
 .its06-sample { margin: 8px 0; padding: 10px 14px; border: 1px solid var(--mn-theme-border, #cfdae5); border-radius: 8px; background: #fff; font-size: 16px; overflow-wrap: anywhere; }
 .its06-sample-part { padding: 2px 6px; border-radius: 4px; }
-.its06-sample-part.is-lit { background: #ffe3d3; box-shadow: inset 0 -3px 0 var(--mn-signal-orange); font-weight: 700; }
+.its06-sample-part.is-lit { background: var(--its-accent-wash); box-shadow: inset 0 -3px 0 var(--mn-signal-orange); font-weight: 700; }
 .its06-path { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .its06-chip { padding: 4px 10px; border: 1px solid var(--mn-mission-blue); border-radius: 999px; background: #fff; font-size: 16px; }
 

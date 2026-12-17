@@ -124,6 +124,45 @@
 .its01-choice.is-answer { color: #14532d; background: #f0fdf4; border-color: #16a34a; }
 .its01-choice.is-wrong { color: #7f1d1d; background: #fef2f2; border-color: #dc2626; }
 .its01-choice.is-answer.is-late { color: #78350f; background: #fffbeb; border-color: #d97706; }
+
+/* Start Here (2026-12-17): the program rhythm, the four things to finish, the
+ * policy parts and the orientation check, all drawn inside a Learn It page. */
+.hdl-shell .its01-rhythm { display: grid; gap: 8px; margin: 16px 0; padding: 0; list-style: none; }
+.hdl-shell .its01-rhythm li { display: flex; flex-direction: column; gap: 4px; padding: 12px 16px; background: #fff; border: 1px solid var(--hdl-rule, #c9d6e3); border-left: 4px solid #1F4E79; border-radius: 16px; }
+.hdl-shell .its01-rhythm li.is-practice { border-left-color: #2F80ED; }
+.hdl-shell .its01-rhythm li.is-prove { border-left-color: #F26A2E; }
+.hdl-shell .its01-rhythm strong { color: #123754; font-size: 17px; }
+.hdl-shell .its01-rhythm span { color: #3A3F45; font-size: 16px; }
+@media (min-width: 768px) { .hdl-shell .its01-rhythm { grid-template-columns: repeat(3, 1fr); } }
+.hdl-shell .its01-finish { display: grid; gap: 8px; margin: 16px 0; padding: 0; list-style: none; }
+.hdl-shell .its01-finish li { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 16px; background: #E6EDF3; border-radius: 16px; }
+.hdl-shell .its01-finish i { color: #1F4E79; font-size: 22px; }
+.hdl-shell .its01-finish strong { color: #123754; font-size: 16px; }
+@media (min-width: 768px) { .hdl-shell .its01-finish { grid-template-columns: repeat(2, 1fr); } }
+.hdl-shell .its01-aup-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.hdl-shell .its01-aup-title { margin: 0; font-size: 18px; }
+.hdl-shell .its01-pill { display: inline-block; padding: 4px 12px; color: #123754; background: #E6EDF3; border-radius: 999px; font-size: 14px; font-weight: 700; }
+.hdl-shell .its01-aup-part { margin-top: 8px; }
+.hdl-shell .its01-aup-toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 8px 16px; color: #123754; text-align: left; background: #fff; border: 1px solid #1F4E79; border-radius: 12px; font: 700 16px/1.4 var(--mn-font-body); cursor: pointer; }
+.hdl-shell .its01-aup-toggle[aria-expanded="true"] .its01-aup-chevron { transform: rotate(180deg); }
+.hdl-shell .its01-aup-part.is-seen .its01-aup-toggle { background: #E6EDF3; }
+.hdl-shell .its01-aup-text { max-height: none; margin-top: 8px; font-size: 16px; line-height: 1.7; }
+.hdl-shell .its01-aup-ack label { font-size: 16px; }
+.hdl-shell .its01-aup-ack input[aria-disabled="true"] { cursor: not-allowed; opacity: 0.6; }
+.hdl-shell .its01-aup-status { margin: 12px 0 0; color: #3A3F45; font-size: 16px; }
+.hdl-shell .its01-aup-status.is-done { color: var(--hdl-green-dark, #14532d); font-weight: 700; }
+.hdl-shell .its01-aup-status.is-failed { color: var(--hdl-red-dark, #8a1c13); font-weight: 700; }
+.hdl-shell .its01-aup-changed { font-size: 16px; }
+.hdl-shell .its01-oc-ai { display: flex; align-items: center; gap: 8px; margin: 12px 0; padding: 8px 16px; color: #123754; background: #E6EDF3; border-radius: 12px; font-size: 16px; }
+.hdl-shell .its01-oc-list { display: grid; gap: 24px; margin: 16px 0; padding: 0; list-style: none; }
+.hdl-shell .its01-oc-result { margin: 16px 0; padding: 16px; background: #fff; border: 1px solid var(--hdl-rule, #c9d6e3); border-radius: 16px; }
+.hdl-shell .its01-oc-result h3 { margin: 0 0 4px; }
+.hdl-shell .its01-oc-result.is-pass { background: var(--hdl-green-wash, #dcfce7); border-color: var(--hdl-green, #1e7b45); }
+.hdl-shell .its01-oc-result.is-fail { background: var(--hdl-red-wash, #fde8e7); border-color: var(--hdl-red, #b42318); }
+.hdl-shell .its01-oc-lock { display: flex; align-items: center; gap: 8px; margin: 16px 0; padding: 12px 16px; color: #123754; background: #E6EDF3; border-radius: 12px; font-size: 16px; }
+.hdl-shell .its01-oc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 16px 0; }
+.hdl-shell .its01-oc-hint { margin: 0; color: #3A3F45; font-size: 16px; }
+.hdl-shell .its01-locked-note { padding: 12px 16px; background: #E6EDF3; border-radius: 12px; }
 .its01-check-feedback:focus { outline: none; }
 .its01-check-result { margin: 8px 0 0; font: 13px/1.55 var(--mn-font-body); }
 .its01-check-result.is-right { color: #166534; }
@@ -182,3 +221,37 @@
 .its01-learn-heading { margin: 4px 0 6px; color: var(--its-navy); font-size: 15px; }
 .its01-learn-list { margin: 0 0 14px; padding-left: 20px; list-style: disc; color: #334155; font: 14px/1.6 var(--mn-font-body); }
 .its01-check-part + .its01-lesson-grid { margin-top: 22px; }
+
+/* Lessons 1.1 to 1.3 (2026-12-17): the stack, asset tag, tier ladder, callout,
+ * note boxes, chips and router. Cards 16 px, buttons 12 px, pills fully round. */
+.hdl-shell .its01-stack { display: grid; gap: 8px; margin: 16px 0; padding: 0; list-style: none; }
+.hdl-shell .its01-stack li { padding: 12px 16px; color: var(--its-navy-deep); background: #E6EDF3; border-radius: 16px; font-size: 16px; line-height: 1.6; }
+.hdl-shell .its01-stack li:nth-child(1) { margin-inline: 0; }
+.hdl-shell .its01-stack li:nth-child(2) { margin-inline: 12px; }
+.hdl-shell .its01-stack li:nth-child(3) { margin-inline: 24px; }
+.hdl-shell .its01-stack li:nth-child(4) { margin-inline: 36px; }
+.hdl-shell .its01-tagrow { display: grid; gap: 12px; align-items: center; }
+@media (min-width: 768px) { .hdl-shell .its01-tagrow { grid-template-columns: minmax(0, 1fr) 220px; } }
+.hdl-shell .its01-tag { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px; color: var(--its-navy-deep); background: #fff; border: 2px dashed var(--its-navy); border-radius: 16px; text-align: center; }
+.hdl-shell .its01-tag i { font-size: 28px; color: var(--its-navy); }
+.hdl-shell .its01-tag strong { font: 700 18px/1.3 monospace; }
+.hdl-shell .its01-tiers { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; padding: 0; list-style: none; }
+.hdl-shell .its01-rung { display: flex; align-items: flex-start; gap: 12px; width: 100%; min-height: 44px; padding: 12px 16px; color: var(--its-navy-deep); text-align: left; background: #fff; border: 1px solid var(--its-navy); border-radius: 12px; font: 16px/1.6 var(--mn-font-body); cursor: pointer; }
+.hdl-shell .its01-rung.is-here { background: #E6EDF3; border-width: 2px; }
+.hdl-shell .its01-token { flex: 0 0 28px; color: #F26A2E; font-size: 24px; line-height: 1.2; }
+@media (prefers-reduced-motion: no-preference) { .hdl-shell .its01-token { animation: its01-climb .3s ease-out; } }
+@keyframes its01-climb { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+.hdl-shell .its01-callout { margin: 16px 0; padding: 16px; color: var(--its-navy-deep); background: #FFF6F1; border: 2px solid #F26A2E; border-radius: 16px; font-size: 16px; line-height: 1.7; }
+.hdl-shell .its01-notebox { margin: 12px 0; padding: 16px; background: #E6EDF3; border-left: 4px solid var(--its-navy); border-radius: 16px; }
+.hdl-shell .its01-notebox ul { margin: 0; padding-left: 20px; }
+.hdl-shell .its01-caption { margin: 0 0 8px; }
+.hdl-shell .its01-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; padding: 0; list-style: none; }
+.hdl-shell .its01-chips li { display: block; padding: 12px 16px; color: var(--its-navy-deep); background: #E6EDF3; border-radius: 999px; font-size: 15px; }
+.hdl-shell .its01-router { display: grid; gap: 12px; margin: 16px 0; }
+.hdl-shell .its01-router-ticket { display: inline-flex; align-items: center; gap: 8px; justify-self: start; padding: 8px 16px; color: #fff; background: var(--its-navy); border-radius: 999px; }
+.hdl-shell .its01-router-paths { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.hdl-shell .its01-router-paths li { display: grid; gap: 8px; padding: 12px 16px; background: #fff; border: 1px solid var(--hdl-rule); border-left: 4px solid #F26A2E; border-radius: 16px; }
+.hdl-shell .its01-router-paths p { margin: 0; }
+.hdl-shell .its01-router-tag { display: inline-flex; align-items: center; gap: 8px; color: var(--its-navy-deep); font-weight: 700; }
+@media (min-width: 768px) { .hdl-shell .its01-router-paths { grid-template-columns: repeat(3, 1fr); } }
+.hdl-shell .hdl-pipe-loop, .hdl-shell .hdl-flow-node, .hdl-shell .its01-router-paths li { overflow-wrap: anywhere; }

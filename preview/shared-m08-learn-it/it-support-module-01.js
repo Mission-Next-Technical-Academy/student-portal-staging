@@ -1,24 +1,28 @@
 /* Module 01 — IT Help Desk & Career Accelerator ('it-support').
  * Fictional org, tickets, and policy text; no real systems are involved.
  *
- * The page, in order:
- *   - Orientation (Lesson 1.1, ITHD-101.1): how the program runs, the LMS,
- *     technology setup, the Acceptable Use Policy, getting help and the chain
- *     of command, policies, the course calendar. Then the orientation tasks:
- *     acknowledge the policy (saved to the student's account) and the
- *     orientation check (retake any time). Not graded, not a lab, no lab key.
- *   - Learn It (Lesson 1.2): three readings with three diagrams, then the
- *     Learn It and A+ checks (not graded; only "complete" and its date are
- *     saved, at 70% of first picks).
- *   - Practice It, never reviewed: Lab 1.1, the guided lab (key
+ * Module Home and the lesson player are the shared Help Desk Learn It engine's
+ * (it-support-learn-engine.js, registered at the end of this file). The steps,
+ * in order (ITS01_STEPS):
+ *   - Start Here (ITHD-101.1, the filed lesson its-01-lesson-01): how the
+ *     program runs, the LMS, technology setup, getting help and the chain of
+ *     command, the Acceptable Use Policy, policies and the course calendar, in
+ *     nine pages (it-support-module-01-player.js). It ends with two tasks:
+ *     acknowledge the policy and pass the orientation check, both saved to the
+ *     student's account. Not graded, not a lab, no lab key. Until both are
+ *     done, every later step is locked (a page-flow lock, not a permission).
+ *   - Learn It: Lessons 1.1 to 1.3 (the three readings of its-01-lesson-02),
+ *     then the Knowledge Check 1.4 (not graded; only "complete" and its date
+ *     are saved, at 70% of first picks).
+ *   - Practice It, never reviewed: Lab 1.5, the guided lab (key
  *     lab-its-01-ticket-triage, the real 'hd-m01' coach in the IT Service
- *     Desk simulator, ui/helpdesk.js + ui/coach.js), then Lab 1.2, the
+ *     Desk simulator, ui/helpdesk.js + ui/coach.js), then Lab 1.6, the
  *     practice tickets HD-2151, HD-2152, SEC-2153 and HD-2154 (key
  *     lab-its-01-practice-tickets, not graded). Students see these numbers;
  *     the keys are older than the numbering.
  *   - Prove It (HD-2125), reviewed by the instructor.
  *
- * The old Lab 1.1 (LMS & Environment Validation, lab-its-01-lms-validation)
+ * The retired LMS & Environment Validation lab (lab-its-01-lms-validation)
  * is retired: no longer on this page or in the lab lists. Its lab record,
  * past attempts and instructor sheet are kept; it never gated completion.
  */
@@ -28,12 +32,13 @@ const ITS01_SOURCES = [
   { title: 'CompTIA A+ Certification', org: 'CompTIA', url: 'https://www.comptia.org/certifications/a', note: 'A public reference for the certification this course’s content lines up with. No certification exam is required to finish the program.' },
 ];
 
-/* Lesson text. Block types (its01Blocks): h (sub-heading), h5 (a smaller
- * heading under it), p, ul, ol, find (the "Find it in the LMS" list),
- * diagram (a key of ITS01_DIAGRAMS), note ({ title, text }). In p, ul, ol and
- * find text, [label](https: or mailto: address) is a link, [label](jump:id)
- * is a button that scrolls to a section of this page (its01Jump), and **...**
- * is emphasized.
+/* Lesson text. Block types (the engine's blocks): h (sub-heading), h5 (a
+ * smaller heading under it), p, ul, ol, find (the "Find it in the LMS" list,
+ * drawn by Start Here's `find` part), diagram (a key of ITS01_DIAGRAMS), note
+ * ({ title, text }). In p, ul, ol and find text, [label](https: or mailto:
+ * address) is a link, [label](jump:id) is a button that closes the lesson and
+ * scrolls Module Home to that section (HdeskLearn.text), and **...** is
+ * emphasized.
  * bin/its-curriculum-check.js reads each lesson's title and minutes from this
  * file: they must match portal/data.js. */
 const ITS01_LESSONS = [
@@ -73,7 +78,7 @@ const ITS01_LESSONS = [
         'Before your first live session, check that your webcam and headset work in the meeting tool.',
       ] },
       { h: 'Acceptable Use Policy' },
-      { p: 'The full policy is in the Orientation Task below. Read it, then acknowledge it in the LMS.' },
+      { p: 'Read the full policy below, then acknowledge it in the LMS.' },
       { h: 'Getting Help and the Chain of Command' },
       { ul: [
         'Instructional support (course content, labs, tickets, grades): your instructor, through the LMS or a live session. Faculty respond to academic questions and grade self-paced lab work within 24 hours, not counting weekends and holidays.',
@@ -218,10 +223,10 @@ const ITS01_LESSONS = [
       { ul: [
         'Resolve it at Tier 1.',
         'Escalate to Tier 2 when the KB says so.',
-        'Route it to Security Operations (SOC) when the caller can’t be verified (Lessons 1.2 and 1.4).',
+        'Route it to Security Operations (SOC) when the caller can’t be verified (Lesson 1.3).',
       ] },
     ],
-    comingUp: 'Work Sam Rivera’s account-lockout ticket end to end in the IT Service Desk simulator (Lab 1.1, the guided lab), applying everything from these lessons.',
+    comingUp: 'Work Sam Rivera’s account-lockout ticket end to end in the IT Service Desk simulator (Lab 1.5, the guided lab), applying everything from these lessons.',
   },
 ];
 
@@ -462,78 +467,10 @@ function its01VerifySvg(layout) {
 
 const ITS01_DIAGRAM_DRAW = { tiers: its01TiersSvg, method: its01MethodSvg, verify: its01VerifySvg };
 
-function its01Diagram(key) {
-  const d = ITS01_DIAGRAMS[key];
-  const draw = ITS01_DIAGRAM_DRAW[key];
-  return `<figure class="its01-dg" data-its01-diagram="${esc(key)}">
-    <p class="its01-dg-heading">${esc(d.title)}</p>
-    ${draw('wide')}
-    ${draw('narrow')}
-    <p class="its01-sr-only" id="its01-dg-${esc(key)}-desc">${esc(its01DiagramWords(key))}</p>
-    <figcaption>${esc(d.caption)}</figcaption>
-  </figure>`;
-}
-
-/* ------------------------------------------------------------- Lessons */
-
-// Escaped text; [label](address) becomes a link (https: or mailto: only),
-// [label](jump:its01-id) a button that scrolls to that section (no URL change,
-// so the portal's hash route stays put), and **...** emphasized text. All run
-// on the escaped text, so no markup gets in.
-function its01Text(text) {
-  return esc(text)
-    .replace(/\[([^\]]+)\]\(((?:https|mailto):[^)\s]+)\)/g, (_, label, url) => `<a href="${url}"${url.startsWith('https:') ? ' target="_blank" rel="noopener noreferrer"' : ''}>${label}</a>`)
-    .replace(/\[([^\]]+)\]\(jump:(its01-[a-z-]+)\)/g, '<button type="button" class="its01-jump" data-its01-jump="$2">$1</button>')
-    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-}
-
-function its01Blocks(blocks) {
-  return blocks.map((block) => {
-    if (block.h) return `<h4>${esc(block.h)}</h4>`;
-    if (block.h5) return `<h5>${esc(block.h5)}</h5>`;
-    if (block.p) return `<p>${its01Text(block.p)}</p>`;
-    if (block.ul) return `<ul>${block.ul.map((item) => `<li>${its01Text(item)}</li>`).join('')}</ul>`;
-    if (block.ol) return `<ol>${block.ol.map((item) => `<li>${its01Text(item)}</li>`).join('')}</ol>`;
-    if (block.find) return `<div class="its01-practice"><strong><i class="ri-search-line" aria-hidden="true"></i> Find it in the LMS</strong><ol>${block.find.map((item) => `<li>${its01Text(item)}</li>`).join('')}</ol></div>`;
-    if (block.diagram) return its01Diagram(block.diagram);
-    if (block.note) return `<div class="its01-note"><strong>${esc(block.note.title)}</strong><p>${esc(block.note.text)}</p></div>`;
-    return '';
-  }).join('');
-}
-
-// Lesson 1.1 is open on each visit until this student closes it once,
-// remembered in this browser only.
-function its01LessonClosedKey() {
-  return `its01-lesson-closed:${its01User && its01User.userId}`;
-}
-// A click on its heading while it's open is the student closing it. Closes made
-// by the page itself don't count.
-function its01LessonClicked(details) {
-  if (details.dataset.its01Lesson === ITS01_LESSONS[0].id && details.open) its01StorageSet(its01LessonClosedKey(), '1');
-}
-// The shared page setup closes every lesson card before this module is wired
-// (collapseCourseCardsByDefault in app.js), so Lesson 1.1 is opened here.
-function its01OpenFirstLesson(shell) {
-  const card = shell.querySelector(`[data-its01-lesson="${ITS01_LESSONS[0].id}"]`);
-  if (card && !its01StorageGet(its01LessonClosedKey())) card.open = true;
-}
-
-function its01LessonCard(lesson) {
-  return `<details class="its01-lesson" data-its01-lesson="${esc(lesson.id)}">
-    <summary><span class="its01-lesson-icon"><i class="${esc(lesson.icon)}" aria-hidden="true"></i></span><span><strong>Lesson ${esc(lesson.number)} · ${esc(lesson.title)}</strong><small>${formatInstructionalMinutes(lesson.minutes)}</small></span><i class="ri-arrow-down-s-line its01-chevron" aria-hidden="true"></i></summary>
-    <div class="its01-lesson-body">
-      <h4>What You’ll Learn</h4>
-      <ul>${lesson.learn.map((item) => `<li>${esc(item)}</li>`).join('')}</ul>
-      ${its01Blocks(lesson.blocks)}
-      ${lesson.comingUp ? `<div class="its01-preview"><i class="ri-arrow-right-circle-line" aria-hidden="true"></i><span><strong>Coming up in your lab:</strong> ${esc(lesson.comingUp)}</span></div>` : ''}
-    </div>
-  </details>`;
-}
-
 /* ------------------------------------------------ Acceptable Use Policy */
 
 /* An orientation task, not a lab: the acknowledgement is saved to the
- * student's account (module_progress.case_state) under the id Lab 1.1 used,
+ * student's account (module_progress.case_state) under the id the retired validation lab used,
  * so acknowledgements already given are still found. The policy text last
  * changed on 2026-11-15 (the confidentiality wording), so an acknowledgement
  * of an earlier version asks the student to acknowledge again. */
@@ -545,18 +482,16 @@ const ITS01_AUP_PARAGRAPHS = [
   'Confidentiality: the people, company and data in the labs are fictional. Treat them as real personal data anyway: never share, post or screenshot them for use outside this course.',
 ];
 
-// The case-state id Lab 1.1 used; kept so earlier acknowledgements carry over.
+// The case-state id the retired validation lab used; kept so earlier acknowledgements carry over.
 const ITS01_STATE_ID = 'its01-lms-validation-v1';
-// The readings' "Mark as done" keys are its-01-reading-<n> (itsReadingKey).
-const ITS01_READING_NUMBERS = itsReadingNumbersIn(ITS01_LESSONS[1].blocks);
-// Students see the guided lab as Lab 1.1 and the practice tickets as Lab 1.2;
+// Students see the guided lab as Lab 1.5 and the practice tickets as Lab 1.6;
 // the keys are older than that numbering.
 const ITS01_LAB2_KEY = 'lab-its-01-ticket-triage';
 const ITS01_PRACTICE_KEY = 'lab-its-01-practice-tickets';
 const ITS01_PROVE_KEY = 'lab-its-01-prove-it';
 
 const ITS01_LAB_KEYS = [ITS01_LAB2_KEY, ITS01_PRACTICE_KEY, ITS01_PROVE_KEY];
-const ITS01_LAB2_START = 'Start Lab 1.1 walkthrough';
+const ITS01_LAB2_START = 'Start Lab 1.5 walkthrough';
 
 const ITS01_DEFAULT_STATE = {
   aupReadVersion: null, aupAcknowledged: false, aupVersion: null, aupAcknowledgedAt: null,
@@ -567,22 +502,23 @@ const ITS01_DEFAULT_STATE = {
 };
 
 let its01State = null;
-let its01User = null;
-itsReadingsRegister('its-01', () => its01User, () => its01RefreshRail());
 
-function its01Load(user) {
-  // Check answers live in page memory: a different student signing in
-  // without a reload starts every check fresh.
+// What the lock says (Module Home, a direct link, Back).
+const ITS01_LOCK_MESSAGE = 'Finish Start Here first: acknowledge the AUP and pass the orientation check.';
+
+// The acknowledgement's save, in page memory: while it is on its way the lock
+// stays shut, and after it fails the box is unticked and says so.
+const its01AupSave = { saving: false, failed: false, userId: null };
+
+// Called by the engine on every draw. options.onResult hears a resend of this
+// browser's unconfirmed save (LabRuntime.loadCaseState).
+function its01Load(user, options) {
   const userId = user && user.userId;
-  if (userId !== its01CheckAnswersUser) {
-    its01CheckAnswersUser = userId;
-    Object.keys(its01CheckAnswers).forEach((key) => { its01CheckAnswers[key] = {}; its01CheckPicks[key] = {}; its01CheckSaveFailed[key] = false; its01CheckSaving[key] = false; });
-  }
-  its01User = user;
+  if (userId !== its01AupSave.userId) Object.assign(its01AupSave, { saving: false, failed: false, userId });
   // Saved to the student's account (module_progress.case_state), so the
   // policy acknowledgement and the orientation check come back in any
   // browser after sign-in.
-  its01State = LabRuntime.loadCaseState(ITS01_STATE_ID, 'its-01', user, ITS01_DEFAULT_STATE);
+  its01State = LabRuntime.loadCaseState(ITS01_STATE_ID, 'its-01', user, ITS01_DEFAULT_STATE, options);
   // The simulator's popup message is the only way a walkthrough is recorded;
   // a return by link only shows that it wasn't (see itsNoteCoachReturn).
   itsNoteCoachReturn(user, 'hd-m01', [ITS01_LAB2_KEY]);
@@ -590,8 +526,10 @@ function its01Load(user) {
   return its01State;
 }
 
+// With onResult, the caller hears whether the account saved it.
 function its01Save(onResult) {
-  if (its01User && its01State) LabRuntime.saveCaseState(ITS01_STATE_ID, 'its-01', its01User, its01State, onResult ? { onResult } : {});
+  const user = its01Learn.user;
+  if (user && its01State) LabRuntime.saveCaseState(ITS01_STATE_ID, 'its-01', user, its01State, onResult ? { onResult } : {});
 }
 
 function its01AupCurrent() {
@@ -600,105 +538,161 @@ function its01AupCurrent() {
 function its01AupRead() {
   return Boolean(its01State && its01State.aupReadVersion === ITS01_AUP_VERSION);
 }
+// The current version is acknowledged and the account has it (not while its save is on its way).
+function its01AupConfirmed() {
+  return its01AupCurrent() && !its01AupSave.saving;
+}
+// Start Here is done, from saved state: the current AUP acknowledged and the
+// orientation check complete. The lock, the last page's gate and Module Home
+// read this.
+function its01StartDone() {
+  return its01AupConfirmed() && its01Learn.checkCompleted('orientation');
+}
 function its01Day(iso) {
   const date = iso ? new Date(iso) : null;
   return date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '';
 }
 
-function its01AupAck() {
-  if (its01AupCurrent()) {
-    const day = its01Day(its01State.aupAcknowledgedAt);
-    return `<div class="its01-aup-ack-wrap" data-its01-aup-done>
-      <div class="its01-aup-ack">
-        <input type="checkbox" id="its01-aup-checkbox" data-its01-aup-checkbox checked disabled />
-        <label for="its01-aup-checkbox">I have read and acknowledge the Acceptable Use Policy.</label>
-      </div>
-      <p class="its01-aup-hint"><i class="ri-check-line" aria-hidden="true"></i> Acknowledged${day ? ` on ${esc(day)}` : ''}.</p>
-    </div>`;
-  }
-  const earlier = its01State.aupAcknowledged === true;
+// Page 6. The three parts are opened one at a time; opening all three marks the
+// policy read (saved), and only then does the checkbox unlock. Ticking it saves
+// the acknowledgement: the page says "Acknowledged" and unlocks the check only
+// after the account confirms it. A failed save puts the earlier values back.
+const ITS01_AUP_NAMES = ['Use', 'Credentials', 'Confidentiality'];
+
+function its01AupPart() {
+  const k = its01Kit();
+  const open = k.seen('aup-open');
+  const seen = k.seen('aup');
   const read = its01AupRead();
-  return `<div class="its01-aup-ack-wrap">
+  const acked = its01AupCurrent();
+  const earlier = its01State.aupAcknowledged === true && !acked;
+  const parts = ITS01_AUP_NAMES.map((name, i) => {
+    const isOpen = open.includes(String(i));
+    return `<div class="its01-aup-part${seen.includes(String(i)) ? ' is-seen' : ''}">
+      <div class="its01-aup-head"><button type="button" class="its01-aup-toggle" data-its01-aup-part="${i}" data-k="aup-part:${i}" aria-expanded="${isOpen}" aria-controls="its01-aup-part-${i}"><span>${seen.includes(String(i)) ? '<i class="ri-check-line" aria-hidden="true"></i> ' : ''}${esc(name)}</span><i class="ri-arrow-down-s-line its01-aup-chevron" aria-hidden="true"></i></button></div>
+      <div id="its01-aup-part-${i}" class="its01-aup-text"${isOpen ? '' : ' hidden'}><p>${esc(ITS01_AUP_PARAGRAPHS[i])}</p></div>
+    </div>`;
+  }).join('');
+  const day = its01Day(its01State.aupAcknowledgedAt);
+  let status = '';
+  if (its01AupSave.saving) status = '<p class="its01-aup-status" role="status" data-live="aup-ack">Saving…</p>';
+  else if (its01AupSave.failed) status = '<p class="its01-aup-status is-failed" role="alert" data-live="aup-ack">That didn’t save. Try again.</p>';
+  else if (acked) status = `<p class="its01-aup-status is-done" role="status" data-live="aup-ack"><i class="ri-check-line" aria-hidden="true"></i> Acknowledged${day ? ` on ${esc(day)}` : ''}. The orientation check is now unlocked.</p>`;
+  else if (!read) status = `<p class="its01-aup-status" data-live="aup-ack">Open all three parts first (${seen.length} of 3 read).</p>`;
+  // aria-disabled, not disabled: the box keeps keyboard focus while it saves and after.
+  const off = acked || its01AupSave.saving || !read;
+  return `<div class="its01-aup" id="its01-aup">
+    <div class="its01-aup-top"><strong class="its01-aup-title">Acceptable Use Policy</strong><span class="its01-pill">Updated ${esc(ITS01_AUP_VERSION_DAY)}</span></div>
+    <p>Open all three parts to read the policy. The checkbox unlocks after you’ve read them.</p>
     ${earlier ? `<p class="its01-aup-changed" role="status">The Acceptable Use Policy changed on ${ITS01_AUP_VERSION_DAY}. Read it again and acknowledge the new version.</p>` : ''}
-    <div class="its01-aup-ack">
-      <input type="checkbox" id="its01-aup-checkbox" data-its01-aup-checkbox ${read ? '' : 'disabled'} />
-      <label for="its01-aup-checkbox">I have read and acknowledge the Acceptable Use Policy.</label>
-    </div>
-    <p class="its01-aup-hint">${read ? 'Tick the box to acknowledge the policy.' : 'Scroll to the end of the policy text to enable acknowledgment.'}</p>
+    ${parts}
+    <div class="its01-aup-ack"><input type="checkbox" id="its01-aup-checkbox" data-its01-aup-ack data-k="aup-ack"${acked || its01AupSave.saving ? ' checked' : ''}${off ? ' aria-disabled="true"' : ''} /><label for="its01-aup-checkbox">I have read and acknowledge the Acceptable Use Policy.</label></div>
+    ${status}
   </div>`;
 }
 
-function its01Aup() {
-  return `<div class="its01-aup" id="its01-aup">
-    <strong>Acceptable Use Policy</strong>
-    <div class="its01-aup-text" data-its01-aup-text tabindex="0" aria-label="Acceptable Use Policy, scroll to read in full">
-      ${ITS01_AUP_PARAGRAPHS.map((p) => `<p>${esc(p)}</p>`).join('')}
-    </div>
-    ${its01AupAck()}
-  </div>`;
+// One part opened or closed. Opening the third part marks the policy read.
+function its01AupToggle(index) {
+  const learn = its01Learn;
+  const key = String(index);
+  const open = learn.ui['aup-open'] || [];
+  const seen = learn.ui.aup || [];
+  learn.ui['aup-open'] = open.includes(key) ? open.filter((value) => value !== key) : [...open, key];
+  learn.ui.aup = [...new Set([...seen, key])];
+  if (learn.ui.aup.length === ITS01_AUP_NAMES.length && !its01AupRead()) {
+    its01State.aupReadVersion = ITS01_AUP_VERSION;
+    its01Save();
+  }
+  learn.draw(`aup-part:${index}`);
+}
+
+function its01Acknowledge() {
+  const learn = its01Learn;
+  if (!its01State || !its01AupRead() || its01AupCurrent() || its01AupSave.saving) return;
+  const userId = learn.user.userId;
+  const before = { aupAcknowledged: its01State.aupAcknowledged, aupVersion: its01State.aupVersion, aupAcknowledgedAt: its01State.aupAcknowledgedAt };
+  its01State.aupAcknowledged = true;
+  its01State.aupVersion = ITS01_AUP_VERSION;
+  its01State.aupAcknowledgedAt = new Date().toISOString();
+  Object.assign(its01AupSave, { saving: true, failed: false });
+  learn.draw('aup-ack', 'aup-ack');
+  its01Save((ok) => {
+    // Another student may have signed in on this tab while the save ran.
+    if (!learn.user || learn.user.userId !== userId) return;
+    its01AupSave.saving = false;
+    // Only an explicit false is a failed save. An earlier acknowledgement stays as it was.
+    if (ok === false && its01State) {
+      Object.assign(its01State, before);
+      its01Save();
+      its01AupSave.failed = true;
+    }
+    learn.refresh();
+    learn.refreshHome();
+  });
 }
 
 /* ------------------------------------------------------------- Checks */
 
-/* Three checks, answered one question at a time with feedback straight away.
- * A wrong pick shows why that choice is wrong (its ifWrong line), never the
- * right answer, and the student picks again. A right pick shows the Why.
- * Only the first pick on each question counts:
- *   - orientation: an orientation task, complete when all six first picks
- *     are right.
- *   - learn, aplus: complete when 70% or more of the first picks are right
- *     (6 of 8, 3 of 4).
- * Once complete, a check stays complete; Start again is a retake. Only
- * "complete" and its time are saved to the case state (its01Save), never the
- * answers or a score. No check records a lab attempt or a lab key, and none
- * gates anything in Module 1. The completion is worked out in the browser,
- * like the orientation check. */
+/* The checks, in the engine's format ({ title, questions: [{ q, choices, answer,
+ * why, ifWrong }] }). A wrong pick's ifWrong line says why it is wrong and never
+ * names the right answer; `ifWrong` has null on the right choice.
+ *   - orientation: Start Here's last page (not a step of its own). Six
+ *     questions, all answered, then Submit. Complete when all six answers of the
+ *     submitted pass are right; a retake with all six right completes it. Only
+ *     "complete" and its time are saved (orientationCheckCompleted and
+ *     orientationCheckCompletedAt), never the answers. The questions and choices
+ *     show in a new random order on every attempt. No `why` lines: the results
+ *     show only Right. or Not quite. and the wrong pick's ifWrong line.
+ *   - learn, aplus: Knowledge Check 1.4 asks both, in this order (the 8 learn
+ *     questions, then the 4 A+ questions). A pass (9 of 12) saves both old
+ *     checks' fields. Complete when both fields are true.
+ * No check records a lab attempt or a lab key. The completion is worked out
+ * in the browser, like the policy acknowledgement. */
 const ITS01_CHECKS = {
   orientation: {
-    title: 'Orientation check',
-    intro: 'Six questions on getting help and the Acceptable Use Policy. Retake it as often as you like. It’s complete when all six of your first answers are right.',
+    title: 'Orientation Check',
     questions: [
-      { q: 'Your simulator won’t load before a lab. Who do you contact first?', choices: ['Your instructor', 'Technical support', 'The Office of Student Services', 'Another student'], answer: 1,
-        ifWrong: ['Your instructor helps with course content, labs and grades, not with a page that won’t load.', null, 'Student Services handles enrollment, billing and records, not technical problems.', 'Another student can’t fix the system, and you lose time. Use the route the school set up.'] },
-      { q: 'You’re stuck on a Practice It ticket. Who do you ask?', choices: ['Technical support', 'The Office of Student Services', 'Your instructor', 'The Commission for Independent Education'], answer: 2,
-        ifWrong: ['Technical support fixes things that are broken. The ticket works; you need help with the content.', 'Student Services handles enrollment, billing and records, not coursework.', null, 'The Commission is the last step of a complaint, not a place for coursework questions.'] },
-      { q: 'You need a copy of your enrollment documents. Who handles it?', choices: ['Your instructor', 'Technical support', 'The Office of Student Services', 'The Program Director'], answer: 2,
-        ifWrong: ['Your instructor handles coursework, not enrollment records.', 'Technical support handles sign-in and broken pages, not records.', null, 'The Program Director reviews concerns that weren’t resolved; records come from another office.'] },
-      { q: 'You raised a concern in writing with your instructor and it wasn’t resolved. What’s the next step?', choices: ['File with the Commission for Independent Education', 'The Program Director reviews it', 'Post about it in the course chat', 'Stop attending'], answer: 1,
+      { q: 'Your simulator won’t load before a lab. Who do you contact first?', choices: ['Your instructor', 'Technical support', 'The Office of Student Services', 'Another student'], answer: 1, why: '',
+        ifWrong: ['Your instructor helps with course content, labs and grades, not with a page that won’t load.', null, 'Student Services handles enrollment, billing and records. A page that won’t load is none of those.', 'Another student can’t fix the system, and you lose time. Use the route the school set up.'] },
+      { q: 'You’re stuck on a Practice It ticket. Who do you ask?', choices: ['Technical support', 'The Office of Student Services', 'Your instructor', 'The Commission for Independent Education'], answer: 2, why: '',
+        ifWrong: ['Technical support fixes things that are broken, and nothing here is broken.', 'Student Services handles enrollment, billing and records, not coursework.', null, 'The Commission is the last step of a complaint, not a place for coursework questions.'] },
+      { q: 'You need a copy of your enrollment documents. Who handles it?', choices: ['The instructor for your course', 'The technical support team', 'The Office of Student Services', 'The school’s Program Director'], answer: 2, why: '',
+        ifWrong: ['Your instructor handles coursework, not enrollment records.', 'Technical support handles sign-in and broken pages, not records.', null, 'The Program Director reviews concerns that weren’t resolved, not record requests.'] },
+      { q: 'You raised a concern in writing with your instructor and it wasn’t resolved. What’s the next step?', choices: ['File with the Commission for Independent Education', 'The Program Director reviews it', 'Post about it in the course chat', 'Stop attending'], answer: 1, why: '',
         ifWrong: ['The Commission comes last, after the school’s own steps.', null, 'Posting in the chat skips the chain of command and doesn’t get the concern resolved.', 'Missing sessions hurts your attendance record and resolves nothing.'] },
-      { q: 'A classmate asks to borrow your LMS login for one night. What do you do?', choices: ['Share it, it’s only one night', 'Share it but change it after', 'Don’t share it: your login is yours alone (Acceptable Use Policy)', 'Ask your instructor to share theirs instead'], answer: 2,
-        ifWrong: ['Even one night breaks the policy: your login is how the school verifies it’s you.', 'Changing it afterwards doesn’t undo the sharing; anything done in that time is recorded as you.', null, 'Nobody shares a login, instructors included.'] },
-      { q: 'You want to show a friend a lab ticket that includes a fictional user’s details. What does the Acceptable Use Policy say?', choices: ['Fine, the data is fake', 'Fine if you blur the name', 'Don’t: treat lab data as real personal data and never share, post or screenshot it outside the course', 'Ask the user in the ticket'], answer: 2,
-        ifWrong: ['The data is fictional, but the policy says to treat it as real personal data.', 'Blurring the name still shares the rest of the record.', null, 'The user in the ticket is fictional, so their say-so means nothing; the policy decides, and it says don’t share.'] },
+      { q: 'A classmate asks to borrow your LMS login for one night. What do you do?', choices: ['Share it, but only for that one night', 'Share it, then change your password after', 'Don’t share it: your login is yours alone', 'Ask your instructor to lend them a login'], answer: 2, why: '',
+        ifWrong: ['Your login is how the school verifies it’s you, for one night as much as any other.', 'Changing it afterwards doesn’t undo the sharing; anything done in that time is recorded as you.', null, 'Asking your instructor for a login gets your classmate someone else’s access.'] },
+      { q: 'You want to show a friend a lab ticket that includes a fictional user’s details. What does the Acceptable Use Policy say?', choices: ['It’s fine to show it, since the data is fictional', 'It’s fine to show it if you blur the name first', 'Treat it as real personal data and don’t show it', 'Ask the person named in the ticket for permission'], answer: 2, why: '',
+        ifWrong: ['“Fictional” is not an exception in the Acceptable Use Policy.', 'Blurring the name still shares the rest of the record.', null, 'The user in the ticket is fictional, so nobody there can give permission.'] },
     ],
   },
   learn: {
     title: 'Learn It knowledge check',
     intro: 'Eight questions in all, after the lessons they cover. It’s complete when 6 of your first answers are right.',
     questions: [
-      { reading: 1, q: 'A user calls with a problem Tier 1 can’t fix because it needs server access. What does escalating mean here?', choices: ['The technician failed', 'The problem goes to the tier with the right access, with the notes attached', 'The user must call back later', 'The ticket is closed'], answer: 1,
-        why: 'Escalating isn’t failing: the ticket goes to the tier with the access or skills the problem needs, and your notes travel with it so the user never re-explains (Lesson 1.2).',
-        ifWrong: ['Escalating isn’t failing; it’s how the tiers are designed to work.', null, 'Asking the user to call back leaves the problem with nobody.', 'Closing it leaves the problem unfixed.'] },
-      { reading: 3, q: 'A caller gives their name and department and asks for an unlock. Under KB-0024, is that enough?', choices: ['Yes, if they sound sure', 'Yes, for executives', 'No: call back on the directory number and confirm the employee ID', 'No: ask for their current password'], answer: 2,
-        why: 'A name and department alone are not verification. KB-0024: call back on the number in the directory, never one the caller gives you, and confirm the employee ID. Never ask for a password (Lesson 1.4).',
-        ifWrong: ['Sounding sure proves nothing; anyone can learn a name and a department.', 'Executives are verified the same way, and they’re the most common target.', null, 'Never ask for a password, for any reason.'] },
-      { reading: 3, q: 'A user reads you the error on their screen: 0x80070005. Which is the best KB search?', choices: ['“computer broken”', '“0x80070005”', '“help”', '“Windows”'], answer: 1,
-        why: 'Search the KB by symptom words and error codes, not vague phrases. When the user gives you an error code, search with the exact code: it finds the article that covers it (Lesson 1.4).',
-        ifWrong: ['Vague words match too many articles or none; use the code the user gave you.', null, 'Vague words match too many articles or none; use the code the user gave you.', 'A product name matches hundreds of articles; the code narrows it to one.'] },
-      { reading: 3, q: 'A KB article says “Tier 2 only.” What should a Tier 1 technician do?', choices: ['Try the steps anyway', 'Escalate to Tier 2', 'Ask the user to try', 'Skip the article'], answer: 1,
-        why: '“Tier 2 only” means the steps need access or skills Tier 1 doesn’t have. Escalate with your notes instead of improvising (Lesson 1.4).',
-        ifWrong: ['“Tier 2 only” means the steps need access or skills Tier 1 doesn’t have; trying them can make it worse.', null, 'Users shouldn’t run Tier 2 steps either.', 'Skipping it leaves you improvising; the article tells you to escalate.'] },
-      { reading: 3, q: 'Which customer message is written correctly?', choices: ['“badPwdCount hit threshold; cleared.”', '“Your account was locked after too many wrong passwords. I’ve unlocked it.”', '“Fixed.”', '“Per KB-0024 step 3, unlocked.”'], answer: 1,
-        why: 'Use plain words that tell the user what happened and what you did. Codes, jargon and one-word replies don’t (Lesson 1.4).',
-        ifWrong: ['badPwdCount is internal jargon the user won’t understand.', null, '“Fixed” doesn’t say what happened or what to do next.', 'KB step numbers are internal; the user needs plain words.'] },
-      { reading: 3, q: 'A caller can’t be verified and refuses a callback, but insists on a reset. What does KB-0024 say to do?', choices: ['Reset it to avoid a complaint', 'Make no change; log it as Security › Suspicious request and assign it to the SOC', 'Hang up and do nothing', 'Email the new password to the account owner'], answer: 1,
-        why: 'No verification, no account change. KB-0024’s last step: log it as Security › Suspicious request, set Caller to Unverified, and assign it to Security Operations (SOC) with the caller’s exact words, number and time (Lesson 1.4).',
-        ifWrong: ['A threatened complaint is never a reason to skip verification; that pressure is a red flag.', null, 'Hanging up loses the evidence; log it and route it.', 'No verification means no account change, wherever the password would go.'] },
-      { reading: 2, q: 'Your first theory is confirmed. What comes next in the method?', choices: ['Document', 'Establish a plan of action and identify who else is affected', 'Escalate', 'Close the ticket'], answer: 1,
-        why: 'After a confirmed theory comes step 4: plan the fix and ask who else it affects before you change anything (Lesson 1.3).',
-        ifWrong: ['Documenting comes last, after the fix is done and verified.', null, 'A theory you can fix at Tier 1 doesn’t need escalating; plan the fix first.', 'Closing now skips the plan, the fix and the check with the user.'] },
+      { reading: 1, q: 'A user calls with a problem Tier 1 can’t fix because it needs server access. What does escalating mean here?', choices: ['The technician failed to solve it, so the problem now counts against them', 'The problem goes to the tier with the right access, with the notes attached', 'The user must hang up and call back later, when someone else is free to help', 'The ticket is closed, and the user is told to open a new one with that team'], answer: 1,
+        why: 'Escalating isn’t failing: the ticket goes to the tier with the access or skills the problem needs, and your notes travel with it so the user never re-explains (Lesson 1.1).',
+        ifWrong: ['Nothing went wrong on the technician’s part.', null, 'Asking the user to call back leaves the problem with nobody.', 'Closing it leaves the problem unfixed.'] },
+      { reading: 3, q: 'A caller gives their name and department and asks for an unlock. Is that enough?', choices: ['Yes, if they sound sure and can tell you which team they work with', 'Yes, if the person says they are an executive who needs it quickly', 'No: call back on the directory number and confirm the employee ID', 'No: ask them to read you their current password so you can match it'], answer: 2,
+        why: 'A name and department alone are not verification. Always call back on the number in the directory, never one the caller gives you, and confirm the employee ID. Never ask for a password (Lesson 1.3).',
+        ifWrong: ['Sounding sure proves nothing; anyone can learn a name and a department.', 'A senior title proves nothing, and executives are the most common target.', null, 'Never ask for a password, for any reason.'] },
+      { reading: 3, q: 'The caller is a senior executive who says they are in a hurry and asks for a password reset. What do you do?', choices: ['Skip the check, since a senior executive is trusted already', 'Reset the password now and check who they are afterwards', 'Verify their identity first, exactly as you would for anyone', 'Ask a teammate whether this caller may skip the check'], answer: 2,
+        why: 'Identity is always verified, whoever is calling and however urgent it sounds. Executives are the most common target, so the check stays the same (Lesson 1.3).',
+        ifWrong: ['Seniority and hurry are the pressure an impersonator relies on.', 'Once the password changes, whoever is on the line has the account.', null, 'A teammate has no authority to grant an exception.'] },
+      { reading: 3, q: 'You recognize the caller’s voice and have helped them twice this week. They ask you to unlock their account. What do you do?', choices: ['Unlock it: you know who it is', 'Verify their identity again, as every time', 'Unlock it if they know their manager’s name', 'Ask them to email you instead'], answer: 1,
+        why: 'Verification happens every time, no matter how well you know the caller. A familiar voice can be copied, and the rule never has an exception (Lesson 1.3).',
+        ifWrong: ['A voice can be copied, so knowing it proves nothing.', null, 'A manager’s name is easy for a stranger to learn.', 'An email address can be faked too.'] },
+      { reading: 3, q: 'Which customer message is written correctly?', choices: ['“badPwdCount hit the lockout threshold on the DC; counter cleared and flag reset.”', '“Your account was locked after too many wrong passwords. I’ve unlocked it.”', '“Fixed. I’m closing your ticket now. Thank you for contacting the Service Desk.”', '“Per KB-0024 step 3, unlock applied. Step 4 noted. No further action required.”'], answer: 1,
+        why: 'Use plain words that tell the user what happened and what you did. Codes, jargon and one-word replies don’t (Lesson 1.3).',
+        ifWrong: ['badPwdCount is internal jargon the user won’t understand.', null, 'It doesn’t say what happened.', 'KB step numbers mean nothing to the user.'] },
+      { reading: 3, q: 'A caller can’t be verified and refuses a callback, but insists on a reset. What do you do?', choices: ['Reset the password this once, so the caller does not file a complaint about the desk', 'Make no change; log it as Security › Suspicious request and assign it to the SOC', 'Hang up on the caller and do nothing else, since no account was changed in the end', 'Email a new password to the account owner and let them decide whether to use it'], answer: 1,
+        why: 'No verification, no account change. Always: log it as Security › Suspicious request, set Caller to Unverified, and assign it to Security Operations (SOC) with the caller’s exact words, number and time (Lesson 1.3).',
+        ifWrong: ['A threatened complaint doesn’t prove who is calling; that pressure is a red flag.', null, 'Nothing is left for anyone to follow up.', 'A new password is still a change to the account, and nobody has shown who asked for it.'] },
+      { reading: 2, q: 'Your first theory is confirmed. What comes next in the method?', choices: ['Document your findings and outcome, then wait for the user', 'Establish a plan of action and identify who else is affected', 'Escalate the ticket to Tier 2 and let them take it from here', 'Close the ticket, because the cause has now been confirmed'], answer: 1,
+        why: 'After a confirmed theory comes step 4: plan the fix and ask who else it affects before you change anything (Lesson 1.2).',
+        ifWrong: ['Documenting comes last, after the fix is done and verified.', null, 'Confirming a theory doesn’t show that the fix is beyond Tier 1.', 'Knowing the cause doesn’t solve anything yet; the user still has the problem.'] },
       { reading: 2, q: 'Which part of a work note records what happened and how you confirmed it?', choices: ['Reported', 'Tried', 'Next action', 'Result'], answer: 3,
-        why: 'Result is what happened and how you confirmed it. Reported is what the user said, Tried is what you checked and did, and Next action is who does what next (Lesson 1.3).',
+        why: 'Result is what happened and how you confirmed it. Reported is what the user said, Tried is what you checked and did, and Next action is who does what next (Lesson 1.2).',
         ifWrong: ['Reported is what the user said, in their words.', 'Tried is what you checked and did.', 'Next action is who does what next, when the ticket stays open.', null] },
     ],
   },
@@ -706,235 +700,154 @@ const ITS01_CHECKS = {
     title: 'A+ check',
     intro: 'Four questions in the style of the A+ exams. It’s complete when 3 of your first answers are right.',
     questions: [
-      { q: 'A user says their laptop won’t connect to Wi-Fi. What should a technician do first?', choices: ['Replace the wireless card', 'Question the user and identify any recent changes', 'Reinstall the driver', 'Escalate to Tier 2'], answer: 1,
+      { q: 'A user says their laptop won’t connect to Wi-Fi. What should a technician do first?', choices: ['Replace the laptop’s wireless card with a new one', 'Question the user and identify any recent changes', 'Reinstall the wireless driver and restart the laptop', 'Escalate to Tier 2 and ask them to take a look at it'], answer: 1,
         why: 'Step 1 is identify the problem: question the user and find out what changed.',
-        ifWrong: ['Replacing hardware before you know the cause skips step 1, identify the problem.', null, 'Reinstalling a driver is a fix to test later, not the first step.', 'Nothing yet shows Tier 2 is needed; start by questioning the user.'] },
+        ifWrong: ['Nothing yet shows the card is the cause.', null, 'Nothing yet points to the driver.', 'Nothing yet shows the problem is beyond Tier 1.'] },
       { q: 'A technician’s first theory is not confirmed by testing. What is the next step?', choices: ['Document findings', 'Implement the solution anyway', 'Establish a new theory or escalate', 'Verify full system functionality'], answer: 2,
         why: 'When testing doesn’t confirm the theory, the method loops back: establish a new theory, or escalate. It’s the only place the method loops (step 3).',
         ifWrong: ['Documenting comes at the end, once the problem is solved.', 'An untested fix can make things worse.', null, 'There’s nothing to verify yet: the theory didn’t hold.'] },
-      { q: 'After fixing a problem and confirming the user can work, what remains?', choices: ['Establish a theory', 'Document findings, actions and outcomes', 'Question the obvious', 'Back up data'], answer: 1,
+      { q: 'After fixing a problem and confirming the user can work, what remains?', choices: ['Establish a theory of the probable cause', 'Document findings, actions and outcomes', 'Question the obvious and check it again', 'Back up the user’s data before you finish'], answer: 1,
         why: 'Documentation is the final step.',
         ifWrong: ['You form a theory before the fix, not after it.', null, 'Questioning the obvious is part of forming a theory.', 'Backups come before you make changes.'] },
       { q: 'Before replacing a user’s hard drive, which step protects the user?', choices: ['Test the theory', 'Perform a backup', 'Implement preventive measures', 'Escalate'], answer: 1,
         why: 'Back up data before making changes (part of identify the problem).',
-        ifWrong: ['Testing a theory doesn’t protect the user’s data.', null, 'Preventive measures come after the fix.', 'Escalating doesn’t protect the data either; back it up first.'] },
+        ifWrong: ['Testing tells you about the cause, and nothing more.', null, 'Preventive measures come after the fix.', 'Escalating changes who works the ticket, and nothing else.'] },
     ],
   },
 };
-const ITS01_LETTERS = ['A', 'B', 'C', 'D'];
-// The share of first picks a Learn It or A+ check needs, in tenths (70%).
+// Knowledge Check 1.4: the 8 learn questions, then the 4 A+ questions. A pass
+// writes both old checks' fields in one save; it is done when both are true.
 const ITS01_CHECK_PASS_TENTHS = 7;
-// The saved completion fields for each check.
-const ITS01_CHECK_SAVED = {
-  orientation: ['orientationCheckCompleted', 'orientationCheckCompletedAt'],
-  learn: ['learnCheckCompleted', 'learnCheckCompletedAt'],
-  aplus: ['aplusCheckCompleted', 'aplusCheckCompletedAt'],
-};
+const ITS01_KNOWLEDGE_CHECK = { title: 'Knowledge Check', questions: [...ITS01_CHECKS.learn.questions, ...ITS01_CHECKS.aplus.questions] };
 
-// This page's picks, by check, kept in page memory only (a reload starts
-// every check again):
-//   its01CheckAnswers: { questionIndex: the first pick }, the one that counts.
-//   its01CheckPicks: { questionIndex: [every pick, in order] }.
-const its01CheckAnswers = { orientation: {}, learn: {}, aplus: {} };
-const its01CheckPicks = { orientation: {}, learn: {}, aplus: {} };
-// Checks whose completion the account reported it didn't save (page memory).
-const its01CheckSaveFailed = { orientation: false, learn: false, aplus: false };
-// True while a passing check's save is still on its way. Start again is off
-// until it settles, so a failed save can still offer Try again.
-const its01CheckSaving = { orientation: false, learn: false, aplus: false };
-let its01CheckAnswersUser = null;
+/* ----------------------------------------------------- Orientation check */
 
-// Every question has a first pick: a full pass, ready to count.
-function its01CheckDone(key) {
-  const check = ITS01_CHECKS[key];
-  return check.questions.every((_, i) => Object.prototype.hasOwnProperty.call(its01CheckAnswers[key], i));
-}
-function its01CheckRightCount(key) {
-  return ITS01_CHECKS[key].questions.filter((question, i) => its01CheckAnswers[key][i] === question.answer).length;
-}
-// Orientation needs every first pick right; the other checks need 70%.
-// Whole numbers only, so 5.6 of 8 can never round down to a pass.
-function its01CheckPassed(key) {
-  const total = ITS01_CHECKS[key].questions.length;
-  const right = its01CheckRightCount(key);
-  return key === 'orientation' ? right === total : right * 10 >= total * ITS01_CHECK_PASS_TENTHS;
-}
-function its01CheckCompleted(key) {
-  return Boolean(its01State && its01State[ITS01_CHECK_SAVED[key][0]] === true);
-}
+// Page 9, drawn by the engine's check ('orientation'): the answers, the
+// shuffle, the save and Try Again are the engine's (HdeskLearn); this draws
+// them in the page, all six questions at once and every result after Submit.
+// No feedback before Submit. The pass result and Done show only after the
+// account confirms the save (checkCompleted).
+const ITS01_OC = 'orientation';
 
-// The orientation check opens once the current policy is acknowledged; a
-// completed check stays open for retakes. The same rule as its rail row.
-function its01CheckLocked(key) {
-  return key === 'orientation' && !its01AupCurrent() && !its01CheckCompleted(key);
-}
-
-function its01CheckQuestion(key, question, index) {
-  const locked = its01CheckLocked(key);
-  const picks = its01CheckPicks[key][index] || [];
-  const last = picks.length ? picks[picks.length - 1] : undefined;
-  const settled = picks.includes(question.answer);
-  // A right pick after a wrong first pick is right but doesn't count.
-  const late = settled && picks[0] !== question.answer;
-  // Only the student's own picks are marked: a wrong pick never marks or
-  // names the right answer.
-  const choices = question.choices.map((choice, c) => {
-    const picked = picks.includes(c);
-    const cls = picked ? (c === question.answer ? ` is-answer${late ? ' is-late' : ''}` : ' is-wrong') : '';
-    return `<button type="button" class="its01-choice${cls}" data-its01-answer data-check="${key}" data-q="${index}" data-choice="${c}" aria-pressed="${picked}" ${locked || settled || picked ? 'disabled' : ''}><span>${ITS01_LETTERS[c]}</span> ${esc(choice)}</button>`;
-  }).join('');
-  const why = settled && question.why ? `<p class="its01-check-why">${esc(question.why)}</p>` : '';
-  const reason = !settled && last !== undefined && question.ifWrong && question.ifWrong[last] ? ` Here’s why: ${esc(question.ifWrong[last])}` : '';
-  const feedback = last === undefined ? ''
-    : settled
-      ? (late
-        ? `<p class="its01-check-result is-late"><i class="ri-check-line" aria-hidden="true"></i> <strong>Right, but not counted.</strong> Your first answer was wrong, so this one doesn’t count. You can retake the check.</p>${why}`
-        : `<p class="its01-check-result is-right"><i class="ri-check-line" aria-hidden="true"></i> <strong>Correct.</strong></p>${why}`)
-      : `<p class="its01-check-result is-wrong"><i class="ri-close-line" aria-hidden="true"></i> <strong>Not quite.</strong>${reason} This one won’t count; you can retake the check.</p>`;
-  return `<li class="its01-check-q" data-its01-q="${key}-${index}">
-    <p class="its01-check-prompt" id="its01-${key}-q${index}">${esc(question.q)}</p>
-    <div class="its01-choices${locked ? ' is-locked' : ''}" role="group" aria-labelledby="its01-${key}-q${index}"${locked ? ' aria-describedby="its01-check-lock"' : ''}>${choices}</div>
-    <div class="its01-check-feedback" id="its01-${key}-q${index}-feedback" tabindex="-1" aria-live="polite">${feedback}</div>
-  </li>`;
-}
-
-// The status line: a failed full pass asks for a retake (no score shown);
-// a completion the account didn't save asks to try the save again;
-// otherwise a saved completion shows with its date.
-function its01CheckFooter(key) {
-  const anyAnswered = Object.keys(its01CheckAnswers[key]).length > 0;
-  const reset = anyAnswered ? `<button type="button" class="its01-check-reset" data-its01-check-reset="${key}"${its01CheckSaving[key] ? ' disabled' : ''}><i class="ri-restart-line" aria-hidden="true"></i> Start again</button>` : '';
-  // The failed-save message only while the answers still pass: after Start
-  // again (or a retake below 70%) the normal status shows instead.
-  const saveFailed = its01CheckSaveFailed[key] && its01CheckDone(key) && its01CheckPassed(key);
-  const retry = saveFailed ? `<button type="button" class="its01-check-reset" data-its01-check-retry="${key}"><i class="ri-refresh-line" aria-hidden="true"></i> Try again</button>` : '';
-  let status = '';
-  if (saveFailed) {
-    status = '<i class="ri-error-warning-line" aria-hidden="true"></i> Your result didn’t save. Try again.';
-  } else if (its01CheckDone(key) && !its01CheckPassed(key)) {
-    const total = ITS01_CHECKS[key].questions.length;
-    const needed = key === 'orientation' ? total : Math.ceil((total * ITS01_CHECK_PASS_TENTHS) / 10);
-    status = `${its01CheckRightCount(key)} of ${total} first answers right; you need ${needed}. Press Start again to retake the check.`;
-  } else if (its01CheckCompleted(key)) {
-    const day = its01Day(its01State[ITS01_CHECK_SAVED[key][1]]);
-    status = `<i class="ri-check-line" aria-hidden="true"></i> ${esc(ITS01_CHECKS[key].title)} complete${day ? ` (${esc(day)})` : ''}. You can retake it any time.`;
+function its01OrientationPart() {
+  const learn = its01Learn;
+  const c = learn.checks[ITS01_OC];
+  const questions = ITS01_CHECKS.orientation.questions;
+  const completed = learn.checkCompleted(ITS01_OC);
+  const day = its01Day(its01State.orientationCheckCompletedAt);
+  const intro = '<p>Six questions on getting help and the Acceptable Use Policy. Answer all six, then press Submit. It’s complete when all six of your first answers are right. Retake it as often as you like.</p><p class="its01-oc-ai"><i class="ri-robot-2-line" aria-hidden="true"></i> Answer without the assistance of AI. No AI tools for this check.</p>';
+  // A saved completion stays saved, also when the policy has changed since.
+  if (completed && c.at === 'intro') {
+    return `${intro}<div class="its01-oc-result is-pass" role="status"><h3>Orientation check complete${day ? ` (${esc(day)})` : ''}.</h3></div>
+      <div class="its01-oc-actions"><button type="button" class="hdl-back" data-its01-oc="retake" data-k="oc-retake"><i class="ri-restart-line" aria-hidden="true"></i> Retake</button></div>`;
   }
-  return `<div class="its01-check-footer" data-its01-check-footer="${key}"><p class="its01-check-status" role="status" tabindex="-1">${status}</p><span class="its01-check-actions">${retry}${reset}</span></div>`;
+  if (!completed && !its01AupConfirmed()) {
+    return `${intro}<div class="its01-oc-lock" role="status"><i class="ri-lock-line" aria-hidden="true"></i> Acknowledge the AUP to unlock this check (page 6).</div>`;
+  }
+  learn.checkBegin(ITS01_OC);
+  const order = learn.checkOrder(ITS01_OC);
+  const submitted = c.at === 'results';
+  const total = questions.length;
+  const right = learn.checkRight(ITS01_OC);
+  const all = right === total;
+  const list = order.q.map((q, shown) => {
+    const question = questions[q];
+    const picked = c.answers[q];
+    const ok = submitted && picked === question.answer;
+    const choices = order.c[q].map((choice, spot) => `<button type="button" class="its01-choice${submitted && picked === choice ? (ok ? ' is-answer' : ' is-wrong') : ''}" data-its01-oc="pick" data-q="${q}" data-c="${choice}" data-k="oc:${q}.${choice}" aria-pressed="${picked === choice}"${submitted ? ' aria-disabled="true"' : ''}><span>${HdeskLearn.LETTERS[spot]}</span> ${esc(question.choices[choice])}</button>`).join('');
+    // A wrong pick says why it is wrong and never names the right answer.
+    const feedback = !submitted ? '' : ok
+      ? '<p class="its01-check-result is-right"><i class="ri-check-line" aria-hidden="true"></i> <strong>Right.</strong></p>'
+      : `<p class="its01-check-result is-wrong"><i class="ri-close-line" aria-hidden="true"></i> <strong>Not quite.</strong> ${esc(question.ifWrong[picked])}</p>`;
+    return `<li class="hdl-question">
+      <p class="hdl-question-num">Question ${shown + 1} of ${total}</p>
+      <p class="its01-check-prompt" id="its01-oc-q${q}">${esc(question.q)}</p>
+      <div class="its01-choices" role="group" aria-labelledby="its01-oc-q${q}">${choices}</div>
+      <div data-live="oc${q}" aria-live="polite">${feedback}</div>
+    </li>`;
+  }).join('');
+  let result = '';
+  let actions;
+  if (!submitted) {
+    const answered = questions.every((_, q) => c.answers[q] !== undefined);
+    actions = `<button type="button" class="hdl-continue" data-its01-oc="submit" data-k="oc-submit"${answered ? '' : ' disabled'}>Submit</button>${answered ? '' : '<p class="its01-oc-hint">Answer all six to submit.</p>'}`;
+  } else if (!all) {
+    result = `<div class="its01-oc-result is-fail" role="status" tabindex="-1" data-k="oc-result" data-live="oc-result"><h3>${right} of ${total} right</h3><p>You need all six right. Review the orientation pages, then retake it.</p></div>`;
+    actions = '<button type="button" class="hdl-back" data-its01-oc="retake" data-k="oc-retake"><i class="ri-restart-line" aria-hidden="true"></i> Retake</button>';
+  } else if (c.failed) {
+    result = '<div class="its01-oc-result is-fail" role="alert" tabindex="-1" data-k="oc-result"><h3>Your result didn’t save</h3><p>Your answers are all right, but orientation is not marked complete yet. Try again.</p></div>';
+    actions = '<button type="button" class="hdl-continue" data-its01-oc="retry" data-k="retry">Try Again</button>';
+  } else if (completed) {
+    result = `<div class="its01-oc-result is-pass" role="status" tabindex="-1" data-k="oc-result" data-live="oc-result"><h3>CONGRATULATIONS! Orientation complete.</h3><p>${its01StartDone() ? 'All six of your first answers are right. Lesson 1.1 is now unlocked.' : 'All six of your first answers are right. Acknowledge the AUP (page 6) to unlock Lesson 1.1.'}</p></div>`;
+    actions = '';
+  } else {
+    result = '<div class="its01-oc-result" role="status" tabindex="-1" data-k="oc-result" data-live="oc-result"><p>Saving…</p></div>';
+    actions = '';
+  }
+  return `${intro}<ol class="its01-oc-list">${list}</ol>${result}${actions ? `<div class="its01-oc-actions">${actions}</div>` : ''}`;
 }
 
-// The Learn It check's questions sit after the lesson they cover (each
-// question's reading). The array order, and so every question's index, stays
-// as it is; the list numbers run on from lesson to lesson.
-function its01LearnCheckPart(reading, last) {
-  const check = ITS01_CHECKS.learn;
-  const shown = [];
-  for (let r = 1; r <= reading; r += 1) check.questions.forEach((question, i) => { if (question.reading === r) shown.push({ r, question, i }); });
-  const mine = shown.filter((item) => item.r === reading);
-  if (!mine.length && !last) return '';
-  const first = shown.length - mine.length + 1;
-  return `<div class="its01-check its01-check-part" ${reading === 1 ? 'id="its01-check-learn" data-its01-check="learn"' : ''} data-its01-check-part="learn-${reading}">
-    <h3>${reading === 1 ? `Learn It check (${check.questions.length} questions)` : `Learn It check, continued: Lesson ${esc(ITS01_READING_LESSONS[reading - 1])}`}</h3>
-    ${reading === 1 ? `<p class="its01-instruction">${esc(check.intro)}</p>` : ''}
-    ${mine.length ? `<ol class="its01-check-list" start="${first}">${mine.map((item) => its01CheckQuestion('learn', item.question, item.i)).join('')}</ol>` : ''}
-    ${last ? its01CheckFooter('learn') : ''}
-  </div>`;
+// One click on the page's own controls: the AUP parts and box, the orientation check.
+function its01PageClick(event) {
+  const learn = its01Learn;
+  const part = event.target.closest('[data-its01-aup-part]');
+  if (part) { its01AupToggle(Number(part.dataset.its01AupPart)); return; }
+  const box = event.target.closest('[data-its01-aup-ack]');
+  if (box) {
+    // A locked or saved box stays as it is: the click would tick or untick it.
+    if (box.getAttribute('aria-disabled') === 'true') { event.preventDefault(); return; }
+    its01Acknowledge();
+    return;
+  }
+  const oc = event.target.closest('[data-its01-oc]');
+  if (!oc || oc.disabled) return;
+  const action = oc.dataset.its01Oc;
+  if (action === 'pick') {
+    if (oc.getAttribute('aria-disabled') === 'true') return;
+    learn.checkSet(ITS01_OC, Number(oc.dataset.q), Number(oc.dataset.c));
+    learn.draw(oc.dataset.k);
+  } else if (action === 'submit') {
+    learn.checkAction('submit', ITS01_OC);
+    learn.draw('oc-result', 'oc-result');
+  } else if (action === 'retake' || action === 'retry') {
+    learn.checkAction(action, ITS01_OC);
+    learn.draw(action === 'retry' ? 'retry' : undefined);
+  }
 }
 
-function its01Check(key) {
-  const check = ITS01_CHECKS[key];
-  return `<div class="its01-check" data-its01-check="${key}" id="its01-check-${key}">
-    <h3>${esc(check.title)}</h3>
-    <p class="its01-instruction">${esc(check.intro)}</p>
-    ${key === 'orientation' ? `<p class="its01-check-lock" id="its01-check-lock"${its01CheckLocked(key) ? '' : ' hidden'}><i class="ri-lock-line" aria-hidden="true"></i> Acknowledge the AUP to unlock</p>` : ''}
-    <ol class="its01-check-list">${check.questions.map((question, i) => its01CheckQuestion(key, question, i)).join('')}</ol>
-    ${its01CheckFooter(key)}
-  </div>`;
-}
+/* ------------------------------------------------------------- Sections */
 
-/* ----------------------------------------------------------- Sections */
-
-function its01Orientation() {
-  return `<section class="its01-section" id="its01-orientation" aria-labelledby="its01-orientation-title">
-    <div class="its01-section-heading"><span><i class="ri-compass-3-line" aria-hidden="true"></i></span><div><p class="its01-kicker">Orientation</p><h2 id="its01-orientation-title">Start Here: Program Orientation</h2></div></div>
-    <p class="its01-instruction">Do this first, before Learn It. Orientation isn’t graded and isn’t a lab.</p>
-    <div class="its01-lesson-grid">${its01LessonCard(ITS01_LESSONS[0])}</div>
-    <div class="its01-tasks" id="its01-orientation-tasks">
-      <h3>Before You Begin</h3>
-      <ul>
-        <li>Read the Acceptable Use Policy and acknowledge it in the LMS.</li>
-        <li>Take the orientation check below. You can retake it as often as you like.</li>
-      </ul>
-      ${its01Aup()}
-      ${its01Check('orientation')}
-    </div>
-  </section>`;
-}
-
-// Lesson 1.2's entry (one id, its minutes) holds three readings. The page
-// shows each reading as its own lesson, 1.2 to 1.4, with that reading's
-// check questions after it. The lesson ids and minutes don't change.
-const ITS01_READING_LESSONS = ['1.2', '1.3', '1.4'];
-
-function its01ReadingParts(lesson) {
-  const parts = [];
-  lesson.blocks.forEach((block) => {
-    if (block.h && /^Reading \d+ ·/.test(block.h)) parts.push({ title: block.h, blocks: [] });
-    else if (parts.length) parts[parts.length - 1].blocks.push(block);
-  });
-  return parts;
-}
-
-function its01ReadingCard(lesson, part, index, last) {
-  return `<details class="its01-lesson" data-its01-lesson="${esc(lesson.id)}" data-its01-reading="${index + 1}">
-    <summary><span class="its01-lesson-icon"><i class="${esc(lesson.icon)}" aria-hidden="true"></i></span><span><strong>Lesson ${esc(ITS01_READING_LESSONS[index])} · ${esc(part.title.replace(/^Reading \d+ · /, ''))}</strong></span><i class="ri-arrow-down-s-line its01-chevron" aria-hidden="true"></i></summary>
-    <div class="its01-lesson-body">
-      ${its01Blocks(part.blocks)}
-      ${itsReadingControlHtml(its01User, 'its-01', index + 1)}
-      ${last && lesson.comingUp ? `<div class="its01-preview"><i class="ri-arrow-right-circle-line" aria-hidden="true"></i><span><strong>Coming up in your lab:</strong> ${esc(lesson.comingUp)}</span></div>` : ''}
-    </div>
-  </details>`;
-}
-
-function its01Learn() {
-  const lesson = ITS01_LESSONS[1];
-  const parts = its01ReadingParts(lesson);
-  return `<section class="its01-section" id="its01-lessons" aria-labelledby="its01-lessons-title">
-    <div class="its01-section-heading"><span>L</span><div><p class="its01-kicker">Learn It</p><h2 id="its01-lessons-title">Lessons 1.2 to 1.4</h2></div></div>
-    <p class="its01-instruction">Together the three lessons take 60 minutes. Open each lesson, then answer its check questions below it. A wrong answer tells you why it’s wrong, and you try again; a right one tells you why it’s right. Your first answer to each question is the one that counts. Not graded: your answers aren’t sent to your instructor.</p>
-    <h3 class="its01-learn-heading">What You’ll Learn</h3>
-    <ul class="its01-learn-list">${lesson.learn.map((item) => `<li>${esc(item)}</li>`).join('')}</ul>
-    ${parts.map((part, i) => `<div class="its01-lesson-grid">${its01ReadingCard(lesson, part, i, i === parts.length - 1)}</div>
-    ${its01LearnCheckPart(i + 1, i === parts.length - 1)}`).join('')}
-  </section>`;
-}
-
-function its01Checks() {
-  return `<section class="its01-section" id="its01-checks" aria-labelledby="its01-checks-title">
-    <div class="its01-section-heading"><span><i class="ri-question-line" aria-hidden="true"></i></span><div><p class="its01-kicker">Learn It · not graded</p><h2 id="its01-checks-title">Check Your Understanding</h2></div></div>
-    <p class="its01-instruction">Choose an answer. A wrong answer tells you why it’s wrong, and you try again; a right one tells you why it’s right. Your first answer to each question is the one that counts. Not graded: your answers aren’t sent to your instructor.</p>
-    ${its01Check('aplus')}
-  </section>`;
-}
-
+// Lab 1.5, the guided lab: INC0010150, Sam Rivera's account lockout, with the
+// 'hd-m01' coach. Feedback only: no score. While Start Here is not done the
+// section shows the lock message instead of its launch link (the engine's
+// lock closes the engine's own steps only).
 function its01Lab2Status() {
-  return itsLabStatusHtml(its01User, ITS01_LAB2_KEY, { label: 'Lab 1.1', prefix: 'its01', pendingText: 'Complete the guided walkthrough in the simulator to finish this lab.' });
+  return itsLabStatusHtml(its01Learn.user, ITS01_LAB2_KEY, { label: 'Lab 1.5', prefix: 'its01', pendingText: 'Complete the guided walkthrough in the simulator to finish this lab.' });
+}
+
+function its01LockedNote() {
+  return `<p class="its01-instruction its01-locked-note"><i class="ri-lock-line" aria-hidden="true"></i> ${esc(ITS01_LOCK_MESSAGE)}</p>`;
 }
 
 function its01Lab2() {
-  const button = itsWalkthroughButton(its01User, [ITS01_LAB2_KEY]);
+  const user = its01Learn.user;
+  const locked = its01Learn.locked(ITS01_STEPS.find((step) => step.labKey === ITS01_LAB2_KEY));
+  const button = itsWalkthroughButton(user, [ITS01_LAB2_KEY]);
   return `<section class="its01-section its01-lab-section" id="its01-lab-1-2" aria-labelledby="its01-lab-1-2-title">
     <div class="its01-section-heading"><span>1</span><div><p class="its01-kicker">Practice It · coached</p><h2 id="its01-lab-1-2-title">${esc(itsLabTitle(ITS01_LAB2_KEY))}</h2></div></div>
-    <p class="its01-instruction">Practice: not graded. Work your first ticket end to end in the IT Service Desk simulator: INC0010150, Sam Rivera’s account lockout. Take the ticket, verify Sam the way KB-0024 says, find out what changed, unlock the account, confirm Sam can sign in, tell Sam what to do if it happens again, and write the work note. A coach walks you through every step. No commands needed.</p>
-    <a class="itsw-evidence-button" data-its01-console-launch href="${esc(itsCoachLaunchHref('hd-m01', its01User))}" target="_blank" rel="opener">
+    <p class="its01-instruction">Practice: not graded. Work your first ticket end to end in the IT Service Desk simulator: INC0010150, Sam Rivera’s account lockout.</p>
+    <p class="its01-instruction">Take the ticket, verify Sam the way KB-0024 says, find out what changed, unlock the account, confirm Sam can sign in, tell Sam what to do if it happens again, and write the work note.</p>
+    <p class="its01-instruction">A coach walks you through every step. No commands needed.</p>
+    ${locked ? its01LockedNote() : `<a class="itsw-evidence-button" data-its01-console-launch href="${esc(itsCoachLaunchHref('hd-m01', user))}" target="_blank" rel="opener">
       <i class="${button.icon}" aria-hidden="true"></i> ${{ redo: 'Redo the walkthrough', review: 'Review the walkthrough', start: ITS01_LAB2_START }[button.mode]}
     </a>
-    ${itsWalkthroughNoticeHtml(its01User, 'hd-m01', [ITS01_LAB2_KEY], ITS01_LAB2_START)}
+    ${itsWalkthroughNoticeHtml(user, 'hd-m01', [ITS01_LAB2_KEY], ITS01_LAB2_START)}
     ${its01Lab2Status()}
-    ${itsRedoNoticeHtml(its01User, [{ key: ITS01_LAB2_KEY, action: 'Run the walkthrough again to resubmit this lab.' }])}
+    ${itsRedoNoticeHtml(user, [{ key: ITS01_LAB2_KEY, action: 'Run the walkthrough again to resubmit this lab.' }])}`}
   </section>`;
 }
 
-// Lab 1.2, Module 1's unguided tickets (1-A to 1-D), not graded: the
+// Lab 1.6, Module 1's unguided tickets (1-A to 1-D), not graded: the
 // simulator opens just these tickets in their own saved shift
 // (?practice=its-01, ui/helpdesk.js), with feedback but no score. Opened
 // with an opener, so once all four are closed the simulator can report it
@@ -944,36 +857,17 @@ function its01PracticeTicketsHref(user) {
   return `${SIM_ORIGIN}?practice=its-01&student=${encodeURIComponent(student)}#/helpdesk/tickets`;
 }
 function its01PracticeTickets() {
+  const user = its01Learn.user;
+  const locked = its01Learn.locked(ITS01_STEPS.find((step) => step.labKey === ITS01_PRACTICE_KEY));
   return `<section class="its01-section its01-lab-section" id="its01-practice-tickets" aria-labelledby="its01-practice-tickets-title">
     <div class="its01-section-heading"><span>2</span><div><p class="its01-kicker">Practice It · on your own</p><h2 id="its01-practice-tickets-title">${esc(itsLabTitle(ITS01_PRACTICE_KEY))}</h2></div></div>
-    <p class="its01-instruction">Four more tickets to work on your own: Leah Brooks has forgotten her password, Ravi Shah has cracked his laptop screen, a caller wants an executive’s password reset in a hurry, and Hana Okafor needs her team printer added to her laptop. Use the method, search the knowledge base and verify callers with KB-0024. Press Check my work on a ticket for feedback.</p>
-    <p class="its01-instruction">Practice: not graded. Your answers aren’t sent. Finish all four tickets: resolve, escalate or route each one. The simulator then tells this page, and your account records that you completed Lab 1.2.</p>
-    <a class="itsw-evidence-button" data-its01-practice-launch href="${esc(its01PracticeTicketsHref(its01User))}" target="_blank" rel="opener">
+    <p class="its01-instruction">Four more tickets to work on your own: Leah Brooks has forgotten her password, Ravi Shah has cracked his laptop screen, a caller wants an executive’s password reset in a hurry, and Hana Okafor needs her team printer added to her laptop.</p>
+    <p class="its01-instruction">Use the method, search the knowledge base and verify callers with KB-0024. Press Check my work on a ticket for feedback.</p>
+    <p class="its01-instruction">Practice: not graded. Your answers aren’t sent. Finish all four tickets: resolve, escalate or route each one. The simulator then tells this page, and your account records that you completed Lab 1.6.</p>
+    ${locked ? its01LockedNote() : `<a class="itsw-evidence-button" data-its01-practice-launch href="${esc(its01PracticeTicketsHref(user))}" target="_blank" rel="opener">
       <i class="ri-play-list-line" aria-hidden="true"></i> Open the practice tickets
     </a>
-    ${itsLabStatusHtml(its01User, ITS01_PRACTICE_KEY, { label: 'Lab 1.2', prefix: 'its01', pendingText: 'Finish all four tickets: resolve, escalate or route each one.' })}
-  </section>`;
-}
-
-// Module 1's Prove It: one independent ticket in the simulator, reviewed by the
-// instructor. Practice It is recommended first, never required. A submitted
-// attempt has nothing left to open. What it shows comes from the server's
-// attempt (itsLabStatus); the simulator reports back by message
-// (itsProveReceiveMessage).
-function its01Prove() {
-  const user = its01User;
-  const returned = itsLabReturned(user, ITS01_PROVE_KEY);
-  return `<section class="its01-section its01-lab-section" id="its01-prove-it" aria-labelledby="its01-prove-it-title">
-    <div class="its01-section-heading"><span>3</span><div><p class="its01-kicker">Prove It · Assessment Lab · instructor reviewed</p><h2 id="its01-prove-it-title">${esc(itsLabTitle(ITS01_PROVE_KEY))}</h2></div></div>
-    <p class="its01-instruction">Work one new ticket on your own in the IT Service Desk simulator: no coach, no hints and no feedback before you submit. Your instructor reviews your work.</p>
-    ${itsLabRail(user, [ITS01_LAB2_KEY]).isComplete ? '' : '<p class="its01-instruction">Complete Lab 1.1, the guided lab, first: it prepares you for this.</p>'}
-    ${itsLabSubmitted(user, ITS01_PROVE_KEY) ? '' : `<a class="itsw-evidence-button" data-its01-prove-launch href="${esc(itsProveLaunchHref('its-01', user))}" target="_blank" rel="opener">
-      <i class="${returned ? 'ri-restart-line' : 'ri-terminal-box-line'}" aria-hidden="true"></i> ${returned ? 'Reopen the Prove It' : 'Start the Prove It'}
-    </a>`}
-    <div class="itss-walkthrough-notice" data-its01-prove-notice role="status" hidden></div>
-    ${itsLabStatusHtml(user, ITS01_PROVE_KEY, { label: 'Prove It', prefix: 'its01', pendingText: 'Press Submit in the simulator when you finish the ticket.' })}
-    ${itsLabStatus(user, ITS01_PROVE_KEY) === 'passed' && typeof markedLabLinkHtml === 'function' ? `<p>${markedLabLinkHtml(ITS01_PROVE_KEY, 'See your score and feedback')}</p>` : ''}
-    ${itsRedoNoticeHtml(user, [{ key: ITS01_PROVE_KEY, action: 'Reopen the Prove It, make your changes, then press Resubmit in the simulator. You can resubmit once for each return.' }])}
+    ${itsLabStatusHtml(user, ITS01_PRACTICE_KEY, { label: 'Lab 1.6', prefix: 'its01', pendingText: 'Finish all four tickets: resolve, escalate or route each one.' })}`}
   </section>`;
 }
 
@@ -989,317 +883,51 @@ function its01Sources() {
   </div>`;
 }
 
-/* The rail. Orientation (the policy acknowledgement), the orientation check,
- * the three labs and the Learn It and A+ checks count toward the module's
- * percent (shown only; it saves nothing); Sources doesn't. The two checks
- * come last in the list, so they never lock a lab (moduleNavStatuses locks
- * only rows after an unfinished one), and neverLocked keeps them open while
- * Lab 1.1 isn't done. The rail still shows them under Learn It, in page
- * order. */
-function its01NavSections(user) {
-  return [
-    { id: 'orientation', title: 'Orientation', type: 'lecture', phase: 'learn', isComplete: its01AupCurrent(), scrollId: 'its01-orientation' },
-    { id: 'orientation-check', title: 'Orientation check', type: 'quiz', phase: 'learn', isComplete: its01State.orientationCheckCompleted === true, doneLabel: 'Complete', scrollId: 'its01-check-orientation' },
-    { id: 'lessons', title: 'Lessons', type: 'lecture', phase: 'learn', isComplete: itsReadingsComplete(user, 'its-01', ITS01_READING_NUMBERS), nonBlocking: true, scrollId: 'its01-lessons' },
-    { id: 'service-desk', title: 'Service desk walkthrough', navTitle: 'Lab 1.1 · Guided Lab', type: 'lab', ...itsLabRail(user, [ITS01_LAB2_KEY]), scrollId: 'its01-lab-1-2' },
-    // Counts toward the percent, but never locked: the practice tickets can
-    // be opened at any time.
-    { id: 'unguided', title: 'Lab 1.2 · Practice tickets', navTitle: 'Lab 1.2 · Practice tickets', type: 'lab', phase: 'practice', neverLocked: true, ...itsLabRail(user, [ITS01_PRACTICE_KEY]), scrollId: 'its01-practice-tickets' },
-    // Named so the platform's generic Assessment Lab box isn't added
-    // (normalizeModuleStages).
-    { id: 'assessment', title: 'Assessment Lab', type: 'review', neverLocked: true, ...itsLabRail(user, [ITS01_PROVE_KEY]), scrollId: 'its01-prove-it' },
-    { id: 'learn-check', title: 'Learn It knowledge check', type: 'quiz', phase: 'learn', neverLocked: true, isComplete: its01CheckCompleted('learn'), doneLabel: 'Complete', scrollId: 'its01-check-learn' },
-    { id: 'aplus-check', title: 'A+ check', type: 'quiz', phase: 'learn', neverLocked: true, isComplete: its01CheckCompleted('aplus'), doneLabel: 'Complete', scrollId: 'its01-check-aplus' },
-    { id: 'sources', title: 'Sources & Further Reading', type: 'read', isComplete: null, scrollId: 'its01-sources', gated: false, supplemental: true },
-  ];
-}
-function its01Rail(user) {
-  return moduleProgressShell(its01NavSections(user), { moduleKey: 'its01', stageKey: 'its-01' });
-}
+/* Module Home's rows, in order (the engine draws the header card, path,
+ * progress card and step groups). Start Here comes first and is not a numbered
+ * lesson; until it is done, every other row is locked (the engine's lock).
+ * Lab numbers match their step: the guided lab is Lab 1.5 and the practice
+ * tickets Lab 1.6 (their keys never change). */
+const ITS01_STEPS = [
+  { num: 'Start Here', section: 'learn', icon: 'ri-compass-3-line', circle: 'ri-flag-line', start: 'start', target: 'its01-start', short: 'Program Orientation', title: 'Program Orientation' },
+  { num: '1.1', section: 'learn', icon: 'ri-book-open-line', reading: 1, target: 'its01-reading-1', short: 'The Help Desk Role', title: 'The Help Desk Role and Support Tiers' },
+  { num: '1.2', section: 'learn', icon: 'ri-book-open-line', reading: 2, target: 'its01-reading-2', short: 'The Troubleshooting Method', title: 'The Troubleshooting Method and Writing It Down' },
+  { num: '1.3', section: 'learn', icon: 'ri-book-open-line', reading: 3, target: 'its01-reading-3', short: 'Verifying Callers', title: 'Verifying Callers and Using the Knowledge Base' },
+  { num: '1.4', section: 'learn', icon: 'ri-question-line', check: 'check', target: 'its01-checks', short: 'Knowledge Check', title: 'Knowledge Check' },
+  { num: '1.5', section: 'practice', icon: 'ri-tools-line', labKey: ITS01_LAB2_KEY, target: 'its01-lab-1-2', short: 'Guided Lab', title: 'Guided Lab' },
+  { num: '1.6', section: 'practice', icon: 'ri-tools-line', labKey: ITS01_PRACTICE_KEY, target: 'its01-practice-tickets', short: 'Practice Tickets', title: 'Practice Tickets' },
+  { num: '1.7', section: 'prove', icon: 'ri-award-line', labKey: ITS01_PROVE_KEY, target: 'its01-prove-it', short: 'Independent Ticket', title: 'Assessment Lab' },
+];
+const ITS01_PROVE_SUMMARY = 'Work one new ticket on your own in the IT Service Desk simulator: no coach, no hints and no feedback before you submit. Your instructor reviews your work.';
+const ITS01_OBJECTIVE = 'Start with orientation, then learn what a Tier 1 technician does, the troubleshooting method and how to verify a caller, and work your first tickets in the IT Service Desk simulator.';
 
+// Module Home and the screens are the engine's; below Home, Module 1's labs
+// and Further Reading.
 function viewItsModuleOne(user, program) {
-  its01Load(user);
-  const module = program.modules['its-01'];
-  return `<div class="its01-shell">
-    ${moduleTopbar(user, program)}
-    ${its01Rail(user)}
-    <main class="its01-main">
-      <section class="its01-hero" aria-labelledby="its01-title"><div><p class="its01-kicker">Module 1 · ${formatInstructionalMinutes(module.durationMinutes)} · Week 1</p><h1 id="its01-title">${esc(module.title)}</h1><p class="its01-lede">Start with orientation, then learn what a Tier 1 technician does, the troubleshooting method and how to verify a caller, and work your first tickets in the IT Service Desk simulator.</p><p class="its01-hero-status">Your progress: <span id="its01-status">${itsLabCounterText(user, ITS01_LAB_KEYS)}</span></p></div><dl class="its01-progress" aria-label="What this module has"><div><dt>Lessons</dt><dd>${ITS01_READING_LESSONS.length + 1}</dd></div><div><dt>Practice Labs</dt><dd>2</dd></div><div><dt>Prove It</dt><dd>1</dd></div></dl></section>
-
-      ${its01Orientation()}
-      ${its01Learn()}
-      ${its01Checks()}
-      ${its01Lab2()}
+  return its01Learn.view(user, program, {
+    after: () => `${its01Lab2()}
       ${its01PracticeTickets()}
-      ${its01Prove()}
 
-      <section class="its01-section" id="its01-sources" aria-labelledby="its01-sources-title"><div class="its01-section-heading"><span><i class="ri-book-open-line" aria-hidden="true"></i></span><div><p class="its01-kicker">Reference — not a graded step</p><h2 id="its01-sources-title" tabindex="-1">Sources &amp; Further Reading</h2></div></div>${its01Sources()}</section>
-    </main>
-  </div>`;
-}
-
-/* --------------------------------------------------------- Re-renders */
-
-// Updates the rail's rows and percent in place, so its open groups, drawer
-// and listeners stay as they are.
-function its01RefreshRail() {
-  const rail = document.querySelector('.its01-shell [data-mquick-nav-rail]');
-  if (!rail || !its01User) return;
-  const holder = document.createElement('div');
-  holder.innerHTML = its01Rail(its01User);
-  const fresh = holder.querySelector('[data-mquick-nav-rail]');
-  if (!fresh) return;
-  const percent = rail.querySelector('.munified-percent');
-  const freshPercent = fresh.querySelector('.munified-percent');
-  if (percent && freshPercent) percent.textContent = freshPercent.textContent;
-  fresh.querySelectorAll('a.munified-row').forEach((row) => {
-    const old = rail.querySelector(`a.munified-row[href="${row.getAttribute('href')}"]`);
-    if (!old) return;
-    old.className = row.className;
-    ['aria-disabled', 'data-mnav-locked-reason', 'data-mnav-locked-target'].forEach((name) => {
-      if (row.hasAttribute(name)) old.setAttribute(name, row.getAttribute(name)); else old.removeAttribute(name);
-    });
-    old.innerHTML = row.innerHTML;
+      <section class="its01-section" id="its01-sources" aria-labelledby="its01-sources-title"><div class="its01-section-heading"><span><i class="ri-book-open-line" aria-hidden="true"></i></span><div><p class="its01-kicker">Reference — not a graded step</p><h2 id="its01-sources-title" tabindex="-1">Sources &amp; Further Reading</h2></div></div>${its01Sources()}</section>`,
   });
 }
 
-function its01RenderAup() {
-  const ackWrap = document.querySelector('.its01-shell .its01-aup-ack-wrap');
-  if (ackWrap) ackWrap.outerHTML = its01AupAck();
-  const lock = document.querySelector('.its01-shell #its01-check-lock');
-  if (lock) lock.hidden = !its01CheckLocked('orientation');
-  its01RenderCheck('orientation'); // also refreshes the rail
-}
-
-function its01RenderCheck(key, focusIndex) {
-  ITS01_CHECKS[key].questions.forEach((question, i) => {
-    const li = document.querySelector(`.its01-shell [data-its01-q="${key}-${i}"]`);
-    if (li) li.outerHTML = its01CheckQuestion(key, question, i);
-  });
-  // The footer is updated in place: the status line keeps its element, so a
-  // screen reader announces its new text (a replaced live region often isn't).
-  const footer = document.querySelector(`.its01-shell [data-its01-check-footer="${key}"]`);
-  if (footer) {
-    const next = document.createElement('div');
-    next.innerHTML = its01CheckFooter(key);
-    const status = footer.querySelector('.its01-check-status');
-    const actions = footer.querySelector('.its01-check-actions');
-    const nextStatus = next.querySelector('.its01-check-status');
-    const nextActions = next.querySelector('.its01-check-actions');
-    if (status && actions && nextStatus && nextActions) {
-      if (status.innerHTML !== nextStatus.innerHTML) status.innerHTML = nextStatus.innerHTML;
-      actions.replaceWith(nextActions);
-    } else {
-      footer.outerHTML = its01CheckFooter(key);
-    }
-  }
-  if (focusIndex !== undefined) {
-    const target = document.getElementById(`its01-${key}-q${focusIndex}-feedback`);
-    if (target && typeof target.focus === 'function') target.focus({ preventScroll: true });
-  }
-  its01RefreshRail();
-}
-
-/* ------------------------------------------------------------ Actions */
-
-// Scrolls to a section the way the module rail does, then puts keyboard focus
-// on its heading. The URL hash is not touched.
-function its01Jump(id) {
-  const target = document.getElementById(id);
-  if (!target) return;
-  revealCourseCardTarget(target);
-  target.scrollIntoView({ behavior: 'smooth' });
-  const heading = target.querySelector('h2');
-  if (heading) heading.focus({ preventScroll: true });
-}
-
-// The policy text was read to its end (scrolled, or it fits without a
-// scrollbar): the checkbox turns on.
-function its01MarkAupRead() {
-  if (!its01State || its01AupRead()) return;
-  its01State.aupReadVersion = ITS01_AUP_VERSION;
-  its01Save();
-  its01RenderAup();
-}
-
-// Ticking the box saves the acknowledgement, its version and its time to the
-// account (a debounced write that only logs a failure, so the page never
-// claims it was saved). Once acknowledged, the box stays ticked.
-function its01AcknowledgeAup() {
-  if (!its01State || !its01AupRead() || its01AupCurrent()) return false;
-  its01State.aupAcknowledged = true;
-  its01State.aupVersion = ITS01_AUP_VERSION;
-  its01State.aupAcknowledgedAt = new Date().toISOString();
-  its01Save();
-  its01RenderAup();
-  return true;
-}
-
-// One pick on one question. After a wrong pick the student picks again; once
-// the right answer is picked the question is settled (Start again clears the
-// check). The first pick is the one that counts. A check is complete, and
-// saved as such (complete and its time only), the first time a full pass of
-// first picks passes. The save is the same debounced case-state write as the
-// policy acknowledgement. The tick shows at once; if the account reports the
-// save failed, the tick comes off and the page offers Try again.
-function its01Answer(key, index, choice) {
-  const check = ITS01_CHECKS[key];
-  if (!check || its01CheckLocked(key) || !check.questions[index] || !(choice >= 0 && choice < check.questions[index].choices.length)) return;
-  const picks = its01CheckPicks[key][index] || [];
-  if (picks.includes(check.questions[index].answer) || picks.includes(choice)) return;
-  its01CheckPicks[key][index] = picks.concat(choice);
-  if (its01CheckAnswers[key][index] === undefined) its01CheckAnswers[key][index] = choice;
-  const [done, doneAt] = ITS01_CHECK_SAVED[key];
-  if (its01State && its01CheckDone(key) && its01CheckPassed(key) && its01State[done] !== true) its01SaveCheckDone(key);
-  its01RenderCheck(key, index);
-}
-
-// Ticks a check and saves it. Only an explicit false from the save takes the
-// tick off again (an unknown result leaves it), and only if the same student
-// still has the same completion (a render reloads its01State, so it's
-// matched by its time, not by object). The untick is saved the same way, so
-// this page, this browser's copy and the session's copy of the row agree.
-function its01SaveCheckDone(key) {
-  const [done, doneAt] = ITS01_CHECK_SAVED[key];
-  const userId = its01User && its01User.userId;
-  const at = new Date().toISOString();
-  its01State[done] = true;
-  its01State[doneAt] = at;
-  its01CheckSaveFailed[key] = false;
-  its01CheckSaving[key] = true;
-  its01Save((ok) => {
-    its01CheckSaving[key] = false;
-    const state = its01State;
-    if (ok !== false || !state || !its01User || its01User.userId !== userId || state[doneAt] !== at) {
-      // Start again comes back once the save has settled.
-      const resetButton = document.querySelector(`.its01-shell [data-its01-check-reset="${key}"]`);
-      if (resetButton) resetButton.disabled = false;
-      return;
-    }
-    state[done] = false;
-    state[doneAt] = null;
-    its01CheckSaveFailed[key] = true;
-    its01Save();
-    // Keep focus where it was, unless it was on a button this render removes.
-    const active = document.activeElement;
-    const footer = document.querySelector(`.its01-shell [data-its01-check-footer="${key}"]`);
-    const focusInFooter = Boolean(footer && active && footer.contains && footer.contains(active));
-    its01RenderCheck(key);
-    // An answer button the redraw removed also loses focus: move it to the status line.
-    const focusRemoved = Boolean(active && active !== document.body && typeof document.contains === 'function' && !document.contains(active));
-    if (focusInFooter || focusRemoved) its01FocusCheckStatus(key);
-  });
-}
-
-function its01FocusCheckStatus(key) {
-  const status = document.querySelector(`.its01-shell [data-its01-check-footer="${key}"] .its01-check-status`);
-  if (status && typeof status.focus === 'function') status.focus({ preventScroll: true });
-}
-
-// Try again: the answers are still in page memory, so save the pass again.
-function its01RetryCheckSave(key) {
-  if (!its01CheckSaveFailed[key] || !its01State || !its01CheckDone(key) || !its01CheckPassed(key)) return;
-  its01SaveCheckDone(key);
-  its01RenderCheck(key);
-  its01FocusCheckStatus(key);
-}
-
-function its01ResetCheck(key) {
-  if (!its01CheckAnswers[key] || its01CheckSaving[key]) return;
-  its01CheckAnswers[key] = {};
-  its01CheckPicks[key] = {};
-  its01CheckSaveFailed[key] = false;
-  its01RenderCheck(key);
-  const first = document.querySelector(`.its01-shell [data-its01-answer][data-check="${key}"]`);
-  if (first && typeof first.focus === 'function') first.focus({ preventScroll: true });
-}
-
-// On wide screens the policy text can fit inside its box with no scrollbar,
-// so the scroll listener below never fires and the checkbox would stay
-// disabled forever. If the whole policy is already visible, treat it as read.
-function its01EnableAupIfFits() {
-  if (!its01State || its01AupRead()) return;
-  const aupText = document.querySelector('.its01-shell [data-its01-aup-text]');
-  // clientHeight is 0 while hidden/not laid out; don't count that as "fits".
-  if (!aupText || aupText.clientHeight === 0) return;
-  if (aupText.scrollHeight <= aupText.clientHeight + 8) its01MarkAupRead();
-}
-
-// wire() runs after every render, so the window listener is added only once.
-let its01AupResizeWired = false;
-
+// The engine wires the page; Module 1 adds Start Here's parts and its Lab 1.5 launch.
 function wireItsModuleOneLab() {
-  const shell = document.querySelector('.its01-shell');
-  if (!shell || !its01State) return;
-
-  its01EnableAupIfFits();
-  // Re-check after the browser's next layout pass (fonts/styles can settle late).
-  requestAnimationFrame(its01EnableAupIfFits);
-  if (!its01AupResizeWired) {
-    its01AupResizeWired = true;
-    window.addEventListener('resize', its01EnableAupIfFits);
-  }
-
-  shell.addEventListener('change', (event) => {
-    if (event.target.matches('[data-its01-aup-checkbox]') && event.target.checked) its01AcknowledgeAup();
-  });
-
-  shell.addEventListener('scroll', (event) => {
-    const aupText = event.target.closest && event.target.closest('[data-its01-aup-text]');
-    if (!aupText) return;
-    if (aupText.scrollTop + aupText.clientHeight >= aupText.scrollHeight - 8) its01MarkAupRead();
-  }, true);
-
-  its01OpenFirstLesson(shell);
-
-  shell.addEventListener('click', (event) => {
-    // Runs before the browser opens or closes the card.
-    const summary = event.target.closest('summary');
-    if (summary && summary.parentElement.dataset.its01Lesson) its01LessonClicked(summary.parentElement);
-    const jump = event.target.closest('[data-its01-jump]');
-    if (jump) {
-      its01Jump(jump.dataset.its01Jump);
-      return;
-    }
-    const answer = event.target.closest('[data-its01-answer]');
-    if (answer) {
-      if (!answer.disabled) its01Answer(answer.dataset.check, Number(answer.dataset.q), Number(answer.dataset.choice));
-      return;
-    }
-    const reset = event.target.closest('[data-its01-check-reset]');
-    if (reset) {
-      its01ResetCheck(reset.dataset.its01CheckReset);
-      return;
-    }
-    const retry = event.target.closest('[data-its01-check-retry]');
-    if (retry) {
-      its01RetryCheckSave(retry.dataset.its01CheckRetry);
-      return;
-    }
-    const proveLaunch = event.target.closest('[data-its01-prove-launch]');
-    if (proveLaunch) {
-      // Opened as a popup so the simulator can report back to this page.
-      event.preventDefault();
-      const notice = shell.querySelector('[data-its01-prove-notice]');
-      const opened = window.open(proveLaunch.href, '_blank');
-      if (notice) {
-        notice.hidden = Boolean(opened);
-        notice.textContent = opened ? '' : 'Your browser blocked the Prove It window. Allow pop-ups for this site, then try again.';
-      }
-      return;
-    }
+  its01Learn.wire((event) => {
+    its01PageClick(event);
     const launch = event.target.closest('[data-its01-console-launch]');
     if (launch) {
-      if (itsLaunchWalkthrough(event, launch, its01User, 'hd-m01')) {
+      if (itsLaunchWalkthrough(event, launch, its01Learn.user, 'hd-m01')) {
         its01State.consoleStarted = true;
         its01Save();
       }
-      itsRefreshWalkthroughNotice(its01User, 'hd-m01', [ITS01_LAB2_KEY], ITS01_LAB2_START);
+      itsRefreshWalkthroughNotice(its01Learn.user, 'hd-m01', [ITS01_LAB2_KEY], ITS01_LAB2_START);
     }
   });
 }
 
-// Lab 1.2's finished work: INC0010150 (HD-2150) resolved, with every outcome
+// Lab 1.5's finished work: INC0010150 (HD-2150) resolved, with every outcome
 // the simulator recorded for it (ui/helpdesk.js hdConsoleOutcomes): caller
 // verified, account unlocked, sign-in confirmed, the "if it happens again"
 // comment, a complete note and a resolution code. A critical verification
@@ -1319,7 +947,7 @@ async function its01ReceiveCoachCompletion(event) {
   const wrongStudent = itsCoachStudentMismatch(event, user);
   if (wrongStudent) { itsConfirmCoachReceipt(event, false, wrongStudent); return; }
 
-  // Lab 1.2 saves only finished work: HD-2150 resolved with every outcome
+  // Lab 1.5 saves only finished work: HD-2150 resolved with every outcome
   // met. The coach shows Finish only after the ticket is resolved, but a
   // reopened ticket or an old tab could still send one.
   const work = itsCleanCoachWork(event.data.work);
@@ -1332,28 +960,29 @@ async function its01ReceiveCoachCompletion(event) {
   }
   itsIncompleteWalkthroughs.delete(coachKey);
 
-  // Submit first: Lab 1.2 counts as complete only once the portal has its
+  // Submit first: Lab 1.5 counts as complete only once the portal has its
   // attempt (saved now, or already waiting or approved).
   const received = await itsSubmitWalkthroughLabs(user, 'its-01', [ITS01_LAB2_KEY], work);
-  its01User = user;
+  const stillSignedIn = await itsStillSignedIn(user);
+  if (stillSignedIn) its01Learn.user = user;
   if (received) {
     const saved = LabRuntime.load(ITS01_STATE_ID, user, ITS01_DEFAULT_STATE);
     saved.consoleStarted = true;
     saved.consoleCompleted = true;
     LabRuntime.save(ITS01_STATE_ID, user, saved);
-    its01State = saved;
+    if (stillSignedIn) its01State = saved;
     if (typeof markModuleLabComplete === 'function') markModuleLabComplete(user, 'it-support', 'its-01', ITS01_LAB2_KEY);
   }
   itsConfirmCoachReceipt(event, received);
 
-  const mounted = Boolean(document.querySelector('.its01-shell'));
-  if (!mounted) return;
-  render();
+  // Another student signed in meanwhile: their page is not redrawn or scrolled.
+  if (!stillSignedIn || !document.querySelector('.its01-shell')) return;
+  its01Learn.rerender();
   const section = document.getElementById('its01-lab-1-2');
   if (section) section.scrollIntoView({ block: 'start' });
 }
 
-// Lab 1.2's completion: the simulator's practice set says all four tickets
+// Lab 1.6's completion: the simulator's practice set says all four tickets
 // are closed (ui/helpdesk.js hdPracticeReport). Saved once, as a lab attempt
 // with no score and no answers: completion, its time and the ticket ids.
 // Every message gets an answer, so the simulator can say whether it was
@@ -1402,8 +1031,10 @@ async function its01ReceivePracticeCompletion(event) {
   }
   if (saved && typeof markModuleLabComplete === 'function') markModuleLabComplete(user, 'it-support', 'its-01', ITS01_PRACTICE_KEY);
   reply(saved, saved ? '' : 'save-failed');
-  its01User = user;
-  if (document.querySelector('.its01-shell')) render();
+  // Another student signed in meanwhile: their page is not redrawn.
+  if (!(await itsStillSignedIn(user))) return;
+  its01Learn.user = user;
+  if (document.querySelector('.its01-shell')) its01Learn.rerender();
 }
 
 // How long another tab's save holds the lock (a save that never finished
@@ -1413,7 +1044,7 @@ function its01StorageGet(key) { try { return localStorage.getItem(key); } catch 
 function its01StorageSet(key, value) { try { localStorage.setItem(key, value); } catch (_) { /* storage blocked: not remembered */ } }
 function its01StorageRemove(key) { try { localStorage.removeItem(key); } catch (_) { /* storage blocked */ } }
 
-// The student's saved Lab 1.2 record, read from the database: the attempt
+// The student's saved Lab 1.6 record, read from the database: the attempt
 // (in the shape latestLabAttemptByKey holds), false when there is none, or
 // null when the read failed. A superseded record (the academy set it aside,
 // e.g. a progress reset) doesn't count: the new work gets its own record.
@@ -1425,24 +1056,61 @@ async function its01SavedPracticeAttempt(user) {
       .eq('user_id', user.userId).eq('lab_key', ITS01_PRACTICE_KEY)
       .not('completed_at', 'is', null)
       .order('completed_at', { ascending: false });
-    if (error) { console.error('Lab 1.2 completion read failed', error); return null; }
+    if (error) { console.error('Lab 1.6 completion read failed', error); return null; }
     const row = Array.isArray(data) ? data.find((entry) => entry && !entry.superseded_at && entry.redo_requested !== true) : null;
     return row ? { completedAt: row.completed_at, reviewedAt: row.reviewed_at || null, redoRequested: row.redo_requested === true, supersededAt: row.superseded_at || null } : false;
   } catch (error) {
-    console.error('Lab 1.2 completion read threw', error);
+    console.error('Lab 1.6 completion read threw', error);
     return null;
   }
 }
 
 // A Prove It message changed the attempt: show it if this page is open.
 function its01ProveChanged() {
-  if (document.querySelector('.its01-shell')) render();
+  if (document.querySelector('.its01-shell')) its01Learn.rerender();
 }
 
 function its01OnMessage(event) {
   itsProveReceiveMessage(event, { moduleKey: 'its-01', labKey: ITS01_PROVE_KEY, onChange: its01ProveChanged });
   return Promise.all([its01ReceivePracticeCompletion(event), its01ReceiveCoachCompletion(event)]);
 }
+
+const its01Learn = HdeskLearn.register({
+  moduleKey: 'its-01', moduleNumber: 1, program: 'it-support',
+  keepPrefix: 'its01-player-',
+  lessons: ITS01_LESSONS,
+  player: ITS01_PLAYER,
+  parts: { ...ITS01_PARTS, aup: its01AupPart, orientation: its01OrientationPart },
+  diagrams: { data: ITS01_DIAGRAMS, draw: ITS01_DIAGRAM_DRAW, words: its01DiagramWords },
+  steps: ITS01_STEPS,
+  objective: ITS01_OBJECTIVE,
+  // Start Here is the filed lesson 0, drawn whole as one lesson (its blocks, 9 pages).
+  sources: {
+    start: {
+      lesson: 0, isDone: () => its01StartDone(),
+      doneTitle: 'You Finished Orientation',
+      doneText: 'Policy acknowledged and orientation check complete. Start Here now counts as done on Module 1 Home.',
+      eyebrow: 'Module 1 · Start Here', heading: 'Start Here · Program Orientation', crumb: 'Start Here', noCount: true,
+    },
+  },
+  // Until the policy is acknowledged and the orientation check passed, only Start Here opens.
+  lock: { isOpen: () => its01StartDone(), message: ITS01_LOCK_MESSAGE, startStep: 'Start Here' },
+  gates: {
+    // An acknowledged AUP means the student already passed this page, so a reload doesn't send them back to re-tick.
+    'start.1': (state, user, mod) => its01AupCurrent() || ((mod.ui && mod.ui.find) || []).length === 6,
+    'start.5': () => its01AupConfirmed(),
+    'start.8': () => its01StartDone(),
+  },
+  comingUpOnLast: true,
+  checks: {
+    orientation: { data: ITS01_CHECKS.orientation, saved: ['orientationCheckCompleted', 'orientationCheckCompletedAt'], passTenths: 10 },
+    check: { data: ITS01_KNOWLEDGE_CHECK, saved: [['learnCheckCompleted', 'learnCheckCompletedAt'], ['aplusCheckCompleted', 'aplusCheckCompletedAt']], passTenths: ITS01_CHECK_PASS_TENTHS },
+  },
+  prove: { labKey: ITS01_PROVE_KEY, prepLabKey: ITS01_LAB2_KEY, prepLabName: 'Lab 1.5', summary: ITS01_PROVE_SUMMARY, nextModule: 2, pendingText: 'Press Submit in the simulator when you finish the ticket.' },
+  state: { id: ITS01_STATE_ID, load: its01Load, save: its01Save, get: () => its01State },
+});
+// A saved "done" from elsewhere (itsReadingSet) redraws Module Home.
+itsReadingsRegister('its-01', () => its01Learn.user, () => its01Learn.refreshHome());
 
 registerModuleLab({
   program: 'it-support', moduleNumber: 1, moduleKey: 'its-01',

@@ -352,7 +352,7 @@ const ITS06_PARTS = {
     return `<div class="hdl-part"><p class="hdl-part-label">Step through a lockout.</p>
       <ol class="hdl-lines">${items.slice(0, shown).map((item) => `<li>${k.text(item)}</li>`).join('')}</ol>
       <p class="hdl-count" data-live="lockout" aria-live="polite">${shown} of ${items.length}</p>
-      ${more ? `<button type="button" class="hdl-continue" data-hdl-set="lockout" data-value="${shown + 1}" data-k="lockout-next">Show step ${shown + 1}</button>` : ''}</div>`;
+      ${more ? `<button type="button" class="hdl-continue" data-hdl-set="lockout" data-value="${shown + 1}" data-k="lockout-next">Show Step ${shown + 1}</button>` : ''}</div>`;
   },
   // Lesson 8.1, page 3: the four ways a password expiry is fixed, in order.
   password(blocks) {
