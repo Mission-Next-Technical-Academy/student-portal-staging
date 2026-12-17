@@ -197,7 +197,7 @@ const ITS08_LESSONS = [
         'A **grinding noise** is usually a failing fan or an old spinning drive.',
         '**Swollen capacitors** on the board are something only Desktop Support sees, inside the case.',
         '**A burning smell, smoke or sparks: keep people away, switch off and unplug only if that is safe, then escalate.** If there is smoke or fire, also follow the site’s emergency procedure.',
-        'An **inaccurate date and time** means the clock lost its time, which is the CMOS battery’s job (Lesson 10.2).',
+        'An **inaccurate date and time** means the clock lost its time, which is the CMOS battery’s job (Table 4 in Lesson 10.2).',
       ] },
       { table: {
         caption: 'Table 5 · Power, heat and the board: Tier 1 checks (A+ Core 1 5.1)',
@@ -280,7 +280,7 @@ const ITS08_DIAGRAMS = {
     agent: 'Is the PC’s Remote Support agent online?',
     remote: { title: 'Remote Support', text: 'request; they Allow at the sign-in screen' },
     none: { title: 'Remote won’t help', text: 'the PC is off or Windows isn’t starting. Phone questions, then desk-side.', gone: true },
-    side: { title: '', text: 'RDP 3389 and SSH 22: admins and Network Operations, not user PCs.', grey: true },
+    side: { title: '', text: 'RDP 3389 and SSH 22: admins and Network Operations, not user PCs.', gray: true },
   },
   loop: {
     title: 'Diagram 3 · One hypothesis at a time',
@@ -313,7 +313,7 @@ const ITS08_DIAGRAMS = {
       { title: 'Resolution', text: 'the (Recommended) one' },
       { title: 'Sound output' },
     ],
-    side: { title: '', text: 'Dim, flickering, shuts itself off, burned-out lamp: the AV team.', grey: true },
+    side: { title: '', text: 'Dim, flickering, shuts itself off, burned-out lamp: the AV team.', gray: true },
   },
 };
 
@@ -345,9 +345,9 @@ const its08BoxHeight = HdeskLearn.svg.boxHeight;
 const its08Arrow = HdeskLearn.svg.arrow;
 const its08Markers = HdeskLearn.svg.markers;
 const its08Label = HdeskLearn.svg.label;
-// gone = a red dashed outline (a stop branch); grey = a side note.
+// gone = a red dashed outline (a stop branch); gray = a side note.
 function its08Box(box, x, y, w, h, g) {
-  const cls = box.gone ? ' its08-dg-gone' : (box.grey ? ' its08-dg-grey' : '');
+  const cls = box.gone ? ' its08-dg-gone' : (box.gray ? ' its08-dg-gray' : '');
   return HdeskLearn.svg.box(box, x, y, w, h, g).replace('class="its01-dg-box', `class="its01-dg-box${cls}`);
 }
 // A plain line, no arrow head: it only joins two boxes.
@@ -881,13 +881,14 @@ async function its08ReceiveCoachCompletion(event) {
   // Submit first: Lab 10.6 counts as complete only once the portal has its
   // attempt (saved now, or already waiting or approved).
   const received = await itsSubmitWalkthroughLabs(user, 'its-08', [ITS08_LAB1_KEY], work);
-  its08Learn.user = user;
+  const stillSignedIn = await itsStillSignedIn(user);
+  if (stillSignedIn) its08Learn.user = user;
   if (received) {
     const saved = LabRuntime.load(ITS08_STATE_ID, user, ITS08_DEFAULT_STATE);
     saved.consoleStarted = true;
     saved.consoleCompleted = true;
     LabRuntime.save(ITS08_STATE_ID, user, saved);
-    its08State = saved;
+    if (stillSignedIn) its08State = saved;
     if (typeof markModuleLabComplete === 'function') markModuleLabComplete(user, 'it-support', 'its-08', ITS08_LAB1_KEY);
   }
   itsConfirmCoachReceipt(event, received);
@@ -952,7 +953,7 @@ async function its08ReceivePracticeCompletion(event) {
   }
   if (saved && typeof markModuleLabComplete === 'function') markModuleLabComplete(user, 'it-support', 'its-08', ITS08_PRACTICE_KEY);
   reply(saved, saved ? '' : 'save-failed');
-  its08Learn.user = user;
+  if (await itsStillSignedIn(user)) its08Learn.user = user;
   if (document.querySelector('.its08-shell')) its08Learn.rerender();
 }
 

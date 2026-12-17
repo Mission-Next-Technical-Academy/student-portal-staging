@@ -21,7 +21,7 @@
     'lab-its-02-vm-snapshot-server': ['HD-2173'],
     // Module 5 (key its-03), from 2026-11-24: Lab 5.5 is HD-2180.
     'lab-its-03-blank-desktop': ['HD-2180'],
-    // Module 9 (key its-04), from 2026-11-26: Lab 9.1 is HD-2212 (Part A),
+    // Module 9 (key its-04), from 2026-11-26: Lab 9.8 is HD-2212 (Part A),
     // HD-2213 (Part B) and SR-2222, the request RITM0010164 (Part C).
     'lab-its-04-connectivity': ['HD-2212', 'HD-2213', 'SR-2222'],
     // Module 7 (key its-05), from 2026-11-25: Lab 7.1 is HD-2189 and the
@@ -43,7 +43,7 @@
     'lab-its-09-security-incidents': ['SEC-2135', 'SEC-2226', 'HD-2232', 'HD-2233', 'HD-2234', 'HD-2235', 'HD-2236', 'HD-2237'],
     'lab-its-11-handoff-documentation': ['HD-2113', 'HD-2124'],
   };
-  // Lab 1.2 used HD-2101 until 2026-11-09: an attempt saved before then holds
+  // Lab 1.5 used HD-2101 until 2026-11-09: an attempt saved before then holds
   // HD-2101 and no HD-2150, and keeps the sheet it was worked against.
   // Lab 4.3 walked HD-2106 until 2026-11-23, and Module 5's lab walked HD-2109
   // and Module 6's lab HD-2119 until 2026-11-24, the same way. Module 7's lab
@@ -56,7 +56,7 @@
     // Retired 2026-11-10; kept so its past attempts still open.
     'lab-its-01-lms-validation': 'Module 01 · LMS & Environment Validation',
     'lab-its-01-ticket-triage': 'Module 01 · Guided Ticket Triage',
-    'lab-its-01-practice-tickets': 'Module 01 · Lab 1.2 · Practice tickets',
+    'lab-its-01-practice-tickets': 'Module 01 · Lab 1.6 · Practice tickets',
     'lab-its-02-vm-build': 'Module 04 · Lab 4.1 · Guided Lab: build a Windows client VM (checked, not graded)',
     'lab-its-02-vm-snapshot-server': 'Module 04 · Lab 4.2 · Guided Lab: snapshot, server and a virtual desktop (checked, not graded)',
     'lab-its-02-device-manager': 'Module 04 · Lab 4.3 · Guided Lab: printers and peripherals',
@@ -64,8 +64,8 @@
     'lab-its-03-blank-desktop': 'Module 05 · Lab 5.5 · Guided Lab: the slow-computer sequence and system repair',
     'lab-its-03-practice-tickets': 'Module 05 · Lab 5.6 · Practice tickets (not graded)',
     'lab-its-03-prove-it': 'Module 05 · Prove It: Independent Ticket',
-    'lab-its-04-connectivity': 'Module 09 · Lab 9.1 · Guided Lab: the connectivity checklist',
-    'lab-its-04-practice-tickets': 'Module 09 · Lab 9.2 · Practice tickets (not graded)',
+    'lab-its-04-connectivity': 'Module 09 · Lab 9.8 · Guided Lab: the connectivity checklist',
+    'lab-its-04-practice-tickets': 'Module 09 · Lab 9.9 · Practice tickets (not graded)',
     'lab-its-04-prove-it': 'Module 09 · Prove It: Independent Ticket',
     'lab-its-05-server-ad': 'Module 07 · Lab 7.1 · Guided Lab: the morning server check',
     'lab-its-05-practice-tickets': 'Module 07 · Lab 7.2 · Practice tickets (not graded)',
@@ -329,7 +329,7 @@
     ];
   }
 
-  // HD-2101 (Lab 1.2) is worked on the simulated machines: the sheet reads its
+  // HD-2101 (Lab 1.5) is worked on the simulated machines: the sheet reads its
   // investigation (outcomes, typed commands and key results) instead of the
   // step checklist and diagnosis dropdown, which that ticket doesn't show.
   const INVESTIGATION_CHECKS = [
@@ -387,7 +387,7 @@
     ];
   }
 
-  // HD-2150 (Lab 1.2 from 2026-11-09) is worked through the console alone:
+  // HD-2150 (Lab 1.5 from 2026-11-09) is worked through the console alone:
   // the sheet reads its console work (how the caller was verified, the
   // unlock, the chat, the customer comment) instead of the step checklist and
   // diagnosis dropdown, which that ticket doesn't show. Practice It: a failing
@@ -469,16 +469,16 @@
       prompt: 'Lab 8.1 Part B. Look in the ticket history for: Sam verified in person (KB-0065), the hardware request read, Service health read, MFA re-registration required, Authenticator added on NS-PH-0001 and a test sign-in approved, the phone enrolled in Company Portal and Compliant in Intune, Outlook mail, calendar and contacts on, OneDrive on Wi-Fi only, and the HS-200 headset paired and tested.' },
     'SR-2207': { articles: [], questions: [], comment: false, requestState: 'Closed Complete',
       prompt: 'Lab 8.1 Part B, the request: Send as on support@ for Sam Rivera, approved by the mailbox owner. Look for Send as added (Full Access was already there), a close note that says it can take up to an hour, and the request closed.' },
-    // Module 9 Lab 9.1 (from 2026-11-26). Part A: Jonah's unpatched wall jack on
+    // Module 9 Lab 9.8 (from 2026-11-26). Part A: Jonah's unpatched wall jack on
     // HD-2212. Part B: Farah's old cached intranet address on HD-2213. Part C:
     // the approved request SR-2222 (RITM0010164), a domain join that ends
     // Closed Complete on its request.
     'HD-2212': { articles: [], questions: ['others', 'light', 'move'],
-      prompt: 'Lab 9.1 Part A. Look in the ticket history and the note for the checklist order: one person (Hannah is fine), no link on Settings › Network & internet, the Floor 2 closet and Network Operations’ card for jack 2F-14, the cable moved to 2F-15, ipconfig and ipconfig /all (APIPA), /release and /renew, the gateway, files and tracert, ports 445 and 53, then the message to Network Operations and the code Workaround provided.' },
+      prompt: 'Lab 9.8 Part A. Look in the ticket history and the note for the checklist order: one person (Hannah is fine), no link on Settings › Network & internet, the Floor 2 closet and Network Operations’ card for jack 2F-14, the cable moved to 2F-15, ipconfig and ipconfig /all (APIPA), /release and /renew, the gateway, files and tracert, ports 445 and 53, then the message to Network Operations and the code Workaround provided.' },
     'HD-2213': { articles: [], questions: ['reload'],
-      prompt: 'Lab 9.1 Part B. Look for: ipconfig /all on both adapters, the Wi-Fi network’s Properties, ping to intranet (10.20.0.45, timed out) and nslookup (10.20.0.50), CHG-7802 and the intranet DNS record, then ipconfig /flushdns, ping and port 443 again, and Farah confirming it opens. The customer note should have no internal terms.' },
+      prompt: 'Lab 9.8 Part B. Look for: ipconfig /all on both adapters, the Wi-Fi network’s Properties, ping to intranet (10.20.0.45, timed out) and nslookup (10.20.0.50), CHG-7802 and the intranet DNS record, then ipconfig /flushdns, ping and port 443 again, and Farah confirming it opens. The customer note should have no internal terms.' },
     'SR-2222': { articles: ['KB-0097'], questions: [], comment: false, requestState: 'Closed Complete',
-      prompt: 'Lab 9.1 Part C, the request: a new starter’s laptop NS-LT-0416 for Kenji Watanabe, approved by Monica Hall. Look for: company DNS checked (ipconfig /all, nslookup northstar.example), the join with the provisioning account into OU=Logistics,OU=Workstations, the restart, gpupdate /force, the computer object read in Active Directory, a close note and the request closed.' },
+      prompt: 'Lab 9.8 Part C, the request: a new starter’s laptop NS-LT-0416 for Kenji Watanabe, approved by Monica Hall. Look for: company DNS checked (ipconfig /all, nslookup northstar.example), the join with the provisioning account into OU=Logistics,OU=Workstations, the restart, gpupdate /force, the computer object read in Active Directory, a close note and the request closed.' },
     // Module 10 Lab 10.6 (from 2026-11-27). Part A: Marisol's headset after
     // docking, over Quick Assist, on HD-2255. Part B: Sofia's laptop that won't
     // sign in after a restore, over Remote Support, handed to Desktop Support on
@@ -697,7 +697,7 @@
     return [section];
   }
 
-  // Lab 1.2, the practice tickets: a completion record only (no score, no
+  // Lab 1.6, the practice tickets: a completion record only (no score, no
   // answers), saved when the simulator reports all three tickets closed.
   // Practice It is never reviewed: nothing here is a decision.
   function practiceCompletionSections(result, ctx) {

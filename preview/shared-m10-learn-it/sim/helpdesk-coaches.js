@@ -42,7 +42,7 @@
     // Module 5 (key its-03) Lab 5.5. Older attempts keep HD-2109 on their
     // sheet (portal/admin-sheets/hdesk.js).
     'hd-m03': ['HD-2180'],
-    // Module 9 (key its-04) Lab 9.1. Older attempts keep HD-2104 and HD-2105
+    // Module 9 (key its-04) Lab 9.8. Older attempts keep HD-2104 and HD-2105
     // (the instructor sheet's EARLIER_TICKETS_BY_LAB).
     'hd-m04': ['HD-2212', 'HD-2213', 'SR-2222'],
     // Module 7 (key its-05) Lab 7.1. Older attempts keep HD-2108 and HD-2117
@@ -1702,7 +1702,7 @@
   });
 
   /* ---------------------------------------------------------- hd-m04 ---- */
-  /* Module 9 (key its-04) Lab 9.1, the connectivity checklist (coached set
+  /* Module 9 (key its-04) Lab 9.8, the connectivity checklist (coached set
    * its-04-guided): Part A on HD-2212 (Jonah Pryce, a dead wall jack), Part B
    * on HD-2213 (Farah Qureshi, an intranet whose address moved), Part C on
    * the request SR-2222 (a new starter's laptop joined to the domain).
@@ -1845,7 +1845,7 @@
         route: '#/helpdesk/powershell', target: '#hd-ps-input',
         title: 'Check the Services: File Shares and DNS',
         instruction: 'On NS-WS-0319, check that the file share service and the DNS service answer. The port number says which service. <details><summary>Show me the command</summary><code>Test-NetConnection files.northstar.example -Port 445</code>, then <code>Test-NetConnection dc01.northstar.example -Port 53</code></details>',
-        body: 'Why: Checklist question 6: are the services there? The port number says which service (Table 8). Success looks like: Both <strong>TcpTestSucceeded : True</strong>. File shares (445) and DNS (53) answer.',
+        body: 'Why: Checklist question 6: are the services there? The port number says which service (Table 9 in Lesson 9.3). Success looks like: Both <strong>TcpTestSucceeded : True</strong>. File shares (445) and DNS (53) answer.',
         waitLabel: 'Next Step: Ports 445 and 53 Tested',
         check: () => hd4Run(HD4_A, HD4_PC_A, HD4_TESTNET, 'port:files.northstar.example:445', 'ip-renew')
           && hd4Run(HD4_A, HD4_PC_A, HD4_TESTNET, 'port:dc01.northstar.example:53', 'ip-renew'),

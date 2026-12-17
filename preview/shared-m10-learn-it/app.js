@@ -4613,6 +4613,9 @@ function clearLocalProgressForReset(user, moduleKeys) {
   remove(localStorage, (k) => k.startsWith(LAB_STATE_PREFIX) && k.endsWith(`.${anon}`)
     && (all || compact.some((c) => k.slice(LAB_STATE_PREFIX.length).startsWith(c))));
 
+  // Module 1's old "Lesson 1.1 closed" memory (before Start Here moved to the player).
+  if (all || mods.includes('its-01')) localStorage.removeItem(`its01-lesson-closed:${user.userId}`);
+
   // Simulator state (defender-lab.*). The simulator names a student's own
   // saved work after the anonymous id the portal sends in every launch
   // (student=, the same LabRuntime.anonymousStudentId as `anon` here):

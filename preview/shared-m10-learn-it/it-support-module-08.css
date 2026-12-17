@@ -2,13 +2,13 @@
  * and screens are the shared engine's (it-support-learn-engine.css, hdl-),
  * and the reference table is Module 2's (its10-table). Here: what only
  * Module 10's diagrams have, scoped with its08-: the red dashed stop branch,
- * the grey side note and the red note under the session diagram. Text sizes
+ * the gray side note and the red note under the session diagram. Text sizes
  * come from the engine (its01-dg-label, its01-dg-text).
  * Loaded after it-support-module-01.css and it-support-learn-engine.css. */
 
 /* A stop branch gets a dashed red outline, so it never relies on colour alone. */
 .its01-dg-box.its08-dg-gone { fill: #fef2f2; stroke: #dc2626; stroke-width: 2; stroke-dasharray: 6 4; }
-/* A side note: grey, with a dashed outline. */
-.its01-dg-box.its08-dg-grey { fill: #e2e8f0; stroke: #94a3b8; stroke-width: 1.5; stroke-dasharray: 6 4; }
+/* A side note: gray, with a dashed outline. */
+.its01-dg-box.its08-dg-gray { fill: #e2e8f0; stroke: #94a3b8; stroke-width: 1.5; stroke-dasharray: 6 4; }
 /* The red note under the session diagram. */
 .its01-dg-label.its08-dg-redtext { fill: #b91c1c; font-weight: 700; }

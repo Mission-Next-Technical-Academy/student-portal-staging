@@ -775,13 +775,14 @@ async function its10ReceiveCoachCompletion(event) {
   // Submit first: Lab 2.5 counts as complete only once the portal has its
   // attempt (saved now, or already waiting or approved).
   const received = await itsSubmitWalkthroughLabs(user, 'its-10', [ITS10_LAB1_KEY], work);
-  its10Learn.user = user;
+  const stillSignedIn = await itsStillSignedIn(user);
+  if (stillSignedIn) its10Learn.user = user;
   if (received) {
     const saved = LabRuntime.load(ITS10_STATE_ID, user, ITS10_DEFAULT_STATE);
     saved.consoleStarted = true;
     saved.consoleCompleted = true;
     LabRuntime.save(ITS10_STATE_ID, user, saved);
-    its10State = saved;
+    if (stillSignedIn) its10State = saved;
     if (typeof markModuleLabComplete === 'function') markModuleLabComplete(user, 'it-support', 'its-10', ITS10_LAB1_KEY);
   }
   itsConfirmCoachReceipt(event, received);
@@ -846,7 +847,7 @@ async function its10ReceivePracticeCompletion(event) {
   }
   if (saved && typeof markModuleLabComplete === 'function') markModuleLabComplete(user, 'it-support', 'its-10', ITS10_PRACTICE_KEY);
   reply(saved, saved ? '' : 'save-failed');
-  its10Learn.user = user;
+  if (await itsStillSignedIn(user)) its10Learn.user = user;
   if (document.querySelector('.its10-shell')) its10Learn.rerender();
 }
 

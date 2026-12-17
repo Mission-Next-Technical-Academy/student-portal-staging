@@ -1,44 +1,20 @@
-/* Module 9 (IT Help Desk, key its-04). The page reuses Module 1's inner
- * classes (its01-hero, its01-section, its01-lesson, its01-check, its01-dg),
- * Module 2's table classes (its10-table) and Module 4's card sort classes
- * (its02-sort-list, its02-sort-card, its02-sort-boxes, its02-sort-box), so it
- * looks the same. Only its shell and what those modules have no class for live
- * here, scoped with its04-: inline commands, the diagram markers (tick, cross,
- * bolt, broom, tunnel, cloud, bands), the small labels, the mock ipconfig
- * blocks and the card sort's one-line description. Loaded after
- * it-support-module-01.css, -02.css and -10.css. */
-
-.its04-shell { min-height: 100vh; color: #172033; background: rgba(248, 250, 252, .76); overflow-x: clip; }
-.its04-shell :focus-visible { outline: 3px solid var(--its-accent-border); outline-offset: 2px; }
-
-/* The saved-progress line under the hero's description. */
-.its04-hero-status { margin: 14px 0 0; color: rgba(255, 255, 255, .76); font: 13px/1.6 var(--mn-font-body); }
-
-/* The shared rail as a left pane beside main, as on Module 1
-   (module-labs.css does this for .its01-shell). */
-@media (min-width: 961px) {
-  .its04-shell > .munified-nav {
-    float: left;
-    margin: 12px 24px 24px max(20px, calc((100vw - 1180px) / 2));
-  }
-  .its04-shell > .munified-nav ~ main {
-    display: flow-root;
-    width: auto;
-    margin-left: 0;
-    margin-right: max(20px, calc((100vw - 1180px) / 2));
-  }
-}
-
-/* A command or path inside reading text and tables. It may wrap anywhere,
-   so a long command never makes the page scroll sideways. */
-.its04-code { padding: 1px 5px; color: var(--mn-theme-text, #172d42); background: var(--mn-theme-surface-raised, #edf3f8); border: 1px solid var(--mn-theme-border, #cfdae5); border-radius: 5px; font: 12.5px/1.5 var(--mn-font-technical); overflow-wrap: anywhere; }
+/* Module 9 (IT Help Desk, key its-04). The page's shell, Module Home, player
+ * and screens are the shared engine's (it-support-learn-engine.css, hdl-),
+ * the reference table is Module 2's (its10-table) and the card sort uses
+ * Module 4's classes (its02-sort-list, its02-sort-card, its02-sort-boxes,
+ * its02-sort-box). Here: what only Module 9 has, scoped with its04-: the
+ * diagram markers (tick, cross, bolt, broom, tunnel, cloud, bands), the mock
+ * ipconfig blocks, the card sort's one-line description, and the player parts'
+ * ladder and reach rings. Diagram text sizes come from the engine, which
+ * forces them for the wide and the narrow layout (2026-12-17).
+ * Loaded after it-support-module-01.css, -02.css, -10.css and it-support-learn-engine.css. */
 
 /* Diagrams: a failure branch gets a dashed red outline, so it never relies on
-   colour alone. */
+   color alone. */
 .its01-dg-box.its04-dg-gone { fill: #fef2f2; stroke: #dc2626; stroke-width: 2; stroke-dasharray: 6 4; }
 .its01-dg-line.its04-dg-redline { stroke: #dc2626; }
-/* The small labels beside an arrow or over a branch. */
-.its04-dg-label { fill: var(--its-navy); font: 700 13px var(--mn-font-body); }
+/* The labels beside an arrow or over a branch take the engine's label size. */
+.its01-dg-label.its04-dg-label { fill: var(--its-navy); font-weight: 700; }
 /* The path to the internet: a thick line for the primary circuit, a thin dashed one for the backup. */
 .its01-dg-line.its04-dg-fiber { stroke: var(--its-accent); stroke-width: 5; }
 .its01-dg-line.its04-dg-cell { stroke-width: 1.5; stroke-dasharray: 6 5; }
@@ -49,19 +25,18 @@
 /* The broom that sweeps the DNS cache. */
 .its04-dg-broom-handle { fill: none; stroke: #475569; stroke-width: 3; stroke-linecap: round; }
 .its04-dg-broom { fill: #fde68a; stroke: #a16207; stroke-width: 1.5; stroke-linejoin: round; }
-/* The mock ipconfig output: a block, its monospace lines and the callouts. The
-   greyed block is the other network's address. */
+/* The mock ipconfig output: a block, its monospace lines and the callouts. */
 .its04-dg-mock { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.5; }
 .its04-dg-mock.its04-dg-mock-grey { fill: #e2e8f0; stroke: #94a3b8; stroke-dasharray: 6 4; }
-.its04-dg-mono { fill: #334155; font: 12.5px var(--mn-font-technical); }
-.its04-dg-mono-grey { fill: #64748b; }
-.its04-dg-grey-title { fill: #64748b; font: 700 15px var(--mn-font-body); }
-.its04-dg-callout { fill: var(--its-accent-hover); font: 700 13px var(--mn-font-body); }
+.its04-dg-mono { fill: #334155; font-family: var(--mn-font-technical); }
+.its04-dg-mono-grey { fill: #475569; }
+.its01-dg-title.its04-dg-grey-title { fill: #475569; }
+.its01-dg-label.its04-dg-callout { fill: var(--its-accent-hover); font-weight: 700; }
 /* The Edit IP settings toggle: Automatic (DHCP) is on. */
 .its04-dg-toggle-on { fill: var(--its-accent-wash); stroke: var(--its-accent); stroke-width: 2.5; }
 .its04-dg-toggle-off { fill: #e2e8f0; stroke: #94a3b8; stroke-width: 1.5; }
-.its04-dg-toggle-text { fill: #172033; font: 700 13px var(--mn-font-body); }
-.its04-dg-toggle-text-off { fill: #64748b; }
+.its01-dg-text.its04-dg-toggle-text { fill: #172033; font-weight: 700; }
+.its04-dg-toggle-text-off { fill: #475569; }
 /* The VPN picture: the tunnel, the internet cloud and the tick boxes. */
 .its04-dg-tunnel { fill: var(--its-accent); fill-opacity: .55; stroke: var(--its-accent); stroke-width: 1.5; }
 .its04-dg-cloud { fill: #e2e8f0; stroke: #94a3b8; stroke-width: 1.5; }
@@ -73,7 +48,17 @@
 .its04-dg-band-3 { fill: var(--its-accent-wash); fill-opacity: 1; }
 .its04-dg-ap { fill: var(--its-navy); }
 
-/* The card sort: a card's drawing (text colour, so it follows the theme) and
+/* The card sort: a card's drawing (text color, so it follows the theme) and
    its one-line description. */
 .its04-sort-art { display: block; width: 64px; height: 40px; margin: 0 0 4px; color: var(--its-navy); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.its04-sort-desc { margin: 2px 0 10px; font-size: 13px; overflow-wrap: anywhere; }
+.its04-sort-desc { margin: 2px 0 10px; font-size: 16px; overflow-wrap: anywhere; }
+
+/* Player parts. The network sizes climb from the smallest at the bottom. */
+.hdl-shell ol.hdl-lines.its04-ladder { display: flex; flex-direction: column-reverse; gap: 4px; padding: 0; list-style-position: inside; }
+.hdl-shell ol.hdl-lines.its04-steps { padding-left: 24px; }
+/* The reach rings: the band you pick lights its ring (the 2.4 GHz ring is the biggest). */
+.its04-rings { display: block; width: 100%; max-width: 160px; margin: 8px 0; }
+.its04-ring { fill: none; stroke: var(--hdl-rule-dark, #94a3b8); stroke-width: 3; }
+.its04-ring.is-lit { stroke: var(--mn-mission-blue); stroke-width: 6; }
+/* A cell of the Wi-Fi bands grid. */
+.hdl-p.its04-cell { text-align: left; font-weight: 600; border-color: var(--hdl-rule); }

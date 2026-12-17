@@ -124,6 +124,45 @@
 .its01-choice.is-answer { color: #14532d; background: #f0fdf4; border-color: #16a34a; }
 .its01-choice.is-wrong { color: #7f1d1d; background: #fef2f2; border-color: #dc2626; }
 .its01-choice.is-answer.is-late { color: #78350f; background: #fffbeb; border-color: #d97706; }
+
+/* Start Here (2026-12-17): the program rhythm, the four things to finish, the
+ * policy parts and the orientation check, all drawn inside a Learn It page. */
+.hdl-shell .its01-rhythm { display: grid; gap: 8px; margin: 16px 0; padding: 0; list-style: none; }
+.hdl-shell .its01-rhythm li { display: flex; flex-direction: column; gap: 4px; padding: 12px 16px; background: #fff; border: 1px solid var(--hdl-rule, #c9d6e3); border-left: 4px solid #1F4E79; border-radius: 16px; }
+.hdl-shell .its01-rhythm li.is-practice { border-left-color: #2F80ED; }
+.hdl-shell .its01-rhythm li.is-prove { border-left-color: #F26A2E; }
+.hdl-shell .its01-rhythm strong { color: #123754; font-size: 17px; }
+.hdl-shell .its01-rhythm span { color: #3A3F45; font-size: 16px; }
+@media (min-width: 768px) { .hdl-shell .its01-rhythm { grid-template-columns: repeat(3, 1fr); } }
+.hdl-shell .its01-finish { display: grid; gap: 8px; margin: 16px 0; padding: 0; list-style: none; }
+.hdl-shell .its01-finish li { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 16px; background: #E6EDF3; border-radius: 16px; }
+.hdl-shell .its01-finish i { color: #1F4E79; font-size: 22px; }
+.hdl-shell .its01-finish strong { color: #123754; font-size: 16px; }
+@media (min-width: 768px) { .hdl-shell .its01-finish { grid-template-columns: repeat(2, 1fr); } }
+.hdl-shell .its01-aup-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.hdl-shell .its01-aup-title { margin: 0; font-size: 18px; }
+.hdl-shell .its01-pill { display: inline-block; padding: 4px 12px; color: #123754; background: #E6EDF3; border-radius: 999px; font-size: 14px; font-weight: 700; }
+.hdl-shell .its01-aup-part { margin-top: 8px; }
+.hdl-shell .its01-aup-toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 8px 16px; color: #123754; text-align: left; background: #fff; border: 1px solid #1F4E79; border-radius: 12px; font: 700 16px/1.4 var(--mn-font-body); cursor: pointer; }
+.hdl-shell .its01-aup-toggle[aria-expanded="true"] .its01-aup-chevron { transform: rotate(180deg); }
+.hdl-shell .its01-aup-part.is-seen .its01-aup-toggle { background: #E6EDF3; }
+.hdl-shell .its01-aup-text { max-height: none; margin-top: 8px; font-size: 16px; line-height: 1.7; }
+.hdl-shell .its01-aup-ack label { font-size: 16px; }
+.hdl-shell .its01-aup-ack input[aria-disabled="true"] { cursor: not-allowed; opacity: 0.6; }
+.hdl-shell .its01-aup-status { margin: 12px 0 0; color: #3A3F45; font-size: 16px; }
+.hdl-shell .its01-aup-status.is-done { color: var(--hdl-green-dark, #14532d); font-weight: 700; }
+.hdl-shell .its01-aup-status.is-failed { color: var(--hdl-red-dark, #8a1c13); font-weight: 700; }
+.hdl-shell .its01-aup-changed { font-size: 16px; }
+.hdl-shell .its01-oc-ai { display: flex; align-items: center; gap: 8px; margin: 12px 0; padding: 8px 16px; color: #123754; background: #E6EDF3; border-radius: 12px; font-size: 16px; }
+.hdl-shell .its01-oc-list { display: grid; gap: 24px; margin: 16px 0; padding: 0; list-style: none; }
+.hdl-shell .its01-oc-result { margin: 16px 0; padding: 16px; background: #fff; border: 1px solid var(--hdl-rule, #c9d6e3); border-radius: 16px; }
+.hdl-shell .its01-oc-result h3 { margin: 0 0 4px; }
+.hdl-shell .its01-oc-result.is-pass { background: var(--hdl-green-wash, #dcfce7); border-color: var(--hdl-green, #1e7b45); }
+.hdl-shell .its01-oc-result.is-fail { background: var(--hdl-red-wash, #fde8e7); border-color: var(--hdl-red, #b42318); }
+.hdl-shell .its01-oc-lock { display: flex; align-items: center; gap: 8px; margin: 16px 0; padding: 12px 16px; color: #123754; background: #E6EDF3; border-radius: 12px; font-size: 16px; }
+.hdl-shell .its01-oc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 16px 0; }
+.hdl-shell .its01-oc-hint { margin: 0; color: #3A3F45; font-size: 16px; }
+.hdl-shell .its01-locked-note { padding: 12px 16px; background: #E6EDF3; border-radius: 12px; }
 .its01-check-feedback:focus { outline: none; }
 .its01-check-result { margin: 8px 0 0; font: 13px/1.55 var(--mn-font-body); }
 .its01-check-result.is-right { color: #166534; }
