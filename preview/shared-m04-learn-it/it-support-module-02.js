@@ -139,14 +139,14 @@ const ITS02_LESSONS = [
   {
     id: 'its-02-lesson-03', number: '4.3', icon: 'ri-hard-drive-2-line',
     title: 'Windows Device & Storage Management', minutes: 90,
-    learn: [
-      'Work out why everything on a dock is dead, starting where the power comes in',
-      'Check a webcam, headset or Bluetooth device in the right order',
-      'Handle a swollen battery safely',
-      'Name the parts inside a computer and say what a laptop or phone symptom points to',
-    ],
+    // This filed lesson holds Readings 2 (Lesson 4.3) and 2b (Lesson 4.4): each
+    // reading's What You'll Learn lines sit on its heading block.
     blocks: [
-      { h: 'Reading 2 · Docks, Monitors, Peripherals and Battery Safety' },
+      { h: 'Reading 2 · Docks, Monitors, Peripherals and Battery Safety', learn: [
+        'Work out why everything on a dock is dead, starting where the power comes in',
+        'Check a webcam, headset or Bluetooth device in the right order',
+        'Handle a swollen battery safely',
+      ] },
       { h5: 'Docks and Monitors' },
       { p: 'A **docking station** adds power, monitors, Ethernet and USB through one cable. A **port replicator** is simpler.' },
       { p: '**USB-C is a shape.** Whether it carries video or charging depends on the port. Thunderbolt ports (lightning-bolt icon) do everything.' },
@@ -174,7 +174,9 @@ const ITS02_LESSONS = [
       { h5: 'Battery Safety' },
       { p: 'A **swollen battery** is a fire risk. Signs: a lifted trackpad, gaps in the case, heat. The user saves their work, unplugs, shuts down, and puts the device on a hard surface. The battery is then replaced. It is never charged or pressed on.' },
       { p: '**ESD:** static can kill parts, so anyone opening a device wears a wrist strap. Desk-side work like this is Tier 2, or follows a KB article.' },
-      { h: 'Reading 2b · Inside the Computer: Parts a Tier 1 Technician Names and Checks' },
+      { h: 'Reading 2b · Inside the Computer: Parts a Tier 1 Technician Names and Checks', learn: [
+        'Name the parts inside a computer and say what a laptop or phone symptom points to',
+      ] },
       { p: 'You won’t open many cases at Northstar: work inside a computer goes to Desktop Support. But you’ll name parts on every hardware ticket, read their specs in the asset record, and tell a user what’s happening. This lesson gives you the words.' },
       { p: '**The board and the brain.**' },
       { ul: [
@@ -1154,7 +1156,7 @@ async function its02ReceiveCoachCompletion(event) {
 
 // Lab 4.12's completion: the practice set says its four tickets are done
 // (ui/helpdesk.js hdPracticeReport). Saved once, as a lab attempt with no
-// score and no answers, the way Module 3's Lab 3.2 is.
+// score and no answers, the way Module 3's Lab 3.6 is.
 const ITS02_PRACTICE_LOCK_MS = 15000;
 function its02StorageGet(key) { try { return localStorage.getItem(key); } catch (_) { return null; } }
 function its02StorageSet(key, value) { try { localStorage.setItem(key, value); } catch (_) { /* storage blocked: no lock */ } }
@@ -1215,10 +1217,9 @@ const its02Learn = HdeskLearn.register({
   diagrams: { data: ITS02_DIAGRAMS, draw: ITS02_DIAGRAM_DRAW, words: its02DiagramWords },
   steps: ITS02_STEPS,
   objective: ITS02_OBJECTIVE,
-  // Lesson 4.2 has no "Reading N" heading: this heading starts its reading 1b.
+  // Lesson 4.2 has no "Reading N" heading (the capstone gate has no reading
+  // 1b): this heading starts its reading 1b.
   headingReadings: { '1b': 'Before You Build: Network Modes, Snapshots and Servers' },
-  // The filed lesson its-02-lesson-03 holds Readings 2 (Lesson 4.3) and 2b (Lesson 4.4).
-  learnOf: { 2: [0, 1, 2], '2b': [3] },
   comingUpOnLast: true,
   onPart: its02SortChanged,
   checks: {
