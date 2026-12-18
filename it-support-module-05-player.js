@@ -620,16 +620,19 @@ const ITS05_PARTS = {
     const current = k.ui('where', 'computers');
     return `<div class="hdl-part"><p class="hdl-part-label">Where does the computer object sit?</p>
       ${k.toggle('where', [['ou', 'In Its Department’s OU'], ['computers', 'In CN=Computers']], current)}
-      <div class="hdl-detail" data-live="where" aria-live="polite">${current === 'ou' ? '<p>Policies linked to that OU apply to it.</p>' : k.blocks([blocks[6], blocks[7], blocks[8]])}</div></div>`;
+      <div class="hdl-detail" data-live="where" aria-live="polite">${current === 'ou' ? '<p>It is in scope for the policies linked to that OU.</p>' : k.blocks([blocks[6], blocks[7], blocks[8]])}</div></div>`;
   },
   // Block 9 leads in. Three steps show one at a time: list item 1, list item 2, then block 11.
+  // The step a click reveals is announced (its own live region). The last one
+  // takes focus instead (data-k of the button it replaces), so focus stays beside it.
   apply(blocks) {
     const k = its05Kit();
     const steps = [['See what applied', blocks[10].ul[0]], ['Apply again', blocks[10].ul[1]], ['Say what you found', blocks[11].p]];
     const shown = Math.min(steps.length, Math.max(1, Number(k.ui('apply', '1')) || 1));
+    const newest = (i) => (i + 1 !== shown || shown === 1 ? '' : shown === steps.length ? ' tabindex="-1" data-k="apply-next"' : ' data-live="apply" aria-live="polite"');
     return `<div class="hdl-part"><p class="hdl-part-label">Try it: work through the steps in order.</p>
-      <ol class="hdl-lines">${steps.slice(0, shown).map(([name, line], i) => `<li><strong>Step ${i + 1} · ${name}</strong><br>${k.text(line)}</li>`).join('')}</ol>
-      <p class="hdl-count" data-live="apply" aria-live="polite">${shown} of ${steps.length} steps</p>
+      <ol class="hdl-lines">${steps.slice(0, shown).map(([name, line], i) => `<li${newest(i)}><strong>Step ${i + 1} · ${name}</strong><br>${k.text(line)}</li>`).join('')}</ol>
+      <p class="hdl-count">${shown} of ${steps.length} steps</p>
       ${shown < steps.length ? `<button type="button" class="hdl-continue" data-hdl-set="apply" data-value="${shown + 1}" data-k="apply-next">Go to Step ${shown + 1}</button>` : ''}</div>`;
   },
   // A block another part on its page already shows.
