@@ -24,7 +24,7 @@
     // Module 9 (key its-04), from 2026-11-26: Lab 9.8 is HD-2212 (Part A),
     // HD-2213 (Part B) and SR-2222, the request RITM0010164 (Part C).
     'lab-its-04-connectivity': ['HD-2212', 'HD-2213', 'SR-2222'],
-    // Module 7 (key its-05), from 2026-11-25: Lab 7.1 is HD-2189 and the
+    // Module 7 (key its-05), from 2026-11-25: Lab 7.8 is HD-2189 and the
     // incident the student raises from it, HD-2190 (the student writes its
     // short description, triage and note, so the instructor sees them).
     'lab-its-05-server-ad': ['HD-2189', 'HD-2190'],
@@ -67,8 +67,8 @@
     'lab-its-04-connectivity': 'Module 09 · Lab 9.8 · Guided Lab: the connectivity checklist',
     'lab-its-04-practice-tickets': 'Module 09 · Lab 9.9 · Practice tickets (not graded)',
     'lab-its-04-prove-it': 'Module 09 · Prove It: Independent Ticket',
-    'lab-its-05-server-ad': 'Module 07 · Lab 7.1 · Guided Lab: the morning server check',
-    'lab-its-05-practice-tickets': 'Module 07 · Lab 7.2 · Practice tickets (not graded)',
+    'lab-its-05-server-ad': 'Module 07 · Lab 7.8 · Guided Lab: the morning server check',
+    'lab-its-05-practice-tickets': 'Module 07 · Lab 7.9 · Practice tickets (not graded)',
     'lab-its-05-prove-it': 'Module 07 · Prove It: Independent Ticket',
     'lab-its-06-identity-access': 'Module 08 · Lab 8.7 · Guided Lab: an identity morning',
     'lab-its-06-practice-tickets': 'Module 08 · Lab 8.8 · Practice tickets (not graded)',
@@ -452,11 +452,11 @@
     // The lab ends with a note and Resolve, no customer comment (comment:false).
     'HD-2176': { articles: ['KB-0080', 'KB-0058'], questions: ['teams'], comment: false,
       prompt: 'Lab 6.5 runs on NS-WS-0233’s tool screens and PowerShell. Look in the ticket history for: Notepad++ installed and later removed with winget, 7-Zip updated, Teams repaired (Leah confirms it opens), Windows Security read and a quick scan, Weather Now Tab removed after KB-0080, the admin password declined with a software request, and the OneDrive file renamed.' },
-    // Module 7 Lab 7.1 (from 2026-11-25): a read-only morning server check on
+    // Module 7 Lab 7.8 (from 2026-11-25): a read-only morning server check on
     // HD-2189, and HD-2190, the incident the student raises and writes. Both
     // end with a note, no customer comment.
     'HD-2189': { articles: [], questions: [], comment: false,
-      prompt: 'Lab 7.1 is read-only on every server. Look in the note for: the five servers, NS-DC01’s roles, Purchasing Service and its service account, the NS-FILE01 System log, CHG-7801, the HR share’s two layers and Priya Shah’s effective access, GG-HR-Contributors, Jordan Bell’s account, NS-LT-0215’s OU, gpresult /r and gpupdate /force, the DNS records, both DHCP scopes, the Spooler and port 445 checks, and a pointer to HD-2190.' },
+      prompt: 'Lab 7.8 is read-only on every server. Look in the note for: the servers, NS-DC01’s roles, Purchasing Service and its service account, the NS-FILE01 System log, CHG-7801, the HR share’s two layers and Priya Shah’s effective access, GG-HR-Contributors, Jordan Bell’s account, NS-LT-0215’s OU, gpresult /r and gpupdate /force, the DNS records, both DHCP scopes, the Spooler and port 445 checks, and a pointer to HD-2190.' },
     // expectedStatus: it ends with Server & Identity, not Resolved.
     'HD-2190': { articles: [], questions: [], comment: false, expectedStatus: 'Escalated',
       prompt: 'The student raised this incident from HD-2189 and wrote it: the short description should name the Guest Wi-Fi scope, 95% and the risk; Impact 2 × Urgency 2 is P3; it goes to Server & Identity; the note says nothing was changed.' },

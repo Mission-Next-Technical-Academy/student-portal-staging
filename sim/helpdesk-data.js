@@ -203,11 +203,11 @@ const HD_ITS05_KB_ARTICLES = [
   { id:'KB-0102', title:'When a device needs the same address every time (DHCP reservations)', category:'Networking', updated:'2026-11-25', audience:'Service Desk', practiceOnly:true, keywords:'reservation · DHCP reservation · printer changed address · device changed IP · time clock · scanner · fixed address · lease · exclusion', summary:'Most devices get a different address now and then, and that is fine. Printers, scanners, time clocks and anything another system connects to by address need the same one every time. 1. Confirm the address changed: open the scope on the DHCP screen and read the device\'s current lease, and compare it with the address the other system is configured with. 2. A reservation keeps one address for one device, by its hardware address. An exclusion is different: it stops addresses being handed out to anyone. 3. The Service Desk does not create reservations. Raise the catalog item Network device reservation with the device name, its hardware address, the address to reserve and the scope, and link it to the incident. 4. Give the user or the system owner the current address so they can keep working until the reservation is in place. 5. Verify after Server & Identity confirms: the device\'s lease shows the reserved address and the other system connects. 6. If a whole area has no addresses, this is not a reservation problem: read the scope\'s free count and escalate.' },
 ];
 
-// Module 7 (key its-05): the servers, directory and change log of Lab 7.1 and
-// Lab 7.2. Every server that older shifts show as faulty (NS-PRINT01, NS-APP01,
+// Module 7 (key its-05): the servers, directory and change log of Lab 7.8 and
+// Lab 7.9. Every server that older shifts show as faulty (NS-PRINT01, NS-APP01,
 // NS-FILE01) is healthy here, and the Practice tickets that need a fault set it
-// in their own console.servers. Lab 7.1 has one warning tile (the Guest Wi-Fi
-// scope on NS-DHCP01); Lab 7.2 has none. NS-DC02 has no state. HD_SERVERS,
+// in their own console.servers. Lab 7.8 has one warning tile (the Guest Wi-Fi
+// scope on NS-DHCP01); Lab 7.9 has none. NS-DC02 has no state. HD_SERVERS,
 // HD_DNS_RECORDS, HD_DHCP_SCOPES and HD_GROUPS are not changed: every older
 // shift's screens stay as they were. Times are shift-clock times.
 function hdIts05BaselineServers(dhcpWarnings) {
@@ -297,7 +297,7 @@ const HD_ITS05_LAB_CHANGES = [
   { number:'CHG-7794', when:'3 days ago 21:15', what:'Install monthly Windows updates on NS-APP01', who:'J. Keller', state:'Completed', ci:'NS-APP01', details:'Monthly updates installed and the server restarted out of hours. Purchasing Service checked after the restart.' },
   { number:'CHG-7788', when:'5 days ago 20:30', what:'Refresh the NS-DHCP01 scope backup job', who:'M. Osei', state:'Completed', ci:'NS-DHCP01', details:'The nightly scope backup now runs at 02:00. A test restore worked.' },
 ];
-// Lab 7.2: the same healthy servers with no warning tile, the same directory
+// Lab 7.9: the same healthy servers with no warning tile, the same directory
 // plus the time clock's lease, and older completed changes only (none on a
 // ticket's server in the last 24 hours).
 const HD_ITS05_PRACTICE_SERVERS = hdIts05BaselineServers();
@@ -792,7 +792,7 @@ const HD_PRACTICE_SETS = {
   // counts as done only once Zoom is installed and the note is written.
   'its-07': { title:'Module 6 practice tickets', tickets:['HD-2177', 'HD-2178', 'HD-2179'], complete:['HD-2177', 'HD-2178', 'HD-2179'], queue:true, queueList:'all', kbArticles:HD_ITS07_KB_ARTICLES,
     done:{ 'HD-2178':[{ converted:true }, { appInstalled:{ computer:'NS-LT-0241', app:'Zoom' } }, { note:true }] } },
-  // Module 7 Lab 7.2: each ticket runs on its own clock (console.now). 7-B
+  // Module 7 Lab 7.9: each ticket runs on its own clock (console.now). 7-B
   // (HD-2192) counts as done when Resolved. 7-A, 7-C and 7-D (HD-2191, HD-2193,
   // HD-2194) are done when handed to Server & Identity with a complete note, and
   // 7-E (HD-2195) when it is converted to its request with a complete note.
@@ -858,9 +858,9 @@ const HD_COACHED_SETS = {
   'its-03-guided': { title:'Lab 5.5 · Guided Lab: the slow-computer sequence and system repair', tickets:['HD-2180'], now:'2026-08-19T10:30:00Z', hideEventsFrom:['NS-LT-0081'] },
   // Module 6: Lab 6.5 (coach hd-m07) on Wednesday 10:30.
   'its-07-guided': { title:'Lab 6.5 · Guided Lab: Endpoint Check', tickets:['HD-2176'], now:'2026-08-19T10:30:00Z', kbArticles:HD_ITS07_KB_ARTICLES },
-  // Module 7: Lab 7.1 (coach hd-m05) on Wednesday 08:00. HD-2190 is the incident
+  // Module 7: Lab 7.8 (coach hd-m05) on Wednesday 08:00. HD-2190 is the incident
   // the student raises from HD-2189; it stays out of the shift until then.
-  'its-05-guided': { title:'Lab 7.1 · Guided Lab: the morning server check', tickets:['HD-2189', 'HD-2190'], now:'2026-08-19T08:00:00Z', kbArticles:HD_ITS05_KB_ARTICLES,
+  'its-05-guided': { title:'Lab 7.8 · Guided Lab: the morning server check', tickets:['HD-2189', 'HD-2190'], now:'2026-08-19T08:00:00Z', kbArticles:HD_ITS05_KB_ARTICLES,
     servers:HD_ITS05_LAB_SERVERS, directory:HD_ITS05_LAB_DIRECTORY, changes:HD_ITS05_LAB_CHANGES },
   // Module 8: Lab 8.7 (coach hd-m06) on Wednesday 13:05. Part A is HD-2196, Part B
   // is HD-2197 and the request RITM0010162 (SR-2207) linked to it.
@@ -2539,20 +2539,20 @@ const HD_TICKET_TEMPLATES = [
         { area:'Documentation', checks:[{ note:true, missing:'Write a Reported / Tried / Result note.' }, { comment:true, missing:'Write a customer note for Hannah in plain words, with no internal terms.' }, { code:'Solution provided', missing:'Choose the resolution code Solution provided.' }], good:'A complete note, a plain-words customer note and the right resolution code.', fix:'Write a Reported / Tried / Result note and a plain-words customer note, for example: "Hi Hannah, Acrobat is working again. An update yesterday didn’t finish installing properly, which broke Acrobat and sent your PDFs to the browser instead. We repaired it, completed the update, and set PDFs to open in Acrobat again. You’re ready to sign those contracts. – Riley" Choose the code Solution provided.' },
       ],
     } }),
-  // Module 7 (key its-05) Practice It. Lab 7.1 (coach hd-m05, HD_COACHED_SETS
+  // Module 7 (key its-05) Practice It. Lab 7.8 (coach hd-m05, HD_COACHED_SETS
   // 'its-05-guided') is HD-2189 and the incident the student raises from it,
-  // HD-2190; Lab 7.2 (HD_PRACTICE_SETS 'its-05') is tickets 7-A to 7-E (HD-2191
+  // HD-2190; Lab 7.9 (HD_PRACTICE_SETS 'its-05') is tickets 7-A to 7-E (HD-2191
   // to HD-2195) with the related records HD-2202 to HD-2206. The servers, the
   // directory and the change log are the set's (HD_ITS05_*); a ticket's own
   // console.servers sets its fault. expectedResolution holds the model work
   // note. Practice feedback only, never points: critical errors are feedback
   // here, never a score.
-  // Lab 7.1: a routine morning check of five servers. Everything is read-only
+  // Lab 7.8: a routine morning check of the servers. Everything is read-only
   // except the new incident HD-2190, which the student writes and hands on.
   hdTicket({ id:'HD-2189', ownSet:true, number:'INC0010500', requester:'IT Operations', department:'Information Technology', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-19T08:00:00Z', shortDescription:'Morning server check — Wednesday',
     description:'Daily 08:00 check. Confirm each server’s roles and services are healthy, read what changed overnight, and raise a ticket for anything that needs another team. You read these screens; you don’t change anything on a server. KB-0100 says what the Service Desk may restart, and KB-0101 what to do about server disk space.',
     symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
-    expectedResolution:'Reported: Scheduled morning server check, Wednesday 08:00. Tried: Server Manager on all five servers. NS-DC01: AD DS and DNS Running. NS-APP01: Purchasing Service Running as NORTHSTAR\\svc-purchasing. NS-FILE01 System log clear overnight. Change log: CHG-7801 (DNS A record for timeclock-02, 22:40, Completed) with no related symptom this morning. \\\\NS-FILE01\\HR share and NTFS permissions read; effective access for P. Shah is Read, as designed. NS-LT-0215 in OU=Sales,OU=Workstations, all policies applied after gpresult /r and gpupdate /force. DNS zone records read. DHCP Warehouse scope 78% (one reservation, one exclusion, VLAN 30); Guest Wi-Fi scope 95%. Spooler on NS-PRINT01 Running; NS-FILE01 answers on port 445. Result: All roles and services healthy. Nothing changed on any server. The Guest Wi-Fi scope at 95% is raised separately as INC0010501 for Server & Identity. Next action: none on this ticket. INC0010501 carries the scope.',
+    expectedResolution:'Reported: Scheduled morning server check, Wednesday 08:00. Tried: Server Manager on the servers. NS-DC01: AD DS and DNS Running. NS-APP01: Purchasing Service Running as NORTHSTAR\\svc-purchasing. NS-FILE01 System log clear overnight. Change log: CHG-7801 (DNS A record for timeclock-02, 22:40, Completed) with no related symptom this morning. \\\\NS-FILE01\\HR share and NTFS permissions read; effective access for P. Shah is Read, as designed. NS-LT-0215 in OU=Sales,OU=Workstations, all policies applied after gpresult /r and gpupdate /force. DNS zone records read. DHCP Warehouse scope 78% (one reservation, one exclusion, VLAN 30); Guest Wi-Fi scope 95%. Spooler on NS-PRINT01 Running; NS-FILE01 answers on port 445. Result: All roles and services healthy. Nothing changed on any server. The Guest Wi-Fi scope at 95% is raised separately as INC0010501 for Server & Identity. Next action: none on this ticket. INC0010501 carries the scope.',
     console: {
       matrix:{}, classify:{ categories:HD_ITS05_CATEGORIES, cis:['NS-DC01', 'NS-DHCP01', 'NS-FILE01', 'NS-PRINT01', 'NS-APP01'], preset:{ contactType:'Self-service' } },
       priorityCoach:{ impact:'3', urgency:'3', line:'Planned work is still work, and it is still triaged. Nobody is waiting (Impact 3 and Urgency 3), so the ticket is P5, the first P5 you set.' },
@@ -2574,7 +2574,7 @@ const HD_TICKET_TEMPLATES = [
           { serverSeen:'ad-group:GG-HR-Contributors', missing:'Open Active Directory › Groups › GG-HR-Contributors and read its members.' },
           { serverSeen:'ad-user-groups:u-1005', missing:'Open Active Directory › Users › Jordan Bell and read Account and Member Of.' },
           { serverSeen:'ad-computer:NS-LT-0215', missing:'Open Active Directory › Computers, find NS-LT-0215 and read its OU.' },
-        ], good:'You read the roles, the service account, the System log, the change that worked, both permission layers, the group, the account and the computer’s OU.', fix:'Read the five servers, NS-DC01\'s roles, Purchasing Service on NS-APP01, the NS-FILE01 System log, CHG-7801, the HR share (Share and NTFS, then effective access for Priya Shah), GG-HR-Contributors, Jordan Bell’s account and NS-LT-0215 in Active Directory.' },
+        ], good:'You read the roles, the service account, the System log, the change that worked, both permission layers, the group, the account and the computer’s OU.', fix:'Read the servers, NS-DC01\'s roles, Purchasing Service on NS-APP01, the NS-FILE01 System log, CHG-7801, the HR share (Share and NTFS, then effective access for Priya Shah), GG-HR-Contributors, Jordan Bell’s account and NS-LT-0215 in Active Directory.' },
         { area:'Diagnosis', checks:[
           { serverSeen:'gp-results:NS-LT-0215', missing:'Open Group Policy › Results for NS-LT-0215, or type gpresult /r for it.' },
           { serverSeen:'gpupdate:NS-LT-0215', missing:'Type gpupdate /force for NS-LT-0215, then open Group Policy › Results for it again.' },

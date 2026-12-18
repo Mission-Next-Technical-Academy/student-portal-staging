@@ -45,7 +45,7 @@
     // Module 9 (key its-04) Lab 9.8. Older attempts keep HD-2104 and HD-2105
     // (the instructor sheet's EARLIER_TICKETS_BY_LAB).
     'hd-m04': ['HD-2212', 'HD-2213', 'SR-2222'],
-    // Module 7 (key its-05) Lab 7.1. Older attempts keep HD-2108 and HD-2117
+    // Module 7 (key its-05) Lab 7.8. Older attempts keep HD-2108 and HD-2117
     // on their sheet (portal/admin-sheets/hdesk.js).
     'hd-m05': ['HD-2189', 'HD-2190'],
     // Module 8 (key its-06) Lab 8.7. Older attempts keep SR-2107 and HD-2118
@@ -1124,7 +1124,7 @@
   });
 
   /* ---------------------------------------------------------- hd-m05 ---- */
-  /* Module 7 (key its-05) Lab 7.1, the morning server check on HD-2189 (coached
+  /* Module 7 (key its-05) Lab 7.8, the morning server check on HD-2189 (coached
    * set its-05-guided). Feedback only, no points. Every check reads saved state
    * (the shift's server and directory screens, the command history, the two
    * tickets), never a tick box, so a step done early passes when it comes up.
@@ -1175,7 +1175,7 @@
 
   MODULE_COACHES.push({
     id: 'hd-m05', module: 7, name: 'Guided Lab: the morning server check', role: 'Tier 1 Help Desk Technician',
-    summary: 'It is Wednesday, 08:00, and the daily server check is yours. Read the five servers, their services and logs, the change log, a file share’s permissions, Active Directory, Group Policy, DNS and DHCP. You change nothing. When you find something that another team owns, you raise a ticket for it and hand it on. Feedback only, no score.',
+    summary: 'It is Wednesday, 08:00, and the daily server check is yours. Read the servers, their services and logs, the change log, a file share’s permissions, Active Directory, Group Policy, DNS and DHCP. You change nothing. When you find something that another team owns, you raise a ticket for it and hand it on. Feedback only, no score.',
     completionToken: 'hd-m05', home: '#/helpdesk/tickets',
     resetState: () => {
       if (typeof hdUseTicketSet === 'function') hdUseTicketSet('its-05-guided');
@@ -1198,7 +1198,7 @@
       },
       {
         route: '#/helpdesk/server-manager', target: '[data-hd-server-state], [data-hd-server-warnings]',
-        title: 'Read All Five Servers',
+        title: 'Read All the Servers',
         instruction: 'Open <strong>Server Manager</strong> from the left menu. Read each server’s name, role and status. For each one, ask what breaks for users if it stops.',
         body: 'Why: before anything is wrong, learn what each server is responsible for. Success looks like: you can say what breaks if each one stops. Sign-ins and names (NS-DC01). New addresses (NS-DHCP01). Shared folders (NS-FILE01). Printing (NS-PRINT01). One application (NS-APP01). One warning tile is showing.',
         continueLabel: 'I can say what each one does',
@@ -1330,7 +1330,7 @@
         route: '#/helpdesk/tickets', target: 'tr[onclick*="HD-2189"], #hd-note-input, #hd-resolution-code',
         title: 'Write INC0010500’s Note and Resolve It',
         instruction: 'Go back to <strong>INC0010500</strong>, the Morning server check, from <strong>Ticket Queue</strong>. Write a <strong>work note</strong> with the lines Reported:, Tried:, Result: and Next action:. List what you checked, and name INC0010501. Set the resolution code to <strong>Solution provided</strong> and resolve the ticket.',
-        body: 'Why: a check that found nothing still gets written down. “I looked and it was healthy” is evidence next week. Success looks like: the ticket is Resolved, with a note that lists what you checked and points at INC0010501. A model note:<br><strong>Reported:</strong> Scheduled morning server check, Wednesday 08:00.<br><strong>Tried:</strong> Server Manager on all five servers. NS-DC01: AD DS and DNS Running. NS-APP01: Purchasing Service Running as NORTHSTAR\\svc-purchasing. NS-FILE01 System log clear overnight. Change log: CHG-7801 (DNS A record for timeclock-02, 22:40, Completed) with no related symptom this morning. <code>\\\\NS-FILE01\\HR</code> share and NTFS permissions read; effective access for P. Shah is Read, as designed. NS-LT-0215 in OU=Sales,OU=Workstations, all policies applied after <code>gpresult /r</code> and <code>gpupdate /force</code>. DNS zone records read. DHCP Warehouse scope 78% (one reservation, one exclusion, VLAN 30); Guest Wi-Fi scope 95%. Spooler on NS-PRINT01 Running; NS-FILE01 answers on port 445.<br><strong>Result:</strong> All roles and services healthy. Nothing changed on any server. The Guest Wi-Fi scope at 95% is raised separately as INC0010501 for Server &amp; Identity.<br><strong>Next action:</strong> none on this ticket. INC0010501 carries the scope.',
+        body: 'Why: a check that found nothing still gets written down. “I looked and it was healthy” is evidence next week. Success looks like: the ticket is Resolved, with a note that lists what you checked and points at INC0010501. A model note:<br><strong>Reported:</strong> Scheduled morning server check, Wednesday 08:00.<br><strong>Tried:</strong> Server Manager on the servers. NS-DC01: AD DS and DNS Running. NS-APP01: Purchasing Service Running as NORTHSTAR\\svc-purchasing. NS-FILE01 System log clear overnight. Change log: CHG-7801 (DNS A record for timeclock-02, 22:40, Completed) with no related symptom this morning. <code>\\\\NS-FILE01\\HR</code> share and NTFS permissions read; effective access for P. Shah is Read, as designed. NS-LT-0215 in OU=Sales,OU=Workstations, all policies applied after <code>gpresult /r</code> and <code>gpupdate /force</code>. DNS zone records read. DHCP Warehouse scope 78% (one reservation, one exclusion, VLAN 30); Guest Wi-Fi scope 95%. Spooler on NS-PRINT01 Running; NS-FILE01 answers on port 445.<br><strong>Result:</strong> All roles and services healthy. Nothing changed on any server. The Guest Wi-Fi scope at 95% is raised separately as INC0010501 for Server &amp; Identity.<br><strong>Next action:</strong> none on this ticket. INC0010501 carries the scope.',
         waitLabel: 'Next Step: Noted and Resolved',
         check: () => hd2Rule(HD5_ID, { note: true }) && hd5NoteNamesRaised()
           && hd2Rule(HD5_ID, { code: 'Solution provided' }) && hd2Rule(HD5_ID, { status: 'Resolved' }),
