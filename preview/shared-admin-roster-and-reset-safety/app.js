@@ -4252,8 +4252,7 @@ async function mergeTestAccountFlags(rows) {
  * asked for changes is not final either: that student reads "active". A failed
  * read fails closed: every candidate stays provisional, never final. */
 async function mergeProvisionalCompletion(rows) {
-  // The view's "completed" is technical work only; Provisional also needs M360 done.
-  const candidates = (rows || []).filter((row) => row.track_code === 'HDESK' && row.status === 'completed' && programRequirementsComplete(row) && row.user_id);
+  const candidates = (rows || []).filter((row) => row.track_code === 'HDESK' && row.status === 'completed' && row.user_id);
   if (!candidates.length) return;
   const program = PROGRAMS.find((p) => p.slug === TRACK_CODE_TO_PROGRAM_SLUG.HDESK);
   const info = program ? resolveCapstoneModule(program) : null;
@@ -4283,11 +4282,14 @@ async function mergeProvisionalCompletion(rows) {
     const status = readFailed ? null : outcome.get(row.user_id);
     if (!readFailed && !passed.has(row.user_id)) return;
     if (status === 'approved') return; // final
+    // The view's "completed" counts technical work only: Provisional also needs M360 done.
+    const m360Done = programRequirementsComplete(row);
     // Not final: no completion date and no diploma.
     row.completionDate = null;
     row.completion_date = null;
     row.program_requirements_complete = false;
     if (status === 'changes_requested') { row.status = 'active'; row.capstoneChangesRequested = true; return; }
+    if (!m360Done) { row.status = 'active'; return; }
     row.status = 'provisional_completion';
     row.provisionalCompletion = true;
   });
