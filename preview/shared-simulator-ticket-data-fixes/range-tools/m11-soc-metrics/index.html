@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SOC Operations & Metrics Dashboard — Module 11</title>
+  <style>
+    html, body { margin: 0; padding: 0; background: #0f172a; color: #f8fafc; font-family: system-ui, sans-serif; }
+    #m11-boot-status { padding: 24px; color: #94a3b8; font-size: 13px; }
+  </style>
+
+    <link rel="stylesheet" href="../../theme.css?v=20261005-theme" />
+    <script src="../../theme.js?v=20261005-theme"></script>
+  <meta name="robots" content="noindex, nofollow" />
+</head>
+<body>
+  <div id="m11-boot-status">Loading SOC Metrics Dashboard…</div>
+  <div id="m11-root"></div>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" crossorigin="anonymous"></script>
+  <script type="text/babel" src="soc-metrics.jsx"></script>
+  <script type="text/babel">
+    const statusEl = document.getElementById('m11-boot-status');
+    if (!window.React || !window.ReactDOM || !window.SocMetricsConsole) {
+      statusEl.textContent = 'Failed to load SOC Metrics dependencies.';
+    } else {
+      const mode = new URLSearchParams(location.search).get('mode') === 'prove' ? 'prove' : 'practice';
+      statusEl.remove();
+      const root = ReactDOM.createRoot(document.getElementById('m11-root'));
+      root.render(<window.SocMetricsConsole mode={mode} />);
+    }
+  </script>
+<div id="mnt-staging-badge" aria-hidden="true" style="position:fixed;left:12px;bottom:12px;z-index:2147483647;pointer-events:none;padding:6px 10px;border-radius:6px;background:#b45309;color:#fff;font:600 12px/1.2 system-ui,sans-serif;letter-spacing:.04em;box-shadow:0 1px 4px rgba(0,0,0,.25)">STAGING PREVIEW shared-simulator-ticket-data-fixes · synthetic data only</div>
+</body>
+</html>
