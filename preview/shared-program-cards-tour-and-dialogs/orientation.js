@@ -382,8 +382,14 @@ const AcademyOrientation = (() => {
 
     const place = () => {
       if (!els || els.root !== root) return;
-      // A target removed or hidden by a resize (no client rects) counts as missing: centred card, no ring.
+      // A target removed or hidden by a resize (no client rects) counts as missing. If the step now has
+      // another visible control (on a phone, the Menu button instead of Message Instructor), mount the
+      // step again so its ring and text match. Otherwise: centred card, no ring.
       const shown = isVisible(target);
+      if (!shown) {
+        const now = resolveTarget(step);
+        if (now && now !== target) { mount(ctx, steps, index, location.hash || hash); return; }
+      }
       card.classList.toggle('mnt-orient-card-center', !shown);
       card.classList.toggle('mnt-orient-card-anchored', shown);
       if (!shown) {
