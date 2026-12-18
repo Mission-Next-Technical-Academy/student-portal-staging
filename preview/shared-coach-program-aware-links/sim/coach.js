@@ -554,6 +554,14 @@
     location.replace(`${location.pathname}?${params.toString()}${location.hash}`);
   }
 
+  // The corner dock reads these after the coach stops (courseworkModule).
+  function rememberCoachModule(coach) {
+    try {
+      sessionStorage.setItem('mnt.coach.lastModule', String(coach.module));
+      sessionStorage.setItem('mnt.coach.lastProgram', coachProgram(coach));
+    } catch { /* private mode */ }
+  }
+
   function start(id, student) {
     const coach = coachById(id);
     if (!coach) return;
@@ -562,10 +570,7 @@
     coach.steps.forEach(s => { s._done = false; });
     state = coach.resumeAcrossLaunches ? { id, step: 0, student: student || '' } : { id, step: 0 };
     saveState();
-    try {
-      sessionStorage.setItem('mnt.coach.lastModule', String(coach.module));
-      sessionStorage.setItem('mnt.coach.lastProgram', coachProgram(coach));
-    } catch { /* private mode */ }
+    rememberCoachModule(coach);
     goToStep(0);
     applyScopeLock();
   }
@@ -784,6 +789,7 @@
       if (!restart && restored && restored.id === requested) {
         state = restored;
         saveState();
+        rememberCoachModule(requestedCoach);
         goToStep(state.step);
       } else if (resume && resume.id === requested && student && (resume.student === student || !resume.student)) {
         // A record with no student came from a tab opened by an older course
@@ -791,6 +797,7 @@
         // current page claims it, so that work can still be saved.
         state = { id: requested, step: Number(resume.step) || 0, student };
         saveState();
+        rememberCoachModule(requestedCoach);
         resumeAt(Math.max(0, Math.min(state.step, requestedCoach.steps.length - 1)));
       } else {
         if ((restart || requestedCoach.resumeAcrossLaunches) && typeof requestedCoach.resetState === 'function') {
