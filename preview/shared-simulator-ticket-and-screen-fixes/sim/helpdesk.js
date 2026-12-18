@@ -1662,7 +1662,7 @@ function hdKbSearch(event, id) {
   hdRerender();
 }
 function hdKbOpen(id, articleId) {
-  const ticket = hdTicketById(id); if (!ticket || !hdConsole(ticket).kb) return;
+  const ticket = hdTicketById(id); if (!ticket || !hdConsole(ticket).kb || hdProveLocked()) return;
   const article = hdKbArticles().find(item => item.id === articleId); if (!article) return;
   const state = hdConsoleState(ticket);
   state.kbOpen = state.kbOpen === articleId ? '' : articleId;
@@ -2276,7 +2276,7 @@ function hdConsoleKbCard(ticket) {
   // A submitted Prove It: the search is shut, as every other control is.
   const off = hdProveLocked() ? ' disabled' : '';
   const results = state.kbQuery ? hdKbSearchArticles(state.kbQuery, hdKbArticles()) : [];
-  const list = !state.kbQuery ? '' : results.length ? `<div class="hd-note-list hd-kb-results">${results.map(article => `<div data-kb="${hdEsc(article.id)}"><strong>${hdEsc(article.id)} · ${hdEsc(article.title)}</strong><small class="muted"> ${hdEsc(article.audience)}</small> <button type="button" class="btn btn-ghost btn-sm" onclick="hdKbOpen('${ticket.id}','${hdEsc(article.id)}')">${state.kbOpen === article.id ? 'Close' : 'Open'}</button>${state.kbOpen === article.id ? `${hdKbBody(article.summary)}${hdKbConfig(ticket).attach ? ((state.kbAttached || []).includes(article.id) ? '<p class="muted" data-hd-kb-attached>✓ Attached to this ticket</p>' : `<button type="button" class="btn btn-secondary btn-sm" onclick="hdKbAttach('${ticket.id}','${hdEsc(article.id)}')">Attach Knowledge</button>`) : ''}` : ''}</div>`).join('')}</div>` : `<p class="muted">No articles match “${hdEsc(state.kbQuery)}”. Try the symptom words or the exact error code.</p>`;
+  const list = !state.kbQuery ? '' : results.length ? `<div class="hd-note-list hd-kb-results">${results.map(article => `<div data-kb="${hdEsc(article.id)}"><strong>${hdEsc(article.id)} · ${hdEsc(article.title)}</strong><small class="muted"> ${hdEsc(article.audience)}</small> <button type="button" class="btn btn-ghost btn-sm" onclick="hdKbOpen('${ticket.id}','${hdEsc(article.id)}')"${off}>${state.kbOpen === article.id ? 'Close' : 'Open'}</button>${state.kbOpen === article.id ? `${hdKbBody(article.summary)}${hdKbConfig(ticket).attach ? ((state.kbAttached || []).includes(article.id) ? '<p class="muted" data-hd-kb-attached>✓ Attached to this ticket</p>' : `<button type="button" class="btn btn-secondary btn-sm" onclick="hdKbAttach('${ticket.id}','${hdEsc(article.id)}')"${off}>Attach Knowledge</button>`) : ''}` : ''}</div>`).join('')}</div>` : `<p class="muted">No articles match “${hdEsc(state.kbQuery)}”. Try the symptom words or the exact error code.</p>`;
   return `<div class="card hd-kb-search"><div class="card-header" ${HD_CONSOLE_HEADER}><strong>Knowledge Base</strong><span class="muted">Search by symptom words or the error code.</span></div><div class="card-body"><form class="filterbar" onsubmit="hdKbSearch(event,'${ticket.id}')"><label class="hd-sr-label" for="hd-kb-input">Search the Knowledge Base</label><input id="hd-kb-input" class="ipt" maxlength="80" value="${hdEsc(state.kbQuery)}" placeholder="e.g. locked out, 0x80070005"${off}><button class="btn btn-primary btn-sm" type="submit"${off}>Search</button></form>${list}</div></div>`;
 }
 function hdConsoleVerifyCard(ticket) {
@@ -3175,7 +3175,7 @@ function hdHasArrivals() { return !!(hdState && hdState.tickets.some(ticket => A
 // draft (state Review), for a ticket whose kb is { attach, draft }.
 function hdKbConfig(ticket) { const kb = hdConsole(ticket).kb; return kb && typeof kb === 'object' ? kb : {}; }
 function hdKbAttach(id, articleId) {
-  const ticket = hdTicketById(id); if (!ticket || !hdKbConfig(ticket).attach) return;
+  const ticket = hdTicketById(id); if (!ticket || !hdKbConfig(ticket).attach || hdProveLocked()) return;
   const article = hdKbArticles().find(item => item.id === articleId); if (!article) return;
   const state = hdConsoleState(ticket);
   state.kbAttached = Array.isArray(state.kbAttached) ? state.kbAttached : [];
@@ -5112,7 +5112,11 @@ function hdDisplayKeep(computerName, monitorId, keep) {
   const pendingRes = machine => { const res = machine && hdDisplayRes(hdDockMonitors(machine).find(item => item && item.id === monitorId)); return res && res.pending ? res : null; };
   // Revert changes nothing on the PC, so a view-only session allows it too.
   const reverting = !keep && !hdProveLocked() && pendingRes(hdFeatureMachine(computerName));
-  if (reverting) { delete reverting.pending; hdSave(); render(); }
+  if (reverting) {
+    // A save from before Keep-only (current already the pick) goes back too.
+    if (reverting.current === reverting.pending.to) reverting.current = reverting.pending.from;
+    delete reverting.pending; hdSave(); render();
+  }
   else if (keep) hdMachineChange(computerName, machine => {
     const res = pendingRes(machine); if (!res) return false;
     const monitor = hdDockMonitors(machine).find(item => item && item.id === monitorId);
