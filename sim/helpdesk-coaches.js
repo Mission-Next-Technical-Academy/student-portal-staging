@@ -2608,12 +2608,13 @@
         instruction: 'Post a <strong>customer note (Additional comments in ServiceNow) on the parent</strong>. Give people a workaround they can use now, and say when the next update will come: <strong>by 10:40</strong>, 30 minutes from now on the shift clock.',
         body: 'Why: One message on the parent reaches every child.',
         waitLabel: 'Next Step: Update Posted on the Parent',
-        nudge: 'Not yet. Your update on the parent should tell callers what to do in the meantime and when the next update comes: by 10:40.',
-        // A parent update, copied to every child, that gives a workaround (checked
-        // in general terms) and the next update time.
+        nudge: 'Not yet. Your update on the parent should tell callers what to do in the meantime and when the next update comes: by 10:40. If you already resolved the parent, post the update on it anyway. Its children are resolved too, so they can no longer receive a copy, and the update on the parent counts.',
+        // A parent update that gives a workaround (checked in general terms) and
+        // the next update time, copied to every child that is still open. A child
+        // that was resolved with the parent can't take a copy, so it is skipped.
         check: () => hd2Rule(HD9_P, { comment: true }) && hd9Comments(HD9_P).some((c) => c && typeof c.text === 'string'
           && /workaround|in the meantime|meanwhile|for now|until then/i.test(c.text) && /10[:.]40/.test(c.text)
-          && HD9_KIDS.every((id) => hd9Comments(id).some((k) => k && k.fromParent === HD9_P && k.text === c.text.slice(0, 2000)))),
+          && HD9_KIDS.every((id) => hd9Resolved(id) || hd9Comments(id).some((k) => k && k.fromParent === HD9_P && k.text === c.text.slice(0, 2000)))),
       },
       {
         route: '#/helpdesk/ticket', target: '[data-hd-major-advance], .hd-comments',
@@ -2685,6 +2686,7 @@
     if (t.cancelReason === 'Converted' && t.request) return [];
     const c = typeof hdClassification === 'function' ? hdClassification(t) : null;
     const out = [];
+    if (t.assignedTechnician === 'Unassigned') out.push('Assign to Me');
     if (!c || !c.category) out.push('Category');
     if (!c || !c.ci) out.push('Configuration item');
     if (!t.priority) out.push('Impact and Urgency');
@@ -2799,7 +2801,17 @@
           const c = typeof hdClassification === 'function' ? hdClassification(t) : null;
           const missing = [];
           if (!c || !/security/i.test(c.category || '')) missing.push('set Category to Security');
-          if (!hd10Mine(t.notes).length) missing.push(t.assignmentGroup === 'Security Operations (SOC)' ? 'add a work note (open the ticket from the All incidents list)' : 'add a work note');
+          const mine = hd10Mine(t.notes);
+          if (!mine.length) missing.push(t.assignmentGroup === 'Security Operations (SOC)' ? 'add a work note (open the ticket from the All incidents list)' : 'add a work note');
+          else {
+            // The ticket's own "Your note needs" list, read across all of the student's notes.
+            const cfg = typeof hdConsole === 'function' ? hdConsole(t).notes : null;
+            const needs = cfg && Array.isArray(cfg.needs) ? cfg.needs : [];
+            const text = mine.map((n) => String((n && n.text) || '')).join('\n');
+            const gaps = needs.filter((item) => { try { return !new RegExp(item.pattern, 'i').test(text); } catch { return true; } })
+              .map((item) => item.label.charAt(0).toLowerCase() + item.label.slice(1));
+            if (gaps.length) missing.push(`the work note needs ${typeof hdJoinWords === 'function' ? hdJoinWords(gaps) : gaps.join(', ')}`);
+          }
           if (t.assignmentGroup !== 'Security Operations (SOC)') missing.push('set Assignment group to Security Operations (SOC) and click Assign to Group');
           hd10Hint(missing.length ? `Still missing: ${missing.join('; ')}.` : '');
           return missing.length === 0;
