@@ -1372,6 +1372,7 @@ function adminOpenRedoRequestsHtml(redoRows) {
  * it has one, with earlier attempts folded underneath. The tab badge counts
  * attempts awaiting review. */
 let adminOpenAttemptPanel = null; // reopened after a decision re-renders the tab
+let adminFocusOpenAttempt = false; // "Open attempt" from another program: focus the pill after render
 
 // A tab can list official-grade labs and other labs together, so it names both
 // only when it does. A tab with no official-grade lab keeps its wording as it was.
@@ -1400,6 +1401,7 @@ function adminLabAttemptsPanel({ pendingRows = [], gradedRows = [], supersededRo
       <div class="mt-3 flex flex-wrap gap-3 text-xs text-gray-600" aria-label="Status key">
         <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>Under review</span>
         <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-green-500"></span>Passed</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[var(--mn-mission-blue)]"></span>Completed (Practice, No Score)</span>
         <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>Returned / failed</span>
         <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-gray-300"></span>Not reviewed (replaced)</span>
       </div>
@@ -1417,6 +1419,9 @@ function adminLabAttemptsPanel({ pendingRows = [], gradedRows = [], supersededRo
     // A faculty send-back is "Returned" (the student is redoing it), not a fail.
     if (!autograded.has(row.id) && row.redo_requested) return { label: 'Returned', tone: 'bg-red-50 text-red-700 border-red-200', dot: 'bg-red-500' };
     if (!autograded.has(row.id) && hasScore && !passing) return { label: 'Approved below pass', tone: 'bg-amber-50 text-amber-800 border-amber-300', dot: 'bg-amber-400' };
+    // A completion-only practice lab has no score to pass: it is done, not passed.
+    // Not green: green means passed (style guide).
+    if (!hasScore && adminGradingLabMeta(row).kind === 'PRACTICE IT') return { label: 'Completed', tone: 'bg-blue-50 text-[var(--mn-mission-blue-dark)] border-blue-200', dot: 'bg-[var(--mn-mission-blue)]' };
     return autograded.has(row.id) && hasScore && !passing
       ? { label: 'Failed', tone: 'bg-red-50 text-red-700 border-red-200', dot: 'bg-red-500' }
       : { label: 'Passed', tone: 'bg-green-50 text-green-800 border-green-200', dot: 'bg-green-500' };
@@ -10904,6 +10909,11 @@ Track:      ${esc(account.track_code)}${instructor ? `\nDashboard:  ${esc(trackS
   if (adminOpenAttemptPanel) {
     const chip = Array.from(document.querySelectorAll('[data-attempt-chip]')).find((el) => el.dataset.attemptChip === adminOpenAttemptPanel);
     if (chip) setAttemptPanel(chip.closest('[data-grading-student]'), adminOpenAttemptPanel);
+    // Once, after "Open attempt" switched program: bring the pill into view.
+    if (chip && adminFocusOpenAttempt) {
+      chip.focus();
+      adminFocusOpenAttempt = false;
+    }
   }
 
   document.querySelectorAll('[data-action="admin-grading-approve"]').forEach((btn) => {
@@ -11350,7 +11360,7 @@ Track:      ${esc(account.track_code)}${instructor ? `\nDashboard:  ${esc(trackS
             <button type="button" data-action="admin-confirm-generate-report" class="bg-[var(--mn-mission-blue)] hover:bg-[var(--mn-mission-blue-dark)] text-white font-semibold px-4 py-2 rounded-lg text-sm cursor-pointer">Confirm &amp; Download PDF</button>
             <button type="button" data-action="admin-download-compliance-gap-pdf" class="bg-white border border-amber-200 text-amber-700 hover:bg-amber-50 font-semibold px-4 py-2 rounded-lg text-sm cursor-pointer">Download Internal Gap Report (PDF)</button>
             <button type="button" data-action="admin-download-report-json" class="bg-white border border-gray-200 text-gray-600 hover:text-gray-900 font-semibold px-4 py-2 rounded-lg text-sm cursor-pointer">Download data (JSON, secondary)</button>
-            <button type="button" data-action="admin-cancel-report-preview" class="text-gray-600 hover:text-gray-600 text-sm px-2 cursor-pointer">Cancel</button>
+            <button type="button" data-action="admin-cancel-report-preview" class="text-gray-600 hover:text-gray-800 text-sm px-2 cursor-pointer">Cancel</button>
           </div>
         </div>`;
 
@@ -11586,9 +11596,26 @@ Track:      ${esc(account.track_code)}${instructor ? `\nDashboard:  ${esc(trackS
         const openAttemptBtn = event.target.closest('[data-admin-open-attempt]');
         if (openAttemptBtn) {
           const key = openAttemptBtn.getAttribute('data-admin-open-attempt');
+          const findChip = () => Array.from(document.querySelectorAll('[data-attempt-chip]')).find((el) => el.dataset.attemptChip === key);
+          // A student filter on the Lab Attempts tab can hide the card: clear it.
+          const foundChip = findChip();
+          const filteredCard = foundChip && foundChip.closest('[data-grading-student]');
+          if (filteredCard && filteredCard.hidden) {
+            document.querySelectorAll('[data-grading-filter]').forEach((input) => { input.value = ''; input.dispatchEvent(new Event('input')); });
+          }
+          // No program selected (All Students has no Lab Attempts tab): open the
+          // student's program on that tab; render() reopens and focuses the attempt.
+          const trackCode = resolveAdminTrackCode([null, openAttemptBtn.getAttribute('data-admin-open-attempt-track')]);
+          if (!findChip() && trackCode && location.hash !== `#/admin/track/${trackCode}`) {
+            adminActiveTab = 'grading';
+            adminOpenAttemptPanel = key;
+            adminFocusOpenAttempt = true;
+            location.hash = `#/admin/track/${trackCode}`;
+            return;
+          }
           const tab = document.querySelector('[data-admin-tab="grading"]');
           if (tab) tab.click();
-          const chip = Array.from(document.querySelectorAll('[data-attempt-chip]')).find((el) => el.dataset.attemptChip === key);
+          const chip = findChip();
           if (chip && chip.getAttribute('aria-expanded') !== 'true') chip.click();
           else if (chip) chip.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
           // The button is now in the hidden Progress tab: move focus to the pill.
@@ -11711,9 +11738,20 @@ function adminModuleOrder(trackCode, moduleKey) {
   return module && Number.isFinite(module.number) ? module.number : Infinity;
 }
 
-function adminLabLabel(labKey) {
+// The generic Assessment Lab saves as `<module key>-assessment-module`
+// (moduleAssessmentLabKey), which has no LABS entry.
+function adminAssessmentModuleKey(labKey) {
+  const match = /^(.+)-assessment-module$/.exec(String(labKey || ''));
+  return match ? match[1] : '';
+}
+
+function adminLabLabel(labKey, trackCode) {
   const lab = LABS.find((l) => l.key === labKey);
-  return lab ? lab.title : labKey;
+  if (lab) return lab.title;
+  const assessmentModule = adminAssessmentModuleKey(labKey);
+  if (!assessmentModule) return labKey;
+  const number = trackCode ? adminModuleOrder(trackCode, assessmentModule) : Infinity;
+  return Number.isFinite(number) ? `Module ${number} · Assessment Lab` : 'Assessment Lab';
 }
 
 /* Grading/Graded tabs group attempts student → module → item so faculty can
@@ -11733,7 +11771,8 @@ function adminGradingLabMeta(row) {
   const lab = LABS.find((l) => l.key === row.lab_key);
   // Knowledge checks are recorded as `<module key>-knowledge-check`.
   const knowledgeCheck = !lab && /^(.+)-knowledge-check$/.exec(String(row.lab_key || ''));
-  const moduleKey = lab ? lab.module : knowledgeCheck ? knowledgeCheck[1] : '';
+  const assessmentModule = !lab && adminAssessmentModuleKey(row.lab_key);
+  const moduleKey = lab ? lab.module : knowledgeCheck ? knowledgeCheck[1] : assessmentModule || '';
   const slug = TRACK_CODE_TO_PROGRAM_SLUG[row.track_code];
   const program = PROGRAMS.find((p) => p.slug === slug);
   const module = program && program.modules && program.modules[moduleKey];
@@ -11751,10 +11790,13 @@ function adminGradingLabMeta(row) {
   return {
     moduleKey: module ? moduleKey : 'other',
     number: number === null ? 999 : number,
-    moduleLabel: module ? `Module ${String(number).padStart(2, '0')} · ${module.title}` : 'Other labs',
-    labTitle: lab ? lab.title : knowledgeCheck ? 'Knowledge check' : row.lab_key,
+    moduleLabel: module ? `Module ${number} · ${module.title}` : 'Other labs',
+    labTitle: lab ? lab.title : knowledgeCheck ? 'Knowledge check' : assessmentModule ? 'Assessment Lab' : row.lab_key,
     kind,
-    itemName: module ? `Module ${number} · ${kind}` : (lab ? lab.title : row.lab_key),
+    // The Assessment Lab keeps its own item name, so its pill never merges
+    // with the module's Prove It pill (both are keyed by this name).
+    itemName: module && assessmentModule ? `Module ${number} · Assessment Lab`
+      : module ? `Module ${number} · ${kind}` : (lab ? lab.title : row.lab_key),
   };
 }
 
@@ -11863,7 +11905,7 @@ function adminModuleStatusHtml(m, labRows) {
   const labKey = officialLabForModule(m.module_key);
   const standing = labKey ? officialLabStanding(labKey, labRows) : null;
   if (standing && standing.attempted) {
-    const label = standing.passed ? 'Pass'
+    const label = standing.passed ? 'Passed'
       : standing.awaiting ? OFFICIAL_AWAITING_REVIEW
       : standing.critical ? OFFICIAL_CRITICAL_RESULT
       : standing.returned ? OFFICIAL_RETURNED
@@ -11882,22 +11924,27 @@ function adminLabRecordCells(l, labRows, student) {
     const attemptKey = record.awaiting && student && student.student_id
       ? `${student.student_id}|${adminGradingLabMeta({ lab_key: l.lab_key, track_code: student.track_code }).itemName}`
       : '';
-    const openLink = attemptKey ? ` <button type="button" class="ml-1 text-xs font-semibold text-[var(--mn-mission-blue-dark)] underline hover:text-[var(--mn-mission-blue)]" data-admin-open-attempt="${esc(attemptKey)}">Open attempt</button>` : '';
-    return `<td class="px-4 py-2"><span style="color:${adminStateColor(record.state)}">${record.status}</span>${openLink}</td>
+    const openLink = attemptKey ? ` <button type="button" class="ml-1 text-xs font-semibold text-[var(--mn-mission-blue-dark)] underline hover:text-[var(--mn-mission-blue)]" data-admin-open-attempt="${esc(attemptKey)}" data-admin-open-attempt-track="${esc(student.track_code)}">Open attempt</button>` : '';
+    // Records keep "Pass"; this staff table says "Passed", as the rail does.
+    return `<td class="px-4 py-2"><span style="color:${adminStateColor(record.state)}">${record.state === 'complete' ? 'Passed' : record.status}</span>${openLink}</td>
                  <td class="px-4 py-2 text-gray-600">${adminScore(record.score)}</td>
                  <td class="px-4 py-2 text-gray-600">${record.date ? adminDate(record.date) : '—'}</td>`;
   }
-  return `<td class="px-4 py-2"><span style="color:${adminStateColor(l.state)}">${adminStateLabel(l.state)}</span></td>
+  // Help Desk: without an official grade a finished lab is only submitted, not
+  // passed; only an official pass (above) reads green. Other programs take no
+  // official grade, so their finished labs keep green "Complete".
+  const state = l.state === 'complete' && student && student.track_code === 'HDESK' ? 'submitted' : l.state;
+  return `<td class="px-4 py-2"><span style="color:${adminStateColor(state)}">${adminStateLabel(state)}</span></td>
                  <td class="px-4 py-2 text-gray-600">${adminScore(l.score)}</td>
                  <td class="px-4 py-2 text-gray-600">${adminDate(l.completed_at)}</td>`;
 }
 
 function adminStateLabel(state) {
-  return state === 'complete' ? 'Complete' : state === 'in_progress' ? 'In Progress' : 'Not Started';
+  return state === 'complete' ? 'Complete' : state === 'in_progress' ? 'In Progress' : state === 'submitted' ? 'Submitted' : 'Not Started';
 }
 
 function adminStateColor(state) {
-  return state === 'complete' ? '#22c55e' : state === 'in_progress' ? '#f97316' : '#9ca3af';
+  return state === 'complete' ? '#22c55e' : state === 'in_progress' ? '#f97316' : state === 'submitted' ? '#4b5563' : '#9ca3af';
 }
 
 function adminScore(value) {
@@ -11991,19 +12038,22 @@ function renderStudentDetail(row, moduleRows, labRows, capstoneRows, scorecardRo
                <th class="text-left px-4 py-2 text-xs font-semibold text-gray-600 uppercase tracking-wide">Lab</th>
                <th class="text-left px-4 py-2 text-xs font-semibold text-gray-600 uppercase tracking-wide">Status</th>
                <th class="text-left px-4 py-2 text-xs font-semibold text-gray-600 uppercase tracking-wide">Score</th>
-               <th class="text-left px-4 py-2 text-xs font-semibold text-gray-600 uppercase tracking-wide">Completed</th>
+               <th class="text-left px-4 py-2 text-xs font-semibold text-gray-600 uppercase tracking-wide">Submitted</th>
              </tr>
            </thead>
            <tbody>
              ${labRows.slice()
-               .sort((a, b) => String(a.lab_key).localeCompare(String(b.lab_key)) || new Date(a.started_at || a.completed_at || 0) - new Date(b.started_at || b.completed_at || 0))
+               // Module display order first (its-10 is Module 2), then lab key, so
+               // a lab's attempts stay together, oldest first, for the numbering below.
+               .sort((a, b) => (adminGradingLabMeta({ lab_key: a.lab_key, track_code: row.track_code }).number - adminGradingLabMeta({ lab_key: b.lab_key, track_code: row.track_code }).number)
+                 || String(a.lab_key).localeCompare(String(b.lab_key)) || new Date(a.started_at || a.completed_at || 0) - new Date(b.started_at || b.completed_at || 0))
                .map((l) => {
                  const attemptNumber = (labAttemptIndex.get(l.lab_key) || 0) + 1;
                  labAttemptIndex.set(l.lab_key, attemptNumber);
                  const attemptLabel = labAttemptCounts.get(l.lab_key) > 1 ? ` <span class="text-xs text-gray-600">(Attempt ${attemptNumber} of ${labAttemptCounts.get(l.lab_key)})</span>` : '';
                  return `
                <tr class="border-b border-gray-100">
-                 <td class="px-4 py-2 text-gray-900">${esc(adminLabLabel(l.lab_key))}${attemptLabel}</td>
+                 <td class="px-4 py-2 text-gray-900">${esc(adminLabLabel(l.lab_key, row.track_code))}${attemptLabel}</td>
                  ${adminLabRecordCells(l, labRows, row)}
                </tr>`;
                }).join('')}
