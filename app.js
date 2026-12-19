@@ -4282,11 +4282,14 @@ async function mergeProvisionalCompletion(rows) {
     const status = readFailed ? null : outcome.get(row.user_id);
     if (!readFailed && !passed.has(row.user_id)) return;
     if (status === 'approved') return; // final
+    // The view's "completed" counts technical work only: Provisional also needs M360 done.
+    const m360Done = programRequirementsComplete(row);
     // Not final: no completion date and no diploma.
     row.completionDate = null;
     row.completion_date = null;
     row.program_requirements_complete = false;
     if (status === 'changes_requested') { row.status = 'active'; row.capstoneChangesRequested = true; return; }
+    if (!m360Done) { row.status = 'active'; return; }
     row.status = 'provisional_completion';
     row.provisionalCompletion = true;
   });
@@ -4397,18 +4400,18 @@ async function removeTestEvidenceFiles(row, moduleKeys) {
 function testResetSummaryText(result) {
   const deleted = (result && result.deleted) || {};
   const labels = {
-    module_progress: 'module records',
-    lab_attempts: 'lab attempts',
-    module_completion_evidence: 'completion evidence items',
-    portfolio_artifacts: 'portfolio items',
-    capstone_reviews: 'capstone reviews',
-    capstone_submissions: 'capstone submissions',
-    student_course_hour_awards: 'hour awards',
-    sim_state: 'saved lab environments',
+    module_progress: ['module record', 'module records'],
+    lab_attempts: ['lab attempt', 'lab attempts'],
+    module_completion_evidence: ['completion evidence item', 'completion evidence items'],
+    portfolio_artifacts: ['portfolio item', 'portfolio items'],
+    capstone_reviews: ['capstone review', 'capstone reviews'],
+    capstone_submissions: ['capstone submission', 'capstone submissions'],
+    student_course_hour_awards: ['hour award', 'hour awards'],
+    sim_state: ['saved lab environment', 'saved lab environments'],
   };
   const parts = Object.entries(labels)
     .filter(([key]) => Number(deleted[key]) > 0)
-    .map(([key, label]) => `${deleted[key]} ${label}`);
+    .map(([key, [one, many]]) => `${deleted[key]} ${Number(deleted[key]) === 1 ? one : many}`);
   const evidence = result && result.evidence;
   if (evidence && evidence.removed > 0) parts.push(`${evidence.removed} evidence file${evidence.removed === 1 ? '' : 's'}`);
   let text = parts.length ? `Erased ${parts.join(', ')}.` : 'There was no saved progress to erase.';
@@ -4430,7 +4433,7 @@ function testAccountRosterControlsHtml(row, instructorDashboard) {
   if (instructorDashboard || !TEST_ACCOUNTS.available) return '';
   const id = esc(row.student_id);
   return `
-                             <div class="mt-2 flex items-center gap-3">
+                             <div class="mt-2 flex items-center gap-3 font-sans">
                                <label class="inline-flex items-center gap-1.5 text-xs text-gray-600 cursor-pointer" title="Only test accounts can have their progress reset">
                                  <input type="checkbox" data-admin-test-account="${id}" ${row.is_test_account ? 'checked' : ''} aria-label="Test account: ${id}" />
                                  Test account
@@ -4449,6 +4452,7 @@ function testResetConfirmed(value) {
 }
 
 // The reset dialog. onDone runs after a successful reset (re-renders the roster).
+// No scope is preselected, so one stray click can't choose "Erase all progress".
 async function openTestResetModal(row, trigger, onDone) {
   document.getElementById('test-reset-modal')?.remove();
   const { modules } = testResetModulesForRow(row);
@@ -4460,6 +4464,7 @@ async function openTestResetModal(row, trigger, onDone) {
     .from('module_progress')
     .select('module_key, state')
     .eq('user_id', row.user_id);
+  if (!trigger?.isConnected) return; // signed out during the read
   if (progressResult.error) console.error('test reset: module_progress read failed', progressResult.error);
   (progressResult.data || []).forEach((r) => stateByModule.set(r.module_key, r.state));
   const stateLabel = (key) => {
@@ -4485,7 +4490,7 @@ async function openTestResetModal(row, trigger, onDone) {
         <fieldset class="space-y-2">
           <legend class="text-sm font-semibold text-[var(--mn-mission-blue-dark)] mb-1">What should be erased?</legend>
           <label class="flex items-start gap-3 rounded-lg border border-gray-200 px-3 py-2.5 cursor-pointer" data-test-reset-option>
-            <input type="radio" name="scope" value="all" class="mt-1" checked />
+            <input type="radio" name="scope" value="all" class="mt-1" />
             <span><span class="block text-sm font-semibold text-gray-900">Erase all progress</span>
             <span class="block text-xs text-gray-600">Every module, lab attempt, grade, uploaded evidence file, portfolio item and capstone submission for this student.</span></span>
           </label>
@@ -4532,7 +4537,7 @@ async function openTestResetModal(row, trigger, onDone) {
     pane.remove();
     trigger?.focus();
   };
-  const scope = () => form.querySelector('input[name="scope"]:checked').value;
+  const scope = () => form.querySelector('input[name="scope"]:checked')?.value || '';
   const selectedModules = () => [...form.querySelectorAll('input[name="module"]:checked')].map((el) => el.value);
   const refresh = () => {
     modulesBox.hidden = scope() !== 'modules';
@@ -4543,9 +4548,9 @@ async function openTestResetModal(row, trigger, onDone) {
       option.style.backgroundColor = on ? '#fff7ed' : '';
     });
     const confirmed = testResetConfirmed(form.elements.confirm.value);
-    const hasTarget = scope() === 'all' || selectedModules().length > 0;
+    const hasTarget = scope() === 'all' || (scope() === 'modules' && selectedModules().length > 0);
     submit.disabled = busy || !confirmed || !hasTarget;
-    submit.textContent = scope() === 'all'
+    submit.textContent = !scope() ? 'Erase Progress' : scope() === 'all'
       ? 'Erase all progress'
       : `Erase ${selectedModules().length || ''} module${selectedModules().length === 1 ? '' : 's'}`.replace('  ', ' ');
   };
@@ -4614,12 +4619,14 @@ function clearLocalProgressForReset(user, moduleKeys) {
   const programSlug = TRACK_CODE_TO_PROGRAM_SLUG[user.trackCode];
   const all = !Array.isArray(moduleKeys);
   const mods = all ? [] : moduleKeys;
-  const compact = mods.map((mk) => mk.replace('-', ''));
+  // SOC lab ids drop the program prefix ('m01-first-soc-alert-v2' for soc-01).
+  const compact = mods.flatMap((mk) => (/^soc-\d+$/.test(mk) ? [mk.replace('-', ''), `m${mk.slice(4)}-`] : [mk.replace('-', '')]));
   const remove = (store, test) => Object.keys(store).filter(test).forEach((k) => store.removeItem(k));
 
-  // Per-lab runtime state: mnt-portal.lab-state.v1.<labId>.<anon>; labIds
-  // look like 'aim01-cli-utility-v1' (module key without its hyphen).
-  remove(localStorage, (k) => k.startsWith(LAB_STATE_PREFIX) && k.endsWith(`.${anon}`)
+  // Per-lab runtime state: mnt-portal.lab-state.v1.<labId>.<anon>, plus its
+  // ".unsynced" save marker; labIds look like 'aim01-cli-utility-v1' (module
+  // key without its hyphen).
+  remove(localStorage, (k) => k.startsWith(LAB_STATE_PREFIX) && (k.endsWith(`.${anon}`) || k.endsWith(`.${anon}.unsynced`))
     && (all || compact.some((c) => k.slice(LAB_STATE_PREFIX.length).startsWith(c))));
 
   // Module 1's old "Lesson 1.1 closed" memory (before Start Here moved to the player).
@@ -8311,6 +8318,7 @@ ${showInstructorGuide ? `<button type="button" role="tab" aria-selected="${tabIs
                              ${!instructorDashboard && row.is_test_account ? '<span data-test-badge class="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-violet-50 text-violet-700 border border-violet-200">TEST</span>' : ''}
                              ${cheatingFlagsByStudentId.has(row.student_id) ? `<span class="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 cursor-help" title="${esc(cheatingFlagsByStudentId.get(row.student_id).join(' · '))}">Review</span>` : ''}
                              ${accountNameHtml(row)}
+                             ${testAccountRosterControlsHtml(row, instructorDashboard)}
                            </td>
                            <td class="px-6 py-4 text-sm text-gray-600">${esc(row.track_code)}</td>
                            <td class="px-6 py-4 text-sm text-gray-600">${esc(row.program_slug || '—')}</td>
@@ -8339,7 +8347,6 @@ ${showInstructorGuide ? `<button type="button" role="tab" aria-selected="${tabIs
                            </td>
                            <td class="px-6 py-4 text-sm whitespace-nowrap">
                              <button type="button" data-admin-snapshot="${esc(row.student_id)}" class="text-xs font-semibold text-[var(--mn-mission-blue-dark)] hover:underline" title="Download a recoverable progress snapshot for this student">Save Progress File</button>
-                             ${testAccountRosterControlsHtml(row, instructorDashboard)}
                            </td>
                          </tr>
                          <tr class="admin-cred-row" data-cred-row="${esc(row.student_id)}">
@@ -11197,6 +11204,13 @@ Track:      ${esc(account.track_code)}${instructor ? `\nDashboard:  ${esc(trackS
       const message = document.getElementById('admin-report-status');
       if (!row) return;
       const desired = testToggle.checked;
+      // Ticking makes Reset Progress able to erase this account, so a wrong row
+      // must be caught here. Unticking stays one click.
+      if (desired && !confirm(`Mark ${accountLabelText(studentId)} as a test account? Reset Progress can then erase all of this account’s coursework and evidence files. Only tick this for a test account, never a real student.`)) {
+        testToggle.checked = false;
+        testToggle.focus();
+        return;
+      }
       testToggle.disabled = true;
       const error = await setTestAccountRemote(studentId, desired);
       testToggle.disabled = false;
@@ -11660,7 +11674,16 @@ Track:      ${esc(account.track_code)}${instructor ? `\nDashboard:  ${esc(trackS
         // The roster's Provisional Completion and the diploma list depend on this
         // review: reload the roster and redraw, so no stale row stays on screen.
         adminRosterSnapshot = null;
+        const inMainPanel = detailPanel.id === 'student-detail-panel';
         await render({ reuseAdminRoster: false, silent: true, preserveView: true });
+        // The redraw empties the panel: open the same student again with the
+        // new page's handlers. A student no longer listed leaves it empty.
+        if (inMainPanel) {
+          const select = document.getElementById('student-detail-select');
+          if (select) { select.value = studentId; select.dispatchEvent(new Event('change')); }
+        } else {
+          document.querySelector(`[data-admin-progress-detail="${CSS.escape(studentId)}"]`)?.click();
+        }
       });
     });
   }
