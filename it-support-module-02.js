@@ -916,7 +916,7 @@ function its02Lab21() {
     ${its02CoachLaunch('hd-m02-vm')}
     ${itsLabSubmitted(its02User, ITS02_LAB21_KEY) ? '' : its02OlderEvidence(ITS02_LAB21_KEY, `<div class="its02-evidence-grid" id="its02-lab21-grid">
       ${itswEvidenceTile({ id: 'its02-ev-desktop', user: its02User, field: 'evDesktop', hint: 'A screenshot of the completed Windows desktop.', file: its02State.evDesktop })}
-      ${itswEvidenceTile({ id: 'its02-ev-vmsettings', user: its02User, field: 'evVmSettings', hint: 'A screenshot of VirtualBox’s Settings pane showing RAM, CPU, disk, and network mode.', file: its02State.evVmSettings })}
+      ${itswEvidenceTile({ id: 'its02-ev-vmsettings', user: its02User, field: 'evVmSettings', hint: 'A screenshot of the simulator’s VM settings showing memory, CPU cores, disk and network mode.', file: its02State.evVmSettings })}
     </div>`)}
     ${its02EvidenceStatus(ITS02_LAB21_KEY)}
     ${its02EvidenceRedoHtml(ITS02_LAB21_KEY)}

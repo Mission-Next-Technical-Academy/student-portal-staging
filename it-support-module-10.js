@@ -37,7 +37,7 @@ const ITS10_LESSONS = [
       { p: 'A broken thing is an **incident** (an INC number). A request for something new is a **requested item** (RITM) from the Service Catalog, and it often needs an approval.' },
       { p: 'Logging a request as an incident skips the approval and skews reports. If a request was logged as an incident, use **Convert to Request** to fix it.' },
       { h5: 'The Fields You Fill In' },
-      { p: 'Every ticket you work has these fields. Fill in each one.' },
+      { p: 'Every ticket you work has these fields. Fill in each one. When a ticket asks for a **Class** (Incident, Service request or Security incident), choose Security incident for phishing, malware, a suspicious sign-in or any suspected compromise.' },
       { table: {
         caption: 'Incident Form Fields You Fill In on Every Ticket',
         head: ['Field', 'What it means', 'Rule in this course'],

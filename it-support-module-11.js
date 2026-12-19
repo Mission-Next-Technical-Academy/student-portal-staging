@@ -127,7 +127,7 @@ const ITS11_LESSONS = [
           ['Reported', 'The symptom in the user’s words, and the impact: who is affected and any deadline'],
           ['Tried', 'What you checked and found, with evidence. What you changed. What you ruled out'],
           ['Result', 'Where it stands now, and why it can’t be finished at Tier 1'],
-          ['Next action', 'The exact ask: which team, what you need them to do, and by when. When the user was told they’ll hear back'],
+          ['Next action', 'The exact ask: which team, what you need them to do, by when, and when you told the user they’ll hear back'],
         ],
       } },
       { p: 'A warm handoff (a call or chat to the next team, plus the note) is used for urgent and security tickets. A plain reassignment is for routine ones.' },
