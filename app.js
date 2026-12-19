@@ -213,11 +213,12 @@ function officialLabStanding(labKey, attemptRows) {
 
 const OFFICIAL_AWAITING_REVIEW = 'Awaiting review';
 const OFFICIAL_RETURNED = 'Returned';
+const OFFICIAL_EARLIER_ATTEMPT = 'Earlier attempt: doesn’t count toward the grade';
 
 // One attempt's line in the records, from the decision that stands.
 // staffLabels (staff views only): the newest attempt says "Awaiting review"
-// or "Returned" instead of "In progress". Students' own downloads keep
-// "In progress".
+// or "Returned", and an older finished attempt says it doesn't count,
+// instead of "In progress". Students' own downloads keep "In progress".
 function officialAttemptRecord(row, standing, staffLabels = false) {
   return standing.passed && row.id === standing.newestId
     ? { status: 'Pass', state: 'complete', score: standing.score, date: standing.decidedAt }
@@ -227,7 +228,9 @@ function officialAttemptRecord(row, standing, staffLabels = false) {
         ? { status: OFFICIAL_AWAITING_REVIEW, state: 'in_progress', score: null, date: null, awaiting: true }
         : staffLabels && standing.returned && row.id === standing.newestId
           ? { status: OFFICIAL_RETURNED, state: 'in_progress', score: null, date: null }
-          : { status: 'In progress', state: 'in_progress', score: null, date: null };
+          : staffLabels && row.completed_at && row.id !== standing.newestId
+            ? { status: OFFICIAL_EARLIER_ATTEMPT, state: 'earlier_attempt', score: null, date: null }
+            : { status: 'In progress', state: 'in_progress', score: null, date: null };
 }
 
 // A correction gives an attempt a second decision. The student sees only the
@@ -3631,8 +3634,8 @@ function computeFixedCreditHours(program, moduleScores, awardRows, awardError) {
       creditedProgramHours: toHours(creditedProgramMinutes),
       fullyReconciledForCompletion: creditedProgramMinutes === programRequiredMinutes,
       note: careerRequiredMinutes
-        ? 'Technical module allocations reconcile to 70 hours. The separately catalogued 12-hour M360 companion brings the approved programme baseline to 82 hours, but its browser-local checklist is not durable evidence and is not counted as an institutional credit award.'
-        : 'All approved programme hours are allocated across the available course records.',
+        ? `Technical module allocations reconcile to ${toHours(technicalRequiredMinutes)} hours. The separately catalogued ${toHours(careerRequiredMinutes)}-hour M360 companion brings the approved program baseline to ${toHours(programRequiredMinutes)} hours, but its browser-local checklist is not durable evidence and is not counted as an institutional credit award.`
+        : 'All approved program hours are allocated across the available course records.',
     },
   };
 }
@@ -3890,7 +3893,7 @@ function assessProgressGradesCompletion(program,moduleScores, capstoneRecord, ho
     progressPercentage: Number(progressPercentage.toFixed(1)),
     academicAverage: academicAverage === null ? null : Number(academicAverage.toFixed(1)),
     moduleGrades,
-    gradeScale: `${passingThreshold}/100 passing threshold per module (docs/specs/ASSESSMENT_REPORTING_SPEC.md §2)`,
+    gradeScale: `${passingThreshold}/100 passing threshold per module`,
     capstoneOutcome: capstoneRecord.status,
     programCompletionAssessment: {
       status: verifiableConditionsMet ? 'all_currently_verifiable_conditions_met' : (provisionalCompletion ? 'provisional_completion' : 'incomplete'),
@@ -4021,6 +4024,12 @@ async function buildTranscriptData(studentId, identity) {
   };
 }
 
+// The evaluator's display name; the user ID when no name is loaded (a
+// student's own download only loads the student's own name).
+function evaluatorName(userId) {
+  return accountNameText({ user_id: userId }) || userId;
+}
+
 /* --------------------------------------------------------------- G2 / B3 */
 /* Pure(ish) data builder for the supporting-evidence record (labs, rubric
  * breakdowns, capstone critical-error detail, evaluator/artifact fields).
@@ -4055,7 +4064,7 @@ async function buildEvidencePacketData(studentId, identity) {
       competenciesEvaluated: a.rubricResult && typeof a.rubricResult === 'object' ? Object.keys(a.rubricResult) : [],
       submittedArtifactReference: (() => { const artifact = bundle.artifactRows.find((x) => x.lab_key === a.labKey); return artifact ? `Portfolio artifact ${artifact.id}` : 'No durable artifact recorded for this attempt'; })(),
       artifactIntegrityMetadata: (() => { const artifact = bundle.artifactRows.find((x) => x.lab_key === a.labKey); return artifact && artifact.content_sha256 ? `SHA-256 ${artifact.content_sha256}` : 'Not available'; })(),
-      evaluatorReviewer: a.officialGrade ? a.officialGrade.created_by : a.labKey === capstoneRecord.labKey ? capstoneRecord.review.reviewedBy : 'Not applicable — optional faculty review begins with capstone',
+      evaluatorReviewer: a.officialGrade ? evaluatorName(a.officialGrade.created_by) : a.labKey === capstoneRecord.labKey ? evaluatorName(capstoneRecord.review.reviewedBy) : 'Not applicable — optional faculty review begins with capstone',
       reviewDate: a.officialGrade ? a.officialGrade.created_at : a.labKey === capstoneRecord.labKey ? capstoneRecord.review.reviewedAt : null,
       reviewNotes: a.labKey === capstoneRecord.labKey ? capstoneRecord.review.notes : null,
       supervisionMethod: a.labKey === capstoneRecord.labKey ? capstoneRecord.review.supervisionMethod : 'Automated scoring; no faculty review required for this module',
@@ -4073,7 +4082,7 @@ async function buildEvidencePacketData(studentId, identity) {
     labs,
     capstone: {
       ...capstoneRecord,
-      evaluatorReviewer: capstoneRecord.review.reviewedBy,
+      evaluatorReviewer: evaluatorName(capstoneRecord.review.reviewedBy),
       supervisionMethod: capstoneRecord.review.supervisionMethod,
     },
     correctionsOrOverrides: [],

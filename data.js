@@ -140,7 +140,8 @@ function m360Item(key, title, objective) {
  * Modules 1 and 2, the matching Lab_Specifications.docx.
  * ------------------------------------------------------------------------ */
 
-const ITS_CURRICULUM_REVISION = '2026-09-04-developer-map-v1';
+// Matches program_course_hours.curriculum_revision (20260925200000_hdesk_program_course_hours.sql).
+const ITS_CURRICULUM_REVISION = '2026-09-25-ithd-hour-map-v1';
 
 function itsItem(spec) {
   return curriculumItem({ revision: ITS_CURRICULUM_REVISION, ...spec });
@@ -271,7 +272,7 @@ const PROGRAMS = [
       { number: 6, label: 'Week 6 — Security & Capstone', modules: ['its-09', 'its-12'] },
     ],
     modules: {
-      'its-01': { number: 1, week: 1, title: 'IT Support Fundamentals & Service Desk Operations', hours: '3 Hours', durationMinutes: 180, creditMinutes: 180, lessons: 2, labs: 2,
+      'its-01': { number: 1, week: 1, title: 'IT Support Fundamentals & Service Desk Operations', hours: '3 Hours', durationMinutes: 180, creditMinutes: 180, lessons: 2, labs: 3,
         status: 'authored',
         summary: 'Start with orientation, then learn what a Tier 1 technician does, the troubleshooting method, how to verify callers and search the knowledge base, and how to write clear ticket notes. Practice in two labs, then work a new ticket on your own.',
         curriculumItems: [
@@ -2262,9 +2263,8 @@ const LABS = [
     description: 'Supplementary simulator practice. This activity is separate from the cumulative Assessment Lab and never gates module progress.',
     skills: ['SOC Investigation Practice'], simEntry: '#/defender/home' }),
 
-  /* IT Help Desk lab catalogue. Only Modules 1, 2, and 12 have a built,
-   * scored lab — see the compliance.sourceNotes on the it-support program
-   * entry above for why Modules 3–11 don't have LABS rows yet. */
+  /* IT Help Desk lab catalogue: every module's Practice It labs and its
+   * Prove It (Module 12: the capstone). Keys never change; titles may. */
   // Retired 2026-11-10: the Module 1 page no longer offers it. The record
   // stays so past attempts keep their title and module (Lab Attempts, the
   // instructor sheet, notices). Retired labs leave the program's lab lists
@@ -2289,7 +2289,7 @@ const LABS = [
   // Module 1's Prove It, the only lab that gates its completion
   // (course_module_labs.gates_completion). The simulator's Submit saves it
   // (itsProveReceiveMessage, it-support-shared.js).
-  itsLab({ key: 'lab-its-01-prove-it', module: 'its-01', title: 'Prove It: Independent Ticket', difficulty: 'Foundational', minutes: 20,
+  itsLab({ key: 'lab-its-01-prove-it', module: 'its-01', title: 'Module 1 · Prove It: Independent Ticket', difficulty: 'Foundational', minutes: 20,
     parentAllocations: [allocation('ITHD-101.1', 20)], objective: 'Independently work a new service desk ticket end to end: decide and act within policy, document the work, and explain the outcome to the user.',
     description: 'An independent Prove It on a ticket you have not seen in practice, with no coach, hints or feedback before you submit. Your instructor reviews it.',
     skills: ['Ticket Triage', 'Policy Judgment', 'Documentation'], portalEntry: '#/program/it-support/module/1' }),
@@ -2315,7 +2315,7 @@ const LABS = [
     skills: ['Peripheral Triage', 'Battery Safety', 'Print Queue Triage', 'Virtual Desktops'], portalEntry: '#/program/it-support/module/4' }),
   // Module 4's Prove It: one ticket (?prove=its-02), scored on the server and
   // graded by the instructor. It gates Module 4's completion.
-  itsLab({ key: 'lab-its-02-prove-it', module: 'its-02', title: 'Prove It: Independent Ticket', difficulty: 'Foundational', minutes: 20,
+  itsLab({ key: 'lab-its-02-prove-it', module: 'its-02', title: 'Module 4 · Prove It: Independent Ticket', difficulty: 'Foundational', minutes: 20,
     parentAllocations: [allocation('ITHD-101.4', 20)], objective: 'Independently work a new hardware ticket: find what is wrong, fix it in the right order, verify it with the user, and write for both the next technician and the user.',
     description: 'An independent Prove It on a ticket you have not seen in practice, with no coach, hints or feedback before you submit. Your instructor reviews it.',
     skills: ['Hardware Triage', 'Evidence-Based Diagnosis', 'Documentation'], portalEntry: '#/program/it-support/module/4' }),
@@ -2336,7 +2336,7 @@ const LABS = [
     skills: ['Windows Profiles', 'Driver Troubleshooting', 'BitLocker Recovery', 'Hardware Triage'], portalEntry: '#/program/it-support/module/5' }),
   // Module 5's Prove It: one ticket (?prove=its-03), scored on the server and
   // graded by the instructor. It gates Module 5's completion.
-  itsLab({ key: 'lab-its-03-prove-it', module: 'its-03', title: 'Prove It: Independent Ticket', difficulty: 'Foundational', minutes: 20,
+  itsLab({ key: 'lab-its-03-prove-it', module: 'its-03', title: 'Module 5 · Prove It: Independent Ticket', difficulty: 'Foundational', minutes: 20,
     parentAllocations: [allocation('ITHD-101.4', 20)], objective: 'Independently work a new Windows ticket: find what is wrong from the tool screens, fix it, verify it, and write for both the next technician and the user.',
     description: 'An independent Prove It on a ticket you have not seen in practice, with no coach, hints or feedback before you submit. Your instructor reviews it.',
     skills: ['Windows Support', 'Evidence-Based Diagnosis', 'Documentation'], portalEntry: '#/program/it-support/module/5' }),
@@ -2360,7 +2360,7 @@ const LABS = [
   // Module 9's Prove It: one ticket (?prove=its-04), scored on the server and
   // graded by the instructor. It gates Module 9's completion. Coaching time
   // box: 35 minutes.
-  itsLab({ key: 'lab-its-04-prove-it', module: 'its-04', title: 'Prove It: Independent Ticket', difficulty: 'Foundational', minutes: 35,
+  itsLab({ key: 'lab-its-04-prove-it', module: 'its-04', title: 'Module 9 · Prove It: Independent Ticket', difficulty: 'Foundational', minutes: 35,
     parentAllocations: [allocation('ITHD-101.7', 35)], objective: 'Independently work a new connectivity ticket: run the checklist, find the cause from the evidence, fix what is Tier 1’s, verify it, and write for both the next technician and the user.',
     description: 'An independent Prove It on a ticket you have not seen in practice, with no coach, hints or feedback before you submit. Your instructor reviews it.',
     skills: ['Networking Fundamentals', 'Evidence-Based Diagnosis', 'Documentation'], portalEntry: '#/program/it-support/module/9' }),
@@ -2384,7 +2384,7 @@ const LABS = [
   // Module 7's Prove It: one ticket (?prove=its-05), scored on the server and
   // graded by the instructor. It gates Module 7's completion. Coaching time
   // box: 45 minutes.
-  itsLab({ key: 'lab-its-05-prove-it', module: 'its-05', title: 'Prove It: Independent Ticket', difficulty: 'Foundational', minutes: 45,
+  itsLab({ key: 'lab-its-05-prove-it', module: 'its-05', title: 'Module 7 · Prove It: Independent Ticket', difficulty: 'Foundational', minutes: 45,
     parentAllocations: [allocation('ITHD-101.5', 25), allocation('ITHD-101.6', 20)], objective: 'Independently work a new server ticket: read the evidence on the server screens, decide who owns the fix, and write for both the next tier and the user.',
     description: 'An independent Prove It on a ticket you have not seen in practice, with no coach, hints or feedback before you submit. Your instructor reviews it.',
     skills: ['Escalation Judgment', 'Evidence-Based Diagnosis', 'Documentation'], portalEntry: '#/program/it-support/module/7' }),
@@ -2408,7 +2408,7 @@ const LABS = [
   // Module 8's Prove It: one ticket (?prove=its-06), scored on the server and
   // graded by the instructor. It gates Module 8's completion. Coaching time
   // box: 30 minutes.
-  itsLab({ key: 'lab-its-06-prove-it', module: 'its-06', title: 'Prove It: Independent Ticket', difficulty: 'Foundational', minutes: 30,
+  itsLab({ key: 'lab-its-06-prove-it', module: 'its-06', title: 'Module 8 · Prove It: Independent Ticket', difficulty: 'Foundational', minutes: 30,
     parentAllocations: [allocation('ITHD-101.6', 30)], objective: 'Independently work a new identity ticket: check who is asking, read the account, decide what Tier 1 may do, and write for both the next team and the user.',
     description: 'An independent Prove It on a ticket you have not seen in practice, with no coach, hints or feedback before you submit. Your instructor reviews it.',
     skills: ['Security Hygiene', 'Evidence-Based Diagnosis', 'Documentation'], portalEntry: '#/program/it-support/module/8' }),
@@ -2429,7 +2429,7 @@ const LABS = [
     skills: ['OneDrive Sync', 'Least Privilege', 'Application Troubleshooting'], portalEntry: '#/program/it-support/module/6' }),
   // Module 6's Prove It: one ticket (?prove=its-07), scored on the server and
   // graded by the instructor. It gates Module 6's completion.
-  itsLab({ key: 'lab-its-07-prove-it', module: 'its-07', title: 'Prove It: Independent Ticket', difficulty: 'Foundational', minutes: 10,
+  itsLab({ key: 'lab-its-07-prove-it', module: 'its-07', title: 'Module 6 · Prove It: Independent Ticket', difficulty: 'Foundational', minutes: 10,
     parentAllocations: [allocation('ITHD-101.4', 10)], objective: 'Independently work a new software ticket: find the cause from the tool screens, fix it the approved way, verify it, and write for both the next technician and the user.',
     description: 'An independent Prove It on a ticket you have not seen in practice, with no coach, hints or feedback before you submit. Your instructor reviews it.',
     skills: ['Endpoint Hygiene', 'Evidence-Based Diagnosis', 'Documentation'], portalEntry: '#/program/it-support/module/6' }),
@@ -2453,7 +2453,7 @@ const LABS = [
   // Module 10's Prove It: one ticket (?prove=its-08), scored on the server and
   // graded by the instructor. It gates Module 10's completion (the its08
   // Prove It migration). Coaching time box: 25 minutes.
-  itsLab({ key: 'lab-its-08-prove-it', module: 'its-08', title: 'Prove It: Independent Ticket', difficulty: 'Foundational', minutes: 10,
+  itsLab({ key: 'lab-its-08-prove-it', module: 'its-08', title: 'Module 10 · Prove It: Independent Ticket', difficulty: 'Foundational', minutes: 10,
     parentAllocations: [allocation('ITHD-101.8', 10)], objective: 'Independently work a new remote-support ticket: reach the user the right way, find the cause from the evidence, fix what is Tier 1’s, verify it, and write for both the next technician and the user.',
     description: 'An independent Prove It on a ticket you have not seen in practice, with no coach, hints or feedback before you submit. Your instructor reviews it.',
     skills: ['Remote Support', 'Evidence-Based Diagnosis', 'Documentation'], portalEntry: '#/program/it-support/module/10' }),
@@ -2476,7 +2476,7 @@ const LABS = [
   // Module 11's Prove It: one ticket (?prove=its-09), scored on the server and
   // graded by the instructor. It gates Module 11's completion (the its09
   // Prove It migration). Coaching time box: 20 minutes.
-  itsLab({ key: 'lab-its-09-prove-it', module: 'its-09', title: 'Prove It: Independent Ticket', difficulty: 'Foundational', minutes: 10,
+  itsLab({ key: 'lab-its-09-prove-it', module: 'its-09', title: 'Module 11 · Prove It: Independent Ticket', difficulty: 'Foundational', minutes: 10,
     parentAllocations: [allocation('ITHD-101.8', 10)], objective: 'Independently work a new security ticket: read the evidence, take the safe first steps, change nothing that belongs to Security Operations, and hand it off with a complete work note.',
     description: 'An independent Prove It on a ticket you have not seen in practice, with no coach, hints or feedback before you submit. Your instructor reviews it.',
     skills: ['Security Awareness', 'Evidence-Based Diagnosis', 'Documentation'], portalEntry: '#/program/it-support/module/11' }),
@@ -2518,7 +2518,7 @@ const LABS = [
     skills: ['Customer Communication', 'Escalation', 'Expectation Setting'], portalEntry: '#/program/it-support/module/3' }),
   // Module 3's Prove It: one ticket (?prove=its-11), scored on the server and
   // graded by the instructor. It gates Module 3's completion.
-  itsLab({ key: 'lab-its-11-prove-it', module: 'its-11', title: 'Prove It: Independent Ticket', difficulty: 'Foundational', minutes: 30,
+  itsLab({ key: 'lab-its-11-prove-it', module: 'its-11', title: 'Module 3 · Prove It: Independent Ticket', difficulty: 'Foundational', minutes: 30,
     parentAllocations: [allocation('ITHD-101.2', 30)], objective: 'Independently work a new ticket: find what is wrong, decide what to do with it, and write for both the next technician and the user.',
     description: 'An independent Prove It on a ticket you have not seen in practice, with no coach, hints or feedback before you submit. Your instructor reviews it.',
     skills: ['Triage', 'Customer Communication', 'Documentation'], portalEntry: '#/program/it-support/module/3' }),
