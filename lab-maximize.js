@@ -117,6 +117,9 @@
     }
     if (layer && layerCard === found && found.isConnected) { MntModal.refresh(); return; }
     if (layer) { layer.close(false); layer = null; unnameCard(); }
+    // A re-render replaced the card and took the focused control with it (focus fell to <body>):
+    // move focus back into the card. Focus anywhere else (a field) is never taken.
+    const focusLost = !document.activeElement || document.activeElement === document.body;
     layerCard = found;
     nameCard(found);
     layer = MntModal.open(found, {
@@ -125,7 +128,7 @@
       onEscape: () => setMaximized(null),
       escapeIgnoresFields: true,
       restoreFocus: null,
-      moveFocus: focusOnOpen,
+      moveFocus: focusOnOpen || focusLost,
       initialFocus: found.querySelector('[data-lab-max-toggle]'),
     });
     focusOnOpen = false;

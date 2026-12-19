@@ -6807,15 +6807,15 @@ function viewLogin() {
 
 const PROGRAM_BUTTON_NAMES = { 'it-support': 'IT Help Desk', 'soc-analyst': 'SOC Analyst' };
 
-// Live Lesson line. An empty URL renders plain muted text: no href="#", so
-// students never click a link that does nothing.
+// Live Lesson line. Only an https:// URL becomes a link; an empty or malformed one
+// (no scheme would be a broken relative link) renders plain muted text instead.
 function liveLessonLine(url) {
   const cls = 'inline-flex items-center gap-1.5 text-xs font-semibold self-start';
-  return url
+  return /^https:\/\/[^\s/]/i.test(String(url || ''))
     ? `<a data-live-lesson href="${esc(url)}" target="_blank" rel="noopener" class="${cls} text-[var(--mn-mission-blue-dark)] underline">
          <span aria-hidden="true">🎥</span>LIVE LESSON<span class="sr-only"> (opens in a new tab)</span>
        </a>`
-    : `<span data-live-lesson aria-disabled="true" class="${cls} text-gray-600">
+    : `<span data-live-lesson aria-disabled="true" class="${cls} text-gray-600 cursor-default">
          <span aria-hidden="true">🎥</span>LIVE LESSON · Link coming soon
        </span>`;
 }
@@ -7329,7 +7329,7 @@ function viewProgram(user, slug) {
         ${
           !program.isPublished
             ? `<div class="mt-8 inline-flex items-start gap-3 bg-white/10 border border-white/15 rounded-xl px-5 py-4 max-w-2xl">
-                 <i class="ri-tools-line text-[var(--mn-mission-blue)] text-lg mt-0.5"></i>
+                 <i class="ri-tools-line text-white/80 text-lg mt-0.5" aria-hidden="true"></i>
                  <p class="text-white/80 text-sm">
                    ${program.slug === 'it-support'
                      ? 'This <strong class="text-white">12-module Help Desk outline is in development</strong>. Lesson and lab allocations remain unresolved, including the approved virtualization requirement; no training-hour claim is shown here.'
@@ -7341,7 +7341,7 @@ function viewProgram(user, slug) {
         ${
           enrollment.accessMode === 'partial'
             ? `<div class="mt-8 inline-flex items-start gap-3 bg-white/10 border border-white/15 rounded-xl px-5 py-4 max-w-2xl">
-                 <i class="ri-information-line text-[var(--mn-mission-blue)] text-lg mt-0.5"></i>
+                 <i class="ri-information-line text-white/80 text-lg mt-0.5" aria-hidden="true"></i>
                  <p class="text-white/80 text-sm">
                    Your enrollment covers <strong class="text-white">${enrollment.modules.length} of ${prog.total} modules</strong>.
                    Remaining modules stay visible but locked.
@@ -9740,6 +9740,32 @@ function markedLabLinkHtml(labKey, label = 'See your marked lab') {
   return `<button type="button" class="mnt-marked-lab-link" data-action="open-marked-lab" data-lab-key="${esc(labKey)}">${esc(label)} <i class="ri-arrow-right-line" aria-hidden="true"></i></button>`;
 }
 
+// modal-a11y.js failed to load: a plain document Escape handler stands in for the MntModal layer.
+// close() removes it, so the dialog's own close (which calls layer.close) cleans it up. A dialog
+// removed some other way (reopened over itself) drops its handler on the next key. As in MntModal,
+// only the top dialog still on screen acts on Escape.
+const plainEscapeLayers = [];
+function plainEscapeLayer(dialog, onEscape) {
+  const layer = {
+    dialog,
+    close() {
+      document.removeEventListener('keydown', onKey);
+      const index = plainEscapeLayers.indexOf(layer);
+      if (index >= 0) plainEscapeLayers.splice(index, 1);
+    },
+  };
+  function onKey(event) {
+    if (!dialog.isConnected) { layer.close(); return; }
+    if (event.key !== 'Escape' || event.defaultPrevented) return;
+    if (plainEscapeLayers.filter((other) => other.dialog.isConnected).pop() !== layer) return;
+    event.preventDefault();
+    onEscape();
+  }
+  plainEscapeLayers.push(layer);
+  document.addEventListener('keydown', onKey);
+  return layer;
+}
+
 async function openMarkedLab(labKey, trigger) {
   document.getElementById('marked-lab-dialog')?.remove();
   const backdrop = document.createElement('div');
@@ -9761,7 +9787,10 @@ async function openMarkedLab(labKey, trigger) {
   document.body.appendChild(backdrop);
   // MntModal: Escape goes to the top layer only (so it never also reaches an open tour), Tab stays inside.
   if (typeof MntModal !== 'undefined') layer = MntModal.open(backdrop.querySelector('[role="dialog"]'), { onEscape: close, initialFocus: backdrop.querySelector('[data-close-marked-lab]'), restoreFocus: null });
-  else backdrop.querySelector('[data-close-marked-lab]').focus();
+  else {
+    layer = plainEscapeLayer(backdrop, close);
+    backdrop.querySelector('[data-close-marked-lab]').focus();
+  }
   const body = backdrop.querySelector('[data-marked-lab-body]');
   const fail = (message) => { body.innerHTML = `<p class="mnt-marked-lab-status">${esc(message)}</p>`; };
   try {
@@ -9887,7 +9916,10 @@ function openInstructorMessagePane(trigger) {
   document.body.appendChild(pane);
   // MntModal: focus in, Tab kept inside, page behind inert, Escape goes to the top layer only.
   if (typeof MntModal !== 'undefined') layer = MntModal.open(pane.querySelector('[role="dialog"]'), { onEscape: close, initialFocus: form.elements.subject, restoreFocus: null });
-  else form.elements.subject.focus();
+  else {
+    layer = plainEscapeLayer(pane, close);
+    form.elements.subject.focus();
+  }
 }
 
 function wireStudentMessages() {

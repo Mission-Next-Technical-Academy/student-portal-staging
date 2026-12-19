@@ -144,7 +144,19 @@
       action.className = 'rounded-lg bg-[#1e3a5f] hover:bg-[#16324a] px-3 py-1.5 text-xs font-semibold text-white';
       action.textContent = actionLabel;
       action.setAttribute('data-live-refresh-action', '');
-      action.addEventListener('click', () => { hideNotice(doc); onAction(); });
+      // The notice is outside the inert #app: never redraw the page under a modal dialog open over
+      // it (a modal tour step, a pane). A maximized lab card is modal too, but it is inside #app and
+      // is reapplied after the redraw, so it does not block. The notice stays for afterwards.
+      action.addEventListener('click', () => {
+        const app = doc.getElementById('app');
+        const overPage = Array.from((doc.querySelectorAll && doc.querySelectorAll('[aria-modal="true"]')) || []).some((el) => !(app && app.contains(el)));
+        if (overPage) {
+          text.textContent = `${message} Close the open window first, then choose ${actionLabel}.`;
+          return;
+        }
+        hideNotice(doc);
+        onAction();
+      });
       row.appendChild(action);
     }
     const dismiss = doc.createElement('button');

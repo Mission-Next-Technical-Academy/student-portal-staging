@@ -1,2 +1,2 @@
 /* Generated at deploy time by deploy-staging.yml; do not edit. */
-const PORTAL_RELEASE = Object.freeze({ version: '1.818-staging.c497227' });
+const PORTAL_RELEASE = Object.freeze({ version: '1.819-staging.5587b63' });
