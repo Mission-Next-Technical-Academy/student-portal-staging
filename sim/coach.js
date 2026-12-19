@@ -90,25 +90,35 @@
   // run at least once this tab session, in a session fallback — so exiting a
   // tour to free-roam doesn't lose the module context the tour icon needs to
   // offer a replay. Falls back to the program root/no-tour rather than
-  // guessing when none of those are present.
-  function courseworkModuleNumber() {
+  // guessing when none of those are present. The program comes with the
+  // number: Help Desk ('hd-' ids) and SOC share module numbers.
+  function courseworkModule() {
     const coach = activeCoach();
-    if (coach) return coach.module;
-    const match = new URLSearchParams(location.search).get('module');
+    if (coach) return { module: coach.module, program: coachProgram(coach) };
+    const search = new URLSearchParams(location.search);
+    const match = search.get('module');
     const fromUrl = match && /^soc-(\d+)$/.exec(match);
-    if (fromUrl) return Number(fromUrl[1]);
+    if (fromUrl) return { module: Number(fromUrl[1]), program: 'soc-analyst' };
     const fromSession = sessionStorage.getItem('mnt.coach.lastModule');
-    return fromSession ? Number(fromSession) : null;
+    // A save from before the program was kept is SOC's.
+    const program = sessionStorage.getItem('mnt.coach.lastProgram') || 'soc-analyst';
+    // A Help Desk practice or Prove It tab copies its opener's sessionStorage;
+    // a SOC module saved there is not this tab's.
+    const helpDeskLaunch = search.has('practice') || search.has('prove');
+    if (!fromSession || (helpDeskLaunch && program !== 'it-support')) return null;
+    return { module: Number(fromSession), program };
   }
 
   function courseworkHref() {
-    const n = courseworkModuleNumber();
-    return n ? portalUrl(`#/program/soc-analyst/module/${n}`) : portalUrl('#/portal');
+    const at = courseworkModule();
+    return at ? portalUrl(`#/program/${at.program}/module/${at.module}`) : portalUrl('#/portal');
   }
 
+  // Only SOC has tours, so a Help Desk module number never offers one.
   function tourForCurrentModule() {
-    const n = courseworkModuleNumber();
-    return n ? (MODULE_COACHES.find(c => c.module === n && c.tour === true) || null) : null;
+    const at = courseworkModule();
+    if (!at || at.program !== 'soc-analyst') return null;
+    return MODULE_COACHES.find(c => c.module === at.module && c.tour === true) || null;
   }
 
   // A small, always-present corner dock — two on-demand actions, neither of
@@ -329,6 +339,9 @@
   // ---------- top dock (Help Desk) ----------
 
   const isTopDock = coach => Boolean(coach && /^hd-/.test(coach.id));
+  const coachProgram = coach => (isTopDock(coach) ? 'it-support' : 'soc-analyst');
+  // Help Desk pages say "Module 1"; SOC labels keep their "Module 01".
+  const moduleLabel = coach => (isTopDock(coach) ? String(coach.module) : String(coach.module).padStart(2, '0'));
   let dockObserver = null;
 
   function setDockHeight(value) {
@@ -393,7 +406,7 @@
         ${coach.steps.map((_, i) => `<span class="${done(i) ? 'done' : i === state.step ? 'on' : ''}"></span>`).join('')}
       </div>
       <div class="coach-bar-main">
-        <p class="coach-bar-kicker">Module ${String(coach.module).padStart(2, '0')} · step ${state.step + 1} of ${coach.steps.length}${
+        <p class="coach-bar-kicker">Module ${moduleLabel(coach)} · step ${state.step + 1} of ${coach.steps.length}${
           waiting ? ' · your move' : ''}</p>${topDock && step.title ? `<h2 class="coach-bar-title">${step.title}</h2>` : ''}
         <p class="coach-bar-instruction">${step.instruction || step.title}</p>
         ${step.body ? `<details class="coach-bar-why"><summary>Why this matters</summary><p>${step.body}</p></details>` : ''}
@@ -518,7 +531,7 @@
     panelEl().innerHTML = `
       <div class="coach-head">
         <div>
-          <div class="coach-kicker">Module ${String(coach.module).padStart(2, '0')}</div>
+          <div class="coach-kicker">Module ${moduleLabel(coach)}</div>
           <h2>This tab is running an older console</h2>
         </div>
       </div>
@@ -541,6 +554,14 @@
     location.replace(`${location.pathname}?${params.toString()}${location.hash}`);
   }
 
+  // The corner dock reads these after the coach stops (courseworkModule).
+  function rememberCoachModule(coach) {
+    try {
+      sessionStorage.setItem('mnt.coach.lastModule', String(coach.module));
+      sessionStorage.setItem('mnt.coach.lastProgram', coachProgram(coach));
+    } catch { /* private mode */ }
+  }
+
   function start(id, student) {
     const coach = coachById(id);
     if (!coach) return;
@@ -549,7 +570,7 @@
     coach.steps.forEach(s => { s._done = false; });
     state = coach.resumeAcrossLaunches ? { id, step: 0, student: student || '' } : { id, step: 0 };
     saveState();
-    try { sessionStorage.setItem('mnt.coach.lastModule', String(coach.module)); } catch { /* private mode */ }
+    rememberCoachModule(coach);
     goToStep(0);
     applyScopeLock();
   }
@@ -768,6 +789,7 @@
       if (!restart && restored && restored.id === requested) {
         state = restored;
         saveState();
+        rememberCoachModule(requestedCoach);
         goToStep(state.step);
       } else if (resume && resume.id === requested && student && (resume.student === student || !resume.student)) {
         // A record with no student came from a tab opened by an older course
@@ -775,6 +797,7 @@
         // current page claims it, so that work can still be saved.
         state = { id: requested, step: Number(resume.step) || 0, student };
         saveState();
+        rememberCoachModule(requestedCoach);
         resumeAt(Math.max(0, Math.min(state.step, requestedCoach.steps.length - 1)));
       } else {
         if ((restart || requestedCoach.resumeAcrossLaunches) && typeof requestedCoach.resetState === 'function') {
@@ -793,10 +816,11 @@
       // (a new tab starts with its opener's sessionStorage), so drop it. Its
       // in-progress record stays: reopening that lab still resumes it. Its
       // module number goes too, or the corner dock offers that module's SOC
-      // tour (courseworkModuleNumber), which opens another coach panel.
+      // tour (courseworkModule), which opens another coach panel.
       try {
         sessionStorage.removeItem(STATE_KEY);
         sessionStorage.removeItem('mnt.coach.lastModule');
+        sessionStorage.removeItem('mnt.coach.lastProgram');
       } catch { /* storage blocked */ }
     }
     coachAfterRender();
