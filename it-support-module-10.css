@@ -27,5 +27,5 @@
 .its10-dg-p3 { fill: #94aec6; }
 .its10-dg-p4 { fill: #cddbe8; }
 .its10-dg-p5 { fill: #f1f5f9; }
-.its10-dg-cell-text { fill: #1e293b; font: 600 13px var(--mn-font-body); }
-.its10-dg-cell-text-light { fill: #fff; font: 600 13px var(--mn-font-body); }
+.its10-dg-cell-text { fill: #1e293b; font: 600 16px var(--mn-font-body); }
+.its10-dg-cell-text-light { fill: #fff; font: 600 16px var(--mn-font-body); }

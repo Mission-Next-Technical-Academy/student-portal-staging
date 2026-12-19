@@ -5486,6 +5486,11 @@ body.route-defender-device .page-header { margin: 0; }
 .wl-helpdesk .avatar { background: var(--mn-mission-blue); }
 .wl-helpdesk .pane-blade .pane-header { border-color: var(--mn-electric-blue); }
 .wl-helpdesk .pane-list li:is(.active, .current-app) { border-left-color: var(--mn-signal-orange); }
+/* A disabled button reads as unavailable and does not react to hover. The Prove It
+   submit button keeps its own inline off style (ui/helpdesk.js), so it is left out. */
+.wl-helpdesk .btn:disabled:not(#hd-prove-submit) { cursor: not-allowed; filter: none; opacity: .45; }
+.wl-helpdesk .btn-secondary:disabled { background: var(--bg-card); }
+.wl-helpdesk .btn-ghost:disabled { background: transparent; }
 .hd-metric-grid { display: grid; gap: 12px; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 16px; }
 .hd-metric .card-body { display: flex; flex-direction: column; gap: 5px; }
 .hd-metric strong { color: var(--fg); font-size: 28px; line-height: 1; }
@@ -5503,6 +5508,7 @@ body.route-defender-device .page-header { margin: 0; }
 .hd-badge.p2, .hd-badge.warn, .hd-badge.at-risk { background: #fffaeb; border-color: #fedf89; color: #b54708; }
 .hd-badge.ok, .hd-badge.enabled, .hd-badge.registered, .hd-badge.resolved, .hd-badge.closed { background: #ecfdf3; border-color: #abefc6; color: #067647; }
 .hd-badge.in-progress, .hd-badge.assigned, .hd-badge.info { background: var(--workload-soft); border-color: var(--mn-electric-blue); color: var(--workload-dark); }
+.hd-badge.vip { background: var(--mn-light-slate); border-color: var(--mn-signal-orange); color: var(--mn-mission-blue-dark); }
 .hd-ticket-row { cursor: pointer; }
 .hd-ticket-row:hover, .hd-ticket-row:focus { background: var(--bg-hover); outline: none; }
 .hd-ticket-row td { max-width: 310px; }
@@ -5707,7 +5713,8 @@ textarea.hd-note-input { display: block; font-family: inherit; line-height: 1.5;
   border: 1px solid transparent;
 }
 .coach-btn.primary { background: var(--mn-mission-blue-dark); color: #fff; }
-.coach-btn.primary:hover { background: #16304f; }
+/* At rest the button is already Mission Blue Dark, so hover lightens it to Mission Blue to stay visible. */
+.coach-btn.primary:hover { background: var(--mn-mission-blue); }
 .coach-btn.ghost { background: none; border-color: var(--border-strong); color: var(--fg-muted); }
 .coach-btn.ghost:hover:not(:disabled) { background: var(--bg-hover); }
 .coach-btn:disabled { opacity: 0.4; cursor: default; }
