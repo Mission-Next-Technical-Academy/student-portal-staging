@@ -1415,7 +1415,8 @@ async function itsNameReceiveMessage(event) {
   try {
     const user = await currentUser();
     if (!user || user.trackCode !== 'HDESK') return;
-    if (typeof data.student === 'string' && data.student && itsCoachStudentMismatch(event, user)) return;
+    // Only the window the portal launched for this student gets the name.
+    if (itsCoachStudentMismatch(event, user)) return;
     event.source.postMessage({
       type: ITS_NAME_REPLY, nonce: data.nonce,
       firstName: typeof user.firstName === 'string' ? user.firstName : '',
