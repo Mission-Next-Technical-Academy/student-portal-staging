@@ -315,8 +315,9 @@ function itswTicketQueue(config) {
  * and the instructor's notes into user.openLabRedoFeedbackByLabKey; these
  * helpers read only those. A returned lab takes exactly one new attempt:
  * itsSubmitLabAttempt() mirrors the database's one-pending rule
- * (20261005210000_one_pending_prove_it_submission.sql) and ignores a repeat
- * call while the first save is still in flight. */
+ * (20261005210000_one_pending_prove_it_submission.sql) and answers false to a
+ * repeat call while the first save is still in flight; a repeat walkthrough
+ * Finish gets the first save's answer instead (itsSubmitWalkthroughLabs). */
 
 function itsLabAttempt(user, labKey) {
   return ((user && user.latestLabAttemptByKey) || {})[labKey] || null;
@@ -506,11 +507,20 @@ function itsUploadedEvidenceHtml(user, labKey) {
 // attempt (never submitted, or returned). Waiting/approved labs send nothing.
 // Resolves true when the portal has the work: every lab that could take an
 // attempt saved one (a lab already waiting or approved has nothing to save).
+// A repeat Finish while a lab's save still runs (the simulator stops waiting
+// after 8 seconds) gets that save's own answer, never a second attempt.
+const itsWalkthroughSaves = new Map(); // `${userId}|${labKey}` -> the running save
 function itsSubmitWalkthroughLabs(user, moduleKey, labKeys, work = null) {
   const accepting = labKeys.map((labKey) => itsLabAcceptsAttempt(user, labKey));
-  return Promise.all(labKeys.map((labKey) => itsSubmitLabAttempt(user, moduleKey, labKey, {
-    state: 'complete', result: { source: 'mnt-coach-complete', ...(work ? { work } : {}) },
-  }))).then((saved) => saved.every((ok, i) => ok === true || !accepting[i]));
+  return Promise.all(labKeys.map((labKey) => {
+    const key = `${user.userId}|${labKey}`;
+    if (itsWalkthroughSaves.has(key)) return itsWalkthroughSaves.get(key);
+    const save = itsSubmitLabAttempt(user, moduleKey, labKey, {
+      state: 'complete', result: { source: 'mnt-coach-complete', ...(work ? { work } : {}) },
+    }).finally(() => itsWalkthroughSaves.delete(key));
+    itsWalkthroughSaves.set(key, save);
+    return save;
+  })).then((saved) => saved.every((ok, i) => ok === true || !accepting[i]));
 }
 
 // The simulator keeps a finished walkthrough's work until this page confirms
@@ -734,16 +744,16 @@ function itsCleanCoachWork(input, coachId) {
   const investigation = itsCleanInvestigation(input.investigation);
   if (investigation) work.investigation = investigation;
   // Keep attempts comfortably below PostgREST's practical JSON payload limits.
-  // The investigation's oldest events go first, then history and notes.
-  while (JSON.stringify(work).length > 48 * 1024 && work.investigation && work.investigation.events.length) work.investigation.events.shift();
-  while (JSON.stringify(work).length > 48 * 1024) {
-    // A ticket's last work note stays: Lab 11.8 and Lab 10.6 need one note on
-    // some tickets to count as finished (2026-11-30).
-    const ticket = work.tickets.find((entry) => entry.statusHistory.length || entry.notes.length > 1 || (entry.customerComments || []).length);
-    if (!ticket) break;
-    if (ticket.statusHistory.length) ticket.statusHistory.shift();
-    else if (ticket.notes.length > 1) ticket.notes.shift();
-    else ticket.customerComments.shift();
+  // The investigation's oldest events go first, then every ticket's history,
+  // then every ticket's customer comments, and only then the student's notes.
+  // A ticket's last work note stays: Lab 11.8 and Lab 10.6 need one note on
+  // some tickets to count as finished (2026-11-30).
+  const tooBig = () => JSON.stringify(work).length > 48 * 1024;
+  while (tooBig() && work.investigation && work.investigation.events.length) work.investigation.events.shift();
+  const trimOrder = [(t) => t.statusHistory, (t) => t.customerComments || [], (t) => (t.notes.length > 1 ? t.notes : [])];
+  for (const list of trimOrder) {
+    let ticket;
+    while (tooBig() && (ticket = work.tickets.find((t) => list(t).length))) list(ticket).shift();
   }
   return work;
 }
@@ -2783,10 +2793,10 @@ function itswInDevelopment({ title, previewText }) {
   return `<div class="itsw-in-development"><i class="ri-tools-line" aria-hidden="true"></i><div><strong>${esc(title || 'Lab content in development')}</strong><p>${esc(previewText)}</p></div></div>`;
 }
 
-/* Shared page template for Modules 3–11: lesson cards (Learn / Try It
- * Yourself / Coming up in your lab) with no interactive lab yet — see the
- * itss- CSS block in it-support-shared.css. Each of those modules' own JS
- * file supplies only its lesson content and calls this at registration. */
+/* The old shared page template (lesson cards, Learn / Try It Yourself /
+ * Coming up in your lab, and one guided lab; the itss- CSS block in
+ * it-support-shared.css). Every Help Desk module has its own page now, so
+ * nothing calls it; listed for removal (2026-12-19). */
 function itsSimpleLessonCard(lesson) {
   return `<details class="itss-lesson" data-itss-lesson="${esc(lesson.id)}">
     <summary><span class="itss-lesson-icon"><i class="${esc(lesson.icon)}" aria-hidden="true"></i></span><span><strong>Lesson ${esc(lesson.number)} · ${esc(lesson.title)}</strong><small>${formatInstructionalMinutes(lesson.minutes)}</small></span><i class="ri-arrow-down-s-line itss-chevron" aria-hidden="true"></i></summary>
@@ -2812,7 +2822,7 @@ function itsCoachLaunchCard({ user, coachId, labKeys }) {
 
 /* lab: optional { coachId, labKeys, description, notice }. When present, the Prove
  * section is a launch card into the real 'coachId' guided walkthrough
- * (state/onMessage handled by the caller — itsRegisterCoachModule below).
+ * (state/onMessage handled by the caller).
  * When absent, falls back to the original "lab content in development"
  * notice for any module that genuinely has neither. sources: optional array
  * of {title, org, url, note} — rendered via moduleSourcesBlock() and given
@@ -2846,84 +2856,4 @@ function itsSimpleModuleView({ user, program, moduleKey, moduleNumber, lessons, 
       ${sources?.length ? `<section class="itss-section" id="itss-sources-${numLabel}" aria-labelledby="itss-sources-title-${numLabel}"><div class="itss-section-heading"><span><i class="ri-book-open-line" aria-hidden="true"></i></span><div><p class="itss-kicker">Reference — not a graded step</p><h2 id="itss-sources-title-${numLabel}">Sources &amp; Further Reading</h2></div></div>${moduleSourcesBlock(sources)}</section>` : ''}
     </main>
   </div>`;
-}
-
-/* Registers one of Modules 3-11: lesson cards (via itsSimpleModuleView)
- * plus a single guided-coach lab. State/onMessage/registerModuleLab is
- * handled entirely here so each module's own file only supplies content —
- * mirrors the pattern already proven in Modules 1 and 2's own files, shared
- * here since these 9 modules differ only in ids, content, and lab keys.
- * config: { moduleNumber, moduleKey, coachId, labKeys: [labKey,...],
- *   lessons, lede, labDescription, sources? } */
-function itsRegisterCoachModule(config) {
-  const { moduleNumber, moduleKey, coachId, labKeys, lessons, lede, labDescription, sources } = config;
-  const stateId = `its-coach-${moduleKey}-v1`;
-  const defaultState = { consoleStarted: false, consoleCompleted: false };
-  let state = null;
-  let lastUser = null;
-
-  function load(user) {
-    lastUser = user;
-    state = LabRuntime.load(stateId, user, defaultState);
-    itsNoteCoachReturn(user, coachId, labKeys);
-    return state;
-  }
-
-  function view(user, program) {
-    load(user);
-    return itsSimpleModuleView({
-      user, program, moduleKey, moduleNumber, lessons, lede, sources,
-      lab: {
-        coachId, labKeys, description: labDescription,
-        notice: itsRedoNoticeHtml(user, labKeys.map((key) => ({ key, action: 'Run the walkthrough again to resubmit this lab.' }))),
-      },
-    });
-  }
-
-  function wire() {
-    const shell = document.querySelector('.itss-shell');
-    if (!shell) return;
-    shell.addEventListener('click', (event) => {
-      const launch = event.target.closest('[data-its-coach-launch]');
-      if (!launch || !lastUser) return;
-      if (itsLaunchWalkthrough(event, launch, lastUser, coachId)) {
-        state.consoleStarted = true;
-        LabRuntime.save(stateId, lastUser, state);
-      }
-      itsRefreshWalkthroughNotice(lastUser, coachId, labKeys, ITS_WALKTHROUGH_START);
-    });
-  }
-
-  async function onMessage(event) {
-    if (!event.data || event.data.type !== 'mnt-coach-complete' || event.data.id !== coachId) return;
-    if (event.origin !== new URL(SIM_ORIGIN).origin) return;
-    const user = await currentUser();
-    if (!user) { itsConfirmCoachReceipt(event, false); return; }
-    const wrongStudent = itsCoachStudentMismatch(event, user);
-    if (wrongStudent) { itsConfirmCoachReceipt(event, false, wrongStudent); return; }
-
-    const work = itsCleanCoachWork(event.data.work);
-
-    // Submit first: a lab counts as complete only once the portal has its
-    // attempt (saved now, or already waiting or approved).
-    const received = await itsSubmitWalkthroughLabs(user, moduleKey, labKeys, work);
-    lastUser = user;
-    if (received) {
-      const saved = LabRuntime.load(stateId, user, defaultState);
-      saved.consoleStarted = true;
-      saved.consoleCompleted = true;
-      LabRuntime.save(stateId, user, saved);
-      state = saved;
-      if (typeof markModuleLabComplete === 'function') labKeys.forEach((key) => markModuleLabComplete(user, 'it-support', moduleKey, key));
-    }
-    itsConfirmCoachReceipt(event, received);
-
-    const mounted = Boolean(document.querySelector('.itss-shell'));
-    if (!mounted) return;
-    render();
-    const section = document.querySelector('.its-coach-lab');
-    if (section) section.scrollIntoView({ block: 'start' });
-  }
-
-  registerModuleLab({ program: 'it-support', moduleNumber, moduleKey, view, wire, onMessage });
 }
