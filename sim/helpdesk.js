@@ -763,7 +763,15 @@ function hdEvents() {
 // browser. status: checking (no answer yet), unknown (no answer came),
 // not_submitted, returned, waiting or passed.
 const hdProveServer = { status:'checking', notice:'', sending:false, confirming:false };
-function hdProveLocked() { return !!(HD_PROVE && (HD_PROVE.blocked || ['waiting','passed'].includes(hdProveServer.status))); }
+// Held, not submitted: the work is on its way to the course page (so nothing
+// changes after it was packed), or this browser's saved "waiting" mark has no
+// answer from the server yet (still checking, or the check failed). Never
+// shown as "submitted". Submit stays on while a check failed: pressing it asks
+// the server again, and a returned attempt then opens.
+function hdProvePending() { return !!(hdProveServer.sending || (['checking','unknown'].includes(hdProveServer.status) && hdState.prove && hdState.prove.waiting)); }
+function hdProveLocked() { return !!(HD_PROVE && (HD_PROVE.blocked || ['waiting','passed'].includes(hdProveServer.status) || hdProvePending())); }
+// Locked because the server has the work (or the launch is blocked), not held.
+function hdProveSubmitted() { return hdProveLocked() && !hdProvePending(); }
 // Marks work in this browser that the server doesn't have. A returned attempt
 // never prefills over it (hdProvePrefill); hdProveApply removes the mark once
 // the server has an attempt. Presence only: the computer's clock can be wrong.
@@ -12582,7 +12590,8 @@ function hdProveQueueSet(number, field, value) {
   else if (field === 'ticketClass') ticket.ticketClass = HD_PROVE_CLASSES.includes(text) ? text : '';
   else if (field === 'parent') {
     const parent = hdProveQueueByNumber(text);
-    ticket.parentId = parent && parent.id !== ticket.id && parent.parentId !== ticket.id ? parent.id : '';
+    // No loop at any depth (A under B, B under C, C under A).
+    ticket.parentId = parent && parent.id !== ticket.id && !hdIsAncestorOf(ticket.id, parent) ? parent.id : '';
   } else return;
   ticket.priority = hdMatrixPriority(ticket.impact, ticket.urgency);
   hdProveEvent('field_set', { source:ticket.number, label:field, value:field === 'parent' ? (hdTicketById(ticket.parentId) || {}).number || '' : ticket[field] });
@@ -12696,8 +12705,9 @@ function hdProveQueuePrefill(work) {
     ticket.reason = hdMaskPasswordText(String(sent.reason || '').slice(0, HD_PROVE_QUEUE_LIMITS.reason));
     return ticket;
   });
-  tickets.forEach(ticket => { const parent = tickets.find(item => item.id === ticket.parentId); if (parent && parent.parentId === ticket.id) ticket.parentId = ''; });
   hdState.tickets = tickets.sort(hdProveQueueByCreated);
+  // A loop at any depth loses the link that closes it (hdIsAncestorOf reads hdState.tickets).
+  hdState.tickets.forEach(ticket => { const parent = hdTicketById(ticket.parentId); if (parent && hdIsAncestorOf(ticket.id, parent)) ticket.parentId = ''; });
   const sent = Array.isArray(work.order) ? work.order.filter((id, index, list) => ids.includes(id) && list.indexOf(id) === index) : [];
   prove.order = [...sent, ...hdState.tickets.map(ticket => ticket.id).filter(id => !sent.includes(id))];
   const interrupt = work.interrupt && typeof work.interrupt === 'object' ? work.interrupt : {};
@@ -12762,7 +12772,7 @@ function hdProveQueueTicketView(ticket) {
   const levels = ['1', '2', '3'].map(value => [value, HD_IMPACT_LABELS[value]]);
   // By INC number, which says nothing about the tickets (created order would
   // put the oldest ticket first).
-  const parents = hdState.tickets.filter(item => item.id !== ticket.id && item.parentId !== ticket.id).sort((a, b) => String(a.number).localeCompare(String(b.number)));
+  const parents = hdState.tickets.filter(item => item.id !== ticket.id && !hdIsAncestorOf(ticket.id, item)).sort((a, b) => String(a.number).localeCompare(String(b.number)));
   const parent = ticket.parentId ? hdTicketById(ticket.parentId) : null;
   const children = hdState.tickets.filter(item => item.parentId === ticket.id);
   const replies = ticket.conversation.length ? `<div class="card"><div class="card-header" ${HD_PROVE_HEADER}><strong>Ticket replies</strong></div><div class="card-body hd-note-list">${ticket.conversation.map(reply => `<div><strong>${hdEsc(reply.from)} · ${hdEsc(reply.role)}</strong><p>${hdEsc(reply.text)}</p></div>`).join('')}</div></div>` : '';
@@ -13726,6 +13736,7 @@ const HD_PROVE_NOTICES = {
   'save-failed': 'Your work wasn\'t saved. Your work is still here. Check your connection, then press Submit.',
   unconfirmed: 'Your course page didn\'t confirm it has your work. Your work is still here. Make sure you\'re signed in on your course page, then press Submit.',
   'stale-draft': 'Nothing was sent.',
+  'check-unanswered': 'Your course page didn’t reply to the attempt check, so nothing was sent. Your work is still here. Press Submit to try again.',
 };
 function hdPortalOrigin() {
   return ['127.0.0.1', 'localhost'].includes(location.hostname) ? `${location.protocol}//${location.hostname}:8768` : location.origin;
@@ -13887,28 +13898,32 @@ function hdProveFreshLog(returnedAt) {
   return true;
 }
 function hdProveApply(reply) {
-  const wasLocked = hdProveLocked();
+  // Held (pending) and submitted draw differently, so a move between them redraws too.
+  const lockView = () => `${hdProveLocked()}|${hdProvePending()}`;
+  const wasLocked = lockView();
   hdProveServer.sending = false;
   if (reply.status) hdProveServer.status = reply.status;
   else if (hdProveServer.status === 'checking') hdProveServer.status = 'unknown';
-  hdProveServer.notice = hdProveLocked() || !reply.reason ? '' : HD_PROVE_NOTICES[reply.reason] || HD_PROVE_NOTICES.unconfirmed;
+  hdProveServer.notice = hdProveSubmitted() || !reply.reason ? '' : HD_PROVE_NOTICES[reply.reason] || HD_PROVE_NOTICES.unconfirmed;
   const returnedAt = reply.status === 'returned' ? reply.returnedAt || (reply.lastWork && reply.lastWork.completedAt) : '';
   const cleared = hdProveFreshLog(returnedAt);
   const prefilled = reply.status === 'returned' && reply.lastWork && hdProvePrefill(reply.lastWork);
-  // Saved so a reload with no course page to ask still knows it was submitted.
+  // Saved so a reload holds the lab while its status check runs (hdProvePending).
   if (reply.status && hdState.prove) {
     hdState.prove.waiting = reply.status === 'waiting';
     if (reply.status === 'waiting' || reply.status === 'passed') delete hdState.prove.editedAt;
     hdSave();
   }
-  if (prefilled || cleared || hdProveLocked() !== wasLocked) render(); else hdProveSyncSubmit();
+  if (prefilled || cleared || lockView() !== wasLocked) render(); else hdProveSyncSubmit();
 }
 function hdProveSubmit() {
   if (hdProveLocked() || hdProveServer.sending || hdProveServer.status === 'checking' || hdProveMissing().length || Object.keys(hdProveRefused).length) return;
+  const work = hdProvePackage();
   hdProveServer.sending = true;
   hdProveServer.notice = '';
-  hdProveSyncSubmit();
-  hdProveAsk('mnt-prove-submit', { work:hdProvePackage() }, hdProveApply);
+  // Redrawn held: the controls are off until the course page answers.
+  hdProveQueueRender();
+  hdProveAsk('mnt-prove-submit', { work }, hdProveApply);
 }
 // The Submit button. The attempt number is asked of the course page at the
 // click, so it is the server's, never this browser's. Cancel sends no work.
@@ -13923,6 +13938,8 @@ function hdProveSubmitClick() {
     // This page has only now heard of the return, and its action log was just
     // cleared: sending would give the instructor an attempt with no actions.
     if (hdState.prove.freshFor !== fresh) hdProveServer.notice = HD_PROVE_NOTICES['stale-draft'];
+    // No answer in time: only the check failed, no work was sent, and Submit is on again.
+    else if (reply.reason === 'unconfirmed' && !hdProveSubmitted()) hdProveServer.notice = HD_PROVE_NOTICES['check-unanswered'];
     hdProveSyncSubmit();
     // A reason means the send could not work either (the note says why).
     if (reply.reason || hdState.prove.freshFor !== fresh || hdProveLocked() || !hdProveSubmitState().enabled) return;
@@ -14016,7 +14033,7 @@ function hdProveSyncSubmit() {
 }
 function hdProveSubmitCard() {
   if (hdProveServer.status === 'passed') return '<p role="status"><strong>Reviewed by your instructor</strong> Your course page has the result.</p>';
-  if (hdProveLocked()) return '<p role="status"><strong>Submitted for faculty review</strong> Your instructor has your work. This page only shows this browser\'s copy.</p>';
+  if (hdProveSubmitted()) return '<p role="status"><strong>Submitted for faculty review</strong> Your instructor has your work. This page only shows this browser’s copy.</p>';
   const state = hdProveSubmitState();
   return `<button id="hd-prove-submit" class="btn btn-primary" onclick="hdProveSubmitClick()" ${state.enabled ? '' : `disabled aria-disabled="true" style="${hdProveSubmitOffStyle()}"`}>${hdEsc(state.label)}</button><p id="hd-prove-submit-note" class="muted" role="status"${hdProveQueue() ? ' style="max-height:6em;overflow-y:auto;margin:0"' : ''}>${hdEsc(state.note)}</p>`;
 }
@@ -14149,11 +14166,13 @@ window.hdProveText=hdProveText; window.hdProvePackage=hdProvePackage; window.hdP
 // Opening an evidence screen is recorded once per screen. Each load asks the
 // portal for this attempt's status on the server.
 if (HD_PROVE) {
-  // A Prove It already waiting for its grade is not opened again.
-  // The saved mark covers a reload with the course page closed or signed out.
+  // A Prove It already waiting for its grade is not opened again. Only the
+  // server's answer shows the pop-up: this browser's saved mark can be stale
+  // (the attempt may have been returned since), so a check with no answer
+  // shows the lab, held (hdProvePending) until then, with its note instead.
   if (!HD_PROVE.blocked) hdProveAsk('mnt-prove-status', {}, reply => {
     hdProveApply(reply);
-    if (hdState.prove.waiting) hdSubmittedNotice();
+    if (reply.status === 'waiting') hdSubmittedNotice();
   });
   const HD_PROVE_EVIDENCE_ROUTES = {
     'helpdesk/directory':'User Directory', 'helpdesk/active-directory':'Active Directory', 'helpdesk/windows':'Windows Desktop',
@@ -14166,9 +14185,16 @@ if (HD_PROVE) {
   if (HD_PROVE.shift.servers) Object.assign(HD_PROVE_EVIDENCE_ROUTES, { 'helpdesk/server-services':'Services', 'helpdesk/server-events':'Server event logs' });
   if (Array.isArray(HD_PROVE.shift.changes) && HD_PROVE.shift.changes.length) HD_PROVE_EVIDENCE_ROUTES['helpdesk/change-log'] = 'Change log';
   if (hdMonitoringShift()) HD_PROVE_EVIDENCE_ROUTES['helpdesk/monitoring'] = 'Monitoring';
+  // On a returned or held attempt, the screen the page loads on is not an
+  // opening, nor are its redraws (the status check's answer redraws it), or a
+  // reload alone would count as new work. Every other screen is, and so is
+  // that one after the first move. A first attempt records it as usual.
+  let hdProveLoadRoute = typeof location !== 'undefined' ? String(location.hash || '').replace(/^#\//, '') : '';
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') window.addEventListener('hashchange', () => { hdProveLoadRoute = ''; });
+  const hdProveReloadScreen = route => route === hdProveLoadRoute && !!(hdState.prove && (hdState.prove.freshFor || hdState.prove.waiting));
   Object.entries(HD_PROVE_EVIDENCE_ROUTES).forEach(([route, label]) => {
     const view = VIEWS[route];
-    if (typeof view === 'function') VIEWS[route] = (...args) => { hdProveOpened(`screen:${route}`, label); return view(...args); };
+    if (typeof view === 'function') VIEWS[route] = (...args) => { if (!hdProveReloadScreen(route)) hdProveOpened(`screen:${route}`, label); return view(...args); };
   });
   // A queue shift: the dashboard is the queue (the dashboard would list the
   // tickets by internal id). A ticket waiting to arrive is checked now and

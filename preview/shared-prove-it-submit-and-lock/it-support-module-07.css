@@ -1,9 +1,0 @@
-/* Module 6 (IT Help Desk, key its-07). The page's shell, Module Home, player
- * and screens are the shared engine's (it-support-learn-engine.css, hdl-),
- * and the reference table is Module 2's (its10-table). Here: what only
- * Module 6's diagrams have, scoped with its07-: the red strips and the
- * malware box. Loaded after it-support-module-01.css and
- * it-support-learn-engine.css. */
-
-/* Diagrams: the "never" strips and the malware box, outlined in red. */
-.its01-dg-box.its07-dg-warn { fill: #fef2f2; stroke: #dc2626; stroke-width: 2.5; }
