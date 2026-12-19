@@ -68,55 +68,55 @@ const MODULE_SEVEN_QUIZ_BANKS = [
     questions: [
       {
         id: 'm07-q-auth-1',
-        prompt: "An incoming message has a From header showing \"support@company.example\" but the Return-Path is \"bounce@companyy-support.example\". SPF passes. What is the correct interpretation?",
+        prompt: 'A message shows From: support@company.example, but its Return-Path is bounce@companyy-support.example. The header says SPF passed. What did that SPF pass actually check?',
         options: [
-          { id: 'a', text: 'SPF pass proves the message is from support@company.example.' },
-          { id: 'b', text: 'SPF authenticates only the envelope sender (companyy-support.example); it does not align with or validate the displayed From domain.' },
-          { id: 'c', text: 'The typo in the Return-Path indicates a minor administrative error, not a security concern.' },
-          { id: 'd', text: 'Mismatched From and Return-Path domains are normal for external email.' },
+          { id: 'a', text: 'That companyy-support.example allows the server that sent it.' },
+          { id: 'b', text: 'That support@company.example really wrote and sent the message.' },
+          { id: 'c', text: 'That the message body was not changed after it was sent.' },
+          { id: 'd', text: 'That the visible From domain matches the Return-Path domain.' },
         ],
-        correctId: 'b',
-        feedbackCorrect: "SPF validates the mailserver identity, not the visible From address. DMARC alignment requires both SPF and DKIM to pass AND the domain to match. A lookalike envelope domain is a classic phishing pattern.",
-        feedbackIncorrect: "SPF authenticates the envelope sender (MAIL FROM) using the Return-Path domain. The visible From is a separate header that may not match. That mismatch is a red flag.",
+        correctId: 'a',
+        feedbackCorrect: 'Right. SPF checks the envelope sender (Return-Path) domain, here the lookalike companyy-support.example. It says nothing about the visible From address.',
+        feedbackIncorrect: 'SPF checks the domain of the envelope sender, which is the Return-Path, not the From address the reader sees. Checking for changes is DKIM; comparing with the From is DMARC alignment.',
       },
       {
         id: 'm07-q-auth-2',
-        prompt: "A message passes SPF and DKIM but fails DMARC because the DKIM-signed domain does not match the From header domain. What does this indicate?",
+        prompt: 'SPF passes for mailer.example, DKIM is validly signed by mailer.example, and the visible From is billing@company.example. DMARC fails. Why?',
         options: [
-          { id: 'a', text: 'The message is definitely legitimate; all three checks passed.' },
-          { id: 'b', text: 'DMARC alignment failure means the message signed by one domain but claims to be from a different domain--a sign of misalignment or spoofing.' },
-          { id: 'c', text: 'DMARC failures are never a concern if the message appears to come from inside the organization.' },
-          { id: 'd', text: 'SPF and DKIM alone are sufficient to trust the message.' },
+          { id: 'a', text: 'Both checks passed, so the DMARC result must be a system error.' },
+          { id: 'b', text: 'DMARC only looks at whether a DKIM signature exists at all.' },
+          { id: 'c', text: 'Neither passing check was for the domain in the visible From.' },
+          { id: 'd', text: 'DMARC always fails for mail sent from outside the organization.' },
         ],
-        correctId: 'b',
-        feedbackCorrect: "DMARC requires both SPF and DKIM to be aligned with the visible From domain. When the DKIM domain differs from the From domain, the message fails alignment--a reliable indicator of forwarding, compromise, or spoofing.",
-        feedbackIncorrect: "Alignment failures indicate the message's actual origin does not match its claimed identity. This is a critical difference from a pass.",
+        correctId: 'c',
+        feedbackCorrect: 'Correct. DMARC needs SPF or DKIM to pass for a domain that aligns with the visible From. Both passed for mailer.example, not company.example, so nothing aligned.',
+        feedbackIncorrect: 'DMARC asks whether a passing SPF or DKIM result belongs to the same domain the reader sees in From. Compare the domains: mailer.example versus company.example.',
       },
       {
         id: 'm07-q-auth-3',
-        prompt: "You are reviewing a message with a high-urgency claim (\"Your account will close in 2 hours\"). SPF and DMARC both fail. What should be your first action?",
+        prompt: 'A message warns "Your mailbox closes in 2 hours" and asks the user to sign in through a link. SPF and DMARC both fail for the From domain. What is the best next step?',
         options: [
-          { id: 'a', text: 'Trust the message because high urgency is typical of legitimate operational alerts.' },
-          { id: 'b', text: 'Examine the actual recipient, sender domain alignment, and authentication status before trusting any claim in the message.' },
-          { id: 'c', text: 'Forward the message to the claimed sender to verify it.' },
-          { id: 'd', text: 'Treat urgency as a sufficient signal to act immediately.' },
+          { id: 'a', text: 'Treat the deadline as real and help the user sign in quickly.' },
+          { id: 'b', text: 'Reply to the sender and ask them to confirm they sent it.' },
+          { id: 'c', text: 'Close it as spam, since failed checks prove it is malicious.' },
+          { id: 'd', text: 'Treat it as suspicious and check the sender, link, and delivery.' },
         ],
-        correctId: 'b',
-        feedbackCorrect: "Urgency is a social-engineering tactic. Failed SPF and DMARC are technical red flags. Always prioritize authentication alignment and sender identity over message tone.",
-        feedbackIncorrect: "Phishing messages deliberately use urgency and authority to bypass rational decision-making. Authentication alignment is the objective signal.",
+        correctId: 'd',
+        feedbackCorrect: 'Correct. Urgency is meant to rush the reader, and failed checks are a warning. Slow down and gather the evidence before deciding.',
+        feedbackIncorrect: 'Urgent wording is a pressure tactic, not a reason to act fast. Failed checks are a red flag, not proof on their own, and replying to the sender trusts the message you are testing.',
       },
       {
         id: 'm07-q-auth-4',
-        prompt: "A message from an external partner passes all email authentication checks (SPF, DKIM, DMARC aligned). What is the next analysis step?",
+        prompt: 'A message from a long-time supplier passes SPF, DKIM, and DMARC for the supplier\'s real domain. It asks finance to change the supplier\'s bank details. What does the passing result tell you?',
         options: [
-          { id: 'a', text: 'The message is completely safe; no further analysis is needed.' },
-          { id: 'b', text: 'Authentication confirms the message came from the claimed domain, but you must still inspect the actual content, links, and attachments for legitimacy.' },
-          { id: 'c', text: 'Assume the message is definitely from the partner even if the content seems unusual.' },
-          { id: 'd', text: 'Authentication replaces the need to examine the message body.' },
+          { id: 'a', text: 'The supplier sent it, so finance can safely make the change.' },
+          { id: 'b', text: 'It came from the supplier\'s domain; the request still needs checking.' },
+          { id: 'c', text: 'Nothing, because authentication results are always faked.' },
+          { id: 'd', text: 'Its link was scanned and approved by the supplier\'s server.' },
         ],
         correctId: 'b',
-        feedbackCorrect: "Authentication confirms origin, not intent. A legitimate domain can be compromised or spoofed at the application level. Inspect content, links (their actual targets vs. display text), and attachments.",
-        feedbackIncorrect: "Authentication is one layer. Content inspection is the next. A legitimate sender's account can be compromised.",
+        feedbackCorrect: 'Correct. A pass shows the mail came through that domain. A supplier account can be taken over and still pass every check, so the request needs separate verification.',
+        feedbackIncorrect: 'Authentication shows which domain the message came from, not whether the person or request is genuine. A taken-over account passes every check.',
       },
     ],
   },
@@ -126,55 +126,55 @@ const MODULE_SEVEN_QUIZ_BANKS = [
     questions: [
       {
         id: 'm07-q-art-1',
-        prompt: "A phishing message includes a button labeled \"Verify Account\" that displays \"support.company.example\" when you hover over it. The defanged target is \"hxxps[://]support-verify[.]net/login\". What should you report?",
+        prompt: 'A button reads "Verify Account" and shows support.company.example. Your defanged copy of its target is hxxps[://]support-verify[.]net/login. What should your note say?',
         options: [
-          { id: 'a', text: 'The message is safe because the button text matches a trusted domain.' },
-          { id: 'b', text: 'The displayed text is a decoy; the actual target is a typosquatted domain different from support.company.example. This is a credential-phishing artifact.' },
-          { id: 'c', text: 'The defanging process proves the link is malicious.' },
-          { id: 'd', text: 'Users should click the link to verify it before deciding.' },
+          { id: 'a', text: 'The link is safe because its visible text shows a company domain.' },
+          { id: 'b', text: 'The link is malicious because the address has been defanged.' },
+          { id: 'c', text: 'The real target is a different domain from the one it displays.' },
+          { id: 'd', text: 'The link should be opened in a normal browser to confirm it.' },
         ],
-        correctId: 'b',
-        feedbackCorrect: "The gap between displayed text and actual href is a classic phishing technique. Defanging (replacing hxxps, [.], etc.) is a presentation tool to prevent accidental clicks, not proof of maliciousness--context does.",
-        feedbackIncorrect: "Phishing URLs are hidden behind legitimate-looking display text. Always compare the displayed text to the defanged actual target.",
+        correctId: 'c',
+        feedbackCorrect: 'Correct. The visible text is only a label; the target is support-verify.net. Defanging is just how you wrote it safely; it proves nothing by itself.',
+        feedbackIncorrect: 'Compare the label with the real target. Defanging is a safety habit you applied, not evidence, and opening the link outside a sandbox is unsafe.',
       },
       {
         id: 'm07-q-art-2',
-        prompt: "An HTML attachment contains JavaScript that, when opened in a browser sandbox, attempts to resolve a domain and open a TLS connection to an IP not in your baseline. What does this indicate?",
+        prompt: 'In the approved sandbox, an HTML attachment looks up a domain and opens a TLS connection to an IP address. What can you write in the case?',
         options: [
-          { id: 'a', text: 'HTML attachments are always safe; they cannot perform network actions.' },
-          { id: 'b', text: 'The JavaScript behavior (domain resolution and connection attempt) indicates the attachment is designed to interact with an external system, not a user credential form.' },
-          { id: 'c', text: 'Sandbox results are unreliable; the attachment is definitely benign.' },
-          { id: 'd', text: 'The attachment is safe because it only resolves a domain and does not download a file.' },
+          { id: 'a', text: 'The file is harmless, because it did not download another file.' },
+          { id: 'b', text: 'The user opened this file on their own laptop and was compromised.' },
+          { id: 'c', text: 'Sandbox results cannot be used as evidence in a case note.' },
+          { id: 'd', text: 'When opened, the file tries to reach that external domain.' },
         ],
-        correctId: 'b',
-        feedbackCorrect: "Artifact behavior in a sandbox is observable. Domain resolution + TLS connection = the attachment is trying to reach an external server, consistent with credential theft (exfiltration) or malware download.",
-        feedbackIncorrect: "Sandboxed behavior is reliable evidence of intent. A benign HTML form would not attempt external network connections.",
+        correctId: 'd',
+        feedbackCorrect: 'Correct. Record the behavior you observed. It shows what the file tries to do, not whether the user opened it on their own device.',
+        feedbackIncorrect: 'Sandbox behavior is valid evidence of what the file does. It does not show what happened on the user\'s computer; that needs device or network records.',
       },
       {
         id: 'm07-q-art-3',
-        prompt: "You compare an HTML attachment hash (SHA-256: aaa...) against threat-intelligence databases and find no matches. What can you conclude?",
+        prompt: 'An attachment\'s SHA-256 hash has no match in your threat intelligence sources. What does that tell you?',
         options: [
-          { id: 'a', text: 'The attachment is benign because the hash is not in threat-intelligence databases.' },
-          { id: 'b', text: 'The hash has not been seen before in public databases, but the attachment may still be malicious based on its behavior, content, and context.' },
-          { id: 'c', text: 'Hash lookups prove the attachment is safe.' },
-          { id: 'd', text: 'The attachment is definitely new malware.' },
+          { id: 'a', text: 'The file is safe, because known malware would have matched.' },
+          { id: 'b', text: 'Only that this exact file has not been reported before.' },
+          { id: 'c', text: 'The file is new malware, because unknown hashes are bad.' },
+          { id: 'd', text: 'The hash was calculated wrongly and must be redone.' },
         ],
         correctId: 'b',
-        feedbackCorrect: "First-seen hashes are common for targeted or freshly created phishing. Lack of a known-malicious signature does not prove benignity. Behavior (sandbox analysis) and context (authentication, delivery) are more reliable.",
-        feedbackIncorrect: "Hash databases cover known malware. New or targeted phishing will have unknown hashes. Never rely on hash lookups alone.",
+        feedbackCorrect: 'Correct. No match means "not seen before", nothing more. New or targeted files often have unknown hashes, so judge them by behavior and context.',
+        feedbackIncorrect: 'A hash lookup only finds files already reported. No match proves neither safety nor danger.',
       },
       {
         id: 'm07-q-art-4',
-        prompt: "A message contains an attachment labeled \"Invoice.pdf\" but the MIME type is \"text/html\". When inspected, the file contains JavaScript. What should you flag?",
+        prompt: 'An attachment named Invoice.pdf turns out to contain HTML with script inside. What should you flag?',
         options: [
-          { id: 'a', text: 'The filename and MIME type mismatch is a critical red flag indicating a masqueraded file type.' },
-          { id: 'b', text: 'PDF files can contain HTML and JavaScript; this is normal.' },
-          { id: 'c', text: 'The filename determines the file type; MIME headers are irrelevant.' },
-          { id: 'd', text: 'JavaScript in an attachment proves it is definitely malicious.' },
+          { id: 'a', text: 'A file posing as a PDF, a common way to trick the reader.' },
+          { id: 'b', text: 'Nothing, since PDF files normally contain HTML and script.' },
+          { id: 'c', text: 'A damaged PDF that the user\'s reader will fail to open.' },
+          { id: 'd', text: 'Proof that the sender\'s mail account has been taken over.' },
         ],
         correctId: 'a',
-        feedbackCorrect: "Filename/MIME mismatch is a classic evasion tactic. An HTML file labeled .pdf will execute in a browser environment, not a PDF reader. This is a strong indicator of masquerading.",
-        feedbackIncorrect: "MIME type is the real file type. A .pdf label on an HTML file with JavaScript is suspicious behavior designed to bypass user assumptions.",
+        feedbackCorrect: 'Correct. The name says PDF but the content is HTML with script: the file is pretending to be another type, a common phishing trick.',
+        feedbackIncorrect: 'Compare the file name with its real content. A name that hides the true file type is a deliberate trick; it says nothing about the sender\'s account.',
       },
     ],
   },
@@ -184,55 +184,55 @@ const MODULE_SEVEN_QUIZ_BANKS = [
     questions: [
       {
         id: 'm07-q-trace-1',
-        prompt: "Message trace shows one copy of a suspicious phishing message delivered to acct-63, but a second copy addressed to acct-82 was rejected at the gateway before delivery. What is the correct scope of exposed users?",
+        prompt: 'Message trace shows one copy delivered to acct-15\'s inbox. The copy addressed to acct-27 was rejected at the gateway. Who was exposed?',
         options: [
-          { id: 'a', text: 'Both acct-63 and acct-82 were exposed because the message was sent to both.' },
-          { id: 'b', text: 'Only acct-63 was exposed; acct-82 did not receive the message and cannot have acted on it.' },
-          { id: 'c', text: 'Neither account was exposed because the second copy was blocked.' },
-          { id: 'd', text: 'The trace is unreliable; assume all recipients received the message.' },
+          { id: 'a', text: 'Both, because the attacker addressed the message to both.' },
+          { id: 'b', text: 'Only acct-15, because only that copy reached a mailbox.' },
+          { id: 'c', text: 'Neither, because the gateway caught one of the copies.' },
+          { id: 'd', text: 'Unknown, because trace cannot show delivery results.' },
         ],
         correctId: 'b',
-        feedbackCorrect: "Message trace distinguishes delivery outcome. A blocked/quarantined copy never reached the inbox. Exposure scope is determined by delivery, not attempted delivery. Gateway blocks are a success.",
-        feedbackIncorrect: "Trace outcomes matter: delivered = exposed, blocked = protected, quarantined = reviewed by security. Do not conflate sending intent with actual delivery.",
+        feedbackCorrect: 'Correct. Exposure follows delivery. acct-27\'s copy never arrived, so the gateway block protected that user.',
+        feedbackIncorrect: 'Addressing a message is only an attempt. Look at each copy\'s delivery outcome: delivered means exposed, blocked means it never arrived.',
       },
       {
         id: 'm07-q-trace-2',
-        prompt: "A message was delivered to 47 recipients at 10:15 UTC. Trace shows all deliveries marked \"Inbox\". At 10:18, a third-party reports the message as phishing. What is the most accurate risk statement?",
+        prompt: 'A message reached 47 inboxes at 10:15. At 10:18 someone reports it as phishing. Which statement is accurate right now?',
         options: [
-          { id: 'a', text: 'All 47 users are compromised because they all received the message.' },
-          { id: 'b', text: '47 users were exposed to the message; actual compromise depends on individual user action (click, credential entry) and endpoint protection.' },
-          { id: 'c', text: 'No users are at risk because the message was reported quickly.' },
-          { id: 'd', text: 'Only the reporter is at risk.' },
+          { id: 'a', text: '47 users were exposed; whether any acted on it is not yet known.' },
+          { id: 'b', text: '47 users are compromised, because the message reached them all.' },
+          { id: 'c', text: 'No user is at risk, because the report came in three minutes.' },
+          { id: 'd', text: 'Only the person who reported it needs to be investigated.' },
         ],
-        correctId: 'b',
-        feedbackCorrect: "Delivery is exposure, not compromise. Outcome depends on user action. Rapid reporting and quarantine limit damage. Communicate exposure count, not assumed compromise.",
-        feedbackIncorrect: "Phishing messages can be delivered without the user interacting with them. Scope is measured by delivery, not by clicking or credential theft.",
+        correctId: 'a',
+        feedbackCorrect: 'Correct. Delivery means exposure, not compromise. Whether anyone clicked needs other evidence.',
+        feedbackIncorrect: 'Separate exposure (the message reached them) from interaction and compromise (what they did with it). A quick report does not undo delivery.',
       },
       {
         id: 'm07-q-trace-3',
-        prompt: "A malicious message was delivered to 200 users. You cannot determine how many actually opened it. What should you report as the scope?",
+        prompt: 'Trace confirms a malicious message was delivered to 200 mailboxes. You have no click, proxy, or sign-in data yet. What do you report as scope?',
         options: [
-          { id: 'a', text: 'Assume all 200 were compromised.' },
-          { id: 'b', text: 'Report the delivery scope (200 users exposed to the message) separately from the interaction scope (unknown; cannot determine from message trace alone).' },
-          { id: 'c', text: 'Report zero scope because you cannot confirm all opened it.' },
-          { id: 'd', text: 'Message trace includes open rates; use those to determine scope.' },
+          { id: 'a', text: '200 users compromised, to be safe until shown otherwise.' },
+          { id: 'b', text: 'Zero, because nobody has been shown to open the message.' },
+          { id: 'c', text: 'About half of them, since that is a typical open rate.' },
+          { id: 'd', text: '200 exposed by delivery; who opened or clicked is unknown.' },
         ],
-        correctId: 'b',
-        feedbackCorrect: "Be precise: delivery scope is known (200), interaction scope is not. Report what you know and what you cannot determine. Do not inflate scope by assuming action you cannot confirm.",
-        feedbackIncorrect: "Trace provides delivery status and some servers provide open/read status, but that is not universal. Stick to confirmed data.",
+        correctId: 'd',
+        feedbackCorrect: 'Correct. Report the confirmed delivery count and say plainly that interaction is not yet known.',
+        feedbackIncorrect: 'Trace confirms delivery, not interaction. Do not inflate scope to compromise, shrink it to zero, or guess a rate.',
       },
       {
         id: 'm07-q-trace-4',
-        prompt: "A message was delivered to 50 users, but trace shows it passed through a forwarding rule that may have distributed it to 200 more addresses on a shared mailbox. How should you scope the investigation?",
+        prompt: 'Trace shows 50 deliveries. One recipient\'s mailbox has a rule that may forward mail to a shared list of 200 addresses. How do you scope it?',
         options: [
-          { id: 'a', text: 'Assume all 250 addresses were exposed.' },
-          { id: 'b', text: 'Investigate the forwarding rule behavior and trace any forwarded copies separately; do not assume forwarding without evidence.' },
-          { id: 'c', text: 'Report only the 50 directly delivered addresses.' },
-          { id: 'd', text: 'Forwarding rules never expand exposure beyond direct delivery.' },
+          { id: 'a', text: 'Add all 250 addresses, since forwarding rules always run.' },
+          { id: 'b', text: 'Count only the 50, since forwarded copies are not your concern.' },
+          { id: 'c', text: 'Trace the forwarded copies to see which were delivered.' },
+          { id: 'd', text: 'Delete the rule and close the case without more tracing.' },
         ],
-        correctId: 'b',
-        feedbackCorrect: "Forwarding rules are a separate concern. Trace the rule and any forwarded copies independently. Do not speculate; investigate.",
-        feedbackIncorrect: "Forwarding can expand scope, but not every forwarding rule is triggered. Verify the behavior by checking the actual rule and any forwarded traces.",
+        correctId: 'c',
+        feedbackCorrect: 'Correct. Forwarded copies are their own records. Trace them instead of guessing how many were sent.',
+        feedbackIncorrect: 'A forwarding rule may or may not have run. Check the forwarded copies with trace rather than assuming either answer.',
       },
     ],
   },
@@ -242,55 +242,55 @@ const MODULE_SEVEN_QUIZ_BANKS = [
     questions: [
       {
         id: 'm07-q-corr-1',
-        prompt: "A QR-phishing invoice message is opened at 10:16 UTC. Network logs show a DNS query at 10:17 UTC resolving invoice-qr.example from the same device. A TLS connection at 10:17:37 connects to the resolved IP. What is the strongest claim?",
+        prompt: 'acct-15 opens a message at 10:16. At 10:17 the same device looks up shipping-notice.example, and at 10:17:40 it opens a TLS session to the IP that lookup returned. What is the strongest supported claim?',
         options: [
-          { id: 'a', text: 'The user opened the message and the network activity is unrelated coincidence.' },
-          { id: 'b', text: 'The sequence (open → DNS → TLS in 1-2 minutes from the same device) suggests the user interacted with a message artifact (link or attachment) that initiated the connection.' },
-          { id: 'c', text: 'DNS and TLS activity alone prove credential compromise.' },
-          { id: 'd', text: 'Timing alignment is not meaningful because multiple activities happen on a device throughout the day.' },
+          { id: 'a', text: 'The password was stolen, because the device reached the site.' },
+          { id: 'b', text: 'The device likely followed the link; password theft is unproven.' },
+          { id: 'c', text: 'The events are unrelated, because devices make many lookups.' },
+          { id: 'd', text: 'The message was harmless, because the session was encrypted.' },
         ],
         correctId: 'b',
-        feedbackCorrect: "Tight timing (minutes, same device), matching destinations (email artifact domain, DNS answer, TLS SNI), and sequence (open → lookup → connect) form a coherent chain. This is cross-source correlation.",
-        feedbackIncorrect: "Correlation requires alignment across multiple signals: timing, device, user, and destination. A single match is not proof.",
+        feedbackCorrect: 'Correct. Same device, tight timing, matching destination, sensible order: a strong chain. It still shows only that the device reached the site.',
+        feedbackIncorrect: 'Line up device, timing, destination, and order. Here they all agree, but network records cannot show what was typed on the page.',
       },
       {
         id: 'm07-q-corr-2',
-        prompt: "An invoice attachment's QR redirect reaches invoice-qr.example. DNS resolves that domain to 203.0.113.88. A TLS session connects to 203.0.113.88 with SNI invoice-qr.example. What does this chain demonstrate?",
+        prompt: 'A message links to pay-portal.example. DNS on the user\'s device resolves it to 198.51.100.7, then a TLS session goes to 198.51.100.7 with SNI pay-portal.example. What does this chain show?',
         options: [
-          { id: 'a', text: 'The shared domain and IP prove the artifact works as designed.' },
-          { id: 'b', text: 'The domain, IP, and SNI alignment indicates the artifact successfully reached its intended destination; this supports a credential-phishing or malware-download hypothesis.' },
-          { id: 'c', text: 'IP addresses alone are sufficient to determine intent.' },
-          { id: 'd', text: 'The chain proves the user was compromised.' },
+          { id: 'a', text: 'The device reached the destination named in the message.' },
+          { id: 'b', text: 'The user typed a password into the page at that address.' },
+          { id: 'c', text: 'The IP address alone proves who runs the website.' },
+          { id: 'd', text: 'Nothing, because encrypted sessions cannot be linked.' },
         ],
-        correctId: 'b',
-        feedbackCorrect: "Domain→IP→TLS SNI alignment shows the artifact is intentionally designed to reach that server. This does not prove compromise, but it proves the artifact's purpose.",
-        feedbackIncorrect: "Alignment of email artifacts with network sessions is the signal. User action (whether they clicked or not) is a separate question.",
+        correctId: 'a',
+        feedbackCorrect: 'Correct. Domain, DNS answer, and SNI agree, so the device reached that destination. What happened on the page is still unknown.',
+        feedbackIncorrect: 'Encryption hides content, not destination. The matching domain, IP, and SNI link the session to the link; they do not show typing or ownership.',
       },
       {
         id: 'm07-q-corr-3',
-        prompt: "An email has a URL to example.com. A DNS lookup at the same time resolves example.com to 198.51.100.42. Later, a TLS session connects to 203.0.113.77 (a different IP). What can you conclude?",
+        prompt: 'A message links to promo-site.example. DNS resolves it to 198.51.100.42, but the only TLS session afterward goes to 203.0.113.77, and no redirect is recorded. What is the best conclusion?',
         options: [
-          { id: 'a', text: 'The DNS and TLS are part of the email artifact attack chain.' },
-          { id: 'b', text: 'The different destination IPs indicate these may be unrelated activities; do not assume they form a chain without additional context.' },
-          { id: 'c', text: 'IP mismatch proves no correlation.' },
-          { id: 'd', text: 'All network activity on the device must be attributed to the email.' },
+          { id: 'a', text: 'The session is part of the chain because the timing is close.' },
+          { id: 'b', text: 'The mismatch proves the user never clicked the link.' },
+          { id: 'c', text: 'Every connection from the device that hour came from it.' },
+          { id: 'd', text: 'The session may be separate; the destinations do not match.' },
         ],
-        correctId: 'b',
-        feedbackCorrect: "A DNS result that does not match the TLS destination breaks the chain unless there is explanation (redirect, secondary server, etc.). Always verify destination alignment.",
-        feedbackIncorrect: "Cross-source correlation requires matching destinations, not just similar timing. Misaligned destinations indicate separate activities.",
+        correctId: 'd',
+        feedbackCorrect: 'Correct. Timing alone is not enough. With different IPs and no redirect to explain it, treat the session as possibly unrelated.',
+        feedbackIncorrect: 'A chain needs a matching destination, not just close timing. A mismatch weakens the link; it does not prove the opposite either.',
       },
       {
         id: 'm07-q-corr-4',
-        prompt: "You see a TLS connection to 203.0.113.88 at 10:18 UTC. You also see an email with a defanged URL to that IP at 10:15 UTC on the same device. No DNS query is logged. What is the most accurate statement?",
+        prompt: 'A message containing a link written as a bare IP address, https://203.0.113.88/, is opened at 10:15. At 10:18 the same device opens TLS to 203.0.113.88. No DNS query is logged. What is accurate?',
         options: [
-          { id: 'a', text: 'The missing DNS query breaks the chain; the TLS connection must be unrelated.' },
-          { id: 'b', text: 'The TLS connection and email artifact destination align, suggesting the artifact may have been opened and reached its target. The missing DNS query could indicate a cached result or direct IP use.' },
-          { id: 'c', text: 'Missing DNS means the connection never happened.' },
-          { id: 'd', text: 'DNS queries are always logged; the absence proves tampering.' },
+          { id: 'a', text: 'With no DNS record, the session cannot be tied to the message.' },
+          { id: 'b', text: 'The missing record proves someone deleted the DNS logs.' },
+          { id: 'c', text: 'The chain still fits; a bare IP link needs no DNS lookup.' },
+          { id: 'd', text: 'The session never happened, since all connections use DNS.' },
         ],
-        correctId: 'b',
-        feedbackCorrect: "DNS lookups are cached by devices, proxies, and networks. A missing DNS log does not break the chain if the IP matches and timing aligns. Look for destination alignment.",
-        feedbackIncorrect: "DNS caching and logging gaps are normal. Do not require DNS logs to corroborate a TLS connection; IP and timing alignment can be sufficient.",
+        correctId: 'c',
+        feedbackCorrect: 'Correct. A link to a bare IP address needs no lookup, and devices also cache answers. Device, timing, and destination still line up.',
+        feedbackIncorrect: 'A missing DNS record does not break a chain by itself. Bare IP links need no lookup, and cached answers skip it too.',
       },
     ],
   },
@@ -300,55 +300,55 @@ const MODULE_SEVEN_QUIZ_BANKS = [
     questions: [
       {
         id: 'm07-q-scope-1',
-        prompt: "A phishing message was delivered to 500 users, but trace and engagement data show only 5 users opened it and 1 clicked a link. What is the correct scope for containment response?",
+        prompt: 'A phishing message reached 500 inboxes. Click logs show one user, acct-27, clicked the link. What is the proportionate first response?',
         options: [
-          { id: 'a', text: 'Disable all 500 accounts because they all received the message.' },
-          { id: 'b', text: 'Isolate and investigate the 1 user who clicked, reset their session, then search for indicators of the artifact on other systems.' },
-          { id: 'c', text: 'Take no action because only 1 out of 500 is a low percentage.' },
-          { id: 'd', text: 'Contact all 500 users individually to confirm they are safe.' },
+          { id: 'a', text: 'Disable all 500 accounts until each user is interviewed.' },
+          { id: 'b', text: 'Take no action, since one click in 500 is a low rate.' },
+          { id: 'c', text: 'Investigate acct-27 and its device; remove remaining copies.' },
+          { id: 'd', text: 'Email all 500 users and ask whether they feel safe.' },
         ],
-        correctId: 'b',
-        feedbackCorrect: "Response scales to proven exposure and interaction. 1 click = 1 confirmed interaction point. Investigate that user and trace known-bad indicators. Notifying 500 users is alerting; containing 1 is proportionate.",
-        feedbackIncorrect: "Proportionality avoids overreaction (locking 500 accounts for 1 click) and under-reaction (ignoring the click). Match response to confirmed exposure.",
+        correctId: 'c',
+        feedbackCorrect: 'Correct. Act on the confirmed click, and remove the other copies so nobody else clicks. Mass disabling would disrupt the business without evidence.',
+        feedbackIncorrect: 'Match the action to the confirmed layer: one user interacted, 500 were exposed. Neither overreact nor ignore the click.',
       },
       {
         id: 'm07-q-scope-2',
-        prompt: "Analysis shows a phishing message reached acct-63 on ws-517 and the user opened it, but trace blocked an identical copy before it was delivered to acct-82. What should the containment decision be?",
+        prompt: 'A message reached acct-40 on ws-140 and was opened. The identical copy to acct-41 was blocked at the gateway. What should the containment focus be?',
         options: [
-          { id: 'a', text: 'Disable both acct-63 and acct-82 because both were targeted.' },
-          { id: 'b', text: 'Focus on acct-63 and ws-517 (confirmed exposure); document the blocked copy as evidence of scope and continued threat.' },
-          { id: 'c', text: 'Reset only acct-82 because acct-63 likely has no risk.' },
-          { id: 'd', text: 'Archive the message and close the case.' },
+          { id: 'a', text: 'acct-40 and ws-140; record the blocked copy in the case.' },
+          { id: 'b', text: 'acct-41 only, since the attacker clearly targeted that user.' },
+          { id: 'c', text: 'Both accounts, because both were targeted by the sender.' },
+          { id: 'd', text: 'Neither; archive it, since one of the copies was blocked.' },
         ],
-        correctId: 'b',
-        feedbackCorrect: "Deliver confirmed exposure to action. acct-63 was exposed; acct-82 was protected by the gateway. Scope response to confirmed impact while documenting the broader campaign.",
-        feedbackIncorrect: "Do not punish users whose messages were blocked. Focus resources on those actually exposed.",
+        correctId: 'a',
+        feedbackCorrect: 'Correct. acct-40 was exposed and interacted; acct-41 never received it. Note the blocked copy as part of the campaign.',
+        feedbackIncorrect: 'Focus on the account and device the evidence shows were reached. A blocked copy needs no account action, but it belongs in the case record.',
       },
       {
         id: 'm07-q-scope-3',
-        prompt: "A website compromise leads to malware being served to 10,000 visitors, but your organization only sent 12 employees to that site. What is the appropriate scope for your incident response?",
+        prompt: 'An outside news website served malware to about 10,000 visitors. Your proxy logs show 12 employees visited it during that time. What is your organization\'s scope?',
         options: [
-          { id: 'a', text: 'Respond as if the entire organization (10,000+) is compromised.' },
-          { id: 'b', text: 'Focus on the 12 employees: review their endpoint activity for malware signatures, inspect their network activity, and monitor their sessions.' },
-          { id: 'c', text: 'No response is needed because the site was external.' },
-          { id: 'd', text: 'Assume all 10,000 visitors including external customers were compromised by your organization.' },
+          { id: 'a', text: 'All 10,000 visitors, since the site served all of them malware.' },
+          { id: 'b', text: 'The 12 employees and their devices, checked for infection.' },
+          { id: 'c', text: 'None, because the compromised website belongs to others.' },
+          { id: 'd', text: 'Every device you own, since anyone could have visited.' },
         ],
         correctId: 'b',
-        feedbackCorrect: "Your scope is your exposure. 12 employees visited the site; investigate them. The 10,000 visitors are the external site's problem and potentially public knowledge.",
-        feedbackIncorrect: "Incident scope is determined by what reached your systems, not what happened on external systems.",
+        feedbackCorrect: 'Correct. Your scope is your exposure: the 12 employees the logs show visited the site.',
+        feedbackIncorrect: 'Scope stops at your organization and follows your evidence: the proxy logs name 12 visitors.',
       },
       {
         id: 'm07-q-scope-4',
-        prompt: "A credential-phishing message used by an attacker successfully compromised 1 account. The attacker then accessed 50 files across 8 additional accounts. How should you describe the incident scope?",
+        prompt: 'An attacker phished one account, then used it to open files belonging to eight other accounts. How should you describe the scope?',
         options: [
-          { id: 'a', text: 'Only 1 account was compromised.' },
-          { id: 'b', text: '1 account was directly compromised (initial phishing); investigate the 8 accounts with unauthorized file access as potential lateral movement or privilege abuse.' },
-          { id: 'c', text: 'All 9 accounts are equally compromised.' },
-          { id: 'd', text: 'The 50 files are the scope, not the accounts.' },
+          { id: 'a', text: 'One compromised account only, since phishing hit one user.' },
+          { id: 'b', text: 'Nine equally compromised accounts needing identical action.' },
+          { id: 'c', text: 'Only the files, since accounts are not part of the scope.' },
+          { id: 'd', text: 'One entry account, plus eight accounts to investigate.' },
         ],
-        correctId: 'b',
-        feedbackCorrect: "Distinguish initial compromise (1 account via phishing) from lateral access (8 accounts). Each represents different containment and investigation strategies.",
-        feedbackIncorrect: "Incident scope evolves. The phishing is the attack entry point; the lateral access is the impact. Report both separately.",
+        correctId: 'd',
+        feedbackCorrect: 'Correct. The phished account is the entry point; the eight are a new layer, each needing its own evidence.',
+        feedbackIncorrect: 'Scope can grow. Separate the entry point from the accounts reached later, and investigate each layer on its own evidence.',
       },
     ],
   },
@@ -392,12 +392,192 @@ const MODULE_SEVEN_SOURCES_LIST = [
     note: 'Standard reference for using network traffic and other data sources as forensic evidence during incident response — the network-correlation half of this lab.',
   },
   {
+    title: 'Incident Response Recommendations and Considerations for Cybersecurity Risk Management (SP 800-61 Rev. 3)',
+    org: 'NIST',
+    url: 'https://csrc.nist.gov/pubs/sp/800/61/r3/final',
+    note: 'NIST incident response guidance; background for scoping a response to confirmed evidence.',
+  },
+  {
     title: 'Security+ (SY0-701) supplementary domain reference: Email Security and Threat Investigation',
     org: 'CompTIA',
     url: 'https://www.comptia.org/certifications/security',
     note: 'Supplementary public reference only. The §2 crosswalk is a developer draft pending curriculum, compliance, and faculty review; this study aid is not an approval, affiliation, endorsement, or pass guarantee.',
   },
 ];
+
+// Lesson reading (2026-12-15). One lesson per MODULE_SEVEN_QUIZ_BANKS concept;
+// `objective` names the soc-07 curriculumItems key it supports and `readMore`
+// must be a url from MODULE_SEVEN_SOURCES_LIST. Paragraphs in `detail` are
+// separated by a blank line (\n\n). Reading only: nothing here is scored.
+const MODULE_SEVEN_LESSONS = [
+  {
+    id: 'email-authentication',
+    objective: 'soc-07-lesson-01',
+    icon: 'ri-mail-check-line',
+    title: 'Who really sent it? SPF, DKIM, and DMARC',
+    summary: 'The sender a reader sees is not the sender mail servers check.',
+    detail: [
+      'An email carries more than one sender address. The From address is the one the reader sees in their mail app. The envelope sender, also called the Return-Path or MAIL FROM, is what mail servers use to deliver the message and send back bounces. The two often match, but an attacker can make them differ, and a display name such as "IT Support" can be set to anything. So analysts never judge a sender by what the reader sees.',
+      'Three checks help. SPF (Sender Policy Framework) lets a domain list the mail servers allowed to send for it; the receiving server checks the envelope sender\'s domain, not the visible From. DKIM (DomainKeys Identified Mail) adds a digital signature from a signing domain, showing the message was not changed after signing. DMARC ties these to what the reader sees: a message passes DMARC only when SPF or DKIM passes for a domain that aligns with (matches) the visible From domain.',
+      'A pass is one fact, not a verdict. An attacker can register a lookalike domain, such as companyy-support.example, and pass SPF for it. A real partner\'s account can be taken over and send mail that passes every check. Urgent wording ("your account closes in 2 hours") is meant to rush the reader, so slow down: record the results, compare From, Return-Path, and Reply-To, then judge the content.',
+    ].join('\n\n'),
+    keyTerms: [
+      { term: 'Envelope sender', definition: 'The Return-Path (MAIL FROM) address that mail servers use; SPF checks its domain.' },
+      { term: 'Alignment', definition: 'The domain that passed SPF or DKIM matches the visible From domain; DMARC requires it.' },
+    ],
+    readMore: 'https://dmarc.org/overview/',
+  },
+  {
+    id: 'artifact-inspection',
+    objective: 'soc-07-lesson-03',
+    icon: 'ri-link-unlink-m',
+    title: 'Inspect links and attachments without opening them',
+    summary: 'Link text and file names can lie; the target and the content do not.',
+    detail: [
+      'Phishing messages usually carry a link or an attachment. The words a reader sees on a link or button are only a label; the real destination is the link\'s target address. Analysts compare the two. A button that reads "support.company.example" but points to support-verify.net is a decoy. When analysts copy a suspicious address into notes, they defang it (hxxps, [.]) so nobody clicks it by accident. Defanging is a safety habit; it does not prove anything is malicious.',
+      'File names can lie too. A file called Invoice.pdf whose content is really HTML with script is pretending to be another file type, a common phishing trick. A file hash, such as SHA-256, is a fingerprint you can look up in threat intelligence. A match to known malware is strong evidence. No match only means this exact file has not been reported before; new or targeted files often have unknown hashes.',
+      'Open suspicious files only in an approved sandbox, an isolated system that records what a file does. If an attachment opened there looks up a domain and connects to it, write exactly that: the domain and the connection you observed. Sandbox behavior shows what the file tries to do. It does not show whether the user opened it on their own computer; that needs evidence from the user\'s device or network.',
+    ].join('\n\n'),
+    keyTerms: [
+      { term: 'Defang', definition: 'Rewrite an address (hxxps, [.]) so it cannot be clicked by accident.' },
+      { term: 'Sandbox', definition: 'An isolated system for opening a suspicious file and recording its behavior.' },
+      { term: 'File hash', definition: 'A fingerprint of a file\'s exact content, used to look it up.' },
+    ],
+    readMore: 'https://attack.mitre.org/techniques/T1566/',
+  },
+  {
+    id: 'message-trace',
+    objective: 'soc-07-lesson-03',
+    icon: 'ri-git-commit-line',
+    title: 'Message trace: who actually received it',
+    summary: 'Count exposure from delivery results, not from the To line.',
+    detail: [
+      'Message trace is a search in the mail system that shows what happened to each copy of a message. For every recipient it reports an outcome, such as delivered to the inbox, filtered to junk, quarantined, or blocked or rejected at the gateway. Addressing a message to a list of people is only an attempt. The delivery outcome is what matters for scope.',
+      'A recipient whose copy reached the inbox or junk folder was exposed: the message was in front of them. A copy blocked at the gateway never arrived, so that person could not click it; the block is the control working. A quarantined copy is held for the security team and reaches the user only if someone releases it.',
+      'Exposure is not compromise. If a message reached 200 inboxes, you know 200 people were exposed. Trace alone does not show who opened it, clicked, or typed a password; that needs other evidence such as click logs, proxy or DNS records, or sign-in logs. Report the two separately, for example "200 delivered; interaction not yet known." If a mailbox rule forwarded the message onward, trace those forwarded copies as their own records instead of guessing how many there were.',
+    ].join('\n\n'),
+    keyTerms: [
+      { term: 'Message trace', definition: 'A mail-system search showing the delivery outcome of each copy of a message.' },
+      { term: 'Exposed', definition: 'The message reached the person\'s mailbox, so they could have acted on it.' },
+    ],
+    readMore: 'https://learn.microsoft.com/en-us/exchange/monitoring/trace-an-email-message/message-trace-faq',
+  },
+  {
+    id: 'cross-source-correlation',
+    objective: 'soc-07-lesson-02',
+    icon: 'ri-route-line',
+    title: 'Connect the message to the network session',
+    summary: 'Same device, tight timing, matching destination, sensible order.',
+    detail: [
+      'After a user interacts with a message, the next evidence is usually on the network. A DNS query record shows a device asking for the IP address of a domain name, and the answer it received. A TLS session record shows an encrypted connection from a device to an IP address; it often includes the SNI (Server Name Indication), the host name the device asked for. Encryption hides the content, so these records show where a device went and when, not what it saw or typed.',
+      'To link a message to a session, line up four things: the same device and user, tight timing, a matching destination, and a sensible order. For example, a user opens a message at 09:40, the same device looks up parcel-update.example at 09:41 and gets 198.51.100.23, then opens a TLS session to 198.51.100.23 with SNI parcel-update.example. The domain, IP, and SNI agree, so the chain is strong.',
+      'Watch for weak links. If DNS returned one IP but the session went to a different IP with no explanation such as a redirect, treat it as possibly separate activity. A missing DNS record does not break the chain by itself: devices cache answers, and a link written as a bare IP address needs no lookup at all. Even a strong chain shows the device reached the site, not that a password was stolen.',
+    ].join('\n\n'),
+    keyTerms: [
+      { term: 'DNS query', definition: 'A device asking which IP address belongs to a domain name.' },
+      { term: 'SNI', definition: 'The host name a device names when it opens a TLS (encrypted) session.' },
+    ],
+    readMore: 'https://csrc.nist.gov/pubs/sp/800/86/final',
+  },
+  {
+    id: 'proportionate-scoping',
+    objective: 'soc-07-lesson-04',
+    icon: 'ri-focus-2-line',
+    title: 'Scope the response to what you can prove',
+    summary: 'Targeted, delivered, interacted, compromised: each layer needs evidence.',
+    detail: [
+      'Scope is the set of people, accounts, and devices the evidence shows are involved. Build it in layers: who was targeted, whose copy was delivered (exposed), who interacted (opened, clicked, or connected), and who shows signs of compromise, such as a sign-in by the attacker. Each layer is usually smaller than the one before, and each needs its own evidence.',
+      'A proportionate response fits the confirmed layer. If 500 people received a message and one person clicked, investigate that user and device first: preserve evidence, reset sessions or the password if your playbook allows, and search mail and network data for the same indicator. Remove or quarantine the remaining copies so nobody else clicks. Disabling 500 accounts would disrupt the business without evidence; doing nothing would ignore a confirmed click. A person whose copy was blocked needs no account action.',
+      'Scope can grow. If an attacker uses one stolen account to open files in eight other accounts, the first account is the entry point and the eight are a new layer to investigate, each with its own evidence. Scope also stops at your organization: if an outside website served malware to thousands of visitors, your job is the employees who visited it. Write down what is confirmed, what is not yet known, and what you will check next.',
+    ].join('\n\n'),
+    keyTerms: [
+      { term: 'Scope', definition: 'The people, accounts, and devices the evidence shows are involved.' },
+      { term: 'Proportionate response', definition: 'Action sized to the confirmed scope, not to fear or to the target list.' },
+    ],
+    readMore: 'https://csrc.nist.gov/pubs/sp/800/61/r3/final',
+  },
+];
+
+// Separate formative practice: no assessment or module-completion state.
+const MODULE_SEVEN_PRACTICE_ID = 'm07-learn-practice-v1';
+const MODULE_SEVEN_PRACTICE = [
+  { id: 'spf', prompt: 'A message visible From says payroll.example, but SPF passes for the envelope sender at mailer.example. What does the SPF result establish?', options: ['The envelope sender passed its SPF check; visible From still needs alignment review.', 'The visible From is authenticated by SPF.', 'The attachment is safe.', 'The recipient entered a password.'], correct: 0, explanation: 'SPF evaluates the envelope sender domain; a pass alone does not authenticate the visible From domain.' },
+  { id: 'delivery', prompt: 'A notice reaches Priya’s inbox. There are no click or sign-in records. What is supported?', options: ['A password was stolen.', 'The notice was delivered; interaction is unknown.', 'Priya clicked the link.', 'The notice was blocked.'], correct: 1, explanation: 'Delivery establishes exposure, not a click or credential entry.' },
+  { id: 'trace', prompt: 'A trace shows one copy delivered to Mateo and another blocked before delivery to Lian. How should scope be described?', options: ['Both copies reached inboxes.', 'Neither copy reached an inbox.', 'Mateo received a copy; Lian’s copy was blocked.', 'Both accounts are compromised.'], correct: 2, explanation: 'Per-recipient trace outcomes distinguish delivered copies from gateway blocks.' },
+  { id: 'dns', prompt: 'A DNS log shows tablet-28 querying parcel-status.example. What does that record alone prove?', options: ['The tablet asked to resolve the name.', 'The user submitted credentials.', 'Malware executed.', 'The web page loaded completely.'], correct: 0, explanation: 'A DNS lookup is evidence of name resolution activity; it does not show web content or credential entry.' },
+  { id: 'tls', prompt: 'A TLS record shows a connection to a site named in a suspicious message. What remains unknown from that record alone?', options: ['Whether a connection was recorded.', 'The session time.', 'The destination shown in the record.', 'What the user typed into the encrypted session.'], correct: 3, explanation: 'A TLS connection record can support correlation, but it does not reveal the encrypted form contents.' },
+  { id: 'comparison', prompt: 'A message link resembles a company travel portal, while another matching browser session belongs to a documented booking workflow. How should the documented session be used?', options: ['As proof every session is malicious.', 'As a benign comparison while checking destination and timing.', 'As proof the suspicious message is safe.', 'As a reason to delete the logs.'], correct: 1, explanation: 'A relevant benign example helps test an alternative explanation without deciding the suspicious case by itself.' },
+  { id: 'credentials', prompt: 'A user clicked a link and the device connected to its site, but no form or sign-in evidence is available. What should the handoff say?', options: ['Credential theft is confirmed.', 'No investigation is needed.', 'The connection is supported; credential theft remains unverified.', 'Every targeted account was compromised.'], correct: 2, explanation: 'A click and connection do not establish that credentials were entered or stolen; preserve evidence and investigate.' },
+];
+let moduleSevenPracticeState = null;
+let moduleSevenPracticeNote = '';
+let moduleSevenPracticeChecking = false;
+
+function moduleSevenPracticePanel() {
+  const answers = moduleSevenPracticeState?.answers || {};
+  const checks = moduleSevenPracticeState?.checks || {};
+  return `<section class="m07-section m07-practice" id="m07-learn-practice" aria-labelledby="m07-practice-title"><div class="m07-section-heading"><span>Practice</span><div><p class="m07-kicker">Learn It practice</p><h3 id="m07-practice-title">Separate evidence from assumptions</h3></div></div><p>Answer each scenario, then check your work. This practice is separate from the graded labs.</p>${MODULE_SEVEN_PRACTICE.map((q, i) => { const result = checks[q.id]; return `<fieldset><legend>${i + 1}. ${esc(q.prompt)}</legend>${q.options.map((option, j) => `<label><input type="radio" name="m07-practice-${esc(q.id)}" value="${j}" data-m07-practice-answer="${esc(q.id)}" ${Number(answers[q.id]) === j ? 'checked' : ''}${moduleSevenPracticeChecking ? ' disabled' : ''}> ${esc(option)}</label>`).join('')} ${result ? `<p role="${result.ok ? 'status' : 'alert'}">${esc(result.ok ? 'Correct. ' + q.explanation : 'Not quite. Try again and compare the evidence described in the question.')}</p>` : ''}</fieldset>`; }).join('')}<button type="button" class="m07-lesson-check" data-m07-practice-check${moduleSevenPracticeChecking ? ' disabled' : ''}>Check practice</button><button type="button" class="m07-lesson-check" data-m07-practice-reset${moduleSevenPracticeChecking ? ' disabled' : ''}>Reset practice</button>${moduleSevenPracticeNote ? `<p role="status">${esc(moduleSevenPracticeNote)}</p>` : ''}</section>`;
+}
+
+function moduleSevenPracticeSave(done) {
+  try { LabRuntime.saveCaseState(MODULE_SEVEN_PRACTICE_ID, 'soc-07', moduleSevenUser, moduleSevenPracticeState, { onResult: done }); } catch (_) { if (done) done(false); }
+}
+
+async function moduleSevenPracticeReset() {
+  try { await LabRuntime.flushAllCaseStateWrites(); } catch (_) { return false; }
+  const before = { answers: { ...moduleSevenPracticeState.answers }, checks: { ...moduleSevenPracticeState.checks } };
+  const keep = MODULE_SEVEN_PRACTICE.filter((q) => moduleSevenPracticeState.checks[q.id]?.ok === true).map((q) => q.id);
+  moduleSevenPracticeState.answers = Object.fromEntries(keep.filter((id) => moduleSevenPracticeState.answers[id] !== undefined).map((id) => [id, moduleSevenPracticeState.answers[id]]));
+  moduleSevenPracticeState.checks = Object.fromEntries(keep.map((id) => [id, moduleSevenPracticeState.checks[id]]));
+  const restored = () => { moduleSevenPracticeState.answers = before.answers; moduleSevenPracticeState.checks = before.checks; };
+  try {
+    const result = await new Promise((resolve) => moduleSevenPracticeSave(resolve));
+    if (result !== true) { restored(); try { moduleSevenPracticeSave(); } catch (_) {} return false; }
+    return true;
+  } catch (_) { restored(); try { moduleSevenPracticeSave(); } catch (_) {} return false; }
+}
+
+function wireModuleSevenPractice() {
+  const root = document.getElementById('m07-learn-practice');
+  if (!root || !moduleSevenPracticeState) return;
+  root.addEventListener('change', (event) => {
+    const input = event.target.closest('[data-m07-practice-answer]');
+    if (!input || moduleSevenPracticeChecking) return;
+    moduleSevenPracticeState.answers[input.dataset.m07PracticeAnswer] = Number(input.value);
+    delete moduleSevenPracticeState.checks[input.dataset.m07PracticeAnswer];
+    moduleSevenPracticeSave();
+  });
+  root.addEventListener('click', async (event) => {
+    if (event.target.closest('[data-m07-practice-reset]') && !moduleSevenPracticeChecking) {
+      const backdrop = document.createElement('div');
+      backdrop.className = 'm01-reset-backdrop';
+      backdrop.innerHTML = '<div class="m01-reset-dialog" role="dialog" aria-modal="true" aria-labelledby="m07-reset-title"><h3 id="m07-reset-title">Reset unfinished practice?</h3><p>Passed questions stay complete; unfinished answers and feedback are cleared.</p><button type="button" data-m07-reset-confirm>Reset practice</button><button type="button" data-m07-reset-cancel>Cancel</button></div>';
+      let busy = false; let layer;
+      const trigger = event.target.closest('[data-m07-practice-reset]');
+      const close = () => { if (busy) return; backdrop.remove(); layer?.close(false); trigger?.focus(); };
+      backdrop.addEventListener('click', async (e) => {
+        if (e.target.closest('[data-m07-reset-cancel]') || e.target === backdrop) return close();
+        if (!e.target.closest('[data-m07-reset-confirm]') || busy) return;
+        busy = true; let ok = false; try { ok = await moduleSevenPracticeReset(); } catch (_) {} busy = false; close();
+        moduleSevenPracticeNote = ok ? 'Practice reset.' : 'The reset could not be saved; your earlier work was restored.';
+        root.outerHTML = moduleSevenPracticePanel(); wireModuleSevenPractice();
+      });
+      document.body.appendChild(backdrop);
+      layer = MntModal.open(backdrop.querySelector('[role="dialog"]'), { onEscape: close, initialFocus: backdrop.querySelector('[data-m07-reset-cancel]'), restoreFocus: null });
+      return;
+    }
+    if (!event.target.closest('[data-m07-practice-check]') || moduleSevenPracticeChecking) return;
+    const missing = MODULE_SEVEN_PRACTICE.some((q) => moduleSevenPracticeState.answers[q.id] === undefined);
+    if (missing) { moduleSevenPracticeNote = 'Answer every question before checking.'; root.outerHTML = moduleSevenPracticePanel(); wireModuleSevenPractice(); return; }
+    const before = { ...moduleSevenPracticeState.checks }; moduleSevenPracticeChecking = true;
+    moduleSevenPracticeState.checks = Object.fromEntries(MODULE_SEVEN_PRACTICE.map((q) => [q.id, { ok: Number(moduleSevenPracticeState.answers[q.id]) === q.correct }]));
+    const result = await new Promise((resolve) => moduleSevenPracticeSave(resolve));
+    if (result !== true) { moduleSevenPracticeState.checks = before; moduleSevenPracticeNote = 'Your answers were kept, but the check could not be saved. Try again.'; }
+    else moduleSevenPracticeNote = '';
+    moduleSevenPracticeChecking = false;
+    root.outerHTML = moduleSevenPracticePanel(); wireModuleSevenPractice();
+  });
+}
 
 let moduleSevenState = null;
 let moduleSevenUser = null;
@@ -529,6 +709,10 @@ function moduleSevenLoad(user) {
   if (moduleSevenUser?.email !== user?.email) moduleSevenQuizForceRetake = false;
   if (moduleSevenUser?.email !== user?.email) moduleSevenLearnItViewed = null;
   moduleSevenUser = user;
+  moduleSevenPracticeState = LabRuntime.loadCaseState(MODULE_SEVEN_PRACTICE_ID, 'soc-07', user, { answers: {}, checks: {} });
+  if (!moduleSevenPracticeState.answers || typeof moduleSevenPracticeState.answers !== 'object') moduleSevenPracticeState.answers = {};
+  if (!moduleSevenPracticeState.checks || typeof moduleSevenPracticeState.checks !== 'object') moduleSevenPracticeState.checks = {};
+  moduleSevenPracticeNote = '';
   if (typeof SocM07AssessmentState !== 'undefined' && typeof SocM07AssessmentData !== 'undefined') {
     moduleSevenAssessmentState = SocM07AssessmentState.load(user, SocM07AssessmentData);
   }
@@ -611,6 +795,27 @@ function moduleSevenConcepts() {
     ['ri-git-commit-line', 'Use trace to bound delivery', 'Message trace distinguishes delivered, blocked, redirected, and quarantined copies. Scope exposure by delivery outcome, not recipient count alone.'],
   ];
   return `<div class="m07-concepts">${items.map((item) => `<article><i class="${esc(item[0])}" aria-hidden="true"></i><h3>${esc(item[1])}</h3><p>${esc(item[2])}</p></article>`).join('')}</div>`;
+}
+
+// Lesson reading cards (2026-12-15): paragraphs, key terms and a "Read more"
+// link to a MODULE_SEVEN_SOURCES_LIST entry. Same reading pattern as Module 1.
+function moduleSevenLessonCard(lesson, index) {
+  const reference = MODULE_SEVEN_SOURCES_LIST.find((item) => item.url === lesson.readMore);
+  const paragraphs = String(lesson.detail).split(/\n\s*\n/).map((para) => `<p class="m07-lesson-para">${esc(para)}</p>`).join('');
+  const terms = Array.isArray(lesson.keyTerms) && lesson.keyTerms.length
+    ? `<div class="m07-key-terms"><p class="m07-key-terms-label">Key terms</p><dl>${lesson.keyTerms.map((item) => `<div><dt>${esc(item.term)}</dt><dd>${esc(item.definition)}</dd></div>`).join('')}</dl></div>`
+    : '';
+  const readMore = reference
+    ? `<p class="m07-read-more"><a href="${esc(reference.url)}" target="_blank" rel="noopener">Read more: ${esc(reference.title)} (${esc(reference.org)}) <i class="ri-external-link-line" aria-hidden="true"></i></a></p>`
+    : '';
+  return `<details class="m07-lesson mf-lesson" id="m07-lesson-${esc(lesson.id)}">
+    <summary><span class="mf-lesson-number">${String(index + 1).padStart(2, '0')}</span><span class="mf-lesson-icon"><i class="${esc(lesson.icon)}" aria-hidden="true"></i></span><span class="mf-lesson-title"><strong>${esc(lesson.title)}</strong><small>${esc(lesson.summary)}</small></span><i class="ri-arrow-down-s-line mf-chevron" aria-hidden="true"></i></summary>
+    <div class="m07-lesson-body mf-lesson-body">${paragraphs}${terms}${readMore}</div>
+  </details>`;
+}
+
+function moduleSevenLessons() {
+  return `<section class="m07-section m07-lessons" id="m07-lessons" aria-labelledby="m07-lessons-title"><div class="m07-section-heading"><span>a</span><div><p class="m07-kicker">Lessons · read these first</p><h3 id="m07-lessons-title">${MODULE_SEVEN_LESSONS.length} short lessons on email and network evidence</h3></div></div><p class="m07-instruction">Read these after the Learn It slides. Open each lesson in order; together they explain what the Guided Lab and Assessment Lab ask you to do.</p><div class="mf-lesson-grid">${MODULE_SEVEN_LESSONS.map(moduleSevenLessonCard).join('')}</div></section>`;
 }
 
 function moduleSevenEvidenceDesk() {
@@ -747,15 +952,15 @@ function moduleSevenReview() {
   return `<section class="m07-review-section">
     <h3>Module concepts at a glance</h3>
     <ul>
-      <li><strong>Email authentication alignment:</strong> SPF validates the envelope sender domain; DKIM signs the message body from a domain; DMARC requires both to align with the visible From. Alignment failure is a red flag.</li>
+      <li><strong>Email authentication alignment:</strong> SPF checks the envelope sender (Return-Path) domain; DKIM signs the message for a signing domain; DMARC passes only when SPF or DKIM passes for a domain that aligns with the visible From. Alignment failure is a red flag; a pass is one fact, not a verdict.</li>
       <li><strong>Artifact inspection:</strong> Defang URLs and files before analysis. Compare displayed text to actual targets. Sandbox attachments to observe behavior (domain resolution, network connections, file operations).</li>
-      <li><strong>Message trace scope:</strong> Delivery status determines exposure: delivered (inbox/quarantine) = exposed; blocked (gateway) = protected; not received = no exposure. Count exposure by delivery outcome, not by recipient count.</li>
+      <li><strong>Message trace scope:</strong> Delivery status determines exposure: delivered to inbox or junk = exposed; quarantined = held unless released; blocked at the gateway = protected. Count exposure by delivery outcome, not by recipient count.</li>
       <li><strong>Cross-source correlation:</strong> Tight timing, matching destinations (email artifact domain → DNS answer → TLS SNI), and device alignment form a coherent chain from message to network session.</li>
       <li><strong>Baseline vs. signal:</strong> Approved services, updates, internal DNS, and backups create noise. A meaningful chain requires matching destinations across email and network, not single indicator matches.</li>
       <li><strong>Proportionate response:</strong> Scope containment to confirmed exposure. If 1 user clicked, investigate that user. Search for related artifacts and indicators, but do not assume enterprise-wide compromise from limited evidence.</li>
     </ul>
     <h3>Before you continue</h3>
-    <p>Read email authentication, inspect artifacts safely, use delivery trace to bound exposure, and correlate email indicators with network sessions. Communicate a proportionate scope and response; Module 08 applies these skills in incident response.</p>
+    <p>Read email authentication, inspect artifacts safely, use delivery trace to bound exposure, and correlate email indicators with network sessions. Communicate a proportionate scope and response; Module 09 applies these skills in incident response.</p>
   </section>`;
 }
 
@@ -1140,6 +1345,7 @@ function moduleSevenCaseTicket() {
     ...spec,
     missing: caseRecordMissing(cr, spec),
     reviewStatus: moduleSevenProveItReviewStatus(),
+    beforeSubmitNote: "Check your answers first. Once you submit, you can't change the ticket until your instructor reviews it.",
     redoRequested: moduleSevenProveItRedoRequested(),
     redoHtml: moduleSevenProveItRedoFeedback(),
     showMissing: moduleSevenProveItShowMissing,
@@ -1188,10 +1394,12 @@ function viewModuleSeven(user, program) {
       <details class="m07-section-collapsible mf-section" ${lectureOpen ? 'open' : ''}>
         <summary class="m07-section"><div class="m07-section-heading mf-section-heading"><span class="m07-section-badge mf-section-badge">1</span><div><p class="m07-kicker mf-kicker">Learn It</p><h2 id="m07-lecture">Email authentication and network correlation</h2></div><span class="mf-section-toggle" aria-hidden="true"><i class="ri-arrow-down-s-line"></i></span></div></summary>
         <div class="m07-section-body mf-section-body">
-          <div id="m07-learn-it-root">${moduleSevenLearnItMarkup()}</div><details class="m07-deep-dive mf-deep-dive"><summary>Deep Dive · reference notes and practice</summary>
+          <div id="m07-learn-it-root">${moduleSevenLearnItMarkup()}</div><details class="m07-deep-dive mf-deep-dive"><summary>Deep Dive · 5 lessons to read, plus reference notes and practice</summary>
           <section class="m07-objective" aria-labelledby="m07-objective-title"><i class="ri-focus-3-line" aria-hidden="true"></i><div><p class="m07-kicker">Measurable objective</p><h3 id="m07-objective-title">Analyze real-world-style network and log data and justify a defensible triage decision in your assessment write-up.</h3></div></section>
-          <section class="m07-section" id="m07-field-guide" aria-labelledby="m07-guide-title"><div class="m07-section-heading"><span>a</span><div><p class="m07-kicker">Field guide</p><h3 id="m07-guide-title">Follow identity, artifact, delivery, and session</h3></div></div>${moduleSevenConcepts()}<div class="m07-analysis-chain" aria-label="Email and network analysis sequence"><span>Sender identity</span><i class="ri-arrow-right-line" aria-hidden="true"></i><span>URL &amp; file</span><i class="ri-arrow-right-line" aria-hidden="true"></i><span>Delivery trace</span><i class="ri-arrow-right-line" aria-hidden="true"></i><span>DNS &amp; TLS</span><i class="ri-arrow-right-line" aria-hidden="true"></i><span>Scope &amp; response</span></div></section>
+          ${moduleSevenLessons()}
+          <section class="m07-section" id="m07-field-guide" aria-labelledby="m07-guide-title"><div class="m07-section-heading"><span>b</span><div><p class="m07-kicker">Field guide</p><h3 id="m07-guide-title">Follow identity, artifact, delivery, and session</h3></div></div>${moduleSevenConcepts()}<div class="m07-analysis-chain" aria-label="Email and network analysis sequence"><span>Sender identity</span><i class="ri-arrow-right-line" aria-hidden="true"></i><span>URL &amp; file</span><i class="ri-arrow-right-line" aria-hidden="true"></i><span>Delivery trace</span><i class="ri-arrow-right-line" aria-hidden="true"></i><span>DNS &amp; TLS</span><i class="ri-arrow-right-line" aria-hidden="true"></i><span>Scope &amp; response</span></div></section>
           ${moduleSevenEvidenceDesk()}
+          ${moduleSevenPracticePanel()}
           ${moduleSevenVideoScript()}
           </details>
         </div>
@@ -1535,6 +1743,7 @@ function wireModuleSeven() {
   }
   wireModuleSevenQuiz();
   wireModuleSevenEvidenceDesk();
+  wireModuleSevenPractice();
   wireModuleSevenGuidedLab();
   wireModuleSevenAssessmentLab();
   wireModuleSevenAdditionalLabGating();

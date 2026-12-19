@@ -56,6 +56,21 @@ const MODULE_TWELVE_PREPARATION_LECTURES = [
   },
 ];
 
+// Review prompts cover capstone competencies without disclosing scenario
+// determinations. These are optional preparation, not scored assessment work.
+const MODULE_TWELVE_PREPARATION_REVIEW = [
+  { title: 'Assess intelligence', prompt: 'What local evidence would you seek before treating an external indicator as relevant to an alert?' },
+  { title: 'Build a repeatable query', prompt: 'How would you adjust a query that returns no results, while keeping the investigation bounded?' },
+  { title: 'Turn analysis into detection', prompt: 'What would you check before scheduling a detection built from a successful historical search?' },
+  { title: 'Separate alerts and incidents', prompt: 'What evidence would support linking two alerts to the same incident rather than keeping them separate?' },
+  { title: 'Correlate across sources', prompt: 'How would you distinguish a delivered message from evidence that its attachment executed?' },
+  { title: 'Build a timeline and scope', prompt: 'How would you describe a search that found no related activity on a second device?' },
+  { title: 'Map demonstrated behavior', prompt: 'What should accompany an ATT&CK technique in a defensible investigation note?' },
+  { title: 'Choose a safe response', prompt: 'What should an analyst verify before isolating a device or running an automated response?' },
+  { title: 'Verify recovery', prompt: 'What evidence would you request before recommending that a recovered system return to service?' },
+  { title: 'Communicate and hand off', prompt: 'How would your technical handoff and executive summary differ for the same investigation?' },
+];
+
 // Shared incident ticket core; assessment decisions stay on their console tabs.
 const MODULE_TWELVE_CASE = {
   caseId: 'INC-4821',
@@ -143,6 +158,10 @@ function moduleTwelveLoad(user, program) {
   moduleTwelveUser = user;
   moduleTwelveProgram = program;
   moduleTwelveState = LabRuntime.loadCaseState(MODULE_TWELVE_LAB_ID, 'soc-12', user, moduleTwelveFreshDefaults());
+  moduleTwelvePracticeState = LabRuntime.loadCaseState(MODULE_TWELVE_PRACTICE_ID, 'soc-12', user, { answers: {}, checks: {} });
+  if (!moduleTwelvePracticeState || typeof moduleTwelvePracticeState !== 'object') moduleTwelvePracticeState = { answers: {}, checks: {} };
+  if (!moduleTwelvePracticeState.answers || typeof moduleTwelvePracticeState.answers !== 'object') moduleTwelvePracticeState.answers = {};
+  if (!moduleTwelvePracticeState.checks || typeof moduleTwelvePracticeState.checks !== 'object') moduleTwelvePracticeState.checks = {};
   // Earlier capstone submissions displayed a live rubric breakdown. Preserve
   // those submissions as locked and show only the standard review status.
   if (moduleTwelveState.attempts > 0 || moduleTwelveState.breakdown) moduleTwelveState.submitted = true;
@@ -208,6 +227,30 @@ function moduleTwelveSave() {
   }
 }
 let moduleTwelveLearnViewed = null;
+const MODULE_TWELVE_PRACTICE_ID = 'm12-learn-practice-v1';
+const MODULE_TWELVE_PRACTICE = [
+  { id: 'context', prompt: 'An external IP appears in a report. What should you do before treating it as malicious?', options: ['Use context, time, entity, and behavior to assess it.', 'Block it everywhere immediately.', 'Assume the report is proof.', 'Delete the indicator.'], correct: 0, explanation: 'An indicator needs context and corroboration before a response decision.' },
+  { id: 'query', prompt: 'How do you make a pivot repeatable?', options: ['Record the query, time range, filters, and result identifiers.', 'Rely on memory.', 'Copy only the final conclusion.', 'Change filters until the story fits.'], correct: 0, explanation: 'A reproducible query lets another analyst validate the finding.' },
+  { id: 'detection', prompt: 'A new detection fires on a test event. What validates it?', options: ['Compare expected behavior with controlled benign and relevant records.', 'Deploy it without review.', 'Count the alert as compromise.', 'Disable logging.'], correct: 0, explanation: 'Validation checks detection behavior against known context and alternatives.' },
+  { id: 'correlation', prompt: 'Two alerts are five minutes apart. What supports correlation?', options: ['A shared entity and behavior that fit the same timeline.', 'The fact they are both high priority.', 'A guess that the same actor caused both.', 'Their different timestamps.'], correct: 0, explanation: 'Correlation needs shared entities and compatible behavior, not timing alone.' },
+  { id: 'sources', prompt: 'A major conclusion should be based on what?', options: ['Independent sources that corroborate the same claim.', 'One convenient alert.', 'A familiar indicator alone.', 'An unrecorded conversation.'], correct: 0, explanation: 'Multiple sources reduce the risk of over-reading one record.' },
+  { id: 'scope', prompt: 'A search found no matches in two days of endpoint logs. What can you state?', options: ['No matches in that searched dataset and window.', 'The enterprise is clean.', 'The search was useless.', 'Every host is affected.'], correct: 0, explanation: 'Bounded results are useful but do not prove facts outside the search boundary.' },
+  { id: 'attack', prompt: 'When mapping behavior to ATT&CK, what is defensible?', options: ['Map only the behavior supported by the evidence.', 'Name the most famous technique.', 'Use a technique as proof of attribution.', 'Map every possible technique.'], correct: 0, explanation: 'ATT&CK describes supported behavior; it is not attribution by itself.' },
+  { id: 'approval', prompt: 'Containment requires an owner approval. What belongs in the handoff?', options: ['Target, evidence, requested action, authority, and validation condition.', 'An instruction with no target.', 'A promise that it already worked.', 'A request to delete evidence.'], correct: 0, explanation: 'Clear authority and validation details make containment safe and actionable.' },
+  { id: 'recovery', prompt: 'When is a recovered host ready for service?', options: ['After clean, patched, healthy status is independently verified.', 'As soon as isolation succeeds.', 'When the user asks.', 'When the alert is hidden.'], correct: 0, explanation: 'Recovery requires verification, not merely completion of a task.' },
+  { id: 'handoff', prompt: 'What should both technical and executive handoffs share?', options: ['Accurate impact, scope limits, actions, outcomes, and next ownership.', 'Raw logs without a conclusion.', 'An unsupported all-clear.', 'Only the analyst’s opinion.'], correct: 0, explanation: 'Both audiences need truthful status and ownership, expressed at the right level of detail.' },
+];
+// Display positions vary, while radio values retain the original option IDs.
+// Existing saved v1 answers and check snapshots therefore remain valid.
+function moduleTwelvePracticeOptions(question, index) {
+  const offset = index % question.options.length;
+  return question.options.map((_, displayIndex) => (displayIndex + offset) % question.options.length);
+}
+let moduleTwelvePracticeState = null; let moduleTwelvePracticeNote = ''; let moduleTwelvePracticeChecking = false;
+function moduleTwelvePracticePanel() { const a = moduleTwelvePracticeState?.answers || {}; const c = moduleTwelvePracticeState?.checks || {}; return `<section class="m12-section m12-practice" id="m12-learn-practice" aria-labelledby="m12-practice-title"><div class="m12-section-heading"><span>Practice</span><div><p class="m12-kicker">Learn It practice</p><h3 id="m12-practice-title">Build defensible investigation decisions</h3></div></div><p>These fictional scenarios teach response skills and are independent of the capstone assessment and gates.</p>${MODULE_TWELVE_PRACTICE.map((q,i) => { const r=c[q.id]; return `<fieldset><legend>${i+1}. ${esc(q.prompt)}</legend>${moduleTwelvePracticeOptions(q,i).map((j)=>`<label><input type="radio" name="m12-practice-${q.id}" value="${j}" data-m12-practice-answer="${q.id}" ${Number(a[q.id])===j?'checked':''}${moduleTwelvePracticeChecking?' disabled':''}> ${esc(q.options[j])}</label>`).join('')} ${r?`<p role="${r.ok?'status':'alert'}">${esc(r.ok?'Correct. '+q.explanation:'Not quite. Reconsider the evidence and scope.')}</p>`:''}</fieldset>`;}).join('')}<button type="button" data-m12-practice-check${moduleTwelvePracticeChecking?' disabled':''}>Check practice</button><button type="button" data-m12-practice-reset${moduleTwelvePracticeChecking?' disabled':''}>Reset practice</button>${moduleTwelvePracticeNote?`<p role="status">${esc(moduleTwelvePracticeNote)}</p>`:''}</section>`; }
+function moduleTwelvePracticeSave(done) { try { LabRuntime.saveCaseState(MODULE_TWELVE_PRACTICE_ID,'soc-12',moduleTwelveUser,moduleTwelvePracticeState,{onResult:done}); } catch (_) { if(done) done(false); } }
+async function moduleTwelvePracticeReset() { try { await LabRuntime.flushAllCaseStateWrites(); } catch (_) { return false; } const before=JSON.parse(JSON.stringify(moduleTwelvePracticeState)); const keep=MODULE_TWELVE_PRACTICE.filter(q=>moduleTwelvePracticeState.checks[q.id]?.ok).map(q=>q.id); moduleTwelvePracticeState={answers:Object.fromEntries(keep.filter(id=>before.answers[id]!==undefined).map(id=>[id,before.answers[id]])),checks:Object.fromEntries(keep.map(id=>[id,before.checks[id]]))}; try { const result=await new Promise(resolve=>moduleTwelvePracticeSave(resolve)); if(result!==true) throw new Error('save'); return true; } catch (_) { moduleTwelvePracticeState=before; try{moduleTwelvePracticeSave();}catch(__){} return false; } }
+function moduleTwelveWirePractice() { const root=document.getElementById('m12-learn-practice'); if(!root||!moduleTwelvePracticeState)return; root.addEventListener('change',e=>{const i=e.target.closest('[data-m12-practice-answer]');if(!i||moduleTwelvePracticeChecking)return;moduleTwelvePracticeState.answers[i.dataset.m12PracticeAnswer]=Number(i.value);delete moduleTwelvePracticeState.checks[i.dataset.m12PracticeAnswer];moduleTwelvePracticeSave();}); root.addEventListener('click',async e=>{if(e.target.closest('[data-m12-practice-reset]')){if(moduleTwelvePracticeChecking)return;const b=document.createElement('div');b.className='m01-reset-backdrop';b.innerHTML='<div class="m01-reset-dialog" role="dialog" aria-modal="true" aria-labelledby="m12-reset-title"><h3 id="m12-reset-title">Reset unfinished practice?</h3><p>Passed questions stay complete; unfinished answers and feedback are cleared.</p><button type="button" data-m12-reset-confirm>Reset practice</button><button type="button" data-m12-reset-cancel>Cancel</button></div>';let busy=false;let layer;const t=e.target.closest('[data-m12-practice-reset]');const close=()=>{if(busy)return;b.remove();layer?.close(false);t?.focus();};b.addEventListener('click',async x=>{if(x.target.closest('[data-m12-reset-cancel]')||x.target===b)return close();if(!x.target.closest('[data-m12-reset-confirm]')||busy)return;busy=true;b.querySelector('[data-m12-reset-confirm]').disabled=true;b.querySelector('[data-m12-reset-cancel]').disabled=true;let ok=false;try{ok=await moduleTwelvePracticeReset();}catch(_){}busy=false;close();moduleTwelvePracticeNote=ok?'Practice reset.':'The reset could not be saved; your earlier work was restored.';document.getElementById('m12-learn-practice').outerHTML=moduleTwelvePracticePanel();moduleTwelveWirePractice();});document.body.appendChild(b);layer=MntModal.open(b.querySelector('[role="dialog"]'),{onEscape:close,initialFocus:b.querySelector('[data-m12-reset-cancel]'),restoreFocus:null});return;}if(!e.target.closest('[data-m12-practice-check]')||moduleTwelvePracticeChecking)return;if(MODULE_TWELVE_PRACTICE.some(q=>moduleTwelvePracticeState.answers[q.id]===undefined))moduleTwelvePracticeNote='Answer every question before checking.';else{moduleTwelvePracticeChecking=true;const before=JSON.parse(JSON.stringify(moduleTwelvePracticeState));moduleTwelvePracticeState.checks=Object.fromEntries(MODULE_TWELVE_PRACTICE.map(q=>[q.id,{ok:Number(moduleTwelvePracticeState.answers[q.id])===q.correct}]));let saved=false;try{saved=await new Promise(resolve=>moduleTwelvePracticeSave(resolve));await LabRuntime.flushAllCaseStateWrites();}catch(_){saved=false;}if(saved!==true){moduleTwelvePracticeState=before;moduleTwelvePracticeNote='Check could not be saved; your answers were kept. Try again.';}else moduleTwelvePracticeNote='';moduleTwelvePracticeChecking=false;}root.outerHTML=moduleTwelvePracticePanel();moduleTwelveWirePractice();}); }
 function moduleTwelveLearnItHtml() { const deck = LearnItDecks['soc-12']; return LearnItCards.render({ deck, step: moduleTwelveState.learnItStep || 0, viewed: moduleTwelveLearnViewed, done: (moduleTwelveState.learnItStep || 0) >= deck.length, prefix: 'm12', id: 'm12-learn-it', headingId: 'm12-learn-title', heading: 'Integrate the investigation', intro: 'Six reminders for the independent capstone.', readyHeading: 'Capstone recap, in six ideas', readyText: 'Review the course skills before opening the integrated range.', readyActionLabel: 'LEARN IT', finalActionLabel: 'Finish', doneHeading: 'Capstone recap complete', doneIntro: 'Use these skills in the independent capstone.' }); }
 function moduleTwelveWireLearnIt() { const shell = document.querySelector('.m12-shell'); if (!shell || shell.dataset.learnItWired) return; shell.dataset.learnItWired = 'true'; LearnItCards.wire(shell, { prefix: 'm12', onStep: (step) => { moduleTwelveState.learnItStep = step; moduleTwelveLearnViewed = null; moduleTwelveSave(); document.getElementById('m12-learn-it').outerHTML = moduleTwelveLearnItHtml(); }, onView: (index) => { moduleTwelveLearnViewed = index; document.getElementById('m12-learn-it').outerHTML = moduleTwelveLearnItHtml(); shell.querySelector(`[data-m12-learn-view="${index}"]`)?.focus(); } }); }
 
@@ -235,7 +278,7 @@ function moduleTwelveLockedView(user, program) {
       <p class="mf-lede">The integrated range stays sealed until every preceding module is complete. This prevents future evidence and the end-to-end scenario from bypassing the course sequence.</p></div>
       <div class="m12-lock-mark"><i class="ri-lock-2-line" aria-hidden="true"></i><strong>${complete}/11</strong><span>prerequisites complete</span></div>
     </section>
-    ${moduleTwelveLearnItHtml()}
+    ${moduleTwelveLearnItHtml()}${moduleTwelvePracticePanel()}
     <section class="m12-section mf-section" aria-labelledby="m12-gate-title"><div class="m12-section-heading mf-section-heading"><span class="mf-section-badge"><i class="ri-git-merge-line" aria-hidden="true"></i></span><div><p class="m12-kicker">Prerequisite gate</p><h2 id="m12-gate-title">Complete Modules 01–11 to unlock the incident</h2></div></div>
       <p class="m12-muted">Only completion status is shown. Incident evidence, investigation consoles, hints, and the simulator launch remain unavailable while the gate is closed.</p>
       <div class="m12-prereq-grid">${prerequisites.map((item) => `<a href="#/program/soc-analyst/module/${item.number}" class="m12-prereq ${item.complete ? 'is-complete' : ''}"><span>${String(item.number).padStart(2, '0')}</span><div><strong>${esc(item.title)}</strong><small>${item.complete ? 'Complete' : 'Required'}</small></div><i class="${item.complete ? 'ri-checkbox-circle-fill' : 'ri-lock-line'}" aria-hidden="true"></i></a>`).join('')}</div>
@@ -328,7 +371,8 @@ function moduleTwelveTicketView() {
     saveAttr: 'data-m12-save-case', submitAttr: 'data-m12-submit-case',
     panelId: 'm12-case-panel', compactRequirements: true,
     reviewStatus: caseRecordAttemptStatus(moduleTwelveUser?.latestLabAttemptByKey?.[MODULE_TWELVE_CATALOG_KEY]),
-    lockedMessage: 'Your incident ticket and range actions are recorded for faculty review.',
+    beforeSubmitNote: "Check your answers first. Once you submit, you can't change the ticket until your instructor reviews it.",
+    lockedMessage: 'Your incident ticket and range actions are waiting for instructor review. You cannot change the submitted ticket while it is under review. If your instructor sends it back, update and resubmit it.',
   })}`;
 }
 
@@ -390,10 +434,13 @@ function moduleTwelvePracticeChecklist() {
 
 function moduleTwelvePreparation() {
   return `<details id="m12-section-preparation" class="m12-section-collapsible mf-section" open><summary><div class="m12-section-heading mf-section-heading"><span class="mf-section-badge">1</span><div><p class="m12-kicker mf-kicker">Learn It · capstone recap</p><h2 id="m12-preparation-title">Briefing before the independent range</h2></div><span class="mf-section-toggle" aria-hidden="true"><i class="ri-arrow-down-s-line"></i></span></div></summary><section class="m12-section mf-section-body" id="m12-preparation" aria-labelledby="m12-preparation-title">
-    ${moduleTwelveLearnItHtml()}
+    ${moduleTwelveLearnItHtml()}${moduleTwelvePracticePanel()}
     <details class="m12-deep-dive mf-deep-dive"><summary>Deep Dive · capstone preparation notes</summary>
     <p class="m12-muted">These short briefings establish the operating model for the capstone. Review them before investigating; they are guidance, not additional scored stages.</p>
     <div class="mf-lesson-grid">${MODULE_TWELVE_PREPARATION_LECTURES.map((lecture, index) => `<details class="mf-lesson"><summary><span class="mf-lesson-number">${String(index + 1).padStart(2, '0')}</span><span class="mf-lesson-icon"><i class="${esc(lecture.icon || 'ri-book-2-line')}" aria-hidden="true"></i></span><span class="mf-lesson-title"><strong>${esc(lecture.title)}</strong><small>${esc(lecture.focus)}</small></span><i class="ri-arrow-down-s-line mf-chevron" aria-hidden="true"></i></summary><div class="mf-lesson-body"><p>${esc(lecture.script)}</p><p class="mf-takeaway"><strong>Analyst prompt:</strong> ${esc(lecture.practice)}</p></div></details>`).join('')}</div>
+    <h3>Capstone knowledge review</h3>
+    <p class="m12-muted">Consider each question before entering the independent range. These optional prompts are not scored or submitted.</p>
+    <div class="mf-lesson-grid">${MODULE_TWELVE_PREPARATION_REVIEW.map((item, index) => `<details class="mf-lesson"><summary><span class="mf-lesson-number">${String(index + 1).padStart(2, '0')}</span><span class="mf-lesson-title"><strong>${esc(item.title)}</strong></span><i class="ri-arrow-down-s-line mf-chevron" aria-hidden="true"></i></summary><div class="mf-lesson-body"><p class="mf-takeaway"><strong>Consider:</strong> ${esc(item.prompt)}</p></div></details>`).join('')}</div>
     </details>
   </section></details>`;
 }
@@ -455,6 +502,7 @@ function moduleTwelveRender(focusId) {
 
 function wireModuleTwelveLab() {
   moduleTwelveWireLearnIt();
+  moduleTwelveWirePractice();
   const shell = document.querySelector('.m12-shell');
   if (!shell || !moduleTwelveState || !moduleTwelveUnlocked(moduleTwelveUser, moduleTwelveProgram)) return;
   // The console must be wired on the first route render too, not only after

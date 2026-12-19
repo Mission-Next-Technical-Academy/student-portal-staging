@@ -31,6 +31,9 @@ const MODULE_ELEVEN_GUIDED_FIXTURE = (() => {
   fixture.expectedTruth.dueBy = '2026-10-11';
   return fixture;
 })();
+// Module quiz bank. Not mounted in the page since the 2026-10-03 Learn It
+// rework (no #m11-quiz-form). Kept aligned with the lesson readings below so it
+// can be re-mounted; question ids and concept ids are saved-progress keys.
 const MODULE_ELEVEN_QUIZ_BANKS = [
   {
     conceptId: 'shared-case-source-review',
@@ -38,29 +41,29 @@ const MODULE_ELEVEN_QUIZ_BANKS = [
     questions: [
       {
         id: 'm11-q-source-1',
-        prompt: `The INC-4937 Module 11 slice contains M09-E01, M09-E03, M09-E06, M09-E07, and M09-E08. Which executive statement is MOST defensible after reviewing those sources?`,
+        prompt: `Your evidence shows encryption on one workstation, an unfamiliar session on its user's account at the same time, and a file-server outage. Nothing covers other hosts or who ran the attack. Which statement for executives fits?`,
         options: [
-          { id: 'a', text: 'Ransomware was proven across the enterprise and a named operator was identified.' },
-          { id: 'b', text: 'The slice supports impact on ws-173, an overlapping acct-173 session, and fs-02 service disruption; wider compromise and operator identity remain unestablished.' },
-          { id: 'c', text: 'No incident occurred because isolation succeeded.' },
-          { id: 'd', text: 'The account owner caused the encryption because the session overlapped the timeline.' },
+          { id: 'a', text: `Ransomware spread across the company, and the attacker has been identified.` },
+          { id: 'b', text: `No incident occurred, because the workstation was isolated successfully.` },
+          { id: 'c', text: `The account owner caused the encryption, since their session overlapped it.` },
+          { id: 'd', text: `One workstation and a file server were affected; wider spread and the attacker are unknown.` },
         ],
-        correctId: 'b',
-        feedbackCorrect: `Correct. The bounded slice supports a concise impact and scope statement while preserving the contract's explicit unknowns. It does not establish enterprise-wide compromise, attribution, or operator identity.`,
-        feedbackIncorrect: `Use only the declared records and keep their boundaries visible. The shared slice supports bounded observations, not enterprise-wide claims, attribution, or a named operator.`,
+        correctId: 'd',
+        feedbackCorrect: `Correct. State the impact the evidence supports and keep the open questions visible. Nothing shows company-wide spread or who the attacker was.`,
+        feedbackIncorrect: `Stay inside what the records show. They support impact on one workstation and one file server; spread, the attacker, and the account owner's role are not established.`,
       },
       {
         id: 'm11-q-source-2',
-        prompt: `A post-closure dashboard shows an SLA dip during the INC-4937 review window. What is the BEST source-review move before briefing leadership?`,
+        prompt: `A dashboard shows an SLA dip in the same week as a ransomware case. Before you brief leadership, what should you do with that dip?`,
         options: [
-          { id: 'a', text: 'Treat the dip as proof that every queued alert was part of the ransomware case.' },
-          { id: 'b', text: 'Separate the health metric from case evidence, compare the metric window to the declared ITSM tickets, and state any unscoped queue causes as unknown.' },
-          { id: 'c', text: 'Remove the dip from the report so closure appears successful.' },
-          { id: 'd', text: 'Assign the dip to a named person without reviewing the source rows.' },
+          { id: 'a', text: `Report it as proof that every queued alert that week belonged to the case.` },
+          { id: 'b', text: `Compare it with the case's tickets, and say any other cause is still unknown.` },
+          { id: 'c', text: `Leave it out of the report so that the case closure looks successful.` },
+          { id: 'd', text: `Name the analyst on duty as the cause without checking the queue data.` },
         ],
         correctId: 'b',
-        feedbackCorrect: `Correct. A health metric is an operational signal. Compare it with the bounded case slice, preserve uncertainty, and avoid turning correlation into incident scope or blame.`,
-        feedbackIncorrect: `Metrics and ITSM tickets answer different questions. Review both sources, state the relationship as a hypothesis when appropriate, and retain unknowns instead of overclaiming.`,
+        feedbackCorrect: `Correct. The dip is an operating signal. Check it against the case records, and keep any cause you have not shown as an open question.`,
+        feedbackIncorrect: `Metrics and case records answer different questions. Do not turn a dip into incident scope or blame, and do not hide it either.`,
       },
     ],
   },
@@ -70,55 +73,55 @@ const MODULE_ELEVEN_QUIZ_BANKS = [
     questions: [
       {
         id: 'm11-q-metrics-1',
-        prompt: `A SOC's MTTD rose from 12 to 21 minutes over four weeks. What does this signal prove?`,
+        prompt: `Over four weeks, the SOC's mean time to detect (MTTD) rose from 12 to 21 minutes. What does that tell you?`,
         options: [
-          { id: 'a', text: 'An active enterprise-wide breach is occurring.' },
-          { id: 'b', text: 'Detection response speed degraded; root cause requires analysis of capacity, rule tuning, and alert volume.' },
-          { id: 'c', text: 'The SIEM platform has failed.' },
-          { id: 'd', text: 'All incidents this week are lower severity.' },
+          { id: 'a', text: `Detection got slower, and the reason still has to be found.` },
+          { id: 'b', text: `An attacker is active somewhere inside the company network.` },
+          { id: 'c', text: `The SIEM platform has stopped working the way it should.` },
+          { id: 'd', text: `This month's incidents were less severe than in a usual month.` },
         ],
-        correctId: 'b',
-        feedbackCorrect: `Correct. A metric trend is an operational signal, not direct proof of an incident. Degraded MTTD indicates handling pressure, which may stem from staffing, rule noise, or platform issues—not necessarily a breach.`,
-        feedbackIncorrect: `Metrics show operational health, not incident occurrence. Distinguish between "response got slower" (operational signal) and "a breach happened" (incident proof requiring evidence).`,
+        correctId: 'a',
+        feedbackCorrect: `Correct. A rising MTTD shows something moved, not why. Look at staffing, alert volume and rule quality before drawing a conclusion.`,
+        feedbackIncorrect: `A metric trend is a signal to investigate. It is not proof of a breach, a broken tool, or a change in severity.`,
       },
       {
         id: 'm11-q-metrics-2',
-        prompt: `Priority SLA attainment fell from 96% to 78% while alert volume rose 36%. Which conclusion is defensible?`,
+        prompt: `High-priority SLA attainment fell from 96% to 78% while alert volume rose 36%. Which conclusion can you defend?`,
         options: [
-          { id: 'a', text: 'The organization suffered a confirmed data breach.' },
-          { id: 'b', text: 'SLA miss indicates operational risk; volume and staffing trends help explain the miss but do not by themselves prove breach scope.' },
-          { id: 'c', text: 'All users have been compromised.' },
-          { id: 'd', text: 'The metrics are too inconsistent to analyze.' },
+          { id: 'a', text: `The company has suffered a confirmed data breach this month.` },
+          { id: 'b', text: `Every user account in the company should be treated as compromised.` },
+          { id: 'c', text: `The SLA miss is an operational risk, and the volume rise helps explain it.` },
+          { id: 'd', text: `The two numbers are too inconsistent to be analyzed at all.` },
         ],
-        correctId: 'b',
-        feedbackCorrect: `Correct. A missed SLA is an operational risk requiring escalation, not proof of a specific incident. The cause may be legitimate volume, rule tuning, or staffing—investigate, then escalate the risk.`,
-        feedbackIncorrect: `Operational metrics require analysis and escalation, but they do not directly prove incident scope or impact. Separate the operational signal from the security finding.`,
+        correctId: 'c',
+        feedbackCorrect: `Correct. Missing SLA is a risk to escalate, and more volume is a likely contributor. Neither number is evidence of a specific incident.`,
+        feedbackIncorrect: `Queue metrics describe how the SOC is coping. They can be analyzed together, but they do not prove a breach or compromised accounts.`,
       },
       {
         id: 'm11-q-metrics-3',
-        prompt: `One alert-generation rule produced 342 weekly alerts, of which 287 were validated false positives after a recent access-control change. What is the primary controllable driver?`,
+        prompt: `After an access-control change, one rule produced 342 alerts in a week, and 287 of them were false positives. What is the best next step?`,
         options: [
-          { id: 'a', text: 'The entire SOC has lost analytical capability.' },
-          { id: 'b', text: 'A specific rule became noisy after a configuration change; scoped tuning can reduce false positives without disabling detection.' },
-          { id: 'c', text: 'Enterprise-wide unauthorized access.' },
-          { id: 'd', text: 'False positives prove the rule is useless.' },
+          { id: 'a', text: `Disable the rule, since most of its alerts were false positives.` },
+          { id: 'b', text: `Tune that rule for the new access condition so it keeps detecting.` },
+          { id: 'c', text: `Open an incident for unauthorized access across the company.` },
+          { id: 'd', text: `Retrain the analysts, since the false positives show weak skills.` },
         ],
         correctId: 'b',
-        feedbackCorrect: `Correct. Tracing a metric spike to a specific rule and correlating it to a known change isolates the controllable driver. Tuning or disabling that rule in a scoped manner preserves coverage.`,
-        feedbackIncorrect: `Identifying the rule responsible for noise is the key first step. Do not abandon the rule entirely if a scoped adjustment can recover its value.`,
+        feedbackCorrect: `Correct. You traced the noise to one rule and a known change. A scoped tuning change cuts the noise and keeps the detection working.`,
+        feedbackIncorrect: `False positives from one rule after a change point to that rule, not to an attack or the analysts. Disabling it would also remove its real detections.`,
       },
       {
         id: 'm11-q-metrics-4',
-        prompt: `The open alert backlog reached 76 items, including nine aged above the response SLA. One analyst noted, "We have more to do." Is this assessment sufficient?`,
+        prompt: `The backlog is 76 alerts, nine of them past SLA. The outgoing analyst's handoff says only "We have more to do." What is missing?`,
         options: [
-          { id: 'a', text: 'Yes; acknowledging the backlog is sufficient action.' },
-          { id: 'b', text: 'No. The backlog requires quantification, trend analysis, root-cause hypothesis, assignment of aging work, and clear ownership.' },
-          { id: 'c', text: 'No; the backlog should be immediately discarded to start fresh.' },
-          { id: 'd', text: 'Yes; backlog size is irrelevant to SOC operations.' },
+          { id: 'a', text: `Nothing, since the handoff already shows that work remains.` },
+          { id: 'b', text: `An instruction to close the oldest alerts and start fresh.` },
+          { id: 'c', text: `Nothing, since backlog size is not part of a shift handoff.` },
+          { id: 'd', text: `The counts, the at-risk items, their owners and a next review time.` },
         ],
-        correctId: 'b',
-        feedbackCorrect: `Correct. A handoff to the incoming shift must quantify the risk, explain the operational trend, identify the driver, propose an action, and name an owner.`,
-        feedbackIncorrect: `Observations alone are not handoffs. Include quantified risk, suspected root cause, recommended action, and accountable ownership.`,
+        correctId: 'd',
+        feedbackCorrect: `Correct. The incoming shift needs the risk in numbers, which items are at risk, who owns them, and when they will be checked next.`,
+        feedbackIncorrect: `"More to do" tells the next shift nothing it can act on, and closing alerts unreviewed hides risk. A handoff gives counts, owners and a next review point.`,
       },
     ],
   },
@@ -128,55 +131,55 @@ const MODULE_ELEVEN_QUIZ_BANKS = [
     questions: [
       {
         id: 'm11-q-corr-1',
-        prompt: `A metrics trend begins immediately after a remote-access policy change. Can you conclude the policy change caused the trend?`,
+        prompt: `False positives began rising the day after a new remote-access policy took effect. What should you conclude?`,
         options: [
-          { id: 'a', text: 'Yes; temporal proximity proves causation.' },
-          { id: 'b', text: 'No. Temporal correlation is material; investigate whether the policy change directly generated the alert volume or rule noise observed.' },
-          { id: 'c', text: 'Only if the policy was unpopular.' },
-          { id: 'd', text: 'No; policies never affect detection rules.' },
+          { id: 'a', text: `The policy caused the rise, since the timing lines up exactly.` },
+          { id: 'b', text: `Nothing at all, since policy changes never affect detection rules.` },
+          { id: 'c', text: `It is a hypothesis: check whether the policy made a rule fire more.` },
+          { id: 'd', text: `The policy caused it, but only if staff complained about the policy.` },
         ],
-        correctId: 'b',
-        feedbackCorrect: `Correct. Correlation (timing) suggests a hypothesis. Causation requires evidence connecting the change to the observed effect—e.g., did the policy expand matching signatures for a specific rule?`,
-        feedbackIncorrect: `A coincidence in timing is a clue, not proof. Always verify that the hypothesized cause actually produces the observed effect.`,
+        correctId: 'c',
+        feedbackCorrect: `Correct. Matching timing gives you a hypothesis. Look for the mechanism, such as a rule that now matches the new remote-access traffic.`,
+        feedbackIncorrect: `Timing alone is correlation, and policy changes can affect rules. Test whether the change actually produced the extra alerts.`,
       },
       {
         id: 'm11-q-corr-2',
-        prompt: `Staffing was reduced by one analyst in Week 29, and MTTD rose in Week 29. Is reduced staffing the root cause of the MTTD increase?`,
+        prompt: `In Week 29 the team lost one analyst, and MTTD rose. Alert volume and one rule's noise also jumped that week. How do you explain the MTTD rise?`,
         options: [
-          { id: 'a', text: 'Yes, reduced staffing always causes slower response.' },
-          { id: 'b', text: 'Staffing is a contributing factor. However, alert volume and rule noise also rose sharply; all three factors combined affect handling speed.' },
-          { id: 'c', text: 'No; staffing and response time are unrelated.' },
-          { id: 'd', text: 'Yes, and staffing is the only factor that matters.' },
+          { id: 'a', text: `Staffing, volume and rule noise together, each one contributing.` },
+          { id: 'b', text: `Staffing alone, since fewer analysts always means slower response.` },
+          { id: 'c', text: `Not staffing, since team size has no effect on response time.` },
+          { id: 'd', text: `Rule noise alone, since staffing is outside the SOC's control.` },
         ],
-        correctId: 'b',
-        feedbackCorrect: `Correct. Staffing reduction contributes to pressure, but it does not fully explain the trend. Identify all contributing factors: capacity, alert volume, rule quality.`,
-        feedbackIncorrect: `Avoid pinning the trend to a single cause when multiple factors compound. A complete diagnosis acknowledges all contributors.`,
+        correctId: 'a',
+        feedbackCorrect: `Correct. Several factors changed at once and each adds pressure. Name all of them instead of picking one.`,
+        feedbackIncorrect: `When several factors change in the same week, pinning the trend on one of them overstates what the data shows.`,
       },
       {
         id: 'm11-q-corr-3',
-        prompt: `MTTR (mean time to respond) rose from 98 to 171 minutes. A colleague suggests the analysts are less skilled. What question first clarifies whether skill or operational burden is the issue?`,
+        prompt: `Mean time to respond (MTTR) rose from 98 to 171 minutes, and a colleague blames weaker analysts. Which question should you ask first?`,
         options: [
-          { id: 'a', text: '"Did our analysts recently lose training?"' },
-          { id: 'b', text: '"Did the volume of alerts, complexity of cases, or staffing level change?"—operational pressure may explain slow responses better than skill loss.' },
-          { id: 'c', text: '"Are the analysts lazy?"' },
-          { id: 'd', text: 'Skip analysis; replace the analysts.' },
+          { id: 'a', text: `Did the analysts miss any of their recent training sessions?` },
+          { id: 'b', text: `Which analysts are working the slowest on each shift?` },
+          { id: 'c', text: `Should the team be replaced before the next quarter starts?` },
+          { id: 'd', text: `Did alert volume, case complexity or staffing change?` },
         ],
-        correctId: 'b',
-        feedbackCorrect: `Correct. Operational burden (alert volume, queue saturation, rule noise) is often the culprit. Verify whether external pressure increased before assuming internal capability declined.`,
-        feedbackIncorrect: `Performance degradation can stem from workload, not competence. Separate operational factors from personnel factors.`,
+        correctId: 'd',
+        feedbackCorrect: `Correct. Check the workload before judging skill. More alerts, harder cases or fewer people often explain slower response.`,
+        feedbackIncorrect: `The other questions assume the cause is the people. Check whether the work itself changed first.`,
       },
       {
         id: 'm11-q-corr-4',
-        prompt: `A 24-hour monitoring window follows a case's recovery, and no repeat indicators are observed. Can you conclude the incident is fully resolved?`,
+        prompt: `After recovery, a 24-hour monitoring window shows no repeat indicators. Is the case ready to close?`,
         options: [
-          { id: 'a', text: 'Yes; one clean day proves no residual risk.' },
-          { id: 'b', text: 'No. One 24-hour window is a necessary but insufficient basis for closure. Closure requires monitoring completion, persistence removal verification, and an assigned control owner.' },
-          { id: 'c', text: 'Only if management approves.' },
-          { id: 'd', text: 'Yes; monitoring is optional.' },
+          { id: 'a', text: `Yes, because a clean day shows that no risk remains.` },
+          { id: 'b', text: `Not yet: verified recovery and a named control owner are also needed.` },
+          { id: 'c', text: `Yes, as long as a manager approves the closure.` },
+          { id: 'd', text: `Yes, because monitoring is optional once a host is restored.` },
         ],
         correctId: 'b',
-        feedbackCorrect: `Correct. Monitoring establishes baseline recovery but does not prove permanent resolution. Closure requires verified remediation, control improvement ownership, and continued vigilance.`,
-        feedbackIncorrect: `A clean monitoring window is one milestone, not case closure. Assign ownership of a control improvement to prevent recurrence.`,
+        feedbackCorrect: `Correct. A clean window is necessary but not enough. Closure also needs verified recovery, the residual risk stated, and a named owner for the control fix.`,
+        feedbackIncorrect: `One clean day is one condition, not closure. Approval does not replace the missing checks.`,
       },
     ],
   },
@@ -186,55 +189,55 @@ const MODULE_ELEVEN_QUIZ_BANKS = [
     questions: [
       {
         id: 'm11-q-comm-1',
-        prompt: `A technical note says "ws-173 showed encryption activity while an unfamiliar acct-173 session overlapped the window." An executive asks, "Did we lose data?" What gap does the note not address?`,
+        prompt: `Your technical note reads: "ws-173 showed encryption activity while an unfamiliar acct-173 session overlapped the window." An executive asks, "Did we lose data?" What does that reader need?`,
         options: [
-          { id: 'a', text: 'The technical note is perfect for all audiences.' },
-          { id: 'b', text: 'The technical note lacks bounded business impact: affected scope, observed sensitive access or lateral movement, service effect, residual risk, and what remains unknown.' },
-          { id: 'c', text: 'Executives should not ask about data loss.' },
-          { id: 'd', text: 'The note is too short.' },
+          { id: 'a', text: `Nothing new, since the technical note already serves every reader.` },
+          { id: 'b', text: `Plain business impact: what was affected, what risk remains, what is unknown.` },
+          { id: 'c', text: `More host names and timestamps, so the executive can check the logs.` },
+          { id: 'd', text: `The same sentence, made shorter, with only the jargon removed.` },
         ],
         correctId: 'b',
-        feedbackCorrect: `Correct. Executives need impact framing—bounded entities, observed access results, service effect, residual risk, and explicit unknowns from the shared case slice.`,
-        feedbackIncorrect: `Translate technical findings into business language. Connect observable behavior to business risk and recovery status.`,
+        feedbackCorrect: `Correct. Executives need business effect in plain words, including what is still unknown, such as whether data was accessed.`,
+        feedbackIncorrect: `More detail or a shorter sentence still does not answer the executive's question. Give the affected scope, remaining risk and unknowns in plain words.`,
       },
       {
         id: 'm11-q-comm-2',
-        prompt: `An executive summary states, "Endpoint isolated after exfiltration risk." However, scoped network and identity searches found no exfiltration evidence. What is the communication error?`,
+        prompt: `A summary for leaders says "Laptop isolated due to data theft," but searches of the proxy and file-server logs found no sign of data leaving. How should it read?`,
         options: [
-          { id: 'a', text: 'The summary is accurate.' },
-          { id: 'b', text: 'The statement overclaims by stating exfiltration risk without evidence. It should say: "Endpoint isolated; no evidence of data access or exfiltration in scoped searches."' },
-          { id: 'c', text: 'Executives should not receive risk discussions.' },
-          { id: 'd', text: 'Exfiltration always occurs in endpoints.' },
+          { id: 'a', text: `Unchanged, since the stronger wording makes the risk clear to leaders.` },
+          { id: 'b', text: `"Laptop isolated; no data was stolen from the company."` },
+          { id: 'c', text: `With the sentence removed, since leaders should not hear about risk.` },
+          { id: 'd', text: `"Laptop isolated; no sign of data leaving in the systems searched."` },
         ],
-        correctId: 'b',
-        feedbackCorrect: `Correct. An executive summary must distinguish what happened (isolation) from what did not happen (exfiltration) and what remains unknown (unscoped segments).`,
-        feedbackIncorrect: `Avoid hedging with unproven risks. State observed impact, negative findings, and limitations clearly.`,
+        correctId: 'd',
+        feedbackCorrect: `Correct. State the action and the negative finding with its scope. That neither overclaims theft nor claims more certainty than the searches give.`,
+        feedbackIncorrect: `"Due to data theft" claims something the evidence does not show, and "no data was stolen" claims more than the searches covered. Say what was searched and found.`,
       },
       {
         id: 'm11-q-comm-3',
-        prompt: `A case note uses technical jargon: "Scheduled task persistence vector removed after signature-based malware scan negative." A non-technical stakeholder reads this. What is missing?`,
+        prompt: `A business manager will read this line: "Scheduled-task persistence removed; signature scan negative." Which rewrite suits that reader?`,
         options: [
-          { id: 'a', text: "The case note is appropriate for all readers." },
-          { id: 'b', text: "Plain-language translation: \"The attacker's hidden startup mechanism was removed, and a full system scan found no other malicious files.\"" },
-          { id: 'c', text: "Case notes should never be read by non-technical people." },
-          { id: 'd', text: "The jargon is helpful and clear." },
+          { id: 'a', text: `"The attacker's hidden restart item was removed, and a scan found no other malware."` },
+          { id: 'b', text: `Keep it as written, since the technical terms are more precise.` },
+          { id: 'c', text: `"Persistence vector remediated; AV telemetry returned zero detections."` },
+          { id: 'd', text: `Leave it out, since business managers should not read case notes.` },
         ],
-        correctId: 'b',
-        feedbackCorrect: `Correct. Executives and boards need plain-language versions alongside technical details. Translate "persistence" to "a mechanism to re-establish the attacker's access."`,
-        feedbackIncorrect: `Write case notes for technical peers; write executive summaries for decision-makers using clear language and business framing.`,
+        correctId: 'a',
+        feedbackCorrect: `Correct. Same facts, plain words. The manager learns what was removed and what the scan showed.`,
+        feedbackIncorrect: `Swapping one set of jargon for another does not help, and leaving it out hides a real result. Translate the same facts into plain language.`,
       },
       {
         id: 'm11-q-comm-4',
-        prompt: `You write: "Case escalated to incident manager, endpoint owner, and identity owner with evidence summaries and follow-up assignments." Is this an accountable escalation?`,
+        prompt: `You write: "Escalated to the incident manager, endpoint owner and identity owner." What would make this an accountable escalation?`,
         options: [
-          { id: 'a', text: 'Yes; mentioning roles is sufficient.' },
-          { id: 'b', text: 'No. Accountable escalation requires naming the specific person, clear evidence, and a follow-up condition—e.g., "Escalated to IM-Alice, Endpoint-Bob, Identity-Carol. Evidence: timeline, scope, recovery status. Condition: confirm control owner assigned by EOD."' },
-          { id: 'c', text: 'Yes; roles are more important than names.' },
-          { id: 'd', text: 'Escalations should not include follow-up conditions.' },
+          { id: 'a', text: `Nothing more, since listing the roles is enough for an escalation.` },
+          { id: 'b', text: `Copying the whole security team so that everyone is kept informed.` },
+          { id: 'c', text: `Named people, the evidence, and a specific request with a deadline.` },
+          { id: 'd', text: `Removing any request, since an escalation should only inform.` },
         ],
-        correctId: 'b',
-        feedbackCorrect: `Correct. An accountable escalation names people (not just roles), provides evidence, and specifies a follow-up condition or hand-off requirement.`,
-        feedbackIncorrect: `Escalation without accountability is just broadcasting. Name the recipient, state what they need to do, and define success.`,
+        correctId: 'c',
+        feedbackCorrect: `Correct. Accountability needs a named person, the evidence behind the request, and a clear ask with a time.`,
+        feedbackIncorrect: `Roles alone or a wide copy list leave nobody clearly responsible, and an escalation without a request gives the reader nothing to decide.`,
       },
     ],
   },
@@ -244,55 +247,55 @@ const MODULE_ELEVEN_QUIZ_BANKS = [
     questions: [
       {
         id: 'm11-q-escal-1',
-        prompt: `You discover an SLA miss and notify "the SOC team." Is this an escalation?`,
+        prompt: `You spot an SLA miss and post about it in the SOC team chat. Has it been escalated?`,
         options: [
-          { id: 'a', text: 'Yes; notifying the team is sufficient.' },
-          { id: 'b', text: 'No. Escalation requires notifying the duty manager and detection owner with quantified risk and an assigned action—not broadcast to peers.' },
-          { id: 'c', text: 'Yes; team notification is the highest escalation.' },
-          { id: 'd', text: 'Escalations should never occur.' },
+          { id: 'a', text: `Yes, because telling the team is the same as escalating it.` },
+          { id: 'b', text: `Yes, because the team chat is the highest escalation level.` },
+          { id: 'c', text: `No, because SLA misses are never raised outside the shift.` },
+          { id: 'd', text: `No: it needs to go to the duty manager or rule owner with a request.` },
         ],
-        correctId: 'b',
-        feedbackCorrect: `Correct. Escalation means reporting up the chain of authority (duty manager, owner) with quantified context and a request for decision or action—not peer notification.`,
-        feedbackIncorrect: `Escalation is directional: upward to decision-makers, not sideways to peers. Name the recipient and their responsibility.`,
+        correctId: 'd',
+        feedbackCorrect: `Correct. Escalation goes up to someone who can decide, such as the duty manager or rule owner, with the risk and a specific request.`,
+        feedbackIncorrect: `A team chat informs peers; it does not put the decision with anyone. SLA misses are exactly the kind of risk that gets escalated.`,
       },
       {
         id: 'm11-q-escal-2',
-        prompt: `An incident response escalates to "all engineers." What is the escalation failure?`,
+        prompt: `During an incident, an analyst sends the case details to an "all engineers" mailing list. What is the main problem?`,
         options: [
-          { id: 'a', text: 'Broadcasting to a large group dilutes accountability and may send unverified detail to uncontrolled audiences.' },
-          { id: 'b', text: 'Engineers are the right recipients.' },
-          { id: 'c', text: 'All-hands notification is appropriate.' },
-          { id: 'd', text: 'Broadcasting is the best escalation practice.' },
+          { id: 'a', text: `No one in particular owns the decision, and unverified details spread widely.` },
+          { id: 'b', text: `Nothing, since engineers are the right audience for every escalation.` },
+          { id: 'c', text: `Nothing, since large mailing lists are the fastest route to a decision.` },
+          { id: 'd', text: `Nothing, as long as the message is clearly marked as urgent.` },
         ],
         correctId: 'a',
-        feedbackCorrect: `Correct. Escalation should target decision-makers (incident manager, security leadership) with verified facts. Broad broadcasting risks panic and misinformation.`,
-        feedbackIncorrect: `Escalate to accountable leaders with complete information, not to the organization at large with partial detail.`,
+        feedbackCorrect: `Correct. A broadcast spreads responsibility thin and sends unverified details to people who do not need them.`,
+        feedbackIncorrect: `Sending to everyone is a broadcast, not an escalation. Marking it urgent does not give anyone ownership.`,
       },
       {
         id: 'm11-q-escal-3',
-        prompt: `You escalate an SLA miss to the duty manager but do not specify the requested action or decision. What is the accountability gap?`,
+        prompt: `You tell the duty manager, "We missed SLA on several alerts today." What is missing for them to act?`,
         options: [
-          { id: 'a', text: 'The escalation is complete.' },
-          { id: 'b', text: 'Without a clear request (e.g., "Authorize a tuning change," "Approve weekend coverage"), the duty manager cannot take specific action.' },
-          { id: 'c', text: 'Duty managers always know what to do.' },
-          { id: 'd', text: 'Escalations should never request action.' },
+          { id: 'a', text: `Nothing, since the duty manager can work out what is needed.` },
+          { id: 'b', text: `A copy of the same message for every analyst on the shift.` },
+          { id: 'c', text: `A specific request, such as "approve a tuning change today."` },
+          { id: 'd', text: `Nothing, since an escalation should never ask for a decision.` },
         ],
-        correctId: 'b',
-        feedbackCorrect: `Correct. Escalation must include a specific request: "Approve scoped rule tuning," "Assign aging-alert review," or "Schedule weekend analyst." This gives the recipient a clear hand-off.`,
-        feedbackIncorrect: `Vague escalations create confusion. State the risk, propose a solution, and request a specific decision or action.`,
+        correctId: 'c',
+        feedbackCorrect: `Correct. Add the numbers, your best explanation, and a clear request, so the duty manager can decide straight away.`,
+        feedbackIncorrect: `A report with no request leaves the decision-maker guessing. Say what you need from them.`,
       },
       {
         id: 'm11-q-escal-4',
-        prompt: `After closing an incident, you assign control improvement to "future work." Is this accountable closure?`,
+        prompt: `The closure note lists the needed control change as "future work." Why is that a problem?`,
         options: [
-          { id: 'a', text: 'Yes; mentioning control improvement is sufficient.' },
-          { id: 'b', text: 'No. Accountable closure requires naming the specific control owner and deadline—e.g., "SecEng-Dave reviews rule tuning by EOW, reports findings by Friday."' },
-          { id: 'c', text: 'Yes; responsibility spreads across the team.' },
-          { id: 'd', text: 'Controls should never be assigned.' },
+          { id: 'a', text: `It is fine, since mentioning the improvement is enough for closure.` },
+          { id: 'b', text: `No one owns it: it needs a named owner, the change and a due date.` },
+          { id: 'c', text: `It is fine, since the whole team shares responsibility for it.` },
+          { id: 'd', text: `Control changes should never appear in a closure note at all.` },
         ],
         correctId: 'b',
-        feedbackCorrect: `Correct. Control ownership without a name and deadline is not a commitment. Assign it to a specific person with a target completion date.`,
-        feedbackIncorrect: `"Future work" is not a plan. Close with named ownership and a deadline.`,
+        feedbackCorrect: `Correct. "Future work" is not a commitment. Name who will make which change, and by when.`,
+        feedbackIncorrect: `Shared or unnamed responsibility usually means nothing happens. A closure note names the owner, the specific control and the due date.`,
       },
     ],
   },
@@ -302,55 +305,55 @@ const MODULE_ELEVEN_QUIZ_BANKS = [
     questions: [
       {
         id: 'm11-q-closure-1',
-        prompt: `An endpoint was isolated and restored. All scans are clean. Should the case close immediately?`,
+        prompt: `A laptop was isolated, reimaged and restored, and every scan is clean. Can the case close today?`,
         options: [
-          { id: 'a', text: 'Yes; clean scans prove the endpoint is safe.' },
-          { id: 'b', text: 'No. Closure requires verified recovery plus 24-hour monitoring, absence of repeat indicators, and an assigned control owner to prevent recurrence.' },
-          { id: 'c', text: 'Only if the employee approves.' },
-          { id: 'd', text: 'Cases should never close.' },
+          { id: 'a', text: `Yes, because clean scans prove the laptop and account are safe.` },
+          { id: 'b', text: `Yes, as long as the laptop's user confirms it is working again.` },
+          { id: 'c', text: `Not yet: credentials, a monitoring window and a control owner remain.` },
+          { id: 'd', text: `No, because cases like this one should stay open indefinitely.` },
         ],
-        correctId: 'b',
-        feedbackCorrect: `Correct. Scans prove current state, but monitoring ensures persistence did not re-establish. Control ownership prevents the same entry point from being used again.`,
-        feedbackIncorrect: `Closure requires three conditions: verified recovery, clean monitoring window, and assigned control improvement. Verify each before closing.`,
+        correctId: 'c',
+        feedbackCorrect: `Correct. Clean scans show the current state of one machine. Closure also needs reset credentials, a clean monitoring window, and a named control owner.`,
+        feedbackIncorrect: `Scans and a working laptop show part of recovery. Stolen credentials, repeat activity, and the control fix still have to be covered before closure.`,
       },
       {
         id: 'm11-q-closure-2',
-        prompt: `You close a case after isolation succeeds but before credential review completes. What is the closure risk?`,
+        prompt: `A case is closed right after the host is isolated, before the user's password and sessions are reset. What is the risk?`,
         options: [
-          { id: 'a', text: 'No risk; containment is the only requirement.' },
-          { id: 'b', text: 'High risk. An incomplete credential refresh leaves a compromised account exposed, enabling re-entry. Verify recovery before closure.' },
-          { id: 'c', text: 'Recovery is optional.' },
-          { id: 'd', text: 'Credentials are irrelevant to closure.' },
+          { id: 'a', text: `The attacker could come back in with the stolen credentials.` },
+          { id: 'b', text: `None, because isolation alone completes the response.` },
+          { id: 'c', text: `The host might stay isolated for longer than it needs to.` },
+          { id: 'd', text: `The closure note would need a different reviewer to sign it.` },
         ],
-        correctId: 'b',
-        feedbackCorrect: `Correct. Containment (isolation) stops current activity; recovery (credential refresh, MFA reset) prevents re-entry. Both are required before closure.`,
-        feedbackIncorrect: `Containment and recovery are sequential gates. Do not close until both are verified complete.`,
+        correctId: 'a',
+        feedbackCorrect: `Correct. Isolation stops the current activity, but valid stolen credentials still let the attacker return. Recovery has to be verified before closure.`,
+        feedbackIncorrect: `Containment is not recovery. Until the credentials are reset, the attacker may still be able to sign in.`,
       },
       {
         id: 'm11-q-closure-3',
-        prompt: `After closure, a repeat indicator appears on the same endpoint. What does this reveal about the closure decision?`,
+        prompt: `Two weeks after closure, the same indicator appears again on the same endpoint. What does that suggest?`,
         options: [
-          { id: 'a', text: 'Cases sometimes cannot be fully closed.' },
-          { id: 'b', text: 'The initial closure was premature. Recovery or control improvements were incomplete—e.g., the attacker retained access or the exploited vulnerability was not patched.' },
-          { id: 'c', text: 'Repeat indicators never happen.' },
-          { id: 'd', text: 'The original case was unrelated to the repeat indicator.' },
+          { id: 'a', text: `Some cases can simply never be fully closed.` },
+          { id: 'b', text: `Repeat indicators are normal after any incident.` },
+          { id: 'c', text: `It must be unrelated, since the case was closed.` },
+          { id: 'd', text: `Recovery or the control fix was incomplete.` },
         ],
-        correctId: 'b',
-        feedbackCorrect: `Correct. A repeat indicator after closure means remediation was incomplete. Investigate whether the attacker retained persistence, a control was misconfigured, or monitoring was insufficient.`,
-        feedbackIncorrect: `Repeat indicators after closure indicate closure was premature. Use them to refine closure discipline and control improvements.`,
+        correctId: 'd',
+        feedbackCorrect: `Correct. The closure was premature. Reopen or link the case and find out what recovery or the control fix missed.`,
+        feedbackIncorrect: `The same indicator on the same endpoint points back to the original case. Treat it as a sign that something was missed, and investigate.`,
       },
       {
         id: 'm11-q-closure-4',
-        prompt: `A control owner is assigned to "prevent similar incidents," with no deadline or specific control. Is this discipline?`,
+        prompt: `The closure assigns K. Patel to "prevent similar incidents," with no specific control or date. What should the assignment say instead?`,
         options: [
-          { id: 'a', text: 'Yes; assigning ownership is sufficient.' },
-          { id: 'b', text: 'No. Discipline requires naming the owner, the specific control (e.g., "Enable MFA on VPN accounts"), and a deadline—e.g., "Alice implements MFA by end of month."' },
-          { id: 'c', text: 'Yes; general assignments are standard.' },
-          { id: 'd', text: 'Controls should not be assigned.' },
+          { id: 'a', text: `Nothing more, since naming an owner is already enough.` },
+          { id: 'b', text: `A broader goal, so the owner is free to choose what to change.` },
+          { id: 'c', text: `A specific control and a due date for K. Patel to meet.` },
+          { id: 'd', text: `No owner at all, since controls belong to the whole team.` },
         ],
-        correctId: 'b',
-        feedbackCorrect: `Correct. Closure discipline requires specificity: who (Alice), what (MFA on VPN accounts), when (end of month). Vague assignments go unaccompleted.`,
-        feedbackIncorrect: `Assign controls with precision. Name the owner, the specific technical change, and the deadline. Review progress regularly.`,
+        correctId: 'c',
+        feedbackCorrect: `Correct. Name the owner, the specific change (for example, limiting remote desktop to the VPN) and the date it is due.`,
+        feedbackIncorrect: `An owner with a vague goal and no date has nothing to deliver. Add the specific control and a due date.`,
       },
     ],
   },
@@ -358,36 +361,204 @@ const MODULE_ELEVEN_QUIZ_BANKS = [
 
 const MODULE_ELEVEN_SOURCES_LIST = [
   {
+    id: 'nist-sp-800-61r3',
     title: `Incident Response Recommendations and Considerations for Cybersecurity Risk Management (SP 800-61 Rev. 3)`,
     org: `NIST`,
     url: `https://csrc.nist.gov/pubs/sp/800/61/r3/final`,
     note: `Foundational incident-response guidance covering classification, escalation, case closure, and lessons-learned documentation — directly applicable to this module's escalation and closure workflows.`,
   },
   {
+    id: 'nist-sp-800-55v1',
+    title: `Measurement Guide for Information Security, Volume 1: Identifying and Selecting Measures (SP 800-55 Vol. 1)`,
+    org: `NIST`,
+    url: `https://csrc.nist.gov/pubs/sp/800/55/v1/final`,
+    note: `How to choose and define security measures so they can be compared and acted on — background for this module's queue-health metrics.`,
+  },
+  {
+    id: 'cisa-ir-playbooks',
     title: `Federal Government Cybersecurity Incident and Vulnerability Response Playbooks`,
     org: `CISA`,
     url: `https://www.cisa.gov/resources-tools/resources/federal-government-cybersecurity-incident-and-vulnerability-response-playbooks`,
     note: `Standardized operational procedures for escalating and reporting incidents within defined authority boundaries — the reporting half of this module's closure lab.`,
   },
   {
+    id: 'first-training',
     title: `Education & Training`,
     org: `FIRST.org`,
     url: `https://www.first.org/education/trainings`,
     note: `CSIRT/SOC operations training catalog covering incident-handling fundamentals and reporting practice for security operations teams.`,
   },
   {
+    id: 'nist-csf-2',
     title: `Cybersecurity Framework (CSF) 2.0`,
     org: `NIST`,
     url: `https://www.nist.gov/cyberframework`,
     note: `Includes the GOVERN function, which frames how organizations communicate cybersecurity risk and operational metrics to leadership.`,
   },
   {
+    id: 'comptia-security-plus',
     title: `Security+ (SY0-701) Certification Overview & Objectives Summary`,
     org: `CompTIA`,
     url: `https://www.comptia.org/certifications/security`,
     note: `Supplementary public reference only. The §2 crosswalk is a developer draft pending curriculum, compliance, and faculty review; this study aid is not an approval, affiliation, endorsement, or pass guarantee.`,
   },
 ];
+
+// Lesson reading (2026-12-15): one reading per Learn It idea, in slide order,
+// so the slide previews the idea and the reading teaches it. `lesson` is the
+// curriculum lesson (soc-11-lesson-0N). Paragraphs are split on a blank line;
+// readMore names a MODULE_ELEVEN_SOURCES_LIST id.
+const MODULE_ELEVEN_LESSON_READINGS = [
+  {
+    id: 'm11-reading-01',
+    lesson: 1,
+    icon: 'ri-dashboard-3-line',
+    title: 'Read queue health',
+    summary: 'Read the core SOC measures together, and treat any single change as a question.',
+    detail: [
+      `A SOC tracks a few numbers to see whether its work is under control. Alert volume is how many alerts arrive in a period. The false-positive rate is the share of reviewed alerts that turned out to be harmless. The backlog is the number of alerts still open, and aged items are those open longer than their target time. A service level agreement (SLA) sets that target, for example "acknowledge high-priority alerts within 15 minutes." Mean time to detect (MTTD) and mean time to respond (MTTR) are the average times the SOC takes to notice a problem and to act on it.`,
+      `Read these measures together. Rising volume with a steady false-positive rate means more work of the same kind. Rising volume driven by false positives points to a noisy detection rule. A growing backlog together with more SLA misses means the queue is not keeping up.`,
+      `A change in one measure tells you that something moved, not why. If MTTD rises from 10 to 18 minutes, that is a signal to look at staffing, alert volume and rule quality. It is not proof of a breach, a failed tool, or a weaker team.`,
+    ].join('\n\n'),
+    keyTerms: [
+      { term: 'SLA', definition: 'A target time for handling work, such as acknowledging high-priority alerts within 15 minutes.' },
+      { term: 'MTTD / MTTR', definition: 'Average time to detect a problem / average time to respond to it.' },
+      { term: 'False-positive rate', definition: 'The share of reviewed alerts that turned out to be harmless.' },
+    ],
+    readMore: 'nist-sp-800-55v1',
+  },
+  {
+    id: 'm11-reading-02',
+    lesson: 1,
+    icon: 'ri-scales-3-line',
+    title: 'Make metrics comparable',
+    summary: 'Check the time window, the denominator and the case mix before comparing two numbers.',
+    detail: [
+      `Two numbers can be compared only when they were measured the same way. First, check the time window: a week that includes a holiday or a major incident is not a normal week. Next, check the denominator, the total that a rate is divided by. Twenty false positives out of 40 alerts is a 50% rate; twenty out of 400 is 5%. A count can rise while the rate falls, so always ask "out of how many?"`,
+      `Then check the case mix. A team that handles mostly high-severity cases will have longer response times than a team that closes simple phishing reports, even if both work well, so comparing their MTTR without that context is misleading. Definitions matter too. If one shift counts an alert as "responded" when it is acknowledged and another counts it when it is closed, their numbers measure different things.`,
+      `When the data cannot support a comparison, say so. "Week 29 shows a higher MTTR, but it included two major incidents, so it cannot be compared directly with Week 28" is more useful than a confident chart that hides the difference.`,
+    ].join('\n\n'),
+    keyTerms: [
+      { term: 'Denominator', definition: 'The total a rate is divided by; the "out of how many" behind a percentage.' },
+      { term: 'Case mix', definition: 'The kinds and severities of cases a team handled in a period.' },
+      { term: 'Time window', definition: 'The period a measure covers, which should match when comparing.' },
+    ],
+    readMore: 'nist-sp-800-55v1',
+  },
+  {
+    id: 'm11-reading-03',
+    lesson: 1,
+    icon: 'ri-git-branch-line',
+    title: 'Separate metrics from work',
+    summary: 'Metrics describe how the SOC is running; they are not evidence about a specific incident.',
+    detail: [
+      `SOC metrics and incident evidence answer different questions. Metrics describe operating conditions: how busy the queue is and how fast the team responds. Incident evidence, such as logs, tickets and case records, describes what happened to particular hosts and accounts. An SLA dip in the same week as an incident does not mean every queued alert belonged to that incident, and a slower MTTD is not proof that a breach is under way.`,
+      `Correlation is common in metrics. A trend that starts right after a policy change is correlated with it in time. That gives you a hypothesis to test, not a cause: look for the mechanism, such as a rule that now fires on the new kind of traffic. Often several factors add up. A smaller shift, a jump in alert volume and a noisy rule can together slow response, so do not pin the trend on one factor, or on the analysts' skill, before checking the workload.`,
+      `When you find the driver, keep the fix narrow. If one rule began producing most of the week's false positives after a VPN change, tune that rule for the new condition rather than switching it off. A scoped fix reduces the noise and keeps the detection working.`,
+    ].join('\n\n'),
+    keyTerms: [
+      { term: 'Operational signal', definition: 'A metric change that shows how the SOC is coping, not what an attacker did.' },
+      { term: 'Hypothesis', definition: 'A possible explanation you still need to test with evidence.' },
+      { term: 'Controllable driver', definition: 'A specific cause you can change, such as one noisy rule.' },
+    ],
+    readMore: 'nist-sp-800-55v1',
+  },
+  {
+    id: 'm11-reading-04',
+    lesson: 2,
+    icon: 'ri-arrow-left-right-line',
+    title: 'Hand off operational risk',
+    summary: 'A shift handoff names the evidence, the risk, the owner and when it will be checked next.',
+    detail: [
+      `A SOC runs around the clock, so work passes from one shift to the next. A shift handoff is the short written briefing that lets the incoming team carry on without starting over. "We have more to do" is not a handoff. A useful handoff is specific enough that someone who was not there can act on it.`,
+      `Cover four things. Evidence: what you saw, with ticket or alert IDs. Current risk, in numbers where possible: "58 open alerts, 6 past their response SLA, 2 of them high priority." Owner: the named person or team responsible for each open item. Next review point: when and how each item will be checked again, such as "recheck the VPN rule at 14:00 UTC after tuning."`,
+      `Make pending actions visible. If you asked another team for something, say who, what, and when you expect an answer. If an item is close to breaching its SLA, put it at the top instead of burying it. The incoming analyst should be able to read the handoff in a couple of minutes and know exactly what to pick up first.`,
+    ].join('\n\n'),
+    keyTerms: [
+      { term: 'Shift handoff', definition: 'A written briefing that passes open work and risk to the next shift.' },
+      { term: 'Next review point', definition: 'A set time and check for when an open item will be looked at again.' },
+      { term: 'Pending action', definition: 'Something requested but not yet done, with who owes it.' },
+    ],
+    readMore: 'cisa-ir-playbooks',
+  },
+  {
+    id: 'm11-reading-05',
+    lesson: 3,
+    icon: 'ri-team-line',
+    title: 'Fit the audience',
+    summary: 'Keep one set of facts, and change only the detail and the language for each reader.',
+    detail: [
+      `One incident produces several documents, each for a different reader. The technical case note is for analysts: hosts, accounts, timestamps, evidence IDs and the actions taken. An escalation asks a decision-maker for something specific. The executive summary is for leaders who decide on money, risk and communication. The closure note records why the case can be closed.`,
+      `All of them come from the same factual record; only the level of detail and the language change. Executives need the business effect in plain words: what was affected, whether service was disrupted, what risk remains, and what happens next. Translate jargon: "credential-dumping tool executed" becomes "the attacker ran a tool that tries to steal saved passwords." Name what you do not know, such as whether other systems were reached.`,
+      `Changing the audience never changes the facts. Do not add claims to make a summary sound more serious, and do not drop limits to make it sound finished. If searches of the mail and VPN logs found no sign of the attacker elsewhere, write "no sign of further access in the logs searched," not "the attacker reached other systems" and not "no other system was affected."`,
+    ].join('\n\n'),
+    keyTerms: [
+      { term: 'Case note', definition: 'The technical record for analysts: entities, times, evidence and actions.' },
+      { term: 'Executive summary', definition: 'A plain-language account of business effect, remaining risk and next steps.' },
+      { term: 'Negative finding', definition: 'A search that found nothing, stated together with what was searched.' },
+    ],
+    readMore: 'nist-sp-800-61r3',
+  },
+  {
+    id: 'm11-reading-06',
+    lesson: 3,
+    icon: 'ri-checkbox-circle-line',
+    title: 'Close with ownership',
+    summary: 'Containment is not closure; close only when recovery is verified and the follow-up has an owner.',
+    detail: [
+      `Containment stops an attack from spreading, for example by isolating a laptop. It does not mean the problem is solved. Before a case can close, recovery must be verified: anything the attacker left to regain access (persistence, such as a hidden scheduled task) is removed, affected passwords and sessions are reset, and the system is restored and working. A clean antivirus scan shows the current state of one machine; it does not show that stolen credentials can no longer be used.`,
+      `Next comes a monitoring window, a set period of watching for the same indicators after recovery. A clean window is necessary but not enough on its own. The closure note also states the impact, the supported cause, any residual risk, and a control improvement with a named owner, a specific change and a due date, such as "J. Ortiz enables MFA on VPN accounts by 30 June." "Future work" or "prevent similar incidents" is not an assignment.`,
+      `If the same indicator returns after closure, the case was closed too early: something in recovery or the control fix was incomplete. Reopen or link the case and find out what was missed. Incident response guidance such as NIST SP 800-61 treats this review as lessons learned, which is how the next incident is prevented.`,
+    ].join('\n\n'),
+    keyTerms: [
+      { term: 'Containment', definition: 'Stopping the attack from spreading, such as isolating a host.' },
+      { term: 'Recovery', definition: 'Removing what the attacker left, resetting access and restoring service.' },
+      { term: 'Residual risk', definition: 'The risk that remains after the response is finished.' },
+      { term: 'Control owner', definition: 'The named person responsible for a specific improvement by a due date.' },
+    ],
+    readMore: 'nist-sp-800-61r3',
+  },
+  {
+    id: 'm11-reading-07',
+    lesson: 2,
+    icon: 'ri-route-line',
+    title: 'Run the shift',
+    summary: 'Work the queue by impact and SLA, and escalate to a named decision-maker with a clear request.',
+    detail: [
+      `At the start of a shift, sort the queue by impact and time. High-impact items and items close to breaching their SLA come first. For each at-risk item, either act on it now or assign it to a named owner with a time. An item that has already breached its SLA still needs a next action and an owner in the handoff; it does not disappear because the target was missed.`,
+      `Some problems are bigger than your authority, such as a rule that floods the queue or too few analysts for the volume. That is when you escalate: you report upward to the person who can decide, such as the duty manager or the owner of the detection rule. Posting in the team chat or emailing every engineer is a broadcast, not an escalation. It spreads responsibility thin and can send unverified details to people who do not need them.`,
+      `A good escalation has three parts: the risk in numbers, your best explanation, and a specific request. For example: "Seven high-priority alerts are past SLA because the VPN rule has produced mostly false positives since Monday's change. Please approve a scoped tuning change today." A named recipient and a clear request let the decision-maker act at once.`,
+    ].join('\n\n'),
+    keyTerms: [
+      { term: 'Escalation', definition: 'Raising a risk to the person with authority to decide, with a specific request.' },
+      { term: 'At-risk item', definition: 'Open work close to missing its SLA.' },
+      { term: 'Duty manager', definition: 'The person in charge of the shift who can approve changes and assign people.' },
+    ],
+    readMore: 'cisa-ir-playbooks',
+  },
+];
+
+function moduleElevenLessonReadings() {
+  const sources = Object.fromEntries(MODULE_ELEVEN_SOURCES_LIST.map((source) => [source.id, source]));
+  return `<section class="m11-readings" id="m11-readings" aria-labelledby="m11-readings-title">
+    <p class="m11-kicker mf-kicker">Lesson reading</p>
+    <h3 class="m11-readings-title" id="m11-readings-title">Read each idea in full</h3>
+    <p class="m11-readings-intro">The slides above preview ${MODULE_ELEVEN_LESSON_READINGS.length} ideas. Open each reading below, in order, before you start the Guided Lab.</p>
+    <div class="mf-lesson-grid">
+      ${MODULE_ELEVEN_LESSON_READINGS.map((reading, index) => {
+        const source = sources[reading.readMore];
+        return `<details class="mf-lesson m11-reading" id="${esc(reading.id)}">
+          <summary><span class="mf-lesson-number">${String(index + 1).padStart(2, '0')}</span><span class="mf-lesson-icon"><i class="${esc(reading.icon)}" aria-hidden="true"></i></span><span class="mf-lesson-title"><strong>${esc(reading.title)}</strong><small>Lesson ${reading.lesson} · ${esc(reading.summary)}</small></span><i class="ri-arrow-down-s-line mf-chevron" aria-hidden="true"></i></summary>
+          <div class="mf-lesson-body m11-reading-body">
+            ${String(reading.detail).split(/\n\s*\n/).map((para) => `<p class="m11-reading-para">${esc(para)}</p>`).join('')}
+            ${reading.keyTerms?.length ? `<div class="m11-key-terms"><p class="m11-key-terms-label">Key terms</p><dl>${reading.keyTerms.map((item) => `<div><dt>${esc(item.term)}</dt><dd>${esc(item.definition)}</dd></div>`).join('')}</dl></div>` : ''}
+            ${source ? `<p class="m11-read-more"><a href="${esc(source.url)}" target="_blank" rel="noopener">Read more: ${esc(source.title)} (${esc(source.org)}) <i class="ri-external-link-line" aria-hidden="true"></i></a></p>` : ''}
+          </div>
+        </details>`;
+      }).join('')}
+    </div>
+  </section>`;
+}
 
 const MODULE_ELEVEN_REPORT_LAB_ID = 'm11-executive-report-v1';
 const MODULE_ELEVEN_METRICS_CATALOG_KEY = 'lab-soc-metrics';
@@ -533,6 +704,35 @@ function moduleElevenCaseRedoFeedback() {
 }
 
 let moduleElevenQuizState = null;
+const MODULE_ELEVEN_FORMATIVE_ID = 'm11-learn-formative-v1';
+const MODULE_ELEVEN_FORMATIVE_QUESTIONS = [
+  ['queue-priority','A P1 alert is nearing its SLA while five P3 alerts wait. What comes first?',['The P1 review','The newest P3','A random alert','All alerts at once'],0,'Priority follows impact and SLA risk; record why.'],
+  ['sla-signal','SLA attainment falls during a volume spike. What is safest to say?',['It proves a breach','It is an operating risk needing investigation','The SIEM is down','Nothing changed'],1,'A metric signals a condition, not incident proof.'],
+  ['alert-context','Alert volume doubles after a rule change. First compare volume with:',['The rule change and false-positive rate','Executive titles','Password length','Weather'],0,'Context and the change point identify a controllable driver.'],
+  ['noisy-rule','A rule is noisy but catches some true positives. Best action?',['Disable it','Tune its scope and validate coverage','Ignore all alerts','Blame the analyst'],1,'Scoped tuning preserves detection coverage.'],
+  ['coverage','After tuning a rule, what confirms coverage?',['A quieter queue only','Test events and reviewed detections','A shorter report','No alerts ever'],1,'Noise reduction alone cannot show retained coverage.'],
+  ['handoff','A useful shift handoff includes:',['“More to do”','Counts, owners, risks and next check time','Only closed cases','A guess at root cause'],1,'Incoming staff need actionable ownership and timing.'],
+  ['executive','An executive update should lead with:',['Raw query syntax','Business impact, scope and residual risk','Every analyst action','Unverified attribution'],1,'Translate evidence into decisions without overclaiming.'],
+  ['uncertainty','When wider impact is not established, write:',['It definitely spread','No incident occurred','Affected scope is known; wider impact remains unknown','The attacker was probably X'],2,'Name the boundary of the evidence.'],
+  ['owner','A recommendation is actionable when it names:',['A vague team','An owner, action and due/check point','Only a severity','No deadline'],1,'Ownership and timing make follow-up executable.'],
+  ['handoff-lab','A handoff says “monitor later.” What should be added?',['A named next reviewer and time','Nothing','A new severity','A broad broadcast'],0,'A concrete reviewer and time prevent dropped work.'],
+].map(([id,prompt,options,correct,explanation])=>({id,prompt,options,correct,explanation}));
+let moduleElevenFormativeState = null;
+let moduleElevenFormativeNote = '';
+let moduleElevenFormativeChecking = false;
+function moduleElevenFormativeFresh() { return { answers: {}, checks: {}, passed: {}, attempts: 0 }; }
+function moduleElevenFormativeSave(done) { try { LabRuntime.saveCaseState(MODULE_ELEVEN_FORMATIVE_ID,'soc-11',moduleElevenUser,moduleElevenFormativeState,{ onResult: done }); } catch (_) { if (done) done(false); } }
+async function moduleElevenFormativeReset() {
+  try { await LabRuntime.flushAllCaseStateWrites(); } catch (_) { return false; }
+  const before = JSON.parse(JSON.stringify(moduleElevenFormativeState));
+  const passed = Object.fromEntries(Object.entries(before.checks || {}).filter(([, result]) => result.ok));
+  const answers = Object.fromEntries(Object.keys(passed).map((id) => [id, before.answers[id]]));
+  moduleElevenFormativeState = { ...moduleElevenFormativeFresh(), checks: passed, answers, attempts: before.attempts || 0 };
+  try { const ok = await new Promise(resolve => moduleElevenFormativeSave(resolve)); if (ok !== true) throw new Error('save'); await LabRuntime.flushAllCaseStateWrites(); return true; }
+  catch (_) { moduleElevenFormativeState = before; try { moduleElevenFormativeSave(); } catch (_) {} return false; }
+}
+function moduleElevenFormativePanel() { const s=moduleElevenFormativeState||moduleElevenFormativeFresh(); return `<section class="m11-quiz" id="m11-formative" aria-labelledby="m11-formative-title"><h3 id="m11-formative-title">Learn It practice: SOC operations decisions</h3>${MODULE_ELEVEN_FORMATIVE_QUESTIONS.map((q,i)=>`<fieldset><legend>${i+1}. ${esc(q.prompt)}</legend>${q.options.map((o,j)=>`<label><input type="radio" name="m11f-${q.id}" value="${j}" data-m11f-answer="${q.id}" ${Number(s.answers[q.id])===j?'checked':''}${moduleElevenFormativeChecking?' disabled':''}> ${esc(o)}</label>`).join('')}${s.checks[q.id]?`<p role="${s.checks[q.id].ok?'status':'alert'}">${esc(s.checks[q.id].ok?q.explanation:'Not quite. Try again and compare the scenario evidence.')}</p>`:''}</fieldset>`).join('')}<button type="button" data-m11f-check ${moduleElevenFormativeChecking?'disabled':''}>Check answers</button><button type="button" data-m11f-reset ${moduleElevenFormativeChecking?'disabled':''}>Reset practice</button>${moduleElevenFormativeNote?`<p role="alert">${esc(moduleElevenFormativeNote)}</p>`:''}</section>`; }
+function wireModuleElevenFormative() { const root=document.getElementById('m11-formative'); if(!root)return; root.addEventListener('change',e=>{if(e.target.dataset.m11fAnswer&&!moduleElevenFormativeChecking){moduleElevenFormativeState.answers[e.target.dataset.m11fAnswer]=Number(e.target.value);delete moduleElevenFormativeState.checks[e.target.dataset.m11fAnswer];moduleElevenFormativeNote='';moduleElevenFormativeSave();}}); root.addEventListener('click',async e=>{if(e.target.closest('[data-m11f-check]')){if(moduleElevenFormativeChecking)return;const missing=MODULE_ELEVEN_FORMATIVE_QUESTIONS.some(q=>moduleElevenFormativeState.answers[q.id]===undefined);if(missing){moduleElevenFormativeNote='Answer every question before checking.';root.outerHTML=moduleElevenFormativePanel();wireModuleElevenFormative();return;}moduleElevenFormativeChecking=true;const before=JSON.parse(JSON.stringify(moduleElevenFormativeState));moduleElevenFormativeState.checks=Object.fromEntries(MODULE_ELEVEN_FORMATIVE_QUESTIONS.map(q=>[q.id,{ok:Number(moduleElevenFormativeState.answers[q.id])===q.correct,explanation:q.explanation}]));moduleElevenFormativeState.attempts=(before.attempts||0)+1;let saved=false;try{saved=await new Promise(resolve=>moduleElevenFormativeSave(resolve));await LabRuntime.flushAllCaseStateWrites();}catch(_){saved=false;}if(saved!==true){moduleElevenFormativeState=before;moduleElevenFormativeNote='Check could not be saved; your answers were kept. Try again.';}else moduleElevenFormativeNote='';moduleElevenFormativeChecking=false;root.outerHTML=moduleElevenFormativePanel();wireModuleElevenFormative();return;} if(e.target.closest('[data-m11f-reset]')){if(moduleElevenFormativeChecking)return;const backdrop=document.createElement('div');backdrop.className='m01-reset-backdrop';backdrop.innerHTML='<div role="dialog" aria-modal="true" aria-labelledby="m11-reset-title"><h3 id="m11-reset-title">Reset practice?</h3><p>Passed questions stay complete; unfinished work is cleared.</p><button type="button" data-m11f-confirm>Reset practice</button><button type="button" data-m11f-cancel>Cancel</button></div>';document.body.appendChild(backdrop);const trigger=e.target.closest('[data-m11f-reset]');let busy=false;let layer;const close=()=>{if(busy)return;backdrop.remove();layer?.close(false);trigger?.focus();};backdrop.addEventListener('click',async ev=>{if(ev.target.closest('[data-m11f-cancel]')||ev.target===backdrop)return close();if(!ev.target.closest('[data-m11f-confirm]')||busy)return;busy=true;const confirm=backdrop.querySelector('[data-m11f-confirm]');const cancel=backdrop.querySelector('[data-m11f-cancel]');confirm.disabled=true;cancel.disabled=true;let ok=false;try{ok=await moduleElevenFormativeReset();}catch(_){ok=false;}busy=false;close();moduleElevenFormativeNote=ok?'Practice reset.':'Reset could not be saved; your earlier work was restored.';root.outerHTML=moduleElevenFormativePanel();wireModuleElevenFormative();});layer=MntModal.open(backdrop.querySelector('[role="dialog"]'),{onEscape:close,initialFocus:backdrop.querySelector('[data-m11f-cancel]'),restoreFocus:null});}}); }
 // Set when the learner explicitly asks to retake a knowledge check that the
 // account already records as passed (see moduleElevenQuizVerifiedElsewhere()).
 let moduleElevenQuizForceRetake = false;
@@ -569,6 +769,7 @@ function moduleElevenReopenUnsavedReport() {
 function moduleElevenLoad(user) {
   if (moduleElevenUser?.email !== user?.email) { moduleElevenQuizForceRetake = false; moduleElevenLearnViewed = null; }
   moduleElevenUser = user;
+  moduleElevenFormativeState = LabRuntime.loadCaseState(MODULE_ELEVEN_FORMATIVE_ID, 'soc-11', user, moduleElevenFormativeFresh());
   moduleElevenMetricsState = LabRuntime.loadCaseState(MODULE_ELEVEN_METRICS_LAB_ID, 'soc-11', user, moduleElevenMetricsFreshDefaults());
   moduleElevenReportState = LabRuntime.loadCaseState(MODULE_ELEVEN_REPORT_LAB_ID, 'soc-11', user, moduleElevenReportFreshDefaults());
   moduleElevenGuidedState = LabRuntime.loadCaseState('m11-guided-operations-v1', 'soc-11', user, {
@@ -973,7 +1174,7 @@ function moduleElevenAssessmentLabPanel() {
   return `<section class="m11-external-lab" id="m11-assessment-lab-panel">
     <p class="m11-panel-instruction">Complete the shift assessment in the Operations and Reporting tabs, then submit for faculty review. Imported practice is listed separately under Optional Labs.</p>
     ${redo ? `<p role="status"><strong>Returned for remediation.</strong> Review your instructor's feedback, update the Operations and Reporting tabs, then resubmit.</p>${moduleElevenCaseRedoFeedback()}` : ''}
-    ${submitted ? `<p role="status">${graded ? 'Lab graded' : notPassed ? `<strong>Reviewed — not passed yet.</strong> ${CASE_RECORD_NOT_PASSED_BODY}` : 'Submitted for faculty review'}</p>${graded || notPassed ? caseRecordGradedFeedbackHtml() : ''}` : `<p><button type="button" data-m11-submit-score>${redo ? 'Resubmit shift assessment' : 'Submit shift assessment'}</button></p>`}
+    ${submitted ? `<p role="status">${graded ? 'Lab graded' : notPassed ? `<strong>Reviewed — not passed yet.</strong> ${CASE_RECORD_NOT_PASSED_BODY}` : 'Submitted for faculty review. Your instructor will review your work; if it is sent back, update and resubmit it.'}</p>${graded || notPassed ? caseRecordGradedFeedbackHtml() : ''}` : `<p>Check your work before submitting. Your instructor will review your submission.</p><p><button type="button" data-m11-submit-score>${redo ? 'Resubmit shift assessment' : 'Submit shift assessment'}</button></p>`}
   </section>`;
 }
 
@@ -1328,6 +1529,8 @@ function viewModuleEleven(user, program) {
 <section class="m11-hero mf-hero" aria-labelledby="m11-title"><div><p class="m11-kicker mf-kicker">Module 11 · ${formatHandsOnDuration(module.durationMinutes)} · Week 6</p><h1 id="m11-title">${esc(module.title)}</h1><p class="mf-lede">Turn operating signals and technical evidence into decisions that analysts, incident owners, and leaders can act on.</p></div><dl class="mf-stats" aria-label="Saved lab progress"><div><dt>Guided Lab</dt><dd>${sections[1].isComplete ? 'Complete' : 'Not started'}</dd></div><div><dt>Assessment Lab</dt><dd>${moduleElevenCaseRedoRequested() ? 'Returned for redo' : sections[2].isComplete ? 'Complete' : moduleElevenReportState?.submitted ? 'In review' : 'Not started'}</dd></div></dl></section>
 <details class="m11-section-collapsible mf-section" id="m11-lecture-section" ${lectureOpen ? 'open' : ''}><summary><div class="mf-section-heading"><span class="m11-section-badge mf-section-badge">1</span><div><p class="m11-kicker mf-kicker">Learn It</p><h2>Learn It</h2></div><span class="mf-section-toggle" aria-hidden="true"><i class="ri-arrow-down-s-line"></i></span></div></summary><div class="m11-section-body mf-section-body" id="m11-lecture">
   ${moduleElevenLearnItHtml()}
+  ${moduleElevenFormativePanel()}
+  ${moduleElevenLessonReadings()}
   <details class="m11-deep-dive mf-deep-dive"><summary>Deep Dive · operating guide and reference notes</summary>
   <section class="m11-practice-note"><i class="ri-compass-3-line" aria-hidden="true"></i><div><p class="m11-kicker">Independent practice</p><h2>Read the objective and dataset, then choose your own working order.</h2><p>No prescribed sequence or pre-submission hints are provided. Scoring feedback and a reference model appear after you submit.</p></div></section>
   ${moduleElevenScenarioLoops()}
@@ -1431,6 +1634,7 @@ function wireModuleElevenAssessmentLab() {
 }
 
 function wireModuleEleven() {
+  wireModuleElevenFormative();
   moduleElevenWireLearnIt();
   moduleElevenWireConsole();
   wireModuleElevenOptionalLabs();

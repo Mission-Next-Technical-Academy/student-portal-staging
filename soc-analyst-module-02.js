@@ -984,7 +984,7 @@ function viewModuleTwo(user, program) {
           <div class="m02-section-heading"><span>1</span><div><p class="m02-kicker">Eight connected concepts</p><h2 id="m02-foundations-title">Read a trust decision from end to end</h2></div></div>
         </section>
       </summary>
-      <section class="m02-section m02-section-body" aria-labelledby="m02-foundations-title"><p class="m02-instruction">Open each concept for the analyst interpretation. The lab tests how the ideas connect; it does not test product menus or memorized definitions.</p>${moduleTwoFoundations()}</section>
+      <section class="m02-section m02-section-body" aria-labelledby="m02-foundations-title"><p class="m02-instruction">Open each concept for the analyst interpretation. The lab tests how the ideas connect; it does not test product menus or memorized definitions.</p>${moduleTwoFoundations()}${SocFormativePractice.render('soc-02', MODULE_TWO_QUIZ_BANKS)}</section>
     </details>`;
 
   const trustModelSection = `

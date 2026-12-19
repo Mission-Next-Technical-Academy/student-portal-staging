@@ -194,3 +194,19 @@
 .m11-guided-case { display: grid; gap: 14px; }
 .m11-guided-case .m11-panel-instruction { margin: 0; color: #475569; }
 .m11-guided-status { margin: 0; color: #475569; font-weight: 650; }
+
+/* Lesson reading (2026-12-15): full text behind each Learn It slide; cards use
+   the shared .mf-lesson accordion from module-frame.css. */
+.m11-shell .m11-readings { margin-top: 22px; }
+.m11-shell .m11-readings-title { margin: 4px 0 6px; color: var(--mn-mission-blue-dark); font-size: 19px; }
+.m11-shell .m11-readings-intro { margin: 0 0 14px; color: #475569; font: 14px/1.6 var(--mn-font-body); }
+.m11-shell .m11-reading-body .m11-reading-para + .m11-reading-para { margin-top: 10px; }
+main.mf-frame .mf-lesson-body > .m11-key-terms { margin-top: 12px; padding: 10px 14px; background: #fff; border: 1px solid #dbe3ed; border-radius: 9px; }
+.m11-shell .m11-reading-body .m11-key-terms-label { margin: 0 0 6px; color: var(--mn-mission-blue-dark); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+.m11-shell .m11-key-terms dl { display: grid; gap: 4px; margin: 0; }
+.m11-shell .m11-key-terms dl div { display: flex; flex-wrap: wrap; gap: 0 6px; }
+.m11-shell .m11-key-terms dt { color: #1e293b; font-weight: 700; }
+.m11-shell .m11-key-terms dt::after { content: ':'; }
+.m11-shell .m11-key-terms dd { margin: 0; }
+.m11-shell .m11-reading-body .m11-read-more { margin-top: 12px; font-size: 13px; }
+.m11-shell .m11-read-more a { color: var(--mn-mission-blue-dark); font-weight: 600; }

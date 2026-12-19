@@ -369,22 +369,22 @@ const MODULE_THREE_DEFAULT_STATE = {
  * These activities are embedded in the existing lesson minutes; they do not
  * create a second assessment allocation. */
 const MODULE_THREE_LESSON_LOOPS = [
-  { id: 'read-logs', title: 'Read logs as linked observations', scenario: 'The SIEM flags acct-428 after a failed sign-in, a success, a directory role grant, and an application export. A nearby approved service restart may be unrelated.', theory: 'Treat each record as an observation with source, time, entity, and outcome. A detection claim is stronger when independent observations agree without erasing their source context.', questions: [
+  { id: 'read-logs', title: 'Read logs as linked observations', scenario: 'The SIEM flags acct-428 after a failed sign-in, a success, a directory role grant, and an application export. A nearby approved service restart may be unrelated.', theory: "A log record is an observation reported by a system. Start by noting its source, event time, account or other entity, and outcome. A failed sign-in says that an attempt failed; it does not, on its own, show who made the attempt or whether an account was compromised. Preserve the original record or a reliable reference to it so another analyst can check your interpretation.\n\nCorrelation connects observations that may describe a related sequence. For example, an authentication event, a directory change, and an application action may share an account, session identifier, or source address. Compare several links and their timing rather than assuming that two records on the same day belong together. Different systems can record different aspects of the same activity, and clocks or time zones can affect their apparent order.\n\nSeparate what each source records from your inference about it. An approved service restart near an unusual sign-in could be unrelated; verify the change record before connecting it to the alert. Record uncertainty, seek corroborating evidence, and explain which links support the next investigative step.", terms: "observation; correlation; corroboration", source: 3, questions: [
     { prompt: 'What should an analyst preserve first?', options: ['Source, timestamp, entity, and outcome for each record', 'Only the alert title', 'A verdict before opening the records'], correct: 0, feedbackCorrect: 'Keeping source and time attached prevents a later correlation from becoming an unsupported story.', feedbackIncorrect: 'Do not flatten the evidence into a verdict. Retain where each observation came from, when it occurred, and what it actually records.' },
     { prompt: 'What does one unusual sign-in prove?', options: ['It is a lead that needs corroboration', 'The account is compromised', 'The alert is false'], correct: 0, feedbackCorrect: 'A single observation starts the investigation; it does not establish intent or impact.', feedbackIncorrect: 'One unusual record is not enough to establish compromise. Seek related identity, access, and resource observations.' },
     { prompt: 'Which link is strongest?', options: ['Same account, session family, and close timing across sources', 'Two unrelated events on the same day', 'A matching alert color'], correct: 0, feedbackCorrect: 'Multiple aligned dimensions reduce coincidence and keep the correlation explainable.', feedbackIncorrect: 'Timing or presentation alone is weak. Correlation needs shared entities or technical linkage as well as time.' },
   ], task: 'Write a two-sentence observation that names the source and time context you would preserve for acct-428.' },
-  { id: 'normalized-explorer', title: 'Normalized log explorer', scenario: 'AuthLog calls the account field account, DirectoryAudit records the target account, AppAudit records an actor, and SystemLog uses a service or host identity. Shared fields support comparison while source context remains visible.', theory: 'Normalization maps equivalent source fields into a shared schema while retaining the original source. Use normalized fields for comparison, then return to raw records when details matter.', questions: [
+  { id: 'normalized-explorer', title: 'Normalized log explorer', scenario: 'AuthLog calls the account field account, DirectoryAudit records the target account, AppAudit records an actor, and SystemLog uses a service or host identity. Shared fields support comparison while source context remains visible.', theory: "Different systems can describe a similar idea using different field names. Normalization maps equivalent fields to a shared representation so an analyst can search or compare events across sources. For example, an authentication log may label an identity account while an application log calls it actor. A shared account field can help find candidate matches without changing what the original records say.\n\nA normalized value is a starting point, not proof that two events describe the same action. Check the original source and the meaning of its fields: an actor who performs a change is not necessarily the account that was changed. Keep source information and access to raw records so another analyst can verify the mapping and investigate details that the common schema does not capture.\n\nTime needs the same care. A source may record local time while another uses UTC, and clocks can drift. Confirm the time basis before arranging events into a timeline; document any uncertainty. If a sequence appears impossible, inspect the raw records and mapping before treating it as evidence of an incident.", terms: "normalization; schema; provenance; clock drift", source: 3, questions: [
     { prompt: 'Why normalize these fields?', options: ['To compare one entity across source formats', 'To discard source provenance', 'To make every event look like a sign-in'], correct: 0, feedbackCorrect: 'A shared schema makes cross-source searching possible while source provenance remains available for verification.', feedbackIncorrect: 'Normalization is not data deletion or relabeling everything as one event. It is a comparable view over diverse records.' },
     { prompt: 'What should follow a normalized match?', options: ['Confirm the raw source record and field meaning', 'Assume all matched events are malicious', 'Ignore the source system'], correct: 0, feedbackCorrect: 'The normalized match is a pivot; source verification protects against mapping errors.', feedbackIncorrect: 'A normalized match still needs source validation. Keep the original event and field semantics in the evidence chain.' },
     { prompt: 'Which mismatch is most important to resolve?', options: ['Different time zones or clock drift between sources', 'Different row colors', 'Different analyst screen sizes'], correct: 0, feedbackCorrect: 'Clock alignment can create or hide a low-and-slow sequence, so document the time basis before concluding.', feedbackIncorrect: 'Presentation differences are irrelevant. Time basis and field semantics directly affect correlation quality.' },
   ], task: 'Describe how normalized account and session fields link AuthLog, DirectoryAudit, AppAudit, and SystemLog while preserving source provenance.' },
-  { id: 'query-workbench', title: 'Correlation query workbench', scenario: 'The alert window spans three days, so the obvious five-minute query returns nothing. The analyst must use a bounded account/session pivot and preserve a readable order.', theory: 'A useful query is bounded, explicit, and reproducible: define the time range, filter on a defensible pivot, project the fields needed for review, and sort to reveal the sequence.', questions: [
+  { id: 'query-workbench', title: 'Correlation query workbench', scenario: 'The alert window spans three days, so the obvious five-minute query returns nothing. The analyst must use a bounded account/session pivot and preserve a readable order.', theory: "A query narrows a collection of records into a result an analyst can examine. Begin with the question you need to answer, a time range that covers the reported activity, and a defensible pivot such as an account or session identifier. When available, combining the account with its session family can narrow the candidate matches. If activity unfolds over days, a five-minute window may miss it. A very broad search can return too much unrelated data, so adjust the window deliberately as new evidence appears.\n\nSelect the fields needed to interpret and verify each match: for example, time, source, event type, identity, and outcome. Retaining source context helps another analyst return to the original event. Sort results by time to inspect their apparent order, but check time zones and clock differences before treating that order as certain. A timeline helps explain a sequence and estimate elapsed time between observed events. Dwell time is often measured from an attacker’s first access until detection; missing records and clock differences can make that interval uncertain. It cannot establish a person's intent by itself.\n\nKeep the query or a plain-language description of its filters and time range in your notes. Another analyst should be able to repeat the search, understand why the pivot was chosen, and challenge or extend the result. Microsoft’s Kusto tutorial illustrates filtering, selecting columns, and sorting; other tools use different syntax for similar operations.", terms: "pivot; time window; projection; chronological order", source: 1, questions: [
     { prompt: 'What is the BEST first pivot for this case?', options: ['The normalized account plus session family across the bounded window', 'Every event in the tenant with no time limit', 'The alert severity label only'], correct: 0, feedbackCorrect: 'A defensible pivot keeps the search narrow enough to interpret while covering the slow activity window.', feedbackIncorrect: 'Unbounded searches and severity-only filters either overwhelm the analyst or omit the relationships needed to test the claim.' },
     { prompt: 'Why project source and raw event type?', options: ['So the result remains explainable and can be verified', 'To hide irrelevant details from reviewers', 'Because raw event type is never useful'], correct: 0, feedbackCorrect: 'A compact result is still auditable when it retains source and event type.', feedbackIncorrect: 'Do not hide provenance. Keep enough fields for another analyst to reproduce and challenge the correlation.' },
     { prompt: 'What does oldest-first sorting support?', options: ['Reconstructing sequence and dwell time', 'Proving intent automatically', 'Replacing the need for scope checks'], correct: 0, feedbackCorrect: 'Chronology helps establish order and dwell time, but it remains one part of the reasoning.', feedbackIncorrect: 'Sorting reveals sequence; it does not by itself prove intent or replace scope and context checks.' },
   ], task: 'Draft a bounded query plan in plain language: name the pivot, time window, two fields to project, and the sort order.' },
-  { id: 'analyst-handoff', title: 'Build the analyst handoff', scenario: 'The evidence links acct-428 sign-in, a directory role grant, and an application export through one session and source IP. A nearby service restart has an approved change record. A responder needs a precise handoff.', theory: 'A handoff separates observation, analysis, confirmed scope, uncertainty, and requested action. State what the evidence supports and avoid upgrading a lead into an impact claim.', questions: [
+  { id: 'analyst-handoff', title: 'Build the analyst handoff', scenario: 'The evidence links acct-428 sign-in, a directory role grant, and an application export through one session and source IP. A nearby service restart has an approved change record. A responder needs a precise handoff.', theory: "A handoff lets another person continue an investigation without guessing how you reached your conclusion. Separate observations, such as a recorded sign-in or export, from analysis, which explains why those observations may be related. Include the sources, relevant times, and identifiers needed to find the records again. Preserve evidence according to your organization’s procedures.\n\nDescribe scope in terms of what the evidence actually supports. For example, if records link one account and session to an export, name those observed elements. Do not claim that every account or the whole organization was affected unless other evidence supports that wider scope. An observed export also does not by itself establish what happened to the data afterward. Identify unanswered questions, such as whether additional sessions or broader impact exist.\n\nFinish with a proportionate request that matches your authority: for example, ask the incident response team to review the bounded account and session. A useful note states what is known, why it matters, what remains uncertain, and what the next reviewer should do. This gives the reviewer enough context to assess the lead without turning a suspicion into a confirmed conclusion.", terms: "observation; analysis; scope; escalation", source: 0, questions: [
     { prompt: 'Which scope statement is defensible?', options: ['acct-428 and session S-8841; the observed export is confirmed, but broader access and impact remain unknown', 'The whole tenant was compromised', 'No scope can be stated until the case closes'], correct: 0, feedbackCorrect: 'A useful scope is specific about what was observed and honest about what remains unknown.', feedbackIncorrect: 'Avoid both overstatement and paralysis. Name the affected entity/session and explicitly preserve the unconfirmed impact question.' },
     { prompt: 'What belongs in the analysis field?', options: ['Why the linked observations support or weaken the detection claim', 'Only copied raw log rows', 'A response action with no rationale'], correct: 0, feedbackCorrect: 'Analysis explains the relationship between observations; it is not a duplicate event dump or an unsupported command.', feedbackIncorrect: 'Separate raw observation from interpretation. Explain the correlation and its limits before proposing action.' },
     { prompt: 'What is the FIRST proportionate next step?', options: ['Preserve the evidence and escalate the bounded account/session for authorized review', 'Delete the audit records', 'Disable every account in Mission Next Labs'], correct: 0, feedbackCorrect: 'Preservation and scoped escalation protect the investigation without exceeding the evidence or analyst authority.', feedbackIncorrect: 'The pattern warrants action, but broad disruption or evidence deletion exceeds the supported scope.' },
@@ -394,6 +394,7 @@ const MODULE_THREE_LESSON_LOOPS = [
 let moduleThreeState = null;
 let moduleThreeLearnView = null;
 let moduleThreeUser = null;
+let moduleThreeResetNote = '';
 let moduleThreeReviewMode = false;
 let moduleThreeQuizState = null;
 // Set when the learner explicitly asks to retake a knowledge check that the
@@ -439,7 +440,7 @@ function moduleThreeLoad(user) {
 }
 
 function moduleThreeSave() {
-  if (moduleThreeUser && moduleThreeState) LabRuntime.saveCaseState(MODULE_THREE_LAB_ID, 'soc-03', moduleThreeUser, moduleThreeState);
+  if (moduleThreeUser && moduleThreeState) LabRuntime.saveCaseState(MODULE_THREE_LAB_ID, 'soc-03', moduleThreeUser, moduleThreeState, SocKnowledgeCheck.saveOptions());
 }
 
 function moduleThreeGetSections() {
@@ -514,20 +515,91 @@ function moduleThreeFieldGuide() {
 
 function moduleThreeLessonLoop(lesson, index) {
   const work = moduleThreeState.lessonWork[lesson.id] || { answers: {}, task: '', checked: false, taskComplete: false, feedback: [] };
-  const feedback = work.feedback?.length ? `<p class="m03-lesson-feedback ${work.checked ? 'is-pass' : 'is-hint'}" role="status">${esc(work.feedback.join(' '))}</p>` : '';
+  const kcKeys = SocKnowledgeCheck.indexKeys(lesson.questions);
+  const feedback = SocKnowledgeCheck.summaryHtml(work, lesson.id, kcKeys, { passed: work.checked === true, noticeClass: 'm03-lesson-feedback', noticePassed: work.checked === true });
   return `<details class="m03-lesson-loop mf-lesson" id="m03-lesson-${esc(lesson.id)}" ${work.taskComplete ? '' : 'open'}>
     <summary><span class="m03-lesson-number mf-lesson-number">${String(index + 1).padStart(2, '0')}</span><span class="mf-lesson-icon"><i class="${esc(lesson.icon || 'ri-book-2-line')}" aria-hidden="true"></i></span><span class="mf-lesson-title"><strong>${esc(lesson.title)}</strong><small>${work.taskComplete ? 'Complete — reopen to review' : 'Scenario → theory → check → applied task'}</small></span>${work.taskComplete ? '<span class="mf-lesson-done" aria-label="Lesson complete"><i class="ri-check-line" aria-hidden="true"></i></span>' : ''}<i class="ri-arrow-down-s-line mf-chevron" aria-hidden="true"></i></summary>
     <div class="m03-lesson-loop-body mf-lesson-body">
       <section><p class="m03-kicker">Scenario</p><p>${esc(lesson.scenario)}</p></section>
-      <section><p class="m03-kicker">Theory</p><p>${esc(lesson.theory)}</p></section>
-      <section><p class="m03-kicker">Knowledge check</p>${lesson.questions.map((question, qIndex) => `<fieldset class="m03-lesson-question"><legend>${qIndex + 1}. ${esc(question.prompt)}</legend>${question.options.map((option, optionIndex) => `<label><input type="radio" name="m03-lesson-${esc(lesson.id)}-${qIndex}" value="${optionIndex}" data-m03-lesson-answer data-lesson-id="${esc(lesson.id)}" data-question-index="${qIndex}" ${Number(work.answers?.[qIndex]) === optionIndex ? 'checked' : ''}><span>${esc(option)}</span></label>`).join('')}</fieldset>`).join('')}<button type="button" class="m03-lesson-check" data-m03-lesson-check="${esc(lesson.id)}">Check this lesson</button>${feedback}</section>
+      <section><p class="m03-kicker">Theory</p>${lesson.theory.split('\n\n').map(paragraph => `<p>${esc(paragraph)}</p>`).join('')}<p><strong>Key terms:</strong> ${esc(lesson.terms)}</p><p><a href="${esc(MODULE_THREE_SOURCES[lesson.source].url)}" target="_blank" rel="noopener noreferrer">Read more: ${esc(MODULE_THREE_SOURCES[lesson.source].org)}</a></p></section>
+      <section><p class="m03-kicker">Knowledge check</p>${lesson.questions.map((question, qIndex) => `<fieldset class="m03-lesson-question"><legend>${qIndex + 1}. ${esc(question.prompt)}</legend>${question.options.map((option, optionIndex) => `<label><input type="radio" name="m03-lesson-${esc(lesson.id)}-${qIndex}" value="${optionIndex}" data-m03-lesson-answer data-lesson-id="${esc(lesson.id)}" data-question-index="${qIndex}" ${Number(work.answers?.[qIndex]) === optionIndex ? 'checked' : ''}><span>${esc(option)}</span></label>`).join('')}${SocKnowledgeCheck.slotHtml(work, lesson.id, String(qIndex))}</fieldset>`).join('')}${SocKnowledgeCheck.actionsHtml(work, { lessonId: lesson.id, checkAttr: 'data-m03-lesson-check="' + esc(lesson.id) + '"', checkClass: 'm03-lesson-check', firstLabel: 'Check this lesson', canRetry: SocKnowledgeCheck.hasCheck(work) && work.checked !== true && !work.taskComplete })}${feedback}</section>
       <section><p class="m03-kicker">Applied task</p><p>${esc(lesson.task)}</p><textarea rows="3" maxlength="500" data-m03-lesson-task="${esc(lesson.id)}" placeholder="Write a short analyst response…">${esc(work.task || '')}</textarea><button type="button" class="m03-lesson-task-button" data-m03-lesson-task-submit="${esc(lesson.id)}">${work.taskComplete ? 'Task saved' : 'Save applied task'}</button></section>
     </div>
   </details>`;
 }
 
+function moduleThreeResetTargets() {
+  return MODULE_THREE_LESSON_LOOPS.filter((lesson) => {
+    const work = moduleThreeState.lessonWork[lesson.id];
+    if (!work || work.checked === true || work.taskComplete === true) return false;
+    // A prior passing snapshot remains passed even if a later edit is unchecked.
+    if (SocKnowledgeCheck.hasCheck(work) && lesson.questions.every((q, i) => work.checkedAnswers[i] === q.correct)) return false;
+    return Object.keys(work.answers || {}).length > 0 || SocKnowledgeCheck.hasCheck(work) || (Array.isArray(work.feedback) && work.feedback.length > 0);
+  });
+}
+
+async function moduleThreeResetQuestions() {
+  if (!moduleThreeUser || !moduleThreeResetTargets().length) return false;
+  try { await LabRuntime.flushAllCaseStateWrites(); } catch (_) { return false; }
+  const targets = moduleThreeResetTargets();
+  if (!targets.length) return false;
+  const before = targets.map((lesson) => ({ id: lesson.id, work: { ...moduleThreeState.lessonWork[lesson.id] } }));
+  targets.forEach((lesson) => SocKnowledgeCheck.retry(moduleThreeState.lessonWork[lesson.id], false));
+  return new Promise((resolve) => {
+    const finish = (ok) => {
+      if (ok !== true) {
+        before.forEach(({ id, work }) => { moduleThreeState.lessonWork[id] = work; });
+        try { moduleThreeSave(); } catch (_) { /* Keep the restored work in memory. */ }
+      }
+      resolve(ok === true);
+    };
+    try { LabRuntime.saveCaseState(MODULE_THREE_LAB_ID, 'soc-03', moduleThreeUser, moduleThreeState, { debounceMs: 1, onResult: finish }); }
+    catch (_) { finish(false); }
+  });
+}
+
+function moduleThreeResetBar() {
+  return `<div id="m03-reset-bar"><button type="button" class="m03-lesson-check" data-m03-reset-questions ${moduleThreeResetTargets().length ? '' : 'disabled'}>Reset questions</button> <span>Clears unfinished checks; completed work and task drafts stay.</span>${moduleThreeResetNote ? `<p role="status">${esc(moduleThreeResetNote)}</p>` : ''}</div>`;
+}
+
+function moduleThreeConfirmReset(trigger) {
+  if (!moduleThreeResetTargets().length) return;
+  const backdrop = document.createElement('div');
+  backdrop.className = 'm01-reset-backdrop';
+  backdrop.innerHTML = `<div class="m01-reset-dialog" role="dialog" aria-modal="true" aria-labelledby="m03-reset-title"><h3 id="m03-reset-title">Reset your lesson questions?</h3><p>This clears unfinished answers and feedback. Passed checks and written tasks stay as they are.</p><div class="m01-reset-actions"><button type="button" class="m03-lesson-check" data-m03-reset-confirm>Reset questions</button><button type="button" data-m03-reset-cancel>Cancel</button></div></div>`;
+  let saving = false;
+  let layer;
+  const close = () => { if (saving) return; backdrop.remove(); if (layer) layer.close(false); if (trigger?.isConnected) trigger.focus(); };
+  backdrop.addEventListener('click', async (event) => {
+    if (event.target === backdrop || event.target.closest('[data-m03-reset-cancel]')) { close(); return; }
+    const confirm = event.target.closest('[data-m03-reset-confirm]');
+    if (!confirm || saving) return;
+    saving = true;
+    confirm.disabled = true;
+    backdrop.querySelector('[data-m03-reset-cancel]').disabled = true;
+    confirm.textContent = 'Saving...';
+    const ok = await moduleThreeResetQuestions();
+    moduleThreeResetNote = ok ? 'Questions reset. You can answer them again.' : 'The reset could not be saved. Your earlier answers have been restored; try again.';
+    saving = false;
+    close();
+    MODULE_THREE_LESSON_LOOPS.forEach((lesson, index) => {
+      const details = document.getElementById(`m03-lesson-${lesson.id}`);
+      if (!details) return;
+      const open = details.open;
+      details.outerHTML = moduleThreeLessonLoop(lesson, index);
+      const replacement = document.getElementById(`m03-lesson-${lesson.id}`);
+      if (replacement) replacement.open = open;
+    });
+    const bar = document.getElementById('m03-reset-bar');
+    if (bar) bar.outerHTML = moduleThreeResetBar();
+    document.querySelector('[data-m03-reset-questions]')?.focus();
+  });
+  document.body.appendChild(backdrop);
+  layer = MntModal.open(backdrop.querySelector('[role="dialog"]'), { onEscape: close, initialFocus: backdrop.querySelector('[data-m03-reset-cancel]'), restoreFocus: null });
+}
+
 function moduleThreeLessonLoopsView() {
-  return `<section class="m03-lesson-loops" id="m03-lessons" aria-labelledby="m03-lessons-title"><div class="m03-panel-heading"><div><p class="m03-kicker">Four-part lesson loops</p><h3 id="m03-lessons-title">Practice each SIEM skill in the Mission Next Labs takeover case</h3></div><span>4 lessons</span></div>${MODULE_THREE_LESSON_LOOPS.map(moduleThreeLessonLoop).join('')}</section>`;
+  return `<section class="m03-lesson-loops" id="m03-lessons" aria-labelledby="m03-lessons-title"><div class="m03-panel-heading"><div><p class="m03-kicker">Four-part lesson loops</p><h3 id="m03-lessons-title">Practice each SIEM skill in the Mission Next Labs takeover case</h3></div><span>4 lessons</span></div>${moduleThreeResetBar()}${MODULE_THREE_LESSON_LOOPS.map(moduleThreeLessonLoop).join('')}</section>`;
 }
 
 function moduleThreeLecture() {
@@ -762,6 +834,7 @@ function viewModuleThree(user, program) {
           ${moduleThreeLecture()}
           ${moduleThreeLessonLoopsView()}
         </details>
+        ${SocFormativePractice.render('soc-03', MODULE_THREE_QUIZ_BANKS)}
         ${moduleThreeNormalizationLab()}
       </section>
     </details>`;
@@ -842,6 +915,10 @@ function wireModuleThreeLessons() {
     const work = moduleThreeState.lessonWork[input.dataset.lessonId] ||= { answers: {}, task: '', checked: false, taskComplete: false, feedback: [] };
     work.answers[input.dataset.questionIndex] = Number(input.value);
     moduleThreeSave();
+    const reset = root.querySelector?.('[data-m03-reset-questions]');
+    if (reset) reset.disabled = !moduleThreeResetTargets().length;
+    const lessonDef = MODULE_THREE_LESSON_LOOPS.find((item) => item.id === input.dataset.lessonId);
+    if (lessonDef) SocKnowledgeCheck.refresh(input.closest('details'), lessonDef.id, work, SocKnowledgeCheck.indexKeys(lessonDef.questions), { passed: work.checked === true, noticeClass: 'm03-lesson-feedback', noticePassed: work.checked === true });
   });
   root.addEventListener('input', (event) => {
     const field = event.target.closest('[data-m03-lesson-task]');
@@ -851,6 +928,8 @@ function wireModuleThreeLessons() {
     moduleThreeSave();
   });
   root.addEventListener('click', (event) => {
+    const reset = event.target.closest('[data-m03-reset-questions]');
+    if (reset) { moduleThreeConfirmReset(reset); return; }
     const check = event.target.closest('[data-m03-lesson-check]');
     if (check) {
       const lesson = MODULE_THREE_LESSON_LOOPS.find((item) => item.id === check.dataset.m03LessonCheck);
@@ -860,15 +939,29 @@ function wireModuleThreeLessons() {
       else {
         const correct = lesson.questions.filter((question, index) => work.answers[index] === question.correct).length;
         work.checked = correct === lesson.questions.length;
-        work.feedback = lesson.questions.map((question, index) => {
+        SocKnowledgeCheck.record(work, lesson.questions.map((question, index) => {
           const answerCorrect = work.answers[index] === question.correct;
-          return `Q${index + 1}: ${answerCorrect ? question.feedbackCorrect : question.feedbackIncorrect}`;
-        });
-        if (!work.checked) work.feedback.push(`${correct}/${lesson.questions.length} correct. Retry after comparing source, time, entity, and outcome.`);
+          return { key: String(index), ok: answerCorrect, text: answerCorrect ? question.feedbackCorrect : question.feedbackIncorrect };
+        }), work.checked ? `${correct}/${lesson.questions.length} correct. Now complete the applied task.` : `${correct}/${lesson.questions.length} correct. Change the answers marked in red, compare source, time, entity, and outcome, then press Check again.`);
       }
       moduleThreeSave();
+      const reset = root.querySelector?.('[data-m03-reset-questions]');
+      if (reset) reset.disabled = !moduleThreeResetTargets().length;
       const details = check.closest('details');
       if (details) details.outerHTML = moduleThreeLessonLoop(lesson, MODULE_THREE_LESSON_LOOPS.indexOf(lesson));
+      return;
+    }
+    const retryButton = event.target.closest('[data-soc-kc-retry]');
+    if (retryButton) {
+      const lesson = MODULE_THREE_LESSON_LOOPS.find((item) => item.id === retryButton.dataset.socKcRetry);
+      const work = lesson && moduleThreeState.lessonWork[lesson.id];
+      if (work && SocKnowledgeCheck.retry(work, work.checked === true || work.taskComplete === true)) {
+        moduleThreeSave();
+        const reset = root.querySelector?.('[data-m03-reset-questions]');
+        if (reset) reset.disabled = !moduleThreeResetTargets().length;
+        const details = retryButton.closest('details');
+        if (details) details.outerHTML = moduleThreeLessonLoop(lesson, MODULE_THREE_LESSON_LOOPS.indexOf(lesson));
+      }
       return;
     }
     const taskButton = event.target.closest('[data-m03-lesson-task-submit]');
@@ -879,6 +972,8 @@ function wireModuleThreeLessons() {
     work.taskComplete = work.checked && (work.task || '').trim().length >= 20;
     work.feedback = work.taskComplete ? ['Applied task saved.'] : ['Complete the knowledge check and write at least 20 characters before saving the task.'];
     moduleThreeSave();
+    const resetButton = root.querySelector?.('[data-m03-reset-questions]');
+    if (resetButton) resetButton.disabled = !moduleThreeResetTargets().length;
     const details = taskButton.closest('details');
     if (details) details.outerHTML = moduleThreeLessonLoop(lesson, MODULE_THREE_LESSON_LOOPS.indexOf(lesson));
   });

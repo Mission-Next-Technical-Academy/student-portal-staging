@@ -559,6 +559,7 @@ async function signIn(identifier, password) {
   }
   _cachedUser = null;
   _cachedUserPromise = null;
+  adminRosterCohortSelection = 'all';
   const core = await buildCoreUserFromSession(data.session);
   if (payload.login_event_id) recordLoginGeo(payload.login_event_id);
   // Same check as buildUserFromSession: this path renders without a reload,
@@ -1696,8 +1697,12 @@ function adminProgramRosterChip(label, value, tone) {
   return `<span class="inline-flex flex-col rounded-md border ${toneClass} px-2 py-1 text-xs leading-tight"><span class="text-xs font-semibold uppercase tracking-wide opacity-70">${esc(label)}</span><span class="font-bold">${esc(value)}</span></span>`;
 }
 
-function adminProgramRoster(rows) {
-  return `<section aria-labelledby="program-roster-title" class="order-4 mb-6"><div class="flex items-end justify-between gap-4 mb-4"><div><h2 id="program-roster-title" class="text-2xl font-bold text-[var(--mn-mission-blue-dark)]">Student program progress</h2><p class="text-sm text-gray-600 mt-1">One work-item bar combines technical modules and accepted M360 weeks; it is not an attendance or credential claim.</p></div></div><div class="space-y-3">${rows.map((row) => {
+function adminProgramRoster(rows, { cohortFilter = false, selectedCohort = 'all' } = {}) {
+  const cohortOptions = Array.from(new Map(rows.filter((row) => row.cohort_id && row.cohort_name).map((row) => [row.cohort_id, { id: row.cohort_id, name: row.cohort_name }])).values())
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const hasUnassignedCohort = rows.some((row) => !row.cohort_id || !row.cohort_name);
+  const filterHtml = cohortFilter ? `<div class="flex flex-col sm:flex-row sm:items-end gap-3 mb-4"><label for="admin-roster-cohort-filter" class="text-sm font-semibold text-[var(--mn-mission-blue-dark)]">Filter this SOC Analyst roster by cohort<select id="admin-roster-cohort-filter" data-admin-roster-cohort-filter class="block mt-1 min-w-64 border border-gray-300 rounded-lg px-3 py-2 text-sm font-normal text-gray-900"><option value="all" ${selectedCohort === 'all' ? 'selected' : ''}>All cohorts</option>${cohortOptions.map((cohort) => `<option value="${esc(cohort.id)}" ${selectedCohort === cohort.id ? 'selected' : ''}>${esc(cohort.name)}</option>`).join('')}${hasUnassignedCohort ? `<option value="unassigned" ${selectedCohort === 'unassigned' ? 'selected' : ''}>No cohort assigned</option>` : ''}</select></label><p class="text-xs text-gray-600" data-roster-filter-status role="status" aria-live="polite"></p></div>` : '';
+  return `<section aria-labelledby="program-roster-title" class="order-4 mb-6"><div class="flex items-end justify-between gap-4 mb-4"><div><h2 id="program-roster-title" class="text-2xl font-bold text-[var(--mn-mission-blue-dark)]">Student program progress</h2><p class="text-sm text-gray-600 mt-1">One work-item bar combines technical modules and accepted M360 weeks; it is not an attendance or credential claim.</p></div></div>${filterHtml}<div class="space-y-3" data-admin-roster-cards>${rows.map((row) => {
     const { completed, required, percent } = programWorkItemProgress(row);
     const technicalCompleted = Number(row.technical_completed || 0);
     const technicalRequired = Number(row.technical_required || 12);
@@ -1715,8 +1720,28 @@ function adminProgramRoster(rows) {
     // first-glance data. renderStudentDetail() below presents the readiness
     // fields inside the expanded record.
     const detailId = `admin-inline-detail-${row.student_id}`;
-    return `<article class="bg-white border border-gray-200 rounded-xl p-5 ${row.enrolled === false ? 'opacity-70' : ''}"><div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3"><div><p class="font-mono text-sm font-semibold text-[var(--mn-mission-blue-dark)]">${esc(row.student_id)}${accountNameHtml(row)}</p><p class="text-sm text-gray-600 mt-1">${esc((adminTrackMeta(row.track_code) || {}).eyebrow || row.track_code)} · ${esc(academicStatusLabel(deriveAcademicStatus(row)))}</p></div><button type="button" data-admin-progress-detail="${esc(row.student_id)}" aria-controls="${esc(detailId)}" aria-expanded="false" class="inline-flex items-center gap-1 text-sm font-semibold text-[var(--mn-mission-blue-dark)] hover:underline">View details <i class="ri-arrow-down-s-line" aria-hidden="true"></i></button></div><div class="mt-4 h-2 bg-gray-100 rounded-full overflow-hidden"><div class="h-full rounded-full bg-[#f97316]" style="width:${percent}%"></div></div><div class="flex flex-wrap items-center justify-between gap-2 mt-2"><span class="text-sm font-semibold text-[var(--mn-mission-blue-dark)]">Coursework ${completed} / ${required}</span><span class="text-xs font-semibold rounded-full px-2.5 py-1 bg-[#eef4fa] text-[var(--mn-mission-blue-dark)]">${esc(m360ProgressStatus(row))}</span></div><div class="mt-3 flex flex-wrap gap-1.5">${technicalChip}${m360Chip}</div><div id="${esc(detailId)}" data-admin-inline-detail="${esc(row.student_id)}" class="grid transition-all duration-300 ease-out" style="grid-template-rows:0fr"><div class="overflow-hidden"><div class="pt-5"></div></div></div></article>`;
+    const cohortKey = row.cohort_id && row.cohort_name ? row.cohort_id : 'unassigned';
+    return `<article data-roster-cohort="${esc(cohortKey)}" ${selectedCohort !== 'all' && selectedCohort !== cohortKey ? 'hidden' : ''} class="bg-white border border-gray-200 rounded-xl p-5 ${row.enrolled === false ? 'opacity-70' : ''}"><div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3"><div><p class="font-mono text-sm font-semibold text-[var(--mn-mission-blue-dark)]">${esc(row.student_id)}${accountNameHtml(row)}</p><p class="text-sm text-gray-600 mt-1">${esc((adminTrackMeta(row.track_code) || {}).eyebrow || row.track_code)} · ${esc(academicStatusLabel(deriveAcademicStatus(row)))}</p></div><button type="button" data-admin-progress-detail="${esc(row.student_id)}" aria-controls="${esc(detailId)}" aria-expanded="false" class="inline-flex items-center gap-1 text-sm font-semibold text-[var(--mn-mission-blue-dark)] hover:underline">View details <i class="ri-arrow-down-s-line" aria-hidden="true"></i></button></div><div class="mt-4 h-2 bg-gray-100 rounded-full overflow-hidden"><div class="h-full rounded-full bg-[#f97316]" style="width:${percent}%"></div></div><div class="flex flex-wrap items-center justify-between gap-2 mt-2"><span class="text-sm font-semibold text-[var(--mn-mission-blue-dark)]">Coursework ${completed} / ${required}</span><span class="text-xs font-semibold rounded-full px-2.5 py-1 bg-[#eef4fa] text-[var(--mn-mission-blue-dark)]">${esc(m360ProgressStatus(row))}</span></div><div class="mt-3 flex flex-wrap gap-1.5">${technicalChip}${m360Chip}</div><div id="${esc(detailId)}" data-admin-inline-detail="${esc(row.student_id)}" class="grid transition-all duration-300 ease-out" style="grid-template-rows:0fr"><div class="overflow-hidden"><div class="pt-5"></div></div></div></article>`;
   }).join('')}</div></section>`;
+}
+
+function wireAdminRosterCohortFilter() {
+  const select = document.querySelector('[data-admin-roster-cohort-filter]');
+  const roster = select?.closest('section');
+  if (!select || !roster) return;
+  const cards = Array.from(roster.querySelectorAll('[data-roster-cohort]'));
+  const status = roster.querySelector('[data-roster-filter-status]');
+  const apply = () => {
+    adminRosterCohortSelection = select.value;
+    let visible = 0;
+    cards.forEach((card) => {
+      card.hidden = select.value !== 'all' && card.dataset.rosterCohort !== select.value;
+      if (!card.hidden) visible += 1;
+    });
+    if (status) status.textContent = `Showing ${visible} of ${cards.length} learners in this SOC Analyst course.`;
+  };
+  select.addEventListener('change', apply);
+  apply();
 }
 
 function adminDashboardSummary(rows) {
@@ -7614,6 +7639,7 @@ let adminActiveTab = 'progress';
 // Reuse it for that one immediate re-render instead of displaying the global
 // loader and issuing a duplicate roster request after the lazy tab finishes.
 let adminRosterSnapshot = null;
+let adminRosterCohortSelection = 'all';
 
 // Secondary admin surfaces are deliberately loaded on first tab selection.
 // This cache is page-session state only; it contains no credentials or raw
@@ -8286,7 +8312,7 @@ ${showInstructorGuide ? `<button type="button" role="tab" aria-selected="${tabIs
                  ` : ''}
                  ${instructorDashboard ? '' : adminTrackAdministrationStrip(rows, activeTrackCode, activeTrackCode ? new Map(gradingCountsByTrack).set(activeTrackCode, trackGradingItemCount) : gradingCountsByTrack, unreadMessageCountsByTrack)}
                  ${activeTrack ? `<section class="order-3 bg-[#f8fafc] border border-gray-200 rounded-xl p-4 mb-4"><h2 class="text-lg font-bold text-[var(--mn-mission-blue-dark)]">${esc(activeTrack.title)} summary</h2><p class="text-sm text-gray-600 mt-1">${rosterRows.filter((r) => r.enrolled !== false).length} enrolled · ${rosterRows.filter((r) => (r.modules_complete || 0) === 0 && (r.modules_in_progress || 0) === 0).length} not started · ${rosterRows.filter((r) => (r.modules_complete || 0) >= 12).length} technical complete · ${rosterRows.filter((r) => r.m360_course_complete).length} M360 complete · ${rosterRows.filter((r) => Number(r.work_items_completed || 0) >= 18 && !r.m360_course_complete).length} verification pending</p></section>` : ''}
-                 ${activeTrackCode ? adminProgramRoster(rosterRows) : ''}
+                 ${activeTrackCode ? adminProgramRoster(rosterRows, { cohortFilter: instructorDashboard && activeTrackCode === 'SOCAN', selectedCohort: adminRosterCohortSelection }) : ''}
                  ${!activeTrackCode ? `
                  <div class="order-3 bg-[#f8fafc] border border-gray-200 rounded-xl p-4 mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                    <p class="text-sm text-gray-600">Average progress across enrolled student accounts: <strong class="text-[var(--mn-mission-blue-dark)]">${avgComplete.toFixed(0)}%</strong></p>
@@ -8339,11 +8365,11 @@ ${showInstructorGuide ? `<button type="button" role="tab" aria-selected="${tabIs
                            <td class="px-6 py-4 text-sm text-gray-600">${row.capstone_overall_score !== null && row.capstone_overall_score !== undefined ? row.capstone_overall_score.toFixed(2) : '—'}</td>
                            <td class="px-6 py-4 text-sm text-gray-600">${row.last_active !== null ? new Date(row.last_active).toLocaleDateString() : '—'}</td>
                            <td class="px-6 py-4 text-sm">
-                             <label class="inline-flex items-center gap-2 cursor-pointer">
+                             ${instructorDashboard ? `<span class="text-xs font-semibold text-gray-600">${esc(row.adminStateLabel)}</span>` : `<label class="inline-flex items-center gap-2 cursor-pointer">
                                <input type="checkbox" class="sr-only peer" data-admin-enrollment="${esc(row.student_id)}" ${row.enrolled !== false ? 'checked' : ''} aria-label="Enrollment for ${esc(row.student_id)}" />
                                <span class="relative w-10 h-5 rounded-full bg-gray-300 peer-checked:bg-[#22c55e] transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:bg-white after:rounded-full after:shadow after:transition-transform peer-checked:after:translate-x-5"></span>
                                <span class="text-xs font-semibold text-gray-600">${esc(row.adminStateLabel)}</span>
-                             </label>
+                             </label>`}
                              ${row.enrolled !== false && row.enrollmentDate
                                ? `<div class="ml-12 text-xs text-gray-600 mt-1">Since ${new Date(row.enrollmentDate).toLocaleDateString()}</div>`
                                : (row.enrolled === false && row.withdrawalDate
@@ -8736,6 +8762,7 @@ function portalLiveBusy() {
   if (busy) return busy;
   // The orientation tour is open: never redraw the page under it, on any step (click steps are not modal).
   if (typeof AcademyOrientation !== 'undefined' && AcademyOrientation.isOpen()) return 'viewing';
+  if (typeof InstructorHelp !== 'undefined' && InstructorHelp.isOpen()) return 'viewing';
   return document.querySelector('#app [aria-expanded="true"]') ? 'viewing' : null;
 }
 
@@ -9049,7 +9076,7 @@ async function render(options = {}) {
           ? 'faculty_course_student_progress'
           : 'admin_student_program_progress';
         const rosterColumns = user.isInstructor && !user.isAdmin
-          ? 'student_id, user_id, track_code, is_enrolled, technical_completed, technical_required, technical_percent, technical_in_progress, technical_last_active, lab_attempts_count, capstone_submissions_count'
+          ? 'student_id, user_id, track_code, is_enrolled, technical_completed, technical_required, technical_percent, technical_in_progress, technical_last_active, lab_attempts_count, capstone_submissions_count, cohort_id, cohort_name, cohort_start_date, cohort_end_date'
           : 'student_id, user_id, track_code, program_slug, is_enrolled, technical_completed, technical_required, technical_percent, technical_in_progress, technical_last_active, m360_required, m360_record_exists, m360_accepted_weeks, m360_required_weeks, m360_graded_weeks, m360_final_grade, m360_start_here_complete, m360_spotlight_complete, m360_attendance_complete, m360_course_complete, networking_comfort, interview_readiness, support_flag, work_items_completed, work_items_required, work_items_percent, program_requirements_complete, status, enrollment_date, withdrawal_date, completion_date, scheduled_start_date, scheduled_completion_date, program_version_code, credential_code, credential_name, geography_classification, credited_technical_minutes, credited_career_minutes, credited_program_minutes';
         let rosterQuery = mntSupabase
           .from(rosterView)
@@ -9211,6 +9238,7 @@ async function render(options = {}) {
     const wiredRows = normalizedTrackData ? normalizedTrackData.rosterRows : filterByTrack(dashboardRows, activeTrackCode);
     const wiredActiveStudents = normalizedTrackData ? normalizedTrackData.detailStudents : filterByTrack(activeStudents, activeTrackCode);
     wireAdmin(wiredRows, wiredActiveStudents, cheatingFlagsByUserId, gradingQueueRows, facultyMessageRows);
+    if (typeof InstructorHelp !== 'undefined') InstructorHelp.mount(user, activeTrackCode); // tour + "?" help (instructor-help.js)
     app.setAttribute('aria-busy', 'false');
     if (liveView) LiveRefresh.restoreView(app, window, liveView);
     else window.scrollTo(0, 0);
@@ -10397,6 +10425,8 @@ function wireAdmin(dashboardRows, activeStudents, cheatingFlagsByUserId, grading
   cheatingFlagsByUserId = cheatingFlagsByUserId || new Map();
   gradingQueueRows = gradingQueueRows || [];
   facultyMessageRows = facultyMessageRows || [];
+
+  wireAdminRosterCohortFilter();
 
   const tabButtons = document.querySelectorAll('[data-admin-tab]');
   const tabPanels = {

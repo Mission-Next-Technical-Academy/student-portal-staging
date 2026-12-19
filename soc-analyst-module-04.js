@@ -375,7 +375,7 @@ const MODULE_FOUR_DEFAULT_STATE = {
 const MODULE_FOUR_LESSON_LOOPS = [
   { id: 'coverage-fidelity-action', title: 'Balance coverage, fidelity, and action',
     scenario: 'Mission Next Labs receives a cluster of fake-verification reports. A broad rule catches the behavior but also fires on approved browser testing. The analyst must preserve useful coverage while reducing avoidable noise.',
-    theory: 'Coverage asks what behavior the rule can see; fidelity asks how often its signal is trustworthy; action asks what response the evidence can safely trigger. A good detection decision names all three instead of optimizing alert volume alone.',
+    theory: "A detection rule searches available data for behavior worth investigating. Coverage describes the behavior and data a rule can observe; fidelity describes how useful its alerts are in separating the intended signal from unrelated activity. Neither concept alone tells you what response is safe. Before tuning, write down the behavior you want to detect and identify normal activity that could look similar.\n\nFor example, lowering a threshold may reveal more of a suspicious pattern, but it can also produce more alerts from ordinary testing. Those extra alerts are false positives when the rule fires on activity outside the intended threat. Raising a threshold can reduce noise while also missing relevant events. Review both effects rather than choosing a setting only because it produces fewer alerts.\n\nTest proposed changes using representative suspicious and known-benign examples. Record what the rule catches and misses, then roll out a change in a bounded way with monitoring and a way to undo it. Keep response decisions proportionate to the available evidence and the authority granted to the analyst.", terms: "coverage; fidelity; false positive; threshold", source: 1,
     questions: [
       { prompt: 'What is the BEST first question when a rule fires often?', options: ['Which observed behaviors are expected, and which threat signal must remain covered?', 'How can the rule be disabled immediately?', 'Which alert color should be changed?'], correct: 0, feedbackCorrect: 'Correct. Establish the expected baseline and the protected threat behavior before changing logic.', feedbackIncorrect: 'Start with the baseline and required coverage. Disabling or cosmetic changes do not explain the tradeoff.' },
       { prompt: 'A lower threshold catches more loader attempts but doubles benign browser-test alerts. What changed?', options: ['Sensitivity rose, while false-positive cost also rose.', 'Coverage fell and false positives fell.', 'Only the dashboard display changed.'], correct: 0, feedbackCorrect: 'Correct. Lower thresholds generally increase sensitivity and can increase noise.', feedbackIncorrect: 'Thresholds change detection sensitivity and the operational false-positive burden; they are not merely display settings.' },
@@ -383,7 +383,7 @@ const MODULE_FOUR_LESSON_LOOPS = [
     ], task: 'Write one sentence naming the coverage you would preserve and one sentence naming the benign behavior you would measure after tuning.' },
   { id: 'detection-logic', title: 'Detection logic desk',
     scenario: 'A credential-stealer rule groups one event per user and misses a campaign that touched five users from the same source. A managed browser retry is the deliberate benign distractor.',
-    theory: 'Grouping determines which events are counted together. Select a grouping entity, metric, window, and threshold that expose the behavior in the hypothesis without collapsing unrelated activity into one alert.',
+    theory: "A detection hypothesis describes a behavior you want to find. The rule must decide which events to group, what to count, how long to look, and what condition triggers an alert. The grouping key determines which events are considered together. For example, grouping by account can reveal repeated failures for one account, while grouping by source address and counting distinct accounts can reveal one source attempting several accounts.\n\nA time window bounds the comparison, and a threshold sets the condition for an alert. Neither setting works in isolation: a threshold that fits one metric or window may be inappropriate for another. Choose a window that fits the behavior you are testing, and remember that a shared address can also represent legitimate activity. A match is a lead to investigate, not proof of malicious intent.\n\nTest the rule against both a representative suspicious sequence and a known benign counterexample. If the benign example also alerts, inspect its grouping and context before changing the threshold. A narrowly justified adjustment, such as an exclusion based on verified benign context, may reduce noise. Check each change for lost coverage and document it so another analyst can reproduce the decision.", terms: "grouping key; metric; window; threshold", source: 1,
     questions: [
       { prompt: 'Which grouping best exposes a multi-user spray?', options: ['Source address with a distinct-account count.', 'User account with a repeated-failure count only.', 'Alert severity with no event grouping.'], correct: 0, feedbackCorrect: 'Correct. Source grouping plus distinct accounts reveals distributed targeting.', feedbackIncorrect: 'Account-only grouping can hide a distributed pattern. Severity is not an event aggregation key.' },
       { prompt: 'Why test a known managed-browser retry in the same window?', options: ['To confirm the tuned rule keeps a plausible benign pattern below the alert condition.', 'To prove every retry is malicious.', 'To avoid measuring false positives.'], correct: 0, feedbackCorrect: 'Correct. A tuning test needs both the intended signal and a benign counterexample.', feedbackIncorrect: 'Benign counterexamples are necessary to measure fidelity and avoid alert fatigue.' },
@@ -391,7 +391,7 @@ const MODULE_FOUR_LESSON_LOOPS = [
     ], task: 'Describe the grouping, metric, and threshold you would test for the flagship campaign and why the managed retry should not drive the decision.' },
   { id: 'threat-intelligence', title: 'Threat intelligence desk',
     scenario: 'An active, recent indicator matches the loader delivery path, while a higher-confidence retired indicator belongs to an unrelated campaign. The alert evidence must remain primary.',
-    theory: 'Threat intelligence is contextual evidence. Evaluate exact match, behavior, source confidence, status, and freshness together; use a matching indicator to corroborate or prioritize, never as proof that every related event is malicious.',
+    theory: "Threat intelligence can add context to an investigation, such as a reported association between an address and suspicious activity. Start with the value and type: an address, domain, or other indicator should match the observed evidence in the way the source describes. A high confidence label on an unrelated value does not make it relevant to the alert you are investigating.\n\nNext inspect the source, the indicator’s reported activity and status, and when it was last seen. An active, recent match whose context fits the observed behavior can help prioritize a lead. An older or retired indicator can still offer historical context, but its age and limits should be recorded. An indicator can change ownership or be shared, so the same value does not guarantee the same behavior forever.\n\nCompare the intelligence with the original event, related telemetry, and the scope you can verify. A matching indicator is corroborating context; it does not prove that every event around it was malicious or authorize a disruptive action by itself. Record the match, source, freshness, and unanswered questions in the handoff so a reviewer can evaluate the reasoning.", terms: "indicator; confidence; freshness; corroboration", source: 3,
     questions: [
       { prompt: 'Which indicator should receive the first analyst pivot?', options: ['The exact, active, recent match whose context fits the observed delivery behavior.', 'The oldest indicator because it has more history.', 'Any high-confidence indicator even if its value is unrelated.'], correct: 0, feedbackCorrect: 'Correct. Relevance, status, and freshness make the match useful for this alert.', feedbackIncorrect: 'Confidence alone is insufficient. Exact relevance, current status, and freshness matter.' },
       { prompt: 'What does a matching indicator establish?', options: ['Corroborating context that still needs event and scope validation.', 'Proof that every event in the time window is malicious.', 'Permission to block all traffic immediately.'], correct: 0, feedbackCorrect: 'Correct. Intelligence strengthens a claim but does not replace telemetry review or authority checks.', feedbackIncorrect: 'An indicator is not a verdict or automatic authorization for disruptive response.' },
@@ -399,7 +399,7 @@ const MODULE_FOUR_LESSON_LOOPS = [
     ], task: 'Draft a short enrichment note that names the matching indicator, its freshness/status, and the uncertainty it does not resolve.' },
   { id: 'automation-boundary', title: 'Automation boundary',
     scenario: 'A playbook can collect evidence, open a task, notify the queue, disable accounts, or block a source. The campaign evidence is concerning but scope is still being validated.',
-    theory: 'Automate repeatable, reversible collection and routing first. Keep disruptive identity or network changes behind a human approval gate, with an audit trail and rollback path.',
+    theory: "A response playbook describes a repeatable sequence for handling an alert. Automation can collect available context, preserve a reference to evidence, enrich an alert with relevant information, and route an analyst task to a queue. These steps can reduce repetitive work, but each action still needs appropriate permissions and should follow the organization’s procedures for handling sensitive information.\n\nSeparate collection and routing from changes that can interrupt access or service. Disabling an account or blocking a network source can affect legitimate users, especially while scope is uncertain. In this course, put those disruptive actions behind an authorized human review. The reviewer should be able to inspect the supporting evidence, decide whether the action is proportionate, and identify the intended target before approving it.\n\nAn auditable playbook records relevant inputs, actions, time, owner, and approval state. It should also describe what happens if a step fails and how to reverse or follow up on a change where possible. Test a playbook with realistic benign and suspicious examples before wider use. Automation makes the process repeatable; it does not replace judgment about the evidence, scope, or authority to act.", terms: "playbook; approval; audit trail; rollback", source: 2,
     questions: [
       { prompt: 'Which action is safest to run automatically first?', options: ['Preserve the alert evidence, enrich it, and create an analyst task.', 'Disable every account named in the alert.', 'Block the entire source network.'], correct: 0, feedbackCorrect: 'Correct. Evidence preservation and routing are low-risk, reversible steps.', feedbackIncorrect: 'Broad account or network disruption exceeds the evidence and needs explicit review.' },
       { prompt: 'Why retain an approval gate?', options: ['A correct detection can still target legitimate activity or an overly broad scope.', 'Approval gates make evidence unnecessary.', 'Automation can never fail.'], correct: 0, feedbackCorrect: 'Correct. Human context is needed before high-impact changes.', feedbackIncorrect: 'Approval gates manage scope and false-positive risk; they do not replace evidence.' },
@@ -828,7 +828,7 @@ function moduleFourGetQuickNavItems() {
 }
 
 function moduleFourSave() {
-  if (moduleFourUser && moduleFourState) SocM04AssessmentState.save(moduleFourUser, moduleFourState, SocM04AssessmentData);
+  if (moduleFourUser && moduleFourState) SocM04AssessmentState.save(moduleFourUser, moduleFourState, SocM04AssessmentData, SocKnowledgeCheck.saveOptions());
 }
 
 function moduleFourLearnIt() {
@@ -843,15 +843,94 @@ function moduleFourVideoScript() {
 
 function moduleFourLessonLoop(lesson, index) {
   const work = moduleFourState.lessonWork[lesson.id] || { answers: {}, task: '', checked: false, taskComplete: false, feedback: [] };
-  const feedback = work.feedback?.length ? `<p class="m04-lesson-feedback ${work.checked ? 'is-pass' : 'is-hint'}" role="status">${esc(work.feedback.join(' '))}</p>` : '';
+  const kcKeys = SocKnowledgeCheck.indexKeys(lesson.questions);
+  const feedback = SocKnowledgeCheck.summaryHtml(work, lesson.id, kcKeys, { passed: work.checked === true, noticeClass: 'm04-lesson-feedback', noticePassed: work.checked === true });
   return `<details class="m04-lesson-loop mf-lesson" ${work.taskComplete ? '' : 'open'}>
     <summary><span class="m04-lesson-number mf-lesson-number">${String(index + 1).padStart(2, '0')}</span><span class="mf-lesson-icon"><i class="${esc(lesson.icon || 'ri-book-2-line')}" aria-hidden="true"></i></span><span class="mf-lesson-title"><strong>${esc(lesson.title)}</strong><small>${work.taskComplete ? 'Complete — reopen to review' : 'Scenario → theory → check → applied task'}</small></span>${work.taskComplete ? '<span class="mf-lesson-done" aria-label="Lesson complete"><i class="ri-check-line" aria-hidden="true"></i></span>' : ''}<i class="ri-arrow-down-s-line mf-chevron" aria-hidden="true"></i></summary>
-    <div class="m04-lesson-loop-body mf-lesson-body"><section><p class="m04-kicker">Scenario</p><p>${esc(lesson.scenario)}</p></section><section><p class="m04-kicker">Theory</p><p>${esc(lesson.theory)}</p></section><section><p class="m04-kicker">Knowledge check</p>${lesson.questions.map((question, qIndex) => `<fieldset class="m04-lesson-question"><legend>${qIndex + 1}. ${esc(question.prompt)}</legend>${question.options.map((option, optionIndex) => `<label><input type="radio" name="m04-lesson-${esc(lesson.id)}-${qIndex}" value="${optionIndex}" data-m04-lesson-answer data-lesson-id="${esc(lesson.id)}" data-question-index="${qIndex}" ${Number(work.answers?.[qIndex]) === optionIndex ? 'checked' : ''}><span>${esc(option)}</span></label>`).join('')}</fieldset>`).join('')}<button type="button" class="m04-lesson-check" data-m04-lesson-check="${esc(lesson.id)}">Check this lesson</button>${feedback}</section><section><p class="m04-kicker">Applied task</p><p>${esc(lesson.task)}</p><textarea rows="3" maxlength="500" data-m04-lesson-task="${esc(lesson.id)}" placeholder="Write a short analyst response…">${esc(work.task || '')}</textarea><button type="button" class="m04-lesson-task-button" data-m04-lesson-task-submit="${esc(lesson.id)}">${work.taskComplete ? 'Task saved' : 'Save applied task'}</button></section></div>
+    <div class="m04-lesson-loop-body mf-lesson-body"><section><p class="m04-kicker">Scenario</p><p>${esc(lesson.scenario)}</p></section><section><p class="m04-kicker">Theory</p>${lesson.theory.split('\n\n').map(paragraph => `<p>${esc(paragraph)}</p>`).join('')}<p><strong>Key terms:</strong> ${esc(lesson.terms)}</p><p><a href="${esc(MODULE_FOUR_SOURCES[lesson.source].url)}" target="_blank" rel="noopener noreferrer">Read more: ${esc(MODULE_FOUR_SOURCES[lesson.source].org)}</a></p></section><section><p class="m04-kicker">Knowledge check</p>${lesson.questions.map((question, qIndex) => `<fieldset class="m04-lesson-question"><legend>${qIndex + 1}. ${esc(question.prompt)}</legend>${question.options.map((option, optionIndex) => `<label><input type="radio" name="m04-lesson-${esc(lesson.id)}-${qIndex}" value="${optionIndex}" data-m04-lesson-answer data-lesson-id="${esc(lesson.id)}" data-question-index="${qIndex}" ${Number(work.answers?.[qIndex]) === optionIndex ? 'checked' : ''}><span>${esc(option)}</span></label>`).join('')}${SocKnowledgeCheck.slotHtml(work, lesson.id, String(qIndex))}</fieldset>`).join('')}${SocKnowledgeCheck.actionsHtml(work, { lessonId: lesson.id, checkAttr: 'data-m04-lesson-check="' + esc(lesson.id) + '"', checkClass: 'm04-lesson-check', firstLabel: 'Check this lesson', canRetry: SocKnowledgeCheck.hasCheck(work) && work.checked !== true && !work.taskComplete })}${feedback}</section><section><p class="m04-kicker">Applied task</p><p>${esc(lesson.task)}</p><textarea rows="3" maxlength="500" data-m04-lesson-task="${esc(lesson.id)}" placeholder="Write a short analyst response…">${esc(work.task || '')}</textarea><button type="button" class="m04-lesson-task-button" data-m04-lesson-task-submit="${esc(lesson.id)}">${work.taskComplete ? 'Task saved' : 'Save applied task'}</button></section></div>
   </details>`;
 }
 
+let moduleFourResetNote = null;
+
+function moduleFourResettableLessons() {
+  return MODULE_FOUR_LESSON_LOOPS.filter((lesson) => {
+    const work = moduleFourState?.lessonWork?.[lesson.id];
+    return work && !work.taskComplete && work.checked !== true
+      && (Object.keys(work.answers || {}).length > 0 || SocKnowledgeCheck.hasCheck(work) || work.checked === true);
+  });
+}
+
+function moduleFourResetBar() {
+  const count = moduleFourResettableLessons().length;
+  const note = moduleFourResetNote ? `<p role="${moduleFourResetNote.ok ? 'status' : 'alert'}">${esc(moduleFourResetNote.text)}</p>` : '';
+  return `<div class="m01-reset-bar" id="m04-reset-bar"><button type="button" class="m04-lesson-check" data-m04-reset-questions ${count ? '' : 'disabled'}>Reset questions</button><span>${count ? 'Clear answers in unfinished checks. Passed checks and applied task drafts are kept.' : 'No unfinished answers to reset.'}</span>${note}</div>`;
+}
+
+async function moduleFourResetQuestions() {
+  // Settle previous writes first so an older snapshot cannot overwrite the reset.
+  try { await LabRuntime.flushAllCaseStateWrites(); } catch (_) { return { ok: false, count: 0 }; }
+  const targets = moduleFourResettableLessons();
+  if (!targets.length || !moduleFourUser || !moduleFourState) return { ok: true, count: 0 };
+  const fields = ['answers', 'checked', 'checkedAnswers', 'qFeedback', 'checkSummary', 'feedback'];
+  const snapshot = targets.map((lesson) => {
+    const work = moduleFourState.lessonWork[lesson.id];
+    const before = Object.fromEntries(fields.filter((key) => Object.prototype.hasOwnProperty.call(work, key)).map((key) => [key, work[key]]));
+    SocKnowledgeCheck.retry(work, false);
+    return { work, before };
+  });
+  let ok = false;
+  try {
+    ok = await new Promise((resolve) => {
+      SocM04AssessmentState.save(moduleFourUser, moduleFourState, SocM04AssessmentData, { onResult: (result) => resolve(result === true) });
+    });
+  } catch (_) { ok = false; }
+  if (!ok) {
+    snapshot.forEach(({ work, before }) => {
+      fields.forEach((key) => { if (Object.prototype.hasOwnProperty.call(before, key)) work[key] = before[key]; else delete work[key]; });
+    });
+    // Storage itself may throw (for example, quota or browser privacy settings).
+    // Keep the in-memory draft even if restoring its cache also fails.
+    try { moduleFourSave(); } catch (_) {
+      try { LabRuntime.save(MODULE_FOUR_LAB_ID, moduleFourUser, moduleFourState); } catch (_) {}
+    }
+  }
+  return { ok, count: targets.length };
+}
+
+function moduleFourConfirmReset(trigger) {
+  if (!moduleFourResettableLessons().length || typeof MntModal === 'undefined') return;
+  const backdrop = document.createElement('div');
+  backdrop.className = 'm01-reset-backdrop';
+  backdrop.innerHTML = `<div class="m01-reset-dialog" role="dialog" aria-modal="true" aria-labelledby="m04-reset-title"><h3 id="m04-reset-title">Reset your lesson answers?</h3><p>Answers and check feedback in unfinished checks will be cleared. Passed checks and your applied task drafts will stay.</p><div class="m01-reset-actions"><button type="button" class="m04-lesson-check" data-m04-reset-confirm>Reset questions</button><button type="button" class="m04-lesson-check" data-m04-reset-cancel>Cancel</button></div></div>`;
+  let busy = false;
+  let layer;
+  const close = () => { if (busy) return; backdrop.remove(); layer.close(false); if (trigger?.isConnected) trigger.focus(); };
+  backdrop.addEventListener('click', async (event) => {
+    if (busy) return;
+    if (event.target === backdrop || event.target.closest('[data-m04-reset-cancel]')) { close(); return; }
+    const button = event.target.closest('[data-m04-reset-confirm]');
+    if (!button) return;
+    busy = true;
+    button.disabled = true;
+    backdrop.querySelector('[data-m04-reset-cancel]').disabled = true;
+    button.textContent = 'Saving...';
+    let result;
+    try { result = await moduleFourResetQuestions(); } catch (_) { result = { ok: false }; }
+    moduleFourResetNote = result.ok ? { ok: true, text: 'Questions reset. You can answer them again.' } : { ok: false, text: 'Could not save the reset. Your earlier answers are kept; check your connection and try again.' };
+    busy = false;
+    close();
+    const lessons = document.getElementById('m04-lessons');
+    if (lessons) { lessons.outerHTML = moduleFourLessonLoopsView(); wireModuleFiveLessons(); }
+    document.querySelector('[data-m04-reset-questions]')?.focus();
+  });
+  document.body.appendChild(backdrop);
+  layer = MntModal.open(backdrop.querySelector('[role="dialog"]'), { onEscape: close, initialFocus: backdrop.querySelector('[data-m04-reset-cancel]'), restoreFocus: null });
+}
+
+
 function moduleFourLessonLoopsView() {
-  return `<section class="m04-lesson-loops" id="m04-lessons" aria-labelledby="m04-lessons-title"><div class="m04-panel-heading"><div><p class="m04-kicker">Four-part lesson loops</p><h3 id="m04-lessons-title">Practice detection decisions in the Mission Next Labs loader campaign</h3></div><span>4 lessons · embedded in 180 theory minutes</span></div>${MODULE_FOUR_LESSON_LOOPS.map(moduleFourLessonLoop).join('')}</section>`;
+  return `<section class="m04-lesson-loops" id="m04-lessons" aria-labelledby="m04-lessons-title"><div class="m04-panel-heading"><div><p class="m04-kicker">Four-part lesson loops</p><h3 id="m04-lessons-title">Practice detection decisions in the Mission Next Labs loader campaign</h3></div><span>4 lessons · embedded in 180 theory minutes</span></div>${moduleFourResetBar()}${MODULE_FOUR_LESSON_LOOPS.map(moduleFourLessonLoop).join('')}</section>`;
 }
 
 function moduleFourLecture() {
@@ -1167,6 +1246,7 @@ function moduleFourArtifact() {
       redoRequested: moduleFourProveItRedoRequested(),
       redoHtml: moduleFourProveItRedoFeedback(),
       reviewStatus: moduleFourProveItReviewStatus(),
+      beforeSubmitNote: "Check your answers first. Once you submit, you can't change the ticket until your instructor reviews it.",
       lockedMessage: 'Module 5 stays locked until your instructor approves the submission.',
     })}
   </section>`;
@@ -1596,6 +1676,7 @@ function viewModuleFour(user, program) {
           <article><i class="ri-shield-check-line" aria-hidden="true"></i><h3>Automation boundary</h3><p>Automate repeatable collection and routing. Keep disruptive steps behind approval until confidence and scope justify them.</p></article>
         </div>
         </details>
+        ${SocFormativePractice.render('soc-04', MODULE_FOUR_QUIZ_BANKS)}
       </section>
     </details>`;
 
@@ -2017,6 +2098,10 @@ function wireModuleFourLessons() {
     const work = moduleFourState.lessonWork[input.dataset.lessonId] ||= { answers: {}, task: '', checked: false, taskComplete: false, feedback: [] };
     work.answers[input.dataset.questionIndex] = Number(input.value);
     moduleFourSave();
+    const resetBar = document.getElementById('m04-reset-bar');
+    if (resetBar) resetBar.outerHTML = moduleFourResetBar();
+    const lessonDef = MODULE_FOUR_LESSON_LOOPS.find((item) => item.id === input.dataset.lessonId);
+    if (lessonDef) SocKnowledgeCheck.refresh(input.closest('details'), lessonDef.id, work, SocKnowledgeCheck.indexKeys(lessonDef.questions), { passed: work.checked === true, noticeClass: 'm04-lesson-feedback', noticePassed: work.checked === true });
   });
   root.addEventListener('input', (event) => {
     const field = event.target.closest('[data-m04-lesson-task]');
@@ -2026,6 +2111,8 @@ function wireModuleFourLessons() {
     moduleFourSave();
   });
   root.addEventListener('click', (event) => {
+    const resetQuestions = event.target.closest('[data-m04-reset-questions]');
+    if (resetQuestions) { moduleFourConfirmReset(resetQuestions); return; }
     const check = event.target.closest('[data-m04-lesson-check]');
     if (check) {
       const lesson = MODULE_FOUR_LESSON_LOOPS.find((item) => item.id === check.dataset.m04LessonCheck);
@@ -2034,10 +2121,25 @@ function wireModuleFourLessons() {
       else {
         const correct = lesson.questions.filter((question, index) => work.answers[index] === question.correct).length;
         work.checked = correct === lesson.questions.length;
-        work.feedback = lesson.questions.map((question, index) => `Q${index + 1}: ${work.answers[index] === question.correct ? question.feedbackCorrect : question.feedbackIncorrect}`);
+        SocKnowledgeCheck.record(work, lesson.questions.map((question, index) => ({ key: String(index), ok: work.answers[index] === question.correct, text: work.answers[index] === question.correct ? question.feedbackCorrect : question.feedbackIncorrect })), work.checked ? `${correct}/${lesson.questions.length} correct. Now complete the applied task.` : `${correct}/${lesson.questions.length} correct. Change the answers marked in red, then press Check again.`);
       }
       moduleFourSave();
+      const resetBar = document.getElementById('m04-reset-bar');
+      if (resetBar) resetBar.outerHTML = moduleFourResetBar();
       check.closest('details').outerHTML = moduleFourLessonLoop(lesson, MODULE_FOUR_LESSON_LOOPS.indexOf(lesson));
+      return;
+    }
+    const retryButton = event.target.closest('[data-soc-kc-retry]');
+    if (retryButton) {
+      const lesson = MODULE_FOUR_LESSON_LOOPS.find((item) => item.id === retryButton.dataset.socKcRetry);
+      const work = lesson && moduleFourState.lessonWork[lesson.id];
+      if (work && SocKnowledgeCheck.retry(work, work.checked === true || work.taskComplete === true)) {
+        moduleFourSave();
+        const resetBar = document.getElementById('m04-reset-bar');
+        if (resetBar) resetBar.outerHTML = moduleFourResetBar();
+        const details = retryButton.closest('details');
+        if (details) details.outerHTML = moduleFourLessonLoop(lesson, MODULE_FOUR_LESSON_LOOPS.indexOf(lesson));
+      }
       return;
     }
     const button = event.target.closest('[data-m04-lesson-task-submit]');

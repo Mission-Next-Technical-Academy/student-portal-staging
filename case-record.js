@@ -187,14 +187,16 @@ function caseRecordAttemptStatus(attempt) {
 const CASE_RECORD_NOT_PASSED_BODY = 'Your instructor reviewed this case and it is below the pass mark. The next module stays locked. Read the feedback below, then message your instructor to ask for another attempt.';
 
 // spec: { submitted, reviewStatus: 'graded'|'not-passed'|'under-review'|..., saveAttr,
-//         submitAttr, panelId, hasMissing }
+//         submitAttr, panelId, hasMissing, beforeSubmitNote (optional text shown above the buttons before submit) }
 function caseRecordActions(spec) {
   if (spec.submitted) {
     const graded = spec.reviewStatus === 'graded';
     const notPassed = spec.reviewStatus === 'not-passed';
     return `<div class="m01-ticket-actions"><button type="button" class="m01-submit" disabled><i class="${graded ? 'ri-checkbox-circle-line' : notPassed ? 'ri-error-warning-line' : 'ri-time-line'}" aria-hidden="true"></i> ${spec.practiceSubmitted ? 'Practice submitted' : graded ? 'Lab graded' : notPassed ? 'Reviewed — not passed yet' : 'Submitted for faculty review'}</button></div>`;
   }
-  return `<div class="m01-ticket-actions"><button type="button" class="m01-reset" ${spec.saveAttr}>Update Ticket</button><button type="button" class="m01-submit" ${spec.submitAttr} ${spec.hasMissing ? `aria-describedby="${esc(spec.panelId)}"` : ''}>Submit Lab</button></div>`;
+  // Optional plain line before the learner submits (off unless a module passes it).
+  const beforeNote = spec.beforeSubmitNote ? `<p class="m01-before-submit-note" role="note">${esc(spec.beforeSubmitNote)}</p>` : '';
+  return `${beforeNote}<div class="m01-ticket-actions"><button type="button" class="m01-reset" ${spec.saveAttr}>Update Ticket</button><button type="button" class="m01-submit" ${spec.submitAttr} ${spec.hasMissing ? `aria-describedby="${esc(spec.panelId)}"` : ''}>Submit Lab</button></div>`;
 }
 
 // Practice It (Guided Lab) tickets are autograded the moment the learner

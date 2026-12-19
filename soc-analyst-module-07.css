@@ -395,3 +395,16 @@
 .m07-assessment-email [data-m07-incident-form] > button { justify-self: start; min-height: 36px; padding: 6px 14px; color: #fff; background: #075e59; border: 1px solid #075e59; border-radius: 4px; font: 700 12px/1.2 Inter, sans-serif; cursor: pointer; }
 .m07-assessment-email [data-m07-incident-form] [role="status"] { margin: 0; color: #075e59; font-size: 12px; }
 @media (max-width: 640px) { .m07-assessment-email [data-m07-incident-form] { grid-template-columns: 1fr; } }
+
+/* Lesson reading cards (2026-12-15): paragraphs, key terms, Read more. */
+main.mf-frame .m07-lessons { margin-top: 18px; }
+main.mf-frame .m07-lesson-body .m07-lesson-para + .m07-lesson-para { margin-top: 10px; }
+main.mf-frame .m07-lesson-body .m07-key-terms { margin-top: 14px; padding: 10px 14px; background: #fff; border: 1px solid #dbe3ed; border-radius: 9px; }
+main.mf-frame .m07-lesson-body .m07-key-terms-label { margin: 0 0 6px; color: var(--mn-mission-blue-dark); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+main.mf-frame .m07-key-terms dl { display: grid; gap: 4px; margin: 0; }
+main.mf-frame .m07-key-terms dl div { display: flex; flex-wrap: wrap; gap: 0 6px; }
+main.mf-frame .m07-key-terms dt { color: #1e293b; font-weight: 700; }
+main.mf-frame .m07-key-terms dt::after { content: ':'; }
+main.mf-frame .m07-key-terms dd { margin: 0; }
+main.mf-frame .m07-lesson-body .m07-read-more { margin-top: 12px; font-size: 13px; }
+main.mf-frame .m07-read-more a { color: var(--mn-mission-blue-dark); font-weight: 600; }

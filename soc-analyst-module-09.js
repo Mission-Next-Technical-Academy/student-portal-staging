@@ -126,55 +126,55 @@ const MODULE_NINE_QUIZ_BANKS = [
     questions: [
       {
         id: 'm09-q-corr-1',
-        prompt: 'You observe a script execution on an endpoint at 09:14 and an unfamiliar account token refresh from a different geographic location at 09:18. What is the BEST first step before linking them into one incident?',
+        prompt: 'An endpoint runs a script at 09:14. At 09:18 a token refresh for an account appears from another country. Before treating these as one incident, what should you check first?',
         options: [
-          { id: 'a', text: 'Link them immediately because they occurred within minutes of each other.' },
-          { id: 'b', text: 'Validate that both events share a common entity (account, endpoint, or network address) and check timeline overlap and behavioral context.' },
-          { id: 'c', text: 'Ignore the token refresh because account activity is normal background noise.' },
-          { id: 'd', text: 'Report both events separately to different teams without analysis.' },
+          { id: 'a', text: 'Whether both share a device or account and fit one story.' },
+          { id: 'b', text: 'Nothing more; four minutes apart is close enough to link.' },
+          { id: 'c', text: 'Only the token refresh, since scripts run on endpoints daily.' },
+          { id: 'd', text: 'Which team owns each alert, so each can be closed alone.' },
         ],
-        correctId: 'b',
-        feedbackCorrect: 'Correct. Correlation requires shared identity, shared infrastructure, or timing tight enough to rule out coincidence—not just temporal proximity alone.',
-        feedbackIncorrect: 'Time alone does not prove correlation. You must connect the evidence through entity (endpoint, account, IP) and check whether the surrounding behavior supports a single incident.',
+        correctId: 'a',
+        feedbackCorrect: 'Correct. Timing is only a clue. Look for a shared device or account and behavior that fits a single story.',
+        feedbackIncorrect: 'Close timing is a starting clue, not proof. Correlation needs a shared entity plus supporting context.',
       },
       {
         id: 'm09-q-corr-2',
-        prompt: 'Two endpoints contact the same external IP address at different times, but endpoint A does so through normal web browsing and endpoint B through an unsigned process. How does context change your assessment?',
+        prompt: 'Two laptops contact the same external IP. One did it from the web browser during normal browsing; the other from an unsigned program nobody recognizes. What does the shared IP tell you?',
         options: [
-          { id: 'a', text: 'They must be part of the same attack because they shared an IP address.' },
-          { id: 'b', text: 'The shared IP alone is insufficient. The process context (signed vs. unsigned) and behavior patterns determine whether they belong to one incident or are independent.' },
-          { id: 'c', text: 'Ignore the shared address and treat them as unrelated.' },
-          { id: 'd', text: 'The destination IP is all that matters; context is irrelevant.' },
+          { id: 'a', text: 'Both laptops are in one attack because they share the IP.' },
+          { id: 'b', text: 'On its own, little; the program context sets them apart.' },
+          { id: 'c', text: 'Neither laptop matters, since shared IPs are always noise.' },
+          { id: 'd', text: 'The browsing laptop is the source, since it is more common.' },
         ],
         correctId: 'b',
-        feedbackCorrect: 'Correct. A shared indicator (IP, domain, hash) is correlation material only when supported by matching behavior and entity context.',
-        feedbackIncorrect: 'Indicators alone do not prove correlation. A shared address may be coincidence if the behavior, entities, and timing differ significantly.',
+        feedbackCorrect: 'Correct. A shared indicator is weak by itself. The unsigned program is the context worth investigating.',
+        feedbackIncorrect: 'A shared address alone proves little either way. Compare the behavior behind each connection.',
       },
       {
         id: 'm09-q-corr-3',
-        prompt: 'An endpoint alert shows a file downloaded and executed. A separate firewall alert shows the same user account logging in from an unusual location. Both events occurred within the same hour. What should you do before escalating as a single incident?',
+        prompt: 'An endpoint alert shows a file downloaded and run. Separately, an identity alert shows a sign-in from an unusual location in the same hour. What should you confirm before escalating them as one incident?',
         options: [
-          { id: 'a', text: 'Escalate both immediately as a compromised endpoint and account.' },
-          { id: 'b', text: 'Verify that the download-execute and login events share the same endpoint or account identifier, and check whether the timing suggests one actor or two separate events.' },
-          { id: 'c', text: 'Dismiss the unusual location as a false positive.' },
-          { id: 'd', text: 'Treat them as separate incidents without further analysis.' },
+          { id: 'a', text: 'That both alerts came from tools with high confidence scores.' },
+          { id: 'b', text: 'That the unusual location is a country flagged as risky.' },
+          { id: 'c', text: 'That they share an account or device and fit one sequence.' },
+          { id: 'd', text: 'That the user has not reported the laptop lost or stolen.' },
         ],
-        correctId: 'b',
-        feedbackCorrect: 'Correct. Correlation requires validation that events belong to the same subject and that timing/behavior suggest a single incident, not coinciding background activity.',
-        feedbackIncorrect: 'Endpoint alerts and identity alerts can fire independently. You must connect them through a shared identifier and verify the sequence supports a unified incident story.',
+        correctId: 'c',
+        feedbackCorrect: 'Correct. Endpoint and identity alerts fire independently. Link them through a shared account or device and a sequence that makes sense.',
+        feedbackIncorrect: 'Confidence scores and locations do not join two alerts. A shared entity and a coherent order of events do.',
       },
       {
         id: 'm09-q-corr-4',
-        prompt: 'You see three evidence sources: endpoint execution, account token use, and network connection. Which of these BEST establishes correlation across all three?',
+        prompt: 'You have three records: an unsigned program renaming files on ws-401, a remote session for acct-401 (the account that signs in on ws-401) from an unmanaged computer, and the owner denying that session. What makes this correlation strong?',
         options: [
-          { id: 'a', text: 'The endpoint execution record, because execution is always the root cause.' },
-          { id: 'b', text: 'The network connection, because network telemetry covers all endpoints.' },
-          { id: 'c', text: 'The account token use sharing the endpoint ID and time window with the execution, plus the network connection from that endpoint to the same destination.' },
-          { id: 'd', text: 'Any single source is sufficient if it has a high confidence score.' },
+          { id: 'a', text: 'The program record alone, since execution is always the cause.' },
+          { id: 'b', text: 'The owner\'s denial alone, since users know their own activity.' },
+          { id: 'c', text: 'Any single record, as long as its alert is rated high.' },
+          { id: 'd', text: 'Separate sources pointing at one device, account, and time.' },
         ],
-        correctId: 'c',
-        feedbackCorrect: 'Correct. Strong correlation requires multiple sources sharing entity (endpoint or account) and timing alignment that makes coincidence unlikely.',
-        feedbackIncorrect: 'No single source type is universally sufficient. Correlation is strongest when independent sources share common identifiers and timing.',
+        correctId: 'd',
+        feedbackCorrect: 'Correct. Independent sources agreeing on the same device, account, and time window make coincidence unlikely.',
+        feedbackIncorrect: 'No single record carries the case. Strength comes from several independent sources sharing entities and timing.',
       },
     ],
   },
@@ -184,55 +184,55 @@ const MODULE_NINE_QUIZ_BANKS = [
     questions: [
       {
         id: 'm09-q-scope-1',
-        prompt: 'A malware sample is found on one endpoint in a department of 150 devices. Your evidence spans only 4 hours and covers a small slice of network traffic. What is accurate to communicate?',
+        prompt: 'Malware is confirmed on one laptop in a 150-device department. Your data covers 4 hours and part of the network. What is accurate to report?',
         options: [
-          { id: 'a', text: 'The full department is compromised and you should assume all 150 devices are infected.' },
-          { id: 'b', text: 'One endpoint is confirmed compromised. The scope beyond that device is unproven by this limited data; continue monitoring for matches.' },
-          { id: 'c', text: 'There is no incident because only one device is affected.' },
-          { id: 'd', text: 'The wider network is definitely clean because the search found nothing elsewhere.' },
+          { id: 'a', text: 'The department is compromised; assume all 150 are infected.' },
+          { id: 'b', text: 'One laptop confirmed; spread beyond it is unproven by this data.' },
+          { id: 'c', text: 'No incident, since only one of the 150 devices is affected.' },
+          { id: 'd', text: 'The rest of the department is clean, since nothing matched.' },
         ],
         correctId: 'b',
-        feedbackCorrect: 'Correct. State what is confirmed (one endpoint). Acknowledge what is not observed (lateral movement, wider compromise) without claiming the environment is clean.',
-        feedbackIncorrect: 'Limited evidence cannot prove enterprise-wide safety. Absence of evidence in a bounded search is not proof of absence.',
+        feedbackCorrect: 'Correct. State what is confirmed and what this limited data cannot show.',
+        feedbackIncorrect: 'Report the confirmed device and the limits of your data. Do not inflate the scope or declare the rest clean.',
       },
       {
         id: 'm09-q-scope-2',
-        prompt: 'You search for an indicator across your network and find zero matches. Can you state that no other systems are compromised?',
+        prompt: 'You search all available logs for the attacker\'s behavior and get zero matches. A manager asks, "So no other systems are affected?" What do you say?',
         options: [
-          { id: 'a', text: 'Yes, because the search covered the entire network.' },
-          { id: 'b', text: 'No. A search of available logs and telemetry covers only what was collected. Gaps in logging, unmonitored segments, or different attacker behaviors remain possible.' },
-          { id: 'c', text: 'Yes, if the search tool is sophisticated.' },
-          { id: 'd', text: 'No, only if an executive approves the statement.' },
+          { id: 'a', text: 'Yes; searching every available log rules out other systems.' },
+          { id: 'b', text: 'Yes, as long as the search tool comes from a trusted vendor.' },
+          { id: 'c', text: 'Nothing can be said until an executive approves the wording.' },
+          { id: 'd', text: 'No matches in the data searched; coverage gaps remain.' },
         ],
-        correctId: 'b',
-        feedbackCorrect: 'Correct. State the search scope, tools, and time window. Do not claim the environment is clean beyond what those tools can observe.',
-        feedbackIncorrect: 'Search results are bounded by log retention, collection configuration, and tool capability. Negative results do not prove absence outside those boundaries.',
+        correctId: 'd',
+        feedbackCorrect: 'Correct. A search covers only what was collected. Name its limits instead of claiming the environment is clean.',
+        feedbackIncorrect: 'Unlogged devices, deleted older logs, and different attacker behavior can all hide from a search. Report what was searched and found.',
       },
       {
         id: 'm09-q-scope-3',
-        prompt: 'Your lab environment shows confirmed endpoint and account compromise. Your actual incident scope is limited to those two entities. How should you frame the response?',
+        prompt: 'Evidence confirms one endpoint and one account are compromised; nothing else is confirmed yet. How do you frame the response?',
         options: [
-          { id: 'a', text: 'Contain and remediate the endpoint and account; assume the wider organization is clean.' },
-          { id: 'b', text: 'Take proportionate action on confirmed entities; continue scoped monitoring for indicators; defer claims about the wider environment.' },
-          { id: 'c', text: 'Declare the entire infrastructure compromised to be safe.' },
-          { id: 'd', text: 'Do nothing until you can prove lateral movement.' },
+          { id: 'a', text: 'Act on those two, keep watching for matches, defer wider claims.' },
+          { id: 'b', text: 'Act on those two, assume the rest is clean, and stop monitoring.' },
+          { id: 'c', text: 'Treat the whole infrastructure as compromised, to be safe.' },
+          { id: 'd', text: 'Wait to act until lateral movement is proven or ruled out.' },
         ],
-        correctId: 'b',
-        feedbackCorrect: 'Correct. Respond to confirmed scope; monitor for evidence of wider compromise without making unproven claims.',
-        feedbackIncorrect: 'Proportionate response means matching action to confirmed scope while remaining vigilant for evidence of expansion.',
+        correctId: 'a',
+        feedbackCorrect: 'Correct. Respond fully to what is confirmed and keep looking for signs that the scope is larger.',
+        feedbackIncorrect: 'Avoid both extremes and avoid waiting. Act on the confirmed entities while monitoring continues.',
       },
       {
         id: 'm09-q-scope-4',
-        prompt: 'After containment, you search for the attacker\'s behavior elsewhere and find no matches. Your responders want to declare the environment clean. What is the professional boundary?',
+        prompt: 'After containment, a search finds no further matches and the team wants to declare the environment clean. What is the professional position?',
         options: [
-          { id: 'a', text: 'Agree with the declaration because absence of evidence is proof of absence.' },
-          { id: 'b', text: 'State that the investigation found no matches within search parameters; maintain monitoring and be prepared to adjust if future data arrives.' },
-          { id: 'c', text: 'Escalate to deny them the ability to declare safety.' },
-          { id: 'd', text: 'Accept their declaration and close all monitoring.' },
+          { id: 'a', text: 'Agree; finding no matches proves the attacker is gone.' },
+          { id: 'b', text: 'Refuse to report anything until a full forensic audit.' },
+          { id: 'c', text: 'Report the search scope and result; keep monitoring.' },
+          { id: 'd', text: 'Accept it and switch off extra monitoring to save effort.' },
         ],
-        correctId: 'b',
-        feedbackCorrect: 'Correct. Report what the data shows; acknowledge search boundaries; maintain alertness without overclaiming certainty.',
-        feedbackIncorrect: 'Professional incident response requires precision: state findings, not hopes. Monitoring continues because absence in a snapshot is not proof of permanence.',
+        correctId: 'c',
+        feedbackCorrect: 'Correct. Share exactly what was searched and found, and recommend continued monitoring.',
+        feedbackIncorrect: 'Absence of evidence in a limited search is not proof of absence, but it is still a result worth reporting with its limits.',
       },
     ],
   },
@@ -242,55 +242,55 @@ const MODULE_NINE_QUIZ_BANKS = [
     questions: [
       {
         id: 'm09-q-phase-1',
-        prompt: 'You have contained an infected endpoint by isolating its network access. The endpoint is no longer able to communicate. What is the NEXT phase action?',
+        prompt: 'You isolated an infected laptop and it can no longer reach the network. What comes next?',
         options: [
-          { id: 'a', text: 'Reconnect it immediately so users can return to work.' },
-          { id: 'b', text: 'Eradicate: remove the malware, patch vulnerabilities, and validate the system is clean before recovery.' },
-          { id: 'c', text: 'Delete all logs to prevent the attacker from seeing evidence.' },
-          { id: 'd', text: 'Perform a full disk wipe without forensic analysis.' },
+          { id: 'a', text: 'Reconnect it so the user can get back to work right away.' },
+          { id: 'b', text: 'Delete its logs so the attacker cannot see what you found.' },
+          { id: 'c', text: 'Remove the malware and persistence, patch, then validate.' },
+          { id: 'd', text: 'Wipe the disk at once, before anyone collects evidence.' },
         ],
-        correctId: 'b',
-        feedbackCorrect: 'Correct. After containment limits harm, eradication removes the foothold. Only after successful eradication does recovery restore service.',
-        feedbackIncorrect: 'Phases are sequential: contain the active threat, then eradicate the root cause, then restore service. Skipping steps allows reinfection.',
+        correctId: 'c',
+        feedbackCorrect: 'Correct. Containment buys time; eradication removes the cause. Validation comes before recovery.',
+        feedbackIncorrect: 'Isolation does not remove the cause. Next is eradication, with evidence preserved, not reconnection or destroying records.',
       },
       {
         id: 'm09-q-phase-2',
-        prompt: 'During the eradication phase, you discover the attacker also compromised user credentials. What action belongs in this phase, and what belongs in recovery?',
+        prompt: 'During eradication you learn the attacker also stole the user\'s password. Which split of actions is right?',
         options: [
-          { id: 'a', text: 'Eradicate: reset all credentials; Recovery: restore service immediately.' },
-          { id: 'b', text: 'Eradicate: reset credentials and revoke active sessions; Recovery: re-enable accounts and monitor for misuse.' },
-          { id: 'c', text: 'Eradicate: do nothing to credentials because they are not malware.' },
-          { id: 'd', text: 'Recovery: reset credentials before endpoint work is complete.' },
+          { id: 'a', text: 'Eradicate: reset the password. Recover: re-enable, then monitor.' },
+          { id: 'b', text: 'Eradicate: leave the password. Recover: reset it after reconnecting.' },
+          { id: 'c', text: 'Eradicate: re-enable the account. Recover: reset the password.' },
+          { id: 'd', text: 'Eradicate: no account work. Recover: restore service right away.' },
         ],
-        correctId: 'b',
-        feedbackCorrect: 'Correct. Eradication removes the attacker\'s access paths (credentials, sessions). Recovery carefully restores user access with monitoring.',
-        feedbackIncorrect: 'Credential reset is eradication (removes attacker access). Account re-enablement is recovery (restores legitimate access). The sequence matters.',
+        correctId: 'a',
+        feedbackCorrect: 'Correct. Resetting a stolen password removes the attacker\'s way back in; re-enabling the account restores service, with closer monitoring.',
+        feedbackIncorrect: 'Removing attacker access, including stolen passwords, is eradication. Giving the user access back is recovery.',
       },
       {
         id: 'm09-q-phase-3',
-        prompt: 'Your eradication work is complete. The system has been patched, malware removed, and credentials reset. Can you reconnect the endpoint to the network now?',
+        prompt: 'Malware is removed, patches are applied, and the password is reset. Can you reconnect the laptop now?',
         options: [
-          { id: 'a', text: 'Yes, because eradication is finished.' },
-          { id: 'b', text: 'No. Validate that patches are installed, the system boots cleanly, and malware scans show no alerts. Only then proceed to recovery.' },
-          { id: 'c', text: 'Yes, if time-critical business needs it.' },
-          { id: 'd', text: 'No, keep it isolated forever.' },
+          { id: 'a', text: 'Yes, because every eradication task has been completed.' },
+          { id: 'b', text: 'Yes, if the business says it needs the laptop back urgently.' },
+          { id: 'c', text: 'No; an infected laptop must stay isolated permanently.' },
+          { id: 'd', text: 'Not yet; first confirm it is clean, patched, and healthy.' },
         ],
-        correctId: 'b',
-        feedbackCorrect: 'Correct. Recovery requires validation that the endpoint is actually clean, not just our intention that it should be.',
-        feedbackIncorrect: 'Reconnecting before validation is how reinfection happens. Validate the eradication work before recovery.',
+        correctId: 'd',
+        feedbackCorrect: 'Correct. Recovery waits for evidence that eradication worked, not just a finished task list.',
+        feedbackIncorrect: 'Completed tasks are not proof. Validate the result before recovery, and recovery is still the goal.',
       },
       {
         id: 'm09-q-phase-4',
-        prompt: 'What is the PRIMARY purpose of documenting lessons learned AFTER recovery is complete?',
+        prompt: 'Recovery is complete and users are working again. Why hold a lessons-learned review?',
         options: [
-          { id: 'a', text: 'To assign blame to individuals.' },
-          { id: 'b', text: 'To identify process gaps and improve detection, response playbooks, and controls for future incidents.' },
-          { id: 'c', text: 'Lessons learned are not necessary; the incident is resolved.' },
-          { id: 'd', text: 'To present a case against a specific tool vendor.' },
+          { id: 'a', text: 'To decide which staff member caused the incident.' },
+          { id: 'b', text: 'To improve detections, playbooks, and controls.' },
+          { id: 'c', text: 'It is optional once service and users are back.' },
+          { id: 'd', text: 'To build a complaint against a security tool vendor.' },
         ],
         correctId: 'b',
-        feedbackCorrect: 'Correct. Lessons learned (part of the "Learn" phase) improve your organization\'s ability to detect and respond to similar incidents.',
-        feedbackIncorrect: 'Post-incident review is critical. It converts reactive response into continuous improvement.',
+        feedbackCorrect: 'Correct. The review is for improvement, not blame, so the next incident goes better.',
+        feedbackIncorrect: 'The review looks for what slowed detection or response and fixes it; it is not about blame.',
       },
     ],
   },
@@ -300,55 +300,55 @@ const MODULE_NINE_QUIZ_BANKS = [
     questions: [
       {
         id: 'm09-q-sev-1',
-        prompt: 'A malware execution and unfamiliar account session occur on a single employee workstation. No data access or lateral movement is observed. What is a proportionate severity rating?',
+        prompt: 'Malware runs on one employee laptop, and an unfamiliar session uses that employee\'s account. No data access or spread is seen. On a low/medium/high/critical scale, what fits?',
         options: [
-          { id: 'a', text: 'Critical: because malware was executed.' },
-          { id: 'b', text: 'High: the incident is confirmed and requires prompt response, but the scope and impact are limited to one device and account.' },
-          { id: 'c', text: 'Low: it is only one workstation, so it is not urgent.' },
-          { id: 'd', text: 'Informational: because no data was accessed.' },
+          { id: 'a', text: 'Critical, because any malware execution is the top level.' },
+          { id: 'b', text: 'Low, because it is only one laptop and can wait a day.' },
+          { id: 'c', text: 'Informational, because no data access has been observed.' },
+          { id: 'd', text: 'High: confirmed and urgent, but limited in its scope.' },
         ],
-        correctId: 'b',
-        feedbackCorrect: 'Correct. High severity reflects confirmed compromise and persistence, tempered by limited scope and impact. Severity increases if lateral movement or critical assets are affected.',
-        feedbackIncorrect: 'Severity balances impact, scope, and exploitability. A single infected workstation with no data access is serious but not enterprise-wide critical.',
+        correctId: 'd',
+        feedbackCorrect: 'Correct. A confirmed incident needs prompt action; the small scope keeps it below critical for now.',
+        feedbackIncorrect: 'Weigh impact, scope, and criticality together. Confirmed compromise is urgent, but one device and account is a limited scope.',
       },
       {
         id: 'm09-q-sev-2',
-        prompt: 'An attacker compromised a workstation and used that endpoint to access a database server containing customer financial records. What severity is appropriate?',
+        prompt: 'The attacker then uses that laptop to reach a database of customer financial records. What happens to severity?',
         options: [
-          { id: 'a', text: 'High: only one workstation was directly infected.' },
-          { id: 'b', text: 'Critical: the incident includes lateral movement and access to sensitive data on a business-critical asset.' },
-          { id: 'c', text: 'Medium: database breaches are common.' },
-          { id: 'd', text: 'Low: because the customer data was not exfiltrated.' },
+          { id: 'a', text: 'It rises to critical: spread to a sensitive, vital system.' },
+          { id: 'b', text: 'It stays high, since only one laptop was infected directly.' },
+          { id: 'c', text: 'It drops to medium, since database incidents are common.' },
+          { id: 'd', text: 'It drops to low, since no data is shown leaving yet.' },
         ],
-        correctId: 'b',
-        feedbackCorrect: 'Correct. Scope (lateral movement), impact (sensitive data systems), and criticality (financial data) elevate this to critical.',
-        feedbackIncorrect: 'Scope and impact determine severity. Access to sensitive systems or data multiplies the incident\'s business consequence.',
+        correctId: 'a',
+        feedbackCorrect: 'Correct. Scope grew and the data is sensitive, so the rating rises. Ratings change as evidence changes.',
+        feedbackIncorrect: 'Severity follows the evidence. Reaching a critical system with sensitive data raises both scope and criticality.',
       },
       {
         id: 'm09-q-sev-3',
-        prompt: 'A prevention control (EDR) blocked a malware execution attempt before it ran. Does this change the severity rating?',
+        prompt: 'Endpoint protection blocked a malicious file before it ran. How does that affect your handling?',
         options: [
-          { id: 'a', text: 'Yes: there is no severity because the malware was blocked.' },
-          { id: 'b', text: 'No: the malware still represents a threat; the control reduced impact but does not eliminate the need to understand why the endpoint was targeted.' },
-          { id: 'c', text: 'Yes: severity downgrade to informational.' },
-          { id: 'd', text: 'No: classify it as critical regardless of the control.' },
+          { id: 'a', text: 'Close it with no review, since the file never ran.' },
+          { id: 'b', text: 'Rate it critical anyway, since the file was malicious.' },
+          { id: 'c', text: 'Lower impact, but still find how the file got there.' },
+          { id: 'd', text: 'Ignore it, since blocked files are not security events.' },
         ],
-        correctId: 'b',
-        feedbackCorrect: 'Correct. Prevention success is a control strength, not a reason to ignore the threat. A blocked attack still represents targeting and risk.',
-        feedbackIncorrect: 'Controls reduce impact, not severity of the underlying threat. You still need to investigate why the endpoint was chosen.',
+        correctId: 'c',
+        feedbackCorrect: 'Correct. The block lowered the impact, but someone targeted the device, so the delivery path still needs investigating.',
+        feedbackIncorrect: 'A block reduces impact; it does not explain how the file arrived or whether it will come back.',
       },
       {
         id: 'm09-q-sev-4',
-        prompt: 'Your response plan is to isolate the endpoint, reset credentials, and restore the device. How should severity classification guide your response timeline?',
+        prompt: 'Your team rates an incident high. How should that rating set the response timeline?',
         options: [
-          { id: 'a', text: 'High severity: complete containment within 2–4 hours; eradication and validation within 8 hours.' },
-          { id: 'b', text: 'High severity: defer all action until the next day.' },
-          { id: 'c', text: 'High severity: implement every possible response regardless of business impact.' },
-          { id: 'd', text: 'High severity does not affect timeline.' },
+          { id: 'a', text: 'Wait until the next business day, since it is not critical.' },
+          { id: 'b', text: 'Use the targets your response plan sets for high incidents.' },
+          { id: 'c', text: 'Take every possible action at once, whatever the cost.' },
+          { id: 'd', text: 'It does not; each analyst sets their own working pace.' },
         ],
-        correctId: 'a',
-        feedbackCorrect: 'Correct. Severity, scope, and impact determine the response timeline. High severity with confirmed compromise and active sessions requires swift but deliberate action.',
-        feedbackIncorrect: 'Severity classification should drive response tempo. High severity demands hours, not days; critical demands faster.',
+        correctId: 'b',
+        feedbackCorrect: 'Correct. The organization\'s plan says how fast each level is acknowledged, contained, and escalated.',
+        feedbackIncorrect: 'Severity sets the pace through the response plan\'s targets, not personal judgment or panic.',
       },
     ],
   },
@@ -358,55 +358,55 @@ const MODULE_NINE_QUIZ_BANKS = [
     questions: [
       {
         id: 'm09-q-hand-1',
-        prompt: 'As a Tier 1 responder, you have completed investigation and built a containment plan. What is your authority and the next step?',
+        prompt: 'As a Tier 1 responder you confirmed the scope and isolated a laptop under the playbook. A file share now needs restoring, which the server team owns. What do you do?',
         options: [
-          { id: 'a', text: 'Execute all response actions yourself without escalation.' },
-          { id: 'b', text: 'Initiate approved playbook actions; escalate the evidence, scope, and requested specialist actions (eradication, recovery, validation) to the incident lead and system owners.' },
-          { id: 'c', text: 'Do not escalate because you have completed your work.' },
-          { id: 'd', text: 'Escalate without a clear plan or evidence.' },
+          { id: 'a', text: 'Escalate your evidence and the restore request to the owner.' },
+          { id: 'b', text: 'Restore the share yourself, since you know the case best.' },
+          { id: 'c', text: 'Wait until the server team notices the outage themselves.' },
+          { id: 'd', text: 'Close your ticket, since your containment step is done.' },
         ],
-        correctId: 'b',
-        feedbackCorrect: 'Correct. Tier 1 authority includes investigation and initiating approved actions. Specialists own execution of eradication, identity remediation, and recovery validation.',
-        feedbackIncorrect: 'Escalation with evidence and a clear plan enables specialist teams to take action within their authority. Vague escalation wastes time.',
+        correctId: 'a',
+        feedbackCorrect: 'Correct. Restoring a server is beyond Tier 1 authority, so you escalate with evidence and a clear request.',
+        feedbackIncorrect: 'Tier 1 starts pre-approved containment and escalates the rest to the people with authority to do it.',
       },
       {
         id: 'm09-q-hand-2',
-        prompt: 'You are writing a handoff to the incident lead. Which of these MUST be included for the next team to act effectively?',
+        prompt: 'Which handoff lets the incident lead act without redoing your work?',
         options: [
-          { id: 'a', text: 'General statement that there is an incident; everything else is optional.' },
-          { id: 'b', text: 'Confirmed scope (endpoint and account), strongest evidence, requested containment actions, and the condition you need before recovery (e.g., "validate clean scan").' },
-          { id: 'c', text: 'A list of unrelated alerts.' },
-          { id: 'd', text: 'The incident is resolved so no handoff needed.' },
+          { id: 'a', text: 'A short note that an incident exists, with details to follow.' },
+          { id: 'b', text: 'Every alert from your shift, so the lead can pick what matters.' },
+          { id: 'c', text: 'Exact entities, key evidence, actions taken, and your requests.' },
+          { id: 'd', text: 'A statement that the incident is resolved and needs nothing.' },
         ],
-        correctId: 'b',
-        feedbackCorrect: 'Correct. A complete handoff includes what is confirmed, the evidence foundation, who should do what, and the acceptance criteria for the next phase.',
-        feedbackIncorrect: 'Vague handoffs result in wasted escalation, unclear accountability, and delayed response. Precision enables specialist action.',
+        correctId: 'c',
+        feedbackCorrect: 'Correct. Name the entities, cite the evidence, record what was done, and say what you need and from whom.',
+        feedbackIncorrect: 'A handoff should let the next team continue at once. Vague notes and raw alert dumps make them start over.',
       },
       {
         id: 'm09-q-hand-3',
-        prompt: 'Your incident evidence names a specific account, endpoint, and correlated behavioral indicators. When you escalate, why is precision important?',
+        prompt: 'There are three file servers. Your handoff says "isolate the file server", but the affected one is fs-03. What is the risk?',
         options: [
-          { id: 'a', text: 'It is not important; the incident lead can figure out what you meant.' },
-          { id: 'b', text: 'Precision ensures the team remediates the correct entities, avoids collateral business impact, and documents the scope for compliance and forensics.' },
-          { id: 'c', text: 'Precision slows down escalation.' },
-          { id: 'd', text: 'The incident lead prefers ambiguity to avoid accountability.' },
+          { id: 'a', text: 'None; the lead can work out which server you meant.' },
+          { id: 'b', text: 'The wrong server may be isolated while fs-03 keeps running.' },
+          { id: 'c', text: 'The handoff will be rejected because it is too short.' },
+          { id: 'd', text: 'Precision only matters in the final incident report.' },
         ],
         correctId: 'b',
-        feedbackCorrect: 'Correct. Precise scope prevents both under-response (missing the actual compromise) and over-response (remediating unaffected systems).',
-        feedbackIncorrect: 'Vague scope creates risk. Specialists need exact entities so they can act with confidence and compliance.',
+        feedbackCorrect: 'Correct. Responders act on exactly what you write; a vague name can hit the wrong machine.',
+        feedbackIncorrect: 'Responders act on your words, often fast. A vague host name can isolate the wrong system and leave the affected one running.',
       },
       {
         id: 'm09-q-hand-4',
-        prompt: 'What SHOULD NOT be in your handoff to the next team?',
+        prompt: 'Which line should you leave out of your handoff?',
         options: [
-          { id: 'a', text: 'Assumptions about whether the wider environment is clean—you do not know.' },
-          { id: 'b', text: 'Blame or accusations about individuals or teams.' },
-          { id: 'c', text: 'The scope and evidence you actually found.' },
-          { id: 'd', text: 'Both A and B.' },
+          { id: 'a', text: 'The evidence IDs that support the confirmed scope.' },
+          { id: 'b', text: 'The containment action taken and whether it worked.' },
+          { id: 'c', text: 'The condition that must be met before recovery.' },
+          { id: 'd', text: 'A guess that the rest of the network is probably clean.' },
         ],
         correctId: 'd',
-        feedbackCorrect: 'Correct. Avoid claims beyond your evidence, and focus on facts, not blame. Let specialists and management handle accountability separately from response.',
-        feedbackIncorrect: 'Professional handoffs are evidence-focused. Assumptions and blame undermine the next team\'s confidence and create distraction.',
+        feedbackCorrect: 'Correct. Guesses about the wider environment do not belong in a handoff; state facts and their limits.',
+        feedbackIncorrect: 'Evidence, actions with results, and the recovery condition all belong. An unsupported claim about the wider network does not.',
       },
     ],
   },
@@ -450,6 +450,98 @@ const MODULE_NINE_SOURCES_LIST = [
     note: 'Supplementary public reference only. The §2 crosswalk is a developer draft pending curriculum, compliance, and faculty review; this study aid is not an approval, affiliation, endorsement, or pass guarantee.',
   },
 ];
+// Lesson reading (2026-12-15). One lesson per MODULE_NINE_QUIZ_BANKS concept;
+// all support curriculum item soc-09-lesson-01. `readMore` must be a url from
+// MODULE_NINE_SOURCES_LIST. Paragraphs in `detail` are separated by a blank
+// line (\n\n). Examples use ws-401/acct-401, not the lab cases. Reading only.
+const MODULE_NINE_LESSONS = [
+  {
+    id: 'cross-source-correlation',
+    objective: 'soc-09-lesson-01',
+    icon: 'ri-link-m',
+    title: 'Correlate before you act',
+    summary: 'A shared entity plus behavior that fits one story, not timing alone.',
+    detail: [
+      'During an incident, alerts arrive from different tools: an endpoint sensor, an identity system, a firewall. Correlation means deciding whether separate records describe the same incident. Two events close together in time are a starting clue, not proof; many unrelated things happen on a network every minute.',
+      'Strong correlation needs a shared entity plus supporting context. A shared entity is the same device, account, or address appearing in both records. Supporting context means the behavior fits one story. For example: an unsigned program starts renaming files on laptop ws-401; at the same time, the account acct-401, which normally signs in on ws-401, has a remote session from an unmanaged computer; then the account owner says they did not start that session. Three independent sources point at the same device, account, and time window, so coincidence becomes unlikely.',
+      'A shared indicator on its own is weak. Two computers contacting the same IP address may mean little if one did it through normal web browsing and the other through an unknown, unsigned program: the context differs. Keep known-good comparison records, such as a backup job that ran in its approved window, out of your evidence set, but mention that you checked them.',
+    ].join('\n\n'),
+    keyTerms: [
+      { term: 'Correlation', definition: 'Showing that separate records belong to the same incident.' },
+      { term: 'Shared entity', definition: 'The same device, account, or address appearing in more than one record.' },
+    ],
+    readMore: 'https://csrc.nist.gov/pubs/sp/800/61/r3/final',
+  },
+  {
+    id: 'scoping-uncertainty',
+    objective: 'soc-09-lesson-01',
+    icon: 'ri-focus-2-line',
+    title: 'State scope and uncertainty honestly',
+    summary: 'Confirmed, not observed, and unknown are three different findings.',
+    detail: [
+      'Scope answers two questions: which devices, accounts, and services are affected, and how do we know? Sort your findings into three groups. Confirmed means direct evidence shows it. Not observed means you looked and found nothing. Unknown means you could not look, or your data does not cover it.',
+      'A search only covers what was collected. If you search the logs you have for the attacker\'s behavior and find no matches, you can say "no other matches in the data searched, for this time window." You cannot say "no other systems are affected": some devices may not send logs, older logs may already be deleted, and the attacker may behave differently elsewhere. Absence of evidence in a limited search is not proof of absence.',
+      'Honest scope leads to a proportionate response. Act fully on the confirmed devices and accounts, keep monitoring for new matches, and avoid both extremes: declaring the whole company compromised, or declaring it clean. When others want to close the incident as "all clear", give them the exact search scope and results, and recommend that monitoring continue for a while.',
+    ].join('\n\n'),
+    keyTerms: [
+      { term: 'Scope', definition: 'The devices, accounts, and services the evidence shows are affected.' },
+      { term: 'Bounded search', definition: 'A search limited to the logs, systems, and time window you actually have.' },
+    ],
+    readMore: 'https://csrc.nist.gov/pubs/sp/800/61/r3/final',
+  },
+  {
+    id: 'response-phase-discipline',
+    objective: 'soc-09-lesson-01',
+    icon: 'ri-shield-check-line',
+    title: 'Contain, eradicate, recover, then learn',
+    summary: 'Each phase has a job, and recovery waits for proof.',
+    detail: [
+      'Incident response guidance describes the work in phases. Containment limits harm right now: for example, isolating a laptop from the network, or revoking an account\'s active sessions and temporarily disabling it. Containment buys time; it does not remove the cause. An isolated laptop can still have a malicious program running on it. Preserve evidence the playbook calls for before you start removing things.',
+      'Eradication removes the cause and the attacker\'s way back in: delete the malware and anything set up to restart it (persistence), fix the weakness that was used, and reset stolen passwords. Recovery restores normal service: reconnect the laptop, re-enable the account, bring a file share back. Recovery waits for validation, meaning evidence that eradication worked, such as a clean scan, current patches, and a healthy system. Reconnecting too early is how reinfection happens.',
+      'After recovery, watch the restored systems and accounts more closely for signs the attacker is back. Then hold a lessons-learned review. Its purpose is improvement, not blame: find what slowed detection or response, and update detections, playbooks, and controls so the next incident goes better.',
+    ].join('\n\n'),
+    keyTerms: [
+      { term: 'Containment', definition: 'Limiting harm now, for example by isolating a device or revoking sessions.' },
+      { term: 'Eradication', definition: 'Removing the cause and the attacker\'s access, such as malware and stolen passwords.' },
+      { term: 'Recovery', definition: 'Restoring normal service after validation shows eradication worked.' },
+    ],
+    readMore: 'https://csrc.nist.gov/pubs/sp/800/184/final',
+  },
+  {
+    id: 'proportionate-severity',
+    objective: 'soc-09-lesson-01',
+    icon: 'ri-alarm-warning-line',
+    title: 'Rate severity in proportion to impact and scope',
+    summary: 'Severity follows the evidence and can change as it changes.',
+    detail: [
+      'Severity is a label, such as low, medium, high, or critical, that tells everyone how urgently to respond and who needs to know. Each organization defines its own levels in its incident response plan, but they weigh the same factors: impact (what harm happened or could happen), scope (how many systems and accounts are involved), and criticality (how important the affected systems and data are).',
+      'Compare two cases. Malware runs on one employee laptop and an unfamiliar session uses that employee\'s account, but there is no sign of data access or spread: a confirmed incident needing prompt action, often rated high, limited by its small scope. Now the attacker uses that laptop to reach a database of customer financial records: scope and data sensitivity have grown, so the rating rises to critical. Harm that is still happening, such as files being encrypted right now, or an outage of a shared business service, also pushes the rating up.',
+      'A blocked attack still matters. If a security tool stopped a malicious file before it ran, the impact is lower, but someone still targeted that device, so find out how the file got there. Severity then sets the pace: the response plan states how fast each level must be acknowledged, contained, and escalated. Follow those targets rather than inventing your own.',
+    ].join('\n\n'),
+    keyTerms: [
+      { term: 'Severity', definition: 'A rating of how serious an incident is, used to set urgency and who is told.' },
+      { term: 'Criticality', definition: 'How important a system or its data is to the business.' },
+    ],
+    readMore: 'https://csrc.nist.gov/pubs/sp/800/61/r3/final',
+  },
+  {
+    id: 'escalation-handoff',
+    objective: 'soc-09-lesson-01',
+    icon: 'ri-file-list-3-line',
+    title: 'Escalate with a precise handoff',
+    summary: 'Exact entities, evidence, actions, requests, and the recovery condition.',
+    detail: [
+      'A Tier 1 responder investigates, starts the containment actions the playbook already approves (such as isolating a laptop), and escalates. Actions beyond that authority, such as wiping systems, restoring servers, or changing business services, belong to the incident lead and the system owners. Knowing that boundary keeps the response fast and accountable.',
+      'A useful handoff lets the next team act without redoing your work. Include the exact entities (device and account names), the confirmed scope and what is still unknown, the strongest evidence by record ID, the actions already taken and their results, including any that failed, the actions you request and from whom, and the condition that must be true before recovery, such as "clean scan and patched before reconnecting."',
+      'Precision matters because responders act on exactly what you write. A wrong or vague host name can get the wrong machine isolated while the affected one keeps running. Leave out guesses about the wider environment and any blame of people or teams; state the facts and their limits. Questions of fault are handled later, separately from the response.',
+    ].join('\n\n'),
+    keyTerms: [
+      { term: 'Escalation', definition: 'Passing a decision or action to the person with the authority to take it.' },
+      { term: 'Handoff', definition: 'The written record that lets the next team continue the response.' },
+    ],
+    readMore: 'https://csrc.nist.gov/pubs/sp/800/61/r3/final',
+  },
+];
 const MODULE_NINE_RESPONSE_OPTIONS = {
   contain: [
     { id: 'isolate-ws173', label: 'Isolate ws-173 through the approved endpoint playbook.', help: 'Limits further network spread while preserving responder access.' },
@@ -475,6 +567,22 @@ const MODULE_NINE_RESPONSE_OPTIONS = {
 
 let moduleNineState = null;
 let moduleNineUser = null;
+const MODULE_NINE_PRACTICE_ID = 'm09-learn-practice-v1';
+const MODULE_NINE_PRACTICE = [
+  { id: 'priority', prompt: 'A sensor reports rapid file changes on ws-173, but encryption is not confirmed. What should you do first?', options: ['Declare the whole network compromised.', 'Preserve the alert and investigate the affected host and account.', 'Delete the alert to reduce noise.', 'Restore files immediately.'], correct: 1, explanation: 'Prioritize the confirmed signal, preserve evidence, and investigate before making broader claims.' },
+  { id: 'evidence', prompt: 'Before removing a suspicious persistence item, what is the best practice?', options: ['Preserve the relevant evidence required by the playbook.', 'Reboot and clear all logs.', 'Ask the user to delete the file.', 'Close the incident first.'], correct: 0, explanation: 'Preserving evidence before cleanup supports investigation and review.' },
+  { id: 'containment', prompt: 'What is the purpose of isolating a host?', options: ['Prove eradication is complete.', 'Limit active harm while investigation continues.', 'Restore normal service.', 'Erase the incident history.'], correct: 1, explanation: 'Containment buys time and limits spread; it does not prove the cause is removed.' },
+  { id: 'approval', prompt: 'A server owner must approve a file-share restore. As Tier 1, what should you do?', options: ['Restore it yourself without telling anyone.', 'Escalate the evidence and request approval from the owner.', 'Wait silently until service returns.', 'Delete the share.'], correct: 1, explanation: 'Respect authority boundaries and make a precise, evidence-backed request.' },
+  { id: 'failed-action', prompt: 'An isolation action reports failure. How should the case note describe it?', options: ['Say containment succeeded because it was requested.', 'Record the failure, preserve the result, and escalate the remaining risk.', 'Retry forever without recording attempts.', 'Close the ticket.'], correct: 1, explanation: 'An attempted action is not a successful outcome; record and escalate the failure.' },
+  { id: 'sessions', prompt: 'A stolen password is suspected and an active remote session remains. What belongs in containment?', options: ['Revoke the active session and coordinate credential response.', 'Ignore the session until recovery.', 'Publish the password in the ticket.', 'Reconnect the endpoint.'], correct: 0, explanation: 'Revoking sessions limits current access while the credential response proceeds.' },
+  { id: 'recovery', prompt: 'Malware removal and patching finished. What must happen before reconnecting the host?', options: ['Trust the task list without checking.', 'Validate that the host is clean, patched, and healthy.', 'Disable monitoring.', 'Delete the logs.'], correct: 1, explanation: 'Recovery requires verification that eradication worked, not just completed tasks.' },
+  { id: 'scope', prompt: 'A bounded search finds no further matches. What can you report?', options: ['The entire environment is clean.', 'No further matches were found in the searched data and window.', 'The search proved nothing.', 'Every account is compromised.'], correct: 1, explanation: 'State the result and its limits; absence in a bounded search is not proof of absence everywhere.' },
+  { id: 'handoff', prompt: 'What makes a responder handoff actionable?', options: ['A vague statement that an incident exists.', 'Exact entities, evidence, actions and outcomes, and requested next owners.', 'Every raw alert from the shift.', 'A guess that the network is clean.'], correct: 1, explanation: 'A precise handoff lets the next owner continue without redoing the investigation.' },
+  { id: 'monitoring', prompt: 'After recovery, why keep heightened monitoring?', options: ['To punish the user.', 'To detect recurrence and confirm the recovery remains sound.', 'Because recovery is impossible.', 'To replace evidence preservation.'], correct: 1, explanation: 'Monitoring verifies that restored systems and accounts remain healthy and no recurrence appears.' },
+];
+let moduleNinePracticeState = null;
+let moduleNinePracticeNote = '';
+let moduleNinePracticeChecking = false;
 let moduleNineQuizState = null;
 let moduleNineGuidedState = null;
 let moduleNineGuidedActionState = null;
@@ -517,6 +625,10 @@ function moduleNineLoad(user) {
   moduleNineUser = user;
   const defaults = moduleNineFreshDefaults();
   moduleNineState = LabRuntime.loadCaseState(MODULE_NINE_LAB_ID, 'soc-09', user, defaults);
+  moduleNinePracticeState = LabRuntime.loadCaseState(MODULE_NINE_PRACTICE_ID, 'soc-09', user, { answers: {}, checks: {} });
+  if (!moduleNinePracticeState || typeof moduleNinePracticeState !== 'object') moduleNinePracticeState = { answers: {}, checks: {} };
+  if (!moduleNinePracticeState.answers || typeof moduleNinePracticeState.answers !== 'object') moduleNinePracticeState.answers = {};
+  if (!moduleNinePracticeState.checks || typeof moduleNinePracticeState.checks !== 'object') moduleNinePracticeState.checks = {};
   moduleNineGuidedState = LabRuntime.loadCaseState('m09-guided-incident-response-v1', 'soc-09', user, {
     completed: false, caseRecord: { status: '', affectedUser: '', affectedDevice: '', severity: '', disposition: '', escalation: '', escalateTo: '', notes: '', findings: {}, submitted: false, submittedAt: '', actionHistory: [] },
   });
@@ -595,6 +707,26 @@ let moduleNineLearnViewed = null;
 function moduleNineLearnItHtml() {
   const deck = LearnItDecks['soc-09'];
   return LearnItCards.render({ deck, step: moduleNineState.learnItStep || 0, viewed: moduleNineLearnViewed, done: (moduleNineState.learnItStep || 0) >= deck.length, prefix: 'm09', id: 'm09-learn-it', headingId: 'm09-learn-title', heading: 'Respond with evidence and scope', intro: 'Ideas for proportionate incident response.', readyHeading: 'Incident response, in six ideas', readyText: 'Start with the response principles, then open the Guided Lab.', readyActionLabel: 'LEARN IT', finalActionLabel: 'Finish', doneHeading: 'Response principles ready', doneIntro: 'Open the Guided Lab to apply these decisions.' });
+}
+
+function moduleNinePracticePanel() {
+  const answers = moduleNinePracticeState?.answers || {}; const checks = moduleNinePracticeState?.checks || {};
+  return `<section class="m09-section m09-practice" id="m09-learn-practice" aria-labelledby="m09-practice-title"><div class="m09-section-heading"><span>Practice</span><div><p class="m09-kicker">Learn It practice</p><h3 id="m09-practice-title">Make response decisions from evidence</h3></div></div><p>These scenarios teach response habits and are separate from Prove It and module gates.</p>${MODULE_NINE_PRACTICE.map((q, i) => { const result = checks[q.id]; return `<fieldset><legend>${i + 1}. ${esc(q.prompt)}</legend>${q.options.map((option, j) => `<label><input type="radio" name="m09-practice-${esc(q.id)}" value="${j}" data-m09-practice-answer="${esc(q.id)}" ${Number(answers[q.id]) === j ? 'checked' : ''}${moduleNinePracticeChecking ? ' disabled' : ''}> ${esc(option)}</label>`).join('')} ${result ? `<p role="${result.ok ? 'status' : 'alert'}">${esc(result.ok ? 'Correct. ' + q.explanation : 'Not quite. Try again and compare the response principle.')}</p>` : ''}</fieldset>`; }).join('')}<button type="button" class="m09-lesson-check" data-m09-practice-check${moduleNinePracticeChecking ? ' disabled' : ''}>Check practice</button><button type="button" class="m09-lesson-check" data-m09-practice-reset${moduleNinePracticeChecking ? ' disabled' : ''}>Reset practice</button>${moduleNinePracticeNote ? `<p role="status">${esc(moduleNinePracticeNote)}</p>` : ''}</section>`;
+}
+
+function moduleNinePracticeSave(done) { try { LabRuntime.saveCaseState(MODULE_NINE_PRACTICE_ID, 'soc-09', moduleNineUser, moduleNinePracticeState, { onResult: done }); } catch (_) { if (done) done(false); } }
+async function moduleNinePracticeReset() {
+  try { await LabRuntime.flushAllCaseStateWrites(); } catch (_) { return false; }
+  const before = JSON.parse(JSON.stringify(moduleNinePracticeState)); const keep = MODULE_NINE_PRACTICE.filter((q) => moduleNinePracticeState.checks[q.id]?.ok === true).map((q) => q.id); moduleNinePracticeState = { answers: Object.fromEntries(keep.filter((id) => before.answers[id] !== undefined).map((id) => [id, before.answers[id]])), checks: Object.fromEntries(keep.map((id) => [id, before.checks[id]])) };
+  try { const result = await new Promise((resolve) => moduleNinePracticeSave(resolve)); if (result !== true) throw new Error('save'); return true; } catch (_) { moduleNinePracticeState = before; try { moduleNinePracticeSave(); } catch (_) {} return false; }
+}
+function wireModuleNinePractice() {
+  const root = document.getElementById('m09-learn-practice'); if (!root || !moduleNinePracticeState) return;
+  root.addEventListener('change', (event) => { const input = event.target.closest('[data-m09-practice-answer]'); if (!input || moduleNinePracticeChecking) return; moduleNinePracticeState.answers[input.dataset.m09PracticeAnswer] = Number(input.value); delete moduleNinePracticeState.checks[input.dataset.m09PracticeAnswer]; moduleNinePracticeSave(); });
+  root.addEventListener('click', async (event) => {
+    if (event.target.closest('[data-m09-practice-reset]')) { if (moduleNinePracticeChecking) return; const backdrop = document.createElement('div'); backdrop.className = 'm01-reset-backdrop'; backdrop.innerHTML = '<div class="m01-reset-dialog" role="dialog" aria-modal="true" aria-labelledby="m09-reset-title"><h3 id="m09-reset-title">Reset unfinished practice?</h3><p>Passed questions stay complete; unfinished answers and feedback are cleared.</p><button type="button" data-m09-reset-confirm>Reset practice</button><button type="button" data-m09-reset-cancel>Cancel</button></div>'; let busy = false; let layer; const trigger = event.target.closest('[data-m09-practice-reset]'); const close = () => { if (busy) return; backdrop.remove(); layer?.close(false); trigger?.focus(); }; backdrop.addEventListener('click', async (e) => { if (e.target.closest('[data-m09-reset-cancel]') || e.target === backdrop) return close(); if (!e.target.closest('[data-m09-reset-confirm]') || busy) return; busy = true; let ok = false; try { ok = await moduleNinePracticeReset(); } catch (_) {} busy = false; close(); moduleNinePracticeNote = ok ? 'Practice reset.' : 'The reset could not be saved; your earlier work was restored.'; document.getElementById('m09-learn-practice').outerHTML = moduleNinePracticePanel(); wireModuleNinePractice(); }); document.body.appendChild(backdrop); layer = MntModal.open(backdrop.querySelector('[role="dialog"]'), { onEscape: close, initialFocus: backdrop.querySelector('[data-m09-reset-cancel]'), restoreFocus: null }); return; }
+    if (!event.target.closest('[data-m09-practice-check]') || moduleNinePracticeChecking) return; if (MODULE_NINE_PRACTICE.some((q) => moduleNinePracticeState.answers[q.id] === undefined)) { moduleNinePracticeNote = 'Answer every question before checking.'; } else { moduleNinePracticeChecking = true; const before = JSON.parse(JSON.stringify(moduleNinePracticeState)); moduleNinePracticeState.checks = Object.fromEntries(MODULE_NINE_PRACTICE.map((q) => [q.id, { ok: Number(moduleNinePracticeState.answers[q.id]) === q.correct }])); let result; try { result = await new Promise((resolve) => moduleNinePracticeSave(resolve)); await LabRuntime.flushAllCaseStateWrites(); } catch (_) { result = false; } if (result !== true) { moduleNinePracticeState = before; moduleNinePracticeNote = 'Your answers were kept, but the check could not be saved. Try again.'; } else moduleNinePracticeNote = ''; moduleNinePracticeChecking = false; } root.outerHTML = moduleNinePracticePanel(); wireModuleNinePractice();
+  });
 }
 
 function moduleNineWireLearnIt() {
@@ -677,8 +809,29 @@ function moduleNineConcepts() {
     </div>`;
 }
 
+// Lesson reading cards (2026-12-15): paragraphs, key terms and a "Read more"
+// link to a MODULE_NINE_SOURCES_LIST entry. Same reading pattern as Module 1.
+function moduleNineLessonCard(lesson, index) {
+  const reference = MODULE_NINE_SOURCES_LIST.find((item) => item.url === lesson.readMore);
+  const paragraphs = String(lesson.detail).split(/\n\s*\n/).map((para) => `<p class="m09-lesson-para">${esc(para)}</p>`).join('');
+  const terms = Array.isArray(lesson.keyTerms) && lesson.keyTerms.length
+    ? `<div class="m09-key-terms"><p class="m09-key-terms-label">Key terms</p><dl>${lesson.keyTerms.map((item) => `<div><dt>${esc(item.term)}</dt><dd>${esc(item.definition)}</dd></div>`).join('')}</dl></div>`
+    : '';
+  const readMore = reference
+    ? `<p class="m09-read-more"><a href="${esc(reference.url)}" target="_blank" rel="noopener">Read more: ${esc(reference.title)} (${esc(reference.org)}) <i class="ri-external-link-line" aria-hidden="true"></i></a></p>`
+    : '';
+  return `<details class="m09-lesson mf-lesson" id="m09-lesson-${esc(lesson.id)}">
+    <summary><span class="mf-lesson-number">${String(index + 1).padStart(2, '0')}</span><span class="mf-lesson-icon"><i class="${esc(lesson.icon)}" aria-hidden="true"></i></span><span class="mf-lesson-title"><strong>${esc(lesson.title)}</strong><small>${esc(lesson.summary)}</small></span><i class="ri-arrow-down-s-line mf-chevron" aria-hidden="true"></i></summary>
+    <div class="m09-lesson-body mf-lesson-body">${paragraphs}${terms}${readMore}</div>
+  </details>`;
+}
+
+function moduleNineLessons() {
+  return `<section class="m09-section m09-lessons" id="m09-lessons" aria-labelledby="m09-lessons-title"><div class="m09-section-heading"><span>a</span><div><p class="m09-kicker">Lessons · read these first</p><h3 id="m09-lessons-title">${MODULE_NINE_LESSONS.length} short lessons on incident response</h3></div></div><p class="m09-instruction">Read these after the Learn It slides. Open each lesson in order; together they explain what the Guided Lab and Assessment Lab ask you to do.</p><div class="mf-lesson-grid">${MODULE_NINE_LESSONS.map(moduleNineLessonCard).join('')}</div></section>`;
+}
+
 function moduleNineScenarioLoop() {
-  return `<div class="m09-loop-grid" aria-label="Module 09 four-part learning loop"><article><p class="m09-kicker">Scenario</p><h4>INC-4937 is encrypting now</h4><p>ws-173 shows rapid file changes, acct-173 has an overlapping unmanaged session, and fs-02 reports service disruption.</p></article><article><p class="m09-kicker">Theory</p><h4>NIST lifecycle discipline</h4><p>Detect and analyze the evidence, contain active harm, eradicate demonstrated access, recover only after validation, then learn.</p></article><article><p class="m09-kicker">Knowledge check</p><h4>Explain the next phase</h4><p>Use the embedded check to distinguish containment from eradication and a bounded finding from a fleet-wide claim.</p></article><article><p class="m09-kicker">Applied task</p><h4>Write the responder handoff</h4><p>In the guided lab, select the evidence set and request actions that a lead and system owners can execute and validate.</p></article></div>`;
+  return `<div class="m09-loop-grid" aria-label="Module 09 four-part learning loop"><article><p class="m09-kicker">Scenario</p><h4>INC-4937 is encrypting now</h4><p>ws-173 shows rapid file changes, acct-173 has an overlapping unmanaged session, and fs-02 reports service disruption.</p></article><article><p class="m09-kicker">Theory</p><h4>NIST lifecycle discipline</h4><p>Detect and analyze the evidence, contain active harm, eradicate demonstrated access, recover only after validation, then learn.</p></article><article><p class="m09-kicker">Lessons</p><h4>Explain the next phase</h4><p>Use the lessons above to tell containment from eradication, and a bounded finding from a fleet-wide claim.</p></article><article><p class="m09-kicker">Applied task</p><h4>Write the responder handoff</h4><p>In the guided lab, select the evidence set and request actions that a lead and system owners can execute and validate.</p></article></div>`;
 }
 
 function moduleNineQuizQuestion(selected, index) {
@@ -958,6 +1111,7 @@ function moduleNineArtifact() {
       ...moduleNineProveItSpec(),
       missing: performance.missing,
       reviewStatus: moduleNineProveItReviewStatus(),
+      beforeSubmitNote: "Check your answers first. Once you submit, you can't change the ticket until your instructor reviews it.",
       redoRequested: moduleNineProveItRedoRequested(),
       redoHtml: moduleNineProveItRedoFeedback(),
       showMissing: moduleNineProveItShowMissing,
@@ -1408,8 +1562,10 @@ function viewModuleNine(user, program) {
         <summary class="m09-section"><div class="m09-section-heading mf-section-heading"><span class="m09-section-badge mf-section-badge">1</span><div><p class="m09-kicker mf-kicker">Learn It</p><h2 id="m09-lecture">Incident response principles: correlation, scope, and proportionate action</h2></div><span class="mf-section-toggle" aria-hidden="true"><i class="ri-arrow-down-s-line"></i></span></div></summary>
         <div class="m09-section-body mf-section-body">
           ${moduleNineLearnItHtml()}
-          <details class="m09-deep-dive mf-deep-dive"><summary>Deep Dive · response guide and reference notes</summary>
-          <section class="m09-section" id="m09-field-guide" aria-labelledby="m09-guide-title"><div class="m09-section-heading"><span>a</span><div><p class="m09-kicker">Response guide</p><h3 id="m09-guide-title">Act on evidence, not urgency alone</h3></div></div>${moduleNineScenarioLoop()}${moduleNineConcepts()}</section>
+          ${moduleNinePracticePanel()}
+          <details class="m09-deep-dive mf-deep-dive"><summary>Deep Dive · 5 lessons to read, plus response guide and reference notes</summary>
+          ${moduleNineLessons()}
+          <section class="m09-section" id="m09-field-guide" aria-labelledby="m09-guide-title"><div class="m09-section-heading"><span>b</span><div><p class="m09-kicker">Response guide</p><h3 id="m09-guide-title">Act on evidence, not urgency alone</h3></div></div>${moduleNineScenarioLoop()}${moduleNineConcepts()}</section>
           ${moduleNineVideoScript()}
           </details>
         </div>
@@ -1784,6 +1940,7 @@ function wireModuleNine() {
   }
   // Wire quiz and lab components
   wireModuleNineQuiz();
+  wireModuleNinePractice();
   wireModuleNineGuidedLab();
   wireModuleNineLab();
 }

@@ -347,7 +347,7 @@ const MODULE_EIGHT_QUIZ_BANKS = [
 const MODULE_EIGHT_LESSON_LOOPS = [
   { id: 'decision-input', title: 'Treat vulnerability data as a decision input', minutes: 30,
     scenario: 'Mission Next Labs receives a scanner record for edge-gw-07. The record has a high CVSS, but the analyst cannot yet tell whether the vulnerable service is running or reachable.',
-    theory: 'CVE identifies a published weakness; CVSS describes technical severity under defined assumptions, while exploitability estimates how practical abuse may be. These fields do not prove local impact, so validate the running version, service role, exposure, and controls before ranking.',
+    theory: 'A CVE identifies a publicly disclosed vulnerability; a CVSS base score describes severity using a defined set of technical characteristics. Neither establishes that your particular asset runs the affected component or has been attacked. For edge-gw-07, check a current version record tied to that asset, identify the service and its role, and verify whether the relevant path is reachable. Compare the finding with the scan date and any controls. A current, attributable check gives a reviewer stronger evidence than an old export or copied title. Record what you could not verify before choosing a priority.',
     questions: [
       { prompt: 'What should be verified before ranking a scanner finding?', options: ['Affected version and active service path', 'Only the CVSS score', 'The scanner color'], correct: 0, good: 'Correct. Local exposure begins with proof that the affected component and path are present.', bad: 'A score is a decision input, not proof of local exposure. Verify the running version and service path.' },
       { prompt: 'What does a CVSS base score represent?', options: ['Technical severity under stated assumptions', 'Your organization’s final remediation deadline', 'Proof of active exploitation'], correct: 0, good: 'Correct. Base severity must be combined with local context and threat evidence.', bad: 'CVSS is not your deadline and does not prove exploitation. It describes technical severity under a defined model.' },
@@ -355,7 +355,7 @@ const MODULE_EIGHT_LESSON_LOOPS = [
     ], task: 'Write two sentences naming the local evidence you would request for edge-gw-07 before accepting the finding as current.' },
   { id: 'exposure-priority', title: 'Exposure-driven remediation priority', minutes: 30,
     scenario: 'Two synthetic findings compete for the next response slot: a CVSS 9.8 build runner on an admin VLAN and a CVSS 8.1 customer identity gateway with exploit requests observed from the public edge.',
-    theory: 'Prioritization is a contextual decision: validated exploitability, reachability, business impact, and control strength can outweigh a higher base score. Known-exploited status is a strong urgency signal, but it still needs local confirmation and an owned response path.',
+    theory: 'Prioritization combines technical severity with evidence about threat, exposure, impact, and controls. A publicly reachable identity gateway with observed exploit requests may need attention before a higher-scored internal build runner, depending on the validated facts and business consequences. A known-exploited catalog entry indicates exploitation has been observed; it does not prove that your asset is compromised. Confirm the affected component and reachable path, check whether controls actually work, and assign an owner for the decision. Verified segmentation or prevention can reduce the likelihood of exploitation, but a control that is assumed rather than tested may leave the exposure unchanged. Explain the ranking so it can be revisited if the evidence changes.',
     questions: [
       { prompt: 'Which finding should lead when evidence is otherwise complete?', options: ['The public identity gateway with active exploit evidence', 'Always the highest CVSS', 'The oldest record regardless of context'], correct: 0, good: 'Correct. Public reachability, active exploitation, and critical service impact raise priority.', bad: 'Do not let CVSS or age replace context. Compare exploit evidence, reachability, impact, and controls.' },
       { prompt: 'What is a known-exploited catalog signal?', options: ['Evidence that exploitation has been observed or documented', 'A guarantee that your asset is compromised', 'A patch approval'], correct: 0, good: 'Correct. It changes urgency, but local scope still requires validation.', bad: 'Known-exploited status is not proof of compromise or a patch approval. It is a threat-urgency signal.' },
@@ -363,7 +363,7 @@ const MODULE_EIGHT_LESSON_LOOPS = [
     ], task: 'Draft a short ranking rationale that names the exploitability, exposure, impact, and control evidence you would compare.' },
   { id: 'validate-rank', title: 'Validate before you rank', minutes: 20,
     scenario: 'The edge inventory says edge-gw-07 is decommissioned, yet an external probe still receives a service banner and the load balancer team cannot find a shutdown record.',
-    theory: 'Conflicting sources require investigation, not immediate closure. Reconcile asset identity and live routes, record source dates, and preserve uncertainty; close as a false positive only when current evidence explains the conflict.',
+    theory: 'Conflicting sources require investigation, not immediate closure. If inventory says a gateway is retired but a probe receives a service banner, first check whether both records identify the same asset and route. Work with the owner to verify the current service and load-balancer path through an authorized test. Record each source, timestamp, method, and unresolved disagreement so the next analyst can reproduce the reasoning. A false-positive disposition needs current evidence explaining why the finding does not apply; an owner request or an old inventory entry alone is not enough.',
     questions: [
       { prompt: 'What is the safest next action?', options: ['Reconcile inventory and independently test reachability', 'Close because inventory says offline', 'Ignore the probe and trust the oldest record'], correct: 0, good: 'Correct. Conflicting evidence requires corroboration before closure or reprioritization.', bad: 'Do not close on one stale source. Reconcile identity and independently test the route.' },
       { prompt: 'What should the analyst record?', options: ['Source, timestamp, test method, and unresolved conflict', 'Only the preferred conclusion', 'A generic “scanner error” label'], correct: 0, good: 'Correct. The record must let another analyst reproduce the reasoning.', bad: 'Preserve the evidence chain, including dates, method, and what remains uncertain.' },
@@ -371,7 +371,7 @@ const MODULE_EIGHT_LESSON_LOOPS = [
     ], task: 'Write the validation steps you would use to resolve the edge-gw-07 inventory-versus-reachability conflict.' },
   { id: 'decision-loop', title: 'Close the decision loop', minutes: 25,
     scenario: 'The SOC has selected a synthetic edge appliance for urgent treatment. The platform owner needs an actionable handoff that includes timing, interim controls, escalation, and proof of completion.',
-    theory: 'A remediation handoff converts analysis into accountable work: name the asset and finding, state evidence and scope, assign the owner, set a due point or exception expiry, identify interim controls, and define the retest that closes or reopens the item.',
+    theory: 'A remediation handoff converts analysis into accountable work. Name the affected asset and finding, summarize the evidence and its limits, identify the responsible owner, and agree on a target date. If an interim control is needed, document its owner, monitoring, and expiry rather than recording only that the issue is mitigated. Test whether the control works for the affected path and repeat that check as conditions change or before the exception expires. Specify an authorized retest that checks the relevant version or exposure after treatment. Creating a ticket starts the work; evidence of the changed technical condition supports closure. Escalate when harmful activity, uncertain scope, or a decision outside your authority requires it.',
     questions: [
       { prompt: 'What makes a compensating control accountable?', options: ['Owner, expiry, monitoring, and retest', 'A note that says “mitigated”', 'An unassigned exception with no date'], correct: 0, good: 'Correct. Temporary risk treatment needs ownership, time bounds, monitoring, and proof.', bad: 'A temporary control is not complete without ownership, expiry, monitoring, and retest.' },
       { prompt: 'What closes a remediation item?', options: ['Technical verification that exposure or version changed', 'Ticket creation alone', 'An informal owner message'], correct: 0, good: 'Correct. Work starts with a ticket; evidence of changed risk closes it.', bad: 'A ticket or informal message is not proof that exposure changed. Retest the technical condition.' },
@@ -623,7 +623,7 @@ function moduleEightLoad(user) {
 }
 
 function moduleEightSave() {
-  if (moduleEightUser && moduleEightState) LabRuntime.saveCaseState(MODULE_EIGHT_LAB_ID, 'soc-08', moduleEightUser, moduleEightState);
+  if (moduleEightUser && moduleEightState) LabRuntime.saveCaseState(MODULE_EIGHT_LAB_ID, 'soc-08', moduleEightUser, moduleEightState, SocKnowledgeCheck.saveOptions());
 }
 
 function moduleEightGuidedSave() {
@@ -643,14 +643,97 @@ function moduleEightConcepts() {
     <div class="m08-risk-model" aria-label="Contextual exposure prioritization model"><strong>Practical risk order</strong><span>Validate</span><i class="ri-arrow-right-line" aria-hidden="true"></i><span>Exploitability</span><i class="ri-add-line" aria-hidden="true"></i><span>Exposure</span><i class="ri-add-line" aria-hidden="true"></i><span>Business impact</span><i class="ri-subtract-line" aria-hidden="true"></i><span>Effective controls</span></div>`;
 }
 
+// The knowledge check counts as passed when the last Check had every answer right.
+function moduleEightLessonCheckPassed(lesson, work) {
+  return SocKnowledgeCheck.hasCheck(work) && lesson.questions.every((question, index) => Number(work.checkedAnswers[index]) === question.correct);
+}
+
 function moduleEightLessonLoop(lesson, index) {
   const work = moduleEightState.lessonWork[lesson.id] || { answers: {}, task: '', checked: false, taskComplete: false, feedback: [] };
-  const feedback = work.feedback?.length ? `<p class="m08-lesson-feedback ${work.checked ? 'is-pass' : 'is-hint'}" role="status">${esc(work.feedback.join(' '))}</p>` : '';
-  return `<details class="m08-lesson-loop mf-lesson" ${work.taskComplete ? '' : 'open'}><summary><span class="m08-lesson-number mf-lesson-number">${String(index + 1).padStart(2, '0')}</span><span class="mf-lesson-icon"><i class="${esc(lesson.icon || 'ri-book-2-line')}" aria-hidden="true"></i></span><span class="mf-lesson-title"><strong>${esc(lesson.title)}</strong><small>${lesson.minutes} minutes · ${work.taskComplete ? 'Complete — reopen to review' : 'Scenario → theory → check → applied task'}</small></span>${work.taskComplete ? '<span class="mf-lesson-done" aria-label="Lesson complete"><i class="ri-check-line" aria-hidden="true"></i></span>' : ''}<i class="ri-arrow-down-s-line mf-chevron" aria-hidden="true"></i></summary><div class="m08-lesson-loop-body mf-lesson-body"><section><p class="m08-kicker">Scenario</p><p>${esc(lesson.scenario)}</p></section><section><p class="m08-kicker">Theory</p><p>${esc(lesson.theory)}</p></section><section><p class="m08-kicker">Knowledge check</p>${lesson.questions.map((question, qIndex) => `<fieldset class="m08-lesson-question"><legend>${qIndex + 1}. ${esc(question.prompt)}</legend>${question.options.map((option, optionIndex) => `<label><input type="radio" name="m08-lesson-${esc(lesson.id)}-${qIndex}" value="${optionIndex}" data-m08-lesson-answer data-lesson-id="${esc(lesson.id)}" data-question-index="${qIndex}" ${Number(work.answers?.[qIndex]) === optionIndex ? 'checked' : ''}><span>${esc(option)}</span></label>`).join('')}</fieldset>`).join('')}<button type="button" class="m08-lesson-check" data-m08-lesson-check="${esc(lesson.id)}">Check this lesson</button>${feedback}</section><section><p class="m08-kicker">Applied task</p><p>${esc(lesson.task)}</p><textarea rows="3" maxlength="500" data-m08-lesson-task="${esc(lesson.id)}" placeholder="Write a short analyst response…">${esc(work.task || '')}</textarea><button type="button" class="m08-lesson-task-button" data-m08-lesson-task-submit="${esc(lesson.id)}">${work.taskComplete ? 'Task saved' : 'Save applied task'}</button></section></div></details>`;
+  const kcKeys = SocKnowledgeCheck.indexKeys(lesson.questions);
+  const kcPassed = moduleEightLessonCheckPassed(lesson, work);
+  const feedback = SocKnowledgeCheck.summaryHtml(work, lesson.id, kcKeys, { passed: kcPassed, noticeClass: 'm08-lesson-feedback', noticePassed: work.checked === true });
+  return `<details class="m08-lesson-loop mf-lesson" ${work.taskComplete ? '' : 'open'}><summary><span class="m08-lesson-number mf-lesson-number">${String(index + 1).padStart(2, '0')}</span><span class="mf-lesson-icon"><i class="${esc(lesson.icon || 'ri-book-2-line')}" aria-hidden="true"></i></span><span class="mf-lesson-title"><strong>${esc(lesson.title)}</strong><small>${lesson.minutes} minutes · ${work.taskComplete ? 'Complete — reopen to review' : 'Scenario → theory → check → applied task'}</small></span>${work.taskComplete ? '<span class="mf-lesson-done" aria-label="Lesson complete"><i class="ri-check-line" aria-hidden="true"></i></span>' : ''}<i class="ri-arrow-down-s-line mf-chevron" aria-hidden="true"></i></summary><div class="m08-lesson-loop-body mf-lesson-body"><section><p class="m08-kicker">Scenario</p><p>${esc(lesson.scenario)}</p></section><section><p class="m08-kicker">Theory</p><p>${esc(lesson.theory)}</p><p>Read more: <a href="https://www.first.org/cvss/v3.1/specification-document" target="_blank" rel="noopener noreferrer">FIRST: CVSS specification</a> · <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noopener noreferrer">CISA: Known Exploited Vulnerabilities Catalog</a></p></section><section><p class="m08-kicker">Knowledge check</p>${lesson.questions.map((question, qIndex) => `<fieldset class="m08-lesson-question"><legend>${qIndex + 1}. ${esc(question.prompt)}</legend>${question.options.map((option, optionIndex) => `<label><input type="radio" name="m08-lesson-${esc(lesson.id)}-${qIndex}" value="${optionIndex}" data-m08-lesson-answer data-lesson-id="${esc(lesson.id)}" data-question-index="${qIndex}" ${Number(work.answers?.[qIndex]) === optionIndex ? 'checked' : ''}><span>${esc(option)}</span></label>`).join('')}${SocKnowledgeCheck.slotHtml(work, lesson.id, String(qIndex))}</fieldset>`).join('')}${SocKnowledgeCheck.actionsHtml(work, { lessonId: lesson.id, checkAttr: 'data-m08-lesson-check="' + esc(lesson.id) + '"', checkClass: 'm08-lesson-check', firstLabel: 'Check this lesson', canRetry: SocKnowledgeCheck.hasCheck(work) && !kcPassed && !work.taskComplete })}${feedback}</section><section><p class="m08-kicker">Applied task</p><p>${esc(lesson.task)}</p><textarea rows="3" maxlength="500" data-m08-lesson-task="${esc(lesson.id)}" placeholder="Write a short analyst response…">${esc(work.task || '')}</textarea><button type="button" class="m08-lesson-task-button" data-m08-lesson-task-submit="${esc(lesson.id)}">${work.taskComplete ? 'Task saved' : 'Save applied task'}</button></section></div></details>`;
+}
+
+let moduleEightResetNote = null;
+
+function moduleEightResettableLessons() {
+  return MODULE_EIGHT_LESSON_LOOPS.filter((lesson) => {
+    const work = moduleEightState?.lessonWork?.[lesson.id];
+    // Before checkedAnswers existed, checked plus correct answers recorded a pass.
+    const legacyPassed = work && work.checked === true && !SocKnowledgeCheck.hasCheck(work)
+      && lesson.questions.every((question, index) => work.answers?.[index] !== undefined && Number(work.answers[index]) === question.correct);
+    return work && !work.taskComplete && !legacyPassed && !moduleEightLessonCheckPassed(lesson, work)
+      && (Object.keys(work.answers || {}).length > 0 || SocKnowledgeCheck.hasCheck(work) || work.checked === true);
+  });
+}
+
+function moduleEightResetBar() {
+  const count = moduleEightResettableLessons().length;
+  const note = moduleEightResetNote ? `<p role="${moduleEightResetNote.ok ? 'status' : 'alert'}">${esc(moduleEightResetNote.text)}</p>` : '';
+  return `<div class="m01-reset-bar" id="m08-reset-bar"><button type="button" class="m08-lesson-check" data-m08-reset-questions ${count ? '' : 'disabled'}>Reset questions</button><span>${count ? 'Clear answers in unfinished checks. Passed checks and applied task drafts are kept.' : 'No unfinished answers to reset.'}</span>${note}</div>`;
+}
+
+async function moduleEightResetQuestions() {
+  // Settle previous writes first so an older snapshot cannot overwrite the reset.
+  await LabRuntime.flushAllCaseStateWrites();
+  const targets = moduleEightResettableLessons();
+  if (!targets.length || !moduleEightUser || !moduleEightState) return { ok: true, count: 0 };
+  const fields = ['answers', 'checked', 'checkedAnswers', 'qFeedback', 'checkSummary', 'feedback'];
+  const snapshot = targets.map((lesson) => {
+    const work = moduleEightState.lessonWork[lesson.id];
+    const before = Object.fromEntries(fields.filter((key) => Object.prototype.hasOwnProperty.call(work, key)).map((key) => [key, work[key]]));
+    SocKnowledgeCheck.retry(work, false);
+    return { work, before };
+  });
+  let ok = false;
+  try {
+    ok = await new Promise((resolve) => {
+      LabRuntime.saveCaseState(MODULE_EIGHT_LAB_ID, 'soc-08', moduleEightUser, moduleEightState, { onResult: (result) => resolve(result === true) });
+    });
+  } catch (_) { ok = false; }
+  if (!ok) {
+    snapshot.forEach(({ work, before }) => {
+      fields.forEach((key) => { if (Object.prototype.hasOwnProperty.call(before, key)) work[key] = before[key]; else delete work[key]; });
+    });
+    moduleEightSave(); // Restore the local cache and queue the restored state for sync.
+  }
+  return { ok, count: targets.length };
+}
+
+function moduleEightConfirmReset(trigger) {
+  if (!moduleEightResettableLessons().length || typeof MntModal === 'undefined') return;
+  const backdrop = document.createElement('div');
+  backdrop.className = 'm01-reset-backdrop';
+  backdrop.innerHTML = `<div class="m01-reset-dialog" role="dialog" aria-modal="true" aria-labelledby="m08-reset-title"><h3 id="m08-reset-title">Reset your lesson answers?</h3><p>Answers and check feedback in unfinished checks will be cleared. Passed checks and your applied task drafts will stay.</p><div class="m01-reset-actions"><button type="button" class="m08-lesson-check" data-m08-reset-confirm>Reset questions</button><button type="button" class="m08-lesson-check" data-m08-reset-cancel>Cancel</button></div></div>`;
+  let busy = false;
+  let layer;
+  const close = () => { if (busy) return; backdrop.remove(); layer.close(false); if (trigger?.isConnected) trigger.focus(); };
+  backdrop.addEventListener('click', async (event) => {
+    if (busy) return;
+    if (event.target === backdrop || event.target.closest('[data-m08-reset-cancel]')) { close(); return; }
+    const button = event.target.closest('[data-m08-reset-confirm]');
+    if (!button) return;
+    busy = true;
+    button.disabled = true;
+    backdrop.querySelector('[data-m08-reset-cancel]').disabled = true;
+    button.textContent = 'Saving...';
+    let result;
+    try { result = await moduleEightResetQuestions(); } catch (_) { result = { ok: false }; }
+    moduleEightResetNote = result.ok ? { ok: true, text: 'Questions reset. You can answer them again.' } : { ok: false, text: 'Could not save the reset. Your earlier answers are kept; check your connection and try again.' };
+    busy = false;
+    close();
+    const lessons = document.getElementById('m08-lessons');
+    if (lessons) lessons.outerHTML = moduleEightLessonLoopsView();
+    document.querySelector('[data-m08-reset-questions]')?.focus();
+  });
+  document.body.appendChild(backdrop);
+  layer = MntModal.open(backdrop.querySelector('[role="dialog"]'), { onEscape: close, initialFocus: backdrop.querySelector('[data-m08-reset-cancel]'), restoreFocus: null });
 }
 
 function moduleEightLessonLoopsView() {
-  return `<section class="m08-lesson-loops" id="m08-lessons" aria-labelledby="m08-lessons-title"><div class="m08-panel-heading"><div><p class="m08-kicker">Four-part lesson loops · locked ledger preserved</p><h3 id="m08-lessons-title">Practice each vulnerability-prioritization skill</h3></div><span>4 lessons · 105 minutes</span></div>${MODULE_EIGHT_LESSON_LOOPS.map(moduleEightLessonLoop).join('')}</section>`;
+  return `<section class="m08-lesson-loops" id="m08-lessons" aria-labelledby="m08-lessons-title"><div class="m08-panel-heading"><div><p class="m08-kicker">Four-part lesson loops · locked ledger preserved</p><h3 id="m08-lessons-title">Practice each vulnerability-prioritization skill</h3></div><span>4 lessons · 105 minutes</span></div>${moduleEightResetBar()}${MODULE_EIGHT_LESSON_LOOPS.map(moduleEightLessonLoop).join('')}</section>`;
 }
 
 function moduleEightGetSections() {
@@ -1138,6 +1221,7 @@ function moduleEightCaseTicket() {
     ...spec,
     missing: caseRecordMissing(cr, spec),
     reviewStatus: moduleEightProveItReviewStatus(),
+    beforeSubmitNote: "Check your answers first. Once you submit, you can't change the ticket until your instructor reviews it.",
     redoRequested: moduleEightProveItRedoRequested(),
     redoHtml: moduleEightProveItRedoFeedback(),
     showMissing: moduleEightProveItShowMissing,
@@ -1187,6 +1271,7 @@ function viewModuleEight(user, program) {
           <section class="m08-section" id="m08-field-guide" aria-labelledby="m08-guide-title"><div class="m08-section-heading"><span>a</span><div><p class="m08-kicker">Field guide</p><h3 id="m08-guide-title">Treat vulnerability data as a decision input</h3></div></div><p class="m08-intro">The base score describes technical severity under standard assumptions. Your priority must also explain whether this instance is actually affected, reachable, exploitable, important, and protected.</p>${moduleEightConcepts()}${moduleEightLessonLoopsView()}</section>
           ${moduleEightVideoScript()}
           </details>
+          ${SocFormativePractice.render('soc-08', MODULE_EIGHT_QUIZ_BANKS)}
         </div>
       </details>
 
@@ -1356,6 +1441,8 @@ function wireModuleEightLab() {
       moduleEightRender();
       return;
     }
+    const resetQuestions = event.target.closest('[data-m08-reset-questions]');
+    if (resetQuestions) { moduleEightConfirmReset(resetQuestions); return; }
     const lessonCheck = event.target.closest('[data-m08-lesson-check]');
     if (lessonCheck) {
       const lesson = MODULE_EIGHT_LESSON_LOOPS.find((item) => item.id === lessonCheck.dataset.m08LessonCheck);
@@ -1363,10 +1450,22 @@ function wireModuleEightLab() {
       const work = moduleEightState.lessonWork[lesson.id] ||= { answers: {}, task: '', checked: false, taskComplete: false, feedback: [] };
       const correct = lesson.questions.filter((question, index) => Number(work.answers[index]) === question.correct).length;
       work.checked = true;
-      work.feedback = lesson.questions.map((question, index) => Number(work.answers[index]) === question.correct ? question.good : question.bad);
-      work.feedback.unshift(`${correct}/${lesson.questions.length} correct. ${correct === lesson.questions.length ? 'Now complete the applied task.' : 'Review the feedback and retry the choices.'}`);
+      SocKnowledgeCheck.record(work, lesson.questions.map((question, index) => {
+        const right = Number(work.answers[index]) === question.correct;
+        return { key: String(index), ok: right, text: right ? question.good : question.bad };
+      }), `${correct}/${lesson.questions.length} correct. ${correct === lesson.questions.length ? 'Now complete the applied task.' : 'Change the answers marked in red, then press Check again.'}`);
       moduleEightSave();
       moduleEightRender('m08-lessons');
+      return;
+    }
+    const lessonRetry = event.target.closest('[data-soc-kc-retry]');
+    if (lessonRetry) {
+      const lesson = MODULE_EIGHT_LESSON_LOOPS.find((item) => item.id === lessonRetry.dataset.socKcRetry);
+      const work = lesson && moduleEightState.lessonWork[lesson.id];
+      if (work && SocKnowledgeCheck.retry(work, moduleEightLessonCheckPassed(lesson, work) || work.taskComplete === true)) {
+        moduleEightSave();
+        moduleEightRender('m08-lessons');
+      }
       return;
     }
     const lessonTaskButton = event.target.closest('[data-m08-lesson-task-submit]');
@@ -1420,6 +1519,10 @@ function wireModuleEightLab() {
       work.answers[input.dataset.questionIndex] = Number(input.value);
       work.checked = false;
       moduleEightSave();
+      const lessonDef = MODULE_EIGHT_LESSON_LOOPS.find((item) => item.id === input.dataset.lessonId);
+      if (lessonDef) SocKnowledgeCheck.refresh(input.closest('details'), lessonDef.id, work, SocKnowledgeCheck.indexKeys(lessonDef.questions), { passed: moduleEightLessonCheckPassed(lessonDef, work), noticeClass: 'm08-lesson-feedback', noticePassed: false });
+      const resetBar = document.getElementById('m08-reset-bar');
+      if (resetBar) resetBar.outerHTML = moduleEightResetBar();
       return;
     }
     // Only the ITSM ticket form writes ticket fields (the Exposure forms reuse names like status/notes).

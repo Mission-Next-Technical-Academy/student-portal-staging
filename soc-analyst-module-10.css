@@ -274,3 +274,19 @@
 @media (prefers-reduced-motion: reduce) {
   .m10-shell .m10-handling-chevron { transition: none; }
 }
+
+/* Lesson reading (2026-12-15): full text behind each Learn It slide; cards use
+   the shared .mf-lesson accordion from module-frame.css. */
+.m10-shell .m10-readings { margin-top: 22px; }
+.m10-shell .m10-readings-title { margin: 4px 0 6px; color: var(--mn-mission-blue-dark); font-size: 19px; }
+.m10-shell .m10-readings-intro { margin: 0 0 14px; color: #475569; font: 14px/1.6 var(--mn-font-body); }
+.m10-shell .m10-reading-body .m10-reading-para + .m10-reading-para { margin-top: 10px; }
+main.mf-frame .mf-lesson-body > .m10-key-terms { margin-top: 12px; padding: 10px 14px; background: #fff; border: 1px solid #dbe3ed; border-radius: 9px; }
+.m10-shell .m10-reading-body .m10-key-terms-label { margin: 0 0 6px; color: var(--mn-mission-blue-dark); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+.m10-shell .m10-key-terms dl { display: grid; gap: 4px; margin: 0; }
+.m10-shell .m10-key-terms dl div { display: flex; flex-wrap: wrap; gap: 0 6px; }
+.m10-shell .m10-key-terms dt { color: #1e293b; font-weight: 700; }
+.m10-shell .m10-key-terms dt::after { content: ':'; }
+.m10-shell .m10-key-terms dd { margin: 0; }
+.m10-shell .m10-reading-body .m10-read-more { margin-top: 12px; font-size: 13px; }
+.m10-shell .m10-read-more a { color: var(--mn-mission-blue-dark); font-weight: 600; }

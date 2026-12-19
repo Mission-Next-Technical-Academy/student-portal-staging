@@ -1272,6 +1272,7 @@ function m03eCaseRecordView() {
       submitAttr: 'data-m03e-submit-prove',
       panelId: 'm03e-prove-review',
       reviewStatus: m03eReviewStatus(),
+      beforeSubmitNote: "Check your answers first. Once you submit, you can't change the ticket until your instructor reviews it.",
       redoRequested: m03eRedoRequested(),
       redoHtml: m03eRedoFeedback(),
       showMissing: st.submitMessage === 'missing',

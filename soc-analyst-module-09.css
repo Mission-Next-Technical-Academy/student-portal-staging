@@ -299,3 +299,16 @@
 .m09-guided-case { display: grid; gap: 14px; }
 .m09-guided-case .m09-panel-instruction { margin: 0; color: #475569; }
 .m09-guided-status { margin: 0; color: #475569; font-weight: 650; }
+
+/* Lesson reading cards (2026-12-15): paragraphs, key terms, Read more. */
+main.mf-frame .m09-lessons { margin-top: 18px; }
+main.mf-frame .m09-lesson-body .m09-lesson-para + .m09-lesson-para { margin-top: 10px; }
+main.mf-frame .m09-lesson-body .m09-key-terms { margin-top: 14px; padding: 10px 14px; background: #fff; border: 1px solid #dbe3ed; border-radius: 9px; }
+main.mf-frame .m09-lesson-body .m09-key-terms-label { margin: 0 0 6px; color: var(--mn-mission-blue-dark); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+main.mf-frame .m09-key-terms dl { display: grid; gap: 4px; margin: 0; }
+main.mf-frame .m09-key-terms dl div { display: flex; flex-wrap: wrap; gap: 0 6px; }
+main.mf-frame .m09-key-terms dt { color: #1e293b; font-weight: 700; }
+main.mf-frame .m09-key-terms dt::after { content: ':'; }
+main.mf-frame .m09-key-terms dd { margin: 0; }
+main.mf-frame .m09-lesson-body .m09-read-more { margin-top: 12px; font-size: 13px; }
+main.mf-frame .m09-read-more a { color: var(--mn-mission-blue-dark); font-weight: 600; }

@@ -180,10 +180,10 @@ const SocM04AssessmentState = (() => {
     return normalized;
   }
 
-  function save(user, state, fixture) {
+  function save(user, state, fixture, options) {
     if (typeof LabRuntime === 'undefined') throw new Error('LabRuntime is required to save M04 assessment state.');
     const normalized = normalize(state, fixture);
-    return LabRuntime.saveCaseState(LAB_ID, MODULE_KEY, user, normalized);
+    return LabRuntime.saveCaseState(LAB_ID, MODULE_KEY, user, normalized, options);
   }
 
   function reset(user, defaults, fixture) {

@@ -349,25 +349,25 @@ const MODULE_SIX_SOURCES_LIST = [
 // not expanded. The case is fictional Mission Next Labs content and is not a
 // certification, affiliation, victim, or live-indicator claim.
 const MODULE_SIX_LESSONS = [
-  { number: 1, title: 'Start with a testable hypothesis', scenario: 'A scheduled task named UpdateHealth runs weekly on ws-318, but no alert fired. The task launches a script from a user-writable folder. Begin with a question the available telemetry can support or disprove.', theory: 'A useful hunt hypothesis names the behavior, likely entities, time window, and evidence that would weaken it. Dormant persistence requires a bounded search, not a claim that every scheduled task is malicious.', task: 'Write one sentence stating what you will test on ws-318 and what finding would weaken the backdoor hypothesis.', questions: [
-    { id: 'm06-l1-q1', prompt: 'Which is the BEST first hypothesis?', options: ['Every scheduled task is malicious.', 'UpdateHealth may recur on other workstations with the same script path and unusual author.', 'The organization is definitely compromised.', 'No alert means there is no threat.'], correct: 1, good: 'It is observable, bounded, and falsifiable.', bad: 'Name a behavior and a scope that telemetry can test.' },
+  { number: 1, title: 'Start with a testable hypothesis', scenario: 'In a separate practice example, a scheduled task named ReviewSync runs weekly on training host ws-742, but no alert fired. It launches a script from a user-writable folder. Begin with a question the available telemetry can support or disprove.', theory: 'A useful hunt hypothesis names the behavior, likely entities, time window, and evidence that would weaken it. For the ReviewSync example, search for the same script path and unusual task author on other workstations within a defined period. A time window limits unrelated results and lets another analyst repeat the comparison. A documented maintenance request and a verified signed script can support a benign explanation; check that those records actually refer to the observed task. Scheduled tasks can also be used for recurring execution, but a task or missing alert alone does not establish malicious activity.', task: 'Write one sentence stating what you will test on ws-742 and what finding would weaken the backdoor hypothesis.', questions: [
+    { id: 'm06-l1-q1', prompt: 'Which is the BEST first hypothesis?', options: ['Every scheduled task is malicious.', 'ReviewSync may recur on other workstations with the same script path and unusual author.', 'The organization is definitely compromised.', 'No alert means there is no threat.'], correct: 1, good: 'It is observable, bounded, and falsifiable.', bad: 'Name a behavior and a scope that telemetry can test.' },
     { id: 'm06-l1-q2', prompt: 'What would MOST weaken the hypothesis?', options: ['The task is documented and signed by the endpoint team.', 'The task runs weekly.', 'The task has a short name.', 'The host is online.'], correct: 0, good: 'A verified change record and signed script provide a plausible benign explanation.', bad: 'Look for evidence that explains the behavior without compromise.' },
     { id: 'm06-l1-q3', prompt: 'Why record a time window?', options: ['To make every result malicious.', 'To reduce unrelated matches and make recurrence comparable.', 'To avoid reviewing context.', 'To replace evidence.'], correct: 1, good: 'Temporal bounds reduce noise while retaining the testable question.', bad: 'A time window is a scope control, not proof.' },
   ] },
-  { number: 2, title: 'Pivot from behavior to related evidence', scenario: 'The seed task points to script path C:\\ProgramData\\MissionNext\\sync.ps1. A second workstation has a similar task but a different owner. Pivot across task metadata, file path, host, account, and execution history.', theory: 'Indicators are pivots rather than verdicts. Compare context around each match: creation time, author, parent process, path, signer, account, and network behavior.', task: 'List two pivots you would add after finding the same script path on a second host, and explain why each reduces uncertainty.', questions: [
+  { number: 2, title: 'Pivot from behavior to related evidence', scenario: 'In the separate practice example, a task points to a script in a user-writable folder. A second workstation has a similar task but a different owner. Pivot across task metadata, file path, host, account, and execution history.', theory: 'Indicators are pivots rather than verdicts. Search for the path to find related tasks, then compare creation time, author, parent process, signer, account, and execution history. A matching path may belong to approved maintenance on one host and an unexplained task on another. Check ownership and the change record before treating a match as suspicious. Prioritize hosts where the surrounding evidence supports further investigation, while keeping other matches as leads rather than declaring every host compromised.', task: 'List two pivots you would add after finding the same script path on a second host, and explain why each reduces uncertainty.', questions: [
     { id: 'm06-l2-q1', prompt: 'What is the BEST use of the script path?', options: ['Treat it as proof of compromise.', 'Use it to find related tasks, then compare owners and execution context.', 'Ignore it because paths are not evidence.', 'Delete every matching file.'], correct: 1, good: 'A path narrows the hunt; surrounding behavior determines meaning.', bad: 'Pivots narrow search; they do not establish a verdict alone.' },
     { id: 'm06-l2-q2', prompt: 'Which pivot most helps distinguish a dormant backdoor from approved maintenance?', options: ['Task color in the UI.', 'Task author plus change-ticket and script signer.', 'Number of browser tabs.', 'Hostname length.'], correct: 1, good: 'Ownership and authorization context test the benign alternative.', bad: 'Prefer pivots that establish provenance and authorization.' },
     { id: 'm06-l2-q3', prompt: 'A matching path appears on ten hosts but only two run it from a user-writable location. What is the BEST scope?', options: ['All ten are confirmed compromised.', 'The two executions are priority findings; keep the others as leads.', 'Ignore all ten.', 'Close the hunt.'], correct: 1, good: 'Execution context separates leads from supported findings.', bad: 'Do not turn a broad match into a broad verdict.' },
   ] },
-  { number: 3, title: 'Preserve the reasoning chain', scenario: 'The task metadata, script event, and account session are spread across three tables. A reviewer must reproduce why two hosts were escalated and three benign matches were excluded.', theory: 'A useful evidence set preserves decisive rows and the analyst reasoning that connects them. Bookmark only the minimum records needed to show recurrence, scope, and the benign comparison.', task: 'Describe the minimum evidence set you would bookmark for ws-318 and one comparison host, including the relationship between rows.', questions: [
+  { number: 3, title: 'Preserve the reasoning chain', scenario: 'In a separate practice example, task metadata, a script event, and an account session are spread across three tables. A reviewer must reproduce the documented scope and understand any benign comparisons.', theory: 'A useful evidence set preserves decisive rows and the analyst reasoning that connects them. For each host, retain the task metadata, the related execution event, and the account or session record when available. Record the query and time window so another analyst can reproduce the search. Include a relevant benign comparison and explain why it was excluded; that shows the alternative explanation was tested. A bookmark is useful when it explains how a record supports or limits the hypothesis, not merely because it has a severe label.', task: 'Describe the minimum evidence set you would bookmark for the practice host and one comparison host, including the relationship between rows.', questions: [
     { id: 'm06-l3-q1', prompt: 'What belongs in the core evidence set?', options: ['Every row returned by the query.', 'Task metadata, execution event, related account/session, and a documented benign comparison.', 'Only the task name.', 'A screenshot with no query context.'], correct: 1, good: 'The chain is reproducible and includes a meaningful comparison.', bad: 'Evidence should connect behavior, scope, and reasoning.' },
     { id: 'm06-l3-q2', prompt: 'Why retain excluded benign matches?', options: ['To inflate the case.', 'To show the analyst tested an alternative explanation.', 'Because exclusions are always malicious.', 'They are required to prove attribution.'], correct: 1, good: 'A comparison supports a defensible disposition without overclaiming.', bad: 'Documented exclusions make the conclusion auditable.' },
     { id: 'm06-l3-q3', prompt: 'What makes a bookmark useful to another analyst?', options: ['It has the largest row count.', 'It records why the row matters and how it connects to the hypothesis.', 'It has a severe label.', 'It is the newest row.'], correct: 1, good: 'Reason and relationship matter more than volume or labels.', bad: 'A bookmark needs context, not just a timestamp.' },
   ] },
-  { number: 4, title: 'Map only demonstrated behavior', scenario: 'The task runs a PowerShell script and opens an outbound session, but the available rows do not show delivery, credential theft, or lateral movement. Document what the telemetry proves and what remains unknown.', theory: 'Technique mapping communicates observed behavior. Scheduled Task/Job (T1053.005) and PowerShell (T1059.001) may be supported; do not infer supply-chain compromise, tool transfer, or impact without evidence.', task: 'Write a two-line handoff: one demonstrated behavior and one unknown that requires follow-up.', questions: [
+  { number: 4, title: 'Map only demonstrated behavior', scenario: 'The task runs a PowerShell script and opens an outbound session, but the available rows do not show delivery, credential theft, or lateral movement. Document what the telemetry proves and what remains unknown.', theory: 'Technique mapping communicates observed behavior. A recurring Windows task may support Scheduled Task (T1053.005), and an observed PowerShell script may support PowerShell (T1059.001). These techniques can also occur in legitimate administration, so explain the case context and the evidence behind the mapping. An outbound connection is a lead for network review; it does not by itself establish what was transferred or why. In the handoff, distinguish the supported host and task pairs from unknown delivery, credential theft, or impact, and preserve the records for authorized follow-up.', task: 'Write a two-line handoff: one demonstrated behavior and one unknown that requires follow-up.', questions: [
     { id: 'm06-l4-q1', prompt: 'Which technique is directly supported by a recurring task execution?', options: ['T1053.005 Scheduled Task/Job.', 'T1486 Data Encrypted for Impact.', 'T1566 Phishing.', 'T1190 Exploit Public-Facing Application.'], correct: 0, good: 'The task execution is directly observed.', bad: 'Map the mechanism shown, not an assumed delivery or impact stage.' },
     { id: 'm06-l4-q2', prompt: 'What is the MOST defensible statement about the outbound session?', options: ['It proves data theft.', 'It is a lead for network review; transfer and purpose are not shown.', 'It proves ransomware.', 'It should be ignored.'], correct: 1, good: 'A connection is evidence for follow-up, not proof of transfer or impact.', bad: 'Separate observed connection from unobserved content or intent.' },
-    { id: 'm06-l4-q3', prompt: 'What is the BEST handoff disposition?', options: ['Escalate the two supported host-task pairs and preserve evidence.', 'Wipe the entire fleet immediately.', 'Close because no alert fired.', 'Publish an operator attribution.'], correct: 0, good: 'The response is proportionate to the supported scope.', bad: 'Hunting findings need bounded escalation and preserved evidence.' },
+    { id: 'm06-l4-q3', prompt: 'What is the BEST handoff disposition?', options: ['Escalate supported host-task pairs and preserve evidence.', 'Wipe the entire fleet immediately.', 'Close because no alert fired.', 'Publish an operator attribution.'], correct: 0, good: 'The response is proportionate to the supported scope.', bad: 'Hunting findings need bounded escalation and preserved evidence.' },
   ] },
 ];
 
@@ -883,7 +883,7 @@ function moduleSixLoad(user) {
 }
 
 function moduleSixSave() {
-  if (moduleSixUser && moduleSixState) LabRuntime.saveCaseState(MODULE_SIX_LAB_ID, 'soc-06', moduleSixUser, moduleSixState);
+  if (moduleSixUser && moduleSixState) LabRuntime.saveCaseState(MODULE_SIX_LAB_ID, 'soc-06', moduleSixUser, moduleSixState, SocKnowledgeCheck.saveOptions());
 }
 
 function moduleSixGetSections() {
@@ -938,20 +938,107 @@ function moduleSixLessonComplete(lesson) {
   return Boolean(work.taskDone && lesson.questions.every((question) => work.answers?.[question.id] === question.correct));
 }
 
+let moduleSixResetNote = null;
+
+function moduleSixResettableLessons() {
+  return MODULE_SIX_LESSONS.filter((lesson) => {
+    const work = moduleSixState?.lessonWork?.[String(lesson.number)];
+    return work && !work.taskDone && !moduleSixLessonCheckPassed(lesson, work)
+      && (Object.keys(work.answers || {}).length > 0 || SocKnowledgeCheck.hasCheck(work) || work.checked === true);
+  });
+}
+
+function moduleSixResetBar() {
+  const count = moduleSixResettableLessons().length;
+  const note = moduleSixResetNote ? `<p role="${moduleSixResetNote.ok ? 'status' : 'alert'}">${esc(moduleSixResetNote.text)}</p>` : '';
+  return `<div class="m01-reset-bar" id="m06-reset-bar"><button type="button" class="m01-lesson-check-btn" data-m06-reset-questions ${count ? '' : 'disabled'}>Reset questions</button><span>${count ? 'Clear answers in unfinished checks. Passed checks and written tasks are kept.' : 'No unfinished answers to reset.'}</span>${note}</div>`;
+}
+
+async function moduleSixResetQuestions() {
+  await LabRuntime.flushAllCaseStateWrites();
+  const targets = moduleSixResettableLessons();
+  if (!targets.length || !moduleSixUser || !moduleSixState) return { ok: true, count: 0 };
+  const fields = ['answers', 'checked', 'checkedAnswers', 'qFeedback', 'checkSummary', 'feedback'];
+  const snapshot = targets.map((lesson) => {
+    const work = moduleSixState.lessonWork[String(lesson.number)];
+    const before = Object.fromEntries(fields.filter((key) => Object.prototype.hasOwnProperty.call(work, key)).map((key) => [key, work[key]]));
+    work.answers = {};
+    work.checked = false;
+    delete work.checkedAnswers; delete work.qFeedback; delete work.checkSummary;
+    work.feedback = [];
+    return { work, before };
+  });
+  let ok = false;
+  try {
+    ok = await new Promise((resolve) => {
+      LabRuntime.saveCaseState(MODULE_SIX_LAB_ID, 'soc-06', moduleSixUser, moduleSixState, { onResult: (result) => resolve(result === true) });
+    });
+  } catch (_) { ok = false; }
+  if (!ok) {
+    snapshot.forEach(({ work, before }) => fields.forEach((key) => {
+      if (Object.prototype.hasOwnProperty.call(before, key)) work[key] = before[key]; else delete work[key];
+    }));
+    moduleSixSave();
+  }
+  return { ok, count: targets.length };
+}
+
+function moduleSixConfirmReset(trigger) {
+  if (!moduleSixResettableLessons().length || typeof MntModal === 'undefined') return;
+  const backdrop = document.createElement('div');
+  backdrop.className = 'm01-reset-backdrop';
+  backdrop.innerHTML = `<div class="m01-reset-dialog" role="dialog" aria-modal="true" aria-labelledby="m06-reset-title"><h3 id="m06-reset-title">Reset your lesson answers?</h3><p>Answers and check feedback in unfinished checks will be cleared. Passed checks and your written tasks will stay.</p><div class="m01-reset-actions"><button type="button" class="m01-lesson-check-btn" data-m06-reset-confirm>Reset questions</button><button type="button" class="m01-lesson-check-btn" data-m06-reset-cancel>Cancel</button></div></div>`;
+  let busy = false;
+  let layer;
+  const close = () => { if (busy) return; backdrop.remove(); layer.close(false); if (trigger?.isConnected) trigger.focus(); };
+  backdrop.addEventListener('click', async (event) => {
+    if (busy) return;
+    if (event.target === backdrop || event.target.closest('[data-m06-reset-cancel]')) { close(); return; }
+    const button = event.target.closest('[data-m06-reset-confirm]');
+    if (!button) return;
+    busy = true;
+    button.disabled = true;
+    backdrop.querySelector('[data-m06-reset-cancel]').disabled = true;
+    button.textContent = 'Saving...';
+    let result;
+    try { result = await moduleSixResetQuestions(); } catch (_) { result = { ok: false }; }
+    moduleSixResetNote = result.ok ? { ok: true, text: 'Questions reset. You can answer them again.' } : { ok: false, text: 'Could not save the reset. Your earlier answers are kept; check your connection and try again.' };
+    busy = false;
+    close();
+    const list = document.getElementById('m06-lessons');
+    const open = list?.querySelector('[data-m06-lesson][open]')?.dataset.m06Lesson;
+    moduleSixReplaceLessonLoops(list, open || 1);
+    document.querySelector('[data-m06-reset-questions]')?.focus();
+  });
+  document.body.appendChild(backdrop);
+  layer = MntModal.open(backdrop.querySelector('[role="dialog"]'), { onEscape: close, initialFocus: backdrop.querySelector('[data-m06-reset-cancel]'), restoreFocus: null });
+}
+
 function moduleSixLessonLoops(activeLesson = 1) {
-  return `<div class="m06-lesson-grid mf-lesson-grid" id="m06-lessons">${MODULE_SIX_LESSONS.map((lesson) => {
+  return `<div class="m06-lesson-grid mf-lesson-grid" id="m06-lessons">${moduleSixResetBar()}${MODULE_SIX_LESSONS.map((lesson) => {
     const work = moduleSixLessonWork(lesson.number);
     const complete = moduleSixLessonComplete(lesson);
     return `<details class="m06-lesson mf-lesson" ${lesson.number === Number(activeLesson) ? 'open' : ''} data-m06-lesson="${lesson.number}">
       <summary><span class="m06-lesson-number mf-lesson-number">${String(lesson.number).padStart(2, '0')}</span><span class="mf-lesson-icon"><i class="${esc(lesson.icon || 'ri-book-2-line')}" aria-hidden="true"></i></span><span class="mf-lesson-title"><strong>${esc(lesson.title)}</strong><small>${complete ? 'Complete' : 'Scenario → theory → check → applied task'}</small></span>${complete ? '<span class="mf-lesson-done" aria-label="Lesson complete"><i class="ri-check-line" aria-hidden="true"></i></span>' : ''}<i class="ri-arrow-down-s-line mf-chevron" aria-hidden="true"></i></summary>
-      <div class="m06-lesson-body mf-lesson-body"><div class="m06-lesson-scenario"><p class="m06-kicker">Scenario</p><p>${esc(lesson.scenario)}</p></div><div class="m06-lesson-theory"><p class="m06-kicker">Theory</p><p>${esc(lesson.theory)}</p></div>
-      <div class="m06-lesson-check"><h4>Knowledge check</h4>${lesson.questions.map((question) => { const selected = work.answers?.[question.id]; const answered = selected !== undefined; return `<fieldset><legend>${esc(question.prompt)}</legend>${question.options.map((option, index) => `<label><input type="radio" name="m06-lesson-${lesson.number}-${question.id}" data-m06-lesson-answer data-lesson="${lesson.number}" data-question="${esc(question.id)}" value="${index}" ${selected === index ? 'checked' : ''} /><span>${esc(option)}</span></label>`).join('')}${answered ? `<p class="m06-lesson-feedback ${selected === question.correct ? 'is-pass' : 'is-remediate'}" role="status">${esc(selected === question.correct ? question.good : question.bad)}</p>` : ''}</fieldset>`; }).join('')}</div>
+      <div class="m06-lesson-body mf-lesson-body"><div class="m06-lesson-scenario"><p class="m06-kicker">Scenario</p><p>${esc(lesson.scenario)}</p></div><div class="m06-lesson-theory"><p class="m06-kicker">Theory</p><p>${esc(lesson.theory)}</p><p>Read more: <a href="https://attack.mitre.org/techniques/T1053/005/" target="_blank" rel="noopener noreferrer">MITRE ATT&amp;CK: Scheduled Task</a> · <a href="https://attack.mitre.org/techniques/T1059/001/" target="_blank" rel="noopener noreferrer">MITRE ATT&amp;CK: PowerShell</a></p></div>
+      <div class="m06-lesson-check"><h4>Knowledge check</h4>${lesson.questions.map((question) => { const selected = work.answers?.[question.id]; const answered = selected !== undefined; return `<fieldset><legend>${esc(question.prompt)}</legend>${question.options.map((option, index) => `<label><input type="radio" name="m06-lesson-${lesson.number}-${question.id}" data-m06-lesson-answer data-lesson="${lesson.number}" data-question="${esc(question.id)}" value="${index}" ${selected === index ? 'checked' : ''} /><span>${esc(option)}</span></label>`).join('')}${answered ? `<p class="m06-lesson-feedback ${selected === question.correct ? 'is-pass' : 'is-remediate'}" role="status">${esc(selected === question.correct ? question.good : question.bad)}</p>` : ''}</fieldset>`; }).join('')}${moduleSixLessonRetryHtml(lesson, work)}</div>
       <div class="m06-lesson-task"><p class="m06-kicker">Applied task</p><p>${esc(lesson.task)}</p><textarea data-m06-lesson-task="${lesson.number}" rows="3" maxlength="600" placeholder="Apply the idea to this hunt…">${esc(work.taskText || '')}</textarea><button type="button" data-m06-lesson-submit="${lesson.number}">${complete ? 'Completed' : 'Mark task complete'}</button></div></div></details>`;
   }).join('')}</div>`;
 }
 
 function moduleSixReplaceLessonLoops(list, activeLesson) {
   if (list) list.outerHTML = moduleSixLessonLoops(activeLesson);
+}
+
+// Try again: clears this lesson's answers while its check is not passed (every answer correct)
+// and the lesson is not complete. The feedback here is live, so there is no Check button.
+function moduleSixLessonCheckPassed(lesson, work) {
+  return lesson.questions.every((question) => work.answers?.[question.id] === question.correct);
+}
+
+function moduleSixLessonRetryHtml(lesson, work) {
+  const anyAnswer = lesson.questions.some((question) => work.answers?.[question.id] !== undefined);
+  return SocKnowledgeCheck.actionsHtml(work, { lessonId: String(lesson.number), showCheck: false, checkClass: 'm06-lesson-retry', canRetry: anyAnswer && !moduleSixLessonCheckPassed(lesson, work) && !work.taskDone });
 }
 
 function moduleSixQuizQuestion(selected, index) {
@@ -1195,6 +1282,7 @@ function moduleSixArtifact() {
       redoRequested: moduleSixProveItRedoRequested(),
       redoHtml: moduleSixProveItRedoFeedback(),
       reviewStatus: moduleSixProveItReviewStatus(),
+      beforeSubmitNote: "Check your answers first. Once you submit, you can't change the ticket until your instructor reviews it.",
       lockedMessage: 'The Assessment Lab stays locked until your instructor approves the submission.',
     })}
   </section>`;
@@ -1619,6 +1707,7 @@ function moduleSixCaseTicket() {
     redoRequested: moduleSixIndependentRedoRequested(),
     redoHtml: moduleSixIndependentRedoFeedback(),
     reviewStatus: moduleSixIndependentReviewStatus(),
+    beforeSubmitNote: "Check your answers first. Once you submit, you can't change the ticket until your instructor reviews it.",
     lockedMessage: 'Module 7 stays locked until your instructor approves the submission.',
   })}`;
 }
@@ -1723,6 +1812,7 @@ function viewModuleSix(user, program) {
           <section class="m06-section" id="m06-field-guide" aria-labelledby="m06-guide-title"><div class="m06-section-heading"><span>a</span><div><p class="m06-kicker">Field guide</p><h3 id="m06-guide-title">Hunt for evidence, not confirmation</h3></div></div>${moduleSixLessonLoops()}${moduleSixConcepts()}<div class="m06-hunt-loop" aria-label="Hypothesis-led hunting loop"><span>Hypothesis</span><i class="ri-arrow-right-line" aria-hidden="true"></i><span>Query</span><i class="ri-arrow-right-line" aria-hidden="true"></i><span>Bookmark</span><i class="ri-bookmark-line" aria-hidden="true"></i><span>Preserve</span><i class="ri-arrow-right-line" aria-hidden="true"></i><span>Scope &amp; decide</span></div></section>
           ${moduleSixVideoScript()}
           </details>
+          ${SocFormativePractice.render('soc-06', MODULE_SIX_QUIZ_BANKS)}
         </div>
       </details>
 
@@ -1991,6 +2081,19 @@ function wireModuleSix() {
     }
   });
   shell.addEventListener('click', (event) => {
+    const resetQuestions = event.target.closest('[data-m06-reset-questions]');
+    if (resetQuestions) { moduleSixConfirmReset(resetQuestions); return; }
+    const retryLesson = event.target.closest('[data-soc-kc-retry]');
+    if (retryLesson) {
+      const number = retryLesson.dataset.socKcRetry;
+      const lesson = MODULE_SIX_LESSONS.find((item) => item.number === Number(number));
+      const work = moduleSixLessonWork(number);
+      if (lesson && moduleSixState.lessonWork[String(number)] && SocKnowledgeCheck.retry(work, moduleSixLessonCheckPassed(lesson, work) || work.taskDone === true)) {
+        moduleSixSave();
+        moduleSixReplaceLessonLoops(shell.querySelector('#m06-lessons'), number);
+      }
+      return;
+    }
     const submitLesson = event.target.closest('[data-m06-lesson-submit]');
     if (submitLesson) {
       const number = submitLesson.dataset.m06LessonSubmit;

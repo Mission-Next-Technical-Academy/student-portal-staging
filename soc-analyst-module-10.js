@@ -8,6 +8,26 @@ const MODULE_TEN_GUIDED_KEY = 'lab-evidence-collection';
 const MODULE_TEN_ASSESSMENT_KEY = 'lab-attack-mapping';
 const MODULE_TEN_PASSING_SCORE = 70;
 
+const MODULE_TEN_LEARN_PRACTICE_ID = 'm10-learn-evidence-practice-v1';
+const MODULE_TEN_LEARN_PRACTICE = [
+  ['m10e-01', 'A camera export has an acquisition time, source identifier, tool version, and operator. Which note is still needed?', ['The analyst’s favorite editor', 'The source and method used to acquire it', 'A prediction about the attacker', 'A final severity score'], 1, 'Acquisition metadata should identify where the item came from and how it was collected.'],
+  ['m10e-02', 'A specialist creates a working copy of an original under legal hold. What should happen to the original?', ['Edit it to remove noise', 'Keep it preserved and unchanged', 'Delete it after hashing', 'Move it to the analyst laptop'], 1, 'The original remains preserved; analysis belongs on a controlled working copy.'],
+  ['m10e-03', 'A working copy hash matches the original hash, but the transfer ledger is missing a receipt. What is supported?', ['Custody is complete', 'The bytes match, but custody has a gap', 'The copy is proven malicious', 'The original can be discarded'], 1, 'Hash integrity and custody provenance answer different questions.'],
+  ['m10e-04', 'A sealed drive is handed to another custodian. Which transfer entry is most reviewable?', ['“Moved drive”', 'A photo only', 'Both custodians, UTC time, reason, and seal condition', 'The recipient’s initials only'], 2, 'A complete transfer records who released and received it, when, why, and its condition.'],
+  ['m10e-05', 'A verification hash differs from the source hash. What should the analyst do first?', ['Use the newer copy', 'Pause use and escalate for acquisition review', 'Delete the failed copy', 'Assume the clock is wrong'], 1, 'A mismatch requires preserving the records and specialist review before relying on the copy.'],
+  ['m10e-06', 'A legal hold covers a mailbox export. What does that require?', ['Suspend routine deletion of relevant material', 'Publish it to the whole team', 'Rewrite its timestamps', 'Keep only the analyst’s summary'], 0, 'A hold preserves potentially relevant information and suspends normal deletion.'],
+  ['m10e-07', 'A file appears at 12:00Z and a process starts at 12:03Z. What may the timeline state?', ['The file caused the process', 'The events are correlated; a causal link needs evidence', 'The events are unrelated', 'The user intended the process'], 1, 'Close timing is correlation, not proof of cause or intent.'],
+  ['m10e-08', 'Which is a fact rather than an inference?', ['The user intended theft', 'The log records a transfer at 14:02Z', 'The actor probably knew the system', 'The campaign was coordinated'], 1, 'A timestamped record is a fact; intent and broader explanations are inferences.'],
+  ['m10e-09', 'A collection tool cannot read a volatile memory source. What belongs in the case record?', ['Silence about the failure', 'The failure time, reason, and attempted operator', 'A made-up dump', 'A claim that memory was clean'], 1, 'Failed collection attempts are evidence limits and must be documented.'],
+  ['m10e-10', 'A question requires specialist imaging authority. What is the bounded handoff?', ['Guess the missing bytes', 'Route the item with its metadata, custody, and precise request', 'Change the original', 'Close the case as proven'], 1, 'Escalate with preserved context and a specific specialist request.'],
+].map(([id, prompt, options, correct, explanation]) => ({ id, prompt, options, correct, explanation }));
+let moduleTenLearnPracticeState = null;
+let moduleTenLearnPracticeNote = '';
+let moduleTenLearnPracticeChecking = false;
+
+// Module quiz bank. Not mounted in the page since the 2026-10-03 Learn It
+// rework (no #m10-quiz-form). Kept aligned with the lesson readings below so it
+// can be re-mounted; question ids and concept ids are saved-progress keys.
 const MODULE_TEN_QUIZ_BANKS = [
   {
     conceptId: 'chain-of-custody-framework',
@@ -15,55 +35,55 @@ const MODULE_TEN_QUIZ_BANKS = [
     questions: [
       {
         id: 'm10-q-coc-1',
-        prompt: `Which of these elements is MOST critical to establish a defensible chain of custody?`,
+        prompt: `An evidence drive passed from the on-call analyst to the forensics lead overnight. Which record lets a reviewer check that handoff later?`,
         options: [
-          { id: 'a', text: 'Matching SHA-256 hashes between source and image.' },
-          { id: 'b', text: 'A complete transfer ledger naming release/receipt custodians, times, seal condition, and signature from each party.' },
-          { id: 'c', text: 'A photograph of the evidence on a personal device.' },
-          { id: 'd', text: 'An abbreviated hash value noted on a sticky note.' },
+          { id: 'a', text: `A case note saying the drive was handed over at some point last night.` },
+          { id: 'b', text: `A matching SHA-256 value recorded for the drive and for its image.` },
+          { id: 'c', text: `A custody entry naming both people, the UTC time, the reason and the seal.` },
+          { id: 'd', text: `A photo of the sealed evidence bag taken on the analyst's own phone.` },
         ],
-        correctId: 'b',
-        feedbackCorrect: `Correct. Chain of custody requires documented handoffs with both parties' signatures, timestamps, seal status, and clear purpose—not just a final hash.`,
-        feedbackIncorrect: `A matching hash verifies integrity at that moment, but it cannot replace missing custody records. Each transfer must be signed and dated by both custodians.`,
+        correctId: 'c',
+        feedbackCorrect: `Right. A chain-of-custody entry records who released and who received the item, when (UTC), why, and the seal condition. That is what makes a handoff reviewable.`,
+        feedbackIncorrect: `A hash proves the bytes match, and a vague note or a photo leaves out who received the item and when. A custody entry needs both people, the UTC time, the reason and the seal condition.`,
       },
       {
         id: 'm10-q-coc-2',
-        prompt: `A read-only blocker (write-protect) device is used during acquisition. What does it establish?`,
+        prompt: `Before imaging a suspect laptop's disk, the specialist attaches a write blocker. What does that step protect against?`,
         options: [
-          { id: 'a', text: 'That the source media cannot be modified during imaging.' },
-          { id: 'b', text: 'That the image is guaranteed to be identical to the source at all future times.' },
-          { id: 'c', text: 'That custody gaps do not exist elsewhere in the evidence chain.' },
-          { id: 'd', text: 'That the image requires no hash verification.' },
+          { id: 'a', text: `The image being changed later while it sits in evidence storage.` },
+          { id: 'b', text: `The source disk being altered while it is read and copied.` },
+          { id: 'c', text: `Gaps in the custody log after the image is handed to someone.` },
+          { id: 'd', text: `The need to hash the image once the copy has finished.` },
         ],
-        correctId: 'a',
-        feedbackCorrect: `Correct. A blocker prevents write access during acquisition, protecting the source from accidental modification. Hash verification still required; custody chain still required.`,
-        feedbackIncorrect: `A blocker controls acquisition risk, but it does not guarantee all later custody events or eliminate the need for documented transfer records.`,
+        correctId: 'b',
+        feedbackCorrect: `Correct. A write blocker lets the disk be read while blocking any change to it during acquisition. You still hash the copy and still keep the custody log.`,
+        feedbackIncorrect: `A write blocker works only during acquisition, on the source disk. It does not protect later storage, fill custody gaps, or replace hashing.`,
       },
       {
         id: 'm10-q-coc-3',
-        prompt: `UTC timestamps are recorded for all evidence handling. Why is a consistent time basis critical?`,
+        prompt: `The Berlin team logged a handoff at 09:10 local time, and the New York team logged the next one at 03:20 local time. Why does the module ask for every entry in UTC?`,
         options: [
-          { id: 'a', text: 'So all parties use the same clock reference and timezone conversions do not create ambiguity in the chronology.' },
-          { id: 'b', text: 'Because local time is always inaccurate.' },
-          { id: 'c', text: 'So evidence can be destroyed after 24 hours.' },
-          { id: 'd', text: 'Time basis is optional if hashes match.' },
+          { id: 'a', text: `So the entries can be put in the right order without time-zone guesswork.` },
+          { id: 'b', text: `Because local time is never allowed in a custody log or a timeline.` },
+          { id: 'c', text: `Because UTC timestamps make a separate hash check unnecessary.` },
+          { id: 'd', text: `So the custody log can be closed and the evidence released sooner.` },
         ],
         correctId: 'a',
-        feedbackCorrect: `Correct. UTC eliminates timezone ambiguity and ensures the documented sequence is reviewable and defensible across geographic locations.`,
-        feedbackIncorrect: `Local time can be used, but it must be clearly labeled and converted to a consistent basis for the custody ledger.`,
+        feedbackCorrect: `Correct. One labelled clock lets every reader order the events the same way. Here 03:20 in New York is later than 09:10 in Berlin, which is easy to miss in local time.`,
+        feedbackIncorrect: `Local time can be used if it is clearly labelled, and time has nothing to do with hashing or release. UTC is asked for so that entries from different places can be ordered without conversion mistakes.`,
       },
       {
         id: 'm10-q-coc-4',
-        prompt: `An evidence copy is found on unlabelled removable media with no custodian, receipt time, or media identifier. What should an intake officer do?`,
+        prompt: `At intake you find a USB stick holding a copy of the evidence. It has no label, no custodian and no receipt time, but its hash matches the original. What should you do?`,
         options: [
-          { id: 'a', text: 'Accept it because a matching hash proves it is identical to the original.' },
-          { id: 'b', text: 'Destroy it immediately to prevent contamination.' },
-          { id: 'c', text: 'Quarantine it pending provenance review; accept only the logged originals with complete custody.' },
-          { id: 'd', text: 'Merge it with the original evidence package.' },
+          { id: 'a', text: `Accept it into the evidence set, since the matching hash shows it is genuine.` },
+          { id: 'b', text: `Wipe the stick at once so the unlabelled copy cannot contaminate the case.` },
+          { id: 'c', text: `Add it to the original package so that all the copies stay together.` },
+          { id: 'd', text: `Quarantine it, look into its history, and keep using the logged original.` },
         ],
-        correctId: 'c',
-        feedbackCorrect: `Correct. Hash integrity does not repair missing custody records. Quarantine uncontrolled copies to prevent analysis contamination.`,
-        feedbackIncorrect: `A matching hash proves sameness at one point, not provenance or that the copy was never mishandled. Intake authority does not permit destroying potentially reviewable material.`,
+        correctId: 'd',
+        feedbackCorrect: `Correct. A matching hash does not repair missing custody. Keep the copy apart and unused while its history is checked, and rely on the original that has a complete record.`,
+        feedbackIncorrect: `A hash shows the bytes match, not who handled the copy. Accepting or merging it brings an uncontrolled item into the case, and destroying possible evidence is beyond intake authority.`,
       },
     ],
   },
@@ -73,55 +93,55 @@ const MODULE_TEN_QUIZ_BANKS = [
     questions: [
       {
         id: 'm10-q-hash-1',
-        prompt: `A source disk hash and image hash match. What does this prove?`,
+        prompt: `The SHA-256 values of a source disk and of its image are identical. What can you now state?`,
         options: [
-          { id: 'a', text: 'That the image is byte-identical to the source at the recorded moment.' },
-          { id: 'b', text: 'That the image was never mishandled and its custody chain is complete.' },
-          { id: 'c', text: 'That the image can be stored indefinitely without further verification.' },
-          { id: 'd', text: 'That no other copy of the data exists.' },
+          { id: 'a', text: `Everyone who handled the image since acquisition did so correctly.` },
+          { id: 'b', text: `The image will never need to be hashed or checked again later.` },
+          { id: 'c', text: `The image matched the source byte for byte when the hashes were taken.` },
+          { id: 'd', text: `No other copy of this data exists outside the evidence store.` },
         ],
-        correctId: 'a',
-        feedbackCorrect: `Correct. Hash matching confirms integrity at acquisition time. It does not prove later custody, integrity of copies, or absence of other versions.`,
-        feedbackIncorrect: `Hashes are point-in-time integrity checks. They are necessary but not sufficient for chain of custody.`,
+        correctId: 'c',
+        feedbackCorrect: `Correct. A matching hash shows the bytes were identical at that moment. Who handled the image afterwards is a custody question, answered by the custody log.`,
+        feedbackIncorrect: `A hash is a point-in-time integrity check. It says nothing about later handling, future changes, or other copies.`,
       },
       {
         id: 'm10-q-hash-2',
-        prompt: `Two images of the same source have different hashes. What is the FIRST action?`,
+        prompt: `Two images made from the same source disk produce different hashes. What should happen first?`,
         options: [
-          { id: 'a', text: 'Discard both images and start over.' },
-          { id: 'b', text: 'Investigate which image is corrupted and re-verify acquisition controls and custody records.' },
-          { id: 'c', text: 'Accept both as equally valid.' },
-          { id: 'd', text: 'Use the older timestamp as the authoritative version.' },
+          { id: 'a', text: `Stop using both, and recheck the acquisition notes and tools to find the sound copy.` },
+          { id: 'b', text: `Keep the image with the earlier timestamp, since the first copy is the original.` },
+          { id: 'c', text: `Treat both images as valid, since they were made from the same source disk.` },
+          { id: 'd', text: `Delete both images and their notes, then repeat the whole acquisition.` },
         ],
-        correctId: 'b',
-        feedbackCorrect: `Correct. Hash mismatch signals integrity loss or acquisition error. Investigation determines which acquisition was sound and how to proceed.`,
-        feedbackIncorrect: `Different hashes mean at least one image is not byte-identical to the source. The acquisition records and controls reveal why.`,
+        correctId: 'a',
+        feedbackCorrect: `Correct. Different hashes mean at least one copy is not identical to the source. Pause, and use the acquisition records to find out which copy can be trusted and why.`,
+        feedbackIncorrect: `A mismatch means at least one image differs from the source, and timing alone does not tell you which. Deleting the notes also destroys the record you need to work it out.`,
       },
       {
         id: 'm10-q-hash-3',
-        prompt: `A copy of forensic evidence has a matching hash but no receipt signature in the ledger. Is it admissible in a review?`,
+        prompt: `A working copy has a matching hash, but the custody log has no receipt entry for the person who now holds it. How should a reviewer treat the copy?`,
         options: [
-          { id: 'a', text: 'Yes, because the hash matches.' },
-          { id: 'b', text: 'No, because the matching hash provides absolute proof of custody.' },
-          { id: 'c', text: 'Only if the missing receipt is later supplied.' },
-          { id: 'd', text: 'Only after investigating the missing receipt and determining whether the copy is controlled evidence.' },
+          { id: 'a', text: `As controlled evidence, because the matching hash settles custody.` },
+          { id: 'b', text: `As controlled evidence, once the holder writes a receipt dated today.` },
+          { id: 'c', text: `As destroyed evidence that must be removed from the case right away.` },
+          { id: 'd', text: `As uncontrolled until the gap is investigated and its handling explained.` },
         ],
         correctId: 'd',
-        feedbackCorrect: `Correct. Hash alone does not establish chain of custody. A missing receipt requires investigation before accepting the copy as controlled evidence.`,
-        feedbackIncorrect: `Integrity and provenance are separate concerns. Hash matching is necessary but does not substitute for documented custody records.`,
+        feedbackCorrect: `Correct. Integrity and custody are separate questions. A missing receipt is a custody gap that has to be investigated before the copy counts as controlled evidence.`,
+        feedbackIncorrect: `The hash answers only "are the bytes the same?" A receipt written after the fact does not show what happened in the gap, and removing the copy is not the reviewer's call.`,
       },
       {
         id: 'm10-q-hash-4',
-        prompt: `Why should cryptographic hashing be performed on BOTH the original source and the acquired image?`,
+        prompt: `Why do you hash both the original source and the acquired image, instead of only the image?`,
         options: [
-          { id: 'a', text: 'To double the assurance of integrity.' },
-          { id: 'b', text: 'To prove that no data was lost or corrupted during acquisition if the hashes match.' },
-          { id: 'c', text: 'To prevent unauthorized duplication of the evidence.' },
-          { id: 'd', text: 'Because hashing the source alone is insufficient.' },
+          { id: 'a', text: `Two hashes of the image alone would give the same assurance faster.` },
+          { id: 'b', text: `Only comparing the two values shows that the copy matches the source.` },
+          { id: 'c', text: `Hashing the source stops anyone else from copying the evidence.` },
+          { id: 'd', text: `Hashing the source records who handled the disk during acquisition.` },
         ],
         correctId: 'b',
-        feedbackCorrect: `Correct. Hashing both establishes a baseline of what the source contained and verifies the image captured all of it without modification.`,
-        feedbackIncorrect: `Hashing both provides comparison. A match proves the image is a complete, unmodified copy at that moment.`,
+        feedbackCorrect: `Correct. The source hash is the reference value. Only when the image's hash matches it do you know the copy is complete and unchanged.`,
+        feedbackIncorrect: `Hashing the image twice only shows the image did not change between the two checks. A hash neither prevents copying nor records who handled anything.`,
       },
     ],
   },
@@ -131,55 +151,55 @@ const MODULE_TEN_QUIZ_BANKS = [
     questions: [
       {
         id: 'm10-q-corr-1',
-        prompt: `An email attachment arrives at 10:14Z. PowerShell execution occurs at 10:18Z on the same workstation. What is accurate to conclude?`,
+        prompt: `On one workstation, an email attachment is saved at 10:14Z and PowerShell starts at 10:18Z. What can you write in the timeline right now?`,
         options: [
-          { id: 'a', text: 'The attachment caused the execution because they are only 4 minutes apart.' },
-          { id: 'b', text: 'The events are correlated in time and entity, but causation requires evidence connecting the attachment to the process.' },
-          { id: 'c', text: 'The execution is unrelated because timestamps alone prove nothing.' },
-          { id: 'd', text: 'The user intentionally opened the attachment at 10:18Z.' },
+          { id: 'a', text: `The attachment launched PowerShell, since the events are four minutes apart.` },
+          { id: 'b', text: `The events are correlated; a cause needs a link such as process ancestry.` },
+          { id: 'c', text: `The events are unrelated, since timestamps alone never connect events.` },
+          { id: 'd', text: `The user opened the attachment on purpose at 10:18Z to start PowerShell.` },
         ],
         correctId: 'b',
-        feedbackCorrect: `Correct. Time + entity proximity = correlation material. Causation requires a direct evidentiary link (e.g., file open event, process ancestry).`,
-        feedbackIncorrect: `Proximity in time and entity are necessary but not sufficient for causation. You must connect them through observed behavior.`,
+        feedbackCorrect: `Correct. Same host and close timing make the events correlated. To call it cause, you need a link such as PowerShell's parent process or a file-open event.`,
+        feedbackIncorrect: `Closeness in time is a lead, not proof, and it is not proof of the opposite either. Nothing here shows what the user intended. Write the correlation and look for a link.`,
       },
       {
         id: 'm10-q-corr-2',
-        prompt: `Three events have matching identifiers but occur at widely separated times. Can you assume they are part of one causal sequence?`,
+        prompt: `The same account name appears in three events spread across nine days. A teammate wants to call them one attack sequence. What is the right response?`,
         options: [
-          { id: 'a', text: 'Yes, because the identifier proves continuity.' },
-          { id: 'b', text: 'No. Matching identifiers are correlation material; you must validate time continuity and behavior sequence before assuming causation.' },
-          { id: 'c', text: 'Only if a human operator says they are related.' },
-          { id: 'd', text: 'Causation requires only one matching identifier.' },
+          { id: 'a', text: `Agree, because a shared account name shows the events are one sequence.` },
+          { id: 'b', text: `Agree, as long as a senior analyst confirms that they look related.` },
+          { id: 'c', text: `Discard them, because events days apart can never be related.` },
+          { id: 'd', text: `Treat them as correlated, and look for evidence linking each step.` },
         ],
-        correctId: 'b',
-        feedbackCorrect: `Correct. A shared identifier (account, endpoint, process ID) is a correlation signal. Causation requires unbroken behavioral continuity.`,
-        feedbackIncorrect: `Shared identity is useful correlation material, but time gaps or behavioral discontinuity may mean separate incidents or coincidence.`,
+        correctId: 'd',
+        feedbackCorrect: `Correct. A shared account is correlation. With days between the events, you need evidence connecting each step before calling it one sequence.`,
+        feedbackIncorrect: `A matching identifier is a reason to look closer, not proof, and an opinion is not evidence. Events days apart can be related, so do not discard them either.`,
       },
       {
         id: 'm10-q-corr-3',
-        prompt: `A timeline shows Event A at 10:00Z and Event B at 10:15Z on the same host. An analyst assumes A caused B. What is missing?`,
+        prompt: `Event A (10:00Z) and Event B (10:15Z) happened on the same host. An analyst writes "A caused B." Which finding would support that claim?`,
         options: [
-          { id: 'a', text: 'The analyst has sufficient evidence; timing and location are enough.' },
-          { id: 'b', text: 'Evidence of direct causal connection: does A have a child process that leads to B, or do files/network activity link them?' },
-          { id: 'c', text: 'A mathematical proof of causality.' },
-          { id: 'd', text: 'Nothing. Causation is obvious from temporal proximity.' },
+          { id: 'a', text: `A record showing that B's process was started by A's process.` },
+          { id: 'b', text: `A second host where the same two events also happened in order.` },
+          { id: 'c', text: `A note that A came first and happened on the same host as B.` },
+          { id: 'd', text: `A dashboard that shows both events within the same 15 minutes.` },
         ],
-        correctId: 'b',
-        feedbackCorrect: `Correct. Temporal + spatial proximity = correlation. Causation requires demonstration that A's activity directly led to B—not just that A came first.`,
-        feedbackIncorrect: `Correlation is time + entity. Causation requires evidence of direct behavioral connection.`,
+        correctId: 'a',
+        feedbackCorrect: `Correct. Process ancestry, A's process starting B's, is a direct link between the events. Order and timing only show correlation.`,
+        feedbackIncorrect: `Order, timing, and a similar pattern elsewhere are all correlation. Causation needs a direct link, such as a parent-child process record.`,
       },
       {
         id: 'm10-q-corr-4',
-        prompt: `Two events belong to separate approved maintenance tasks but occur during an incident window. Should you separate them from the causal timeline?`,
+        prompt: `Two service restarts fall inside the incident window, and both match an approved change ticket for scheduled maintenance. How should they appear in the timeline?`,
         options: [
-          { id: 'a', text: 'No. Any activity during the incident window is automatically suspicious.' },
-          { id: 'b', text: 'Yes. Approved change control and timing within expected windows support excluding them from incident causality unless they intersect with hostile behavior.' },
-          { id: 'c', text: 'Only if management approves removal.' },
-          { id: 'd', text: 'No. All events must be included regardless of change control status.' },
+          { id: 'a', text: `As part of the attack, since anything in the incident window is suspect.` },
+          { id: 'b', text: `Removed entirely, since approved work has no place in an incident record.` },
+          { id: 'c', text: `As labelled baseline activity, outside the causal chain unless linked.` },
+          { id: 'd', text: `As part of the attack until a manager signs off on removing them.` },
         ],
-        correctId: 'b',
-        feedbackCorrect: `Correct. Approved baseline activity with matching change tickets can be excluded from the causal sequence. Correlation requires distinguishing signal from noise.`,
-        feedbackIncorrect: `Timeline reconstruction separates incident activity from approved baseline. Chronology is more useful and defensible when distractors are clearly marked.`,
+        correctId: 'c',
+        feedbackCorrect: `Correct. Approved, ticketed work is baseline activity. Keep it visible and labelled, but out of the causal chain unless evidence ties it to the hostile activity.`,
+        feedbackIncorrect: `Timing alone does not make activity hostile, and a manager's sign-off is not evidence. Hiding the restarts entirely would also leave a reviewer wondering what they were.`,
       },
     ],
   },
@@ -189,55 +209,55 @@ const MODULE_TEN_QUIZ_BANKS = [
     questions: [
       {
         id: 'm10-q-attack-1',
-        prompt: `The M09 slice shows encryption activity followed by a recovery-service stop. Should those demonstrated behaviors be mapped to ATT&CK?`,
+        prompt: `Your timeline shows files being encrypted on a server and then its backup service being stopped. Which mapping fits the evidence?`,
         options: [
-          { id: 'a', text: 'No. ATT&CK is only for pre-incident planning.' },
-          { id: 'b', text: 'Yes. Map T1486 (Data Encrypted for Impact) and T1489 (Service Stop) because the assigned records show both behaviors.' },
-          { id: 'c', text: 'Yes, and also map initial access and operator identity because ransomware usually has those elements.' },
-          { id: 'd', text: 'Only if management requests ATT&CK mapping.' },
+          { id: 'a', text: `T1486 Data Encrypted for Impact and T1489 Service Stop, nothing more.` },
+          { id: 'b', text: `T1486 and T1489, plus initial access, since ransomware needs a way in.` },
+          { id: 'c', text: `No mapping, because ATT&CK is meant for planning before an incident.` },
+          { id: 'd', text: `Only the Impact tactic name, without naming any technique IDs.` },
         ],
-        correctId: 'b',
-        feedbackCorrect: `Correct. Map only demonstrated techniques. ATT&CK is a framework for organizing observed behavior, not a list of probable next steps.`,
-        feedbackIncorrect: `Do not map techniques you cannot prove. ATT&CK should not fill gaps in the evidence timeline.`,
+        correctId: 'a',
+        feedbackCorrect: `Correct. Both behaviors are shown in your records, so both techniques are supported. Initial access is not shown, so it stays unmapped and listed as unknown.`,
+        feedbackIncorrect: `Map what the records demonstrate, by technique. Encryption and the service stop are shown; how the attacker got in is not, so it cannot be mapped.`,
       },
       {
         id: 'm10-q-attack-2',
-        prompt: `The timeline does not show whether a tool was transferred to the target. How should you handle this in ATT&CK mapping?`,
+        prompt: `A host connected to an unfamiliar IP address, but no record shows any file arriving. How do you handle Ingress Tool Transfer (T1105)?`,
         options: [
-          { id: 'a', text: 'Map T1105 (Ingress Tool Transfer) because a connection was observed.' },
-          { id: 'b', text: 'Do not map T1105 because evidence of file transfer is absent. Note the unknown as a limitation.' },
-          { id: 'c', text: 'Assume tool transfer occurred and map it provisionally.' },
-          { id: 'd', text: 'Decline to use ATT&CK framework because the timeline is incomplete.' },
+          { id: 'a', text: `Map it, since a connection to an unknown address is enough.` },
+          { id: 'b', text: `Map it as provisional, and remove it later if it is disproved.` },
+          { id: 'c', text: `Leave it unmapped, and list the possible transfer as an unknown.` },
+          { id: 'd', text: `Stop using ATT&CK for this case, since the timeline has gaps.` },
         ],
-        correctId: 'b',
-        feedbackCorrect: `Correct. Connection ≠ transfer. Map only demonstrated techniques; note unknowns explicitly.`,
-        feedbackIncorrect: `ATT&CK should organize evidence, not manufacture conclusions. Unproven behavior remains unknown.`,
+        correctId: 'c',
+        feedbackCorrect: `Correct. A connection is not a transfer. Without a record of a file arriving, T1105 is not demonstrated, so record it as an open question.`,
+        feedbackIncorrect: `ATT&CK should label what the evidence shows, not what might have happened. Gaps are normal: keep mapping what is shown and list the rest as unknowns.`,
       },
       {
         id: 'm10-q-attack-3',
-        prompt: `An ATT&CK tactic page shows several techniques relevant to the incident. Should you map all of them?`,
+        prompt: `The ATT&CK page for one tactic lists a dozen techniques, and your evidence demonstrates two of them. What should your mapping include?`,
         options: [
-          { id: 'a', text: 'Yes. Using the full tactic ensures complete coverage.' },
-          { id: 'b', text: 'No. Map only the techniques with direct evidence in the incident timeline. Other techniques remain unmapped and noted as unknowns.' },
-          { id: 'c', text: 'Map the tactic name but skip individual techniques to save time.' },
-          { id: 'd', text: 'Yes, but label unmapped techniques as "possible."' },
+          { id: 'a', text: `All of them, so the mapping gives full coverage of that tactic.` },
+          { id: 'b', text: `The two demonstrated techniques, with other suspicions as unknowns.` },
+          { id: 'c', text: `The tactic name only, to save time choosing individual techniques.` },
+          { id: 'd', text: `All of them, with the ten unproven techniques marked "possible."` },
         ],
         correctId: 'b',
-        feedbackCorrect: `Correct. Selective mapping to evidence is more valuable than comprehensive mapping. Unknowns must be explicit.`,
-        feedbackIncorrect: `Mapping every technique in a tactic adds noise. Focus mapping on what the evidence supports.`,
+        feedbackCorrect: `Correct. Map only what the evidence demonstrates. Anything you suspect but cannot show goes in the unknowns, not the mapping.`,
+        feedbackIncorrect: `Copying a whole tactic adds claims the evidence does not support, even when marked "possible." Map the demonstrated techniques and list suspicions separately.`,
       },
       {
         id: 'm10-q-attack-4',
-        prompt: `The incident response timeline is complete and covers all observables. The ATT&CK mapping is now the full incident record. Is this accurate?`,
+        prompt: `A colleague says that, now the ATT&CK mapping is finished, it can serve as the incident record. What is wrong with that?`,
         options: [
-          { id: 'a', text: 'Yes. ATT&CK mapping summarizes the entire incident.' },
-          { id: 'b', text: 'No. ATT&CK is a framework for categorizing behavior. The incident record must include the original timeline, entities, impact, custody, and uncertainty separately.' },
-          { id: 'c', text: 'Yes, if the ATT&CK mapping uses technical language.' },
-          { id: 'd', text: 'No. ATT&CK is not relevant to incident response.' },
+          { id: 'a', text: `Nothing, because the mapping already summarizes the whole incident.` },
+          { id: 'b', text: `Nothing, as long as the mapping uses the official technique names.` },
+          { id: 'c', text: `ATT&CK has no place in incident response and should be left out.` },
+          { id: 'd', text: `The mapping labels behavior; the timeline, impact, custody and unknowns are still needed.` },
         ],
-        correctId: 'b',
-        feedbackCorrect: `Correct. ATT&CK organizes behavior; it does not replace chronology, scope, impact, or custody documentation.`,
-        feedbackIncorrect: `ATT&CK is a tactical reference, not a replacement for incident-response documentation.`,
+        correctId: 'd',
+        feedbackCorrect: `Correct. ATT&CK organizes behavior you already have evidence for. The case still needs its timeline, affected entities, impact, custody notes and stated uncertainty.`,
+        feedbackIncorrect: `ATT&CK is useful, but it is a set of labels, not the record. The timeline, entities, impact, custody and unknowns must still be written down.`,
       },
     ],
   },
@@ -247,55 +267,55 @@ const MODULE_TEN_QUIZ_BANKS = [
     questions: [
       {
         id: 'm10-q-bound-1',
-        prompt: `You investigated one endpoint and found it compromised. A search across the network found no matches. What should you communicate?`,
+        prompt: `You confirmed one endpoint is compromised. A hash search of the other workstations found no matches, but the servers were not searched. What do you report?`,
         options: [
-          { id: 'a', text: 'The endpoint is compromised and the entire organization is definitely clean.' },
-          { id: 'b', text: 'The endpoint is confirmed compromised. The scoped search found no matches; continue monitoring unobserved segments for indicators.' },
-          { id: 'c', text: 'The endpoint may be compromised and perhaps others are too.' },
-          { id: 'd', text: 'The search was inconclusive and no findings should be reported.' },
+          { id: 'a', text: `The endpoint is compromised, and the rest of the network is clean.` },
+          { id: 'b', text: `The endpoint might be compromised, and others might be as well.` },
+          { id: 'c', text: `Nothing yet, since the search did not cover every system.` },
+          { id: 'd', text: `Endpoint compromised; no workstation matches; servers not searched.` },
         ],
-        correctId: 'b',
-        feedbackCorrect: `Correct. State confirmed scope, search results, and explicitly note what remains unknown or unmonitored.`,
-        feedbackIncorrect: `Avoid both overclaiming certainty and refusing to conclude. State what the evidence shows and what it does not show.`,
+        correctId: 'd',
+        feedbackCorrect: `Correct. State what is confirmed, what the search covered and found, and what was not searched. A clean search covers only what it searched.`,
+        feedbackIncorrect: `Do not stretch a partial search into "clean," and do not hedge a confirmed finding or withhold it. Say what is confirmed, what was searched, and what was not.`,
       },
       {
         id: 'm10-q-bound-2',
-        prompt: `The incident timeline explains the initial compromise but does not show exfiltration or wider lateral movement. How should you frame your confidence?`,
+        prompt: `Your evidence clearly shows how one host was compromised but covers nothing about data leaving the network or other hosts. How do you state your confidence?`,
         options: [
-          { id: 'a', text: 'High confidence in the initial sequence; lateral movement and impact remain unproven by this dataset.' },
-          { id: 'b', text: 'Low confidence because exfiltration was not observed.' },
-          { id: 'c', text: 'Absolute certainty that no exfiltration occurred.' },
-          { id: 'd', text: 'No conclusion is possible without complete data.' },
+          { id: 'a', text: `Low confidence in everything, since no exfiltration was observed.` },
+          { id: 'b', text: `High confidence in the host's sequence; exfiltration and spread not covered.` },
+          { id: 'c', text: `Certain that no data left the network, since none was seen.` },
+          { id: 'd', text: `No conclusion at all, since the data set is incomplete.` },
         ],
-        correctId: 'a',
-        feedbackCorrect: `Correct. Segment confidence: high for proven facts, high-bounded for scoped inference, explicit for unknowns.`,
-        feedbackIncorrect: `You can draw bounded conclusions from partial data. Transparency about evidence gaps enables informed decisions.`,
+        correctId: 'b',
+        feedbackCorrect: `Correct. Be confident where the evidence is strong, and say plainly which questions your data does not cover.`,
+        feedbackIncorrect: `Missing data about one question does not weaken what you proved about another, and "not seen" is not "did not happen." Bound each claim to the data behind it.`,
       },
       {
         id: 'm10-q-bound-3',
-        prompt: `What is the difference between "This host was compromised" and "This host may have been compromised"?`,
+        prompt: `In a report, when should you write "the host was compromised" rather than "the host may have been compromised"?`,
         options: [
-          { id: 'a', text: 'No difference. Both express uncertainty.' },
-          { id: 'b', text: 'The first is supported by evidence; the second is speculation. Use the first only when the evidence base is solid.' },
-          { id: 'c', text: 'The second is more professional.' },
-          { id: 'd', text: 'They are identical in meaning and impact.' },
+          { id: 'a', text: `Always, because firm wording sounds more professional to readers.` },
+          { id: 'b', text: `Whenever the alert came from a high-severity detection rule.` },
+          { id: 'c', text: `Only when the evidence you collected actually shows the compromise.` },
+          { id: 'd', text: `Never, because analysts should hedge every finding they report.` },
         ],
-        correctId: 'b',
-        feedbackCorrect: `Correct. Precision in language reflects precision in evidence. "Was compromised" = proven. "May have been" = suspicious but unproven.`,
-        feedbackIncorrect: `Language precision matters. Unjustified hedging hides evidence; unjustified certainty overstates it.`,
+        correctId: 'c',
+        feedbackCorrect: `Correct. Firm wording is for what the evidence proves; "may have been" marks a lead that is not yet proven.`,
+        feedbackIncorrect: `Wording should match the evidence. An alert's severity is not proof, and hedging a proven finding hides it just as overclaiming overstates it.`,
       },
       {
         id: 'm10-q-bound-4',
-        prompt: `You find evidence of initial compromise and containment. The attacker's original objective remains unknown. Should you report this unknown?`,
+        prompt: `You found how an attacker got in and confirmed containment, but nothing shows what they were after. What do you do with that gap?`,
         options: [
-          { id: 'a', text: 'No. Reporting unknowns makes the response look incomplete.' },
-          { id: 'b', text: 'Yes. Unknown attacker objective is an honest limitation. It bounds your confidence in impact assessment.' },
-          { id: 'c', text: 'Only if management asks.' },
-          { id: 'd', text: 'Assume a likely objective and report it as probable.' },
+          { id: 'a', text: `Report it as an unknown that limits the impact assessment.` },
+          { id: 'b', text: `Leave it out, so the response does not look incomplete.` },
+          { id: 'c', text: `Mention it only if a manager asks about the attacker's goal.` },
+          { id: 'd', text: `Fill in the most common goal for this kind of attack as probable.` },
         ],
-        correctId: 'b',
-        feedbackCorrect: `Correct. Explicit unknowns build trust and shape appropriate response. Do not omit limitations to appear complete.`,
-        feedbackIncorrect: `Acknowledging unknowns is a strength, not a weakness. It shows analytical rigor and bounds the scope of claims.`,
+        correctId: 'a',
+        feedbackCorrect: `Correct. Stating the unknown tells decision-makers how far the findings reach. It is part of an honest, bounded conclusion.`,
+        feedbackIncorrect: `Hiding or guessing a gap makes the report look more certain than the evidence is. Name the unknown and what it limits.`,
       },
     ],
   },
@@ -303,42 +323,190 @@ const MODULE_TEN_QUIZ_BANKS = [
 
 const MODULE_TEN_SOURCES_LIST = [
   {
+    id: 'nist-sp-800-86',
     title: `Guide to Integrating Forensic Techniques into Incident Response (SP 800-86)`,
     org: `NIST`,
     url: `https://csrc.nist.gov/pubs/sp/800/86/final`,
     note: `Authoritative guidance on forensic acquisition, chain of custody, and evidence preservation techniques—directly applicable to both labs in this module.`,
   },
   {
+    id: 'rfc-3227',
     title: `Guidelines for Evidence Collection and Archiving (RFC 3227)`,
     org: `IETF`,
     url: `https://www.rfc-editor.org/rfc/rfc3227`,
     note: `Foundational, widely-cited guidance on evidence collection order, documentation, and chain-of-custody tracking during a security incident.`,
   },
   {
+    id: 'mitre-attack-enterprise',
+    title: `ATT&CK Matrix — Enterprise`,
+    org: `MITRE`,
+    url: `https://attack.mitre.org/matrices/enterprise/`,
+    note: `The full set of tactics and techniques, each with its ID (for example T1486 Data Encrypted for Impact and T1489 Service Stop). Use it to label behavior your evidence demonstrates.`,
+  },
+  {
+    id: 'mitre-attack-ta0001',
     title: `ATT&CK Matrix — Initial Access`,
     org: `MITRE`,
     url: `https://attack.mitre.org/tactics/TA0001/`,
     note: `Framework reference used for disciplined behavior mapping; this module's shared M09 slice does not establish initial access.`,
   },
   {
+    id: 'mitre-attack-ta0002',
     title: `ATT&CK Matrix — Execution`,
     org: `MITRE`,
     url: `https://attack.mitre.org/tactics/TA0002/`,
     note: `Framework reference for behavior mapping; no command-interpreter behavior is claimed unless the assigned evidence supports it.`,
   },
   {
+    id: 'nij-ecsi',
     title: `Electronic Crime Scene Investigation: A Guide for First Responders, Second Edition`,
     org: `National Institute of Justice`,
     url: `https://nij.ojp.gov/library/publications/electronic-crime-scene-investigation-guide-first-responders-second-edition`,
     note: `Practical guidance on recognizing, collecting, packaging, and transporting digital evidence — the physical-handling half of this module's custody lab.`,
   },
   {
+    id: 'comptia-security-plus',
     title: `Security+ (SY0-701) Certification Overview & Objectives Summary`,
     org: `CompTIA`,
     url: `https://www.comptia.org/certifications/security`,
     note: `Supplementary public reference only. The §2 crosswalk is a developer draft pending curriculum, compliance, and faculty review; this study aid is not an approval, affiliation, endorsement, or pass guarantee.`,
   },
 ];
+
+// Lesson reading (2026-12-15): one reading per Learn It idea, in slide order,
+// so the slide previews the idea and the reading teaches it. `lesson` is the
+// curriculum lesson (soc-10-lesson-0N). Paragraphs are split on a blank line;
+// readMore names a MODULE_TEN_SOURCES_LIST id.
+const MODULE_TEN_LESSON_READINGS = [
+  {
+    id: 'm10-reading-01',
+    lesson: 1,
+    icon: 'ri-inbox-archive-line',
+    title: 'Record evidence intake',
+    summary: 'Write down where each item came from and who handled it, then work only on copies.',
+    detail: [
+      `After a host is contained, the incident team often hands the SOC a set of evidence to log: a disk image, exported event logs, registry files, or files recovered from the disk. Evidence intake is the moment that material enters the case record. A reviewer may read your record weeks later, so it has to answer simple questions without you in the room: what is this item, where did it come from, and how did it get here?`,
+      `For every item, record its source (the host, account or system it came from), the acquisition context (how it was copied, with which tool, and whether a write blocker was used), the time on one labelled clock, ideally UTC, and the person who handled it. Collect only what the case assigns to you. Other material stays as background context and is not mixed into the evidence set.`,
+      `Preserve the original and do your analysis on a copy, because simply opening files can change their timestamps. If you transform an item, for example by exporting logs to a spreadsheet or extracting one file from a disk image, record that step too. A reviewer should be able to trace every working copy back to the original.`,
+    ].join('\n\n'),
+    keyTerms: [
+      { term: 'Provenance', definition: 'Where an item came from and how it reached you: its source, the copy method, the time, and the handler.' },
+      { term: 'Write blocker', definition: 'A hardware or software control that lets you read a storage device while blocking any change to it.' },
+      { term: 'UTC', definition: 'Coordinated Universal Time: one shared clock, so teams in different time zones record times the same way.' },
+    ],
+    readMore: 'nist-sp-800-86',
+  },
+  {
+    id: 'm10-reading-02',
+    lesson: 1,
+    icon: 'ri-hashtag',
+    title: 'Protect evidence integrity',
+    summary: 'A hash shows the bytes are unchanged; the custody log shows who held them.',
+    detail: [
+      `A hash is a short fingerprint calculated from a file's contents by an algorithm such as SHA-256. Change even one byte and the hash changes completely. To check an acquisition, you hash the source and the copy (the image). If the two values match, the image is byte-for-byte identical to the source at that moment. If they differ, at least one copy is not identical: stop, recheck the acquisition notes and tools, and find out which copy is sound before anyone relies on it.`,
+      `A hash answers only one question: are the bytes the same? It cannot tell you who held the evidence, where it was kept, or whether it could have been swapped. That is the job of the chain of custody, a log of every handoff that shows who released the item, who received it, the UTC time, the reason, and the condition of the seal on its container.`,
+      `Keep the two questions apart. A copy with a matching hash but a missing custody entry is still uncontrolled: set it aside (quarantine it) and investigate the gap, rather than accepting it or destroying it. In the same way, a complete custody log does not prove the bytes are unchanged; only a hash comparison does that.`,
+    ].join('\n\n'),
+    keyTerms: [
+      { term: 'Hash (SHA-256)', definition: 'A fingerprint of a file\'s contents; any change to the bytes produces a different value.' },
+      { term: 'Chain of custody', definition: 'The record of every person who held the evidence, when, why, and in what condition.' },
+      { term: 'Integrity vs. provenance', definition: 'Integrity asks whether the bytes are unchanged; provenance asks where the item came from and who handled it.' },
+    ],
+    readMore: 'rfc-3227',
+  },
+  {
+    id: 'm10-reading-03',
+    lesson: 2,
+    icon: 'ri-time-line',
+    title: 'Separate fact from cause',
+    summary: 'Build the timeline from verified records, then test each link before calling it a cause.',
+    detail: [
+      `Once the evidence is controlled, you rebuild what happened as a timeline: events placed in order on one labelled time basis, usually UTC, with each line pointing to the record it came from. Start with observed facts, things a record shows directly, such as "outlook.exe saved invoice.zip to the Downloads folder at 10:02Z."`,
+      `Next, look for relationships. Two events that share a host or account and happen close together are correlated: they might be connected. That is a lead, not a conclusion. Causation means one event led to the other, and it needs its own evidence, for example process ancestry (the second process was started by the first, its parent), a file-open event that links them, or network activity that ties them together. Without such a link, write "correlated; cause not shown." The same account name appearing in events days apart is also only correlation until something connects them.`,
+      `Some activity in the window is normal. Work done under an approved change ticket, such as scheduled maintenance, is baseline activity: label it, and keep it out of the causal chain unless the evidence shows it touching the hostile activity. Where a step cannot be seen in the records, write it down as an unknown instead of filling the gap with what usually happens.`,
+    ].join('\n\n'),
+    keyTerms: [
+      { term: 'Correlation', definition: 'Events that share an entity or time window and may be related.' },
+      { term: 'Causation', definition: 'Evidence that one event directly led to another.' },
+      { term: 'Process ancestry', definition: 'The parent-child chain that shows which process started which.' },
+    ],
+    readMore: 'nist-sp-800-86',
+  },
+  {
+    id: 'm10-reading-04',
+    lesson: 2,
+    icon: 'ri-node-tree',
+    title: 'Map demonstrated actions',
+    summary: 'Use MITRE ATT&CK to name the behavior your evidence shows, and leave the rest unmapped.',
+    detail: [
+      `MITRE ATT&CK is a public knowledge base of attacker behavior. Tactics are the attacker's goals, such as Execution or Impact. Techniques are the ways those goals are reached, and each one has an ID: for example, T1486 is Data Encrypted for Impact and T1489 is Service Stop. Mapping your findings to ATT&CK gives every reader the same vocabulary for what happened.`,
+      `Map a technique only when a record in your timeline demonstrates it. If the evidence shows files being encrypted and then a recovery service being stopped, T1486 and T1489 are supported. If you see a network connection but no file arriving, do not map Ingress Tool Transfer (T1105): a connection is not a transfer. Do not copy every technique listed under a tactic, and do not add initial access or an operator just because ransomware cases often include them. Each unproven stage stays unmapped and goes on the list of unknowns.`,
+      `ATT&CK organizes behavior; it is not the incident record. The case still needs the timeline, the affected entities, the impact, the custody notes and the stated uncertainty. Treat the mapping as a label on evidence you already have, never as a source of new facts.`,
+    ].join('\n\n'),
+    keyTerms: [
+      { term: 'Tactic', definition: 'The attacker\'s goal at a stage, such as Execution or Impact.' },
+      { term: 'Technique', definition: 'How a goal is achieved, with an ID such as T1486.' },
+      { term: 'Demonstrated', definition: 'Shown by a record in your own evidence, not inferred from a typical attack.' },
+    ],
+    readMore: 'mitre-attack-enterprise',
+  },
+  {
+    id: 'm10-reading-05',
+    lesson: 1,
+    icon: 'ri-user-shared-line',
+    title: 'Escalate specialist work',
+    summary: 'Say what is confirmed and what is not known, and route deeper analysis to the right specialist.',
+    detail: [
+      `SOC analysts handle incident evidence, but full digital forensics, such as memory analysis, malware reverse engineering or recovering data from damaged disks, usually belongs to trained specialists with the right tools and authority. Your job is to make that handoff easy: record what was acquired, what is still missing, and the question the specialist needs to answer. Then route the request to a named owner, such as the digital forensics team or the incident lead, instead of attempting work beyond your training.`,
+      `Write your conclusions with their limits. Separate three levels: confirmed (the evidence shows it), not observed in what you searched (for example, "a hash search of the other workstations found no matches"), and unknown (your data does not cover it, such as how the attacker first got in). A clean search covers only what it searched, so never turn it into "the whole network is clean."`,
+      `Choose words that match the evidence. "The host was compromised" is a claim you must be able to prove; "the host may have been compromised" marks a lead that is not yet proven. Reporting an unknown, such as the attacker's goal, is not a weakness. It tells decision-makers how far your findings can be trusted.`,
+    ].join('\n\n'),
+    keyTerms: [
+      { term: 'Bounded conclusion', definition: 'A finding stated together with the scope it covers and the gaps it does not.' },
+      { term: 'Specialist handoff', definition: 'A request naming what was collected, what remains, and the question to answer.' },
+    ],
+    readMore: 'nist-sp-800-86',
+  },
+  {
+    id: 'm10-reading-06',
+    lesson: 1,
+    icon: 'ri-archive-line',
+    title: 'Preserve under hold',
+    summary: 'Keep originals intact under legal hold, and record failed collections as openly as successful ones.',
+    detail: [
+      `A legal hold (also called a litigation hold) is an instruction, usually from legal counsel, to keep all information that may be relevant to a matter and to suspend normal deletion. While a case is under legal hold, the originals must be kept, even if storage is tight or the routine retention period ends. You do not decide on your own what can be thrown away.`,
+      `Package the items the case requires together with their context: the source, how and when each item was acquired, its hash, and its custody record. Some evidence disappears quickly. Guidance such as RFC 3227 recommends collecting from the most volatile sources first, such as memory and running processes, before disks and archived data, because a reboot or shutdown erases what existed only in memory.`,
+      `Sometimes a collection fails: a memory capture crashes, a log has already rolled over, or a disk cannot be read. Record that failure with the time, the reason and who attempted it. Leaving it out silently makes the evidence set look more complete than it is, and a reviewer may later assume something was checked when it was not.`,
+    ].join('\n\n'),
+    keyTerms: [
+      { term: 'Legal hold', definition: 'An instruction to preserve relevant information and pause normal deletion.' },
+      { term: 'Order of volatility', definition: 'Collecting the most short-lived evidence, such as memory, before longer-lasting evidence, such as disks.' },
+    ],
+    readMore: 'rfc-3227',
+  },
+];
+
+function moduleTenLessonReadings() {
+  const sources = Object.fromEntries(MODULE_TEN_SOURCES_LIST.map((source) => [source.id, source]));
+  return `<section class="m10-readings" id="m10-readings" aria-labelledby="m10-readings-title">
+    <p class="m10-kicker mf-kicker">Lesson reading</p>
+    <h3 class="m10-readings-title" id="m10-readings-title">Read each idea in full</h3>
+    <p class="m10-readings-intro">The slides above preview ${MODULE_TEN_LESSON_READINGS.length} ideas. Open each reading below, in order, before you start the Guided Lab.</p>
+    <div class="mf-lesson-grid">
+      ${MODULE_TEN_LESSON_READINGS.map((reading, index) => {
+        const source = sources[reading.readMore];
+        return `<details class="mf-lesson m10-reading" id="${esc(reading.id)}">
+          <summary><span class="mf-lesson-number">${String(index + 1).padStart(2, '0')}</span><span class="mf-lesson-icon"><i class="${esc(reading.icon)}" aria-hidden="true"></i></span><span class="mf-lesson-title"><strong>${esc(reading.title)}</strong><small>Lesson ${reading.lesson} · ${esc(reading.summary)}</small></span><i class="ri-arrow-down-s-line mf-chevron" aria-hidden="true"></i></summary>
+          <div class="mf-lesson-body m10-reading-body">
+            ${String(reading.detail).split(/\n\s*\n/).map((para) => `<p class="m10-reading-para">${esc(para)}</p>`).join('')}
+            ${reading.keyTerms?.length ? `<div class="m10-key-terms"><p class="m10-key-terms-label">Key terms</p><dl>${reading.keyTerms.map((item) => `<div><dt>${esc(item.term)}</dt><dd>${esc(item.definition)}</dd></div>`).join('')}</dl></div>` : ''}
+            ${source ? `<p class="m10-read-more"><a href="${esc(source.url)}" target="_blank" rel="noopener">Read more: ${esc(source.title)} (${esc(source.org)}) <i class="ri-external-link-line" aria-hidden="true"></i></a></p>` : ''}
+          </div>
+        </details>`;
+      }).join('')}
+    </div>
+  </section>`;
+}
 
 // Standard ITSM Incident Ticket (docs/specs/MODULE_STANDARD.md §7.2) for the
 // Assessment Lab's Prove It submission. Authored from the imported
@@ -518,6 +686,9 @@ function moduleTenReopenAssessment() {
 function moduleTenLoad(user) {
   if (moduleTenUser?.email !== user?.email) { moduleTenQuizForceRetake = false; moduleTenLearnViewed = null; }
   moduleTenUser = user;
+  moduleTenLearnPracticeState = LabRuntime.loadCaseState(MODULE_TEN_LEARN_PRACTICE_ID, 'soc-10', user, { answers: {}, checks: {} });
+  if (!moduleTenLearnPracticeState.answers || typeof moduleTenLearnPracticeState.answers !== 'object') moduleTenLearnPracticeState.answers = {};
+  if (!moduleTenLearnPracticeState.checks || typeof moduleTenLearnPracticeState.checks !== 'object') moduleTenLearnPracticeState.checks = {};
   moduleTenGuidedState = LabRuntime.loadCaseState(MODULE_TEN_GUIDED_LAB_ID, 'soc-10', user, MODULE_TEN_GUIDED_DEFAULT_STATE);
   if (moduleTenGuidedState.practiceComplete === true && !moduleTenGuidedState.caseRecord?.submitted) { moduleTenGuidedState.caseRecord.submitted = true; moduleTenGuidedState.caseRecord.submittedAt ||= new Date().toISOString(); }
   moduleTenGuidedEvidenceState = SocM10AssessmentState.load(user, MODULE_TEN_GUIDED_FIXTURE);
@@ -1019,10 +1190,11 @@ function moduleTenCaseTicket() {
     submitAttr: 'data-m10-submit-case',
     panelId: 'm10-case-panel',
     reviewStatus: moduleTenCaseReviewStatus(),
+    beforeSubmitNote: "Check your answers first. Once you submit, you can't change the ticket until your instructor reviews it.",
     redoRequested: moduleTenCaseRedoRequested(),
     redoHtml: moduleTenCaseRedoFeedback(),
     showMissing: moduleTenAssessmentState.showMissing === true,
-    lockedMessage: 'Module 10 completion stays pending until your instructor approves the submission.',
+    lockedMessage: 'Your ticket is waiting for instructor review. You cannot change it while it is under review. If your instructor sends it back, update and resubmit it.',
   })}`;
 }
 
@@ -1200,6 +1372,29 @@ function moduleTenScenarioLoops() {
   </div>`;
 }
 
+function moduleTenLearnPracticePanel() {
+  const s = moduleTenLearnPracticeState || { answers: {}, checks: {} };
+  return `<section class="m10-formative-practice" id="m10-learn-evidence-practice" aria-labelledby="m10-learn-practice-title"><p class="m10-kicker">Learn It · formative practice</p><h3 id="m10-learn-practice-title">Handle evidence with a bounded claim</h3><p>Choose the best response in each synthetic scenario. This practice is independent of both labs; passed questions stay passed when you reset unfinished work.</p>${MODULE_TEN_LEARN_PRACTICE.map((q, i) => `<fieldset><legend>${i + 1}. ${esc(q.prompt)}</legend>${q.options.map((o, j) => `<label><input type="radio" name="m10e-${q.id}" value="${j}" data-m10e-answer="${q.id}" ${Number(s.answers[q.id]) === j ? 'checked' : ''}${moduleTenLearnPracticeChecking ? ' disabled' : ''}> ${esc(o)}</label>`).join('')}${s.checks[q.id] ? `<p role="${s.checks[q.id].ok ? 'status' : 'alert'}">${esc(s.checks[q.id].ok ? `Correct. ${q.explanation}` : 'Not quite. Re-read the evidence described in the scenario and try again.')}</p>` : ''}</fieldset>`).join('')}<button type="button" data-m10e-check${moduleTenLearnPracticeChecking ? ' disabled' : ''}>Check answers</button><button type="button" data-m10e-reset${moduleTenLearnPracticeChecking ? ' disabled' : ''}>Reset unfinished practice</button>${moduleTenLearnPracticeNote ? `<p role="status">${esc(moduleTenLearnPracticeNote)}</p>` : ''}</section>`;
+}
+function moduleTenLearnPracticeSave(done) { try { LabRuntime.saveCaseState(MODULE_TEN_LEARN_PRACTICE_ID, 'soc-10', moduleTenUser, moduleTenLearnPracticeState, { onResult: done }); } catch (_) { if (done) done(false); } }
+async function moduleTenLearnPracticeReset() {
+  try { await LabRuntime.flushAllCaseStateWrites(); } catch (_) { return false; }
+  const before = JSON.parse(JSON.stringify(moduleTenLearnPracticeState));
+  const keep = MODULE_TEN_LEARN_PRACTICE.filter((q) => moduleTenLearnPracticeState.checks[q.id]?.ok).map((q) => q.id);
+  moduleTenLearnPracticeState.answers = Object.fromEntries(keep.filter((id) => moduleTenLearnPracticeState.answers[id] !== undefined).map((id) => [id, moduleTenLearnPracticeState.answers[id]]));
+  moduleTenLearnPracticeState.checks = Object.fromEntries(keep.map((id) => [id, moduleTenLearnPracticeState.checks[id]]));
+  const restore = () => { moduleTenLearnPracticeState = before; };
+  try { const result = await new Promise((resolve) => moduleTenLearnPracticeSave(resolve)); if (result !== true) { restore(); try { moduleTenLearnPracticeSave(); } catch (_) {} return false; } return true; } catch (_) { restore(); try { moduleTenLearnPracticeSave(); } catch (_) {} return false; }
+}
+function moduleTenWireLearnPractice() {
+  const root = document.getElementById('m10-learn-evidence-practice'); if (!root || root.dataset.wired) return; root.dataset.wired = 'true';
+  root.addEventListener('change', (event) => { const input = event.target.closest('[data-m10e-answer]'); if (!input || moduleTenLearnPracticeChecking) return; moduleTenLearnPracticeState.answers[input.dataset.m10eAnswer] = Number(input.value); delete moduleTenLearnPracticeState.checks[input.dataset.m10eAnswer]; moduleTenLearnPracticeSave(); });
+  root.addEventListener('click', async (event) => {
+    if (event.target.closest('[data-m10e-reset]')) { if (moduleTenLearnPracticeChecking) return; const trigger = event.target.closest('[data-m10e-reset]'); const backdrop = document.createElement('div'); backdrop.className = 'm01-reset-backdrop'; backdrop.innerHTML = '<div class="m01-reset-dialog" role="dialog" aria-modal="true" aria-labelledby="m10e-reset-title"><h3 id="m10e-reset-title">Reset unfinished practice?</h3><p>Passed questions stay complete; unfinished answers and feedback are cleared.</p><button type="button" data-m10e-confirm>Reset practice</button><button type="button" data-m10e-cancel>Cancel</button></div>'; let busy = false; let layer; const close = () => { if (busy) return; backdrop.remove(); layer?.close(false); trigger.focus(); }; backdrop.addEventListener('click', async (e) => { if (e.target.closest('[data-m10e-cancel]') || e.target === backdrop) return close(); if (!e.target.closest('[data-m10e-confirm]') || busy) return; busy = true; const ok = await moduleTenLearnPracticeReset(); busy = false; close(); moduleTenLearnPracticeNote = ok ? 'Practice reset.' : 'Reset could not be saved; your earlier work was restored.'; root.outerHTML = moduleTenLearnPracticePanel(); moduleTenWireLearnPractice(); }); document.body.appendChild(backdrop); layer = MntModal.open(backdrop.querySelector('[role="dialog"]'), { onEscape: close, initialFocus: backdrop.querySelector('[data-m10e-cancel]'), restoreFocus: null }); return; }
+    if (!event.target.closest('[data-m10e-check]') || moduleTenLearnPracticeChecking) return; const missing = MODULE_TEN_LEARN_PRACTICE.some((q) => moduleTenLearnPracticeState.answers[q.id] === undefined); if (missing) { moduleTenLearnPracticeNote = 'Answer every question before checking.'; root.outerHTML = moduleTenLearnPracticePanel(); moduleTenWireLearnPractice(); return; } moduleTenLearnPracticeChecking = true; const before = JSON.parse(JSON.stringify(moduleTenLearnPracticeState)); moduleTenLearnPracticeState.checks = Object.fromEntries(MODULE_TEN_LEARN_PRACTICE.map((q) => [q.id, { ok: Number(moduleTenLearnPracticeState.answers[q.id]) === q.correct }])); let result; try { result = await new Promise((resolve) => moduleTenLearnPracticeSave(resolve)); await LabRuntime.flushAllCaseStateWrites(); } catch (_) { result = false; } if (result !== true) { moduleTenLearnPracticeState = before; moduleTenLearnPracticeNote = 'Your answers were kept, but the check could not be saved. Try again.'; } else moduleTenLearnPracticeNote = ''; moduleTenLearnPracticeChecking = false; root.outerHTML = moduleTenLearnPracticePanel(); moduleTenWireLearnPractice();
+  });
+}
+
 function moduleTenVideoScript() {
   return '';
 }
@@ -1242,6 +1437,8 @@ function viewModuleTen(user, program) {
         <summary class="m10-section"><div class="m10-section-heading mf-section-heading"><span class="m10-section-badge mf-section-badge">1</span><div><p class="m10-kicker mf-kicker">Learn It</p><h2 id="m10-lecture">Evidence acquisition, custody, timeline reconstruction, and bounded conclusions</h2></div><span class="mf-section-toggle" aria-hidden="true"><i class="ri-arrow-down-s-line"></i></span></div></summary>
         <div class="m10-section-body mf-section-body">
           ${moduleTenLearnItHtml()}
+          ${moduleTenLessonReadings()}
+          ${moduleTenLearnPracticePanel()}
           <details class="m10-deep-dive mf-deep-dive"><summary>Deep Dive · evidence guide and reference notes</summary>
           <section class="m10-boundary"><i class="ri-lock-2-line" aria-hidden="true"></i><p><strong>Bounded practice:</strong> this is incident evidence handling and case documentation, not a full digital-forensics program. Acquisition and specialist examination remain with authorized specialists; each exercise contains only its assigned synthetic case dataset.</p></section>
           ${moduleTenScenarioLoops()}
@@ -1307,6 +1504,7 @@ function moduleTenScoreQuiz() {
 
 function wireModuleTen() {
   moduleTenWireLearnIt();
+  moduleTenWireLearnPractice();
   // Review mode toggle wiring
   const reviewToggle = document.querySelector('[data-mnav-review-toggle]');
   if (reviewToggle) {

@@ -505,5 +505,6 @@ const AcademyOrientation = (() => {
     return buildSteps(ctx).map((s) => ({ id: s.id, hash: s.hash, selectors: s.selectors || [], advance: s.advance, dim: s.dim !== false }));
   }
 
-  return { onRouteRendered, isOpen, close, stepTargets };
+  // Shared with instructor-help.js, which reuses this card and its placement.
+  return { onRouteRendered, isOpen, close, stepTargets, positionCard };
 })();

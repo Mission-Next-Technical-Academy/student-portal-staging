@@ -17,43 +17,6 @@ const MODULE_ONE_DEPARTMENT_BOUNCE_THRESHOLD = 40;
 // answer key for 'lab-soc-escalation' is loaded under this version.
 const MODULE_ONE_PROVE_RUBRIC_VERSION = 'soc-m01-prove-v1';
 
-/* Module-level assessment bank. selectQuizQuestions() returns wrappers shaped
- * { conceptId, conceptTitle, question, shuffledOptions, correctIndex } — the
- * question fields are deliberately read from entry.question and options from
- * entry.shuffledOptions below. */
-const MODULE_ONE_QUIZ_BANKS = [
-  {
-    conceptId: 'soc-protection', conceptTitle: 'What a SOC protects', questions: [
-      { id: 'm01-q-protect-1', prompt: 'A SOC analyst receives a signal that a customer-data store was accessed from an unmanaged device. Which question should anchor the first review?', options: [{ id: 'a', text: 'What evidence shows who accessed it, what they did, and whether the access was expected?' }, { id: 'b', text: 'Which team can close the alert fastest?' }, { id: 'c', text: 'Can the device be deleted immediately?' }, { id: 'd', text: 'Was the event generated during office hours?' }], correctId: 'a', feedbackCorrect: 'Correct. Start with identity, activity, expectation, and impact evidence before choosing a response.', feedbackIncorrect: 'Begin with evidence about who acted, what happened, whether it was expected, and what could be affected.' },
-      { id: 'm01-q-protect-2', prompt: 'Which statement best describes confidentiality, integrity, and availability in a SOC context?', options: [{ id: 'a', text: 'They describe protecting information from improper disclosure, improper change, and loss of access.' }, { id: 'b', text: 'They are three names for the incident queue.' }, { id: 'c', text: 'They only apply to physical security.' }, { id: 'd', text: 'They mean every alert must be treated as a breach.' }], correctId: 'a', feedbackCorrect: 'Correct. CIA frames the security property that may be at risk and helps analysts explain impact.', feedbackIncorrect: 'CIA means confidentiality, integrity, and availability: disclosure, change, and access are the three protection concerns.' },
-    ],
-  },
-  {
-    conceptId: 'soc-vocabulary', conceptTitle: 'Events, alerts, and incidents', questions: [
-      { id: 'm01-q-vocab-1', prompt: 'A login record shows one successful authentication. What is it before additional correlation?', options: [{ id: 'a', text: 'An event: a recorded activity that may or may not matter.' }, { id: 'b', text: 'A confirmed incident.' }, { id: 'c', text: 'A response action.' }, { id: 'd', text: 'A case closure.' }], correctId: 'a', feedbackCorrect: 'Correct. An event is a recorded occurrence; context may later turn it into an alert or incident.', feedbackIncorrect: 'A single recorded occurrence is an event. Analysts add context before deciding whether it deserves an alert or incident.' },
-      { id: 'm01-q-vocab-2', prompt: 'Several correlated signals indicate an account takeover and potential data access. What makes this an incident candidate?', options: [{ id: 'a', text: 'The combined evidence suggests a security-impacting situation that needs coordinated handling.' }, { id: 'b', text: 'Every event automatically becomes an incident.' }, { id: 'c', text: 'The alert has a red icon.' }, { id: 'd', text: 'The analyst has not yet reviewed the evidence.' }], correctId: 'a', feedbackCorrect: 'Correct. An incident is a coordinated security situation supported by evidence, scope, and impact.', feedbackIncorrect: 'An incident candidate needs correlated evidence that points to security impact or required coordinated response.' },
-    ],
-  },
-  {
-    conceptId: 'soc-triage', conceptTitle: 'Evidence-first triage', questions: [
-      { id: 'm01-q-triage-1', prompt: 'What is the best next step after an alert arrives with a suspicious hostname but no other context?', options: [{ id: 'a', text: 'Enrich it with identity, endpoint, network, and timing evidence before assigning a final disposition.' }, { id: 'b', text: 'Escalate it as confirmed compromise immediately.' }, { id: 'c', text: 'Dismiss it because one hostname is never useful.' }, { id: 'd', text: 'Take a disruptive action to preserve evidence.' }], correctId: 'a', feedbackCorrect: 'Correct. Enrichment converts a weak signal into a bounded evidence-based decision.', feedbackIncorrect: 'A hostname alone is weak. Add independent context before deciding severity, scope, or response.' },
-      { id: 'm01-q-triage-2', prompt: 'Which triage note is strongest?', options: [{ id: 'a', text: 'It names the observed facts, uncertainty, affected scope, decision, owner, and next verification step.' }, { id: 'b', text: 'Looks bad; investigate more.' }, { id: 'c', text: 'Closed because the alert was old.' }, { id: 'd', text: 'Probably malicious; no evidence attached.' }], correctId: 'a', feedbackCorrect: 'Correct. A useful note lets another analyst reproduce the reasoning and continue the work.', feedbackIncorrect: 'A defensible note records facts, uncertainty, scope, decision, ownership, and a verifiable next step.' },
-    ],
-  },
-  {
-    conceptId: 'soc-escalation', conceptTitle: 'Severity, priority, and boundaries', questions: [
-      { id: 'm01-q-escalate-1', prompt: 'A high-severity alert affects one test device, while a medium-severity identity signal affects a production administrator. What should influence priority most?', options: [{ id: 'a', text: 'Context such as affected asset, exposure, confidence, scope, and response urgency—not severity alone.' }, { id: 'b', text: 'The alert with the highest numeric label every time.' }, { id: 'c', text: 'Which case has the shortest title.' }, { id: 'd', text: 'The order in which alerts arrived, regardless of impact.' }], correctId: 'a', feedbackCorrect: 'Correct. Priority is a contextual decision that combines severity with impact, confidence, exposure, and time sensitivity.', feedbackIncorrect: 'Severity is an input, not the whole decision. Use asset, scope, confidence, exposure, and urgency.' },
-      { id: 'm01-q-escalate-2', prompt: 'When should a new analyst escalate?', options: [{ id: 'a', text: 'When evidence, impact, uncertainty, or required action exceeds their role boundary or playbook authority.' }, { id: 'b', text: 'Only after taking every response action themselves.' }, { id: 'c', text: 'Whenever a record contains an IP address.' }, { id: 'd', text: 'Never; escalation means the analyst failed.' }], correctId: 'a', feedbackCorrect: 'Correct. Escalation is a controlled handoff when the evidence or authority boundary calls for another owner.', feedbackIncorrect: 'Escalate when the evidence, impact, uncertainty, or action exceeds your assigned authority or playbook.' },
-    ],
-  },
-  {
-    conceptId: 'soc-lifecycle', conceptTitle: 'Response lifecycle', questions: [
-      { id: 'm01-q-lifecycle-1', prompt: 'Where does alert triage fit most directly in the response lifecycle?', options: [{ id: 'a', text: 'Detect and analyze: establish whether the signal represents a security situation and what scope is supported.' }, { id: 'b', text: 'Recovery only, after all systems are restored.' }, { id: 'c', text: 'Lessons learned only.' }, { id: 'd', text: 'It does not fit a lifecycle.' }], correctId: 'a', feedbackCorrect: 'Correct. Triage is primarily detect-and-analyze work that informs containment and later phases.', feedbackIncorrect: 'Triage belongs mainly to detect and analyze, where analysts validate signals and define supported scope.' },
-      { id: 'm01-q-lifecycle-2', prompt: 'What is the best reason to document a verification step before closing a case?', options: [{ id: 'a', text: 'Closure should be based on evidence that the risk is addressed or bounded, not just that an action was attempted.' }, { id: 'b', text: 'Documentation replaces technical validation.' }, { id: 'c', text: 'A case can only close when every alert is deleted.' }, { id: 'd', text: 'Verification is only for auditors and never helps responders.' }], correctId: 'a', feedbackCorrect: 'Correct. Verification makes closure accountable and gives the next analyst a reproducible basis for trust.', feedbackIncorrect: 'An attempted action is not proof of risk reduction. Record how the result will be checked before closure.' },
-    ],
-  },
-];
-
 const MODULE_ONE_SOURCES = [
   { title: 'Computer Security Incident Handling Guide (SP 800-61 Rev. 3)', org: 'NIST', url: 'https://csrc.nist.gov/pubs/sp/800/61/r3/final', note: 'Incident response preparation, detection, analysis, response, and improvement.' },
   { title: 'Cybersecurity Framework 2.0', org: 'NIST', url: 'https://www.nist.gov/cyberframework', note: 'A common vocabulary for managing cybersecurity risk and outcomes.' },
@@ -110,12 +73,6 @@ let moduleOneState = null;
 let moduleOneLearnView = null;
 let moduleOneUser = null;
 let moduleOneJustCorrect = '';
-let moduleOneQuizState = null;
-// True once the learner explicitly asks to retake a knowledge check that
-// this browser has no real local answers for but that reads complete from a
-// remote/admin source (see moduleOneQuizPanel()). Reset on every fresh load
-// so it never carries over to a different account/session.
-let moduleOneQuizForceRetake = false;
 // Set when Submit Lab is pressed with items still missing, so the list is
 // called out rather than the button silently refusing.
 let moduleOneProveItShowMissing = false;
@@ -288,21 +245,6 @@ function moduleOneLoad(user) {
   // coarse lab-only check. Do not manufacture the missing lesson, quiz, or
   // Lab 2 evidence from that record: the page must never show work complete
   // merely because another layer has a stale summary badge.
-  if (!moduleOneQuizState || moduleOneQuizState.userKey !== user.email) {
-    moduleOneQuizForceRetake = false;
-    const savedQuiz = moduleOneState.quiz;
-    const selection = savedQuiz.selectedQuestions?.length
-      ? { selectedQuestions: savedQuiz.selectedQuestions, questionsByAnswer: savedQuiz.questionsByAnswer || {} }
-      : selectQuizQuestions(MODULE_ONE_QUIZ_BANKS, { previousQuestionIds: [], shuffleOptions: true });
-    moduleOneQuizState = {
-      userKey: user.email,
-      selectedQuestions: selection.selectedQuestions,
-      questionsByAnswer: selection.questionsByAnswer,
-      answers: savedQuiz.answers || {},
-      scored: Boolean(savedQuiz.scored), attempts: Number(savedQuiz.attempts || 0), score: Number(savedQuiz.score || 0),
-      bestScore: Number(savedQuiz.bestScore || 0), feedback: savedQuiz.feedback || [], passed: Boolean(savedQuiz.passed),
-    };
-  }
   const coachComplete = new URLSearchParams(location.search).get('coachComplete');
   if (coachComplete === 'm01-setup') {
     moduleOneState.workspaceSetupComplete = true;
@@ -315,6 +257,267 @@ function moduleOneLoad(user) {
   }
   if (typeof markModuleContentOpened === 'function') markModuleContentOpened(user, 'soc-analyst', 'soc-01');
   return moduleOneState;
+}
+
+// Learners with saved answers keep the exact version they started. These are
+// the original lesson checks from master before the 2026-12-15 content rewrite.
+const MODULE_ONE_LEGACY_LESSON_QUESTIONS = {
+  1: [
+    {"id":"l1-q1","prompt":"Which of these scenarios best demonstrates a threat to confidentiality?","options":[{"id":"a","text":"A server crashes and takes an hour to restart."},{"id":"b","text":"An unauthorized person reads sensitive financial reports in a shared folder."},{"id":"c","text":"A hard drive fails and must be replaced."}],"correctId":"b","feedbackCorrect":"Confidentiality means only the right people can access information. Unauthorized access violates confidentiality.","feedbackIncorrect":"Confidentiality is about unauthorized access to information. Look for a scenario where someone reads or sees something they should not."},
+    {"id":"l1-q2","prompt":"If an attacker changes employee salary records in a payroll system without permission, which protection has been violated?","options":[{"id":"a","text":"Confidentiality"},{"id":"b","text":"Integrity"},{"id":"c","text":"Availability"}],"correctId":"b","feedbackCorrect":"Integrity means data is accurate and trustworthy. Unauthorized changes violate integrity.","feedbackIncorrect":"Integrity means you can trust data to be accurate and unaltered. Unauthorized modification breaks that trust."},
+    {"id":"l1-q3","prompt":"A ransomware attack encrypts the company email servers. Employees cannot access their mail for three days. What is most affected?","options":[{"id":"a","text":"Confidentiality"},{"id":"b","text":"Integrity"},{"id":"c","text":"Availability"}],"correctId":"c","feedbackCorrect":"Availability means systems work when needed. An encryption attack prevents access and use, affecting availability.","feedbackIncorrect":"When services or data cannot be used or accessed, availability is at risk. Unavailable systems harm operations."},
+    {"id":"l1-q4","prompt":"In the Mission Next Labs sign-in scenario, which of the three protections should the SOC team be most concerned about?","options":[{"id":"a","text":"Confidentiality — the attacker might read j.santos' email."},{"id":"b","text":"Integrity — the attacker might change j.santos' permissions."},{"id":"c","text":"All three — the attacker has access to j.santos' account and can do anything an employee can do."}],"correctId":"c","feedbackCorrect":"A compromised account is a critical risk to all three protections. The attacker can read, modify, and interfere with operations.","feedbackIncorrect":"A single compromised account threatens all three CIA protections. The attacker now acts as the legitimate user."}
+  ],
+  2: [
+    {"id":"l2-q1","prompt":"What is the primary purpose of a SOC?","options":[{"id":"a","text":"To operate security tools and generate reports."},{"id":"b","text":"To monitor for threats, detect suspicious activity, investigate, and coordinate response."},{"id":"c","text":"To approve or deny all user access requests."}],"correctId":"b","feedbackCorrect":"A SOC watches security signals continuously and acts on them. Its job is to detect and respond, not just operate tools.","feedbackIncorrect":"The core purpose of a SOC is the function: continuous monitoring, detection, investigation, and coordinated response to threats."},
+    {"id":"l2-q2","prompt":"If Mission Next Labs' SIEM generates an alert every time a user fails to sign in once, what problem would the SOC face?","options":[{"id":"a","text":"Too many alerts, making it hard to find the real threats (false positive overload)."},{"id":"b","text":"Not enough alerts to catch attacks."},{"id":"c","text":"The SIEM would run out of storage."}],"correctId":"a","feedbackCorrect":"Alert fatigue from too many low-quality alerts makes it hard for analysts to focus on real threats. A good SIEM rule is specific enough to catch real patterns but not so broad that it floods the queue.","feedbackIncorrect":"Too many alerts that are not real threats overwhelm analysts and make them miss actual security problems. This is called false positive overload."},
+    {"id":"l2-q3","prompt":"Which of these is most likely a SOC responsibility in a typical organization?","options":[{"id":"a","text":"Installing patches on all servers."},{"id":"b","text":"Reading alerts, deciding if they represent real threats, and handing off confirmed incidents to response teams."},{"id":"c","text":"Approving hardware purchases."}],"correctId":"b","feedbackCorrect":"The SOC triages alerts and investigates to determine what is real. Once an incident is confirmed, it hands off to responders who may have different expertise and authority.","feedbackIncorrect":"The SOC is the operational team that watches and first-responds to alerts. Look for the option that describes monitoring, deciding, and handing work to others."},
+    {"id":"l2-q4","prompt":"Why is a SOC an operating function, not just a tool?","options":[{"id":"a","text":"Because it requires people, processes, and technology working together continuously."},{"id":"b","text":"Because every organization is required to have one by law."},{"id":"c","text":"Because SOCs only use expensive tools."}],"correctId":"a","feedbackCorrect":"A SOC is a function: the combination of people (analysts), processes (how decisions are made), and tools (the SIEM, EDR, etc.) working as a system.","feedbackIncorrect":"A SOC is not just a tool; it is people, processes, and technology. Tools are one part, but the real work is the function of monitoring and responding."},
+    {"id":"l2-q5","prompt":"In the j.santos scenario, which part of the SOC function handles the investigation after the alert is generated?","options":[{"id":"a","text":"The detection rule that flagged eight failures plus one success."},{"id":"b","text":"The SIEM tool that stores the sign-in logs."},{"id":"c","text":"The analyst who reads the alert, gathers context, and decides next steps."}],"correctId":"c","feedbackCorrect":"Tools detect and record; people investigate and decide. The analyst is the core of the SOC function.","feedbackIncorrect":"The SIEM and rules are tools. The SOC function is what people do with that information — reading, deciding, and coordinating."}
+  ],
+  3: [
+    {"id":"l3-q1","prompt":"What is the primary job of an entry-level SOC analyst?","options":[{"id":"a","text":"Verify alerts, gather evidence, decide if they represent real threats, and escalate confirmed incidents."},{"id":"b","text":"Revoke access, reset passwords, isolate devices, and clean up malware."},{"id":"c","text":"Write detection rules and tune the SIEM."}],"correctId":"a","feedbackCorrect":"Entry-level analysts triage and investigate. They hand off confirmed threats to specialists (responders, hunters, engineers) who have deeper authority and expertise.","feedbackIncorrect":"Entry-level analysts are investigators and triage specialists, not responders. Look for the option that describes reading alerts, gathering evidence, and handing off to others."},
+    {"id":"l3-q2","prompt":"Why is escalation a successful handoff, not a failure?","options":[{"id":"a","text":"Because the analyst did not solve the problem alone."},{"id":"b","text":"Because the analyst validated the threat and handed it off to someone with more expertise or authority to act on it."},{"id":"c","text":"Because the alert is automatically considered closed."}],"correctId":"b","feedbackCorrect":"Escalation is successful when the analyst has verified a real threat and handed it off to the right team with clear evidence and recommendations. That is the analyst's job.","feedbackIncorrect":"Escalation means the analyst has done their job — they found something real and handed it to the right team to act. It is a success, not a failure."},
+    {"id":"l3-q3","prompt":"In the j.santos scenario, what does the analyst do that the Identity Response team cannot do, and what does the Identity Response team do that the analyst cannot?","options":[{"id":"a","text":"Analyst verifies and documents; responder revokes access and resets credentials."},{"id":"b","text":"Analyst revokes access; responder documents."},{"id":"c","text":"Both roles do the exact same thing."}],"correctId":"a","feedbackCorrect":"The analyst gathers evidence and investigates. The responder has higher authority and can take containment actions like revoking sessions and resetting passwords. Division of responsibility keeps everyone accountable.","feedbackIncorrect":"Analysts and responders have different roles. Look for the option that separates investigation and documentation (analyst) from response actions (responder)."},
+    {"id":"l3-q4","prompt":"If an analyst suspects a widespread malware infection affecting 50 devices, should they try to clean the devices themselves?","options":[{"id":"a","text":"Yes, to save time and resolve the incident faster."},{"id":"b","text":"No, they should document the evidence and escalate to the incident response or endpoint team that has the tools and authority for large-scale remediation."},{"id":"c","text":"It depends on whether the analyst likes malware analysis."}],"correctId":"b","feedbackCorrect":"An analyst's job is to verify and escalate. Large-scale response requires specialists with the right tools and authorization. The analyst ensures the handoff is clear and evidence is preserved.","feedbackIncorrect":"Entry-level analysts investigate and document. Specialized teams handle large containment operations. Escalation is the analyst's responsibility."},
+    {"id":"l3-q5","prompt":"Which of these is a sign that an analyst has understood the escalation boundary correctly?","options":[{"id":"a","text":"The analyst tries to fix every alert without asking for help."},{"id":"b","text":"The analyst verifies a threat, documents it clearly, and hands it to the right team with a clear recommendation."},{"id":"c","text":"The analyst closes every alert as \"false positive\" to reduce work for responders."}],"correctId":"b","feedbackCorrect":"Correct escalation is verification + documentation + handoff to the appropriate team. That is the analyst's scope and their full responsibility.","feedbackIncorrect":"Boundary awareness means knowing what you should do (verify and document) and what you should hand off (response actions). Clear escalation serves the mission."}
+  ],
+  4: [
+    {"id":"l4-q1","prompt":"What is the main difference between an event and an alert?","options":[{"id":"a","text":"An event is recorded; an alert is the system flagging that event as worth reviewing."},{"id":"b","text":"Events only happen on important systems; alerts apply to any system."},{"id":"c","text":"Events are faster to detect than alerts."}],"correctId":"a","feedbackCorrect":"Exactly. An event is just a recorded action. An alert means a detection rule has evaluated that action and flagged it as potentially significant.","feedbackIncorrect":"Events are facts that were recorded. Alerts are the system saying \"this event may deserve attention.\" Look for the option that distinguishes the recorded fact from the system's judgment."},
+    {"id":"l4-q2","prompt":"In the j.santos scenario, which of these is an event?","options":[{"id":"a","text":"The detection rule that flagged eight failures in a row."},{"id":"b","text":"Each individual sign-in attempt that failed or succeeded."},{"id":"c","text":"The final decision to escalate to the Identity Response team."}],"correctId":"b","feedbackCorrect":"Right. Each failed sign-in is a recorded action—an event. The detection rule evaluates those events and generates an alert.","feedbackIncorrect":"An event is what actually happened and was recorded. Look for the raw action that the SIEM captured, not the rule's decision about it."},
+    {"id":"l4-q3","prompt":"When does an alert become an incident?","options":[{"id":"a","text":"Immediately when the detection rule fires."},{"id":"b","text":"After an analyst has investigated and confirmed harmful activity."},{"id":"c","text":"Only if it affects more than three users or devices."}],"correctId":"b","feedbackCorrect":"An incident means confirmed or strongly suspected harmful activity. Investigation converts an alert (a question) into an incident (a finding).","feedbackIncorrect":"An alert is a lead that may or may not be real. An incident is confirmed harmful activity. The analyst's investigation determines when that transition happens."},
+    {"id":"l4-q4","prompt":"Why is \"an alert is a question\" a useful way to think about it?","options":[{"id":"a","text":"Because alerts are confusing."},{"id":"b","text":"Because alerts don't confirm anything by themselves—they point to something worth checking."},{"id":"c","text":"Because alerts always have multiple correct answers."}],"correctId":"b","feedbackCorrect":"Exactly. An alert says \"could this be harmful?\" Investigation answers that question with \"yes,\" \"no,\" or \"benign.\"","feedbackIncorrect":"Think of it this way: alert = \"something may be wrong here,\" investigation = \"I checked—is it actually wrong?\""}
+  ],
+  5: [
+    {"id":"l5-q1","prompt":"What is the primary job of a SIEM?","options":[{"id":"a","text":"To replace all other security tools so you don't need them anymore."},{"id":"b","text":"To centralize, normalize, and analyze events from many sources so analysts can correlate activity across tools."},{"id":"c","text":"To automatically block all suspicious activity without analyst review."}],"correctId":"b","feedbackCorrect":"A SIEM is a hub. It connects the dots by making events from many tools searchable together.","feedbackIncorrect":"A SIEM doesn't replace other tools; it pulls data from them. Its job is to make patterns visible across multiple sources."},
+    {"id":"l5-q2","prompt":"In the j.santos scenario, which sources would generate events about the sign-in attempts?","options":[{"id":"a","text":"Only the identity system."},{"id":"b","text":"Only the EDR on j.santos' workstation."},{"id":"c","text":"The identity system, possibly the EDR, and network sensors at the gateway."}],"correctId":"c","feedbackCorrect":"Multiple sources see the same activity from different angles. The SIEM pulls all those views together.","feedbackIncorrect":"Think about everywhere a sign-in attempt would be recorded: the identity provider logs it, the endpoint may see a failed login, and the network may see the connection attempt."},
+    {"id":"l5-q3","prompt":"Why do analysts use a SIEM instead of logging into each tool separately to read logs?","options":[{"id":"a","text":"Because dashboards are prettier than text logs."},{"id":"b","text":"Because a SIEM can correlate events across tools and build detection rules on the complete picture, which no single tool alone would see."},{"id":"c","text":"Because analysts are required to by law."}],"correctId":"b","feedbackCorrect":"The value of a SIEM is connection. One source gives one perspective; a SIEM shows patterns across perspectives.","feedbackIncorrect":"A SIEM's real power is making patterns visible across tools. Look for the option that mentions correlation or connecting data."},
+    {"id":"l5-q4","prompt":"What is the difference between EDR and a SIEM?","options":[{"id":"a","text":"EDR monitors endpoints; a SIEM centralizes events from many sources including endpoints, networks, identity, and applications."},{"id":"b","text":"EDR is more important than a SIEM because endpoints are where attacks happen."},{"id":"c","text":"They do the same thing; the two words are interchangeable."}],"correctId":"a","feedbackCorrect":"EDR is one source of telemetry. A SIEM is the hub that pulls from EDR and many other sources.","feedbackIncorrect":"EDR = endpoint detection (one source). SIEM = central hub for all detection sources. They are related but different."},
+    {"id":"l5-q5","prompt":"If a detection rule could only see identity logs, what might it miss in the j.santos case?","options":[{"id":"a","text":"Context about whether the endpoint was registered or managed by the company."},{"id":"b","text":"Whether the source IP has been used in other attacks elsewhere on the network."},{"id":"c","text":"Both A and B."}],"correctId":"c","feedbackCorrect":"A single source is blindered. A SIEM pulls from all sources to paint a complete picture.","feedbackIncorrect":"A rule that only sees identity logs misses endpoint context, network history, and correlations with other activity. Look for the broader answer."}
+  ],
+  6: [
+    {"id":"l6-q1","prompt":"What is the first step of the triage loop?","options":[{"id":"a","text":"Immediately escalate to the response team."},{"id":"b","text":"Read the alert and understand what it claims happened."},{"id":"c","text":"Isolate the affected device or revoke the user account."}],"correctId":"b","feedbackCorrect":"You cannot verify or scope what you don't understand. Reading the alert is always the first step.","feedbackIncorrect":"Triage starts with understanding the alert. Look for the step that means \"read and comprehend.\""},
+    {"id":"l6-q2","prompt":"In the j.santos scenario, what observable facts would the Verify step check?","options":[{"id":"a","text":"The analyst checks whether j.santos' manager approves of foreign sign-ins."},{"id":"b","text":"The analyst checks the raw sign-in logs to confirm the failures and success actually occurred as the alert claimed."},{"id":"c","text":"The analyst runs a malware scan on j.santos' device."}],"correctId":"b","feedbackCorrect":"Verify means confirming against observable evidence. The sign-in log is the observable record.","feedbackIncorrect":"Verify focuses on facts in the logs and tools, not opinions. Look for the option that means \"check the actual recorded events.\""},
+    {"id":"l6-q3","prompt":"Which is a Scope question in triage?","options":[{"id":"a","text":"How long has j.santos' account been active?"},{"id":"b","text":"Is j.santos a system administrator, or a regular user in one department?"},{"id":"c","text":"When is j.santos' next scheduled vacation?"}],"correctId":"b","feedbackCorrect":"Scope means \"how much is affected?\" The role of the account matters because an admin compromise affects more systems than a regular user compromise.","feedbackIncorrect":"Scope = the size and breadth of the harm. Look for the option about how many systems or what level of access is at risk."},
+    {"id":"l6-q4","prompt":"What is the difference between a true positive, benign positive, and false positive?","options":[{"id":"a","text":"They all mean the same thing; the words are interchangeable."},{"id":"b","text":"True positive = real and harmful; benign positive = real but authorized; false positive = the alert logic or data is wrong."},{"id":"c","text":"True positives are faster to investigate than benign positives."}],"correctId":"b","feedbackCorrect":"These three cover all outcomes. Knowing which one applies is the entire point of triage.","feedbackIncorrect":"The three classifications distinguish whether the alert found something real (true or benign) or found nothing real (false)."},
+    {"id":"l6-q5","prompt":"In the j.santos case, why is it classified as a true positive and not a benign positive?","options":[{"id":"a","text":"Because the user is an important employee in the company."},{"id":"b","text":"Because the activity is real, but the user confirms they did not authorize it—it was not an expected or approved event."},{"id":"c","text":"Because it happened from a geographic location outside the country."}],"correctId":"b","feedbackCorrect":"Benign means real and authorized. If the user denies it, it's unauthorized—that makes it true positive (real and harmful).","feedbackIncorrect":"Benign positive = real but expected/approved. True positive = real but unauthorized/harmful. User confirmation is key here."}
+  ],
+  7: [
+    {"id":"l7-q1","prompt":"Which combination of factors should most heavily influence whether an alert gets high or low priority?","options":[{"id":"a","text":"The SIEM's severity label alone determines priority; the analyst should follow it exactly."},{"id":"b","text":"The outcome (did it succeed?), what was affected (one account or many?), and business impact (is the asset critical?) together determine priority."},{"id":"c","text":"Priority should always match severity, or the SIEM tuning is broken."}],"correctId":"b","feedbackCorrect":"Exactly. Severity is potential harm; priority is urgency. An alert might have medium severity but low priority if the scope is small and the asset is not critical.","feedbackIncorrect":"Labels are guides, not law. Real priority depends on what actually happened (outcome), the scope (how many were affected), and whether the affected asset matters (business criticality)."},
+    {"id":"l7-q2","prompt":"In the dev-server scenario, why is it correct for the analyst to escalate rather than try to investigate the server logs themselves?","options":[{"id":"a","text":"Escalation is always faster than investigation, so efficiency requires it."},{"id":"b","text":"The analyst respects the authority boundary—server access and response belong to the infrastructure team, not the SOC."},{"id":"c","text":"The analyst is lazy and should not be rewarded for avoiding work."}],"correctId":"b","feedbackCorrect":"Right. An entry-level analyst confirms what happened and hands it to the team with authority and expertise to respond. That is not laziness; that is correct boundaries.","feedbackIncorrect":"Escalation based on clear authority boundaries is a sign of a mature SOC. The analyst did their job (verify and document), and the responder does theirs (investigate and fix)."},
+    {"id":"l7-q3","prompt":"An alert shows that 50 user accounts attempted unusual file access from a single IP in the same minute. A different alert shows one account signed in from an unexpected country once, and the user confirmed they were traveling. Which should be higher priority?","options":[{"id":"a","text":"The one-account sign-in, because sign-in alerts are always more important than file-access alerts."},{"id":"b","text":"The 50-account file access, because scope (50 accounts) suggests a broader threat than one expected sign-in."},{"id":"c","text":"They are tied in priority, so it does not matter which the analyst works first."}],"correctId":"b","feedbackCorrect":"Scope matters. Fifty accounts affected beats one account, especially when that one is explained. Larger scope = higher priority.","feedbackIncorrect":"Priority reflects urgency and impact. Look for the alert that affects more people or assets, or represents unconfirmed harm."},
+    {"id":"l7-q4","prompt":"What is the difference between severity and priority?","options":[{"id":"a","text":"Severity is the potential harm if the activity is real; priority is how urgently the SOC should respond based on what we know now."},{"id":"b","text":"Severity and priority are the same thing; using two words is just redundant."},{"id":"c","text":"Priority is assigned by the SIEM; severity is decided by the analyst."}],"correctId":"a","feedbackCorrect":"Yes. A high-severity alert (could cause real harm) might be low priority if it is isolated, explained, and not urgent. Priority is what the SOC should do now.","feedbackIncorrect":"Severity = potential damage. Priority = how fast we need to move. A benign positive might be high severity (if it were real, it would be bad) but low priority (it is not real)."}
+  ],
+  8: [
+    {"id":"l8-q1","prompt":"What are the six phases of a typical incident response lifecycle?","options":[{"id":"a","text":"Report, verify, escalate, fix, close, archive."},{"id":"b","text":"Prepare, Detect & Analyze, Contain, Eradicate, Recover, Learn."},{"id":"c","text":"Alert, triage, response, remediation, follow-up."}],"correctId":"b","feedbackCorrect":"Correct. Those six phases cover before an incident (Prepare), during active response (Contain, Eradicate, Recover), and afterward (Learn).","feedbackIncorrect":"The standard framework is Prepare, Detect & Analyze, Contain, Eradicate, Recover, Learn. Different organizations may use slightly different names, but the work is the same."},
+    {"id":"l8-q2","prompt":"Which phase or phases does triage primarily occur in?","options":[{"id":"a","text":"Only in the Prepare phase, before any incident happens."},{"id":"b","text":"Mainly during Detect & Analyze; the analyst verifies and decides whether response is needed, then hands off to responders."},{"id":"c","text":"During Eradicate and Recover, when the response team is actively fixing the problem."}],"correctId":"b","feedbackCorrect":"Exactly. Triage is the analytical work that determines whether an alert is real. Once it is confirmed, the incident moves into Contain and Eradicate phases.","feedbackIncorrect":"Triage is the SOC analyst's primary responsibility, and it happens during Detect & Analyze. Triage decides whether response is needed and gives responders a clear starting point."},
+    {"id":"l8-q3","prompt":"In the database replication scenario, which phase was the SOC team in when they generated the alert?","options":[{"id":"a","text":"Prepare."},{"id":"b","text":"Detect & Analyze."},{"id":"c","text":"Contain."}],"correctId":"b","feedbackCorrect":"Right. Detecting the replication lag and analyzing whether it is real or significant is the Detect & Analyze phase.","feedbackIncorrect":"The SOC team detected the problem through the alert and began analyzing it. That is Detect & Analyze. The database team's investigation and fix work comes after."},
+    {"id":"l8-q4","prompt":"Why does the Prepare phase matter if the incident has not happened yet?","options":[{"id":"a","text":"Preparation has no real impact; organizations should skip it and go straight to response when incidents happen."},{"id":"b","text":"Preparation establishes roles, runbooks, access, playbooks, and tooling so the team can respond faster and more reliably when an incident occurs."},{"id":"c","text":"Preparation is only for security experts; entry-level analysts do not participate."}],"correctId":"b","feedbackCorrect":"Correct. Good preparation means clear procedures, assigned roles, and tested tooling. Bad preparation means chaos and improvisation during an actual incident.","feedbackIncorrect":"Every part of the incident response lifecycle matters. Preparation is foundational—without it, Detect & Analyze is the first time the team coordinates, and that is too late."}
+  ],
+  9: [
+    {"id":"l9-q1","prompt":"Which of these should always be included in a SOC case note?","options":[{"id":"a","text":"A story about how the analyst discovered the alert, personal opinions, and a guess about what the attacker wanted."},{"id":"b","text":"What happened (facts and timeline), who is affected, the strongest evidence, classification, priority, and recommended next action."},{"id":"c","text":"Only the verdict (true positive or false positive) and the name of the person who should investigate next."}],"correctId":"b","feedbackCorrect":"Exactly. A complete case note has facts, people, evidence, decision, urgency, and direction. The next person can read it and act without calling you back.","feedbackIncorrect":"A case note is a handoff document. It must have enough detail that someone else can understand what you found and act on it immediately without re-investigating."},
+    {"id":"l9-q2","prompt":"In the j.santos case note, why is \"Assumption noted: the device ownership is unknown\" important?","options":[{"id":"a","text":"Because assumptions and facts should not be mixed—mixing them confuses responders and can lead to wrong actions."},{"id":"b","text":"Because the analyst is admitting they did not finish the job."},{"id":"c","text":"Because it is polite to apologize in a case note."}],"correctId":"a","feedbackCorrect":"Separating facts from assumptions lets the responder know what you verified and what still needs investigation. It builds confidence in the handoff.","feedbackIncorrect":"Clarity matters. Responders need to know: what did the analyst verify (facts), what is still uncertain (assumptions), and what should the responder investigate next."},
+    {"id":"l9-q3","prompt":"What problem would happen if the j.santos case note did not include the specific times (09:02, 09:09:41, 09:14)?","options":[{"id":"a","text":"None; times are not necessary in case notes."},{"id":"b","text":"The responder would not know in what order events occurred, could confuse the timeline, and might make wrong containment decisions."},{"id":"c","text":"It would make the case note shorter and easier to read."}],"correctId":"b","feedbackCorrect":"Timeline is critical. The sequence and timing of events can change the meaning. Was the successful sign-in minutes after the failures (suggests an attacker), or hours later (suggests different causes)?","feedbackIncorrect":"Timestamps anchor a case note to reality. Without them, the responder might reconstruct the timeline wrong and respond incorrectly."},
+    {"id":"l9-q4","prompt":"What is the purpose of stating the recommended next action (e.g., \"revoke the session and reset the password\") in the case note?","options":[{"id":"a","text":"To tell the responder exactly what to do and remove their need to think."},{"id":"b","text":"To give the responder a clear starting point based on your investigation, so they can act immediately without re-investigating or calling back for details."},{"id":"c","text":"To make the case note longer and more impressive."}],"correctId":"b","feedbackCorrect":"You investigated; you recommend based on your findings. The responder can execute immediately, overriding your recommendation only if they discover something new.","feedbackIncorrect":"Clear recommendations save time and reduce errors. The responder benefits from your investigation and can act on your evidence without starting from scratch."}
+  ]
+};
+
+// Saves lesson answers and reports a failed server write (the browser copy is
+// kept either way) so a learner is never left thinking a lost save counted.
+let moduleOneLessonSaveFailed = false;
+
+function moduleOneLessonRecord(lessonNumber) {
+  const key = String(lessonNumber);
+  if (!moduleOneState.lessonWork[key]) moduleOneState.lessonWork[key] = {};
+  return moduleOneState.lessonWork[key];
+}
+
+// Old saved answers have no version marker. Lock their lesson to its old
+// questions before changing anything, including when a learner retries.
+function moduleOneLessonQuestionVersion(work) {
+  if (work.questionVersion === 1 || work.questionVersion === 2) return work.questionVersion;
+  return work.checked === true || Object.keys(work.answers || {}).length || Object.keys(work.checkedAnswers || {}).length ? 1 : 2;
+}
+
+function moduleOneLessonQuestions(lesson, work) {
+  return moduleOneLessonQuestionVersion(work) === 1
+    ? (MODULE_ONE_LEGACY_LESSON_QUESTIONS[lesson.number] || lesson.knowledgeCheck?.questions || [])
+    : (lesson.knowledgeCheck?.questions || []);
+}
+
+function moduleOneLessonSetAnswer(lessonNumber, questionId, value) {
+  const work = moduleOneLessonRecord(lessonNumber);
+  work.questionVersion = moduleOneLessonQuestionVersion(work);
+  if (!work.answers) work.answers = {};
+  work.answers[questionId] = value;
+  moduleOneSaveLessonWork();
+}
+
+function moduleOneLessonCheck(lessonNumber) {
+  const work = moduleOneLessonRecord(lessonNumber);
+  work.questionVersion = moduleOneLessonQuestionVersion(work);
+  work.checked = true;
+  work.checkedAnswers = { ...(work.answers || {}) };
+  work.open = true;
+  moduleOneSaveLessonWork();
+}
+
+// Try again: clears this lesson's draft and last check, but only while the
+// lesson does not count yet. A passed lesson is never reopened or cleared.
+function moduleOneLessonRetry(lessonNumber) {
+  const lesson = MODULE_ONE_ALERT_ORIENTATION.lessons.find((item) => String(item.number) === String(lessonNumber));
+  if (!lesson || moduleOneLessonComplete(lesson)) return false;
+  const work = moduleOneLessonRecord(lessonNumber);
+  work.questionVersion = moduleOneLessonQuestionVersion(work);
+  work.answers = {};
+  work.checked = false;
+  delete work.checkedAnswers;
+  work.open = true;
+  moduleOneSaveLessonWork();
+  return true;
+}
+// Reset questions: clears the answers and last check of every lesson that does
+// not count yet. Passed lessons, server evidence, the open/closed state of each
+// lesson and the Learn It deck position are never touched. Resolves
+// { ok, count } only after the save settles; a failed write puts the answers back.
+let moduleOneResetNote = null;
+
+function moduleOneLessonsResettable() {
+  return (MODULE_ONE_ALERT_ORIENTATION.lessons || []).filter((lesson) => {
+    if (moduleOneLessonComplete(lesson)) return false;
+    const work = (moduleOneState?.lessonWork || {})[String(lesson.number)] || {};
+    return work.checked === true || Object.keys(work.answers || {}).length > 0;
+  });
+}
+
+function moduleOneResetQuestions() {
+  const targets = moduleOneLessonsResettable();
+  if (!targets.length || !moduleOneUser || !moduleOneState) return Promise.resolve({ ok: true, count: 0 });
+  const snapshot = targets.map((lesson) => {
+    const work = moduleOneLessonRecord(lesson.number);
+    work.questionVersion = moduleOneLessonQuestionVersion(work);
+    return { lesson, work, before: { answers: work.answers, checked: work.checked, checkedAnswers: work.checkedAnswers } };
+  });
+  snapshot.forEach(({ work }) => { work.answers = {}; work.checked = false; delete work.checkedAnswers; });
+  return new Promise((resolve) => {
+    LabRuntime.saveCaseState(MODULE_ONE_LAB_ID, 'soc-01', moduleOneUser, moduleOneState, {
+      onResult: (ok) => {
+        if (ok === true) { resolve({ ok: true, count: targets.length }); return; }
+        snapshot.forEach(({ work, before }) => {
+          if (before.answers === undefined) delete work.answers; else work.answers = before.answers;
+          work.checked = before.checked;
+          if (before.checkedAnswers === undefined) delete work.checkedAnswers; else work.checkedAnswers = before.checkedAnswers;
+        });
+        moduleOneSave();
+        resolve({ ok: false, count: targets.length });
+      },
+    });
+    moduleOneSyncDetailBeacon();
+  });
+}
+
+function moduleOneResetBar() {
+  return `<div class="m01-reset-bar" id="m01-reset-bar">${moduleOneResetBarInner()}</div>`;
+}
+
+// Answering a question updates the page in place (no re-render), so the bar
+// is refreshed too: the button must enable as soon as there is something to reset.
+function moduleOneRefreshResetBar() {
+  const bar = document.getElementById('m01-reset-bar');
+  if (bar) bar.innerHTML = moduleOneResetBarInner();
+}
+
+function moduleOneResetBarInner() {
+  const count = moduleOneLessonsResettable().length;
+  const note = moduleOneResetNote
+    ? `<p class="m01-reset-note ${moduleOneResetNote.ok ? 'is-ok' : 'is-error'}" role="${moduleOneResetNote.ok ? 'status' : 'alert'}">${esc(moduleOneResetNote.text)}</p>`
+    : '';
+  return `<button type="button" class="m01-lesson-check-btn m01-lesson-retry-btn" id="m01-reset-questions" ${count ? '' : 'disabled'}>Reset questions</button>
+    <span class="m01-reset-hint">${count
+      ? `Clears your answers in the ${count} lesson${count === 1 ? '' : 's'} not completed yet. Completed lessons and the Learn It slides stay as they are.`
+      : 'Nothing to reset: no unfinished lesson has answers yet.'}</span>
+    ${note}`;
+}
+
+// Confirmation uses MntModal (focus trap, Escape, page behind inert), not window.confirm.
+function moduleOneConfirmReset(trigger) {
+  const count = moduleOneLessonsResettable().length;
+  if (!count) return;
+  document.getElementById('m01-reset-dialog')?.remove();
+  const backdrop = document.createElement('div');
+  backdrop.id = 'm01-reset-dialog';
+  backdrop.className = 'm01-reset-backdrop';
+  backdrop.innerHTML = `<div class="m01-reset-dialog" role="dialog" aria-modal="true" aria-labelledby="m01-reset-title">
+    <h3 id="m01-reset-title">Reset your lesson answers?</h3>
+    <p>This clears your answers in the ${count} lesson${count === 1 ? '' : 's'} you have not completed yet, so you can answer them again. Lessons you already completed and your place in the Learn It slides stay exactly as they are.</p>
+    <div class="m01-reset-actions">
+      <button type="button" class="m01-lesson-check-btn" data-m01-reset-confirm>Reset questions</button>
+      <button type="button" class="m01-lesson-check-btn m01-lesson-retry-btn" data-m01-reset-cancel>Cancel</button>
+    </div>
+  </div>`;
+  let layer = null;
+  const close = () => {
+    backdrop.remove();
+    if (layer) layer.close(false);
+    if (trigger && trigger.isConnected && typeof trigger.focus === 'function') trigger.focus();
+  };
+  backdrop.addEventListener('click', async (event) => {
+    if (event.target === backdrop || event.target.closest('[data-m01-reset-cancel]')) { close(); return; }
+    if (!event.target.closest('[data-m01-reset-confirm]')) return;
+    const openLessons = Array.from(document.querySelectorAll('[data-m01-lesson]')).filter((el) => el.open).map((el) => el.dataset.m01Lesson);
+    const confirmBtn = backdrop.querySelector('[data-m01-reset-confirm]');
+    confirmBtn.disabled = true;
+    confirmBtn.textContent = 'Saving...';
+    const result = await moduleOneResetQuestions();
+    moduleOneResetNote = result.ok
+      ? { ok: true, text: `Questions reset. ${result.count} lesson${result.count === 1 ? '' : 's'} cleared; answer them again whenever you are ready.` }
+      : { ok: false, text: 'Could not reset your questions because the save failed. Your earlier answers are back as they were. Check your connection and try again.' };
+    backdrop.remove();
+    if (layer) layer.close(false);
+    await render();
+    // render() folds every lesson card; put back the ones the learner had open.
+    openLessons.forEach((n) => { const el = document.querySelector('[data-m01-lesson="' + n + '"]'); if (el) el.open = true; });
+    document.getElementById('m01-reset-questions')?.focus();
+  });
+  document.body.appendChild(backdrop);
+  if (typeof MntModal !== 'undefined') layer = MntModal.open(backdrop.querySelector('[role="dialog"]'), { onEscape: close, initialFocus: backdrop.querySelector('[data-m01-reset-cancel]'), restoreFocus: null });
+  else backdrop.querySelector('[data-m01-reset-cancel]').focus();
+}
+
+function moduleOneSaveLessonWork() {
+  if (!moduleOneUser || !moduleOneState) return;
+  LabRuntime.saveCaseState(MODULE_ONE_LAB_ID, 'soc-01', moduleOneUser, moduleOneState, {
+    onResult: (ok) => {
+      moduleOneLessonSaveFailed = ok === false;
+      document.querySelectorAll('[data-m01-save-note]').forEach((el) => { el.hidden = !moduleOneLessonSaveFailed; });
+    },
+  });
+  moduleOneSyncDetailBeacon();
+}
+
+// Radio change: update just that question in place (no re-render, so focus
+// and scroll stay put) and mark the old verdict as stale.
+function moduleOneShowLessonChange(lessonNumber, questionId) {
+  const work = moduleOneState.lessonWork[lessonNumber] || {};
+  if (work.checked !== true) return;
+  const lessonEl = document.querySelector('[data-m01-lesson="' + lessonNumber + '"]');
+  const lesson = MODULE_ONE_ALERT_ORIENTATION.lessons.find((item) => String(item.number) === String(lessonNumber));
+  if (!lessonEl || !lesson) return;
+  const selected = (work.answers || {})[questionId];
+  const input = lessonEl.querySelector('input[data-m01-lq-question="' + questionId + '"][value="' + selected + '"]');
+  const box = input && input.closest('.m01-quiz-question');
+  if (box) {
+    let fb = box.querySelector('.m01-quiz-feedback');
+    if (!fb) { fb = document.createElement('div'); box.appendChild(fb); }
+    const same = moduleOneLessonScoredAnswers(work)[questionId] === selected;
+    if (same) { fb.remove(); } else {
+      fb.className = 'm01-quiz-feedback is-pending';
+      fb.setAttribute('role', 'status');
+      fb.textContent = 'Changed, not checked yet. Press Check again to see if this answer is right.';
+    }
+  }
+  const summary = lessonEl.querySelector('.m01-quiz-summary');
+  if (summary) summary.innerHTML = 'You changed an answer. <strong>Press Check again</strong> to update your score.';
 }
 
 function moduleOneSyncDetailBeacon() {
@@ -461,10 +664,24 @@ function moduleOneLessonCompanion(lesson, lab) {
   return '';
 }
 
+// Lesson reading extras (2026-12-15): optional key terms, and a "Read more"
+// link to the lab.officialReferences entry whose id the lesson names.
+function moduleOneLessonKeyTerms(lesson) {
+  if (!Array.isArray(lesson.keyTerms) || !lesson.keyTerms.length) return '';
+  return `<div class="m01-key-terms"><p class="m01-key-terms-label">Key terms</p><dl>${lesson.keyTerms.map((item) => `<div><dt>${esc(item.term)}</dt><dd>${esc(item.definition)}</dd></div>`).join('')}</dl></div>`;
+}
+
+function moduleOneLessonReadMore(lesson, lab) {
+  const reference = (lab.officialReferences || []).find((item) => item.id && item.id === lesson.readMore);
+  if (!reference) return '';
+  return `<p class="m01-read-more"><a href="${esc(reference.url)}" target="_blank" rel="noopener">Read more: ${esc(reference.label)} <i class="ri-external-link-line" aria-hidden="true"></i></a></p>`;
+}
+
 function moduleOneLessons(lab) {
   return `<div class="m01-lesson-grid" id="m01-lessons">
     ${lab.lessons.map((lesson) => {
       const work = moduleOneLessonWork(lesson.number);
+      const questions = moduleOneLessonQuestions(lesson, work);
       const isOpen = work.open !== undefined ? work.open : (lesson.number === 1);
       const isComplete = moduleOneLessonComplete(lesson);
       return `<details class="m01-lesson" id="m01-lesson-${String(lesson.number).padStart(2, '0')}" ${isOpen ? 'open' : ''} data-m01-lesson="${lesson.number}">
@@ -476,7 +693,8 @@ function moduleOneLessons(lab) {
           <i class="ri-arrow-down-s-line m01-lesson-chevron" aria-hidden="true"></i>
         </summary>
         <div class="m01-lesson-body">
-          <p>${esc(lesson.detail)}</p>
+          ${String(lesson.detail).split(/\n\s*\n/).map((para) => `<p class="m01-lesson-para">${esc(para)}</p>`).join('')}
+          ${moduleOneLessonKeyTerms(lesson)}
           <p class="m01-takeaway"><strong>Remember:</strong> ${esc(lesson.takeaway)}</p>
           ${lesson.example ? `
             <div class="m01-lesson-example">
@@ -484,18 +702,28 @@ function moduleOneLessons(lab) {
               <p>${esc(lesson.example.scenario)}</p>
             </div>
           ` : ''}
+          ${moduleOneLessonReadMore(lesson, lab)}
           ${lesson.knowledgeCheck ? `
             <div class="m01-lesson-check">
               <h4>Knowledge check</h4>
-              ${lesson.knowledgeCheck.questions.map((question) => {
+              <p class="m01-help m01-answer-from-lesson">Answer from the lesson above.</p>
+              ${moduleOneLessonQuestionVersion(work) === 1 ? '<p class="m01-help">These are the questions you started earlier, so your saved answers stay with the same questions.</p>' : ''}
+              ${questions.map((question) => {
                 const selectedAnswer = (work.answers || {})[question.id];
                 const answerObj = selectedAnswer ? question.options.find((o) => o.id === selectedAnswer) : null;
                 const isCorrect = selectedAnswer === question.correctId;
+                const scored = moduleOneLessonScoredAnswers(work);
+                const changedSinceCheck = work.checked === true && scored[question.id] !== selectedAnswer;
                 return `
                   <div class="m01-quiz-question">
                     <p><strong>${esc(question.prompt)}</strong></p>
                     ${moduleOneLessonQuizOptions(lesson.number, question)}
-                    ${work.checked ? `
+                    ${changedSinceCheck ? `
+                      <div class="m01-quiz-feedback is-pending" role="status">
+                        <i class="ri-edit-line" aria-hidden="true"></i>
+                        <span>${selectedAnswer ? 'Changed, not checked yet. Press Check again to see if this answer is right.' : 'No answer selected. Choose one, then press Check again.'}</span>
+                      </div>
+                    ` : work.checked ? `
                       <div class="m01-quiz-feedback ${isCorrect ? 'is-correct' : 'is-incorrect'}">
                         ${isCorrect ? `
                           <i class="ri-check-circle-fill" aria-hidden="true"></i>
@@ -511,14 +739,21 @@ function moduleOneLessons(lab) {
               }).join('')}
               ${work.checked ? (() => {
                 // Say plainly whether the lesson now counts (80% to pass).
-                const total = lesson.knowledgeCheck.questions.length;
-                const right = lesson.knowledgeCheck.questions.filter((q) => (work.answers || {})[q.id] === q.correctId).length;
+                const total = questions.length;
+                const scoredAnswers = moduleOneLessonScoredAnswers(work);
+                const right = questions.filter((q) => scoredAnswers[q.id] === q.correctId).length;
                 const needed = Math.ceil(total * 0.8);
+                const dirty = questions.some((q) => scoredAnswers[q.id] !== (work.answers || {})[q.id]);
+                if (dirty) return `<p class="m01-quiz-summary">You changed an answer. <strong>Press Check again</strong> to update your score (last check: ${right} of ${total} correct).</p>`;
                 return right >= needed
                   ? `<p class="m01-quiz-summary">${right} of ${total} correct · <strong>Lesson complete</strong></p>`
-                  : `<p class="m01-quiz-summary">${right} of ${total} correct · <strong>Not complete yet:</strong> you need ${needed} of ${total}. Change the answers marked in red, then check again.</p>`;
+                  : `<p class="m01-quiz-summary">${right} of ${total} correct · <strong>Not complete yet:</strong> you need ${needed} of ${total}. Change the answers marked in red, then press Check again.</p>`;
               })() : ''}
-              <button type="button" class="m01-lesson-check-btn" data-m01-lesson-check="${lesson.number}">Check answers</button>
+              <div class="m01-lesson-check-actions">
+                <button type="button" class="m01-lesson-check-btn" data-m01-lesson-check="${lesson.number}">${work.checked ? 'Check again' : 'Check answers'}</button>
+                ${work.checked && !isComplete ? `<button type="button" class="m01-lesson-check-btn m01-lesson-retry-btn" data-m01-lesson-retry="${lesson.number}">Try again</button>` : ''}
+              </div>
+              <p class="m01-lesson-save-note" role="alert" data-m01-save-note ${moduleOneLessonSaveFailed ? '' : 'hidden'}>Your answers could not be saved to your account yet. They are kept in this browser; stay on this page and try again.</p>
             </div>
           ` : ''}
         </div>
@@ -569,10 +804,16 @@ function moduleOneLessonQuizOptions(lessonNumber, question) {
   </div>`;
 }
 
+// The answers the learner last pressed "Check answers" on. A radio changed
+// after that is a draft until it is checked again, so it is never scored.
+function moduleOneLessonScoredAnswers(work) {
+  return (work.checkedAnswers && typeof work.checkedAnswers === 'object') ? work.checkedAnswers : (work.answers || {});
+}
+
 function moduleOneLessonScorePassed(lesson, work) {
-  const questions = lesson.knowledgeCheck?.questions || [];
+  const questions = moduleOneLessonQuestions(lesson, work);
   if (!questions.length) return true;
-  const answers = work.answers || {};
+  const answers = moduleOneLessonScoredAnswers(work);
   const correct = questions.filter((q) => answers[q.id] === q.correctId).length;
   return (correct / questions.length) >= 0.8;
 }
@@ -594,12 +835,6 @@ function moduleOneProgress() {
     moduleOneState?.lab2 && (moduleOneState.lab2.reviewedEvidence?.some((id) => id !== 'owner') || moduleOneState.lab2.intake
       || moduleOneState.lab2.priority || moduleOneState.lab2.containment || moduleOneState.lab2.verdict),
   );
-  // verified first, matching guidedLabComplete/assessmentLabComplete above —
-  // the server-verified record (which includes any admin completion
-  // override) is more authoritative than the coarse evidence-key fallback.
-  const knowledgeCheckComplete = verified
-    || Boolean(moduleOneQuizState?.passed)
-    || moduleOneUser?.remoteModuleEvidence?.['soc-01']?.['knowledge-check'] === true;
   const complete = verified || (lessonsComplete === lessonsTotal && guidedLabComplete && assessmentLabComplete);
   return {
     lessonsTotal,
@@ -608,7 +843,6 @@ function moduleOneProgress() {
     guidedLabStarted,
     assessmentLabComplete,
     assessmentLabStarted,
-    knowledgeCheckComplete,
     complete,
     remoteRecord: verified,
   };
@@ -725,6 +959,7 @@ function moduleOneProveItSubmissionPanel() {
     missing: moduleOneProveItPerformance().missing,
     submitted: moduleOneState.lab2.submitted,
     reviewStatus: moduleOneProveItReviewStatus(),
+    lockedMessage: 'Waiting for your instructor\u2019s review. You can\u2019t change it while it\u2019s being reviewed. If your instructor sends it back, you can edit and resubmit. Module 2 opens when it\u2019s approved.',
     redoRequested: moduleOneProveItRedoRequested(),
     redoHtml: moduleOneProveItSaveFailedHtml() + moduleOneProveItRedoFeedback(),
     showMissing: moduleOneProveItShowMissing,
@@ -1022,6 +1257,7 @@ function moduleOneCaseConsolePane() {
       : 'Step 3: Set severity and disposition, write your work note, then update or submit the ticket.';
   const phoneNote = scenario.evidence.find((item) => item.id === 'confirmation');
   const guideDocked = moduleOneState.guidedGuideDocked || moduleOneState.consoleCompleted;
+  const guidedLocked = moduleOneState.consoleCompleted && !moduleOneState.guidedReopened;
   return `${guideDocked ? '' : guide}<div class="m01-console" aria-labelledby="m01cc-console-title">
     <header class="m01-console-header">
       <span class="m01-console-badge">Security Operations</span>
@@ -1050,52 +1286,19 @@ function moduleOneCaseConsolePane() {
       </section>
       <section class="m01-console-pane m01-console-ticket" aria-label="ITSM incident ticket">
         <p class="m01-console-pane-title">ITSM Incident Ticket</p>
-        <form id="m01-practice-form" class="m01-ticket-form">${moduleOneTicketFields(state, { caseId: scenario.caseId || scenario.id, incidentIds: scenario.incidentId, severityOptions: lab.priorityOptions, dispositionOptions: lab.verdictOptions, disabled: moduleOneState.consoleCompleted })}
-          ${moduleOneState.consoleCompleted ? '' : '<div class="m01-ticket-actions"><button type="button" class="m01-reset" data-m01-practice-save>Update Ticket</button><button type="button" class="m01-submit" data-m01-practice-check>Submit Lab</button></div>'}
+        <form id="m01-practice-form" class="m01-ticket-form">${moduleOneTicketFields(state, { caseId: scenario.caseId || scenario.id, incidentIds: scenario.incidentId, severityOptions: lab.priorityOptions, dispositionOptions: lab.verdictOptions, disabled: guidedLocked })}
+          ${guidedLocked ? '' : '<div class="m01-ticket-actions"><button type="button" class="m01-reset" data-m01-practice-save>Update Ticket</button><button type="button" class="m01-submit" data-m01-practice-check>Submit Lab</button></div>'}
         </form>
-        ${moduleOneState.consoleCompleted
-          ? caseRecordPanel({ panelId: 'm01-practice-submission', submitted: true, practiceSubmitted: true })
-          : moduleOneRefreshGuidedTodo()
+        ${guidedLocked
+          ? `${caseRecordPanel({ panelId: 'm01-practice-submission', submitted: true, practiceSubmitted: true })}<div class="m01-ticket-actions"><button type="button" class="m01-reset" data-m01-practice-retry>Retry the Guided Lab</button></div><p class="m01-help">Your Guided Lab stays complete. Retry only reopens the ticket so you can edit it and submit again.</p>`
+          : moduleOneState.consoleCompleted && moduleOneState.guidedReopened
+            ? `${moduleOneRefreshGuidedTodo() ? `<div class="m01cc-feedback is-error" id="m01cc-feedback" tabindex="-1" role="alert">${esc(moduleOneState.validationError)}</div>` : ''}<p class="m01-help" role="status">Ticket reopened. Your Guided Lab is still complete. Edit the ticket, then press Submit Lab to save your changes.</p>`
+            : moduleOneRefreshGuidedTodo()
             ? `<div class="m01cc-feedback is-error" id="m01cc-feedback" tabindex="-1" role="alert">${esc(moduleOneState.validationError)}</div>`
             : ''}
       </section>
     </div>
   </div>`;
-}
-
-function moduleOneQuizQuestion(entry, index) {
-  // Real selectQuizQuestions() wrapper: { conceptId, conceptTitle, question,
-  // shuffledOptions, correctIndex }. Do not read prompt/options from entry.
-  const question = entry.question;
-  const answer = moduleOneQuizState?.answers?.[question.id];
-  return `<fieldset class="m01-quiz-question" data-m01-module-question="${esc(question.id)}">
-    <legend><span>${index + 1}</span> ${esc(entry.conceptTitle)}: ${esc(question.prompt)}</legend>
-    <div class="m01-quiz-options">${entry.shuffledOptions.map((option) => `<label><input type="radio" name="m01-module-q-${esc(question.id)}" value="${esc(option.id)}" data-m01-module-answer ${answer === option.id ? 'checked' : ''} /><span>${esc(option.text)}</span></label>`).join('')}</div>
-  </fieldset>`;
-}
-
-function moduleOneQuizPanel() {
-  const selected = moduleOneQuizState?.selectedQuestions || [];
-  if (!selected.length) return `<form class="m01-module-quiz" id="m01-quiz-form" novalidate><div id="m01-quiz-feedback" role="status">Loading knowledge check…</div></form>`;
-  const answered = Object.keys(moduleOneQuizState.answers || {}).length;
-  // A module can read complete (server-verified, or an admin completion
-  // override) without this browser ever holding the real answer set — a
-  // different device did the work, or the completion was set by an admin
-  // backfill/override rather than the real submit flow. Showing the fresh
-  // interactive form in that case looks exactly like an unstarted quiz
-  // ("0/5 answered") even though the nav rail and every other module surface
-  // already say complete — never fabricate answers into the form to match;
-  // show a verified summary instead until the learner explicitly retakes it.
-  const verifiedElsewhere = !moduleOneQuizState.scored && answered === 0 && (
-    moduleOneRemoteComplete()
-    || moduleOneUser?.remoteModuleDetail?.['soc-01']?.quizPassed === true
-    || moduleOneUser?.remoteModuleEvidence?.['soc-01']?.['knowledge-check'] === true
-  );
-  if (verifiedElsewhere && !moduleOneQuizForceRetake) {
-    return `<form class="m01-module-quiz" id="m01-quiz-form" novalidate><section class="m01-score is-pass" id="m01-quiz-feedback" tabindex="-1" aria-live="polite"><p class="m01-kicker">Module knowledge check</p><h3>Already verified complete</h3><p>This knowledge check is recorded as passed on your account. It is never re-answered automatically on a new device or browser, so nothing is shown here that wasn't actually submitted.</p><button type="button" data-m01-quiz-retake>Retake this knowledge check</button></section></form>`;
-  }
-  const feedback = moduleOneQuizState.scored ? `<section class="m01-score ${moduleOneQuizState.passed ? 'is-pass' : 'is-remediate'}" id="m01-quiz-feedback" tabindex="-1" aria-live="polite"><p class="m01-kicker">Attempt ${moduleOneQuizState.attempts} · best ${moduleOneQuizState.bestScore}/100</p><h3>${moduleOneQuizState.score}/100 — ${moduleOneQuizState.passed ? 'Knowledge verified' : 'Review the coaching and retry'}</h3><ul>${(moduleOneQuizState.feedback || []).map((item) => `<li><strong>${item.correct ? 'Correct' : 'Review'} · ${esc(item.questionId)}</strong><p>${esc(item.message)}</p></li>`).join('')}</ul>${!moduleOneQuizState.passed ? '<button type="button" class="m01-quiz-retry" data-m01-quiz-retry>Try different questions</button>' : ''}</section>` : `<div id="m01-quiz-feedback" role="status">${answered}/${selected.length} answered. Submit when ready.</div>`;
-  return `<form class="m01-module-quiz" id="m01-quiz-form" novalidate><div class="m01-panel-heading"><div><p class="m01-kicker">Module knowledge check</p><h3 id="m01-quiz-title">Classify, triage, and communicate</h3></div><span>${answered}/${selected.length} answered</span></div>${selected.map(moduleOneQuizQuestion).join('')}<button type="submit" ${answered < selected.length ? 'disabled' : ''}>Check my answers</button>${feedback}</form>`;
 }
 
 // Prove It: a fresh case (NST-2407 / a.chen / LAP-442), same case-console
@@ -1144,7 +1347,7 @@ function moduleOneProveItCaseConsolePane() {
           userOptions: scenario.entityRoster.users.map((entry) => ({ id: entry.id, text: entry.id })),
           deviceOptions: scenario.entityRoster.devices.map((entry) => ({ id: entry.id, text: entry.id })),
           departmentOptions: lab.departmentOptions })}
-          ${caseRecordActions({ submitted, reviewStatus, saveAttr: 'data-m01-save-proveit', submitAttr: 'data-m01-submit-proveit', panelId: 'm01-review-submission', hasMissing: requirements.length > 0 })}
+          ${caseRecordActions({ submitted, reviewStatus, saveAttr: 'data-m01-save-proveit', submitAttr: 'data-m01-submit-proveit', panelId: 'm01-review-submission', hasMissing: requirements.length > 0, beforeSubmitNote: 'Check your answers first. Once you submit, you can\u2019t change them until your instructor reviews it.' })}
         </form>
         ${moduleOneProveItSubmissionPanel()}
       </section>
@@ -1319,7 +1522,8 @@ function viewModuleOne(user, program) {
         <div class="m01-section-body" id="m01-foundations-body" ${openFor('foundations') ? '' : 'hidden'}>
           ${moduleOneLearnIt()}
           <details class="learn-it-deep-dive mf-deep-dive" ${progress.lessonsComplete < progress.lessonsTotal ? 'open' : ''}><summary>Required · ${progress.lessonsTotal} foundation lessons (${progress.lessonsComplete} of ${progress.lessonsTotal} complete)</summary>
-          <p class="m01-instruction">Do these after Learn It, in order. Open each lesson, read it, and answer its check questions: Module 1 is complete only when all ${progress.lessonsTotal} are done.</p>
+          <p class="m01-instruction">Do these in order. Module 1 is complete only when all ${progress.lessonsTotal} lessons are done.</p>
+          <ol class="m01-instruction m01-steps-list"><li>Flip through the Learn It slides.</li><li>Open each lesson and read it.</li><li>Answer its questions.</li></ol>
           <div class="m01-tool-translation">
             <strong>Tool translation</strong>
             <dl>
@@ -1329,6 +1533,7 @@ function viewModuleOne(user, program) {
             </dl>
             <p>Products organize facts; the analyst decides what those facts support. Refer back to these terms as you work through the lessons.</p>
           </div>
+          ${moduleOneResetBar()}
           ${moduleOneLessons(lab)}
           ${moduleOneReferences(lab)}
           </details>
@@ -1396,78 +1601,6 @@ function moduleOneRenderDynamic(focusId) {
   root.innerHTML = moduleOneLabDynamic();
   moduleOneJustCorrect = '';
   if (focusId) requestAnimationFrame(() => document.getElementById(focusId)?.focus());
-}
-
-function moduleOneSaveQuiz() {
-  if (!moduleOneState || !moduleOneQuizState) return;
-  moduleOneState.quiz = {
-    selectedQuestions: moduleOneQuizState.selectedQuestions,
-    questionsByAnswer: moduleOneQuizState.questionsByAnswer,
-    answers: moduleOneQuizState.answers,
-    scored: moduleOneQuizState.scored,
-    attempts: moduleOneQuizState.attempts,
-    score: moduleOneQuizState.score,
-    bestScore: moduleOneQuizState.bestScore,
-    feedback: moduleOneQuizState.feedback,
-    passed: moduleOneQuizState.passed,
-  };
-  moduleOneSave();
-}
-
-function moduleOneRenderQuiz(focusId) {
-  const form = document.getElementById('m01-quiz-form');
-  if (!form) return;
-  // The persistent form is the render target. The nested form returned by
-  // moduleOneQuizPanel() is never inserted; this preserves its listeners.
-  form.innerHTML = moduleOneQuizPanel().replace(/^<form[^>]*>|<\/form>$/g, '');
-  if (focusId) requestAnimationFrame(() => document.getElementById(focusId)?.focus());
-}
-
-function wireModuleOneQuiz() {
-  const form = document.getElementById('m01-quiz-form');
-  if (!form || !moduleOneQuizState) return;
-  form.addEventListener('change', (event) => {
-    const input = event.target.closest('[data-m01-module-answer]');
-    if (!input) return;
-    const questionId = input.closest('[data-m01-module-question]')?.dataset.m01ModuleQuestion;
-    if (!questionId) return;
-    moduleOneQuizState.answers[questionId] = input.value;
-    moduleOneSaveQuiz();
-    moduleOneRenderQuiz();
-  });
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const result = scoreQuizAttempt(moduleOneQuizState.selectedQuestions, moduleOneQuizState.questionsByAnswer, moduleOneQuizState.answers);
-    moduleOneQuizState.attempts += 1;
-    moduleOneQuizState.score = result.score;
-    moduleOneQuizState.bestScore = Math.max(moduleOneQuizState.bestScore || 0, result.score);
-    moduleOneQuizState.feedback = result.feedback;
-    moduleOneQuizState.scored = true;
-    moduleOneQuizState.passed = result.score >= 70;
-    moduleOneSaveQuiz();
-    moduleOneSyncCompletion();
-    moduleOneRenderQuiz('m01-quiz-feedback');
-  });
-  form.addEventListener('click', (event) => {
-    if (event.target.closest('[data-m01-quiz-retake]')) {
-      event.preventDefault();
-      moduleOneQuizForceRetake = true;
-      moduleOneRenderQuiz('m01-quiz-title');
-      return;
-    }
-    if (!event.target.closest('[data-m01-quiz-retry]')) return;
-    event.preventDefault();
-    const previousQuestionIds = moduleOneQuizState.selectedQuestions.map((entry) => entry.question.id);
-    const selection = selectQuizQuestions(MODULE_ONE_QUIZ_BANKS, { previousQuestionIds, shuffleOptions: true });
-    moduleOneQuizState.selectedQuestions = selection.selectedQuestions;
-    moduleOneQuizState.questionsByAnswer = selection.questionsByAnswer;
-    moduleOneQuizState.answers = {};
-    moduleOneQuizState.scored = false;
-    moduleOneQuizState.passed = false;
-    moduleOneQuizState.score = 0;
-    moduleOneSaveQuiz();
-    moduleOneRenderQuiz('m01-quiz-title');
-  });
 }
 
 // Case console wiring (docs/specs/MODULE_01_CASE_CONSOLE_SPEC.md). Scoped to its own
@@ -1551,12 +1684,22 @@ function wireModuleOneCaseConsole() {
       moduleOneSave(); rerender(); return;
     }
 
+    if (event.target.closest('[data-m01-practice-retry]')) {
+      // Reopen editing only. consoleCompleted/completed stay true, so the lab
+      // and every unlock that depends on it are untouched.
+      moduleOneState.guidedReopened = true;
+      moduleOneState.practice.actionHistory.push({ action: 'Reopened Guided Lab ticket', at: new Date().toISOString() });
+      moduleOneSave(); rerender();
+      return;
+    }
+
     if (event.target.closest('[data-m01-practice-check]')) {
       const practice = moduleOneState.practice;
       const todo = moduleOneGuidedTodo();
       const missing = todo.length > 0;
       moduleOneState.validationError = missing ? `${MODULE_ONE_GUIDED_TODO_PREFIX}${todo.join(', ')}.` : '';
       if (!missing) {
+        moduleOneState.guidedReopened = false;
         moduleOneState.completed = true;
         moduleOneState.consoleCompleted = true;
         moduleOneState.guidedGuideDocked = true;
@@ -1693,7 +1836,6 @@ function wireModuleOneLab() {
       reviewToggle.setAttribute('aria-pressed', String(moduleOneReviewMode));
     });
   }
-  wireModuleOneQuiz();
   const learnRoot = document.querySelector('.m01-shell');
   if (learnRoot) window.LearnItCards?.wire(learnRoot, { prefix: 'm01', onStep: (step) => { moduleOneState.learnItStep = step; moduleOneLearnView = null; moduleOneSave(); const deck = document.getElementById('m01-learn-it'); if (deck) deck.outerHTML = moduleOneLearnIt(); }, onView: (index) => { moduleOneLearnView = index; const deck = document.getElementById('m01-learn-it'); if (deck) deck.outerHTML = moduleOneLearnIt(); } });
   document.querySelectorAll('[data-m01-section-toggle]').forEach((sectionToggle) => {
@@ -2017,6 +2159,12 @@ function wireModuleOneLab() {
   // and is discarded and recreated on every render() — unlike `document`,
   // which persists, so a listener attached there would double up every time
   // wireModuleOneLab() runs again (it runs after every render()).
+  document.getElementById('m01-reset-bar')?.addEventListener('click', (event) => {
+    const btn = event.target.closest('#m01-reset-questions');
+    if (!btn || btn.disabled) return;
+    moduleOneResetNote = null;
+    moduleOneConfirmReset(btn);
+  });
   document.querySelectorAll('[data-m01-lesson]').forEach((lessonDetails) => {
     lessonDetails.addEventListener('toggle', () => {
       const lessonNumber = String(lessonDetails.dataset.m01Lesson);
@@ -2035,27 +2183,27 @@ function wireModuleOneLab() {
       if (input.dataset.m01LqLesson) {
         const lessonNumber = String(input.dataset.m01LqLesson);
         const questionId = input.dataset.m01LqQuestion;
-        if (!moduleOneState.lessonWork[lessonNumber]) {
-          moduleOneState.lessonWork[lessonNumber] = {};
-        }
-        if (!moduleOneState.lessonWork[lessonNumber].answers) {
-          moduleOneState.lessonWork[lessonNumber].answers = {};
-        }
-        moduleOneState.lessonWork[lessonNumber].answers[questionId] = input.value;
-        moduleOneSave();
+        moduleOneLessonSetAnswer(lessonNumber, questionId, input.value);
+        moduleOneShowLessonChange(lessonNumber, questionId);
+        moduleOneRefreshResetBar();
       }
     });
 
     lessonsRoot.addEventListener('click', async (event) => {
+      const retryBtn = event.target.closest('[data-m01-lesson-retry]');
+      if (retryBtn) {
+        const lessonNumber = String(retryBtn.dataset.m01LessonRetry);
+        // moduleOneLessonRetry() refuses a lesson that already counts.
+        moduleOneLessonRetry(lessonNumber);
+        await render();
+        const lessonEl = document.querySelector('[data-m01-lesson="' + lessonNumber + '"]');
+        if (lessonEl) lessonEl.open = true;
+        return;
+      }
       const checkBtn = event.target.closest('[data-m01-lesson-check]');
       if (checkBtn) {
         const lessonNumber = String(checkBtn.dataset.m01LessonCheck);
-        if (!moduleOneState.lessonWork[lessonNumber]) {
-          moduleOneState.lessonWork[lessonNumber] = {};
-        }
-        moduleOneState.lessonWork[lessonNumber].checked = true;
-        moduleOneState.lessonWork[lessonNumber].open = true;
-        moduleOneSave();
+        moduleOneLessonCheck(lessonNumber);
         moduleOneSyncCompletion();
         // render() is async, rebuilds the page and closes every lesson card
         // (collapseCourseCardsByDefault): wait for it, reopen this lesson and
