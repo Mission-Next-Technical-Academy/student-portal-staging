@@ -796,7 +796,8 @@ function hdProveEvent(type, detail) {
   const events = hdState.prove.events;
   // A capstone shift tags each action with the open ticket (unless the action
   // names its own) and keeps more of them: ten tickets' work shares one log.
-  events.push({ type, at:new Date().toISOString(), ...hdProveTicketTag(), ...(detail || {}) });
+  const entry = { type, at:new Date().toISOString(), ...hdProveTicketTag(), ...(detail || {}) };
+  events.push(entry);
   const cap = hdCapstone() ? 1500 : 400;
   if (events.length > cap) {
     // A capstone shift drops the oldest event that is not a remote-session
@@ -812,6 +813,7 @@ function hdProveEvent(type, detail) {
   // reload never prefills a returned attempt's actions and laptop over it.
   hdProveEdited();
   if (hdState.prove.freshFor) hdProveSyncSubmit();
+  return entry;
 }
 function hdProveOpened(source, label) {
   // A capstone shift counts a screen once for each ticket it was opened on
@@ -9133,10 +9135,11 @@ function hdCommandChangesPc(normalized) {
 // Null unless the computer's active remote session is view only and the
 // command would change it. The message says nothing changed; only Practice
 // says how to get full control.
+const HD_VIEW_ONLY_RESULT = 'blocked: the session is view only';
 function hdViewOnlyWriteBlocked(normalized, computer) {
   const machine = computer && hdFeatureMachine(computer.name);
   if (!machine || !hdRemoteViewOnly(computer.name, machine) || !hdCommandChangesPc(normalized)) return null;
-  hdLastCommandResult = 'blocked: the session is view only';
+  hdLastCommandResult = HD_VIEW_ONLY_RESULT;
   return HD_PROVE ? 'This session is view-only. Nothing changed.' : 'This session is view-only, so nothing changed. Reads still work. Ask for full control in Quick Assist, then run it again.';
 }
 // computerName: the Remote Support command console runs on its remote PC;
@@ -9204,12 +9207,13 @@ function hdRunPowerShell(event) {
   // or Prove. Any other command is shown and recorded exactly as typed.
   const passwordTyped = hdHasPasswordArg(command);
   const shown = hdRedactCommand(command);
-  hdProveEvent('command_run', { command:shown.slice(0, 200), computer:hdState.selectedComputer });
+  const logged = hdProveEvent('command_run', { command:shown.slice(0, 200), computer:hdState.selectedComputer });
   hdM01Tick();
   const computer = hdState.selectedComputer;
   if(command.toLowerCase()==='clear-host'){hdState.powershell=[];} else {
     hdLastCommandResult = '';
     const output = passwordTyped ? (HD_PROVE ? hdProveRefusePassword() : hdRefusePassword()) : hdPowerShellOutput(command);
+    if (logged && hdLastCommandResult === HD_VIEW_ONLY_RESULT) logged.blocked = true;
     // Module 8: a reset's one-time password is never saved in the transcript;
     // the view shows it from memory until it is marked read (hdAcctOtp).
     const otp = hdAcctOtp && hdAcctOtp.value && output.includes(hdAcctOtp.value) ? hdAcctOtp : null;
@@ -12431,7 +12435,7 @@ function hdRemoteRun(event) {
   const shown = hdMaskPasswordText(hdRedactCommand(command))
     .replace(/(^|\s)(-newpassword)(\s*:\s*|\s+)[\s\S]*$/i, '$1$2 ********')
     .replace(/(convertto-securestring\s+)("[^"]*"|'[^']*'|\S+)/ig, '$1********');
-  hdProveEvent('command_run', { command:shown.slice(0, 200), computer:name, via:'remote-console' });
+  const logged = hdProveEvent('command_run', { command:shown.slice(0, 200), computer:name, via:'remote-console' });
   hdLastCommandResult = '';
   // A Quick Assist session's command line (a PC with Office state) takes only Excel's own switch.
   const onlyExcel = session.tool !== 'remote-support' && !/^excel(\.exe)?(\s|$)/i.test(command);
@@ -12440,6 +12444,7 @@ function hdRemoteRun(event) {
   const word = shown.split(/\s+/)[0];
   const output = passwordTyped ? (HD_PROVE ? hdProveRefusePassword() : hdRefusePassword())
     : onlyExcel ? `${word} : The term '${word}' is not recognized as the name of a cmdlet, function, script file, or operable program.` : hdRemoteConsoleOutput(command, name);
+  if (logged && hdLastCommandResult === HD_VIEW_ONLY_RESULT) logged.blocked = true;
   // Module 8's one-time password is never saved (the PowerShell screen's rule).
   const saved = hdAcctOtp && hdAcctOtp.value && String(output).includes(hdAcctOtp.value) ? String(output).split(hdAcctOtp.value).join(HD_OTP_HIDDEN) : String(output);
   const time = hdRemoteTick(ticket);
@@ -13111,7 +13116,7 @@ function hdCapstonePackage() {
       comments:hdComments(ticket).map(item => ({ author:item.author, time:item.time, text:item.text, ...(item.fromParent ? { fromParent:true } : {}) })),
       assignedTo:ticket.assignedTechnician, ticketState:ticket.status, resolutionCode:ticket.status === 'Resolved' ? ticket.closureCode || '' : '',
       parent:parent ? parent.number : '', ...(major && major.state ? { majorIncident:{ state:major.state, leadCalls:major.calls.length, monitoringOpened:major.monitoring === true } } : {}),
-      commands:events.filter(event => event.type === 'command_run').map(event => ({ command:hdRedactCommand(event.command || ''), computer:event.computer, at:event.at })),
+      commands:events.filter(event => event.type === 'command_run').map(hdProveCommandEntry),
       events,
     };
   });
@@ -13226,7 +13231,7 @@ function hdOfficeCommand(command, normalized, name) {
   const args = normalized.replace(/^excel(\.exe)?\s*/, '');
   // A view-only session changes nothing on the PC, so neither start (safe or normal) runs.
   if ((args === '/safe' || !args) && hdRemoteViewOnly(name, machine)) {
-    hdLastCommandResult = 'blocked: the session is view only';
+    hdLastCommandResult = HD_VIEW_ONLY_RESULT;
     return HD_PROVE ? 'This session is view-only. Nothing changed.' : 'This session is view-only, so nothing changed. Reads still work. Ask for full control in Quick Assist, then run it again.';
   }
   if (args === '/safe') {
@@ -13487,6 +13492,11 @@ function hdProveText(field, value) {
   hdSave();
   hdProveSyncSubmit();
 }
+// One typed command for the package. blocked: a view-only remote session
+// refused it, so the instructor sheet doesn't list it as if it ran.
+function hdProveCommandEntry(event) {
+  return { command:hdRedactCommand(event.command || ''), computer:event.computer, at:event.at, ...(event.blocked === true ? { blocked:true } : {}) };
+}
 // The work the portal receives on Submit: the ticket fields, choices, writing,
 // commands, events and the machine's end state. stepTexts: the portal doesn't
 // load this simulator's data, so the instructor reads the steps from here.
@@ -13499,7 +13509,7 @@ function hdProvePackage() {
   const shift = HD_PROVE.shift;
   return {
     version:1, kind:'hdesk-prove', moduleKey:HD_PROVE.moduleKey, labKey:shift.labKey, rubricVersion:shift.rubricVersion,
-    ticketId:ticket.id, startedAt:prove.startedAt,
+    ticketId:ticket.id, ticketNumber:ticket.number, startedAt:prove.startedAt,
     fields:{ ...prove.fields }, diagnosis:prove.diagnosis, steps:prove.steps.slice(),
     stepTexts:prove.steps.map(id => (ticket.pathPool.find(step => step.id === id) || {}).text || ''), decision:prove.decision,
     // noteIsResolution: resolutionNote is the one Work notes box. workNotes
@@ -13507,7 +13517,7 @@ function hdProvePackage() {
     resolutionNote:prove.resolutionNote, userReply:prove.userReply, noteIsResolution:true,
     workNotes:ticket.notes.map(note => note.text),
     assignedTo:ticket.assignedTechnician, ticketState:ticket.status, resolutionCode:ticket.status === 'Resolved' ? ticket.closureCode || '' : '',
-    commands:prove.events.filter(event => event.type === 'command_run').map(event => ({ command:hdRedactCommand(event.command || ''), computer:event.computer, at:event.at })),
+    commands:prove.events.filter(event => event.type === 'command_run').map(hdProveCommandEntry),
     events:prove.events.map(event => (typeof event.command === 'string' ? { ...event, command:hdRedactCommand(event.command) } : event)),
     machine:shift.printerSummary === true ? hdProvePrinterSummary(shift.selectedComputer)
       : shift.windowsSummary === true ? hdProveWindowsSummary(shift.selectedComputer)

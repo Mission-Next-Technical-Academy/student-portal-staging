@@ -154,16 +154,17 @@
   // tests/hdesk-m02-guided-lab.test.js keeps the two in step), not a Prove
   // It key.
   const QUEUE_TICKETS = [
-    { id: 'HD-2158', priority: 'P1', focus: 'The understated P1: two audiences', prompt: 'A whole department can’t take customer calls, however calmly Sam asked. Look for the Service Desk lead being told, the hand-off to Messaging & Collaboration, a note with Reported / Tried / Result / Next action, and a customer note in plain words with no internal names.' },
-    { id: 'HD-2159', priority: 'P2', focus: 'The Wi-Fi outage: knowledge', prompt: 'Several people in one area: the cause is the network. Look for KB-0063 attached and the outage handled as the parent.' },
-    { id: 'HD-2160', priority: 'P2', focus: 'The same outage told badly: link and rewrite', prompt: 'Look for the link to the parent and a rewrite a stranger could follow: who, what, where, when and impact.' },
-    { id: 'SEC-2163', priority: 'P2', focus: 'The security ticket', prompt: 'Security goes to the SOC at once. Look for Security Operations as the group and a work note with the indicators (sender, attachment name, what was clicked and when, which laptop).' },
-    { id: 'HD-2162', priority: 'P4', focus: 'The overstated low ticket: waiting on the caller', prompt: 'Capital letters aren’t urgency. Look for a question to Priya, On Hold – Awaiting Caller while waiting, then a resolution with a code and notes and a knowledge draft in Review.' },
-    { id: 'SR-2161', priority: 'P5', focus: 'The request logged as an incident', prompt: 'Nothing is broken: it is a request. Look for Convert to Request with the manager’s approval on the RITM.' },
+    { id: 'HD-2158', priority: 'P1', number: 'INC0010158', focus: 'The understated P1: two audiences', prompt: 'A whole department can’t take customer calls, however calmly Sam asked. Look for the Service Desk lead being told, the hand-off to Messaging & Collaboration, a note with Reported / Tried / Result / Next action, and a customer note in plain words with no internal names.' },
+    { id: 'HD-2159', priority: 'P2', number: 'INC0010159', focus: 'The Wi-Fi outage: knowledge', prompt: 'Several people in one area: the cause is the network. Look for KB-0063 attached and the outage handled as the parent.' },
+    { id: 'HD-2160', priority: 'P2', number: 'INC0010160', focus: 'The same outage told badly: link and rewrite', prompt: 'Look for the link to the parent and a rewrite a stranger could follow: who, what, where, when and impact.' },
+    { id: 'SEC-2163', priority: 'P2', number: 'INC0010163', focus: 'The security ticket', prompt: 'Security goes to the SOC at once. Look for Security Operations as the group and a work note with the indicators (sender, attachment name, what was clicked and when, which laptop).' },
+    { id: 'HD-2162', priority: 'P4', number: 'INC0010162', focus: 'The overstated low ticket: waiting on the caller', prompt: 'Capital letters aren’t urgency. Look for a question to Priya, On Hold – Awaiting Caller while waiting, then a resolution with a code and notes and a knowledge draft in Review.' },
+    { id: 'SR-2161', priority: 'P5', number: 'INC0010161', focus: 'The request logged as an incident', prompt: 'Nothing is broken: it is a request. Look for Convert to Request with the manager’s approval on the RITM.' },
   ];
   const QUEUE_IDS = QUEUE_TICKETS.map((entry) => entry.id);
   const QUEUE_GROUPS = { 'HD-2158': 'Messaging & Collaboration', 'SEC-2163': 'Security Operations (SOC)' };
-  const queueLabel = (ticket, id) => (ticket && ticket.number) || id;
+  // A ticket the student never worked has no saved number: use the queue's own (from ui/helpdesk-data.js).
+  const queueLabel = (ticket, id) => (ticket && ticket.number) || (QUEUE_TICKETS.find((entry) => entry.id === id) || {}).number || id;
   const listText = (value) => (Array.isArray(value) && value.length ? value.join(', ') : 'None');
   function queueTicketSection(entry, ticket) {
     const saved = Boolean(ticket);
@@ -510,18 +511,21 @@
     const work = ticket && ticket.console ? ticket.console : null;
     const has = Boolean(work);
     const comments = has && Array.isArray(ticket.customerComments) ? ticket.customerComments.filter((comment) => comment && comment.text) : [];
+    // A ticket with no chat questions (Lab 9.8 Part C, Lab 10.6, the Lab 11.8
+    // children) shows no question row and no "0 of 0" check.
+    const asks = spec.questions.length > 0;
     return [
       {
         id: `lab-work-${id.toLowerCase()}`, title: `Lab work · ${id}`, recordedSince: '2026-11-24',
         instructorPrompt: spec.prompt,
         answer: [
           ['Articles opened', has ? (work.kbOpened.length ? work.kbOpened : 'None') : null],
-          ['Questions asked', has ? (work.chatAsked.length ? work.chatAsked : 'None') : null],
+          ...(asks ? [['Questions asked', has ? (work.chatAsked.length ? work.chatAsked : 'None') : null]] : []),
           ['Resolution code', has ? text(work.resolutionCode) || 'None' : null],
         ],
         checks: [
           { label: 'Opened the lab’s knowledge articles', expected: spec.articles.join(' and '), test: () => (has ? spec.articles.every((kb) => work.kbOpened.includes(kb)) : null), given: () => (has ? work.kbOpened.join(', ') || 'None' : null), fix: 'Open the article the step names from the ticket’s knowledge search, and follow it.' },
-          { label: 'Asked the user before each change', expected: 'Every question the lab asks', test: () => (has ? spec.questions.every((q) => work.chatAsked.includes(q)) : null), given: () => (has ? `${spec.questions.filter((q) => work.chatAsked.includes(q)).length} of ${spec.questions.length}` : null), fix: 'Ask before you change how a person’s PC starts, empty their Recycle Bin or restart it, and confirm the fix from their side.' },
+          ...(asks ? [{ label: 'Asked the user before each change', expected: 'Every question the lab asks', test: () => (has ? spec.questions.every((q) => work.chatAsked.includes(q)) : null), given: () => (has ? `${spec.questions.filter((q) => work.chatAsked.includes(q)).length} of ${spec.questions.length}` : null), fix: 'Ask before you change how a person’s PC starts, empty their Recycle Bin or restart it, and confirm the fix from their side.' }] : []),
         ],
       },
       {
