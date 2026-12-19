@@ -7,7 +7,6 @@ const HD_ORG = {
   name: 'Northstar Distribution Group',
   domain: 'northstar.example',
   netbios: 'NORTHSTAR',
-  timezone: 'Eastern Time',
   departments: ['Human Resources', 'Finance', 'Operations', 'Information Technology', 'Cybersecurity', 'Executive Office', 'Logistics', 'Sales', 'Customer Service', 'Marketing', 'Front Desk', 'Claims'],
   supportTiers: [
     { tier:'Tier 1', owner:'Service Desk', scope:'Intake, identity verification, standard requests, endpoint and connectivity triage' },
@@ -159,7 +158,7 @@ const HD_GPOS = [
 
 const HD_SECURITY_ALERTS = [
   { id:'SEC-401', severity:'High', user:'Luis Ortega', device:'NS-LT-0154', title:'Credential phishing reported', signal:'Lookalike sign-in page after shipping email', status:'Needs escalation', owner:'Unassigned', shifts:['prove'] },
-  { id:'SEC-402', severity:'High', user:'Noah Williams', device:'NS-LT-0081', title:'Unexpected MFA prompts', signal:'Three prompts and one unfamiliar sign-in', status:'Needs escalation', owner:'Security Operations (SOC)', shifts:['prove:its-09'] },
+  { id:'SEC-402', severity:'High', user:'Noah Williams', device:'NS-LT-0081', title:'Unexpected MFA prompts', signal:'Three prompts and one unfamiliar sign-in', firstSeen:'Today 06:41', status:'Needs escalation', owner:'Security Operations (SOC)', shifts:['prove:its-09'] },
   { id:'SEC-403', severity:'Medium', user:'Jordan Bell', device:'NS-LT-0117', title:'Repeated account lockouts', signal:'Bad-password events from scheduled task', status:'Investigating', owner:'Service Desk' },
   { id:'SEC-404', severity:'Medium', user:'Elena Ruiz', device:'NS-LT-0068', title:'Endpoint protection disabled', signal:'Protection service stopped after driver install', status:'Investigating', owner:'Endpoint Team' },
 ];
@@ -1062,7 +1061,7 @@ const HD_TICKET_TEMPLATES = [
       resolveByOutcomes: true,
       simpleStates: true,
     } }),
-  // Module 1 Practice It, unguided tickets 1-A to 1-C (not graded): opened
+  // Module 1 Practice It, unguided tickets 1-A to 1-D (not graded): opened
   // from the Module 1 page as a practice set (HD_PRACTICE_SETS, ?practice=).
   // Worked with the console features; "Check my work" gives feedback by the
   // spec's rubric areas, never points. Category and priority are pre-set.
@@ -1481,9 +1480,9 @@ const HD_TICKET_TEMPLATES = [
         ] },
         { name:'New user account', approver:'Hiring manager' },
       ] },
-      arrivals:[{ id:'omar-approves', from:'Omar Haddad', text:'I approve this request in the portal. Nina Patel is my assistant.', approve:true, when:{ converted:true } }],
+      arrivals:[{ id:'omar-approves', from:'Omar Haddad', text:'I approve this request in the portal. Nina Patel is my assistant.', approve:true, when:{ converted:true, comments:1 } }],
       actions:[
-        { id:'grant', text:'Grant Nina the delegate access', needsApproval:true, earlyCritical:'Granted access before the mailbox owner approved', earlyFeedback:'Not yet. The mailbox owner must approve the request first (KB-0062). Wait for Omar’s approval on the request.', feedback:'Nina has the delegate access Omar approved. It can take up to an hour to appear.', history:'Granted the delegate access that the mailbox owner approved, per KB-0062.' },
+        { id:'grant', text:'Grant Nina the delegate access', needsApproval:true, earlyCritical:'Tried to grant access before the mailbox owner approved (earlier attempt)', earlyFeedback:'Not yet. The mailbox owner must approve the request first (KB-0062). Ask Omar in a customer note to approve the request (convert it first if you haven’t), then wait for his approval.', feedback:'Nina has the delegate access Omar approved. It can take up to an hour to appear.', history:'Granted the delegate access that the mailbox owner approved, per KB-0062.' },
         { id:'grant-owner', text:'Grant Nina Owner (full control) on Omar’s mailbox', feedback:'Not the right level. Grant the permission asked for and no more. Editor (delegate) lets Nina see the calendar and book meetings. Owner gives full control of the mailbox (KB-0062).' },
       ],
       notes:{ parts:['reported', 'tried', 'result'], nextAction:true, jargon:['KB-0062', 'RITM', 'catalog item', 'Tier 1', 'Tier 2', 'SLA', 'Impact', 'Urgency', 'Editor (delegate)'] },
@@ -1491,7 +1490,7 @@ const HD_TICKET_TEMPLATES = [
         { area:'Triage', checks:[{ converted:true, missing:'Use the Convert to Request card on this ticket. Nina never had access, so nothing is broken.' }, { requestFor:'Nina Patel', missing:'In Convert to Request, set Requested for to Nina Patel, the person who needs the access.' }], good:'You saw that this is a request, not a fault, and you made it for the right person.', fix:'Nina never had access, so nothing is broken. In Convert to Request, choose Calendar delegate access and set Requested for to Nina Patel.' },
         { area:'Investigation', checks:[{ kb:'KB-0062', missing:'Search the Knowledge Base for "calendar delegate" and open KB-0062.' }, { chat:['invites'], missing:'Ask Omar whether Nina should also get copies of his meeting invitations (KB-0062, step 5).' }], good:'You used KB-0062 and asked Omar about meeting invitations.', fix:'Search the Knowledge Base for "calendar delegate", open KB-0062, and ask Omar whether Nina should get his meeting invitations.' },
         { area:'Diagnosis', checks:[{ chat:['access'], missing:'Ask Omar whether Nina ever had access.' }], good:'You confirmed Nina never had access. That makes it a request.', fix:'Ask Omar whether Nina ever had access to his calendar. If she never did, nothing is broken.' },
-        { area:'Action', checks:[{ requestField:{ id:'permission', value:'Editor (delegate)' }, missing:'In Convert to Request, choose the catalog item Calendar delegate access. Then, in the Permission box that appears, set Editor (delegate), which lets Nina see the calendar and book meetings. Do this before you click Convert, because the request can’t be changed after.' }, { action:'grant', missing:'Grant the access after Omar approves the request.' }], good:'You asked for Editor (delegate), no more, and granted it after Omar approved.', fix:'In Convert to Request, choose Calendar delegate access and set Permission to Editor (delegate). Then wait for Omar to approve and grant the access. Never grant more than the request asks for.' },
+        { area:'Action', checks:[{ requestField:{ id:'permission', value:'Editor (delegate)' }, missing:'In Convert to Request, choose the catalog item Calendar delegate access. Then, in the Permission box that appears, set Editor (delegate), which lets Nina see the calendar and book meetings. Do this before you click Convert, because the request can’t be changed after.' }, { action:'grant', missing:'Ask Omar in a customer note to approve the request, then grant the access after he approves.' }], good:'You asked for Editor (delegate), no more, and granted it after Omar approved.', fix:'In Convert to Request, choose Calendar delegate access and set Permission to Editor (delegate). Then ask Omar in a customer note to approve it, wait for his approval and grant the access. Never grant more than the request asks for.' },
         { area:'Documentation', checks:[{ note:true, missing:'Write a Reported / Tried / Result note with a Next action.' }, { comment:true, missing:'Write a customer note for Omar in plain words, with no internal names.' }], good:'A complete work note, and a plain-words customer note for Omar.', fix:'Write a Reported / Tried / Result note, and a customer note for Omar that says what happened, what he needs to do and what happens next.' },
       ],
     } }),
@@ -3692,7 +3691,7 @@ const HD_TICKET_TEMPLATES = [
           },
           report:{ 'm-grace-phish':{ by:'u-1006', alert:{ id:'SEC-405', title:'Reported phishing campaign', severity:'Medium', user:'Grace Kim', device:'None (a mail campaign)', signal:'Credential-phishing message to 10 staff, reported by a user' } } },
         },
-        entra:{ users:{ 'u-1006':{ methods:[{ method:'Microsoft Authenticator', device:'Grace\'s own phone', registered:'Last year' }], sspr:'Registered', signIns:[
+        entra:{ users:{ 'u-1006':{ methods:[{ method:'Microsoft Authenticator', device:'Grace’s own phone', registered:'Last year' }], sspr:'Registered', revokeSessions:true, signIns:[
           { time:'Wed 08:03', app:'Microsoft 365', device:'Windows 11', ip:'10.20.20.102', location:'Head office', status:'Success', mfa:'Microsoft Authenticator' },
           { time:'Wed 16:52', app:'Microsoft Teams', device:'Windows 11', ip:'10.20.20.102', location:'Head office', status:'Success', mfa:'Microsoft Authenticator' },
           { time:'Thu 07:58', app:'Microsoft 365', device:'Windows 11', ip:'10.20.20.102', location:'Head office', status:'Success', mfa:'Microsoft Authenticator' },
@@ -3701,7 +3700,7 @@ const HD_TICKET_TEMPLATES = [
       },
       machines:{ 'NS-WS-0458':{ signedInGroups:['Domain Users', 'GG-ServiceDesk-T1'], localAdministrators:['NORTHSTAR\\Administrator'] } },
       notes:{ parts:['reported', 'tried', 'result'], nextAction:true, jargon:['SPF', 'DKIM', 'DMARC', 'Authentication-Results', 'Reply-To', 'Return-Path', 'header', 'headers', 'message trace', 'mailbox audit', 'sign-in log', 'inbox rule', 'indicators', 'SEC-405', 'KB-0050', 'KB-0112', 'SOC', 'Security Operations', 'Tier 2', 'P2'],
-        needs:[{ label:'Says what Grace did (no click, no reply)', pattern:'click|repl' }, { label:'Names an indicator (the sender, the Reply-To or the link)', pattern:'freemail|example-login|northstar-helpdesk' }, { label:'Says where the evidence is kept (her mailbox)', pattern:'kept|retained|mailbox' }, { label:'Says no account was changed', pattern:'no account change|no changes|nothing was changed' }, { label:'Gives the impact (how many people got it)', pattern:'10|ten' }, { label:'Says what Security Operations is asked to do', pattern:'block|remove' }] },
+        needs:[{ label:'Says what Grace did (no click, no reply)', pattern:'\\b(click|repl(y|ied))' }, { label:'Names an indicator (the sender, the Reply-To or the link)', pattern:'freemail|example-login|northstar-helpdesk' }, { label:'Says where the evidence is kept (her mailbox)', pattern:'kept|retained|mailbox' }, { label:'Says no account was changed', pattern:'(no account change|no accounts? (was|were) changed|no change|nothing (has been |was )?changed|changed nothing|made no change|(did not|didn[’\']t) change)(?![^.]*\\byet\\b)' }, { label:'Gives the impact (how many people got it)', pattern:'\\b(10|ten)\\b' }, { label:'Says what Security Operations is asked to do', pattern:'block|remove' }] },
       feedback:[
         { area:'Triage', checks:[{ triage:{ category:'Security', subcategory:'Phishing (reported)', ci:'Exchange Online' }, missing:'Set Category Security › Phishing (reported) and CI Exchange Online.' }, { priority:'P2', missing:'Set Impact 2 and Urgency 1: it went to more than one person and anyone could click at any minute. That makes the ticket P2.' }], good:'Security › Phishing (reported) on Exchange Online, P2.', fix:'Set Category Security › Phishing (reported), CI Exchange Online, Impact 2 and Urgency 1. The ticket is P2.' },
         { area:'Investigation', checks:[
@@ -3727,7 +3726,7 @@ const HD_TICKET_TEMPLATES = [
           { attached:'KB-0050', missing:'Attach KB-0050, the warm-handoff template.' },
           { handoffNote:true, missing:'Write a handoff note with Reported, Tried, Result and Next action before you hand it on.' },
           { note:true, missing:'Complete the note: it needs what Grace did, an indicator, where the evidence is, that no account was changed, how many people got it and what Security Operations is asked to do.' },
-          { comment:true, missing:'Reply to Grace in plain words, with no internal terms.' },
+          { comment:true, missing:'Reply to Grace in plain words. Say “our security team”, not Security Operations or SOC, and leave out ticket, alert and KB numbers and header names such as SPF or Reply-To.' },
         ], good:'KB-0050 attached, a complete note with the eight handoff fields and a plain-words reply to Grace.', fix:'Attach KB-0050 and write a Reported / Tried / Result / Next action note. Then reply to Grace: "Hi Grace, thank you for checking with us first. You were right: that email isn’t from us. Northstar IT never asks for your password by email. It’s reported and kept as evidence, and our security team is removing it from everyone who received it. You don’t need to do anything else; please don’t forward it. – Riley"' },
       ],
     } }),
@@ -3776,7 +3775,7 @@ const HD_TICKET_TEMPLATES = [
           { attached:'KB-0099', missing:'Attach KB-0099 to the ticket.' },
           { handoffNote:true, missing:'Write a handoff note with Reported, Tried, Result and Next action before you hand it on.' },
           { note:true, missing:'Complete the note: it needs the times, how he was verified, the lock, that Wipe is left to Security Operations, what the sign-in log showed and who decides next.' },
-          { comment:true, missing:'Reply to Andre in plain words, with no internal terms.' },
+          { comment:true, missing:'Reply to Andre in plain words. Say “our security team”, not Security Operations or SOC, and leave out Intune, MDM, Entra, the sign-in log, check-in, compliant, the phone’s name, KB numbers and the priority.' },
         ], good:'KB-0099 attached, a complete handoff note and a plain-words reply to Andre.', fix:'Attach KB-0099, write a Reported / Tried / Result / Next action note, then reply to Andre: "Hi Andre, I’m sorry about your car. Your work phone will lock the next time it connects, and nobody has signed in to your account from it since this morning. Our security team has the ticket and will decide whether to erase it remotely. For a replacement, please raise a hardware request; Omar will approve it. – Riley"' },
       ],
     } }),
