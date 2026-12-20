@@ -7045,14 +7045,14 @@ function moduleCard(program, key, user) {
 
   return `
   <div id="sec-module-${m.number}" class="bg-white border border-[var(--mn-light-slate)] rounded-2xl shadow-sm overflow-hidden scroll-mt-32 ${unlocked ? '' : 'mnt-locked'}" data-module-card>
-    <div class="w-full p-7 flex flex-wrap sm:flex-nowrap items-start gap-5 hover:bg-[var(--mn-mist)] transition-colors">
-      <div class="flex-1 basis-full sm:basis-0 min-w-0 flex items-start gap-5">
+    <div class="w-full p-5 sm:p-7 flex flex-wrap sm:flex-nowrap items-start gap-5 hover:bg-[var(--mn-mist)] transition-colors">
+      <div class="flex-1 basis-full sm:basis-0 min-w-0 flex flex-wrap sm:flex-nowrap items-start gap-5">
 
       <div class="w-12 h-12 shrink-0 flex items-center justify-center rounded-xl bg-[#1F4E79]/8 text-[var(--mn-mission-blue-dark)] font-bold">
         ${String(m.number).padStart(2, '0')}
       </div>
 
-      <div class="flex-1 min-w-0">
+      <div class="flex-1 min-w-0 basis-full sm:basis-0 order-last sm:order-none">
         <div class="flex items-center gap-3 flex-wrap mb-1.5">
           <span class="inline-flex items-center gap-1.5 border ${s.cls} text-xs font-semibold px-2.5 py-1 rounded-full">
             <i class="${s.icon}"></i>${s.label}
@@ -7101,7 +7101,7 @@ function moduleCard(program, key, user) {
 
     <div class="acc-body" id="body-${esc(key)}">
       <div>
-        <div class="px-7 pb-7">
+        <div class="px-5 sm:px-7 pb-5 sm:pb-7">
           <div class="h-px bg-gray-100 mb-6"></div>
 
           ${
@@ -7393,7 +7393,7 @@ function viewProgram(user, slug) {
     </nav>
 
     <!-- curriculum -->
-    <section id="sec-curriculum" class="py-16 px-8 scroll-mt-32">
+    <section id="sec-curriculum" class="py-16 px-4 sm:px-8 scroll-mt-32">
       <div class="max-w-7xl mx-auto">
         <h2 class="text-[1.75rem] font-bold text-[var(--mn-mission-blue-dark)] mb-3">Curriculum</h2>
         <div class="w-12 h-1 bg-[#f97316] rounded-full mb-3"></div>
