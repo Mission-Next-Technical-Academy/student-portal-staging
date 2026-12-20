@@ -1,0 +1,31 @@
+/* Module 2 (IT Help Desk, key its-10). The page's shell, Module Home, player
+ * and screens are the shared engine's (it-support-learn-engine.css, hdl-).
+ * Here: the reference tables, which every Help Desk module's pages use
+ * (its10-table), and the priority colors of Module 2's matrix diagram.
+ * Loaded after it-support-module-01.css and it-support-learn-engine.css. */
+
+
+/* Reference tables in the readings. The wrapper scrolls sideways on a
+   narrow screen, so the page itself never does. Colours come from the
+   day/night theme variables (portal/theme.css). */
+.its10-table-wrap { margin: 14px 0; overflow-x: auto; border: 1px solid var(--mn-theme-border, #cfdae5); border-radius: 12px; background: var(--mn-theme-surface, #fff); }
+.its10-table { width: 100%; min-width: 520px; border-collapse: collapse; color: var(--mn-theme-text, #172d42); font: 13px/1.5 var(--mn-font-body); }
+.its10-table caption { padding: 10px 12px 6px; text-align: left; color: var(--mn-theme-text, #172d42); font: 700 14px/1.4 var(--mn-font-body); }
+.its10-table th, .its10-table td { padding: 8px 12px; text-align: left; vertical-align: top; border-top: 1px solid var(--mn-theme-border, #cfdae5); color: var(--mn-theme-text, #172d42); }
+.its10-table thead th { background: var(--mn-theme-surface-raised, #edf3f8); font-weight: 700; }
+.its10-table tbody th { font-weight: 600; }
+
+@media (max-width: 640px) {
+  .its10-table { min-width: 460px; font-size: 12.5px; }
+}
+
+/* The priority matrix diagram: each cell's fill by priority, darkest at P1,
+   with the same outline as Module 1's diagram boxes. */
+.its10-dg-p1, .its10-dg-p2, .its10-dg-p3, .its10-dg-p4, .its10-dg-p5 { stroke: #94a3b8; stroke-width: 1.5; }
+.its10-dg-p1 { fill: var(--its-navy); }
+.its10-dg-p2 { fill: #3b5b7d; }
+.its10-dg-p3 { fill: #94aec6; }
+.its10-dg-p4 { fill: #cddbe8; }
+.its10-dg-p5 { fill: #f1f5f9; }
+.its10-dg-cell-text { fill: #1e293b; font: 600 16px var(--mn-font-body); }
+.its10-dg-cell-text-light { fill: #fff; font: 600 16px var(--mn-font-body); }
