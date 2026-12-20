@@ -89,7 +89,7 @@
 .mnt-orient-card-center .mnt-orient-title { font-size: 1.6rem; }
 
 .mnt-orient-body {
-  color: #475569;
+  color: var(--mn-ink);
   font-family: var(--mn-font-body);
   font-size: 0.9rem;
   line-height: 1.6;
@@ -131,7 +131,7 @@
   border: 1px solid #cbd5e1;
   border-radius: 0.75rem;
   color: var(--mn-mission-blue-dark);
-  font-size: 0.8rem;
+  font-size: 0.875rem; /* same as .mnt-orient-next */
   font-weight: 600;
   padding: 0.55rem 1rem;
   cursor: pointer;
