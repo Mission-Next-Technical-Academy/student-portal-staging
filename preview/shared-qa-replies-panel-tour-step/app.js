@@ -369,7 +369,7 @@ async function fetchUserDetails(userId, trackCode) {
     // in the same table, so one query drives the student's full inbox.
     mntSupabase
       .from('student_messages')
-      .select('id, thread_id, subject, body, sender_role, sender_identity, context, created_at, read_at')
+      .select('id, thread_id, subject, body, sender_role, sender_identity, track_code, context, created_at, read_at')
       .eq('student_id', userId)
       .eq('track_code', trackCode)
       .order('created_at', { ascending: true }),
