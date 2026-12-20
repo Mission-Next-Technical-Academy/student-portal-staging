@@ -5886,6 +5886,29 @@ body.case-scoped #btn-waffle {
 body.case-scoped .shell { grid-template-columns: 240px 1fr !important; }
 body.case-scoped .shell:has(#pane-blade.collapsed) { grid-template-columns: 44px 1fr !important; }
 
+/* Help Desk lab tab (body.hd-only, set by render() in ui/app.js from the
+   launch address). A Help Desk student sees only the Help Desk areas: no Cloud
+   app pane, no XDR Security / Cloud Console / Workspace Admin tabs, no app
+   switcher and no AI Security Agent button. The portal tabs row is gone, so the
+   work area takes back its 36 px. SOC tabs never get this class. */
+body.hd-only #pane-azure,
+body.hd-only #portal-tabs,
+body.hd-only #btn-waffle,
+body.hd-only #btn-copilot {
+  display: none !important;
+}
+body.hd-only .avatar { font-size: 12px; }
+@media (min-width: 821px) {
+  body.hd-only .shell {
+    grid-template-columns: 240px 1fr !important;
+    height: calc(100vh - 44px - 2px - 54px);
+  }
+  body.hd-only .shell:has(#pane-blade.collapsed) { grid-template-columns: 44px 1fr !important; }
+  body.hd-only .coach-panel.coach-bar-hd:not([hidden]) ~ .shell {
+    height: calc(100vh - 44px - 2px - 54px - var(--coach-top-h, 0px));
+  }
+}
+
 /* Universal corner dock — on-demand tour replay + a permanent escape hatch
    back to the portal, present on every simulator view, coach-driven or
    free-roam. Bottom-left, opposite corner from the coach's own step bar

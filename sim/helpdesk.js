@@ -14563,6 +14563,23 @@ function hdNameObserve() {
     });
   }).observe(document.body, { childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:HD_NAME_ATTRS });
 }
+/* The top-bar avatar uses the Module Home's rule: the first letter of the first
+ * name and of the last name, and a user icon when the portal sends no name. It
+ * never shows the fixed "ME". Help Desk tabs only (helpDeskOnly, ui/app.js). */
+const HD_AVATAR_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 12a5 5 0 100-10 5 5 0 000 10zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5z"/></svg>';
+function hdAvatarInitials(firstName, lastName) {
+  const first = hdNameClean(firstName);
+  if (!first) return '';
+  const words = `${first} ${hdNameClean(lastName)}`.trim().split(/\s+/);
+  return (words[0][0] + (words.length > 1 ? words[words.length - 1][0] : '')).toUpperCase();
+}
+function hdAvatarShow(firstName, lastName) {
+  const avatar = document.querySelector('#topbar .avatar');
+  if (!avatar) return;
+  const initials = hdAvatarInitials(firstName, lastName);
+  if (initials) avatar.textContent = initials; else avatar.innerHTML = HD_AVATAR_ICON;
+  avatar.title = initials ? hdNameParts(firstName, lastName).full : 'Student';
+}
 function hdNameAsk() {
   const opener = window.opener && !window.opener.closed ? window.opener : null;
   if (!opener) return;
@@ -14578,6 +14595,7 @@ function hdNameAsk() {
     if (!data || data.type !== 'mnt-hd-name-reply' || data.nonce !== nonce) return;
     finish();
     const names = hdNameParts(data.firstName, data.lastName);
+    if (hdAvatarOn()) hdAvatarShow(data.firstName, data.lastName);
     hdNameShown.first = names.first;
     hdNameShown.full = names.full;
     if (hdNameChanged()) hdNameApplyTree(document.body);
@@ -14586,7 +14604,12 @@ function hdNameAsk() {
   timer = setTimeout(finish, HD_NAME_REPLY_MS);
   opener.postMessage({ type:'mnt-hd-name', nonce, student }, origin);
 }
-function hdNameStart() { hdNameObserve(); hdNameAsk(); }
+const hdAvatarOn = () => typeof helpDeskOnly === 'function' && helpDeskOnly();
+function hdNameStart() {
+  if (hdAvatarOn()) hdAvatarShow('', '');
+  hdNameObserve();
+  hdNameAsk();
+}
 if (typeof document !== 'undefined' && typeof window !== 'undefined') {
   if (document.readyState === 'loading' && typeof document.addEventListener === 'function') document.addEventListener('DOMContentLoaded', hdNameStart);
   else hdNameStart();
