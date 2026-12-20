@@ -7045,8 +7045,8 @@ function moduleCard(program, key, user) {
 
   return `
   <div id="sec-module-${m.number}" class="bg-white border border-[var(--mn-light-slate)] rounded-2xl shadow-sm overflow-hidden scroll-mt-32 ${unlocked ? '' : 'mnt-locked'}" data-module-card>
-    <div class="w-full p-7 flex items-start gap-5 hover:bg-[var(--mn-mist)] transition-colors">
-      <div class="flex-1 min-w-0 flex items-start gap-5">
+    <div class="w-full p-7 flex flex-wrap sm:flex-nowrap items-start gap-5 hover:bg-[var(--mn-mist)] transition-colors">
+      <div class="flex-1 basis-full sm:basis-0 min-w-0 flex items-start gap-5">
 
       <div class="w-12 h-12 shrink-0 flex items-center justify-center rounded-xl bg-[#1F4E79]/8 text-[var(--mn-mission-blue-dark)] font-bold">
         ${String(m.number).padStart(2, '0')}
