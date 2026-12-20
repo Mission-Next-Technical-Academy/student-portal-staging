@@ -162,7 +162,7 @@ a.hdl-mod:hover { transform: translateX(2px); border-color: var(--hdl-rule); }
 .hdl-next.is-waiting { border-color: var(--hdl-rule); background: var(--mn-light-slate); }
 .hdl-pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border: 2px solid var(--mn-signal-orange); border-radius: 999px; background: #fff; color: var(--mn-mission-blue-dark); font-size: 16px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; }
 .hdl-pill i { color: var(--mn-signal-orange); }
-.hdl-shell .hdl-next h3 { margin: 8px 0 0; color: var(--mn-mission-blue-dark); font-family: var(--mn-font-heading); font-size: 22px; font-weight: 700; }
+.hdl-shell .hdl-next h3 { margin: 8px 0 0; color: var(--mn-mission-blue-dark); font-family: var(--mn-font-heading); font-size: 20px; font-weight: 700; }
 .hdl-next p { margin: 4px 0 0; font-size: 16px; }
 .hdl-next-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
 .hdl-continue { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 12px 32px; border-radius: 12px; background: var(--mn-mission-blue); color: #fff; font-size: 17px; font-weight: 700; }
@@ -437,7 +437,7 @@ a.hdl-mod:hover { transform: translateX(2px); border-color: var(--hdl-rule); }
 /* Shared parts on engine pages (Further Reading, Maximize, the returned-work
    notice), read at 16 px here only; their own stylesheets keep their sizes
    everywhere else. */
-.hdl-shell .msources-block > h3 { font-size: 18px; }
+.hdl-shell .msources-block > h3 { font-size: 20px; }
 .hdl-shell .msources-title-text,
 .hdl-shell .msources-org,
 .hdl-shell .msources-note,

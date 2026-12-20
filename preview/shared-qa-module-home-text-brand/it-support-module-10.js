@@ -713,7 +713,7 @@ const ITS10_STEPS = [
   { num: '2.6', section: 'practice', icon: 'ri-tools-line', labKey: ITS10_PRACTICE_KEY, target: 'its10-practice-tickets', short: 'Practice Tickets', title: 'Practice Tickets' },
   { num: '2.7', section: 'prove', icon: 'ri-award-line', labKey: ITS10_PROVE_KEY, target: 'its10-prove-it', short: 'Assessment Lab', title: 'Assessment Lab' },
 ];
-const ITS10_PROVE_SUMMARY = 'Work a new ticket queue on your own in the IT Service Desk simulator. Set Impact, Urgency, and Class on every ticket, link tickets about one outage, put the queue in work order, give your reasons, and rewrite one weak ticket.';
+const ITS10_PROVE_SUMMARY = 'Work a new ticket queue on your own in the IT Service Desk simulator. Set Impact, Urgency, and Class on every ticket, link tickets about one outage, put the queue in work order, give your reasons, and rewrite one weak ticket. Plan on about 20 minutes.';
 
 // Module Home and the screens are the engine's; below Home, Module 2's labs
 // and Further Reading.
