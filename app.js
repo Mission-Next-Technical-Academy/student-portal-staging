@@ -1381,7 +1381,7 @@ function adminLabAttemptsGuidance(rows) {
   const official = rows.find((row) => labTakesOfficialGrade(row.lab_key));
   const helpDesk = rows.length > 0 && rows.every((row) => row.track_code === 'HDESK');
   const effect = helpDesk
-    ? "returning an attempt locks the student’s other modules until they resubmit"
+    ? 'returning an attempt locks only the modules after it until the student resubmits'
     : 'your approval is what unlocks the next module';
   if (!official) return `The score is the system's pregrade; ${effect}.`;
   const mark = Number(official.pass_threshold);
@@ -1400,11 +1400,11 @@ function adminLabAttemptsPanel({ pendingRows = [], gradedRows = [], supersededRo
       <div class="w-10 h-1 bg-[#f97316] rounded-full mb-3"></div>
       <p class="text-gray-600 text-sm">${pendingCount ? `<strong class="text-[var(--mn-mission-blue-dark)]">${pendingCount} awaiting your review.</strong> ` : 'Nothing awaiting review. '}Each pill is a module phase's latest attempt — click one to open it. ${adminLabAttemptsGuidance([...pendingRows, ...gradedRows, ...supersededRows, ...autogradedRows])}</p>
       <div class="mt-3 flex flex-wrap gap-3 text-xs text-gray-600" aria-label="Status key">
-        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>Under review</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>Under Review</span>
         <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-green-500"></span>Passed</span>
         <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[var(--mn-mission-blue)]"></span>Completed (Practice, No Score)</span>
-        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>Returned / failed</span>
-        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-gray-300"></span>Not reviewed (replaced)</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>Returned / Failed</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-gray-300"></span>Not Reviewed (Replaced)</span>
       </div>
     </div>`;
   if (!groups.length) {
@@ -1414,9 +1414,9 @@ function adminLabAttemptsPanel({ pendingRows = [], gradedRows = [], supersededRo
   const status = (row) => {
     const hasScore = row.score !== null && row.score !== undefined;
     const passing = hasScore && Number(row.score) >= Number(row.pass_threshold ?? 70);
-    if (pending.has(row.id)) return { label: 'Under review', tone: 'bg-amber-50 text-amber-800 border-amber-300', dot: 'bg-amber-400' };
+    if (pending.has(row.id)) return { label: 'Under Review', tone: 'bg-amber-50 text-amber-800 border-amber-300', dot: 'bg-amber-400' };
     if (legacy.has(row.id)) return { label: 'Legacy', tone: 'bg-gray-50 text-gray-600 border-gray-200', dot: 'bg-gray-300' };
-    if (superseded.has(row.id)) return { label: 'Not reviewed', tone: 'bg-gray-50 text-gray-600 border-gray-200', dot: 'bg-gray-300' };
+    if (superseded.has(row.id)) return { label: 'Not Reviewed', tone: 'bg-gray-50 text-gray-600 border-gray-200', dot: 'bg-gray-300' };
     // A faculty send-back is "Returned" (the student is redoing it), not a fail.
     if (!autograded.has(row.id) && row.redo_requested) return { label: 'Returned', tone: 'bg-red-50 text-red-700 border-red-200', dot: 'bg-red-500' };
     if (!autograded.has(row.id) && hasScore && !passing) return { label: 'Approved below pass', tone: 'bg-amber-50 text-amber-800 border-amber-300', dot: 'bg-amber-400' };
@@ -4264,15 +4264,20 @@ function isMissingTestAccountSchema(error) {
 // Adds is_test_account to each roster row (admin roster only).
 async function mergeTestAccountFlags(rows) {
   if (!rows || !rows.length || TEST_ACCOUNTS.available === false) return;
-  const { data, error } = await mntSupabase.from('students').select('student_id, is_test_account');
+  const { data, error } = await mntSupabase.from('students').select('student_id, is_test_account, is_admin, is_instructor');
   if (error) {
     if (isMissingTestAccountSchema(error)) TEST_ACCOUNTS.available = false;
     else console.error('Could not load test-account flags', error);
     return;
   }
   TEST_ACCOUNTS.available = true;
-  const flags = new Map((data || []).map((r) => [r.student_id, r.is_test_account === true]));
-  rows.forEach((row) => { row.is_test_account = flags.get(row.student_id) === true; });
+  const byId = new Map((data || []).map((r) => [r.student_id, r]));
+  rows.forEach((row) => {
+    const account = byId.get(row.student_id);
+    row.is_test_account = !!account && account.is_test_account === true;
+    // The database refuses the test flag on admin and instructor accounts.
+    row.is_staff_account = !!account && (account.is_admin === true || account.is_instructor === true);
+  });
 }
 
 /* Help Desk only. A student whose view row reads "completed" but whose capstone
@@ -4458,9 +4463,12 @@ function testResetSummaryText(result) {
 // test account. Keep display utilities (inline-flex, block, …) off the
 // button: in the bundled Tailwind they override the `hidden` attribute and
 // the button would show on real students. Nothing renders on the instructor
-// dashboard or against a database without the migration.
+// dashboard, against a database without the migration, or on a staff row
+// (the database refuses the flag there; the staff track codes back up the flags).
+const STAFF_TRACK_CODES = ['ADMIN', 'SOCANINST', 'HDINST'];
 function testAccountRosterControlsHtml(row, instructorDashboard) {
   if (instructorDashboard || !TEST_ACCOUNTS.available) return '';
+  if (row.is_staff_account || STAFF_TRACK_CODES.includes(row.track_code)) return '';
   const id = esc(row.student_id);
   return `
                              <div class="mt-2 flex items-center gap-3 font-sans">
@@ -5340,7 +5348,7 @@ function truthfulLabStatusPanel(card, { capstone = false } = {}) {
     : card.submitted < card.required
       ? 'The next module unlocks once every required lab is submitted.'
       : card.waiting
-        ? (capstone ? 'Your instructor is reviewing your work.' : 'You can keep going while your instructor reviews. The capstone opens after every module is approved.')
+        ? (capstone ? 'Your instructor is reviewing your work.' : 'You can keep going while your instructor reviews.')
         : card.state === 'complete'
           ? 'You passed this module. Open it to review your work.'
           : 'Every required lab is approved. Open the module to finish its remaining steps.';
@@ -7499,10 +7507,11 @@ function viewInDevelopment(user, program) {
   ${footer()}`;
 }
 
-function viewNoAccess(user, program, reason = 'not_enrolled') {
+function viewNoAccess(user, program, reason = 'not_enrolled', moduleKey = null) {
   const moduleLocked = reason === 'module_locked';
   const failed = moduleLocked ? helpDeskFailedModules(program, user) : [];
   const helpDesk = !!program && program.slug === 'it-support';
+  const capstone = moduleLocked && helpDesk && isCapstoneGateModule(program.slug, (program.modules || {})[moduleKey]);
   return `
   ${header(user)}
   <main>
@@ -7511,15 +7520,17 @@ function viewNoAccess(user, program, reason = 'not_enrolled') {
         <div class="w-12 h-12 mx-auto flex items-center justify-center rounded-xl bg-[#1F4E79]/8 mb-6">
           <i class="ri-lock-line text-2xl text-[var(--mn-mission-blue-dark)]"></i>
         </div>
-        <h1 class="text-3xl font-bold text-[var(--mn-mission-blue-dark)] mb-4">${!moduleLocked ? 'You are not enrolled in this program' : failed.length ? 'Resubmit First' : helpDesk ? 'Submit the Previous Module First' : 'Complete the previous module first'}</h1>
+        <h1 class="text-[2rem] leading-tight font-bold text-[var(--mn-mission-blue-dark)] mb-4">${!moduleLocked ? 'You Are Not Enrolled in This Program' : failed.length ? 'Resubmit First' : capstone ? 'Finish Modules 1 to 11 First' : helpDesk ? 'Submit the Previous Module First' : 'Complete the Previous Module First'}</h1>
         <div class="w-12 h-1 bg-[#f97316] rounded-full mx-auto mb-6"></div>
-        <p class="text-gray-600 text-base mb-8">
+        <p class="text-[var(--mn-muted)] text-base mb-8">
           ${failed.length
             ? esc(helpDeskResubmitText(failed))
+            : capstone
+            ? 'You’ll be able to open the capstone once every part of Modules 1 to 11 is complete: lessons, checks, guided labs, practice labs, and Prove Its.'
             : moduleLocked && helpDesk
-            ? 'You’ll be able to open this module once you submit the Prove It for the one before it. The capstone opens after every module is approved.'
+            ? 'You’ll be able to open this module once you submit the Prove It for the one before it.'
             : moduleLocked
-            ? 'You\'ll be able to open this module once the one before it is marked complete.'
+            ? 'You’ll be able to open this module once the one before it is marked complete.'
             : `${esc(program.cardTitle)} is not part of your current enrollment.`}
         </p>
         <a href="#/portal" class="inline-block bg-[var(--mn-mission-blue)] hover:bg-[var(--mn-mission-blue-dark)] text-white font-semibold px-8 py-3.5
@@ -9180,13 +9191,13 @@ async function render(options = {}) {
     const program = PROGRAMS.find((item) => item.slug === labMatch[1]);
     app.innerHTML = hasModuleAccess(user, program.slug, labModule.moduleKey)
       ? viewMissionNextLab(user, program, labModule, labMatch[3])
-      : viewNoAccess(user, program, enrollmentFor(user, program.slug) ? 'module_locked' : 'not_enrolled');
+      : viewNoAccess(user, program, enrollmentFor(user, program.slug) ? 'module_locked' : 'not_enrolled', labModule.moduleKey);
   } else if (moduleLab) {
     const program = PROGRAMS.find((item) => item.slug === moduleMatch[1]);
     const canAccessModule = hasModuleAccess(user, program.slug, moduleLab.moduleKey);
     app.innerHTML = canAccessModule
       ? moduleLab.view(user, program)
-      : viewNoAccess(user, program, enrollmentFor(user, program.slug) ? 'module_locked' : 'not_enrolled');
+      : viewNoAccess(user, program, enrollmentFor(user, program.slug) ? 'module_locked' : 'not_enrolled', moduleLab.moduleKey);
   } else if (programMatch) {
     app.innerHTML = viewProgram(user, programMatch[1]);
   } else {
