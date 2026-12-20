@@ -6952,7 +6952,7 @@ function studentMessagesPanel(messages = []) {
         </form>
       </div>
       <div class="lg:col-span-3">
-        <h2 class="text-xl font-bold text-[var(--mn-mission-blue-dark)] mb-3">Your conversations</h2>
+        <h2 class="text-xl font-bold text-[var(--mn-mission-blue-dark)] mb-3">Your Conversations</h2>
         ${threadList.length ? `<div class="space-y-4">${threadList.map(([threadId, thread]) => `<article class="bg-white border border-gray-200 rounded-xl p-5" data-message-thread="${esc(threadId)}">
           <h3 class="font-semibold text-[var(--mn-mission-blue-dark)] mb-3">${esc(thread.subject)}</h3>
           <div class="space-y-3">${thread.rows.map((message) => `<div class="rounded-lg px-3 py-2 ${message.sender_role === 'faculty' ? 'bg-[#f0f7ff] border border-[#bfdbfe]' : 'bg-gray-50 border border-gray-100'}">

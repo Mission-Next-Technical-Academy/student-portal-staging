@@ -187,10 +187,11 @@ const AcademyOrientation = (() => {
         // one is the target. On a phone neither is visible until the Menu opens, so the Menu button is.
         selectors: ['header [data-message-instructor]', 'header [data-menu-toggle]'],
         title: 'Getting Help',
-        // Replies show under "Your conversations" on the Message Instructor page (studentMessagesPanel in app.js).
+        // Message Instructor opens a send-only pane. Replies show under "Your Conversations" at the bottom
+        // of this dashboard (studentMessagesPanel in app.js).
         body: (target) => (target && target.hasAttribute('data-menu-toggle')
-          ? `Open the Menu at the top of any page, then click Message Instructor. Replies appear under Your Conversations on that same page.`
-          : `Click Message Instructor at the top of any page. Replies appear under Your Conversations on that same page.`),
+          ? `Open the Menu at the top of any page, then click Message Instructor. Replies appear at the bottom of this dashboard, under Your Conversations.`
+          : `Click Message Instructor at the top of any page. Replies appear at the bottom of this dashboard, under Your Conversations.`),
       },
       {
         id: 'program-discovery', route: /^#\/portal$/, hash: '#/portal', advance: 'click',
