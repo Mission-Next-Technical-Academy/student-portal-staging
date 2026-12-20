@@ -59,9 +59,18 @@
 .hdl-shell h4[id*="-reading-"] { scroll-margin-top: 88px; }
 .hdl-crumbs ol, .hdl-nodes, .hdl-rows, .hdl-modlist ul { list-style: none; margin: 0; padding: 0; }
 
-/* Top bar. */
-.hdv2-topbar { position: sticky; top: 0; z-index: 60; background: #fff; box-shadow: 0 0 14px rgba(58,63,69,.10); }
+/* Top bar. Since 2026-12-20 this is the one Academy top bar (academyTopbar() in app.js): Help Desk
+   module pages, My Programs, the curriculum page, lock pages, admin and M360 entry. Every page
+   loads this file, so these rules must not depend on .hdl-shell. Colors use the brand values
+   directly: --mn-muted turns light in night mode while this bar stays white. */
+.hdv2-topbar { --hdv2-muted: #5E6B76; --hdv2-rule: #c9d6e3; position: sticky; top: 0; z-index: 60; background: #fff; box-shadow: 0 0 14px rgba(58,63,69,.10); font-family: var(--mn-font-body); }
+.hdv2-topbar :focus-visible { outline: 3px solid var(--mn-electric-blue); outline-offset: 2px; }
 .hdv2-topbar-row { max-width: 1400px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.hdv2-home { display: flex; align-items: center; flex: none; border-radius: 8px; }
+/* A sticky bar right under the top bar (the curriculum page's section links): 76 px is the bar's
+   height (a 52 px button plus 12 px above and below), 68 px on phones. Change these together with
+   .hdv2-topbar-row's padding and the button and Sign Out heights. */
+.mnt-below-topbar { top: 76px; }
 /* The logo image has clear padding (the visible logo is ~77 % of its width): at 288 px it shows
    about 222 px, the brand minimum of 220. The negative margin lines the visible logo up with the page edge. */
 .hdv2-logo { width: 288px; height: auto; margin-left: -33px; flex: none; }
@@ -70,9 +79,11 @@
 .hdv2-account-who { margin: 0; min-width: 0; text-align: right; }
 .hdv2-account-who strong, .hdv2-account-who span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 260px; }
 .hdv2-account-who strong { font-size: 18px; line-height: 1.25; color: var(--mn-mission-blue-dark); }
-.hdv2-account-who span { font-size: 14px; color: var(--hdl-muted); }
+.hdv2-account-who span { font-size: 14px; color: var(--hdv2-muted); }
 .hdv2-menu-wrap { position: relative; flex: none; }
-.hdv2-account-button { display: flex; align-items: center; gap: 4px; min-height: 52px; padding: 4px 8px 4px 4px; background: #fff; border: 2px solid var(--hdl-rule); border-radius: 999px; cursor: pointer; }
+.hdv2-account-button { display: flex; align-items: center; gap: 4px; min-height: 52px; padding: 4px 8px 4px 4px; background: #fff; border: 2px solid var(--hdv2-rule); border-radius: 999px; cursor: pointer; }
+/* theme.css darkens every open disclosure button; the account button keeps its designed colors. */
+.hdv2-account-button[aria-expanded="true"] { filter: none; }
 .hdv2-account-button:hover { background: var(--mn-light-slate); }
 .hdv2-avatar { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--mn-mission-blue); color: #fff; font: 700 16px var(--mn-font-heading); }
 .hdv2-avatar i { font-size: 22px; }
@@ -81,6 +92,8 @@
 .hdv2-menu { position: absolute; right: 0; top: calc(100% + 8px); width: 270px; max-width: 85vw; padding: 8px; background: #fff; border-radius: 16px; box-shadow: 0 0 24px rgba(58,63,69,.18); }
 .hdv2-menu-item { display: flex; width: 100%; align-items: center; gap: 12px; min-height: 44px; padding: 8px 12px; border-radius: 12px; color: var(--mn-mission-blue-dark); font-size: 16px; font-weight: 600; text-align: left; cursor: pointer; }
 .hdv2-menu-item:hover { background: #f2f6fa; transform: translateX(2px); }
+.hdv2-menu-group { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--mn-light-slate); }
+.hdv2-menu-label { margin: 4px 12px; color: var(--hdv2-muted); font-size: 14px; font-weight: 700; }
 .hdv2-signout { flex: none; min-height: 52px; padding: 0 20px; border-radius: 12px; background: var(--mn-mission-blue); color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
 .hdv2-signout:hover { background: var(--mn-mission-blue-dark); }
 
@@ -208,11 +221,11 @@ a.hdl-mod:hover { transform: translateX(2px); border-color: var(--hdl-rule); }
 
 /* theme.css darkens every open disclosure button; these keep their designed colors. */
 .hdl-shell .hdl-group-head[aria-expanded="true"],
-.hdl-shell .hdl-modules-button[aria-expanded="true"],
-.hdl-shell .hdv2-account-button[aria-expanded="true"] { filter: none; }
+.hdl-shell .hdl-modules-button[aria-expanded="true"] { filter: none; }
 
 @media (max-width: 760px) {
   .hdv2-topbar-row { padding: 8px 16px; gap: 12px; }
+  .mnt-below-topbar { top: 68px; }
   /* The full logo can't fit at its 220 px minimum on a phone: show the approved M mark instead. */
   .hdv2-logo { display: none; }
   .hdv2-mark { display: block; }

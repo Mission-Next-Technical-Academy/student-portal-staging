@@ -51,7 +51,7 @@
 
       return `
       ${header(user)}
-      <main class="pt-16">
+      <main>
         <section class="relative py-16 px-8 overflow-hidden"
                  style="background: linear-gradient(150deg, #0c1e32 0%, var(--mn-mission-blue-dark) 50%, #162d4a 100%)">
           <div class="mnt-stars"></div>

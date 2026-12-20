@@ -806,7 +806,7 @@ function viewItsModuleTwelve(user, program) {
   its12Load(user);
   const module = program.modules['its-12'];
   return `<div class="its12-shell">
-    ${moduleTopbar(user, program)}
+    ${moduleTopbar(user, program, { variant: 'hdesk-v2', moduleNumber: 12 })}
     ${its12Rail(user)}
     <main class="its01-main">
       <section class="its01-hero" aria-labelledby="its12-title"><div><p class="its01-kicker">Module ${esc(String(module.number))} · ${formatInstructionalMinutes(module.durationMinutes)} · Week ${esc(String(module.week))}</p><h1 id="its12-title">${esc(module.title)}</h1><p class="its01-lede">${its12Text(ITS12_OBJECTIVE)}</p><p class="its12-hero-status" id="its12-status">Your progress: ${itsLabCounterText(user, ITS12_LAB_KEYS)}</p></div><dl class="its01-progress" aria-label="What this module has"><div><dt>Lessons</dt><dd>2</dd></div><div><dt>Prove It</dt><dd>1</dd></div></dl></section>

@@ -5497,11 +5497,18 @@ function accountChipHtml(id, p) {
   return `<span class="acct-chip"><span class="acct-chip-id">${esc(id)}</span>${name ? `<span class="acct-name acct-chip-name" title="${esc(name)}">${esc(name)}</span>` : ''}</span>`;
 }
 
-// Avatar initials: from the stored first + last name when there is one,
-// otherwise from the account label as before.
+// Avatar initials, one rule for every top bar (2026-12-20, the Help Desk Module Home's rule): the
+// first letter of the stored name's first and last words. No stored name gives '', and the caller
+// shows a person icon instead (the account label is an ID, so its letters would mean nothing).
 function accountInitials(user) {
-  const label = accountNameText(user) || String((user && user.name) || '');
-  return label.split(' ').filter(Boolean).map((part) => part[0]).join('').slice(0, 2).toUpperCase();
+  const words = accountNameText(user).split(/\s+/).filter(Boolean);
+  return words.length ? (words[0][0] + (words.length > 1 ? words[words.length - 1][0] : '')).toUpperCase() : '';
+}
+
+// The initials circle's content: the initials, or a person icon when there is no stored name.
+function accountAvatarInner(user) {
+  const initials = accountInitials(user);
+  return initials ? esc(initials) : '<i class="ri-user-line" aria-hidden="true"></i>';
 }
 
 // Plain-text label for status/confirm strings: "ID (First Last)" or just "ID".
@@ -5596,12 +5603,12 @@ function curriculumItemRow(item) {
   </div>`;
 }
 
-/* Phone menu (below 1,024 px; below 1,280 px on the program page, where the wide row also holds
- * Downloads and the Your Progress widget). The header and the module top bar show the
- * logo (or Back) plus one Menu button; the controls that already exist in the
+/* Phone menu of the generic module top bar (below 1,024 px; SOC and other courses' module pages).
+ * The bar shows Back plus one Menu button; the controls that already exist in the
  * wide row move into the panel and nothing new is added. The wide row and the
  * panel are two copies of the same controls, so wireCommon() wires every
- * Sign Out and Message Instructor button, not only the first. */
+ * Sign Out and Message Instructor button, not only the first. The page header
+ * uses academyTopbar() instead (2026-12-20). */
 const HEADER_MENU_ITEM = 'flex w-full items-center gap-2 px-4 min-h-[44px] rounded-lg text-sm font-medium text-gray-700 hover:bg-[#1F4E79]/8 text-left cursor-pointer';
 const HEADER_MENU_SIGNOUT = 'mt-1 w-full min-h-[44px] bg-[var(--mn-mission-blue)] hover:bg-[var(--mn-mission-blue-dark)] text-white text-sm font-semibold px-5 py-2 rounded-xl transition-colors whitespace-nowrap cursor-pointer';
 
@@ -5619,125 +5626,69 @@ function headerMenuPanelHtml(panelId, label, innerHtml, bp = 'lg') {
 
 function headerMenuUserHtml(user, label) {
   return `<div class="flex items-center gap-2 px-4 py-2 text-sm text-gray-600">
-        <span class="w-8 h-8 shrink-0 rounded-full bg-[#1F4E79]/8 text-[var(--mn-mission-blue-dark)] font-semibold text-xs flex items-center justify-center">${esc(accountInitials(user))}</span>
+        <span class="w-8 h-8 shrink-0 rounded-full bg-[#1F4E79]/8 text-[var(--mn-mission-blue-dark)] font-semibold text-xs flex items-center justify-center">${accountAvatarInner(user)}</span>
         ${accountChipHtml(label, user)}
       </div>`;
 }
 
-function headerMenuItemsHtml(user, program) {
-  const mi = HEADER_MENU_ITEM;
-  const studentLinks = (user.isAdmin || user.isInstructor) ? '' : `
-      <a href="#/portal" class="${mi}">My Programs</a>
-      <button type="button" data-message-instructor class="${mi}"><i class="ri-message-3-line" aria-hidden="true"></i> Message Instructor</button>`;
-  const adminLink = user.isAdmin ? `<a href="#/admin" class="${mi}">Admin</a>` : '';
-  const courseLink = (user.isInstructor && !user.isAdmin)
-    ? `<a href="#/admin/track/${esc(user.instructorTrackCodes[0])}" class="${mi}">Course Dashboard</a>` : '';
-  const downloads = program ? `
-      <p class="px-4 pt-2 text-xs font-semibold uppercase tracking-wide text-gray-600">Downloads</p>
-      <button type="button" onclick="downloadStudentTranscriptPdf(window.__mntCurrentUser, window.__mntCurrentProgram)" class="${mi}"><i class="ri-file-text-line" aria-hidden="true"></i> Transcript (PDF)</button>
-      <button type="button" onclick="downloadStudentEvidencePdf(window.__mntCurrentUser, window.__mntCurrentProgram)" class="${mi}"><i class="ri-file-list-3-line" aria-hidden="true"></i> Evidence Report (PDF)</button>
-      <button type="button" onclick="exportStudentRecord(window.__mntCurrentUser, window.__mntCurrentProgram)" class="${mi}"><i class="ri-download-2-line" aria-hidden="true"></i> Progress Data (JSON)</button>` : '';
-  return `${studentLinks}${adminLink}${courseLink}${downloads}
-      ${headerMenuUserHtml(user, user.name)}
-      <button type="button" data-action="signout" class="${HEADER_MENU_SIGNOUT}">Sign Out</button>`;
+/* The one Academy top bar (2026-12-20): every page built with header() (My Programs, the
+ * curriculum page, lock pages, admin and M360 entry) and the Help Desk module pages
+ * (moduleTopbar's 'hdesk-v2' variant). The logo (the M mark on phones) links home; the
+ * stored name sits over the ID; the initials button opens the account menu, wired by
+ * wireHeaderMenus(); then Sign Out. options.program adds Curriculum Home,
+ * options.moduleNumber adds Module Home, options.downloads adds the Downloads group
+ * (only the curriculum page sets window.__mntCurrentProgram, which those buttons read).
+ * Staff get Admin or Course Dashboard and no student links. Styled (hdv2-*) in
+ * it-support-learn-engine.css, which every page loads. The sticky <header> is the bar
+ * itself, so pages need no top padding under it. */
+function academyTopbar(user, options = {}) {
+  const logo = `<a href="#/portal" class="hdv2-home">
+        <img src="assets/logo.png" alt="Mission Next Technical Academy" class="hdv2-logo" />
+        <img src="assets/mark.png" alt="Mission Next Technical Academy" class="hdv2-mark" />
+      </a>`;
+  if (!user) return `
+  <header class="hdv2-topbar"><nav class="hdv2-topbar-row" aria-label="Academy">${logo}</nav></header>`;
+  const name = accountNameText(user);
+  const id = user.username || user.name || 'Student';
+  const staff = user.isAdmin || user.isInstructor;
+  const program = options.program;
+  const link = (href, icon, label) => `<a href="${href}" class="hdv2-menu-item"><i class="${icon}" aria-hidden="true"></i> ${label}</a>`;
+  const download = (fn, icon, label, idAttr = '') => `<button type="button"${idAttr} onclick="${fn}(window.__mntCurrentUser, window.__mntCurrentProgram)" class="hdv2-menu-item"><i class="${icon}" aria-hidden="true"></i> ${label}</button>`;
+  const items = [
+    program && options.moduleNumber != null ? link(`#/program/${esc(program.slug)}/module/${Number(options.moduleNumber)}`, 'ri-home-4-line', 'Module Home') : '',
+    program ? link(`#/program/${esc(program.slug)}`, 'ri-list-check', 'Curriculum Home') : '',
+    staff ? '' : link('#/portal', 'ri-apps-line', 'My Programs'),
+    staff ? '' : '<button type="button" data-message-instructor class="hdv2-menu-item"><i class="ri-message-3-line" aria-hidden="true"></i> Message Instructor</button>',
+    user.isAdmin ? link('#/admin', 'ri-shield-user-line', 'Admin') : '',
+    user.isInstructor && !user.isAdmin && (user.instructorTrackCodes || [])[0] ? link(`#/admin/track/${esc(user.instructorTrackCodes[0])}`, 'ri-dashboard-line', 'Course Dashboard') : '',
+    options.downloads ? `<div class="hdv2-menu-group" role="group" aria-label="Downloads"><p class="hdv2-menu-label" aria-hidden="true">Downloads</p>
+              ${download('downloadStudentTranscriptPdf', 'ri-file-text-line', 'Transcript (PDF)', ' id="student-transcript-pdf-btn"')}
+              ${download('downloadStudentEvidencePdf', 'ri-file-list-3-line', 'Evidence Report (PDF)', ' id="student-evidence-pdf-btn"')}
+              ${download('exportStudentRecord', 'ri-download-2-line', 'Progress Data (JSON)')}</div>` : '',
+  ].filter(Boolean).join('\n            ');
+  return `
+  <header class="hdv2-topbar">
+    <nav class="hdv2-topbar-row" aria-label="Academy">
+      ${logo}
+      <div class="hdv2-account">
+        <p class="hdv2-account-who"><strong>${esc(name || id)}</strong>${name ? `<span>${esc(id)}</span>` : ''}</p>
+        <div class="hdv2-menu-wrap">
+          <button type="button" class="hdv2-account-button" data-menu-toggle aria-expanded="false" aria-controls="mnt-topbar-menu" aria-label="Account menu for ${esc(name || id)}">
+            <span class="hdv2-avatar" aria-hidden="true">${accountAvatarInner(user)}</span>
+            <i class="ri-arrow-down-s-line hdv2-chevron" aria-hidden="true"></i>
+          </button>
+          <div id="mnt-topbar-menu" data-menu-panel role="region" aria-label="Account menu" class="hidden hdv2-menu">
+            ${items}
+          </div>
+        </div>
+        <button type="button" data-action="signout" class="hdv2-signout">Sign Out</button>
+      </div>
+    </nav>
+  </header>`;
 }
 
 function header(user, options = {}) {
-  const program = options.program;
-  // The program page's wide row also carries Downloads, so it needs 1,280 px; every other page 1,024 px.
-  const wide = program ? 'xl' : 'lg';
-  const progress = program ? programProgress(user, program) : null;
-  const programTools = program && progress ? `
-    <div class="hidden xl:flex items-center gap-3 pl-4 ml-4 border-l border-gray-200" aria-label="Your program progress">
-      <div class="min-w-[9.5rem]">
-        <div class="flex items-baseline justify-between gap-3 mb-1">
-          <span class="text-xs font-semibold uppercase tracking-widest text-[var(--mn-mission-blue)]">Your Progress</span>
-          <span class="text-xs font-bold text-[var(--mn-mission-blue-dark)] whitespace-nowrap">${progress.done} / ${progress.total} · ${progress.percent}%</span>
-        </div>
-        <div class="h-1.5 bg-gray-100 rounded-full overflow-hidden" role="progressbar" aria-label="Program progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress.percent}">
-          <div class="h-full bg-[#f97316] rounded-full" style="width: ${progress.percent}%"></div>
-        </div>
-      </div>
-    </div>
-    <details class="relative shrink-0 group">
-      <summary class="relative list-none inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--mn-mission-blue-dark)] hover:bg-[#1F4E79]/8 px-2.5 py-1.5 rounded-lg cursor-pointer select-none" aria-label="Open program downloads">
-        <i class="ri-download-2-line" aria-hidden="true"></i> Downloads <i class="ri-arrow-down-s-line text-base leading-none transition-transform group-open:rotate-180" aria-hidden="true"></i>
-        <span class="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-[#f97316] rounded-full transition-all duration-300 group-hover:w-3/4"></span>
-      </summary>
-      <div class="absolute left-0 top-full mt-2 w-56 bg-white border border-gray-200 rounded-xl shadow-lg p-1.5 z-50">
-        <button type="button" id="student-transcript-pdf-btn" onclick="downloadStudentTranscriptPdf(window.__mntCurrentUser, window.__mntCurrentProgram)" class="w-full text-left text-xs font-semibold text-[var(--mn-mission-blue-dark)] hover:bg-[#1F4E79]/8 px-3 py-2 rounded-lg inline-flex items-center gap-2 cursor-pointer">
-          <i class="ri-file-text-line" aria-hidden="true"></i> Transcript (PDF)
-        </button>
-        <button type="button" id="student-evidence-pdf-btn" onclick="downloadStudentEvidencePdf(window.__mntCurrentUser, window.__mntCurrentProgram)" class="w-full text-left text-xs font-semibold text-[var(--mn-mission-blue-dark)] hover:bg-[#1F4E79]/8 px-3 py-2 rounded-lg inline-flex items-center gap-2 cursor-pointer">
-          <i class="ri-file-list-3-line" aria-hidden="true"></i> Evidence Report (PDF)
-        </button>
-        <button type="button" onclick="exportStudentRecord(window.__mntCurrentUser, window.__mntCurrentProgram)" class="w-full text-left text-xs font-semibold text-gray-600 hover:text-[var(--mn-mission-blue-dark)] hover:bg-[#1F4E79]/8 px-3 py-2 rounded-lg inline-flex items-center gap-2 cursor-pointer">
-          <i class="ri-download-2-line" aria-hidden="true"></i> Progress Data (JSON)
-        </button>
-      </div>
-    </details>` : '';
-  return `
-  <header>
-    <nav class="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-sm border-b border-gray-100">
-      <div class="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between">
-        <!-- The asset is the full wordmark, so it stands alone. Pairing it with
-             a "Mission Next / Technical Academy" text block would say the name twice. -->
-        <div class="flex items-center min-w-0">
-          <a href="#/portal" class="flex items-center cursor-pointer shrink-0">
-            <img src="assets/logo.png" alt="Mission Next Technical Academy" class="h-9 sm:h-11 w-auto" />
-          </a>
-          ${programTools ? `<div class="hidden ${wide}:flex items-center">${programTools}</div>` : ''}
-        </div>
-        ${
-          user
-            ? `<div class="flex items-center gap-2">
-                 <div class="hidden ${wide}:flex items-center gap-2">
-                 ${
-                   (user.isAdmin || user.isInstructor)
-                     ? ''
-                     : `<a href="#/portal" class="relative text-gray-600 hover:text-[var(--mn-mission-blue-dark)] text-sm font-medium transition-all duration-300 cursor-pointer px-3 sm:px-4 py-2 rounded-lg hover:bg-[#1F4E79]/8 whitespace-nowrap group">
-                          My Programs
-                          <span class="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-[#f97316] rounded-full transition-all duration-300 group-hover:w-3/4"></span>
-                        </a>
-                        <button type="button" data-message-instructor aria-label="Message Instructor" title="Message Instructor" class="relative inline-flex items-center gap-1.5 text-gray-600 hover:text-[var(--mn-mission-blue-dark)] text-sm font-medium transition-all duration-300 cursor-pointer px-3 sm:px-4 py-2 rounded-lg hover:bg-[#1F4E79]/8 whitespace-nowrap group">
-                          <i class="ri-message-3-line" aria-hidden="true"></i><span class="hidden sm:inline">Message Instructor</span>
-                          <span class="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-[#f97316] rounded-full transition-all duration-300 group-hover:w-3/4"></span>
-                        </button>`
-                 }
-                 ${
-                   user.isAdmin
-                     ? `<a href="#/admin" class="relative text-gray-600 hover:text-[var(--mn-mission-blue-dark)] text-sm font-medium transition-all duration-300 cursor-pointer px-4 py-2 rounded-lg hover:bg-[#1F4E79]/8 group">
-                        Admin
-                        <span class="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-[#f97316] rounded-full transition-all duration-300 group-hover:w-3/4"></span>
-                      </a>`
-                     : ''
-                 }
-                 ${
-                   user.isInstructor && !user.isAdmin
-                     ? `<a href="#/admin/track/${esc(user.instructorTrackCodes[0])}" class="relative text-gray-600 hover:text-[var(--mn-mission-blue-dark)] text-sm font-medium transition-all duration-300 cursor-pointer px-4 py-2 rounded-lg hover:bg-[#1F4E79]/8 group">
-                        Course Dashboard
-                        <span class="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-[#f97316] rounded-full transition-all duration-300 group-hover:w-3/4"></span>
-                      </a>`
-                     : ''
-                 }
-                 <span class="hidden md:inline-flex items-center gap-2 text-sm text-gray-600 px-3">
-                   <span class="w-8 h-8 rounded-full bg-[#1F4E79]/8 text-[var(--mn-mission-blue-dark)] font-semibold text-xs flex items-center justify-center">
-                     ${esc(accountInitials(user))}
-                   </span>
-                   ${accountChipHtml(user.name, user)}
-                 </span>
-                 <button data-action="signout" class="bg-[var(--mn-mission-blue)] hover:bg-[var(--mn-mission-blue-dark)] text-white text-sm font-semibold px-5 py-2 rounded-xl transition-colors whitespace-nowrap cursor-pointer">
-                   Sign Out
-                 </button>
-                 </div>
-                 ${headerMenuToggleHtml('mnt-header-menu', wide)}
-               </div>`
-            : ''
-        }
-      </div>
-      ${user ? headerMenuPanelHtml('mnt-header-menu', 'Account menu', headerMenuItemsHtml(user, programTools ? program : null), wide) : ''}
-    </nav>
-  </header>`;
+  return academyTopbar(user, { program: options.program, downloads: !!options.program });
 }
 
 /* Resolve the catalogue record represented by a module route. Keeping this in
@@ -5991,41 +5942,10 @@ function wireMissionNextLabGating(root, bucket, onChange) {
  * data-action="signout" is picked up by wireCommon() automatically (same
  * attribute the main header() button uses), so no extra wiring is needed
  * per module. */
-/* Opt-in bar (options.variant 'hdesk-v2'), used only by Help Desk Module 2:
- * the full logo (the M mark on phones), the student's name, an account menu
- * button that reuses wireHeaderMenus(), and its own Sign Out button.
- * Styled in it-support-module-10.css. */
-function moduleTopbarHdeskV2(user, program, moduleNumber) {
-  const name = accountNameText(user);
-  const id = user.username || user.name || 'Student';
-  const words = name.split(/\s+/).filter(Boolean);
-  const initials = words.length ? (words[0][0] + (words.length > 1 ? words[words.length - 1][0] : '')).toUpperCase() : '';
-  return `
-  <header class="hdv2-topbar">
-    <div class="hdv2-topbar-row">
-      <img src="assets/logo.png" alt="Mission Next Technical Academy" class="hdv2-logo" />
-      <img src="assets/mark.png" alt="Mission Next Technical Academy" class="hdv2-mark" />
-      <div class="hdv2-account">
-        <p class="hdv2-account-who"><strong>${esc(name || id)}</strong>${name ? `<span>${esc(id)}</span>` : ''}</p>
-        <div class="hdv2-menu-wrap">
-          <button type="button" class="hdv2-account-button" data-menu-toggle aria-expanded="false" aria-controls="mnt-topbar-menu" aria-label="Account menu for ${esc(name || id)}">
-            <span class="hdv2-avatar" aria-hidden="true">${initials ? esc(initials) : '<i class="ri-user-line"></i>'}</span>
-            <i class="ri-arrow-down-s-line hdv2-chevron" aria-hidden="true"></i>
-          </button>
-          <div id="mnt-topbar-menu" data-menu-panel role="region" aria-label="Account menu" class="hidden hdv2-menu">
-            <a href="#/program/${esc(program.slug)}/module/${Number(moduleNumber)}" class="hdv2-menu-item"><i class="ri-home-4-line" aria-hidden="true"></i> Module Home</a>
-            <a href="#/program/${esc(program.slug)}" class="hdv2-menu-item"><i class="ri-list-check" aria-hidden="true"></i> Curriculum Home</a>
-            <button type="button" data-message-instructor class="hdv2-menu-item"><i class="ri-message-3-line" aria-hidden="true"></i> Message Instructor</button>
-          </div>
-        </div>
-        <button type="button" data-action="signout" class="hdv2-signout">Sign Out</button>
-      </div>
-    </div>
-  </header>`;
-}
-
+/* Opt-in bar (options.variant 'hdesk-v2'), used by the Help Desk module pages:
+ * the shared Academy top bar (academyTopbar) with Module Home and Curriculum Home. */
 function moduleTopbar(user, program, options = {}) {
-  if (options.variant === 'hdesk-v2') return moduleTopbarHdeskV2(user, program, options.moduleNumber);
+  if (options.variant === 'hdesk-v2') return academyTopbar(user, { program, moduleNumber: options.moduleNumber });
   const progress = programProgress(user, program);
   const backHref = options.backHref || `#/program/${program.slug}`;
   const backLabel = options.backLabel || 'Back to Modules';
@@ -6974,7 +6894,7 @@ function viewPortal(user) {
 
   return `
   ${header(user)}
-  <main class="pt-16">
+  <main>
     <section class="relative py-16 px-8 overflow-hidden"
              style="background: linear-gradient(150deg, #0c1e32 0%, #123754 50%, #162d4a 100%)">
       <div class="mnt-stars"></div>
@@ -7327,7 +7247,7 @@ function viewProgram(user, slug) {
 
   return `
   ${header(user, { program })}
-  <main class="pt-16">
+  <main>
 
     <!-- hero -->
     <section class="relative py-16 px-8 overflow-hidden"
@@ -7437,7 +7357,7 @@ function viewProgram(user, slug) {
     </section>
 
     <!-- program nav -->
-    <nav class="sticky top-16 z-40 bg-white/95 backdrop-blur-sm border-b border-gray-100">
+    <nav class="sticky mnt-below-topbar z-40 bg-white/95 backdrop-blur-sm border-b border-gray-100">
       <div class="max-w-7xl mx-auto px-8 flex gap-1 overflow-x-auto" style="scrollbar-width: none">
         ${[
           ['Curriculum', 'curriculum'],
@@ -7546,7 +7466,7 @@ function viewProgram(user, slug) {
 function viewInDevelopment(user, program) {
   return `
   ${header(user)}
-  <main class="pt-16">
+  <main>
     <section class="relative py-16 px-8 overflow-hidden"
              style="background: linear-gradient(150deg, #0c1e32 0%, #123754 50%, #162d4a 100%)">
       <div class="mnt-stars"></div>
@@ -7585,7 +7505,7 @@ function viewNoAccess(user, program, reason = 'not_enrolled') {
   const helpDesk = !!program && program.slug === 'it-support';
   return `
   ${header(user)}
-  <main class="pt-16">
+  <main>
     <section class="py-24 px-8">
       <div class="max-w-xl mx-auto text-center">
         <div class="w-12 h-12 mx-auto flex items-center justify-center rounded-xl bg-[#1F4E79]/8 mb-6">
@@ -7612,7 +7532,7 @@ function viewNoAccess(user, program, reason = 'not_enrolled') {
 
 function viewNotFound(user) {
   return `${header(user)}
-  <main class="pt-16"><section class="py-24 px-8 text-center">
+  <main><section class="py-24 px-8 text-center">
     <h1 class="text-3xl font-bold text-[var(--mn-mission-blue-dark)] mb-4">Page not found</h1>
     <a href="#/portal" class="text-[var(--mn-mission-blue)] font-semibold text-sm">Back to My Programs</a>
   </section></main>${footer()}`;
@@ -8058,7 +7978,7 @@ function viewAdmin(user, rows, error, activeStudents, extra) {
   };
 
   return `${header(user)}
-  <main class="pt-16">
+  <main>
     <section class="py-8 px-8">
       <div class="max-w-6xl mx-auto">
         <div class="mb-3">
