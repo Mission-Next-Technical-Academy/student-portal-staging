@@ -456,7 +456,7 @@ const ITS11_CHECK = {
 /* ------------------------------------------------------- Objective, sources */
 
 // The weekly objective, shown in the header card.
-const ITS11_OBJECTIVE = 'By the end of this module you can calm a frustrated or panicked user, explain a technical problem without jargon, and run a phone, chat or email conversation professionally. You can recognize when to escalate, hand a ticket off so nobody repeats work, and update users honestly without overpromising.';
+const ITS11_OBJECTIVE = 'By the end of this module you can calm a frustrated or panicked user, explain a technical problem without jargon, and run a phone, chat, or email conversation professionally. You can recognize when to escalate, hand off a ticket so nobody repeats work, and update users honestly without overpromising.';
 
 const ITS11_SOURCES = [
   { title: 'CompTIA A+ Certification', org: 'CompTIA', url: 'https://www.comptia.org/certifications/a', note: 'A public reference for the certification this course’s content lines up with. This module’s check is a program check, not an A+ objective. No certification exam is required to finish the program.' },
@@ -547,7 +547,7 @@ function its11PracticeTickets() {
     <div class="its01-section-heading"><span>2</span><div><p class="its01-kicker">Practice It · on your own</p><h2 id="its11-practice-tickets-title">${esc(itsLabTitle(ITS11_PRACTICE_KEY))}</h2></div></div>
     <p class="its01-instruction">Three tickets to work on your own: Priya Nair’s email won’t send and her client is waiting, Karen Holt wants a new laptop for the CFO by tomorrow morning, and Sofia Martin says nobody has called her back. Use CALM, search the knowledge base, and only promise a time your team or the owning team has given you. Press Check my work on a ticket for feedback.</p>
     <p class="its01-instruction">If a ticket has a Message another team card, you’ll find it just above Work notes; use it when another team owns the next step and you need their answer or a time.</p>
-    <p class="its01-instruction">Practice: not graded. Your answers aren’t sent. Finish all three tickets: resolve the ones you can fix. For the others, make sure the right team has the ticket, tell the user when they’ll hear next, and set a Follow-up. A ticket counts only when nothing it needs is missing, such as a request, a message to the team that owns it or a handoff note: Check my work shows what is still missing. The simulator then tells this page, and your account records that you completed Lab 3.6.</p>
+    <p class="its01-instruction">Practice: not graded. Your answers aren’t sent. Finish all three tickets: resolve the ones you can fix. For the others, make sure the right team has the ticket, tell the user when they’ll hear next, and set a Follow-up. A ticket counts only when nothing it needs is missing, such as a request, a message to the team that owns it, or a handoff note: Check my work shows what is still missing. The simulator then tells this page, and your account records that you completed Lab 3.6.</p>
     <a class="itsw-evidence-button" data-its11-practice-launch href="${esc(its11PracticeTicketsHref(user))}" target="_blank" rel="opener">
       <i class="ri-play-list-line" aria-hidden="true"></i> Open the practice tickets
     </a>
@@ -583,15 +583,15 @@ function its11Sources() {
  * here name what each lesson teaches; the filed lesson titles stay as filed. */
 const ITS11_STEPS = [
   { num: '3.1', section: 'learn', icon: 'ri-book-open-line', reading: 1, target: 'its11-reading-1', short: 'CALM and Plain Words', title: 'Calm People, Plain Words (The CALM Method)' },
-  { num: '3.2', section: 'learn', icon: 'ri-book-open-line', reading: 2, target: 'its11-reading-2', short: 'Phone, Chat, Email', title: 'Phone, Chat and Email Etiquette' },
+  { num: '3.2', section: 'learn', icon: 'ri-book-open-line', reading: 2, target: 'its11-reading-2', short: 'Phone, Chat, and Email', title: 'Phone, Chat, and Email Etiquette' },
   { num: '3.3', section: 'learn', icon: 'ri-book-open-line', reading: 3, target: 'its11-reading-3', short: 'Escalating Well', title: 'Escalating Well and Keeping Users Informed' },
   { num: '3.4', section: 'learn', icon: 'ri-question-line', check: 'check', target: 'its11-checks', short: 'Knowledge Check', title: 'Knowledge Check' },
   { num: '3.5', section: 'practice', icon: 'ri-tools-line', labKey: ITS11_LAB1_KEY, target: 'its11-lab-3-1', short: 'Guided Lab', title: 'Guided Lab' },
   { num: '3.6', section: 'practice', icon: 'ri-tools-line', labKey: ITS11_PRACTICE_KEY, target: 'its11-practice-tickets', short: 'Practice Tickets', title: 'Practice Tickets' },
-  { num: '3.7', section: 'prove', icon: 'ri-award-line', labKey: ITS11_PROVE_KEY, target: 'its11-prove-it', short: 'Independent Ticket', title: 'Assessment Lab' },
+  { num: '3.7', section: 'prove', icon: 'ri-award-line', labKey: ITS11_PROVE_KEY, target: 'its11-prove-it', short: 'Assessment Lab', title: 'Assessment Lab' },
 ];
 // The Prove It card's sentences before this page moved to the engine, word for word.
-const ITS11_PROVE_SUMMARY = 'Work a new ticket on your own in the IT Service Desk simulator: no coach, no hints and no feedback before you submit. Read what is already on the ticket, open the evidence you need, set the ticket fields, decide what happens next, and write for the next team and for the user. Plan on about 30 minutes. Your instructor reviews your work.';
+const ITS11_PROVE_SUMMARY = 'Work a new ticket on your own in the IT Service Desk simulator: no coach, no hints, and no feedback before you submit. Read what is already on the ticket, open the evidence you need, set the ticket fields, decide what happens next, and write for the next team and for the user. Plan on about 30 minutes. Your instructor reviews your work.';
 
 // Module Home and the screens are the engine's; below Home, Module 3's labs
 // and Further Reading.

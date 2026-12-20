@@ -448,7 +448,7 @@ const ITS07_CHECK = {
 /* ------------------------------------------------------- Objective, sources */
 
 // The weekly objective, shown in the header card.
-const ITS07_OBJECTIVE = 'By Friday you can install, update, repair and remove software the approved way, and handle requests for admin rights without granting them. You can check that a machine’s protection and updates are current, fix common OneDrive sync problems, and spot an app problem that is really a security problem. A+ Core 1: 4.2 (file synchronization) where marked; the other checks are program Knowledge Checks. Competencies: 3 Ticketing discipline · 8 Security hygiene & escalation · 9 Triage & escalation judgment.';
+const ITS07_OBJECTIVE = 'By the end of this module you can install, update, repair, and remove software the approved way, and handle requests for admin rights without granting them. You can check that a machine’s protection and updates are current, fix common OneDrive sync problems, and spot an app problem that is really a security problem. A+ Core 1: 4.2 (file synchronization).';
 
 const ITS07_SOURCES = [
   { title: 'Windows Package Manager (winget)', org: 'Microsoft Learn', url: 'https://learn.microsoft.com/en-us/windows/package-manager/winget/', note: 'Official reference for installing, updating and removing software with winget.' },
@@ -514,7 +514,7 @@ function its07Lab1() {
   const button = itsWalkthroughButton(user, [ITS07_LAB1_KEY]);
   return `<section class="its01-section its01-lab-section" id="its07-lab-6-5" aria-labelledby="its07-lab-6-5-title">
     <div class="its01-section-heading"><span>1</span><div><p class="its01-kicker">Practice It · coached</p><h2 id="its07-lab-6-5-title">${esc(itsLabTitle(ITS07_LAB1_KEY))}</h2></div></div>
-    <p class="its01-instruction">Leah Brooks has three things for you on her PC: she needs Notepad++ today, Teams keeps freezing, and one of her OneDrive files has a red X. In the IT Service Desk simulator you set the ticket’s fields, then install, update and remove apps with winget, repair Teams, check Windows Security and run a quick scan, remove a browser extension that isn’t approved, answer her request for the admin password, fix the OneDrive file and write the note. A coach guides you through each step.</p>
+    <p class="its01-instruction">Leah Brooks has three things for you on her PC: she needs Notepad++ today, Teams keeps freezing, and one of her OneDrive files has a red X. In the IT Service Desk simulator you set the ticket’s fields, then install, update, and remove apps with winget, repair Teams, check Windows Security and run a quick scan, remove a browser extension that isn’t approved, answer her request for the admin password, fix the OneDrive file, and write the note. A coach guides you through each step.</p>
     <p class="its01-instruction">The coach names the goal of each typed step; open Show me the command if you need it. Practice: not graded. Feedback only, no score.</p>
     <a class="itsw-evidence-button" data-its07-console-launch href="${esc(itsCoachLaunchHref(ITS07_COACH_ID, user))}" target="_blank" rel="opener">
       <i class="${button.icon}" aria-hidden="true"></i> ${{ redo: 'Redo the walkthrough', review: 'Review the walkthrough', start: ITS07_LAB1_START }[button.mode]}
@@ -537,7 +537,7 @@ function its07PracticeTickets() {
   const user = its07Learn.user;
   return `<section class="its01-section its01-lab-section" id="its07-practice-tickets" aria-labelledby="its07-practice-tickets-title">
     <div class="its01-section-heading"><span>2</span><div><p class="its01-kicker">Practice It · on your own</p><h2 id="its07-practice-tickets-title">${esc(itsLabTitle(ITS07_PRACTICE_KEY))}</h2></div></div>
-    <p class="its01-instruction">Three tickets to work on your own, each a different problem: Leo Brandt’s OneDrive shows a red X and he is afraid he will lose his forecast (6-A), Tom Becker needs Zoom for a customer call in 20 minutes and the installer wants an admin password (6-B), and Hannah Cole’s PDFs open in the wrong program and Acrobat crashes (6-C). On each one, set the Category, CI, Impact and Urgency yourself, use the tool screens and the knowledge base, and press Check my work for feedback.</p>
+    <p class="its01-instruction">Three tickets to work on your own, each a different problem: Leo Brandt’s OneDrive shows a red X and he is afraid he will lose his forecast (6-A), Tom Becker needs Zoom for a customer call in 20 minutes and the installer wants an admin password (6-B), and Hannah Cole’s PDFs open in the wrong program and Acrobat crashes (6-C). On each one, set the Category, CI, Impact, and Urgency yourself, use the tool screens and the knowledge base, and press Check my work for feedback.</p>
     <p class="its01-instruction">Practice: not graded. Your answers aren’t sent. Finish all three tickets: resolve each one you can fix, or convert it to the request it needs and finish that work, and write the note. Check my work shows what is still missing. The simulator then tells this page, and your account records that you completed Lab 6.6.</p>
     <a class="itsw-evidence-button" data-its07-practice-launch href="${esc(its07PracticeTicketsHref(user))}" target="_blank" rel="opener">
       <i class="ri-play-list-line" aria-hidden="true"></i> Open the practice tickets
@@ -572,17 +572,17 @@ function its07Sources() {
  * the lessons and portal/data.js. Lab numbers match their step: the guided lab
  * is Lab 6.5 and the practice tickets Lab 6.6 (their keys never change). */
 const ITS07_STEPS = [
-  { num: '6.1', section: 'learn', icon: 'ri-book-open-line', reading: 1, target: 'its07-reading-1', short: 'Installing Software', title: 'Installing, Updating and Removing Software' },
-  { num: '6.2', section: 'learn', icon: 'ri-book-open-line', reading: 2, target: 'its07-reading-2', short: 'Admin Rights and UAC', title: 'Admin Rights, UAC and Least Privilege' },
+  { num: '6.1', section: 'learn', icon: 'ri-book-open-line', reading: 1, target: 'its07-reading-1', short: 'Installing Software', title: 'Installing, Updating, and Removing Software' },
+  { num: '6.2', section: 'learn', icon: 'ri-book-open-line', reading: 2, target: 'its07-reading-2', short: 'Admin Rights and UAC', title: 'Admin Rights, UAC, and Least Privilege' },
   { num: '6.3', section: 'learn', icon: 'ri-book-open-line', reading: 3, target: 'its07-reading-3', short: 'Hygiene and OneDrive', title: 'Endpoint Hygiene and Cloud File Sync' },
   { num: '6.4', section: 'learn', icon: 'ri-question-line', check: 'check', target: 'its07-checks', short: 'Knowledge Check', title: 'Knowledge Check' },
   { num: '6.5', section: 'practice', icon: 'ri-tools-line', labKey: ITS07_LAB1_KEY, target: 'its07-lab-6-5', short: 'Guided Lab', title: 'Guided Lab' },
   { num: '6.6', section: 'practice', icon: 'ri-tools-line', labKey: ITS07_PRACTICE_KEY, target: 'its07-practice-tickets', short: 'Practice Tickets', title: 'Practice Tickets' },
-  { num: '6.7', section: 'prove', icon: 'ri-award-line', labKey: ITS07_PROVE_KEY, target: 'its07-prove-it', short: 'Independent Ticket', title: 'Assessment Lab' },
+  { num: '6.7', section: 'prove', icon: 'ri-award-line', labKey: ITS07_PROVE_KEY, target: 'its07-prove-it', short: 'Assessment Lab', title: 'Assessment Lab' },
 ];
 // The Prove It card's sentences before this page moved to the engine, word for word.
 // The Prove It stays open as it is today: it does not wait for Lab 6.5 or Lab 6.6.
-const ITS07_PROVE_SUMMARY = 'Work a new ticket on your own in the IT Service Desk simulator: no coach, no hints and no feedback before you submit. Set the ticket fields, ask the user what you need in the chat, check the user’s computer with the tool screens, fix what you can the approved way, decide what happens next, and write a key finding, a work note and a reply to the user. You don’t need to type any command. Plan on about 20 minutes. Your instructor reviews your work.';
+const ITS07_PROVE_SUMMARY = 'Work a new ticket on your own in the IT Service Desk simulator: no coach, no hints, and no feedback before you submit. Set the ticket fields, ask the user what you need in the chat, check the user’s computer with the tool screens, fix what you can the approved way, decide what happens next, and write a key finding, a work note, and a reply to the user. You don’t need to type any command. Plan on about 20 minutes. Your instructor reviews your work.';
 
 // Module Home and the screens are the engine's; below Home, Module 6's labs
 // and Further Reading.

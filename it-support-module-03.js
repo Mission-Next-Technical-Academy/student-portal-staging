@@ -426,7 +426,7 @@ const ITS03_CHECK = {
 // The weekly objective, shown in the header card.
 // Spec section 7's weekly objective, with the A+ Core 1 objective numbers
 // from the 220-1201 exam (5.1 and 5.2).
-const ITS03_OBJECTIVE = 'By Friday you can find your way around Windows’ support tools, both on screen and in PowerShell. You can work a “slow computer” ticket in the right order, recognize a temporary or corrupted profile, repair system files, handle a blue screen, and help a user through a BitLocker recovery screen safely. A+ Core 1: 5.1 Troubleshoot (blue screens, performance, overheating) · 5.2 Drives (boot device, S.M.A.R.T.).';
+const ITS03_OBJECTIVE = 'By the end of this module you can find your way around Windows’ support tools, both on screen and in PowerShell. You can work a “slow computer” ticket in the right order, recognize a temporary or corrupted profile, repair system files, handle a blue screen, and help a user through a BitLocker recovery screen safely. A+ Core 1: 5.1 Troubleshoot (blue screens, performance, overheating) · 5.2 Drives (boot device, S.M.A.R.T.).';
 
 const ITS03_SOURCES = [
   { title: 'Windows client troubleshooting', org: 'Microsoft Learn', url: 'https://learn.microsoft.com/en-us/troubleshoot/windows-client/welcome-windows-client', note: 'Official reference for the Windows tools, repairs and start-up problems in this module.' },
@@ -491,7 +491,7 @@ function its03Lab1() {
   const button = itsWalkthroughButton(user, [ITS03_LAB1_KEY]);
   return `<section class="its01-section its01-lab-section" id="its03-lab-5-1" aria-labelledby="its03-lab-5-1-title">
     <div class="its01-section-heading"><span>1</span><div><p class="its01-kicker">Practice It · coached</p><h2 id="its03-lab-5-1-title">${esc(itsLabTitle(ITS03_LAB1_KEY))}</h2></div></div>
-    <p class="its01-instruction">Noah Williams says his desk PC has been crawling since Monday. In the IT Service Desk simulator you set the ticket’s fields, then work Lesson 5.2’s order on his PC: Task Manager, Startup apps and the Software Catalog, Storage, Windows Update, Event Viewer and Reliability Monitor. You free space the safe way, type the repair commands, restart to finish the update, walk the Safe Mode route, look up where the PC’s BitLocker recovery key is stored, then prove the fix and write the note. A coach guides each of the sixteen steps.</p>
+    <p class="its01-instruction">Noah Williams says his desk PC has been crawling since Monday. In the IT Service Desk simulator you set the ticket’s fields, then work Lesson 5.2’s order on his PC: Task Manager, Startup apps and the Software Catalog, Storage, Windows Update, Event Viewer, and Reliability Monitor. You free space the safe way, type the repair commands, restart to finish the update, walk the Safe Mode route, look up where the PC’s BitLocker recovery key is stored, then prove the fix and write the note. A coach guides each of the sixteen steps.</p>
     <p class="its01-instruction">The coach names the goal of each typed step; open Show me the command if you need it. Practice: not graded. Feedback only, no score.</p>
     <a class="itsw-evidence-button" data-its03-console-launch href="${esc(itsCoachLaunchHref(ITS03_COACH_ID, user))}" target="_blank" rel="opener">
       <i class="${button.icon}" aria-hidden="true"></i> ${{ redo: 'Redo the walkthrough', review: 'Review the walkthrough', start: ITS03_LAB1_START }[button.mode]}
@@ -515,7 +515,7 @@ function its03PracticeTickets() {
   const user = its03Learn.user;
   return `<section class="its01-section its01-lab-section" id="its03-practice-tickets" aria-labelledby="its03-practice-tickets-title">
     <div class="its01-section-heading"><span>2</span><div><p class="its01-kicker">Practice It · on your own</p><h2 id="its03-practice-tickets-title">${esc(itsLabTitle(ITS03_PRACTICE_KEY))}</h2></div></div>
-    <p class="its01-instruction">Four tickets to work on your own, each a different problem: Noah Williams says all his files are gone (5-A), Lisa Park’s laptop shows a blue screen every time she docks it (5-B), Dina Foster is at the airport with a BitLocker recovery screen (5-C), and Evan Parker’s laptop keeps shutting off during the payroll export (5-D). On each one, set the Category, CI, Impact and Urgency yourself, use the tool screens and the knowledge base, and press Check my work for feedback.</p>
+    <p class="its01-instruction">Four tickets to work on your own, each a different problem: Noah Williams says all his files are gone (5-A), Lisa Park’s laptop shows a blue screen every time she docks it (5-B), Dina Foster is at the airport with a BitLocker recovery screen (5-C), and Evan Parker’s laptop keeps shutting off during the payroll export (5-D). On each one, set the Category, CI, Impact, and Urgency yourself, use the tool screens and the knowledge base, and press Check my work for feedback.</p>
     <p class="its01-instruction">Practice: not graded. Your answers aren’t sent. Finish all four tickets: resolve each one you can fix at Tier 1, or escalate it to the right team with a note they can act on. Check my work shows what is still missing. The simulator then tells this page, and your account records that you completed Lab 5.6.</p>
     <a class="itsw-evidence-button" data-its03-practice-launch href="${esc(its03PracticeTicketsHref(user))}" target="_blank" rel="opener">
       <i class="ri-play-list-line" aria-hidden="true"></i> Open the practice tickets
@@ -551,15 +551,15 @@ function its03Sources() {
  * the practice tickets Lab 5.6 (their keys never change). */
 const ITS03_STEPS = [
   { num: '5.1', section: 'learn', icon: 'ri-book-open-line', reading: 1, target: 'its03-reading-1', short: 'Windows Toolbox', title: 'Your Windows Toolbox' },
-  { num: '5.2', section: 'learn', icon: 'ri-book-open-line', reading: 2, target: 'its03-reading-2', short: 'Slow and Blue Screens', title: 'Slow Machines, Blue Screens and the Repair Ladder' },
-  { num: '5.3', section: 'learn', icon: 'ri-book-open-line', reading: 3, target: 'its03-reading-3', short: 'Storage and BitLocker', title: 'Storage, Updates and BitLocker Recovery' },
+  { num: '5.2', section: 'learn', icon: 'ri-book-open-line', reading: 2, target: 'its03-reading-2', short: 'Slow and Blue Screens', title: 'Slow Machines, Blue Screens, and the Repair Ladder' },
+  { num: '5.3', section: 'learn', icon: 'ri-book-open-line', reading: 3, target: 'its03-reading-3', short: 'Storage and BitLocker', title: 'Storage, Updates, and BitLocker Recovery' },
   { num: '5.4', section: 'learn', icon: 'ri-question-line', check: 'check', target: 'its03-checks', short: 'Knowledge Check', title: 'Knowledge Check' },
   { num: '5.5', section: 'practice', icon: 'ri-tools-line', labKey: ITS03_LAB1_KEY, target: 'its03-lab-5-1', short: 'Guided Lab', title: 'Guided Lab' },
   { num: '5.6', section: 'practice', icon: 'ri-tools-line', labKey: ITS03_PRACTICE_KEY, target: 'its03-practice-tickets', short: 'Practice Tickets', title: 'Practice Tickets' },
-  { num: '5.7', section: 'prove', icon: 'ri-award-line', labKey: ITS03_PROVE_KEY, target: 'its03-prove-it', short: 'Independent Ticket', title: 'Assessment Lab' },
+  { num: '5.7', section: 'prove', icon: 'ri-award-line', labKey: ITS03_PROVE_KEY, target: 'its03-prove-it', short: 'Assessment Lab', title: 'Assessment Lab' },
 ];
 // The Prove It card's sentences before this page moved to the engine, word for word.
-const ITS03_PROVE_SUMMARY = 'Work a new ticket on your own in the IT Service Desk simulator: no coach, no hints and no feedback before you submit. Set the ticket fields, check what you need on the user’s computer with the tool screens, fix what you can, decide what happens next, and write a work note and a reply to the user. Plan on about 20 minutes. Your instructor reviews your work.';
+const ITS03_PROVE_SUMMARY = 'Work a new ticket on your own in the IT Service Desk simulator: no coach, no hints, and no feedback before you submit. Set the ticket fields, check what you need on the user’s computer with the tool screens, fix what you can, decide what happens next, and write a work note and a reply to the user. Plan on about 20 minutes. Your instructor reviews your work.';
 
 // Module Home and the screens are the engine's; below Home, Module 5's labs
 // and Further Reading.

@@ -582,7 +582,7 @@ const ITS10_CHECK = {
 /* ------------------------------------------------------- Objective, sources */
 
 // The weekly objective, shown in the header card.
-const ITS10_OBJECTIVE = 'By the end of this module you can log, categorize and prioritize any ticket with Impact × Urgency, keep it inside its SLA, and tell an incident from a request. You can move a ticket through its states correctly, write work notes and customer notes to the Northstar standard, and find, attach and draft knowledge base articles.';
+const ITS10_OBJECTIVE = 'By the end of this module you can log, categorize, and prioritize any ticket with Impact × Urgency, keep it inside its SLA, and tell an incident from a request. You can move a ticket through its states correctly, write work notes and customer notes to the Northstar standard, and find, attach, and draft knowledge base articles.';
 
 const ITS10_SOURCES = [
   { title: 'CompTIA A+ Certification', org: 'CompTIA', url: 'https://www.comptia.org/certifications/a', note: 'A public reference for the certification this course’s content lines up with. This module’s check is a program check, not an A+ objective. No certification exam is required to finish the program.' },
@@ -701,20 +701,19 @@ function its10Sources() {
 /* Header card, path, progress card and step groups. They replaced the left
  * rail on this page only (2026-12-12). Display only: they read saved work and
  * save nothing, and nothing here locks a step.
- * "about" is the page's time estimate in minutes (not the key "minutes",
- * which bin/its-curriculum-check.js reads as a lesson). They add up to the
- * module's filed 210: Reading 2.1 60, Readings 2.2 and 2.3 with the check 75,
- * the labs 75. */
+ * No row shows minutes (2026-12-20): every Module Home shows the same
+ * progress card, and only this module had step times. The filed minutes stay
+ * in portal/data.js. */
 const ITS10_STEPS = [
-  { num: '2.1', section: 'learn', icon: 'ri-book-open-line', reading: 1, target: 'its10-reading-1', short: 'A Ticket’s Life', title: 'A Ticket’s Life in ServiceNow', about: 60 },
-  { num: '2.2', section: 'learn', icon: 'ri-book-open-line', reading: 2, target: 'its10-reading-2', short: 'Impact and SLAs', title: 'Impact, Urgency, Priority and SLAs', about: 30 },
-  { num: '2.3', section: 'learn', icon: 'ri-book-open-line', reading: 3, target: 'its10-reading-3', short: 'Notes and KB', title: 'Writing for Two Audiences and Using the Knowledge Base', about: 30 },
-  { num: '2.4', section: 'learn', icon: 'ri-question-line', check: 'check', target: 'its10-checks', short: 'Knowledge Check', title: 'Knowledge Check', about: 15 },
-  { num: '2.5', section: 'practice', icon: 'ri-tools-line', labKey: ITS10_LAB1_KEY, target: 'its10-lab-2-1', short: 'Guided Lab', title: 'Guided Lab', about: 35 },
-  { num: '2.6', section: 'practice', icon: 'ri-tools-line', labKey: ITS10_PRACTICE_KEY, target: 'its10-practice-tickets', short: 'Practice Tickets', title: 'Practice Tickets', about: 20 },
-  { num: '2.7', section: 'prove', icon: 'ri-award-line', labKey: ITS10_PROVE_KEY, target: 'its10-prove-it', short: 'Queue Shift', title: 'Assessment Lab', about: 20 },
+  { num: '2.1', section: 'learn', icon: 'ri-book-open-line', reading: 1, target: 'its10-reading-1', short: 'A Ticket’s Life', title: 'A Ticket’s Life in ServiceNow' },
+  { num: '2.2', section: 'learn', icon: 'ri-book-open-line', reading: 2, target: 'its10-reading-2', short: 'Impact and SLAs', title: 'Impact, Urgency, Priority, and SLAs' },
+  { num: '2.3', section: 'learn', icon: 'ri-book-open-line', reading: 3, target: 'its10-reading-3', short: 'Notes and KB', title: 'Writing for Two Audiences and Using the Knowledge Base' },
+  { num: '2.4', section: 'learn', icon: 'ri-question-line', check: 'check', target: 'its10-checks', short: 'Knowledge Check', title: 'Knowledge Check' },
+  { num: '2.5', section: 'practice', icon: 'ri-tools-line', labKey: ITS10_LAB1_KEY, target: 'its10-lab-2-1', short: 'Guided Lab', title: 'Guided Lab' },
+  { num: '2.6', section: 'practice', icon: 'ri-tools-line', labKey: ITS10_PRACTICE_KEY, target: 'its10-practice-tickets', short: 'Practice Tickets', title: 'Practice Tickets' },
+  { num: '2.7', section: 'prove', icon: 'ri-award-line', labKey: ITS10_PROVE_KEY, target: 'its10-prove-it', short: 'Assessment Lab', title: 'Assessment Lab' },
 ];
-const ITS10_PROVE_SUMMARY = 'Work a new ticket queue on your own in the IT Service Desk simulator. Set Impact, Urgency and Class on every ticket, link tickets about one outage, put the queue in work order, give your reasons and rewrite one weak ticket.';
+const ITS10_PROVE_SUMMARY = 'Work a new ticket queue on your own in the IT Service Desk simulator. Set Impact, Urgency, and Class on every ticket, link tickets about one outage, put the queue in work order, give your reasons, and rewrite one weak ticket. Plan on about 20 minutes.';
 
 // Module Home and the screens are the engine's; below Home, Module 2's labs
 // and Further Reading.

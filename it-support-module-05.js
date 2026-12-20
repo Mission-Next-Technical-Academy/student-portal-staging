@@ -678,7 +678,7 @@ const ITS05_CHECKS = {
 /* ------------------------------------------------------- Objective, sources */
 
 // The weekly objective, shown in the header card.
-const ITS05_OBJECTIVE = 'By the end of this module you can find your way around the northstar.example domain in the simulator’s server screens, and say what each server role does and what breaks for users when it stops. You can read a share’s two permission layers and say what a named person can actually do. You can read a computer object’s place in the directory, run gpresult /r and say which policies reached a machine and which didn’t. You can read a server’s services, its logs and the change log, and tell the difference between something the Service Desk may fix and something it must hand on with evidence. And you can decide, for any of them, whether this is one person’s problem or everyone’s. A+ Core 1: 2.3 services provided by networked hosts · 2.4 common network configuration concepts (DNS, DHCP, VLAN). Competencies: 1 AD basics · 3 Ticketing discipline · 9 Triage and escalation judgment.';
+const ITS05_OBJECTIVE = 'By the end of this module you can say what each server role in the northstar.example domain does and what breaks for users when it stops. You can read share permissions, gpresult /r, services, and logs to say what a person can do and which policies reached a machine. You can tell one person’s problem from everyone’s, and fix what the Service Desk may fix or escalate it with what you found. A+ Core 1: 2.3 services provided by networked hosts · 2.4 common network configuration concepts (DNS, DHCP, VLAN).';
 
 const ITS05_SOURCES = [
   { title: 'Active Directory Domain Services overview', org: 'Microsoft Learn', url: 'https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/ad-ds-getting-started', note: 'Official reference for the directory structure this module introduces.' },
@@ -748,7 +748,7 @@ function its05Lab1() {
   const button = itsWalkthroughButton(user, [ITS05_LAB1_KEY]);
   return `<section class="its01-section its01-lab-section" id="its05-lab-7-8" aria-labelledby="its05-lab-7-8-title">
     <div class="its01-section-heading"><span>1</span><div><p class="its01-kicker">Practice It · coached</p><h2 id="its05-lab-7-8-title">${esc(itsLabTitle(ITS05_LAB1_KEY))}</h2></div></div>
-    <p class="its01-instruction">It is Wednesday, 08:00, and the morning server check (HD-2189) is yours. In the IT Service Desk simulator you triage the check, then read the servers in Server Manager, a server’s services and System log, the change log, a file share’s two permission layers, Active Directory, Group Policy, DNS and DHCP, and run four typed checks. You change nothing on a server. When you find something another team owns, you raise a ticket for it yourself (HD-2190) and hand it on, then resolve the check with a note. A coach guides you through each step.</p>
+    <p class="its01-instruction">It is Wednesday, 08:00, and the morning server check (HD-2189) is yours. In the IT Service Desk simulator you triage the check, then read the servers in Server Manager, a server’s services and System log, the change log, a file share’s two permission layers, Active Directory, Group Policy, DNS, and DHCP, and run four typed checks. You change nothing on a server. When you find something another team owns, you raise a ticket for it yourself (HD-2190) and hand it on, then resolve the check with a note. A coach guides you through each step.</p>
     <p class="its01-instruction">The coach names the goal of each typed step; open Show me the command if you need it. Practice: not graded. Feedback only, no score.</p>
     <a class="itsw-evidence-button" data-its05-console-launch href="${esc(itsCoachLaunchHref(ITS05_COACH_ID, user))}" target="_blank" rel="opener">
       <i class="${button.icon}" aria-hidden="true"></i> ${{ redo: 'Redo the walkthrough', review: 'Review the walkthrough', start: ITS05_LAB1_START }[button.mode]}
@@ -771,7 +771,7 @@ function its05PracticeTickets() {
   const user = its05Learn.user;
   return `<section class="its01-section its01-lab-section" id="its05-lab-7-9" aria-labelledby="its05-lab-7-9-title">
     <div class="its01-section-heading"><span>2</span><div><p class="its01-kicker">Practice It · on your own</p><h2 id="its05-lab-7-9-title">${esc(itsLabTitle(ITS05_PRACTICE_KEY))}</h2></div></div>
-    <p class="its01-instruction">Five tickets to work on your own, each a different issue: a laptop missing its O: drive after a rebuild (7-A), the Print Spooler stopped on the print server (7-B), a file server volume filling fast (7-C), the Finance drive gone for a whole team (7-D), and a warehouse time clock that changed address (7-E). On each one, set the Category, CI, Impact and Urgency yourself, use the tool screens and the knowledge base, and press Check my work for feedback.</p>
+    <p class="its01-instruction">Five tickets to work on your own, each a different issue: a laptop missing its O: drive after a rebuild (7-A), the Print Spooler stopped on the print server (7-B), a file server volume filling fast (7-C), the Finance drive gone for a whole team (7-D), and a warehouse time clock that changed address (7-E). On each one, set the Category, CI, Impact, and Urgency yourself, use the tool screens and the knowledge base, and press Check my work for feedback.</p>
     <p class="its01-instruction">Practice: not graded. Your answers aren’t sent. Finish all five tickets: each one ends resolved, assigned to the team that owns it, or converted to its request, and each one gets your work note. Check my work shows what is still missing. The simulator then tells this page, and your account records that you completed Lab 7.9.</p>
     <a class="itsw-evidence-button" data-its05-practice-launch href="${esc(its05PracticeTicketsHref(user))}" target="_blank" rel="opener">
       <i class="ri-play-list-line" aria-hidden="true"></i> Open the practice tickets
@@ -809,16 +809,16 @@ const ITS05_STEPS = [
   { num: '7.1', section: 'learn', icon: 'ri-server-line', reading: 1, target: 'its05-reading-1', short: 'Server Roles', title: 'What Servers Do, and Where Your Job Stops' },
   { num: '7.2', section: 'learn', icon: 'ri-folder-shared-line', reading: 2, target: 'its05-reading-2', short: 'File Shares', title: 'File Shares, and the Shape of an “access denied”' },
   { num: '7.3', section: 'learn', icon: 'ri-router-line', reading: 3, target: 'its05-reading-3', short: 'DNS and DHCP', title: 'DNS and DHCP, as Roles' },
-  { num: '7.4', section: 'learn', icon: 'ri-file-list-3-line', reading: 4, target: 'its05-reading-4', short: 'Logs and Services', title: 'Logs, Services and Change Discipline' },
+  { num: '7.4', section: 'learn', icon: 'ri-file-list-3-line', reading: 4, target: 'its05-reading-4', short: 'Logs and Services', title: 'Logs, Services, and Change Discipline' },
   { num: '7.5', section: 'learn', icon: 'ri-organization-chart', reading: 5, target: 'its05-reading-5', short: 'Active Directory', title: 'How Active Directory Is Organized' },
   { num: '7.6', section: 'learn', icon: 'ri-question-line', check: 'learn', target: 'its05-check-learn', short: 'Knowledge Check', title: 'Knowledge Check' },
   { num: '7.7', section: 'learn', icon: 'ri-question-line', check: 'aplus', target: 'its05-check-aplus', short: 'A+ Check', title: 'A+ Check (Core 1: 2.3, 2.4)' },
   { num: '7.8', section: 'practice', icon: 'ri-tools-line', labKey: ITS05_LAB1_KEY, target: 'its05-lab-7-8', short: 'Guided Lab', title: 'Guided Lab' },
   { num: '7.9', section: 'practice', icon: 'ri-tools-line', labKey: ITS05_PRACTICE_KEY, target: 'its05-lab-7-9', short: 'Practice Tickets', title: 'Practice Tickets' },
-  { num: '7.10', section: 'prove', icon: 'ri-award-line', labKey: ITS05_PROVE_KEY, target: 'its05-prove-it', short: 'Independent Ticket', title: 'Assessment Lab' },
+  { num: '7.10', section: 'prove', icon: 'ri-award-line', labKey: ITS05_PROVE_KEY, target: 'its05-prove-it', short: 'Assessment Lab', title: 'Assessment Lab' },
 ];
 // The Prove It card's sentences before this page moved to the engine, word for word.
-const ITS05_PROVE_SUMMARY = 'Work a new ticket on your own in the IT Service Desk simulator: no coach, no hints and no feedback before you submit. Set the ticket fields, ask the caller the one question you need most, check the evidence you need on the tool screens, decide what happens next, and write a key finding, a work note and a reply to the user. You don’t need to type any command. Plan on about 45 minutes. Your instructor reviews your work.';
+const ITS05_PROVE_SUMMARY = 'Work a new ticket on your own in the IT Service Desk simulator: no coach, no hints, and no feedback before you submit. Set the ticket fields, ask the caller the one question you need most, check the evidence you need on the tool screens, decide what happens next, and write a key finding, a work note, and a reply to the user. You don’t need to type any command. Plan on about 45 minutes. Your instructor reviews your work.';
 
 // Module Home and the screens are the engine's; below Home, Module 7's labs
 // and Further Reading.

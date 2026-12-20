@@ -5,7 +5,7 @@
  * (its01-*). Moved from it-support-module-10.css (2026-12-16) with no change
  * a student can see. Loaded after it-support-module-01.css. */
 
-.hdl-shell { min-height: 100vh; color: #172033; background: rgba(248, 250, 252, .76); overflow-x: clip; }
+.hdl-shell { min-height: 100vh; color: var(--mn-ink); background: rgba(248, 250, 252, .76); overflow-x: clip; }
 .hdl-shell :focus-visible { outline: 3px solid var(--mn-electric-blue); outline-offset: 2px; }
 
 /* Readable sizes on the engine’s pages (2026-12-04). Module 1's stylesheet sets
@@ -15,7 +15,7 @@
    larger than the body text. The small uppercase kickers above section titles
    are labels, not titles; they are 16 px, like the body text (2026-12-16). */
 .hdl-shell .its01-kicker { font-size: 16px; }
-.hdl-shell .its01-section-heading h2 { font-size: 28px; font-weight: 800; line-height: 1.25; }
+.hdl-shell .its01-section-heading h2 { font-size: 24px; font-weight: 800; line-height: 1.25; }
 .hdl-shell .its01-lesson-body h4 { margin: 22px 0 10px; font-size: 22px; font-weight: 800; line-height: 1.3; }
 .hdl-shell .its01-lesson-body h5 { margin: 18px 0 6px; font-size: 19px; font-weight: 700; line-height: 1.3; }
 .hdl-shell .its01-lesson-body p,
@@ -49,7 +49,7 @@
 .hdl-shell {
   --hdl-green: #1e7b45; --hdl-green-dark: #14532d; --hdl-green-wash: #dcfce7;
   --hdl-red: #b42318; --hdl-red-dark: #8a1c13; --hdl-red-wash: #fde8e7;
-  --hdl-muted: #5b6470; --hdl-rule: #c9d6e3; --hdl-rule-dark: #6f8ba8; --hdl-on-dark: #dce6f0;
+  --hdl-muted: var(--mn-muted); --hdl-rule: #c9d6e3; --hdl-rule-dark: #6f8ba8; --hdl-on-dark: #dce6f0;
   font-family: var(--mn-font-body);
 }
 .hdl-shell .its01-main { display: flex; flex-direction: column; gap: 24px; padding: 24px 0 80px; }
@@ -110,7 +110,7 @@
 .hdl-header { border-radius: 16px; background: var(--mn-mission-blue-dark); color: #fff; box-shadow: 0 0 14px rgba(58,63,69,.10); }
 .hdl-header-top { padding: 48px 48px; }
 .hdl-shell .hdl-eyebrow { margin: 0 0 12px; color: var(--mn-light-slate); font-size: 16px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
-.hdl-shell .hdl-header h1 { margin: 0 0 24px; max-width: 900px; color: var(--mn-electric-blue); font-family: var(--mn-font-heading); font-size: clamp(2.65rem, 5vw, 3.5rem); font-weight: 700; line-height: 1.02; letter-spacing: -.025em; }
+.hdl-shell .hdl-header h1 { margin: 0 0 24px; max-width: 900px; color: var(--mn-electric-blue); font-family: var(--mn-font-heading); font-size: 32px; font-weight: 700; line-height: 1.2; }
 .hdl-shell .hdl-lede { margin: 0 0 32px; color: var(--hdl-on-dark); font-size: 21px; line-height: 1.6; }
 .hdl-header-row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 0; }
 .hdl-boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); flex: 1 1 520px; max-width: 700px; overflow: hidden; border: 1px solid var(--hdl-rule-dark); border-radius: 16px; }
@@ -153,7 +153,7 @@ a.hdl-mod:hover { transform: translateX(2px); border-color: var(--hdl-rule); }
 .hdl-node-link { display: flex; flex-direction: column; align-items: center; border-radius: 12px; }
 .hdl-circle { width: 54px; height: 54px; margin: 8px 0; display: grid; place-items: center; box-sizing: border-box; border: 2px solid var(--hdl-muted); border-radius: 50%; background: #fff; color: var(--mn-steel-gray); font-family: var(--mn-font-heading); font-size: 19px; font-weight: 700; }
 .hdl-node.is-done .hdl-circle { border-color: var(--hdl-green); background: var(--hdl-green); color: #fff; font-size: 24px; }
-.hdl-node.is-next .hdl-circle { border: 3px solid var(--mn-signal-orange); color: var(--mn-signal-orange); box-shadow: 0 0 0 7px rgba(242,106,46,.2); }
+.hdl-node.is-next .hdl-circle { border: 3px solid var(--mn-signal-orange); color: var(--mn-mission-blue-dark); box-shadow: 0 0 0 7px rgba(242,106,46,.2); }
 .hdl-node.is-review .hdl-circle { border-color: var(--mn-mission-blue); background: var(--mn-light-slate); color: var(--mn-mission-blue-dark); }
 .hdl-node-label { margin-top: 4px; font-size: 16px; font-weight: 600; line-height: 1.3; }
 .hdl-node.is-next .hdl-node-label { color: var(--mn-mission-blue-dark); font-weight: 700; }
@@ -166,16 +166,16 @@ a.hdl-mod:hover { transform: translateX(2px); border-color: var(--hdl-rule); }
 .hdl-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-width: 14; }
 .hdl-ring-track { stroke: var(--mn-electric-blue); }
 .hdl-ring-arc { stroke: var(--mn-signal-orange); }
-.hdl-ring span { color: var(--mn-signal-orange); font-family: var(--mn-font-heading); font-size: 30px; font-weight: 700; }
+.hdl-ring span { color: var(--mn-mission-blue-dark); font-family: var(--mn-font-heading); font-size: 30px; font-weight: 700; }
 .hdl-ring.is-done .hdl-ring-track, .hdl-ring.is-done .hdl-ring-arc { stroke: var(--hdl-green); }
 .hdl-ring.is-done span { color: var(--hdl-green); font-size: 44px; }
-.hdl-shell .hdl-progress h2 { margin: 0 0 8px; color: var(--mn-mission-blue-dark); font-family: var(--mn-font-heading); font-size: 22px; font-weight: 700; }
+.hdl-shell .hdl-progress h2 { margin: 0 0 8px; color: var(--mn-mission-blue-dark); font-family: var(--mn-font-heading); font-size: 24px; font-weight: 700; }
 .hdl-progress-row p { margin: 0; font-size: 16px; font-weight: 600; }
 .hdl-next { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-top: 24px; padding: 24px; border: 2px solid var(--mn-signal-orange); border-radius: 16px; background: #fff6f1; }
 .hdl-next.is-waiting { border-color: var(--hdl-rule); background: var(--mn-light-slate); }
 .hdl-pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border: 2px solid var(--mn-signal-orange); border-radius: 999px; background: #fff; color: var(--mn-mission-blue-dark); font-size: 16px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; }
 .hdl-pill i { color: var(--mn-signal-orange); }
-.hdl-shell .hdl-next h3 { margin: 8px 0 0; color: var(--mn-mission-blue-dark); font-family: var(--mn-font-heading); font-size: 22px; font-weight: 700; }
+.hdl-shell .hdl-next h3 { margin: 8px 0 0; color: var(--mn-mission-blue-dark); font-family: var(--mn-font-heading); font-size: 20px; font-weight: 700; }
 .hdl-next p { margin: 4px 0 0; font-size: 16px; }
 .hdl-next-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
 .hdl-continue { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 12px 32px; border-radius: 12px; background: var(--mn-mission-blue); color: #fff; font-size: 17px; font-weight: 700; }
@@ -193,7 +193,7 @@ a.hdl-mod:hover { transform: translateX(2px); border-color: var(--hdl-rule); }
 .hdl-group.is-done .hdl-group-head { background: #f3fbf6; }
 .hdl-group.is-next .hdl-group-head { background: #fff6f1; }
 .hdl-group-head > i { color: var(--mn-mission-blue-dark); font-size: 24px; }
-.hdl-group-name { flex: 1; color: var(--mn-mission-blue-dark); font-family: var(--mn-font-heading); font-size: 18px; font-weight: 700; letter-spacing: 1.8px; text-transform: uppercase; }
+.hdl-group-name { flex: 1; color: var(--mn-mission-blue-dark); font-family: var(--mn-font-heading); font-size: 24px; font-weight: 700; letter-spacing: 1.8px; text-transform: uppercase; }
 .hdl-group-count { font-size: 16px; white-space: nowrap; }
 .hdl-chip { padding: 4px 12px; border: 1px solid #eef1f4; border-radius: 999px; background: #eef1f4; color: var(--mn-steel-gray); font-size: 16px; font-weight: 700; white-space: nowrap; }
 .hdl-group.is-done .hdl-group-head .hdl-chip, .hdl-row.is-done .hdl-chip { border-color: var(--hdl-green); background: var(--hdl-green-wash); color: var(--hdl-green-dark); }
@@ -238,7 +238,7 @@ a.hdl-mod:hover { transform: translateX(2px); border-color: var(--hdl-rule); }
   .hdv2-menu { right: 16px; }
   /* Icon, name and chevron on one line; the count and chip below. */
   .hdl-group-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; row-gap: 8px; }
-  .hdl-group-name { font-size: 16px; letter-spacing: 1px; }
+  .hdl-group-name { letter-spacing: 1px; }
   .hdl-group-count { grid-column: 2; grid-row: 2; }
   .hdl-group-head .hdl-chip { grid-column: 3; grid-row: 2; justify-self: end; }
   .hdl-chevron { grid-column: 3; grid-row: 1; justify-self: end; }
@@ -450,7 +450,7 @@ a.hdl-mod:hover { transform: translateX(2px); border-color: var(--hdl-rule); }
 /* Shared parts on engine pages (Further Reading, Maximize, the returned-work
    notice), read at 16 px here only; their own stylesheets keep their sizes
    everywhere else. */
-.hdl-shell .msources-block > h3 { font-size: 18px; }
+.hdl-shell .msources-block > h3 { font-size: 20px; }
 .hdl-shell .msources-title-text,
 .hdl-shell .msources-org,
 .hdl-shell .msources-note,

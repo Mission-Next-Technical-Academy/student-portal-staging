@@ -23,24 +23,24 @@
 .its04-dg-tick { fill: none; stroke: var(--its-accent-hover); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .its04-dg-cross { fill: none; stroke: #dc2626; stroke-width: 3; stroke-linecap: round; }
 /* The broom that sweeps the DNS cache. */
-.its04-dg-broom-handle { fill: none; stroke: #475569; stroke-width: 3; stroke-linecap: round; }
+.its04-dg-broom-handle { fill: none; stroke: var(--mn-steel-gray); stroke-width: 3; stroke-linecap: round; }
 .its04-dg-broom { fill: #fde68a; stroke: #a16207; stroke-width: 1.5; stroke-linejoin: round; }
 /* The mock ipconfig output: a block, its monospace lines and the callouts. */
 .its04-dg-mock { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.5; }
 .its04-dg-mock.its04-dg-mock-grey { fill: #e2e8f0; stroke: #94a3b8; stroke-dasharray: 6 4; }
 .its04-dg-mono { fill: #334155; font-family: var(--mn-font-technical); }
-.its04-dg-mono-grey { fill: #475569; }
-.its01-dg-title.its04-dg-grey-title { fill: #475569; }
+.its04-dg-mono-grey { fill: var(--mn-steel-gray); }
+.its01-dg-title.its04-dg-grey-title { fill: var(--mn-steel-gray); }
 .its01-dg-label.its04-dg-callout { fill: var(--its-accent-hover); font-weight: 700; }
 /* The Edit IP settings toggle: Automatic (DHCP) is on. */
 .its04-dg-toggle-on { fill: var(--its-accent-wash); stroke: var(--its-accent); stroke-width: 2.5; }
 .its04-dg-toggle-off { fill: #e2e8f0; stroke: #94a3b8; stroke-width: 1.5; }
-.its01-dg-text.its04-dg-toggle-text { fill: #172033; font-weight: 700; }
-.its04-dg-toggle-text-off { fill: #475569; }
+.its01-dg-text.its04-dg-toggle-text { fill: var(--mn-ink); font-weight: 700; }
+.its04-dg-toggle-text-off { fill: var(--mn-steel-gray); }
 /* The VPN picture: the tunnel, the internet cloud and the tick boxes. */
 .its04-dg-tunnel { fill: var(--its-accent); fill-opacity: .55; stroke: var(--its-accent); stroke-width: 1.5; }
 .its04-dg-cloud { fill: #e2e8f0; stroke: #94a3b8; stroke-width: 1.5; }
-.its04-dg-check { fill: #fff; stroke: #475569; stroke-width: 1.75; }
+.its04-dg-check { fill: #fff; stroke: var(--mn-steel-gray); stroke-width: 1.75; }
 /* The Wi-Fi reach figure: three arcs from one access point, widest first. */
 .its04-dg-band { stroke: var(--its-accent); stroke-width: 1.5; }
 .its04-dg-band-1 { fill: var(--its-accent-wash); fill-opacity: .45; }

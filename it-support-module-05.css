@@ -9,6 +9,6 @@
    result and the default Computers container), outlined in red. */
 .its01-dg-box.its05-dg-warn { fill: #fef2f2; stroke: #dc2626; stroke-width: 2.5; }
 /* The person on the permissions diagram. */
-.its05-dg-icon { fill: #f8fafc; stroke: #475569; stroke-width: 1.75; }
+.its05-dg-icon { fill: #f8fafc; stroke: var(--mn-steel-gray); stroke-width: 1.75; }
 /* A mark on the timeline. */
 .its05-dg-mark { fill: var(--its-accent-wash); stroke: var(--its-accent); stroke-width: 2.5; }

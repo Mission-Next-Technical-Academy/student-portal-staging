@@ -417,7 +417,10 @@ const HdeskLearn = (() => {
     function stepLink(step, className, inner, aria) {
       return `<a class="${className}" href="${HASH}" data-hdl-go="${step.target}"${aria ? ` aria-label="${esc(aria)}"` : ''}>${inner}</a>`;
     }
-    const title = (value) => String(value).replace(/ & /g, ' and ');
+    // Module titles come from portal/data.js: "&" reads "and", and a list of
+    // three or more gets its serial comma ("Hardware, Devices, and Peripherals").
+    // shortcut: treats any ", X and Y" as a list (true for all 12 titles); check a new title that isn't a list.
+    const title = (value) => String(value).replace(/ & /g, ' and ').replace(/(, [^,]+?) and /g, '$1, and ');
 
     function boxes(list) {
       return sections.map((section) => {
@@ -444,17 +447,11 @@ const HdeskLearn = (() => {
       return `<div class="hdl-path-heads" style="--hdl-cols:${list.length}">${heads}</div><ol class="hdl-nodes" style="--hdl-cols:${list.length}">${nodes}</ol>`;
     }
 
-    function timeLeft(total) {
-      const hours = Math.floor(total / 60);
-      const minutes = total % 60;
-      return `about ${[hours ? `${hours} hour${hours === 1 ? '' : 's'}` : '', minutes ? `${minutes} minutes` : ''].filter(Boolean).join(' ')} left`;
-    }
-
     function upNext(list) {
       const next = list.find((step) => step.isNext);
       const message = '<button type="button" class="hdl-stuck" data-hdl-message><i class="ri-message-3-line" aria-hidden="true"></i> Stuck? Message Instructor</button>';
       if (next) {
-        const line = `${next.state === 'returned' ? 'Returned by your instructor. ' : ''}${next.about ? `about ${next.about} minutes` : ''}`;
+        const line = next.state === 'returned' ? 'Returned by your instructor.' : '';
         return `<div class="hdl-next">
       <div><span class="hdl-pill"><i class="ri-play-fill" aria-hidden="true"></i> Up Next</span>
         <h3>${next.num} · ${esc(next.title)}</h3>
@@ -474,13 +471,12 @@ const HdeskLearn = (() => {
       const done = list.filter((step) => step.state === 'done').length;
       const percent = Math.round((done / list.length) * 100);
       const all = done === list.length;
-      const left = list.filter((step) => step.state === 'todo' || step.state === 'returned').reduce((sum, step) => sum + (step.about || 0), 0);
       return `<div class="hdl-progress-row">
       <div class="hdl-ring${all ? ' is-done' : ''}" role="img" aria-label="Module ${N} progress: ${percent} percent">
         <svg viewBox="0 0 150 150" aria-hidden="true"><circle class="hdl-ring-track" cx="75" cy="75" r="60"></circle>${done ? `<circle class="hdl-ring-arc" cx="75" cy="75" r="60" pathLength="100" stroke-dasharray="${percent} 100" transform="rotate(-90 75 75)"></circle>` : ''}</svg>
         <span aria-hidden="true">${all ? '<i class="ri-check-line"></i>' : `${percent}%`}</span>
       </div>
-      <div><h2 id="${P}-progress-title">Your Progress</h2><p>${done} of ${list.length} steps done${left ? ` · ${timeLeft(left)}` : ''}</p></div>
+      <div><h2 id="${P}-progress-title">Your Progress</h2><p>${done} of ${list.length} steps done</p></div>
     </div>
     ${Object.values(m.saves).includes('failed') ? '<p class="hdl-save-failed" role="alert">A lesson didn’t save, so it is not marked done yet. Open it and go to its last page to try again.</p>' : ''}
     ${upNext(list)}`;
@@ -493,7 +489,10 @@ const HdeskLearn = (() => {
         const has = (value) => own.some((step) => step.state === value);
         const active = own.some((step) => step.isNext) || has('returned');
         const look = done === own.length ? 'done' : active ? 'next' : has('review') ? 'review' : done ? 'next' : 'todo';
-        const chip = has('returned') ? 'Returned' : { done: 'Done', next: 'In Progress', review: 'In Review', todo: 'Not Started' }[look];
+        // A group stays Not Started until a step in it is done or submitted;
+        // look (the color) still marks the group the next step is in.
+        const begun = done || has('review');
+        const chip = has('returned') ? 'Returned' : { done: 'Done', next: begun ? 'In Progress' : 'Not Started', review: 'In Review', todo: 'Not Started' }[look];
         const open = m.open[section.id] ?? own.some((step) => step.isNext);
         const rows = own.map((step) => `<li>${stepLink(step, `hdl-row is-${step.look}`, `<span class="hdl-row-icon" aria-hidden="true"><i class="${step.locked ? 'ri-lock-line' : step.icon}"></i></span><span class="hdl-row-title">${step.num} · ${esc(step.title)}</span><span class="hdl-chip">${step.label}</span>`)}</li>`).join('');
         return `<div class="hdl-group is-${look}">
@@ -1189,7 +1188,7 @@ const HdeskLearn = (() => {
       const step = steps.find((entry) => entry.labKey === prove.labKey);
       // The ticket count is the rubric's, which matches ui/helpdesk-data.js (a unit test checks it).
       const tickets = (typeof HDESK_PROVE_RUBRICS !== 'undefined' && HDESK_PROVE_RUBRICS[prove.labKey] || {}).ticketCount;
-      const facts = [step.about ? `About ${step.about} minutes` : '', Number.isInteger(tickets) ? `${tickets} tickets` : '', 'No coach'].filter(Boolean);
+      const facts = [Number.isInteger(tickets) ? `${tickets} tickets` : '', 'No coach'].filter(Boolean);
       const prep = prove.prepLabKey && !itsLabRail(user, [prove.prepLabKey]).isComplete
         ? `<p class="hdl-prove-note">Work ${esc(prove.prepLabName)}, the guided lab, first: it prepares you for this.</p>` : '';
       const before = submitted ? '' : `<h2 id="${P}-prove-before">Before You Start</h2>

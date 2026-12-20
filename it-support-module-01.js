@@ -504,7 +504,7 @@ const ITS01_DEFAULT_STATE = {
 let its01State = null;
 
 // What the lock says (Module Home, a direct link, Back).
-const ITS01_LOCK_MESSAGE = 'Finish Start Here first: acknowledge the AUP and pass the orientation check.';
+const ITS01_LOCK_MESSAGE = 'Finish Start Here first: acknowledge the Acceptable Use Policy (AUP) and pass the orientation check.';
 
 // The acknowledgement's save, in page memory: while it is on its way the lock
 // stays shut, and after it fails the box is unticked and says so.
@@ -919,12 +919,12 @@ function its01PracticeTickets() {
   return `<section class="its01-section its01-lab-section" id="its01-practice-tickets" aria-labelledby="its01-practice-tickets-title">
     <div class="its01-section-heading"><span>2</span><div><p class="its01-kicker">Practice It · on your own</p><h2 id="its01-practice-tickets-title">${esc(itsLabTitle(ITS01_PRACTICE_KEY))}</h2></div></div>
     <p class="its01-instruction">Four more tickets to work on your own: Leah Brooks has forgotten her password, Ravi Shah has cracked his laptop screen, a caller wants an executive’s password reset in a hurry, and Hana Okafor needs her team printer added to her laptop.</p>
-    <p class="its01-instruction">Use the method, search the knowledge base and verify callers with KB-0024. Press Check my work on a ticket for feedback.</p>
-    <p class="its01-instruction">Practice: not graded. Your answers aren’t sent. Finish all four tickets: resolve, escalate or route each one. The simulator then tells this page, and your account records that you completed Lab 1.6.</p>
+    <p class="its01-instruction">Use the method, search the knowledge base, and verify callers with KB-0024. Press Check my work on a ticket for feedback.</p>
+    <p class="its01-instruction">Practice: not graded. Your answers aren’t sent. Finish all four tickets: resolve, escalate, or route each one. The simulator then tells this page, and your account records that you completed Lab 1.6.</p>
     ${locked ? its01LockedNote() : `<a class="itsw-evidence-button" data-its01-practice-launch href="${esc(its01PracticeTicketsHref(user))}" target="_blank" rel="opener">
       <i class="ri-play-list-line" aria-hidden="true"></i> Open the practice tickets
     </a>
-    ${itsLabStatusHtml(user, ITS01_PRACTICE_KEY, { label: 'Lab 1.6', prefix: 'its01', pendingText: 'Finish all four tickets: resolve, escalate or route each one.' })}`}
+    ${itsLabStatusHtml(user, ITS01_PRACTICE_KEY, { label: 'Lab 1.6', prefix: 'its01', pendingText: 'Finish all four tickets: resolve, escalate, or route each one.' })}`}
   </section>`;
 }
 
@@ -953,10 +953,10 @@ const ITS01_STEPS = [
   { num: '1.4', section: 'learn', icon: 'ri-question-line', check: 'check', target: 'its01-checks', short: 'Knowledge Check', title: 'Knowledge Check' },
   { num: '1.5', section: 'practice', icon: 'ri-tools-line', labKey: ITS01_LAB2_KEY, target: 'its01-lab-1-2', short: 'Guided Lab', title: 'Guided Lab' },
   { num: '1.6', section: 'practice', icon: 'ri-tools-line', labKey: ITS01_PRACTICE_KEY, target: 'its01-practice-tickets', short: 'Practice Tickets', title: 'Practice Tickets' },
-  { num: '1.7', section: 'prove', icon: 'ri-award-line', labKey: ITS01_PROVE_KEY, target: 'its01-prove-it', short: 'Independent Ticket', title: 'Assessment Lab' },
+  { num: '1.7', section: 'prove', icon: 'ri-award-line', labKey: ITS01_PROVE_KEY, target: 'its01-prove-it', short: 'Assessment Lab', title: 'Assessment Lab' },
 ];
-const ITS01_PROVE_SUMMARY = 'Work one new ticket on your own in the IT Service Desk simulator: no coach, no hints and no feedback before you submit. Your instructor reviews your work.';
-const ITS01_OBJECTIVE = 'Start with orientation, then learn what a Tier 1 technician does, the troubleshooting method and how to verify a caller, and work your first tickets in the IT Service Desk simulator.';
+const ITS01_PROVE_SUMMARY = 'Work one new ticket on your own in the IT Service Desk simulator: no coach, no hints, and no feedback before you submit. Your instructor reviews your work.';
+const ITS01_OBJECTIVE = 'By the end of this module you can explain what a Tier 1 technician does, use the troubleshooting method, verify a caller, and work your first tickets in the IT Service Desk simulator. You start with the program orientation.';
 
 // Module Home and the screens are the engine's; below Home, Module 1's labs
 // and Further Reading.

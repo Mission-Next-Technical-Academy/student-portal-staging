@@ -5,7 +5,7 @@
  * (updated 2026-12-17). Cards use 16 px corners, pills are fully round.
  * Loaded after it-support-module-01.css and it-support-learn-engine.css. */
 
-.its11-shell { min-height: 100vh; color: #172033; background: rgba(248, 250, 252, .76); overflow-x: clip; }
+.its11-shell { min-height: 100vh; color: var(--mn-ink); background: rgba(248, 250, 252, .76); overflow-x: clip; }
 
 /* Block 3's three "Don't" sentences: three round chips. */
 .hdl-shell .hdl-page ul.its11-chips { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; padding: 0; list-style: none; }

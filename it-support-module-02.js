@@ -35,7 +35,7 @@ const ITS02_SOURCES = [
   { title: 'CompTIA A+ Certification', org: 'CompTIA', url: 'https://www.comptia.org/certifications/a', note: 'A public reference for the certification this course’s content lines up with. No certification exam is required to finish the program.' },
 ];
 
-const ITS02_OBJECTIVE = 'By Friday you can explain what virtualization and the cloud are, why companies use them and what resources a virtual machine needs. You can support users on virtual desktops and cloud apps. You can triage docks, monitors, webcams, headsets and Bluetooth devices, handle battery hazards safely, and add a network printer, clear a stuck queue and fix offline printers in the right order. A+ Core 1 (220-1201): 1.1, 1.2, 3.1, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 4.1, 4.2, 5.4, 5.6';
+const ITS02_OBJECTIVE = 'By the end of this module you can explain what virtualization and the cloud are, why companies use them, and what resources a virtual machine needs. You can support users on virtual desktops and cloud apps. You can triage docks, monitors, webcams, headsets, and Bluetooth devices, and handle battery hazards safely. You can add a network printer, clear a stuck queue, and fix offline printers in the right order. A+ Core 1 (220-1201): 1.1, 1.2, 3.1, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 4.1, 4.2, 5.4, 5.6';
 
 const ITS02_LESSONS = [
   {
@@ -912,7 +912,7 @@ function its02OlderEvidence(labKey, tiles) {
 function its02Lab21() {
   return `<section class="its01-section its01-lab-section" id="its02-lab-2-1" aria-labelledby="its02-lab-2-1-title">
     <div class="its01-section-heading"><span>1</span><div><p class="its01-kicker">Practice It · coached</p><h2 id="its02-lab-2-1-title">Lab 4.9 · Guided Lab: build a Windows client VM (checked, not graded)</h2></div></div>
-    <p class="its01-instruction">In the simulator, build a Windows 11 client VM on a simulated host: 4 GB of memory, 2 CPU cores, a 64 GB dynamically allocated disk and NAT networking, then start it. The VM is simulated: nothing is installed on your computer, and it isn’t a real Windows installation. Your VMs are saved to your account.</p>
+    <p class="its01-instruction">In the simulator, build a Windows 11 client VM on a simulated host: 4 GB of memory, 2 CPU cores, a 64 GB dynamically allocated disk, and NAT networking, then start it. The VM is simulated: nothing is installed on your computer, and it isn’t a real Windows installation. Your VMs are saved to your account.</p>
     ${its02CoachLaunch('hd-m02-vm')}
     ${itsLabSubmitted(its02User, ITS02_LAB21_KEY) ? '' : its02OlderEvidence(ITS02_LAB21_KEY, `<div class="its02-evidence-grid" id="its02-lab21-grid">
       ${itswEvidenceTile({ id: 'its02-ev-desktop', user: its02User, field: 'evDesktop', hint: 'A screenshot of the completed Windows desktop.', file: its02State.evDesktop })}
@@ -926,7 +926,7 @@ function its02Lab21() {
 function its02Lab22() {
   return `<section class="its01-section its01-lab-section" id="its02-lab-2-2" aria-labelledby="its02-lab-2-2-title">
     <div class="its01-section-heading"><span>2</span><div><p class="its01-kicker">Practice It · coached</p><h2 id="its02-lab-2-2-title">Lab 4.10 · Guided Lab: snapshot, server and a virtual desktop (checked, not graded)</h2></div></div>
-    <p class="its01-instruction">In the simulator, snapshot the client VM you built in Lab 4.9, undo a change with it, build a Windows Server VM, put both on an Internal network and ping both ways. Then help a user whose virtual desktop is stuck.</p>
+    <p class="its01-instruction">In the simulator, snapshot the client VM you built in Lab 4.9, undo a change with it, build a Windows Server VM, put both on an Internal network, and ping both ways. Then help a user whose virtual desktop is stuck.</p>
     ${its02CoachLaunch('hd-m02-server')}
     ${itsLabSubmitted(its02User, ITS02_LAB22_KEY) ? '' : its02OlderEvidence(ITS02_LAB22_KEY, `<div class="its02-evidence-grid its02-evidence-grid-3" id="its02-lab22-grid">
       ${itswEvidenceTile({ id: 'its02-ev-snapshot', user: its02User, field: 'evSnapshot', hint: 'A screenshot of the snapshot list showing "Clean Install."', file: its02State.evSnapshot })}
@@ -1008,7 +1008,7 @@ function its02ResubmitLab(labKey) {
 function its02Lab34() {
   return `<section class="its01-section its01-lab-section" id="its02-lab-2-3" aria-labelledby="its02-lab-2-3-title">
     <div class="its01-section-heading"><span>3</span><div><p class="its01-kicker">Practice It · coached</p><h2 id="its02-lab-2-3-title">${esc(itsLabTitle(ITS02_LAB23_KEY))}</h2></div></div>
-    <p class="its01-instruction">Work one printer ticket end to end in the IT Service Desk simulator: check the queue, clear a stuck job in the right order, put the printer back online and test it. Then add a label printer by its address, fix a webcam with a driver rollback and set up two monitors on a dock. A coach spotlights each step for you. Practice: not graded. Feedback only, no score.</p>
+    <p class="its01-instruction">Work one printer ticket end to end in the IT Service Desk simulator: check the queue, clear a stuck job in the right order, put the printer back online, and test it. Then add a label printer by its address, fix a webcam with a driver rollback, and set up two monitors on a dock. A coach spotlights each step for you. Practice: not graded. Feedback only, no score.</p>
     ${its02CoachLaunch('hd-m02')}
     ${itsLabStatusHtml(its02User, ITS02_LAB23_KEY, { label: 'Lab 4.11', prefix: 'its01', pendingText: 'Complete the guided walkthrough in the simulator to finish this lab.' })}
     ${itsRedoNoticeHtml(its02User, [{ key: ITS02_LAB23_KEY, action: 'Run the walkthrough again to resubmit this lab.' }])}
@@ -1041,22 +1041,22 @@ function its02PracticeHref(user) {
  * shows minutes (no "about"): the filed minutes stay in the lessons and
  * portal/data.js. */
 const ITS02_STEPS = [
-  { num: '4.1', section: 'learn', icon: 'ri-cpu-line', reading: 1, target: 'its02-reading-1', short: 'Virtualization and the Cloud', title: 'Virtualization and the Cloud: What, Why and What It Takes' },
-  { num: '4.2', section: 'learn', icon: 'ri-history-line', reading: '1b', target: 'its02-reading-1b', short: 'Before You Build', title: 'Before You Build: Network Modes, Snapshots and Servers' },
-  { num: '4.3', section: 'learn', icon: 'ri-hard-drive-2-line', reading: 2, target: 'its02-reading-2', short: 'Docks and Peripherals', title: 'Docks, Monitors, Peripherals and Battery Safety' },
+  { num: '4.1', section: 'learn', icon: 'ri-cpu-line', reading: 1, target: 'its02-reading-1', short: 'Virtualization and the Cloud', title: 'Virtualization and the Cloud: What, Why, and What It Takes' },
+  { num: '4.2', section: 'learn', icon: 'ri-history-line', reading: '1b', target: 'its02-reading-1b', short: 'Before You Build', title: 'Before You Build: Network Modes, Snapshots, and Servers' },
+  { num: '4.3', section: 'learn', icon: 'ri-hard-drive-2-line', reading: 2, target: 'its02-reading-2', short: 'Docks and Peripherals', title: 'Docks, Monitors, Peripherals, and Battery Safety' },
   { num: '4.4', section: 'learn', icon: 'ri-computer-line', reading: '2b', target: 'its02-reading-2b', short: 'Inside the Computer', title: 'Inside the Computer: Parts a Tier 1 Technician Names and Checks' },
   { num: '4.5', section: 'learn', icon: 'ri-printer-line', reading: 3, target: 'its02-reading-3', short: 'Printers', title: 'Printers: Deploy, Queue, Offline, in the Right Order' },
-  { num: '4.6', section: 'learn', icon: 'ri-question-line', check: 'build', target: 'its02-check-build', short: 'Virtual Machines Check', title: 'Knowledge Check: Virtual Machines' },
-  { num: '4.7', section: 'learn', icon: 'ri-question-line', check: 'hardware', target: 'its02-check-hardware', short: 'Hardware Check', title: 'Knowledge Check: Hardware' },
+  { num: '4.6', section: 'learn', icon: 'ri-question-line', check: 'build', target: 'its02-check-build', short: 'Knowledge Check', title: 'Knowledge Check: Virtual Machines' },
+  { num: '4.7', section: 'learn', icon: 'ri-question-line', check: 'hardware', target: 'its02-check-hardware', short: 'Knowledge Check', title: 'Knowledge Check: Hardware' },
   { num: '4.8', section: 'learn', icon: 'ri-question-line', check: 'aplus', target: 'its02-check-aplus', short: 'A+ Check', title: 'Knowledge Check: A+' },
   { num: '4.9', section: 'practice', icon: 'ri-tools-line', labKey: ITS02_LAB21_KEY, target: 'its02-lab-2-1', short: 'Build the VM', title: 'Guided Lab: Build a Windows Client VM' },
-  { num: '4.10', section: 'practice', icon: 'ri-tools-line', labKey: ITS02_LAB22_KEY, target: 'its02-lab-2-2', short: 'Snapshot and Server', title: 'Guided Lab: Snapshot, Server and a Virtual Desktop' },
+  { num: '4.10', section: 'practice', icon: 'ri-tools-line', labKey: ITS02_LAB22_KEY, target: 'its02-lab-2-2', short: 'Snapshot and Server', title: 'Guided Lab: Snapshot, Server, and a Virtual Desktop' },
   { num: '4.11', section: 'practice', icon: 'ri-tools-line', labKey: ITS02_LAB23_KEY, target: 'its02-lab-2-3', short: 'Printers Lab', title: 'Guided Lab: Printers and Peripherals' },
   { num: '4.12', section: 'practice', icon: 'ri-tools-line', labKey: ITS02_LAB24_KEY, target: 'its02-lab-2-4', short: 'Practice Tickets', title: 'Practice Tickets' },
-  { num: '4.13', section: 'prove', icon: 'ri-award-line', labKey: ITS02_PROVE_KEY, target: 'its02-prove-it', short: 'Independent Ticket', title: 'Assessment Lab' },
+  { num: '4.13', section: 'prove', icon: 'ri-award-line', labKey: ITS02_PROVE_KEY, target: 'its02-prove-it', short: 'Assessment Lab', title: 'Assessment Lab' },
 ];
 // The Prove It card's sentences before this page moved to the engine, word for word.
-const ITS02_PROVE_SUMMARY = 'Work a new ticket on your own in the IT Service Desk simulator: no coach, no hints and no feedback before you submit. Set the ticket fields, check what you need on the user’s computer, fix what you can, decide what happens next, and write a work note and a reply to the user. Plan on about 20 minutes. Your instructor reviews your work.';
+const ITS02_PROVE_SUMMARY = 'Work a new ticket on your own in the IT Service Desk simulator: no coach, no hints, and no feedback before you submit. Set the ticket fields, check what you need on the user’s computer, fix what you can, decide what happens next, and write a work note and a reply to the user. Plan on about 20 minutes. Your instructor reviews your work.';
 
 // Module Home and the screens are the engine's; below Home, Module 4's labs
 // and Further Reading. The lab sections keep their ids (the step targets).
