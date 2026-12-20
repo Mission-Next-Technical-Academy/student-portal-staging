@@ -187,12 +187,10 @@ const AcademyOrientation = (() => {
         // one is the target. On a phone neither is visible until the Menu opens, so the Menu button is.
         selectors: ['header [data-message-instructor]', 'header [data-menu-toggle]'],
         title: 'Getting Help',
-        // 2026-12-20: the tour names no reply location. Message Instructor opens a send-only pane, and the
-        // dashboard that m360-entry.js renders does not include app.js's studentMessagesPanel (the only place
-        // replies are listed), so no page shows replies today. Say where once that panel is back on the dashboard.
-        body: (target) => (target && target.hasAttribute('data-menu-toggle')
-          ? `Open the Menu at the top of any page, then click Message Instructor to send your instructor a question.`
-          : `Click Message Instructor at the top of any page to send your instructor a question.`),
+        // 2026-12-20: replies are listed only in studentMessagesPanel, which m360-entry.js puts at the foot of this dashboard.
+        body: (target) => `${target && target.hasAttribute('data-menu-toggle')
+          ? 'Open the account menu at the top of any page, then click Message Instructor to send your instructor a question.'
+          : 'Click Message Instructor in the account menu at the top of any page to send your instructor a question.'} Your instructor’s replies appear in “Your Conversations” at the bottom of this dashboard.`,
       },
       {
         id: 'program-discovery', route: /^#\/portal$/, hash: '#/portal', advance: 'click',

@@ -369,7 +369,7 @@ async function fetchUserDetails(userId, trackCode) {
     // in the same table, so one query drives the student's full inbox.
     mntSupabase
       .from('student_messages')
-      .select('id, thread_id, subject, body, sender_role, sender_identity, context, created_at, read_at')
+      .select('id, thread_id, subject, body, sender_role, sender_identity, track_code, context, created_at, read_at')
       .eq('student_id', userId)
       .eq('track_code', trackCode)
       .order('created_at', { ascending: true }),
@@ -6877,28 +6877,29 @@ function studentMessagesPanel(messages = []) {
     return bLast.localeCompare(aLast);
   });
   const formatTime = (value) => value ? new Date(value).toLocaleString() : '—';
-  return `<section class="py-2 px-8 pb-16" aria-labelledby="student-messages-title">
+  return `<section id="mnt-student-messages" class="py-2 px-8 pb-16" aria-labelledby="student-messages-title">
     <div class="max-w-5xl mx-auto grid lg:grid-cols-5 gap-6">
-      <div class="lg:col-span-2 bg-[#f0f4f8] border border-[#bfdbfe] rounded-2xl p-6 h-fit">
-        <div class="flex items-center gap-2 mb-2"><i class="ri-message-3-line text-xl text-[var(--mn-mission-blue-dark)]" aria-hidden="true"></i><h2 id="student-messages-title" class="text-xl font-bold text-[var(--mn-mission-blue-dark)]">Message instructor</h2></div>
-        <p class="text-sm text-gray-600 mb-5">Send a plain-text question to your course instructor. Replies stay here in your portal.</p>
+      <div class="lg:col-span-2 bg-[var(--mn-mist)] border border-[var(--mn-light-slate)] rounded-2xl p-6 h-fit">
+        <div class="flex items-center gap-2 mb-2"><i class="ri-message-3-line text-2xl text-[var(--mn-mission-blue-dark)]" aria-hidden="true"></i><h2 id="student-messages-title" class="text-2xl font-bold text-[var(--mn-mission-blue-dark)]">Message Instructor</h2></div>
+        <p class="text-base text-[var(--mn-muted)] mb-5">Send a plain-text question to your course instructor. Replies stay here in your portal.</p>
         <form data-student-message-form class="space-y-3">
-          <label class="block text-sm font-semibold text-[var(--mn-mission-blue-dark)]">Subject<input name="subject" maxlength="160" required class="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="What do you need help with?" /></label>
-          <label class="block text-sm font-semibold text-[var(--mn-mission-blue-dark)]">Message<textarea name="body" maxlength="10000" required rows="6" class="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="Write your question or describe where you are stuck."></textarea></label>
-          <button type="submit" class="bg-[var(--mn-mission-blue)] hover:bg-[var(--mn-mission-blue-dark)] text-white font-semibold text-sm px-4 py-2 rounded-lg">Send message</button>
-          <p data-student-message-status class="text-sm" role="status"></p>
+          <label class="block text-base font-semibold text-[var(--mn-mission-blue-dark)]">Subject<input name="subject" maxlength="160" required class="mt-1 w-full bg-white border border-[var(--mn-muted)] rounded-lg px-3 py-2 text-base text-[var(--mn-ink)]" placeholder="What do you need help with?" /></label>
+          <label class="block text-base font-semibold text-[var(--mn-mission-blue-dark)]">Message<textarea name="body" maxlength="10000" required rows="6" class="mt-1 w-full bg-white border border-[var(--mn-muted)] rounded-lg px-3 py-2 text-base text-[var(--mn-ink)]" placeholder="Write your question or describe where you are stuck."></textarea></label>
+          <p class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm leading-relaxed text-amber-900">Do not post personally identifiable information (PII) into these input fields for reasons of security and privacy. Doing so would be a violation of Academy Policy.</p>
+          <button type="submit" class="bg-[var(--mn-mission-blue)] hover:bg-[var(--mn-mission-blue-dark)] text-white font-semibold text-base px-4 py-2 rounded-lg">Send Message</button>
+          <p data-student-message-status class="text-sm text-[var(--mn-ink)]" role="status"></p>
           <p data-student-message-error class="text-sm text-[#b91c1c]" role="alert"></p>
         </form>
       </div>
       <div class="lg:col-span-3">
-        <h2 class="text-xl font-bold text-[var(--mn-mission-blue-dark)] mb-3">Your conversations</h2>
-        ${threadList.length ? `<div class="space-y-4">${threadList.map(([threadId, thread]) => `<article class="bg-white border border-gray-200 rounded-xl p-5" data-message-thread="${esc(threadId)}">
+        <h2 class="text-2xl font-bold text-[var(--mn-mission-blue-dark)] mb-3">Your Conversations</h2>
+        ${threadList.length ? `<div class="space-y-4">${threadList.map(([threadId, thread]) => `<article class="bg-white border border-[var(--mn-light-slate)] rounded-2xl p-5" data-message-thread="${esc(threadId)}">
           <h3 class="font-semibold text-[var(--mn-mission-blue-dark)] mb-3">${esc(thread.subject)}</h3>
-          <div class="space-y-3">${thread.rows.map((message) => `<div class="rounded-lg px-3 py-2 ${message.sender_role === 'faculty' ? 'bg-[#f0f7ff] border border-[#bfdbfe]' : 'bg-gray-50 border border-gray-100'}">
-            <div class="flex items-center justify-between gap-3 text-xs mb-1"><strong class="text-[var(--mn-mission-blue-dark)]">${esc(messageSenderLabel(message))}</strong><span class="text-gray-600">${esc(formatTime(message.created_at))}</span></div>
-            <p class="text-sm text-gray-700 whitespace-pre-wrap">${esc(message.body)}</p>
+          <div class="space-y-3">${thread.rows.map((message) => `<div class="rounded-lg px-3 py-2 border ${message.sender_role === 'faculty' ? 'bg-[var(--mn-mist)] border-[var(--mn-light-slate)]' : 'bg-white border-[var(--mn-light-slate)]'}">
+            <div class="flex items-center justify-between gap-3 text-xs mb-1"><strong class="text-[var(--mn-mission-blue-dark)]">${esc(messageSenderLabel(message))}</strong><span class="text-[var(--mn-muted)]">${esc(formatTime(message.created_at))}</span></div>
+            <p class="text-base text-[var(--mn-ink)] whitespace-pre-wrap">${esc(message.body)}</p>
           </div>`).join('')}</div>
-        </article>`).join('')}</div>` : `<div class="bg-gray-50 border border-gray-200 rounded-xl p-8 text-center text-sm text-gray-600">No messages yet. Start a conversation with your instructor when you need support.</div>`}
+        </article>`).join('')}</div>` : `<div class="bg-[var(--mn-mist)] border border-[var(--mn-light-slate)] rounded-2xl p-8 text-center text-base text-[var(--mn-muted)]">No messages yet. Start a conversation with your instructor when you need support.</div>`}
       </div>
     </div>
   </section>`;
@@ -9830,7 +9831,7 @@ function openInstructorMessagePane(trigger) {
   pane.innerHTML = `
     <section role="dialog" aria-modal="true" aria-labelledby="instructor-message-pane-title" class="w-full max-w-xl rounded-2xl bg-white shadow-2xl">
       <div class="flex items-center justify-between gap-4 border-b border-gray-200 px-6 py-4">
-        <h2 id="instructor-message-pane-title" class="text-xl font-bold text-[var(--mn-mission-blue-dark)]">Message instructor</h2>
+        <h2 id="instructor-message-pane-title" class="text-2xl font-bold text-[var(--mn-mission-blue-dark)]">Message Instructor</h2>
         <button type="button" data-close-instructor-message aria-label="Close message pane" class="rounded-lg p-2 text-gray-600 hover:bg-gray-100 hover:text-[var(--mn-mission-blue-dark)]"><i class="ri-close-line text-xl" aria-hidden="true"></i></button>
       </div>
       <form data-instructor-message-pane-form class="space-y-4 px-6 py-5">
@@ -9840,11 +9841,11 @@ function openInstructorMessagePane(trigger) {
         <label class="block text-sm font-semibold text-[var(--mn-mission-blue-dark)]">Message
           <textarea name="body" maxlength="10000" required rows="7" class="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="Write your message."></textarea>
         </label>
-        <p class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-900">Do not post personally identifiable information(PII) into these input fields for reasons of security, and privacy. Doing so would be a violation of Academy Policy.</p>
+        <p class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm leading-relaxed text-amber-900">Do not post personally identifiable information (PII) into these input fields for reasons of security and privacy. Doing so would be a violation of Academy Policy.</p>
         <div class="flex items-center justify-between gap-3">
           <p data-instructor-message-pane-status class="text-sm" role="status"></p>
           <p data-instructor-message-pane-error class="text-sm text-[#b91c1c]" role="alert"></p>
-          <button type="submit" class="shrink-0 bg-[var(--mn-mission-blue)] hover:bg-[var(--mn-mission-blue-dark)] text-white font-semibold text-sm px-4 py-2 rounded-lg">Send message</button>
+          <button type="submit" class="shrink-0 bg-[var(--mn-mission-blue)] hover:bg-[var(--mn-mission-blue-dark)] text-white font-semibold text-sm px-4 py-2 rounded-lg">Send Message</button>
         </div>
       </form>
     </section>`;

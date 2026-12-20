@@ -113,13 +113,16 @@ html[data-mn-theme="night"] :where(table th, .table-header) {
   color: var(--mn-theme-text);
 }
 html[data-mn-theme="night"] :where(table td, table th) { border-color: var(--mn-theme-border); }
-/* Program page brand-token pills and buttons (2026-12-20): Mist and Light Slate
-   have no night value, so give them the night surface and border. */
-html[data-mn-theme="night"] [data-program-page] :where(.bg-\[var\(--mn-mist\)\], .hover\:bg-\[var\(--mn-mist\)\]:hover) {
+/* Program page brand-token pills and buttons, and the dashboard messages panel (2026-12-20):
+   Mist, Light Slate and Ink have no night value, so give them the night surface, border and text. */
+html[data-mn-theme="night"] :is([data-program-page], #mnt-student-messages) :where(.bg-\[var\(--mn-mist\)\], .hover\:bg-\[var\(--mn-mist\)\]:hover) {
   background-color: var(--mn-theme-surface-raised) !important;
 }
-html[data-mn-theme="night"] [data-program-page] :where(.border-\[var\(--mn-light-slate\)\]) {
+html[data-mn-theme="night"] :is([data-program-page], #mnt-student-messages) :where(.border-\[var\(--mn-light-slate\)\]) {
   border-color: var(--mn-theme-border) !important;
+}
+html[data-mn-theme="night"] :is([data-program-page], #mnt-student-messages) :where(.text-\[var\(--mn-ink\)\]) {
+  color: var(--mn-theme-text) !important;
 }
 
 /* Persistent control occupies the same upper-right corner on every surface. */
