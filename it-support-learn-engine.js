@@ -172,6 +172,23 @@ const HdeskLearn = (() => {
     return modules[moduleKey];
   }
 
+  // Module titles come from portal/data.js: "&" reads "and", and a list of
+  // three or more gets its serial comma ("Hardware, Devices, and Peripherals").
+  // shortcut: treats any ", X and Y" as a list (true for all 12 titles); check a new title that isn't a list.
+  const moduleTitle = (value) => String(value).replace(/ & /g, ' and ').replace(/(, [^,]+?) and /g, '$1, and ');
+
+  // What a module's Home shows, for its card on the program page (2026-12-20):
+  // the title, the description (HTML) and the step counts, read from the
+  // registered steps so the two pages can't drift. Labs are Practice It and
+  // Prove It steps. null when the module doesn't use this engine.
+  function homeFacts(moduleKey, module) {
+    const m = modules[moduleKey];
+    if (!m) return null;
+    const steps = m.config.steps;
+    const lessons = steps.filter((step) => step.section === 'learn').length;
+    return { title: moduleTitle(module.title), description: text(m.config.objective), lessons, labs: steps.length - lessons };
+  }
+
   function createModule(cfg) {
     const P = cfg.idPrefix || cfg.moduleKey.replace(/-/g, '');
     const N = cfg.moduleNumber;
@@ -417,10 +434,7 @@ const HdeskLearn = (() => {
     function stepLink(step, className, inner, aria) {
       return `<a class="${className}" href="${HASH}" data-hdl-go="${step.target}"${aria ? ` aria-label="${esc(aria)}"` : ''}>${inner}</a>`;
     }
-    // Module titles come from portal/data.js: "&" reads "and", and a list of
-    // three or more gets its serial comma ("Hardware, Devices, and Peripherals").
-    // shortcut: treats any ", X and Y" as a list (true for all 12 titles); check a new title that isn't a list.
-    const title = (value) => String(value).replace(/ & /g, ' and ').replace(/(, [^,]+?) and /g, '$1, and ');
+    const title = moduleTitle;
 
     function boxes(list) {
       return sections.map((section) => {
@@ -1746,7 +1760,7 @@ ${options.after ? options.after() : ''}
   }
 
   return {
-    register, get, SECTIONS, LETTERS, DG, text, table, day, random: Math.random,
+    register, get, homeFacts, moduleTitle, SECTIONS, LETTERS, DG, text, table, day, random: Math.random,
     svg: { wrap, boxLines, boxHeight, box, arrow, label, markers, frame },
   };
 })();

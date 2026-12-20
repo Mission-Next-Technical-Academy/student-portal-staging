@@ -812,7 +812,7 @@ function capstoneGateListHtml(items, { links = true } = {}) {
         const body = links && /^#\/program\/[a-z0-9-]+\/module\/\d+$/.test(String(item.link || ''))
           ? `<a href="${esc(item.link)}" class="text-[var(--mn-mission-blue-dark)] underline hover:text-[var(--mn-mission-blue)]">${line}</a>`
           : line;
-        return `<li class="${first && index > 0 ? 'pt-2 ' : ''}text-gray-600" data-capstone-gate-item="${esc(item.item_key)}">${body}</li>`;
+        return `<li class="${first && index > 0 ? 'pt-2 ' : ''}text-[var(--mn-muted)]" data-capstone-gate-item="${esc(item.item_key)}">${body}</li>`;
       }).join('')}
     </ul>`;
 }
@@ -5342,7 +5342,7 @@ function truthfulLabStatusPanel(card, { capstone = false } = {}) {
       ? { box: 'border-[#bfdbfe] bg-[#eff6ff]', text: 'text-[#1d4ed8]', icon: 'ri-time-line' }
       : card.state === 'complete'
         ? { box: 'border-green-200 bg-green-50', text: 'text-green-800', icon: 'ri-checkbox-circle-line' }
-        : { box: 'border-gray-200 bg-gray-50', text: 'text-gray-700', icon: 'ri-flask-line' };
+        : { box: 'border-[var(--mn-light-slate)] bg-[var(--mn-mist)]', text: 'text-[var(--mn-ink)]', icon: 'ri-flask-line' };
   const footer = card.state === 'needs_redo'
     ? 'See your marked lab for your instructor’s notes on each section, then open the module to resubmit. Your other modules stay locked until you do.'
     : card.submitted < card.required
@@ -5353,13 +5353,13 @@ function truthfulLabStatusPanel(card, { capstone = false } = {}) {
           ? 'You passed this module. Open it to review your work.'
           : 'Every required lab is approved. Open the module to finish its remaining steps.';
   return `<div class="mb-3 rounded-lg border ${tone.box} px-3 py-2.5" data-module-lab-status>
-          <p class="text-xs font-semibold ${tone.text} flex items-center gap-1.5"><i class="${tone.icon}" aria-hidden="true"></i>${card.submitted} of ${card.required} required lab${card.required === 1 ? '' : 's'} submitted</p>
-          <ul class="mt-1.5 space-y-1 text-xs ${tone.text}">
+          <p class="text-sm font-semibold ${tone.text} flex items-center gap-1.5"><i class="${tone.icon}" aria-hidden="true"></i>${card.submitted} of ${card.required} required lab${card.required === 1 ? '' : 's'} submitted</p>
+          <ul class="mt-1.5 space-y-1 text-sm ${tone.text}">
             ${card.labs.map((lab) => `<li data-lab-status="${lab.status}">${truthfulLabLine(lab)}${lab.feedback.length
               ? ` <span class="opacity-90">(${lab.feedback.length} note${lab.feedback.length === 1 ? '' : 's'} from your instructor)</span>`
               : ''}</li>`).join('')}
           </ul>
-          <p class="mt-1.5 text-xs ${tone.text} opacity-90">${footer}</p>
+          <p class="mt-1.5 text-sm ${tone.text} opacity-90">${footer}</p>
         </div>`;
 }
 
@@ -5560,7 +5560,7 @@ document.addEventListener('click', (event) => {
 
 function chip(text, compact) {
   const size = compact ? 'text-xs px-2.5 py-1 rounded-lg' : 'text-sm px-4 py-2 rounded-xl';
-  return `<span class="bg-gray-50 border border-gray-200 text-gray-600 font-medium ${size}">${esc(text)}</span>`;
+  return `<span class="bg-[var(--mn-mist)] border border-[var(--mn-light-slate)] text-[var(--mn-muted)] font-medium ${size}">${esc(text)}</span>`;
 }
 
 // A program's live labs. A lab record marked `retired: true` (Help Desk
@@ -5585,6 +5585,17 @@ function formatHandsOnDuration(minutes) {
   return `${base} hands-on`;
 }
 
+// A Help Desk module card shows its Module Home's own title, description (HTML)
+// and step counts (2026-12-20), so the two pages can't drift. null for other
+// programs, which keep their card text.
+function helpDeskHomeFacts(program, key) {
+  if (program.slug !== 'it-support') return null;
+  const module = program.modules[key];
+  const facts = typeof HdeskLearn !== 'undefined' ? HdeskLearn.homeFacts(key, module) : null;
+  if (facts) return facts;
+  return key === 'its-12' && typeof its12HomeFacts === 'function' ? its12HomeFacts(module) : null;
+}
+
 function moduleParentRecords(program, module, labs) {
   const codes = new Set();
   [...(module.curriculumItems || []), ...labs].forEach((record) => {
@@ -5598,13 +5609,13 @@ function curriculumItemRow(item) {
   return `
   <div class="bg-[#f8fafc] border border-gray-100 rounded-xl px-5 py-4">
     <div class="flex items-start justify-between gap-4 flex-wrap mb-2">
-      <p class="text-[var(--mn-mission-blue-dark)] font-medium text-sm">${esc(item.title)}</p>
-      <span class="text-gray-600 text-xs whitespace-nowrap">${formatInstructionalMinutes(item.durationMinutes)}</span>
+      <p class="text-[var(--mn-mission-blue-dark)] font-medium text-base">${esc(item.title)}</p>
+      <span class="text-[var(--mn-muted)] text-sm whitespace-nowrap">${formatInstructionalMinutes(item.durationMinutes)}</span>
     </div>
-    <p class="text-gray-600 text-sm leading-relaxed mb-3">${esc(item.objective)}</p>
+    <p class="text-[var(--mn-muted)] text-base leading-relaxed mb-3">${esc(item.objective)}</p>
     <div class="flex flex-wrap gap-2">
       ${(item.parentAllocations || []).map((allocation) => `
-        <span class="bg-white border border-gray-200 text-gray-600 text-xs font-medium px-2.5 py-1 rounded-lg">
+        <span class="bg-white border border-[var(--mn-light-slate)] text-[var(--mn-muted)] text-xs font-medium px-2.5 py-1 rounded-lg">
           ${esc(allocation.code)} · ${formatInstructionalMinutes(allocation.minutes)}
         </span>`).join('')}
     </div>
@@ -6963,9 +6974,9 @@ const STATE_STYLES = {
   awaiting_approval: { label: 'Awaiting Approval', icon: 'ri-time-line', cls: 'bg-[#eff6ff] border-[#bfdbfe] text-[#1d4ed8]' },
   // Reached only by programs with truthfulModuleStates (moduleCardState()).
   practice_submitted: { label: 'Practice Submitted', icon: 'ri-flask-line', cls: 'bg-[#f0fdfa] border-[#99f6e4] text-[#0f766e]' },
-  not_started: { label: 'Not Started', icon: 'ri-circle-line',          cls: 'bg-gray-50 border-gray-200 text-gray-600' },
-  locked:      { label: 'Locked',      icon: 'ri-lock-line',            cls: 'bg-gray-50 border-gray-200 text-gray-600' },
-  draft:       { label: 'In Development', icon: 'ri-tools-line',        cls: 'bg-gray-50 border-gray-200 text-gray-600' },
+  not_started: { label: 'Not Started', icon: 'ri-circle-line',          cls: 'bg-[var(--mn-mist)] border-[var(--mn-light-slate)] text-[var(--mn-muted)]' },
+  locked:      { label: 'Locked',      icon: 'ri-lock-line',            cls: 'bg-[var(--mn-mist)] border-[var(--mn-light-slate)] text-[var(--mn-muted)]' },
+  draft:       { label: 'In Development', icon: 'ri-tools-line',        cls: 'bg-[var(--mn-mist)] border-[var(--mn-light-slate)] text-[var(--mn-muted)]' },
 };
 
 // One numbered button per module in the program nav, beside Curriculum, so a
@@ -6979,9 +6990,10 @@ function moduleJumpButtons(program, user) {
       const m = program.modules[key];
       if (!m) return '';
       const done = moduleCompletion(program, key, user).complete;
-      return `<a href="#sec-module-${m.number}" data-module-jump="${m.number}" title="Module ${String(m.number).padStart(2, '0')} · ${esc(m.title)}"
+      const home = helpDeskHomeFacts(program, key);
+      return `<a href="#sec-module-${m.number}" data-module-jump="${m.number}" title="Module ${m.number} · ${esc(home ? home.title : m.title)}"
          class="inline-flex items-center justify-center min-w-8 h-8 px-1.5 rounded-lg text-xs font-bold tabular-nums transition-colors
-                ${done ? 'text-[#166534] bg-[#dcfce7]/60 hover:bg-[#dcfce7]' : 'text-[var(--mn-mission-blue-dark)] bg-gray-50 hover:bg-[#1F4E79]/10'}">${String(m.number).padStart(2, '0')}</a>`;
+                ${done ? 'text-[#166534] bg-[#dcfce7]/60 hover:bg-[#dcfce7]' : 'text-[var(--mn-mission-blue-dark)] bg-[var(--mn-mist)] hover:bg-[#1F4E79]/10'}">${String(m.number).padStart(2, '0')}</a>`;
     }).join('')}
   </span>`;
 }
@@ -7005,6 +7017,10 @@ if (typeof document !== 'undefined' && !window.moduleJumpBound) {
 
 function moduleCard(program, key, user) {
   const m = program.modules[key];
+  // home.description is HTML built from the repo's own module text, never
+  // from student or database text, so it goes in unescaped.
+  const home = helpDeskHomeFacts(program, key);
+  const title = home ? home.title : m.title;
   // Locked is DERIVED here, never stored. PLATFORM_ARCHITECTURE.md §4.3.
   const unlocked = hasModuleAccess(user, program.slug, key);
   const failedToResubmit = helpDeskFailedModules(program, user);
@@ -7036,23 +7052,23 @@ function moduleCard(program, key, user) {
   const moduleActionLabel = state === 'complete' ? 'Review Module' : ['in_progress', 'needs_redo', 'awaiting_approval', 'practice_submitted'].includes(state) ? 'Continue Module' : 'Start Module';
 
   return `
-  <div id="sec-module-${m.number}" class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden scroll-mt-32 ${unlocked ? '' : 'mnt-locked'}" data-module-card>
-    <div class="w-full p-7 flex items-start gap-5 hover:bg-gray-50/60 transition-colors">
-      <div class="flex-1 min-w-0 flex items-start gap-5">
+  <div id="sec-module-${m.number}" class="bg-white border border-[var(--mn-light-slate)] rounded-2xl shadow-sm overflow-hidden scroll-mt-32 ${unlocked ? '' : 'mnt-locked'}" data-module-card>
+    <div class="w-full p-5 sm:p-7 flex flex-wrap sm:flex-nowrap items-start gap-5 hover:bg-[var(--mn-mist)] transition-colors">
+      <div class="flex-1 basis-full sm:basis-0 min-w-0 flex flex-wrap sm:flex-nowrap items-start gap-5">
 
       <div class="w-12 h-12 shrink-0 flex items-center justify-center rounded-xl bg-[#1F4E79]/8 text-[var(--mn-mission-blue-dark)] font-bold">
         ${String(m.number).padStart(2, '0')}
       </div>
 
-      <div class="flex-1 min-w-0">
+      <div class="flex-1 min-w-0 basis-full sm:basis-0 order-last sm:order-none">
         <div class="flex items-center gap-3 flex-wrap mb-1.5">
           <span class="inline-flex items-center gap-1.5 border ${s.cls} text-xs font-semibold px-2.5 py-1 rounded-full">
             <i class="${s.icon}"></i>${s.label}
           </span>
           ${m.isCapstone ? '<span class="inline-flex items-center gap-1.5 bg-[#1F4E79]/10 text-[var(--mn-mission-blue)] text-xs font-semibold px-2.5 py-1 rounded-full uppercase tracking-widest">Capstone</span>' : ''}
         </div>
-        <h3 class="text-[var(--mn-mission-blue-dark)] font-bold text-base leading-snug mb-2">${esc(m.title)}</h3>
-        <p class="text-gray-600 text-sm leading-relaxed mb-3">${esc(m.summary)}</p>
+        <h3 class="text-[var(--mn-mission-blue-dark)] font-bold text-lg leading-snug mb-2">${esc(title)}</h3>
+        <p class="text-[var(--mn-muted)] text-base leading-relaxed mb-3">${home ? home.description : esc(m.summary)}</p>
         ${truthful ? truthfulLabStatusPanel(truthful, { capstone: !!m.isCapstone }) : ''}${!truthful && openRedo ? `<div class="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5">
           <p class="text-xs font-semibold text-red-700 flex items-center gap-1.5"><i class="ri-error-warning-line" aria-hidden="true"></i>Redo requested: ${esc(openRedo.labTitle)}</p>
           <p class="mt-1 text-xs text-red-700/90">${openRedo.feedback.length ? `Your instructor left ${openRedo.feedback.length} note${openRedo.feedback.length === 1 ? '' : 's'}.` : 'Your instructor sent this back.'} ${markedLabLinkHtml(openRedo.labKey)}</p>
@@ -7061,10 +7077,14 @@ function moduleCard(program, key, user) {
           <p class="text-xs font-semibold text-[#1d4ed8] flex items-center gap-1.5"><i class="ri-time-line" aria-hidden="true"></i>Submitted for instructor review</p>
           <p class="mt-1 text-xs text-[#1d4ed8]/90">The next module unlocks as soon as your instructor approves this lab.</p>
         </div>` : ''}
-        <div class="flex items-center gap-4 text-xs text-gray-600 flex-wrap">
-          ${m.durationMinutes ? `<span><i class="ri-time-line"></i> ${formatHandsOnDuration(m.durationMinutes)}</span>` : ''}
+        <div class="flex items-center gap-4 text-sm text-[var(--mn-muted)] flex-wrap">
+          ${home
+            ? `<span><i class="ri-book-open-line"></i> ${home.lessons} ${home.lessons === 1 ? 'Lesson or Check' : 'Lessons &amp; Checks'}</span>
+          <span><i class="ri-flask-line"></i> ${home.labs} Lab${home.labs === 1 ? '' : 's'}</span>
+          ${m.durationMinutes ? `<span><i class="ri-time-line"></i> ${formatInstructionalMinutes(m.durationMinutes)}</span>` : ''}`
+            : `${m.durationMinutes ? `<span><i class="ri-time-line"></i> ${formatHandsOnDuration(m.durationMinutes)}</span>` : ''}
           ${curriculumItems.length ? `<span><i class="ri-book-open-line"></i> ${curriculumItems.length} Curriculum Block${curriculumItems.length === 1 ? '' : 's'}</span>` : ''}
-          ${labs.length ? `<span><i class="ri-flask-line"></i> ${labs.length} Performance Lab${labs.length === 1 ? '' : 's'}</span>` : ''}
+          ${labs.length ? `<span><i class="ri-flask-line"></i> ${labs.length} Performance Lab${labs.length === 1 ? '' : 's'}</span>` : ''}`}
           <span>Week ${m.week}</span>
         </div>
       </div>
@@ -7074,11 +7094,11 @@ function moduleCard(program, key, user) {
               role="status" aria-label="${completionLabel}" title="${completionLabel}"></span>
       </span>
       </div>
-      <button type="button" aria-expanded="false" aria-controls="body-${esc(key)}" aria-label="View curriculum blocks and labs for ${esc(m.title)}" title="View curriculum blocks and labs" data-acc
+      <button type="button" aria-expanded="false" aria-controls="body-${esc(key)}" aria-label="View curriculum blocks and labs for ${esc(title)}" title="View curriculum blocks and labs" data-acc
               data-program="${esc(program.slug)}" data-module="${esc(key)}"
-              class="w-8 h-8 shrink-0 grid place-items-center rounded-full bg-gray-50 border border-gray-200 hover:border-[var(--mn-mission-blue-dark)] hover:bg-[#f0f4f8] cursor-pointer"
+              class="w-8 h-8 shrink-0 grid place-items-center rounded-full bg-[var(--mn-mist)] border border-[var(--mn-light-slate)] hover:border-[var(--mn-mission-blue-dark)] hover:bg-[#f0f4f8] cursor-pointer"
               >
-        <i class="ri-arrow-down-s-line acc-chev text-xl text-gray-600 transition-transform duration-200" aria-hidden="true"></i>
+        <i class="ri-arrow-down-s-line acc-chev text-xl text-[var(--mn-muted)] transition-transform duration-200" aria-hidden="true"></i>
       </button>
       ${unlocked && m.status !== 'draft'
         ? `<a href="#/program/${esc(program.slug)}/module/${m.number}"
@@ -7089,19 +7109,19 @@ function moduleCard(program, key, user) {
 
     <div class="acc-body" id="body-${esc(key)}">
       <div>
-        <div class="px-7 pb-7">
+        <div class="px-5 sm:px-7 pb-5 sm:pb-7">
           <div class="h-px bg-gray-100 mb-6"></div>
 
           ${
             m.skills.length
-              ? `<p class="text-xs font-semibold uppercase tracking-widest text-gray-600 mb-3">Skills Developed</p>
+              ? `<p class="text-xs font-semibold uppercase tracking-widest text-[var(--mn-muted)] mb-3">Skills Developed</p>
                  <div class="flex flex-wrap gap-2 mb-6">${m.skills.map((sk) => chip(sk, true)).join('')}</div>`
               : ''
           }
 
           ${
             curriculumItems.length
-              ? `<p class="text-xs font-semibold uppercase tracking-widest text-gray-600 mb-3">Curriculum Blocks</p>
+              ? `<p class="text-xs font-semibold uppercase tracking-widest text-[var(--mn-muted)] mb-3">Curriculum Blocks</p>
                  <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-6">
                    ${curriculumItems.map(curriculumItemRow).join('')}
                  </div>`
@@ -7118,12 +7138,12 @@ function moduleCard(program, key, user) {
             // tracked in docs/specs/CURRICULUM_ALIGNMENT_ARCHITECTURE.md and
             // docs/specs/CURRICULUM_MAP.md, not surfaced to students here.
             parentRecords.length
-              ? `<p class="text-xs font-semibold uppercase tracking-widest text-gray-600 mb-3">Technical Parent Mapping</p>
+              ? `<p class="text-xs font-semibold uppercase tracking-widest text-[var(--mn-muted)] mb-3">Technical Parent Mapping</p>
                  <div class="flex flex-col gap-2 mb-6">
                    ${parentRecords.map((parent) => `
                      <div class="border border-gray-100 rounded-xl px-4 py-3">
                        <p class="text-[var(--mn-mission-blue-dark)] font-semibold text-xs mb-1">${esc(parent.code)}</p>
-                       <p class="text-gray-600 text-xs leading-relaxed">${esc(parent.title)}</p>
+                       <p class="text-[var(--mn-muted)] text-sm leading-relaxed">${esc(parent.title)}</p>
                      </div>`).join('')}
                  </div>`
               : ''
@@ -7136,20 +7156,20 @@ function moduleCard(program, key, user) {
                      <i class="ri-tools-line text-lg text-[var(--mn-mission-blue-dark)]"></i>
                    </div>
                    <div>
-                     <p class="text-[var(--mn-mission-blue-dark)] font-medium text-sm mb-1">Lessons and labs are being authored.</p>
-                     <p class="text-gray-600 text-sm">
+                     <p class="text-[var(--mn-mission-blue-dark)] font-medium text-base mb-1">Lessons and labs are being authored.</p>
+                     <p class="text-[var(--mn-muted)] text-base">
                        This module's place in the program is set. Its lessons, hands-on exercises, and skills will
                        appear here as the curriculum is completed.
                      </p>
                    </div>
                  </div>`
               : unlocked
-              ? `<p class="text-xs font-semibold uppercase tracking-widest text-gray-600 mb-3">Hands-On Labs</p>
+              ? `<p class="text-xs font-semibold uppercase tracking-widest text-[var(--mn-muted)] mb-3">Hands-On Labs</p>
                  <div class="flex flex-col gap-3 mb-6">
                    ${
                      labs.length
                        ? labs.map((l) => labRow(l)).join('')
-                       : '<p class="text-gray-600 text-sm">No lab in this module.</p>'
+                       : '<p class="text-[var(--mn-muted)] text-base">No lab in this module.</p>'
                    }
                  </div>
                  <a href="#/program/${esc(program.slug)}/module/${m.number}"
@@ -7164,23 +7184,23 @@ function moduleCard(program, key, user) {
                    <div>
                      ${isModuleEntitled(user, program.slug, key) && isCapstoneGateModule(program.slug, m)
                        ? `<div data-capstone-gate>
-                            <p class="text-[var(--mn-mission-blue-dark)] font-medium text-sm mb-1">The capstone opens when every part of Modules 1 to 11 is complete.</p>
+                            <p class="text-[var(--mn-mission-blue-dark)] font-medium text-base mb-1">The capstone opens when every part of Modules 1 to 11 is complete.</p>
                             ${user.capstoneGate && user.capstoneGate.loaded
                               ? capstoneGateListHtml(user.capstoneGate.items)
-                              : '<p class="text-gray-600 text-sm" data-capstone-gate-unavailable>We could not check what is left. Reload the page to try again.</p>'}
+                              : '<p class="text-[var(--mn-muted)] text-base" data-capstone-gate-unavailable>We could not check what is left. Reload the page to try again.</p>'}
                           </div>`
                      : isModuleEntitled(user, program.slug, key) && program.slug === 'it-support'
                        ? (failedToResubmit.length
-                          ? `<p class="text-[var(--mn-mission-blue-dark)] font-medium text-sm mb-1">${esc(helpDeskResubmitText(failedToResubmit))}</p>`
-                          : `<p class="text-[var(--mn-mission-blue-dark)] font-medium text-sm mb-1">Submit the previous module’s Prove It to unlock this one.</p>`)
+                          ? `<p class="text-[var(--mn-mission-blue-dark)] font-medium text-base mb-1">${esc(helpDeskResubmitText(failedToResubmit))}</p>`
+                          : `<p class="text-[var(--mn-mission-blue-dark)] font-medium text-base mb-1">Submit the previous module’s Prove It to unlock this one.</p>`)
                      : isModuleEntitled(user, program.slug, key)
-                       ? `<p class="text-[var(--mn-mission-blue-dark)] font-medium text-sm mb-1">Complete the previous module to unlock this one.</p>
-                          <p class="text-gray-600 text-sm">
+                       ? `<p class="text-[var(--mn-mission-blue-dark)] font-medium text-base mb-1">Complete the previous module to unlock this one.</p>
+                          <p class="text-[var(--mn-muted)] text-base">
                             Each module opens once the one before it is marked complete. The outline stays visible so
                             you can see what is coming next.
                           </p>`
-                       : `<p class="text-[var(--mn-mission-blue-dark)] font-medium text-sm mb-1">This module is not included in your enrollment.</p>
-                          <p class="text-gray-600 text-sm">
+                       : `<p class="text-[var(--mn-mission-blue-dark)] font-medium text-base mb-1">This module is not included in your enrollment.</p>
+                          <p class="text-[var(--mn-muted)] text-base">
                             Lessons and labs are unavailable, but the module outline stays visible so you can see what the
                             full program covers.
                           </p>`}
@@ -7222,11 +7242,11 @@ function labRow(lab) {
       <i class="ri-flask-line text-lg text-[var(--mn-mission-blue-dark)]"></i>
     </div>
     <div class="flex-1 min-w-0">
-      <p class="text-[var(--mn-mission-blue-dark)] font-medium text-sm">${esc(lab.title)}</p>
-      <p class="text-gray-600 text-xs mt-0.5">${esc(lab.difficulty)} · ${formatInstructionalMinutes(lab.instructionalMinutes || lab.minutes)}</p>
+      <p class="text-[var(--mn-mission-blue-dark)] font-medium text-base">${esc(lab.title)}</p>
+      <p class="text-[var(--mn-muted)] text-sm mt-0.5">${esc(lab.difficulty)} · ${formatInstructionalMinutes(lab.instructionalMinutes || lab.minutes)}</p>
     </div>
-    <span class="text-gray-600 font-semibold text-xs whitespace-nowrap">
-      Hands-on lab
+    <span class="text-[var(--mn-muted)] font-semibold text-xs whitespace-nowrap">
+      Hands-On Lab
     </span>
   </div>`;
 }
@@ -7255,7 +7275,7 @@ function viewProgram(user, slug) {
 
   return `
   ${header(user, { program })}
-  <main>
+  <main data-program-page>
 
     <!-- hero -->
     <section class="relative py-16 px-8 overflow-hidden"
@@ -7269,7 +7289,7 @@ function viewProgram(user, slug) {
         <div class="inline-flex items-center gap-2 bg-white/10 text-white/80 text-xs font-semibold px-4 py-1.5 rounded-full uppercase tracking-widest mb-6 border border-white/15">
           <span class="w-1.5 h-1.5 rounded-full bg-[#f97316]"></span>${esc(program.category)}
         </div>
-        <h1 class="text-3xl font-bold text-white mb-4">${esc(displayTitle)}</h1>
+        <h1 class="text-[2rem] font-bold text-white mb-4">${esc(displayTitle)}</h1>
         <div class="w-12 h-1 bg-[#f97316] rounded-full mb-6"></div>
         <p class="text-white/80 text-base max-w-2xl mb-3">${esc(program.tagline || '')}</p>
         <p class="text-white/55 text-base max-w-2xl">${esc(program.intro || program.description)}</p>
@@ -7283,7 +7303,7 @@ function viewProgram(user, slug) {
           !program.isPublished
             ? `<div class="mt-8 inline-flex items-start gap-3 bg-white/10 border border-white/15 rounded-xl px-5 py-4 max-w-2xl">
                  <i class="ri-tools-line text-white/80 text-lg mt-0.5" aria-hidden="true"></i>
-                 <p class="text-white/80 text-sm">
+                 <p class="text-white/80 text-base">
                    ${program.slug === 'it-support'
                      ? 'This <strong class="text-white">12-module Help Desk outline is in development</strong>. Lesson and lab allocations remain unresolved, including the approved virtualization requirement; no training-hour claim is shown here.'
                      : 'This <strong class="text-white">12-module outline is in development</strong>. Lessons, labs, hours, and the capstone remain draft until this track\'s governing curriculum is mapped and reviewed.'}
@@ -7295,7 +7315,7 @@ function viewProgram(user, slug) {
           enrollment.accessMode === 'partial'
             ? `<div class="mt-8 inline-flex items-start gap-3 bg-white/10 border border-white/15 rounded-xl px-5 py-4 max-w-2xl">
                  <i class="ri-information-line text-white/80 text-lg mt-0.5" aria-hidden="true"></i>
-                 <p class="text-white/80 text-sm">
+                 <p class="text-white/80 text-base">
                    Your enrollment covers <strong class="text-white">${enrollment.modules.length} of ${prog.total} modules</strong>.
                    Remaining modules stay visible but locked.
                  </p>
@@ -7308,10 +7328,10 @@ function viewProgram(user, slug) {
     <!-- concise program summary -->
     <section class="py-8 px-8 mnt-band border-b border-gray-100">
       <div class="max-w-7xl mx-auto">
-        <div class="bg-white border border-gray-200 rounded-2xl px-4 py-3 shadow-sm mb-4">
+        <div class="bg-white border border-[var(--mn-light-slate)] rounded-2xl px-4 py-3 shadow-sm mb-4">
           <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
             <p class="text-[var(--mn-mission-blue)] text-xs font-semibold uppercase tracking-widest whitespace-nowrap">Your Progress</p>
-            <p class="text-[var(--mn-mission-blue-dark)] font-semibold text-sm whitespace-nowrap">${prog.done} of ${prog.total} modules</p>
+            <p class="text-[var(--mn-mission-blue-dark)] font-semibold text-base whitespace-nowrap">${prog.done} of ${prog.total} modules</p>
             <div class="flex-1 min-w-32 h-1.5 bg-gray-100 rounded-full overflow-hidden" role="progressbar" aria-label="Program progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${prog.percent}">
               <div class="h-full bg-[#f97316] rounded-full transition-all" style="width: ${prog.percent}%"></div>
             </div>
@@ -7325,25 +7345,25 @@ function viewProgram(user, slug) {
                 const c = program.compliance;
                 const hasCareer = !!c.careerHours;
                 const technicalTheory = c.technicalTheoryHours || (hasCareer ? c.theoryHours - c.careerHours : c.theoryHours);
-                return `<div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
+                return `<div class="bg-white border border-[var(--mn-light-slate)] rounded-2xl shadow-sm overflow-hidden">
                   <div class="grid grid-cols-2 ${compactStats.length > 2 ? 'md:grid-cols-4' : 'md:grid-cols-3'} divide-x divide-y md:divide-y-0 divide-gray-100">
                     ${compactStats.map((s) => `
                       <div class="flex items-center gap-2.5 px-4 py-3">
                         <i class="${esc(s.icon)} text-base text-[var(--mn-mission-blue)]" aria-hidden="true"></i>
                         <div>
-                          <p class="text-gray-600 text-xs uppercase tracking-wide">${esc(s.label)}</p>
-                          <p class="text-[var(--mn-mission-blue-dark)] font-semibold text-sm leading-snug">${esc(s.value)}</p>
+                          <p class="text-[var(--mn-muted)] text-xs uppercase tracking-wide">${esc(s.label)}</p>
+                          <p class="text-[var(--mn-mission-blue-dark)] font-semibold text-base leading-snug">${esc(s.value)}</p>
                         </div>
                       </div>`).join('')}
                     <div class="flex items-center gap-2.5 px-4 py-3">
                       <i class="ri-time-line text-base text-[var(--mn-mission-blue)]" aria-hidden="true"></i>
                       <div>
-                        <p class="text-gray-600 text-xs uppercase tracking-wide">Program hours</p>
-                        <p class="text-[var(--mn-mission-blue-dark)] font-semibold text-sm leading-snug">${c.totalHours} clock hours</p>
+                        <p class="text-[var(--mn-muted)] text-xs uppercase tracking-wide">Program Hours</p>
+                        <p class="text-[var(--mn-mission-blue-dark)] font-semibold text-base leading-snug">${c.totalHours} clock hours</p>
                       </div>
                     </div>
                   </div>
-                  <div class="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 bg-slate-50 border-t border-gray-100 text-xs text-gray-600">
+                  <div class="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 bg-slate-50 border-t border-gray-100 text-sm text-[var(--mn-muted)]">
                     <span><strong class="text-[var(--mn-mission-blue-dark)]">${c.technicalHours}h</strong> technical training</span>
                     ${hasCareer ? `<span><strong class="text-[var(--mn-mission-blue-dark)]">${c.careerHours}h</strong> M360 career readiness</span>` : ''}
                     <span><strong class="text-[var(--mn-mission-blue-dark)]">${technicalTheory}h</strong> technical theory</span>
@@ -7351,12 +7371,12 @@ function viewProgram(user, slug) {
                   </div>
                 </div>`;
               })()
-            : `<div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
+            : `<div class="bg-white border border-[var(--mn-light-slate)] rounded-2xl shadow-sm overflow-hidden">
                 <div class="grid grid-cols-2 md:grid-cols-3 divide-x divide-y md:divide-y-0 divide-gray-100">
                   ${compactStats.map((s) => `
                     <div class="flex items-center gap-2.5 px-4 py-3">
                       <i class="${esc(s.icon)} text-base text-[var(--mn-mission-blue)]" aria-hidden="true"></i>
-                      <div><p class="text-gray-600 text-xs uppercase tracking-wide">${esc(s.label)}</p><p class="text-[var(--mn-mission-blue-dark)] font-semibold text-sm leading-snug">${esc(s.value)}</p></div>
+                      <div><p class="text-[var(--mn-muted)] text-xs uppercase tracking-wide">${esc(s.label)}</p><p class="text-[var(--mn-mission-blue-dark)] font-semibold text-base leading-snug">${esc(s.value)}</p></div>
                     </div>`).join('')}
                 </div>
               </div>`
@@ -7372,7 +7392,7 @@ function viewProgram(user, slug) {
           [program.careerReadiness ? 'M360 Companion' : 'Career Readiness', 'career-readiness'],
         ].map(([label, anchor]) => `
           <a href="#sec-${anchor}" data-section-jump="sec-${anchor}"
-             class="relative whitespace-nowrap text-gray-600 hover:text-[var(--mn-mission-blue-dark)] text-sm font-medium transition-all duration-300
+             class="relative whitespace-nowrap text-[var(--mn-muted)] hover:text-[var(--mn-mission-blue-dark)] text-base font-medium transition-all duration-300
                     cursor-pointer px-4 py-4 hover:bg-[#1F4E79]/8 group">
             ${label}
             <span class="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-[#f97316] rounded-full transition-all duration-300 group-hover:w-3/4"></span>
@@ -7381,16 +7401,16 @@ function viewProgram(user, slug) {
     </nav>
 
     <!-- curriculum -->
-    <section id="sec-curriculum" class="py-16 px-8 scroll-mt-32">
+    <section id="sec-curriculum" class="py-16 px-4 sm:px-8 scroll-mt-32">
       <div class="max-w-7xl mx-auto">
-        <h2 class="text-3xl font-bold text-[var(--mn-mission-blue-dark)] mb-3">Curriculum</h2>
+        <h2 class="text-[1.75rem] font-bold text-[var(--mn-mission-blue-dark)] mb-3">Curriculum</h2>
         <div class="w-12 h-1 bg-[#f97316] rounded-full mb-3"></div>
         <div id="sec-curriculum-summary" class="flex items-center justify-between gap-4 flex-wrap mb-12">
-          <p class="text-gray-600 text-base">6 Weeks · 12 Modules</p>
-          <p class="inline-flex items-center gap-2 text-gray-600 text-xs">
+          <p class="text-[var(--mn-muted)] text-base">6 Weeks · 12 Modules</p>
+          <p class="inline-flex items-center gap-2 text-[var(--mn-muted)] text-base">
             <span class="w-2.5 h-2.5 rounded-full bg-[#22c55e] ring-4 ring-[#dcfce7]"></span>
             ${program.truthfulModuleStates === true
-              ? 'Green means you passed the module: your instructor approved its Prove It.'
+              ? 'Green means you passed this module: your instructor approved your Prove It.'
               : 'Green means the content was opened and every module lab was completed'}
           </p>
         </div>
@@ -7420,15 +7440,15 @@ function viewProgram(user, slug) {
                    <div class="inline-flex items-center gap-2 bg-[#1F4E79]/10 text-[var(--mn-mission-blue)] text-xs font-semibold px-4 py-1.5 rounded-full uppercase tracking-widest mb-6">
                      ${esc(program.careerReadiness.code)} · Separate Companion Course
                    </div>
-                   <h2 class="text-3xl font-bold text-[var(--mn-mission-blue-dark)] mb-4 leading-tight">M360 Career Readiness Companion</h2>
+                   <h2 class="text-[1.75rem] font-bold text-[var(--mn-mission-blue-dark)] mb-4 leading-tight">M360 Career Readiness Companion</h2>
                    <div class="w-12 h-1 bg-[#f97316] rounded-full mb-6"></div>
-                   <p class="text-gray-600 text-base leading-relaxed mb-3">${esc(program.careerReadiness.title)}</p>
-                   <p class="text-gray-600 text-sm leading-relaxed">${esc(program.careerReadiness.boundary)}</p>
+                   <p class="text-[var(--mn-muted)] text-base leading-relaxed mb-3">${esc(program.careerReadiness.title)}</p>
+                   <p class="text-[var(--mn-muted)] text-base leading-relaxed">${esc(program.careerReadiness.boundary)}</p>
                  </div>
                  <div class="bg-[#f8fafc] border border-gray-100 rounded-2xl p-6 min-w-56">
-                   <p class="text-gray-600 text-xs mb-1">Separate duration</p>
+                   <p class="text-[var(--mn-muted)] text-sm mb-1">Separate Duration</p>
                    <p class="text-[var(--mn-mission-blue-dark)] text-2xl font-bold">${program.careerReadiness.hours} Hours</p>
-                   <p class="text-gray-600 text-xs font-medium mt-3">${m360Sum.completed}/${m360Sum.total} Complete</p>
+                   <p class="text-[var(--mn-muted)] text-sm font-medium mt-3">${m360Sum.completed}/${m360Sum.total} Complete</p>
                  </div>
                </div>
                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -7439,25 +7459,25 @@ function viewProgram(user, slug) {
                    <div class="bg-[#f8fafc] border border-gray-100 rounded-xl px-5 py-4 cursor-pointer transition-all hover:border-[var(--mn-mission-blue)] hover:shadow-md"
                         onclick="toggleM360ItemCompletion('${item.key}')">
                      <div class="flex items-start justify-between gap-2 mb-2">
-                       <p class="text-[var(--mn-mission-blue-dark)] font-medium text-sm flex-1">${esc(item.title)}</p>
+                       <p class="text-[var(--mn-mission-blue-dark)] font-medium text-base flex-1">${esc(item.title)}</p>
                        ${isCompleted ? `<i class="ri-check-circle-fill text-[#f97316] text-base flex-shrink-0"></i>` : `<i class="ri-checkbox-blank-circle-line text-gray-300 text-base flex-shrink-0"></i>`}
                      </div>
-                     <p class="text-gray-600 text-xs">${formatInstructionalMinutes(item.durationMinutes)}</p>
+                     <p class="text-[var(--mn-muted)] text-sm">${formatInstructionalMinutes(item.durationMinutes)}</p>
                    </div>`;
                  }).join('')}
                </div>`;
               })()
             : `<div class="text-center max-w-3xl mx-auto">
-                 <h2 class="text-3xl font-bold text-[var(--mn-mission-blue-dark)] mb-4">Career Readiness</h2>
-                 <p class="text-gray-600">Career-readiness curriculum details for this track are still in development.</p>
+                 <h2 class="text-[1.75rem] font-bold text-[var(--mn-mission-blue-dark)] mb-4">Career Readiness</h2>
+                 <p class="text-[var(--mn-muted)] text-base">Career-readiness curriculum details for this track are still in development.</p>
                </div>`
         }
 
         ${
           program.compliance
             ? `<div class="mt-12 border-t border-gray-100 pt-8 max-w-4xl">
-                 <p class="text-[var(--mn-mission-blue-dark)] font-semibold text-sm mb-2">Secondary Security+ alignment</p>
-                 <p class="text-gray-600 text-xs leading-relaxed">
+                 <p class="text-[var(--mn-mission-blue-dark)] font-semibold text-base mb-2">Secondary Security+ Alignment</p>
+                 <p class="text-[var(--mn-muted)] text-sm leading-relaxed">
                    Some SOC concepts may overlap with CompTIA Security+ objectives. Any future crosswalk is secondary
                    metadata only and does not define this syllabus. Mission Next is independent of CompTIA, and
                    Security+ is not required for program completion.

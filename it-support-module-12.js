@@ -798,6 +798,12 @@ function its12NavSections(user) {
     { id: 'assessment', title: 'Assessment Lab', type: 'review', neverLocked: true, ...itsLabRail(user, [ITS12_LAB_KEY]), scrollId: 'its12-capstone' },
   ];
 }
+// What this page shows, for Module 12's card on the program page (2026-12-20),
+// in HdeskLearn.homeFacts' shape: the lessons plus the readiness check, and
+// the capstone lab.
+function its12HomeFacts(module) {
+  return { title: module.title, description: its12Text(ITS12_OBJECTIVE), lessons: ITS12_READING_NUMBERS.length + 1, labs: ITS12_LAB_KEYS.length };
+}
 function its12Rail(user) {
   return moduleProgressShell(its12NavSections(user), { moduleKey: 'its12', stageKey: 'its-12' });
 }

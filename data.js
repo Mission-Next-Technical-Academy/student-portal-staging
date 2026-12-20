@@ -159,8 +159,9 @@ const PROGRAMS = [
     category: 'Information Technology',
     icon: 'ri-customer-service-2-line',
     eyebrow: 'Mission Next',
-    cardTitle: 'IT Help Desk & Career Accelerator',
-    title: 'IT Help Desk & Career Accelerator',
+    cardTitle: 'Mission Next: IT Help Desk & Career Accelerator',
+    title: 'Mission Next: IT Help Desk & Career Accelerator',
+    tagline: 'Learn to Support. Troubleshoot. Resolve.',
     description:
       'Enterprise Windows Server networks, Active Directory management, and enterprise ticket lifecycle training for real-world IT environments.',
     badge: 'Launch into IT Support in 6 weeks',
@@ -182,7 +183,7 @@ const PROGRAMS = [
     },
     compliance: {
       revision: ITS_CURRICULUM_REVISION,
-      programName: 'IT Help Desk & Career Accelerator',
+      programName: 'Mission Next: IT Help Desk & Career Accelerator',
       credential: 'Diploma',
       delivery: 'Online / approved distance education',
       weeks: 6,
