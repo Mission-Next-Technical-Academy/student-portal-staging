@@ -6885,7 +6885,7 @@ function studentMessagesPanel(messages = []) {
         <form data-student-message-form class="space-y-3">
           <label class="block text-base font-semibold text-[var(--mn-mission-blue-dark)]">Subject<input name="subject" maxlength="160" required class="mt-1 w-full bg-white border border-[var(--mn-muted)] rounded-lg px-3 py-2 text-base text-[var(--mn-ink)]" placeholder="What do you need help with?" /></label>
           <label class="block text-base font-semibold text-[var(--mn-mission-blue-dark)]">Message<textarea name="body" maxlength="10000" required rows="6" class="mt-1 w-full bg-white border border-[var(--mn-muted)] rounded-lg px-3 py-2 text-base text-[var(--mn-ink)]" placeholder="Write your question or describe where you are stuck."></textarea></label>
-          <p class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-900">Do not post personally identifiable information (PII) into these input fields for reasons of security and privacy. Doing so would be a violation of Academy Policy.</p>
+          <p class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm leading-relaxed text-amber-900">Do not post personally identifiable information (PII) into these input fields for reasons of security and privacy. Doing so would be a violation of Academy Policy.</p>
           <button type="submit" class="bg-[var(--mn-mission-blue)] hover:bg-[var(--mn-mission-blue-dark)] text-white font-semibold text-base px-4 py-2 rounded-lg">Send Message</button>
           <p data-student-message-status class="text-sm text-[var(--mn-ink)]" role="status"></p>
           <p data-student-message-error class="text-sm text-[#b91c1c]" role="alert"></p>
@@ -9839,7 +9839,7 @@ function openInstructorMessagePane(trigger) {
         <label class="block text-sm font-semibold text-[var(--mn-mission-blue-dark)]">Message
           <textarea name="body" maxlength="10000" required rows="7" class="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="Write your message."></textarea>
         </label>
-        <p class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-900">Do not post personally identifiable information (PII) into these input fields for reasons of security and privacy. Doing so would be a violation of Academy Policy.</p>
+        <p class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm leading-relaxed text-amber-900">Do not post personally identifiable information (PII) into these input fields for reasons of security and privacy. Doing so would be a violation of Academy Policy.</p>
         <div class="flex items-center justify-between gap-3">
           <p data-instructor-message-pane-status class="text-sm" role="status"></p>
           <p data-instructor-message-pane-error class="text-sm text-[#b91c1c]" role="alert"></p>
