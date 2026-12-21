@@ -805,7 +805,7 @@ function capstoneGateLine(item) {
 function capstoneGateListHtml(items, { links = true } = {}) {
   const rows = (items || []).slice().sort((a, b) => (a.sort - b.sort));
   return `<p class="text-[var(--mn-mission-blue-dark)] font-semibold text-sm mt-3 mb-1" data-capstone-gate-count>What's left (${rows.length})</p>
-    <ul class="text-sm space-y-1" data-capstone-gate-list>
+    <ul class="text-base space-y-1" data-capstone-gate-list>
       ${rows.map((item, index) => {
         const first = index === 0 || rows[index - 1].module_number !== item.module_number;
         const line = esc(capstoneGateLine(item));
@@ -5354,12 +5354,12 @@ function truthfulLabStatusPanel(card, { capstone = false } = {}) {
           : 'Every required lab is approved. Open the module to finish its remaining steps.';
   return `<div class="mb-3 rounded-lg border ${tone.box} px-3 py-2.5" data-module-lab-status>
           <p class="text-sm font-semibold ${tone.text} flex items-center gap-1.5"><i class="${tone.icon}" aria-hidden="true"></i>${card.submitted} of ${card.required} required lab${card.required === 1 ? '' : 's'} submitted</p>
-          <ul class="mt-1.5 space-y-1 text-sm ${tone.text}">
+          <ul class="mt-1.5 space-y-1 text-base ${tone.text}">
             ${card.labs.map((lab) => `<li data-lab-status="${lab.status}">${truthfulLabLine(lab)}${lab.feedback.length
               ? ` <span class="opacity-90">(${lab.feedback.length} note${lab.feedback.length === 1 ? '' : 's'} from your instructor)</span>`
               : ''}</li>`).join('')}
           </ul>
-          <p class="mt-1.5 text-sm ${tone.text} opacity-90">${footer}</p>
+          <p class="mt-1.5 text-base ${tone.text} opacity-90">${footer}</p>
         </div>`;
 }
 
@@ -6885,7 +6885,7 @@ function studentMessagesPanel(messages = []) {
         <form data-student-message-form class="space-y-3">
           <label class="block text-base font-semibold text-[var(--mn-mission-blue-dark)]">Subject<input name="subject" maxlength="160" required class="mt-1 w-full bg-white border border-[var(--mn-muted)] rounded-lg px-3 py-2 text-base text-[var(--mn-ink)]" placeholder="What do you need help with?" /></label>
           <label class="block text-base font-semibold text-[var(--mn-mission-blue-dark)]">Message<textarea name="body" maxlength="10000" required rows="6" class="mt-1 w-full bg-white border border-[var(--mn-muted)] rounded-lg px-3 py-2 text-base text-[var(--mn-ink)]" placeholder="Write your question or describe where you are stuck."></textarea></label>
-          <p class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm leading-relaxed text-amber-900">Do not post personally identifiable information (PII) into these input fields for reasons of security and privacy. Doing so would be a violation of Academy Policy.</p>
+          <p class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm leading-relaxed text-amber-900">Don’t include personal information, like your phone number or home address, in your message. It’s against Academy policy.</p>
           <button type="submit" class="bg-[var(--mn-mission-blue)] hover:bg-[var(--mn-mission-blue-dark)] text-white font-semibold text-base px-4 py-2 rounded-lg">Send Message</button>
           <p data-student-message-status class="text-sm text-[var(--mn-ink)]" role="status"></p>
           <p data-student-message-error class="text-sm text-[#b91c1c]" role="alert"></p>
@@ -7071,12 +7071,12 @@ function moduleCard(program, key, user) {
         <h3 class="text-[var(--mn-mission-blue-dark)] font-bold text-lg leading-snug mb-2">${esc(title)}</h3>
         <p class="text-[var(--mn-muted)] text-base leading-relaxed mb-3">${home ? home.description : esc(m.summary)}</p>
         ${truthful ? truthfulLabStatusPanel(truthful, { capstone: !!m.isCapstone }) : ''}${!truthful && openRedo ? `<div class="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5">
-          <p class="text-xs font-semibold text-red-700 flex items-center gap-1.5"><i class="ri-error-warning-line" aria-hidden="true"></i>Redo requested: ${esc(openRedo.labTitle)}</p>
-          <p class="mt-1 text-xs text-red-700/90">${openRedo.feedback.length ? `Your instructor left ${openRedo.feedback.length} note${openRedo.feedback.length === 1 ? '' : 's'}.` : 'Your instructor sent this back.'} ${markedLabLinkHtml(openRedo.labKey)}</p>
+          <p class="text-sm font-semibold text-red-700 flex items-center gap-1.5"><i class="ri-error-warning-line" aria-hidden="true"></i>Redo requested: ${esc(openRedo.labTitle)}</p>
+          <p class="mt-1 text-base text-red-700/90">${openRedo.feedback.length ? `Your instructor left ${openRedo.feedback.length} note${openRedo.feedback.length === 1 ? '' : 's'}.` : 'Your instructor sent this back.'} ${markedLabLinkHtml(openRedo.labKey)}</p>
         </div>` : ''}
         ${!truthful && state === 'awaiting_approval' ? `<div class="mb-3 rounded-lg border border-[#bfdbfe] bg-[#eff6ff] px-3 py-2.5">
-          <p class="text-xs font-semibold text-[#1d4ed8] flex items-center gap-1.5"><i class="ri-time-line" aria-hidden="true"></i>Submitted for instructor review</p>
-          <p class="mt-1 text-xs text-[#1d4ed8]/90">The next module unlocks as soon as your instructor approves this lab.</p>
+          <p class="text-sm font-semibold text-[#1d4ed8] flex items-center gap-1.5"><i class="ri-time-line" aria-hidden="true"></i>Submitted for instructor review</p>
+          <p class="mt-1 text-base text-[#1d4ed8]/90">The next module unlocks as soon as your instructor approves this lab.</p>
         </div>` : ''}
         <div class="flex items-center gap-4 text-sm text-[var(--mn-muted)] flex-wrap">
           ${home
@@ -7128,8 +7128,8 @@ function moduleCard(program, key, user) {
                  </div>`
               : m.isCapstone
               ? `<div class="bg-[#fff7ed] border border-[#fed7aa] rounded-xl px-5 py-4 mb-6">
-                   <p class="text-[#9a3412] font-medium text-sm mb-1">Integrated Prove assessment</p>
-                   <p class="text-[#9a3412]/80 text-sm">No new instructional blocks are introduced in the capstone.</p>
+                   <p class="text-[#9a3412] font-medium text-base mb-1">Integrated Prove assessment</p>
+                   <p class="text-[#9a3412]/80 text-base">No new instructional blocks are introduced in the capstone.</p>
                  </div>`
               : ''
           }
@@ -7144,7 +7144,7 @@ function moduleCard(program, key, user) {
                    ${parentRecords.map((parent) => `
                      <div class="border border-gray-100 rounded-xl px-4 py-3">
                        <p class="text-[var(--mn-mission-blue-dark)] font-semibold text-xs mb-1">${esc(parent.code)}</p>
-                       <p class="text-[var(--mn-muted)] text-sm leading-relaxed">${esc(parent.title)}</p>
+                       <p class="text-[var(--mn-muted)] text-base leading-relaxed">${esc(parent.title)}</p>
                      </div>`).join('')}
                  </div>`
               : ''
@@ -7433,7 +7433,7 @@ function viewProgram(user, slug) {
           program.compliance && program.slug === 'soc-analyst'
             ? `<div class="border-t border-gray-100 pt-8 max-w-4xl" data-security-plus-note>
                  <p class="text-[var(--mn-mission-blue-dark)] font-semibold text-base mb-2">Secondary Security+ Alignment</p>
-                 <p class="text-[var(--mn-muted)] text-sm leading-relaxed">
+                 <p class="text-[var(--mn-muted)] text-base leading-relaxed">
                    Some SOC concepts may overlap with CompTIA Security+ objectives. Any future crosswalk is secondary
                    metadata only and does not define this syllabus. Mission Next is independent of CompTIA, and
                    Security+ is not required for program completion.
@@ -9841,7 +9841,7 @@ function openInstructorMessagePane(trigger) {
         <label class="block text-sm font-semibold text-[var(--mn-mission-blue-dark)]">Message
           <textarea name="body" maxlength="10000" required rows="7" class="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="Write your message."></textarea>
         </label>
-        <p class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm leading-relaxed text-amber-900">Do not post personally identifiable information (PII) into these input fields for reasons of security and privacy. Doing so would be a violation of Academy Policy.</p>
+        <p class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm leading-relaxed text-amber-900">Don’t include personal information, like your phone number or home address, in your message. It’s against Academy policy.</p>
         <div class="flex items-center justify-between gap-3">
           <p data-instructor-message-pane-status class="text-sm" role="status"></p>
           <p data-instructor-message-pane-error class="text-sm text-[#b91c1c]" role="alert"></p>

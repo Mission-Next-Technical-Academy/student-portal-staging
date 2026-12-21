@@ -2643,7 +2643,7 @@ const LABS = [
     skills: ['Incident vs Request', 'Ticket States', 'Documentation'], portalEntry: '#/program/it-support/module/2' }),
   // Module 2's Prove It: the queue shift (?prove=its-10), scored on the
   // server and graded by the instructor. It gates Module 2's completion.
-  itsLab({ key: 'lab-its-10-prove-it', module: 'its-10', title: 'Prove It: Queue Shift', difficulty: 'Foundational', minutes: 20,
+  itsLab({ key: 'lab-its-10-prove-it', module: 'its-10', title: 'Assessment Lab', difficulty: 'Foundational', minutes: 20,
     parentAllocations: [allocation('ITHD-101.2', 20)], objective: 'Independently work a new ticket queue: classify and prioritize every ticket, link tickets about one outage, order the queue by priority and SLA time left, and document the work.',
     description: 'An independent Prove It on a queue you have not seen in practice, with no coach, hints or feedback before you submit. Your instructor reviews it.',
     skills: ['Ticket Triage', 'Prioritization', 'Documentation'], portalEntry: '#/program/it-support/module/2' }),

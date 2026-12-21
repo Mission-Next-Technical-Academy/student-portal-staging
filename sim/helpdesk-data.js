@@ -4579,7 +4579,7 @@ const HD_PROVE_SHIFTS = {
    * the attempt started; it is created at the shift clock. Only what the
    * student sees lives here: no expected values. */
   'its-10': {
-    title: 'Prove It: Queue Shift',
+    title: 'Assessment Lab',
     labKey: 'lab-its-10-prove-it',
     rubricVersion: 'hdesk-its-10-prove-v1',
     queue: true,

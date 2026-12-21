@@ -172,7 +172,7 @@ const AcademyOrientation = (() => {
         title: 'Getting Around the Academy',
         // Under 1,024 px My Programs sits inside the header Menu.
         body: () => (isVisible(document.querySelector('header [data-menu-toggle]'))
-          ? `This bar is always here. Your logo takes you home, and “My Programs” in the Menu always brings you back to this dashboard from anywhere in the site.`
+          ? `This bar is always here. Your logo takes you home, and “My Programs” in the account menu always brings you back to this dashboard from anywhere in the site.`
           : `This bar is always here. Your logo takes you home, and “My Programs” always brings you back to this dashboard from anywhere in the site.`),
       },
       {
