@@ -15181,7 +15181,9 @@ function hdProveApply(reply) {
   hdProveServer.sending = false;
   if (reply.status) hdProveServer.status = reply.status;
   else if (hdProveServer.status === 'checking') hdProveServer.status = 'unknown';
-  hdProveServer.notice = hdProveSubmitted() || !reply.reason ? '' : HD_PROVE_NOTICES[reply.reason] || HD_PROVE_NOTICES.unconfirmed;
+  // reply.refusal: the database's own words (labs still to submit), shown instead of the connection advice.
+  hdProveServer.notice = hdProveSubmitted() || !reply.reason ? ''
+    : reply.refusal ? `${reply.refusal} Your work is still here.` : HD_PROVE_NOTICES[reply.reason] || HD_PROVE_NOTICES.unconfirmed;
   const returnedAt = reply.status === 'returned' ? reply.returnedAt || (reply.lastWork && reply.lastWork.completedAt) : '';
   const cleared = hdProveFreshLog(returnedAt);
   const prefilled = reply.status === 'returned' && reply.lastWork && hdProvePrefill(reply.lastWork);

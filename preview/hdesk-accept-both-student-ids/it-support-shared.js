@@ -1512,9 +1512,12 @@ async function itsProveReceiveMessage(event, { moduleKey, labKey, onChange, onSa
       result: { source: ITS_PROVE_SUBMIT, ...work },
     });
     if (!saved) {
+      // The database's words when labs are left (app.js): the simulator shows them.
+      const refusal = labAttemptRefusals.get(`${user.userId}:${labKey}`);
+      labAttemptRefusals.delete(`${user.userId}:${labKey}`);
       // Refused or lost: the server's own answer says whether a row landed.
       const after = await itsProveRefreshAttempt(user, moduleKey, labKey);
-      answer({ status: after || status, reason: 'save-failed' });
+      answer({ status: after || status, reason: 'save-failed', ...(refusal ? { refusal } : {}) });
       if (after && after !== status && onChange) onChange();
       return;
     }
