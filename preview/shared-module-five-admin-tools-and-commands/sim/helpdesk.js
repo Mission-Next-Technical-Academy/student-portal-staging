@@ -5781,14 +5781,16 @@ function hdWinAdminRestart(computerName, machine) {
 function hdWinSignOffUser(computerName, user) {
   if (hdProveLocked()) return;
   if (typeof confirm === 'function' && !confirm(`Are you sure you want to sign off ${user}? The user may lose unsaved data if you continue.`)) return;
-  hdKeepFocus(() => hdMachineChange(computerName, machine => {
+  hdMachineChange(computerName, machine => {
     const session = hdWinList(machine, 'userSessions').find(item => item.user === user);
     if (!session || session.state === 'Active') return false;
     const unsaved = hdSessionUnsaved(computerName, session);
     hdSessionEnd(machine, session);
     hdMachineAction(computerName, unsaved ? 'user-signed-off-unsaved' : 'user-signed-off', `signed off ${user} (Task Manager › Users)`, { user });
     return undefined;
-  }));
+  });
+  // The row and its button are gone, so focus goes back to the tab.
+  hdFocusSoon('[data-hd-win-tab="users"]');
 }
 const hdGb = (mb) => `${(Number(mb || 0) / 1024).toFixed(1)} GB`;
 const hdTable = (attribute, heads, rows, empty) => `<div class="table-wrap"><table ${attribute}><thead><tr>${heads.map(head => `<th>${head}</th>`).join('')}</tr></thead><tbody>${rows || `<tr><td colspan="${heads.length}" class="muted">${empty}</td></tr>`}</tbody></table></div>`;
@@ -5932,10 +5934,10 @@ function hdDiskChoose(computerName, diskNumber, index, what) {
   const name = volume.letter ? `${volume.letter}:` : `the volume on Disk ${diskNumber}`;
   if (typeof confirm === 'function' && !confirm(what === 'format' ? `Formatting erases all data on ${name}. Format it?` : `Deleting erases all data on ${name}. Delete this volume?`)) return;
   // The message is inside the change, so a view-only session never says it.
-  hdMachineChange(computerName, () => {
+  hdKeepFocus(() => hdMachineChange(computerName, () => {
     hdMachineAction(computerName, `volume-${what}-chosen`, `chose ${what === 'format' ? 'Format' : 'Delete Volume'} on ${name} (Disk Management)`, { disk:diskNumber, letter:volume.letter || '' });
     if (!HD_PROVE && typeof toast === 'function') toast('Recorded as your choice. This training shell never erases a disk.');
-  });
+  }));
 }
 VIEWS['helpdesk/disk-management'] = () => {
   const found = hdWinScreen('disk-management'); if (!found) return hdMachineMissing('Disk Management');
