@@ -5546,7 +5546,7 @@ function hdWinDesktopFiles(machine) {
   const files = hdWinList(explorer, 'desktopFiles').filter(file => file.name && (!file.hidden || explorer.showHidden === true));
   if (!files.length) return '';
   const shown = (name) => explorer.hideExtensions === false ? String(name) : String(name).replace(/(.)\.[^.]+$/, '$1');
-  return `<div data-hd-desktop-files><strong>Desktop files</strong><ul class="hd-list">${files.map(file => `<li data-hd-desktop-file>📄 ${hdEsc(shown(file.name))}${file.hidden ? ' <span class="muted">(hidden)</span>' : ''}</li>`).join('')}</ul></div>`;
+  return `<div data-hd-desktop-files style="margin-bottom:12px"><strong>Desktop files</strong><ul class="hd-list">${files.map(file => `<li data-hd-desktop-file>📄 ${hdEsc(shown(file.name))}${file.hidden ? ' <span class="muted">(hidden)</span>' : ''}</li>`).join('')}</ul></div>`;
 }
 
 // Settings › Time & language. Sync Now is the same resync w32tm runs; turning
@@ -5669,7 +5669,7 @@ VIEWS['helpdesk/system-config'] = () => {
   if (tab === 'general') {
     body = `<p><strong>Startup selection</strong></p>${[['Normal startup', !safeBoot], ['Diagnostic startup', false], ['Selective startup', safeBoot]].map(([label, on], index) => hdSettingTick(`hd-startup-selection-${index}`, label, on, 'disabled', 'radio', 'hd-startup-selection')).join('')}`;
   } else if (tab === 'boot') {
-    body = `<p class="muted">Windows 11 (C:\\Windows) : Current OS; Default OS</p><p><strong>Boot options</strong></p>${hdSettingTick('hd-safe-boot', 'Safe boot', safeBoot, locked)}<div style="padding-left:24px">${hdSettingTick('hd-safe-minimal', 'Minimal', data.network !== true, locked, 'radio', 'hd-safe-option')}${hdSettingTick('hd-safe-network', 'Network', data.network === true, locked, 'radio', 'hd-safe-option')}</div><button type="button" class="btn btn-primary btn-sm" data-hd-msconfig-ok ${locked} onclick="hdSysConfigOk(${n})">OK</button>${data.restartPrompt ? `<div class="callout info" role="status" data-hd-msconfig-restart><p>You may need to restart your computer to apply these changes. Before restarting, save any open files and close all programs.</p><button type="button" class="btn btn-primary btn-sm" ${locked} onclick="hdWinRestart(${n})">Restart</button> <button type="button" class="btn btn-secondary btn-sm" ${locked} onclick="hdSysConfigLater(${n})">Exit Without Restart</button></div>` : ''}`;
+    body = `<p class="muted">Windows 11 (C:\\Windows) : Current OS; Default OS</p><p><strong>Boot options</strong></p>${hdSettingTick('hd-safe-boot', 'Safe boot', safeBoot, `${locked} onchange="for (const id of ['hd-safe-minimal', 'hd-safe-network']) document.getElementById(id).disabled = !this.checked"`)}<div style="padding-left:24px">${hdSettingTick('hd-safe-minimal', 'Minimal', data.network !== true, safeBoot ? locked : 'disabled', 'radio', 'hd-safe-option')}${hdSettingTick('hd-safe-network', 'Network', data.network === true, safeBoot ? locked : 'disabled', 'radio', 'hd-safe-option')}</div><button type="button" class="btn btn-primary btn-sm" data-hd-msconfig-ok ${locked} onclick="hdSysConfigOk(${n})">OK</button>${data.restartPrompt ? `<div class="callout info" role="status" style="margin-top:12px" data-hd-msconfig-restart><p>You may need to restart your computer to apply these changes. Before restarting, save any open files and close all programs.</p><button type="button" class="btn btn-primary btn-sm" ${locked} onclick="hdWinRestart(${n})">Restart</button> <button type="button" class="btn btn-secondary btn-sm" ${locked} onclick="hdSysConfigLater(${n})">Exit Without Restart</button></div>` : ''}`;
   } else {
     body = `<p>To manage startup items, use the Startup section of Task Manager.</p>${hdWinHas(machine, 'pc-task-manager') ? `<button type="button" class="btn btn-secondary btn-sm" data-hd-msconfig-task-manager onclick="hdOpenMachineScreen(${n},'pc-task-manager',{tab:'startup'})">Open Task Manager</button>` : ''}`;
   }
@@ -6568,6 +6568,7 @@ function hdWinScreenTab(computerName, screen, tab) {
   hdState.machineView = { ...hdMachineView(), computer:computerName, tab, odError:'' };
   hdWinOpened(computerName, screen, tab);
   hdSave(); render();
+  hdFocusSoon(`[data-hd-win-tab="${tab}"]`); // the redraw drops keyboard focus
 }
 function hdWinTabOf(screen) { const tabs = HD_WIN_SCREENS[screen].tabs; const tab = hdMachineView().tab; return tabs.some(([id]) => id === tab) ? tab : tabs[0][0]; }
 // What was removed on this computer (kept on the machine, so a Prove It has it).
