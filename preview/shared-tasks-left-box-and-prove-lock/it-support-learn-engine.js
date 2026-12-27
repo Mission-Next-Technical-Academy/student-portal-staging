@@ -511,8 +511,9 @@ const HdeskLearn = (() => {
         const section = sections.find((entry) => entry.id === step.section);
         const first = i > 0 && list[i - 1].section !== step.section;
         // step.circle: an icon class for a step whose number is a word (Start Here).
-        const inner = `<span class="hdl-circle" aria-hidden="true">${step.state === 'done' ? '<i class="ri-check-line"></i>' : step.circle ? `<i class="${step.circle}"></i>` : step.num}</span><span class="hdl-node-label" aria-hidden="true">${esc(step.short)}</span>`;
+        // A locked Prove It (it has a lock note) shows a lock, so phones without a tooltip see it too (2026-12-27).
         const note = lockNote(step);
+        const inner = `<span class="hdl-circle" aria-hidden="true">${step.state === 'done' ? '<i class="ri-check-line"></i>' : note ? '<i class="ri-lock-line"></i>' : step.circle ? `<i class="${step.circle}"></i>` : step.num}</span><span class="hdl-node-label" aria-hidden="true">${esc(step.short)}</span>`;
         return `<li class="hdl-node is-${step.look}${first ? ' is-first' : ''}"${note ? ` title="${esc(note)}"` : ''}>${stepLink(step, 'hdl-node-link', inner, `Step ${step.num}, ${section.title}: ${step.short}, ${step.label}${note ? `. ${note}` : ''}`)}</li>`;
       }).join('');
       return `<div class="hdl-path-heads" style="--hdl-cols:${list.length}">${heads}</div><ol class="hdl-nodes" style="--hdl-cols:${list.length}">${nodes}</ol>`;
