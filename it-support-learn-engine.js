@@ -421,9 +421,9 @@ const HdeskLearn = (() => {
     // The Prove It lock (2026-12-26): the Prove It opens once every Practice It
     // step is done or submitted. A Prove It already submitted, returned or
     // passed never locks again; staff and an admin override are never locked.
-    // Page only: the server check is a separate task. When the sign-in read of
-    // the lab attempts failed, nothing is known, so nothing locks: a returned
-    // student must never lose Reopen to a failed read.
+    // The database refuses the same attempt (20261227182503). When the sign-in
+    // read of the lab attempts failed, nothing is known, so nothing locks: a
+    // returned student must never lose Reopen to a failed read.
     const proveStep = cfg.prove ? steps.find((step) => step.labKey === cfg.prove.labKey) : null;
     const openLabs = (user = m.user) => steps.filter((step) => step.section === 'practice' && !['done', 'review'].includes(stepState(user, step)));
     const proveLockOn = (user = m.user) => Boolean(proveStep && user && !staff(user) && user.labAttemptsLoaded !== false
