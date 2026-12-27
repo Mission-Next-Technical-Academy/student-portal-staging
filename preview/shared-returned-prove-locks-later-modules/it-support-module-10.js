@@ -700,7 +700,8 @@ function its10Sources() {
 
 /* Header card, path, progress card and step groups. They replaced the left
  * rail on this page only (2026-12-12). Display only: they read saved work and
- * save nothing, and nothing here locks a step.
+ * save nothing. The engine locks the Prove It until the labs are done or
+ * submitted (2026-12-26).
  * No row shows minutes (2026-12-20): every Module Home shows the same
  * progress card, and only this module had step times. The filed minutes stay
  * in portal/data.js. */

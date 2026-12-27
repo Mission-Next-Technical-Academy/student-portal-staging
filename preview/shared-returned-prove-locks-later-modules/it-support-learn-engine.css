@@ -137,6 +137,29 @@ a.hdl-mod:hover { transform: translateX(2px); border-color: var(--hdl-rule); }
 .hdl-mod-title { display: block; color: var(--mn-mission-blue-dark); font-size: 16px; font-weight: 600; line-height: 1.35; }
 .hdl-mod-status { display: block; color: var(--hdl-muted); font-size: 16px; }
 .hdl-mod.is-passed .hdl-mod-status { color: var(--hdl-green-dark); font-weight: 700; }
+/* The tasks-left box (2026-12-26): under a module not passed, on hover (where
+   the device can hover), keyboard focus or a phone tap (.is-open). Escape adds
+   .is-shut until focus or the mouse leaves. On a phone it sits in the list's
+   flow. Where the device can hover it floats over the rows below and lets the
+   pointer pass through, so the rows never move under the mouse. */
+.hdl-tasks { display: none; margin: -4px 0 12px 48px; padding: 12px; border: 1px solid var(--hdl-rule); border-radius: 16px; background: #fff; box-shadow: 0 2px 8px rgba(58,63,69,.12); }
+@media (hover: hover) {
+  .hdl-mod-item { position: relative; }
+  .hdl-tasks { position: absolute; top: calc(100% - 8px); left: 48px; right: 0; z-index: 1; margin: 0; pointer-events: none; }
+  .hdl-mod-item:hover .hdl-tasks { display: block; }
+  /* No room below in the scrolling list (wireTasks measures): open above the row. */
+  .hdl-mod-item.is-up .hdl-tasks { top: auto; bottom: calc(100% - 4px); }
+}
+.hdl-mod-item:focus-within .hdl-tasks, .hdl-mod-item.is-open .hdl-tasks { display: block; }
+.hdl-mod-item.is-shut .hdl-tasks { display: none; }
+.hdl-tasks p { margin: 0 0 8px; color: var(--mn-mission-blue-dark); font-size: 16px; font-weight: 700; }
+.hdl-modlist .hdl-tasks ul { display: flex; flex-wrap: wrap; gap: 8px; }
+.hdl-task { padding: 4px 12px; border: 1px solid #eef1f4; border-radius: 999px; background: #eef1f4; color: var(--mn-steel-gray); font-size: 16px; font-weight: 700; }
+.hdl-task.is-done { border-color: var(--hdl-green); background: var(--hdl-green-wash); color: var(--hdl-green-dark); }
+span.hdl-mod[tabindex] { cursor: default; }
+/* A locked Prove It's line on its row and in Up Next (2026-12-26). */
+.hdl-row-note { display: block; margin-top: 4px; color: var(--mn-steel-gray); font-size: 16px; font-weight: 400; }
+.hdl-next .hdl-next-lock { display: flex; align-items: center; gap: 8px; margin-top: 8px; color: var(--mn-steel-gray); }
 .hdl-modlist-close { width: 100%; min-height: 44px; border: 2px solid var(--mn-mission-blue); border-radius: 12px; background: #fff; color: var(--mn-mission-blue); font-size: 16px; font-weight: 700; cursor: pointer; }
 .hdl-modlist-close:hover { background: var(--mn-light-slate); }
 

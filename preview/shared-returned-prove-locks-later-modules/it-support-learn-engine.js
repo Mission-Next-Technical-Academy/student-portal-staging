@@ -172,6 +172,30 @@ const HdeskLearn = (() => {
     return modules[moduleKey];
   }
 
+  // A module's saved state, read only (2026-12-26): this browser's copy under
+  // the server's, as LabRuntime.loadCaseState merges them, but with no save, no
+  // resend and no "opened" mark. For the Your Modules list, which counts the
+  // tasks left in modules the student hasn't opened on this page.
+  function savedCopy(user, moduleKey, stateId) {
+    const held = user && user.remoteCaseState && user.remoteCaseState[moduleKey];
+    const server = held && typeof held === 'object' && held[stateId] ? held[stateId] : (held && held.labId === stateId ? held : null);
+    const local = LabRuntime.load(stateId, user, {});
+    const remote = server && typeof server === 'object' ? server : {};
+    // This browser's save that never landed is the newest copy, as in loadCaseState.
+    return LabRuntime.isCaseStateUnsynced(stateId, user) ? { ...remote, ...local } : { ...local, ...remote };
+  }
+
+  // A module's saved lesson dates, read only (the itsReadingsState fields).
+  function savedReadings(user, moduleKey) {
+    const readings = savedCopy(user, moduleKey, `${moduleKey}-${ITS_READINGS_STATE_VERSION}`).readings;
+    return readings && typeof readings === 'object' && !Array.isArray(readings) ? readings : {};
+  }
+
+  // "Lab 2.5 and Lab 2.6"; three or more take the serial comma.
+  function andList(items) {
+    return items.length < 3 ? items.join(' and ') : `${items.slice(0, -1).join(', ')}, and ${items[items.length - 1]}`;
+  }
+
   // Module titles come from portal/data.js: "&" reads "and", and a list of
   // three or more gets its serial comma ("Hardware, Devices, and Peripherals").
   // shortcut: treats any ", X and Y" as a list (true for all 12 titles); check a new title that isn't a list.
@@ -394,7 +418,20 @@ const HdeskLearn = (() => {
     // and Back. It reads saved state only. Staff view is never locked.
     const staff = (user) => Boolean(user && (user.isAdmin || user.isInstructor));
     const lockOn = (user = m.user) => Boolean(cfg.lock && !staff(user) && !cfg.lock.isOpen(state() || {}, user));
-    const locked = (step, user = m.user) => Boolean(step && lockOn(user) && step.num !== cfg.lock.startStep);
+    // The Prove It lock (2026-12-26): the Prove It opens once every Practice It
+    // step is done or submitted. A Prove It already submitted, returned or
+    // passed never locks again; staff and an admin override are never locked.
+    // Page only: the server check is a separate task. When the sign-in read of
+    // the lab attempts failed, nothing is known, so nothing locks: a returned
+    // student must never lose Reopen to a failed read.
+    const proveStep = cfg.prove ? steps.find((step) => step.labKey === cfg.prove.labKey) : null;
+    const openLabs = (user = m.user) => steps.filter((step) => step.section === 'practice' && !['done', 'review'].includes(stepState(user, step)));
+    const proveLockOn = (user = m.user) => Boolean(proveStep && user && !staff(user) && user.labAttemptsLoaded !== false
+      && (user.remoteVerifiedModuleProgress || {})[cfg.moduleKey] !== true
+      && stepState(user, proveStep) === 'todo' && openLabs(user).length);
+    const proveLockText = (user = m.user) => `Finish ${andList(openLabs(user).map((step) => `Lab ${step.num}`))} to unlock your Prove It.`;
+    const locked = (step, user = m.user) => Boolean(step && ((lockOn(user) && step.num !== cfg.lock.startStep)
+      || (proveStep && step.labKey === proveStep.labKey && proveLockOn(user))));
 
     // A lab's status, with the rule the module cards use (helpDeskProveStates in
     // app.js): an approval below the pass mark counts as returned, unless the lab
@@ -406,9 +443,9 @@ const HdeskLearn = (() => {
     }
 
     // 'done', 'review' (submitted, waiting for the instructor), 'returned' or 'todo'.
-    function stepState(user, step) {
-      if (step.reading !== undefined) return doneDate(rid(step.reading), user) ? 'done' : 'todo';
-      if (step.check) return checkCompleted(step.check) ? 'done' : 'todo';
+    function stepState(user, step, saved = null) {
+      if (step.reading !== undefined) return doneDate(rid(step.reading), user, saved) ? 'done' : 'todo';
+      if (step.check) return (saved ? savedDone(step.check, saved.state) : checkCompleted(step.check)) ? 'done' : 'todo';
       const status = labStatus(user, step.labKey);
       if (status === 'passed' || status === 'practice') return 'done';
       return status === 'waiting' ? 'review' : status === 'returned' ? 'returned' : 'todo';
@@ -420,6 +457,9 @@ const HdeskLearn = (() => {
     function stepsOf(user) {
       const list = steps.map((step) => ({ ...step, state: stepState(user, step), locked: locked(step, user) }));
       const open = list.filter((step) => !step.locked);
+      // The locked Prove It's line, worked out once per draw (lockNote reads it).
+      const note = !lockOn(user) && proveLockOn(user) ? proveLockText(user) : '';
+      list.forEach((step) => { step.note = note && proveStep && step.labKey === proveStep.labKey ? note : ''; });
       const next = open.find((step) => step.state === 'returned') || open.find((step) => step.state === 'todo');
       list.forEach((step) => {
         step.isNext = step === next;
@@ -429,7 +469,23 @@ const HdeskLearn = (() => {
       return list;
     }
 
+    // The tasks left in each part, for the Your Modules list (2026-12-26): the
+    // steps not started or returned. A submitted step waiting for review is
+    // not a task left. When this module isn't loaded for the student, it reads
+    // the saved state only (savedCopy): no load, no save, no "opened" mark.
+    function tasksLeft(user) {
+      const live = Boolean(state()) && m.loadedFor === (user && user.userId);
+      const saved = live ? null : { state: savedCopy(user, cfg.moduleKey, cfg.state.id), readings: savedReadings(user, cfg.moduleKey) };
+      return sections.map((section) => {
+        const own = steps.filter((step) => step.section === section.id);
+        return { title: section.title, steps: own.length, left: own.filter((step) => ['todo', 'returned'].includes(stepState(user, step, saved))).length };
+      }).filter((part) => part.steps);
+    }
+
     /* ---------------------------------------------------- Module Home */
+
+    // A locked Prove It's line, "Finish Lab 2.5 and Lab 2.6 to unlock your Prove It." ('' otherwise).
+    const lockNote = (step) => step.note || '';
 
     function stepLink(step, className, inner, aria) {
       return `<a class="${className}" href="${HASH}" data-hdl-go="${step.target}"${aria ? ` aria-label="${esc(aria)}"` : ''}>${inner}</a>`;
@@ -455,8 +511,10 @@ const HdeskLearn = (() => {
         const section = sections.find((entry) => entry.id === step.section);
         const first = i > 0 && list[i - 1].section !== step.section;
         // step.circle: an icon class for a step whose number is a word (Start Here).
-        const inner = `<span class="hdl-circle" aria-hidden="true">${step.state === 'done' ? '<i class="ri-check-line"></i>' : step.circle ? `<i class="${step.circle}"></i>` : step.num}</span><span class="hdl-node-label" aria-hidden="true">${esc(step.short)}</span>`;
-        return `<li class="hdl-node is-${step.look}${first ? ' is-first' : ''}">${stepLink(step, 'hdl-node-link', inner, `Step ${step.num}, ${section.title}: ${step.short}, ${step.label}`)}</li>`;
+        // A locked Prove It (it has a lock note) shows a lock, so phones without a tooltip see it too (2026-12-27).
+        const note = lockNote(step);
+        const inner = `<span class="hdl-circle" aria-hidden="true">${step.state === 'done' ? '<i class="ri-check-line"></i>' : note ? '<i class="ri-lock-line"></i>' : step.circle ? `<i class="${step.circle}"></i>` : step.num}</span><span class="hdl-node-label" aria-hidden="true">${esc(step.short)}</span>`;
+        return `<li class="hdl-node is-${step.look}${first ? ' is-first' : ''}"${note ? ` title="${esc(note)}"` : ''}>${stepLink(step, 'hdl-node-link', inner, `Step ${step.num}, ${section.title}: ${step.short}, ${step.label}${note ? `. ${note}` : ''}`)}</li>`;
       }).join('');
       return `<div class="hdl-path-heads" style="--hdl-cols:${list.length}">${heads}</div><ol class="hdl-nodes" style="--hdl-cols:${list.length}">${nodes}</ol>`;
     }
@@ -466,10 +524,13 @@ const HdeskLearn = (() => {
       const message = '<button type="button" class="hdl-stuck" data-hdl-message><i class="ri-message-3-line" aria-hidden="true"></i> Stuck? Message Instructor</button>';
       if (next) {
         const line = next.state === 'returned' ? 'Returned by your instructor.' : '';
+        // While the Prove It waits for the labs: say so (2026-12-26).
+        const prove = list.find((step) => lockNote(step));
         return `<div class="hdl-next">
       <div><span class="hdl-pill"><i class="ri-play-fill" aria-hidden="true"></i> Up Next</span>
         <h3>${next.num} · ${esc(next.title)}</h3>
-        ${line ? `<p>${line}</p>` : ''}</div>
+        ${line ? `<p>${line}</p>` : ''}
+        ${prove ? `<p class="hdl-next-lock"><i class="ri-lock-line" aria-hidden="true"></i> ${prove.num} · ${esc(prove.title)}: Locked. ${esc(lockNote(prove))}</p>` : ''}</div>
       <div class="hdl-next-actions">${stepLink(next, 'hdl-continue', 'Continue <i class="ri-arrow-right-line" aria-hidden="true"></i>')}${message}</div>
     </div>`;
       }
@@ -508,7 +569,7 @@ const HdeskLearn = (() => {
         const begun = done || has('review');
         const chip = has('returned') ? 'Returned' : { done: 'Done', next: begun ? 'In Progress' : 'Not Started', review: 'In Review', todo: 'Not Started' }[look];
         const open = m.open[section.id] ?? own.some((step) => step.isNext);
-        const rows = own.map((step) => `<li>${stepLink(step, `hdl-row is-${step.look}`, `<span class="hdl-row-icon" aria-hidden="true"><i class="${step.locked ? 'ri-lock-line' : step.icon}"></i></span><span class="hdl-row-title">${step.num} · ${esc(step.title)}</span><span class="hdl-chip">${step.label}</span>`)}</li>`).join('');
+        const rows = own.map((step) => `<li>${stepLink(step, `hdl-row is-${step.look}`, `<span class="hdl-row-icon" aria-hidden="true"><i class="${step.locked ? 'ri-lock-line' : step.icon}"></i></span><span class="hdl-row-title">${step.num} · ${esc(step.title)}${lockNote(step) ? `<span class="hdl-row-note">${esc(lockNote(step))}</span>` : ''}</span><span class="hdl-chip">${step.label}</span>`)}</li>`).join('');
         return `<div class="hdl-group is-${look}">
       <h2><button type="button" class="hdl-group-head" data-hdl-group="${section.id}" aria-expanded="${open}" aria-controls="${P}-group-${section.id}">
         <i class="${section.icon}" aria-hidden="true"></i><span class="hdl-group-name">${section.title}</span>
@@ -519,6 +580,22 @@ const HdeskLearn = (() => {
       <div id="${P}-group-${section.id}"${open ? '' : ' hidden'}><ul class="hdl-rows">${rows}</ul></div>
     </div>`;
       }).join('');
+    }
+
+    // A module's parts with their tasks left: an engine module's steps, or
+    // Module 12's own page sections (its12TasksLeft). null when unknown.
+    function tasksOf(key, user) {
+      const other = key === cfg.moduleKey ? m : get(key);
+      if (other) return other.tasksLeft(user);
+      return key === 'its-12' && typeof its12TasksLeft === 'function' ? its12TasksLeft(user) : null;
+    }
+
+    // "3 Tasks to Complete:", then one chip per part: "Learn It · 2 left", or a green "Learn It · Done".
+    function tasksBox(parts) {
+      const total = parts.reduce((sum, part) => sum + part.left, 0);
+      return `<p>${total} ${total === 1 ? 'Task' : 'Tasks'} to Complete:</p><ul>${parts.map((part) => (part.left
+        ? `<li class="hdl-task">${esc(part.title)} · ${part.left} left</li>`
+        : `<li class="hdl-task is-done"><i class="ri-check-line" aria-hidden="true"></i> ${esc(part.title)} · Done</li>`)).join('')}</ul>`;
     }
 
     // "Your Modules": all 12 in display order, with the real pass and unlock rules.
@@ -545,7 +622,15 @@ const HdeskLearn = (() => {
         if (!status) status = stateLabel(moduleCardState(prog, key, user, true).state);
         const inner = `<span class="hdl-mod-num">${module.number}</span><span><span class="hdl-mod-title">${esc(title(module.title))}</span><span class="hdl-mod-status">${status}</span></span>`;
         const cls = `hdl-mod${done ? ' is-passed' : ''}${current ? ' is-current' : ''}`;
-        return `<li>${open ? `<a class="${cls}" href="#/program/${esc(prog.slug)}/module/${module.number}"${current ? ' aria-current="page"' : ''}>${inner}</a>` : `<span class="${cls}">${inner}</span>`}</li>`;
+        // The tasks-left box (2026-12-26): every module not passed. A locked row
+        // is not a link, so it takes focus itself; screen readers hear the box
+        // through aria-describedby without hovering.
+        const parts = done ? null : tasksOf(key, user);
+        const boxId = `${P}-tasks-${key}`;
+        const described = parts ? ` aria-describedby="${boxId}"` : '';
+        const row = open ? `<a class="${cls}" href="#/program/${esc(prog.slug)}/module/${module.number}"${current ? ' aria-current="page"' : ''}${described}>${inner}</a>`
+          : `<span class="${cls}"${parts ? ` tabindex="0"${described}` : ''}>${inner}</span>`;
+        return `<li${parts ? ' class="hdl-mod-item" data-hdl-tasks' : ''}>${row}${parts ? `<div class="hdl-tasks" id="${boxId}">${tasksBox(parts)}</div>` : ''}</li>`;
       }).join('');
       return `<div class="hdl-modlist-head"><strong>Your Modules</strong><span>${keys.filter(passed).length} of ${keys.length} passed</span></div><ul>${items}</ul>`;
     }
@@ -553,9 +638,18 @@ const HdeskLearn = (() => {
     // The lock's message, with a way to the open step. An alert once, when a
     // closed step was asked for.
     function lockNotice() {
-      if (!lockOn()) return '';
-      const start = steps.find((step) => step.num === cfg.lock.startStep);
       const asked = m.lockAsked;
+      if (!lockOn()) {
+        // The Prove It lock speaks only when the Prove It was asked for, with a way to the first open lab.
+        m.lockAsked = false;
+        const lab = asked && proveLockOn() && openLabs()[0];
+        return lab ? `<section class="hdl-card hdl-lock" data-hdl-lock tabindex="-1" role="alert">
+        <p><i class="ri-lock-line" aria-hidden="true"></i> ${esc(proveLockText())}</p>
+        ${stepLink(lab, 'hdl-continue', `Go to ${lab.num} · ${esc(lab.title)}`)}
+      </section>
+      ` : '';
+      }
+      const start = steps.find((step) => step.num === cfg.lock.startStep);
       m.lockAsked = false;
       return `<section class="hdl-card hdl-lock" data-hdl-lock tabindex="-1" role="${asked ? 'alert' : 'status'}">
         <p><i class="ri-lock-line" aria-hidden="true"></i> ${esc(cfg.lock.message)}</p>
@@ -701,9 +795,11 @@ const HdeskLearn = (() => {
     // A lesson built from a whole filed lesson (cfg.sources) is done by its
     // module's own saved rule; a reading, by its saved done date.
     const sourceOf = (id) => cfg.sources && cfg.sources[id];
-    function doneDate(id, user = m.user) {
+    // saved: { state, readings } read only (savedFor), when this module isn't loaded for the student.
+    function doneDate(id, user = m.user, saved = null) {
       const source = sourceOf(id);
-      if (source) return user && source.isDone && source.isDone(state(), user) ? true : '';
+      if (source) return user && source.isDone && source.isDone(saved ? saved.state : state(), user) ? true : '';
+      if (saved) return typeof saved.readings[itsReadingKey(cfg.moduleKey, id)] === 'string' ? saved.readings[itsReadingKey(cfg.moduleKey, id)] : '';
       return itsReadingDate(user, cfg.moduleKey, id);
     }
 
@@ -1178,7 +1274,7 @@ const HdeskLearn = (() => {
     /* ------------------------------------------ Prove It instructions */
 
     // Start opens the queue shift in the simulator (?prove=<moduleKey>); the
-    // instructor reviews it. Practice It is recommended first, never required.
+    // instructor reviews it. Practice It comes first: the Prove It lock (proveLockOn, 2026-12-26).
     // A submitted attempt has nothing left to open. What it shows comes from
     // the server's attempt (itsLabStatus); the simulator reports back by
     // message (itsProveReceiveMessage). The pass mark is the database's
@@ -1207,8 +1303,8 @@ const HdeskLearn = (() => {
       // The ticket count is the rubric's, which matches ui/helpdesk-data.js (a unit test checks it).
       const tickets = (typeof HDESK_PROVE_RUBRICS !== 'undefined' && HDESK_PROVE_RUBRICS[prove.labKey] || {}).ticketCount;
       const facts = [Number.isInteger(tickets) ? `${tickets} tickets` : '', 'No coach'].filter(Boolean);
-      const prep = prove.prepLabKey && !itsLabRail(user, [prove.prepLabKey]).isComplete
-        ? `<p class="hdl-prove-note">Work ${esc(prove.prepLabName)}, the guided lab, first: it prepares you for this.</p>` : '';
+      // The old "Work Lab N.x, the guided lab, first" line is gone (2026-12-26):
+      // the Prove It lock's message on Module Home names the labs still open.
       const before = submitted ? '' : `<h2 id="${P}-prove-before">Before You Start</h2>
       <ul class="hdl-prove-list">
         <li>Work alone. Don’t put any course content into an AI tool.</li>
@@ -1217,7 +1313,6 @@ const HdeskLearn = (() => {
         ${prove.nextModule ? `<li>${esc(nextModuleLine(prog, prove.nextModule))}</li>` : ''}
         <li>If your result is under 70%, your instructor will ask you to review and redo it.</li>
       </ul>
-      ${prep}
       <div class="hdl-quiz-actions">
         <a class="hdl-continue" data-hdl-prove-launch href="${esc(itsProveLaunchHref(cfg.moduleKey, user))}" target="_blank" rel="opener"><i class="${returned ? 'ri-restart-line' : 'ri-play-fill'}" aria-hidden="true"></i> ${returned ? 'Reopen the Prove It' : 'Start Prove It'}</a>
         <a class="hdl-back" href="${HASH}">Not Yet</a>
@@ -1287,6 +1382,9 @@ ${options.after ? options.after() : ''}
       const at = held ? [...held[0].querySelectorAll('a, button')].indexOf(active) : -1;
       boxesEl.innerHTML = boxes(list);
       parts.forEach(([el, html]) => { el.innerHTML = html(list); });
+      // This module's tasks-left box in Your Modules follows the same saves.
+      const tasks = document.getElementById(`${P}-tasks-${cfg.moduleKey}`);
+      if (tasks) tasks.innerHTML = tasksBox(tasksLeft(m.user));
       const again = at >= 0 && held[0].querySelectorAll('a, button')[at];
       if (again) again.focus({ preventScroll: true });
     }
@@ -1751,12 +1849,64 @@ ${options.after ? options.after() : ''}
         const spot = shown.indexOf(Number(radio.dataset.hdlChoice));
         checkChoose(shown[(spot + move + shown.length) % shown.length]);
       });
+      wireTasks(shell.querySelector('.hdl-modlist > ul'));
+    }
+
+    // The tasks-left boxes in Your Modules (2026-12-26). Hover and focus open a
+    // box with CSS. On a phone (no hover), the first tap on a module opens its
+    // box and a second tap follows its link. Escape closes the box first, then
+    // the menu. Wired on the list, so it runs before the menu's own click and
+    // Escape handlers in app.js (wireHeaderMenus), which stay unchanged.
+    function wireTasks(list) {
+      if (!list) return;
+      const itemOf = (node) => (node && node.closest ? node.closest('[data-hdl-tasks]') : null);
+      list.addEventListener('click', (event) => {
+        const item = itemOf(event.target);
+        const touch = typeof window.matchMedia === 'function' && window.matchMedia('(hover: none)').matches;
+        // event.detail 0: Enter on a keyboard, which already showed the box by focus.
+        if (!item || !touch || event.detail === 0) return;
+        const link = item.querySelector('a');
+        if (item.classList.contains('is-open') && link) return;
+        const open = !item.classList.contains('is-open');
+        list.querySelectorAll('.is-open').forEach((other) => other.classList.remove('is-open'));
+        item.classList.toggle('is-open', open);
+        item.classList.remove('is-shut');
+        event.preventDefault();
+        event.stopPropagation();
+      });
+      list.addEventListener('keydown', (event) => {
+        const item = itemOf(event.target);
+        if (event.key !== 'Escape' || !item || item.classList.contains('is-shut')) return;
+        item.classList.add('is-shut');
+        item.classList.remove('is-open');
+        event.stopPropagation();
+      });
+      // Leaving a module (focus or mouse) lets its box open again next time.
+      const leave = (event) => {
+        const item = itemOf(event.target);
+        if (item && !item.contains(event.relatedTarget)) item.classList.remove('is-shut');
+      };
+      list.addEventListener('focusout', leave);
+      list.addEventListener('mouseout', leave);
+      // A floating box with no room below in the scrolling list opens above its row instead.
+      const place = (event) => {
+        const item = itemOf(event.target);
+        const tasks = item && item.querySelector('.hdl-tasks');
+        const panel = list.closest('.hdl-modlist');
+        if (!tasks || !panel) return;
+        item.classList.remove('is-up');
+        if (!tasks.offsetHeight || getComputedStyle(tasks).position !== 'absolute') return;
+        const room = panel.getBoundingClientRect();
+        item.classList.toggle('is-up', tasks.getBoundingClientRect().bottom > room.bottom && item.getBoundingClientRect().top - tasks.offsetHeight >= room.top);
+      };
+      list.addEventListener('mouseover', place);
+      list.addEventListener('focusin', place);
     }
 
     Object.assign(m, {
       load, view, wire, reset, forget, refresh, locked, stepOfReading, reading, pageQuestions, pageRight, pageOpen, keep, recall, resume,
       pop, show, save, pick, go, draw, focusTitle, playerHtml, playerClick, kit,
-      stepsOf, moduleList, home, refreshHome, rerender, showOnHome,
+      stepsOf, tasksLeft, moduleList, home, refreshHome, rerender, showOnHome,
       screenShow, screenPop, screenDraw, screenEntry, checkAction, checkChoose, checkCompleted, readSavedPicks, picksDiffer,
       checkBegin, checkSet, checkOrder, checkRight, checkDone, checkPassed,
     });
@@ -1764,7 +1914,7 @@ ${options.after ? options.after() : ''}
   }
 
   return {
-    register, get, homeFacts, moduleTitle, SECTIONS, LETTERS, DG, text, table, day, random: Math.random,
+    register, get, homeFacts, savedCopy, savedReadings, moduleTitle, SECTIONS, LETTERS, DG, text, table, day, random: Math.random,
     svg: { wrap, boxLines, boxHeight, box, arrow, label, markers, frame },
   };
 })();
