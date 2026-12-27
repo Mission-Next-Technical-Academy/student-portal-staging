@@ -997,7 +997,7 @@ const its05Learn = HdeskLearn.register({
     learn: { data: ITS05_CHECKS.learn, saved: ['learnCheckCompleted', 'learnCheckCompletedAt'], passTenths: ITS05_CHECK_PASS_TENTHS },
     aplus: { data: ITS05_CHECKS.aplus, saved: ['aplusCheckCompleted', 'aplusCheckCompletedAt'], passTenths: ITS05_CHECK_PASS_TENTHS },
   },
-  // The Prove It stays open, as before the engine: the guided lab is advised, never required.
+  // The engine locks the Prove It until every Practice It lab is done or submitted (2026-12-26).
   prove: { labKey: ITS05_PROVE_KEY, prepLabKey: ITS05_LAB1_KEY, prepLabName: 'Lab 7.8', summary: ITS05_PROVE_SUMMARY, nextModule: 8, pendingText: 'Press Submit in the simulator when you finish the ticket.' },
   state: { id: ITS05_STATE_ID, load: its05Load, save: its05Save, get: () => its05State },
 });

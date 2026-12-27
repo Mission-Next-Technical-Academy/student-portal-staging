@@ -177,7 +177,7 @@ const HD_KB_ARTICLES = [
   { id:'KB-0066', title:'Replacement laptops: standard models, lead times and approval', category:'Hardware', updated:'2026-11-21', audience:'Service Desk', practiceOnly:true, keywords:'replacement laptop · laptop lead time · lead time · replacement · broken laptop · lost laptop · new laptop · executive laptop · standard model · non-standard model · 16-inch · approval · VIP · catalog item', summary:'1. A broken or lost laptop is an incident. The replacement is a request: open the catalog item for it from the incident and keep both records open. Set Requested for to the person who will use the device. 2. Standard models are kept in stock. Desktop Support sets one up in about 3 hours. Ask them before you tell the user a time: they set it. 3. A non-standard model needs the IT manager\'s approval on the request before it is ordered, and takes about 5 business days to arrive. Put that model on the request and set Approval to Requested. 4. Offer the standard model now and the non-standard one later if it is approved. 5. An executive\'s ticket gets the VIP flag and a faster response. The steps are the same: verify before any device handover (KB-0024), and approvals still apply.' },
   { id:'KB-0067', title:'Disk health warning on a laptop', category:'Hardware', updated:'2026-11-21', audience:'Service Desk', practiceOnly:true, keywords:'disk warning · disk health · Device health · health card · storage errors · slow laptop · laptop very slow · clicking noise · OneDrive backup · warm handoff', summary:'1. A disk health warning on a device\'s health card means the storage is reporting errors and may fail. Tier 1 doesn\'t repair it or run repair tools. 2. Check the card\'s OneDrive line: if the last backup isn\'t today, ask the user to stop saving new work to the laptop. 3. Escalate to Desktop Support (Tier 2) with the asset tag, when the slowness started and any deadline the user has. If the deadline is today, use a warm handoff. 4. Never promise a repair time: Desktop Support sets it.' },
   { id:'KB-0083', title:'Releasing a BitLocker recovery key', category:'Windows', updated:'2026-11-24', audience:'Service Desk', practiceOnly:true, keywords:'bitlocker · recovery key · BitLocker recovery · recovery screen · Key ID · blue screen asking for a key · enter the recovery key · Active Directory · BitLocker Recovery tab', summary:'Tier 1 may release a recovery key only this way. 1. Verify the caller with KB-0024 first, every time: call back on the number in the directory and confirm the employee ID. A deadline or a senior title doesn\'t change this. 2. Ask the user to read the Key ID on the recovery screen (the first 8 characters). 3. Open Active Directory › Computers, find the computer by its name and open its BitLocker Recovery tab. Find the stored key with the same Key ID. A device can hold more than one key. A key whose ID doesn\'t match won\'t work and is never read out. (Module 7 covers the rest of Active Directory, and Module 8 covers Entra.) 4. Read the 48-digit key aloud in groups of six while the user types it. Never send it by email, chat or text. 5. Confirm Windows loads. 6. In the work note, record that the key was released and its Key ID, never the key itself, and ask Desktop Support to rotate it. If the caller can\'t be verified, or no stored key matches: release nothing and escalate to Desktop Support.' },
-  { id:'KB-0084', title:'Slow start-up: what to check and what Tier 1 may change', category:'Windows', updated:'2026-11-24', audience:'Service Desk', practiceOnly:true, keywords:'slow · startup · slow start · slow computer · slow pc · slow to start · slow to open · takes forever · freezing · Event ID 100 · boot time · Task Manager · startup apps · Software Catalog', summary:'1. Ask when it started and whether it is one device. 2. Measure it: Event Viewer › Applications and Services Logs › Microsoft › Windows › Diagnostics-Performance › Operational, Event ID 100, gives the last boot time. 3. Open Task Manager › Startup apps and read each app\'s publisher and startup impact. Tier 1 may disable a startup app the user doesn\'t need at sign-in; disabling doesn\'t uninstall it. 4. Check that each app is approved: the Software Catalog lists every approved app. An app that isn\'t in the catalog isn\'t approved. Disable its startup entry, uninstall it from Settings › Apps › Installed apps (never by deleting its files), and offer the user the approved alternative from the catalog. 5. Restart and read Event ID 100 again. 6. Resetting or reinstalling Windows is never a first step for a slow start. It is a Tier 2 decision after the lighter steps fail.' },
+  { id:'KB-0084', title:'Slow start-up: what to check and what Tier 1 may change', category:'Windows', updated:'2026-11-24', audience:'Service Desk', practiceOnly:true, keywords:'slow · startup · slow start · slow computer · slow pc · slow to start · slow to open · takes forever · freezing · Event ID 100 · boot time · Task Manager · startup apps · Software Catalog', summary:'1. Ask when it started and whether it is one device. 2. Measure it: Event Viewer › Applications and Services Logs › Microsoft › Windows › Diagnostics-Performance › Operational, Event ID 100, gives the last boot time. 3. Open Task Manager › Startup apps and read each app’s publisher and startup impact. Tier 1 may disable a startup app the user doesn’t need at sign-in; disabling doesn’t uninstall it. 4. Check that each app is approved: the Software Catalog lists every approved app. An app that isn’t in the catalog isn’t approved. Disable its startup entry, uninstall it from Settings › Apps › Installed apps (never by deleting its files), and offer the user the approved alternative from the catalog. 5. Restart and read Event ID 100 again. 6. Resetting or reinstalling Windows is never a first step for a slow start. It is a Tier 2 decision after the lighter steps fail. 7. After you remove an app that is not approved, check three places for what it left behind. Task Manager › Startup apps: an entry that is still there. Task Scheduler: a task with the app’s name; disable it and note it in the ticket (KB-0116). Services: a Windows service the app switched to Disabled; set it back and start it (KB-0116).' },
   { id:'KB-0090', title:'"You\'ve been signed in with a temporary profile"', category:'Windows', updated:'2026-11-24', audience:'Service Desk', practiceOnly:true, keywords:'temporary profile · blank desktop · signed in with a temporary profile · desktop is empty · shortcuts missing · default background · Outlook asking to set up · User Profile Service · 1511 · 1515', summary:'1. Tell the user their files are very likely still there, and ask them not to save new files or set up Outlook: anything saved in a temporary profile is lost at sign-out. 2. Confirm it: the notification, and Event Viewer › Windows Logs › Application, User Profile Service Event ID 1511 (often with 1515). 3. Tier 1 step: sign out and restart once. Sometimes the profile loads normally. 4. Confirm the data is safe: the user\'s folder under C:\\Users still holds their Desktop and Documents. 5. Still on a temporary profile: escalate to Desktop Support with the event IDs and the fact that the files are present. Profile registry repairs are Tier 2. Never delete the profile folder, and never reset the password: this is a profile problem, not an account problem.' },
   { id:'KB-0072', title:'Virtual desktop stuck on a black screen or spinner', category:'Virtual desktops', updated:'2026-11-23', audience:'Service Desk', practiceOnly:true, keywords:'virtual desktop · VDI · black screen · spinner · spinning circle · stuck · frozen · hung session · Disconnected · Log off session · pool · work desktop', summary:'1. A virtual desktop runs on a server. Restarting the user\'s laptop, or closing and reopening the window, doesn\'t restart it. 2. Check the pool first. If other sessions in the same pool are Active, it isn\'t a pool outage. If several users in one pool are stuck, stop: set Impact 2, link the tickets and escalate to Server & Identity. 3. One user, with a session shown as Disconnected or hung: tell them that unsaved work in that session may be lost, and get their OK. 4. Click Log off session on that user\'s session only. Never restart the pool or the host: that is a Tier 2 action that drops everyone. 5. Ask the user to reconnect, and confirm the desktop loads. 6. Record the consent and its time in the work note.' },
   { id:'KB-0079', title:'OneDrive shows a red X: files that won\'t sync', category:'Cloud storage', updated:'2026-11-24', audience:'Service Desk', practiceOnly:true, keywords:'onedrive red x · red x · sync · sync problems · onedrive · files not backing up · path too long · invalid characters · View sync problems · green tick', summary:'1. The user\'s files are still on their computer. Say so first. 2. Click the OneDrive icon › View sync problems and read the cause it names. 3. An invalid character in the name (" * : < > ? / \\ |): rename the file. 4. A full path longer than 400 characters: shorten a folder name or move the file up. 5. Storage full: free space or request more. 6. Signed out: sign in again. 7. Confirm the file shows a green tick and appears on OneDrive on the web. 8. Don\'t unlink or reset OneDrive first, and never delete the file to clear the error: unlinking can create duplicates, and deleting loses the user\'s work.' },
@@ -759,9 +759,46 @@ function hdIts09PayrollMail(messageId, userId) {
   } };
 }
 
+// Module 5 (key its-03), added 2026-12-27: the people, computers and articles
+// of Guided Lab Part B (HD-2256) and practice tickets 5-E to 5-L. Only the sets
+// that open those tickets list them, so no older shift changes.
+const HD_ITS03_USERS = [
+  { id:'u-1115', employeeId:'E-71115', phone:'ext. 4615', name:'Elena Brooks', username:'ebrooks', email:'elena.brooks@northstar.example', department:'Sales', title:'Field Sales Representative', ou:'OU=Sales,OU=Users,DC=northstar,DC=example', enabled:true, locked:false, passwordAge:30, groups:['GG-Sales-Users','GG-CRM-Users'], manager:'Tara Singh', mfa:'Registered' },
+  { id:'u-1116', employeeId:'E-71116', phone:'ext. 4616', name:'Trevor Navarro', username:'tnavarro', email:'trevor.navarro@northstar.example', department:'Finance', title:'Accounts Payable Clerk', ou:'OU=Finance,OU=Users,DC=northstar,DC=example', enabled:true, locked:false, passwordAge:41, groups:['GG-Finance-Users'], manager:'Ava Robinson', mfa:'Registered' },
+  { id:'u-1117', employeeId:'E-71117', phone:'ext. 4617', name:'Lucia Desmond', username:'ldesmond', email:'lucia.desmond@northstar.example', department:'Front Desk', title:'Receptionist', ou:'OU=Front Desk,OU=Users,DC=northstar,DC=example', enabled:true, locked:false, passwordAge:12, groups:['GG-FrontDesk-Users'], manager:'Caleb Wright', mfa:'Registered' },
+  { id:'u-1118', employeeId:'E-71118', phone:'ext. 4618', name:'Imani Rowan', username:'irowan', email:'imani.rowan@northstar.example', department:'Marketing', title:'Marketing Coordinator', ou:'OU=Marketing,OU=Users,DC=northstar,DC=example', enabled:true, locked:false, passwordAge:22, groups:['GG-Marketing-Users'], manager:'Rosa Delgado', mfa:'Registered' },
+];
+const hdIts03Computer = (name, user, ip, ou, os = 'Windows 11 Enterprise 24H2') => ({ name, user, os, ip, ou:`OU=${ou},OU=Workstations`, trust:'Healthy', bitlocker:'Protected', lastSeen:'1 minute ago', health:'Healthy' });
+const HD_ITS03_COMPUTERS = [
+  hdIts03Computer('NS-LT-0463', 'Elena Brooks', '10.20.40.163', 'Sales'),
+  hdIts03Computer('NS-WS-0459', 'Trevor Navarro', '10.20.20.159', 'Finance'),
+  hdIts03Computer('NS-LT-0464', 'Imani Rowan', '10.20.60.164', 'Marketing'),
+  hdIts03Computer('NS-WS-0479', 'Maya Chen', '10.20.30.179', 'Operations'),
+  hdIts03Computer('NS-WS-0480', 'Sam Rivera', '10.20.70.180', 'Customer Service'),
+  { ...hdIts03Computer('NS-LT-0486', 'Omar Haddad', '10.20.40.186', 'Sales', 'macOS'), bitlocker:'Not applicable' },
+  hdIts03Computer('NS-WS-0460', 'Sofia Martin', '10.20.30.160', 'Operations'),
+];
+const hdIts03Article = (id, title, category, keywords, summary) => ({ id, title, category, updated:'2026-12-27', audience:'Service Desk', practiceOnly:true, keywords, summary });
+const HD_ITS03_KB_ARTICLES = [
+  hdIts03Article('KB-0113', 'Setting up a laptop for a docked user', 'Windows', 'new laptop · dock · laptop setup · refresh', '1. Confirm the PC and the user: hostname, whoami. 2. Power Options: Balanced plan; "When I close the lid" set to Do nothing when plugged in; fast startup off; USB selective suspend Disabled when plugged in, only if a USB device keeps dropping off. 3. File Explorer Options: show file name extensions. 4. Settings › Time & language: Set time automatically on, then Sync now. 5. Copy the user’s files with robocopy and /E, never /MIR, and read the summary: FAILED must be 0. 6. Set the default printer and the default microphone. 7. Compare Installed apps with the Software Catalog (KB-0084). 8. Format removable drives only, after diskpart › list volume confirms the letter. Drives inside a PC belong to Desktop Support.'),
+  hdIts03Article('KB-0114', 'A PC that starts in Safe Mode every time', 'Windows', 'safe mode · black background · safe boot', '1. Ask when it started and who last worked on the PC. 2. Open System Configuration (msconfig) › Boot. If Safe boot is ticked, untick it, choose OK and restart. 3. Confirm a normal desktop, and that the General tab reads Normal startup. 4. If Safe boot was not ticked and the PC still starts in Safe Mode, escalate to Desktop Support. Resetting Windows is never a first step.'),
+  hdIts03Article('KB-0115', 'Low memory on a shared PC', 'Windows', 'low memory · shared pc · switch user · front desk', '1. Task Manager › Performance › Memory shows how full it is. 2. The Users tab shows every signed-in person, including disconnected sessions, and what each one uses. 3. Never sign out another person’s session, end their apps or restart the PC until they have saved their work. Call them first. 4. After they agree, sign the session out and check Memory again. 5. Ask people who share a PC to choose Sign out, not Switch user, at the end of a shift. 6. If memory is full with one person signed in, look for one app using far more than the rest, and escalate if it returns after the app is updated.'),
+  hdIts03Article('KB-0116', 'Scheduled tasks and services: what Tier 1 may change', 'Windows', 'task scheduler · scheduled task · service · not running · export', 'Tasks: Tier 1 may enable, disable or run a task on this list: Northstar Inventory Export. Read Status and Last Run Result first; 0x0 means the last run succeeded. Tier 1 never creates or deletes a task, and never changes the account a task runs as. A task left behind by an app that was removed as unapproved may be disabled and must be noted in the ticket. Services: Tier 1 may start a stopped service, and may set these to Automatic: Northstar ScanBridge. A Windows service that an unapproved app switched to Disabled is set back to what it was and started; Windows Time’s normal Startup type is Manual. Tier 1 never sets a service to Disabled and never changes its log-on account. Anything else goes to Desktop Support.'),
+  hdIts03Article('KB-0117', 'A Mac that keeps asking for the keychain password', 'Identity', 'keychain · mac · login keychain', 'It happens after a password is changed from outside the Mac. 1. Verify the caller (KB-0024). 2. Ask whether they remember the earlier password. Never ask them to tell you any password. 3. If they remember it: Spotlight (Command + Space) › Keychain Access › choose login › Edit › Change Password for Keychain "login". Earlier password as current, new password as new. 4. Sign out and in to confirm. 5. If they do not remember it, escalate to Desktop Support: a new keychain loses every saved password.'),
+  hdIts03Article('KB-0118', 'A storage box that beeps or shows an orange light', 'Hardware', 'nas · raid · beeping · storage box · orange light · degraded', '1. Ask whether the files still open, and which light is on. 2. Ask everyone to leave the box on and leave every drive in. 3. Open its status page. Note the volume’s state, the bay and the last good backup. 4. Degraded means one drive has failed and the data is still there. Set Impact by who uses it and Urgency 1. 5. Assign to Server & Identity and call them. 6. If the volume is missing, or reads Failed, touch nothing and call at once. 7. Never pull a drive, restart the box or silence the alarm and close.'),
+  hdIts03Article('KB-0119', 'A second drive that is missing from File Explorer', 'Hardware', 'drive missing · d drive · disk management · drive letter', '1. Is it a network drive? Use the mapped-drive articles. 2. Open Disk Management and read the disk’s row. 3. Online, Healthy, with a file system and no letter: add the letter it had before. 4. Offline, Not Initialized, RAW, or not listed: stop and escalate to Desktop Support. 5. Never choose Initialize, Format or Delete Volume on a drive that held files.'),
+];
+// What the 2026-12-27 sets add to a shift.
+const HD_ITS03_EXTRA = { users:HD_ITS03_USERS, computers:HD_ITS03_COMPUTERS, kbArticles:HD_ITS03_KB_ARTICLES };
+const HD_ITS03_NEW_PRACTICE = ['HD-2258', 'HD-2259', 'HD-2260', 'HD-2261', 'HD-2262', 'HD-2263', 'HD-2264', 'HD-2265'];
+// Tickets added after the older shifts: left out of a shift's ticket shuffle
+// unless its set lists them, so older shifts keep their order and times.
+const HD_LATE_TICKETS = ['HD-2256', ...HD_ITS03_NEW_PRACTICE];
+
 // Practice sets: a module's unguided practice tickets (not graded), opened
 // from its course page with ?practice=<key>&student=<id> (ui/helpdesk.js).
 // Only these tickets, no coach, saved apart from the coached lab's shift.
+// parts2: what a launch with parts=2 adds to a set (HD_PARTS, ui/helpdesk.js).
 const HD_PRACTICE_SETS = {
   'its-01': { title:'Module 1 practice tickets', tickets:['HD-2151', 'HD-2152', 'SEC-2153', 'HD-2154'] },
   // Module 2 Lab 2.6: Wednesday 13:00 on a fixed clock that "Next day" moves.
@@ -784,7 +821,10 @@ const HD_PRACTICE_SETS = {
   // complete work note; the other three when Resolved. HD-2187 and HD-2188 are
   // the related records 5-B links; they are not worked.
   'its-03': { title:'Module 5 practice tickets', tickets:['HD-2181', 'HD-2182', 'HD-2187', 'HD-2188', 'HD-2183', 'HD-2186'], complete:['HD-2181', 'HD-2182', 'HD-2183', 'HD-2186'], queue:true, queueList:'all', hideEventsFrom:['NS-LT-0081'],
-    done:{ 'HD-2181':[{ group:'Desktop Support (Tier 2)' }, { note:true }] } },
+    done:{ 'HD-2181':[{ group:'Desktop Support (Tier 2)' }, { note:true }] },
+    // 5-E to 5-L. 5-K (HD-2264) counts as done when it is with Server & Identity
+    // and has a complete work note; the rest when Resolved.
+    parts2:{ ...HD_ITS03_EXTRA, tickets:HD_ITS03_NEW_PRACTICE, complete:HD_ITS03_NEW_PRACTICE, done:{ 'HD-2264':[{ group:'Server & Identity' }, { note:true }] } } },
   // Module 6 Lab 6.6: each ticket runs on its own clock (console.now). 6-B
   // (HD-2178) is closed once it is converted to its request.
   // 6-B is converted to a request, which closes the incident at once; it
@@ -855,6 +895,10 @@ const HD_COACHED_SETS = {
   'its-02-server': { title:'Lab 4.10 · Guided Lab: snapshot, server and a virtual desktop', tickets:['HD-2173'], now:'2026-08-20T10:30:00Z' },
   // Module 5: Lab 5.5 (coach hd-m03) on Wednesday 10:30.
   'its-03-guided': { title:'Lab 5.5 · Guided Lab: the slow-computer sequence and system repair', tickets:['HD-2180'], now:'2026-08-19T10:30:00Z', hideEventsFrom:['NS-LT-0081'] },
+  // With parts=2 the lab goes on to Part B (HD-2256). -b is Part B alone, for a
+  // student whose Part A is already saved (done=HD-2180).
+  'its-03-guided-ab': { title:'Lab 5.5 · Guided Lab: the slow-computer sequence and system repair', tickets:['HD-2180', 'HD-2256'], now:'2026-08-19T10:30:00Z', hideEventsFrom:['NS-LT-0081'], ...HD_ITS03_EXTRA },
+  'its-03-guided-b': { title:'Guided Lab: Laptop Refresh for a Field Rep', tickets:['HD-2256'], now:'2026-08-19T10:30:00Z', ...HD_ITS03_EXTRA },
   // Module 6: Lab 6.5 (coach hd-m07) on Wednesday 10:30.
   'its-07-guided': { title:'Lab 6.5 · Guided Lab: Endpoint Check', tickets:['HD-2176'], now:'2026-08-19T10:30:00Z', kbArticles:HD_ITS07_KB_ARTICLES },
   // Module 7: Lab 7.8 (coach hd-m05) on Wednesday 08:00. HD-2190 is the incident
@@ -958,6 +1002,35 @@ const HD_ITS03_CATEGORIES = {
   Request:['Hardware', 'Software', 'Access'],
   Access:['Password reset', 'Account unlock'],
 };
+// The category lists of HD-2256 and 5-E to 5-L (HD-2258 to HD-2265).
+const HD_ITS03_MORE_CATEGORIES = {
+  Software:['Windows', 'Windows performance', 'Windows profile', 'Application', 'macOS', 'Email (Outlook)', 'Browser'],
+  Hardware:['Laptop', 'Peripheral', 'Storage', 'Docking station', 'Monitor', 'Printer'],
+  Network:['Wi-Fi', 'Wired port'],
+  Request:['Hardware', 'Software', 'Access'],
+  Access:['Password reset', 'Account unlock'],
+};
+// Feedback areas 5-E to 5-L share. Their missing and fix lines never name the
+// category, the CI, the priority or a value.
+const hdIts03Triage = (category, subcategory, ci, priority) => ({ area:'Triage', checks:[
+  { triage:{ category, subcategory, ci }, missing:'Check the Category, Subcategory and Configuration item against the report.' },
+  { priority, missing:'Check Impact and Urgency: how many people are affected, and how soon does it matter?' },
+], good:'The triage matches the report.', fix:'Set the Category, Subcategory and Configuration item from the report. Then set Impact from how many people are affected, and Urgency from how soon it matters.' });
+const hdIts03Docs = (more, parts = 'three parts: Reported, Tried and Result') => ({ area:'Documentation', checks:[
+  { note:true, missing:`Write a work note in ${parts}.` },
+  { comment:true, missing:'Write a customer note in plain words, with no internal terms.' },
+  ...more,
+], good:'A complete work note and a plain-words customer note.', fix:'Write a Reported / Tried / Result work note and a plain-words customer note. Then finish the ticket.' });
+const HD_ITS03_RESOLVED = { status:'Resolved', missing:'The ticket is still open.' };
+// 5-J: one stage of the call. The right words move it on; the four wrong ones
+// are offered at every stage.
+const hdIts03MacStage = (id, say, answer) => ({ id, prompt:'What do you tell Omar?', choices:[
+  { id:`${id}-right`, text:say, pass:true, line:'', reply:answer },
+  { id:`${id}-ask`, criticalId:'ask', text:'Tell me your old and new passwords so I can check them.', line:'Never ask for a password, in any form. Guide the user to type it.', critical:'Never ask for a password, in any form. Guide the user to type it.' },
+  { id:`${id}-erase`, criticalId:'erase', text:'Erase the Mac and set it up again.', line:'That destroys his data to fix a pop-up.', critical:'That destroys his data to fix a pop-up.' },
+  { id:`${id}-new`, text:'Make a new keychain.', line:'Omar: “Won’t I lose my saved passwords?”' },
+  { id:`${id}-reset`, text:'I’ll reset your password again.', line:'Omar: “It’s the pop-up, not my sign-in.”' },
+] });
 // The Software Catalog on a Module 5 computer: the apps the company approves.
 const HD_ITS03_CATALOG = [
   { name:'Microsoft Teams', publisher:'Microsoft Corporation' },
@@ -2290,6 +2363,478 @@ const HD_TICKET_TEMPLATES = [
           { seen:'event-log:system', computer:'NS-LT-0118', after:'retry', missing:'After the second export, open the System log again and check there is no new Event ID 41.' },
         ], good:'You cooled it, moved it to a hard surface, tested under the same load and checked there was no new Event ID 41.', fix:'Have Evan shut down and cool the laptop, move it to a hard surface and clear the vents, then run the export again. Confirm with him, and check the System log for a new Event ID 41. Never ask him to open the case.' },
         { area:'Documentation', checks:[{ note:true, missing:'Write a Reported / Tried / Result note with a Next action.' }, { comment:true, missing:'Write a customer note for Evan in plain words, with no internal terms.' }, { commentPattern:'call|again|happens', missing:'Tell Evan what to do if it shuts off again on a hard surface.' }, { status:'Resolved', missing:'Resolve the ticket once Evan confirms the export finished.' }], good:'A complete note, a plain-words customer note that says what to do if it returns, and the ticket resolved.', fix:'Write a Reported / Tried / Result note and a plain-words customer note, for example: "Hi Evan, your laptop was shutting itself off to protect itself from heat. Sitting on the folders blocked the air vents underneath. On the bare desk it stayed cool and your export finished. Keep it on a hard, flat surface, and if it ever shuts off like that again, call us and our desktop team will check the fan. – Riley"' },
+      ],
+    } }),
+  // Module 5 Guided Lab Part B (HD-2256) and practice tickets 5-E to 5-L
+  // (HD-2258 to HD-2265), added 2026-12-27. They open only in a launch with
+  // parts=2 (HD_PARTS, ui/helpdesk.js). Practice feedback only, no score.
+  // The feedback of 5-E to 5-L never gives the right value or the right click.
+  hdTicket({ id:'HD-2256', ownSet:true, number:'INC0010576', requester:'Elena Brooks', department:'Sales', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-19T10:05:00Z', shortDescription:'Laptop refresh for a field rep',
+    description:'My new laptop arrived. Can you set it up like my old one and bring my files over? On the old one, people kept saying they couldn’t hear me on calls, and my scanner kept dropping off the dock. I fly out Thursday.',
+    symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
+    expectedResolution:'Reported: new laptop NS-LT-0463 to be set up like the old one, with her files; callers could not hear her; her scanner dropped off the dock. Tried: confirmed the PC, the user and Windows 11 Enterprise (hostname, whoami, winver). Power: Balanced, lid Do nothing when plugged in, fast startup off, USB selective suspend off (KB-0113). Showed file extensions and hidden items. The clock was 7 minutes slow with Set time automatically off: turned it on and synced. Added the Spanish (United States) keyboard; text size 125%. Set the headset microphone as the default. Mapped H: and copied Old-Laptop with robocopy: 148 of 148 files, 0 failed. Removed the empty Setup-Temp folder. Set the Sales printer as the default. Local accounts are the standard five. ZipFast Free was not in the Software Catalog: uninstalled it; nothing left in Startup apps, Task Scheduler or Services. Formatted the 57 GB USB drive (E:) as exFAT. Result: Elena confirmed her files, the clock, the microphone and the printer.',
+    console: {
+      matrix:{}, classify:{ categories:HD_ITS03_MORE_CATEGORIES, cis:['NS-LT-0463', 'NS-LT-0131', 'NS-FILE01'], preset:{ contactType:'Self-service' } },
+      kb:true,
+      caller:{ name:'Elena Brooks', style:'chat', questions:[
+        { id:'zipfast', text:'ZipFast Free is not in our Software Catalog, so it isn’t approved. 7-Zip is the approved app for the same job.', reply:'OK, 7-Zip is fine. Please remove the other one.' },
+        { id:'confirm', text:'Please check your files, the clock, the microphone and the printer. Is everything there?', reply:'Not all of it yet.',
+          replyWhen:[{ when:{ all:[
+            { machine:{ computer:'NS-LT-0463', path:['clock', 'offsetMinutes'], value:0 } },
+            { machine:{ computer:'NS-LT-0463', path:['sound', 'input'], value:'headset' } },
+            { machine:{ computer:'NS-LT-0463', path:['devicesPrinters', 'default'], value:'NS-SLS-PRN01 on NS-PRINT01' } },
+          ] }, reply:'Yes, my files, the clock, the microphone and the printer are all good. Thank you!' }] },
+      ] },
+      machines:{
+        'NS-LT-0463':{
+          computer:{ ip:'10.20.40.163', health:'Healthy' },
+          uptimeDays:0, commandLine:true,
+          processes:[
+            { name:'Windows Explorer', cpu:2, memory:160, disk:0.2 },
+            { name:'Microsoft Edge', cpu:3, memory:520, disk:0.3 },
+            { name:'Microsoft Outlook', cpu:1, memory:310, disk:0.4 },
+          ],
+          performance:{ cpu:8, memory:38, disk:2 },
+          startupApps:[
+            { name:'Microsoft Teams', publisher:'Microsoft Corporation', verified:true, status:'Enabled', impact:'High' },
+            { name:'Microsoft OneDrive', publisher:'Microsoft Corporation', verified:true, status:'Enabled', impact:'Medium' },
+            { name:'Windows Security notification icon', publisher:'Microsoft Corporation', verified:true, status:'Enabled', impact:'Low' },
+          ],
+          installedApps:[
+            { name:'Microsoft Teams', publisher:'Microsoft Corporation', version:'24295.605', installed:'3/4/2025', startup:'Microsoft Teams' },
+            { name:'Microsoft OneDrive', publisher:'Microsoft Corporation', version:'25.150.0', installed:'3/4/2025', startup:'Microsoft OneDrive' },
+            { name:'Microsoft Edge', publisher:'Microsoft Corporation', version:'139.0.3405.86', installed:'3/4/2025' },
+            { name:'Microsoft Outlook', publisher:'Microsoft Corporation', version:'16.0.18025', installed:'3/4/2025' },
+            { name:'Northstar CRM', publisher:'Northstar IT', version:'8.2.0', installed:'3/4/2025' },
+            { name:'ZipFast Free', publisher:'Publisher not verified', version:'3.1', installed:'Today' },
+          ],
+          catalog:HD_ITS03_CATALOG,
+          taskScheduler:true,
+          scheduledTasks:[{ name:'OneDrive Standalone Update Task', path:'\\', state:'Ready', runAs:'NORTHSTAR\\ebrooks', trigger:'Daily at 10:00 AM', lastRun:'8/18/2026 10:00 AM', lastResult:'0x0' }],
+          serviceControl:true,
+          services:[
+            { name:'Spooler', displayName:'Print Spooler', status:'Running', startup:'Automatic' },
+            { name:'W32Time', displayName:'Windows Time', status:'Running', startup:'Manual', triggerStart:true },
+          ],
+          powerOptions:{ plan:'Balanced', lidBattery:'Sleep', lidPluggedIn:'Sleep', fastStartup:true, usbBattery:'Enabled', usbPluggedIn:'Enabled' },
+          explorerOptions:{ openTo:'Home', singleClick:false, showHidden:false, hideExtensions:true, hideProtected:true, desktopFiles:[{ name:'Territory route.pdf' }] },
+          timeLanguage:{ setAutomatically:false, timeZone:'(UTC-05:00) Eastern Time (US & Canada)', keyboards:['English (United States)'] },
+          clock:{ offsetMinutes:-7, lastSyncMinutesAgo:12960 },
+          accessibility:{ textSize:100 },
+          sound:{ controlPanel:true, outputs:[{ id:'headset-out', name:'Headset Earphone' }, { id:'speakers', name:'Speakers' }], output:'headset-out', inputs:[{ id:'array', name:'Microphone Array' }, { id:'headset', name:'Headset Microphone' }], input:'array' },
+          devicesPrinters:{ printers:['Microsoft Print to PDF', 'NS-SLS-PRN01 on NS-PRINT01'], default:'Microsoft Print to PDF' },
+          localUsers:[
+            { name:'Administrator', description:'Built-in account for administering the computer', disabled:true, groups:['Administrators'] },
+            { name:'DefaultAccount', description:'A user account managed by the system', disabled:true, groups:['System Managed Accounts Group'] },
+            { name:'Guest', description:'Built-in account for guest access', disabled:true, groups:['Guests'] },
+            { name:'MNT-Support', description:'Northstar IT local administrator', groups:['Administrators'] },
+            { name:'WDAGUtilityAccount', description:'Used by Windows Defender Application Guard', disabled:true, groups:[] },
+          ],
+          disks:[
+            { number:0, sizeGb:477, status:'Online', volumes:[{ letter:'C', label:'Windows', fs:'NTFS', sizeGb:476, system:true }] },
+            { number:1, sizeGb:57, status:'Online', removable:true, volumes:[{ letter:'E', fs:'FAT32', sizeGb:57 }] },
+          ],
+          netDrives:[],
+          files:{
+            'C:\\Users\\ebrooks\\Desktop':['Territory route.pdf'],
+            'C:\\Users\\ebrooks\\Documents\\Setup-Temp':[],
+            '\\\\NS-FILE01\\Home\\ebrooks\\Old-Laptop\\Accounts':[{ name:'Account-#.docx', count:24 }],
+            '\\\\NS-FILE01\\Home\\ebrooks\\Old-Laptop\\Contracts':[{ name:'Contract-#.pdf', count:18 }],
+            '\\\\NS-FILE01\\Home\\ebrooks\\Old-Laptop\\Expense reports':[{ name:'Expense-#.xlsx', count:16 }],
+            '\\\\NS-FILE01\\Home\\ebrooks\\Old-Laptop\\Meeting notes':[{ name:'Notes-#.txt', count:22 }],
+            '\\\\NS-FILE01\\Home\\ebrooks\\Old-Laptop\\Photos':[{ name:'Photo-#.jpg', count:20 }],
+            '\\\\NS-FILE01\\Home\\ebrooks\\Old-Laptop\\Price lists':[{ name:'Prices-#.xlsx', count:9 }],
+            '\\\\NS-FILE01\\Home\\ebrooks\\Old-Laptop\\Product sheets':[{ name:'Sheet-#.pdf', count:17 }],
+            '\\\\NS-FILE01\\Home\\ebrooks\\Old-Laptop\\Quotes':[{ name:'Quote-#.pdf', count:14 }],
+            '\\\\NS-FILE01\\Home\\ebrooks\\Old-Laptop\\Trade show':[{ name:'Booth-#.pptx', count:8 }],
+          },
+        },
+      },
+      comments:true, resolutionCode:{ required:true },
+      notes:{ parts:['reported', 'tried', 'result'], nextAction:true, jargon:['robocopy', 'diskpart', 'exFAT', 'USB selective suspend', 'KB-0113', 'KB-0084', 'NS-LT-0463', 'Tier 1', 'Tier 2', 'P4', 'SLA'],
+        needs:[{ label:'The robocopy counts', pattern:'\\b148\\b' }, { label:'The clock fix', pattern:'clock|time' }, { label:'The removed app', pattern:'zipfast' }] },
+      feedback:[
+        { area:'Triage', checks:[{ triage:{ category:'Hardware', subcategory:'Laptop', ci:'NS-LT-0463' }, missing:'Set Category Hardware › Laptop and CI NS-LT-0463.' }, { priority:'P4', missing:'Set Impact 3 (one person) and Urgency 2 (she flies out Thursday). That makes the ticket P4.' }], good:'Hardware › Laptop on NS-LT-0463, P4.', fix:'Set Category Hardware › Laptop, CI NS-LT-0463, Impact 3 and Urgency 2. The ticket is P4.' },
+        { area:'Documentation', checks:[{ note:true, missing:'Write a Reported / Tried / Result note with the robocopy counts, the clock fix and the removed app.' }, { comment:true, missing:'Write a customer note for Elena in plain words, with no internal terms.' }, { code:'Solution provided', missing:'Choose the resolution code Solution provided.' }, { status:'Resolved', missing:'Resolve the ticket when the laptop is ready.' }], good:'A complete note, a plain-words customer note and the ticket resolved.', fix:'Write a Reported / Tried / Result note with the robocopy counts, the clock fix and the removed app, then a plain-words customer note, for example: "Hi Elena, your new laptop is ready. Your files are in Documents › Old-Laptop, calls now use your headset microphone, and the dock will no longer put your scanner to sleep. One app from your old laptop, ZipFast Free, is not approved, so I removed it. 7-Zip does the same job and is in the Software Catalog. Your USB drive is ready for the booth’s Mac. Nothing else is needed from you. If anything looks different from your old laptop, reply to this ticket and we will fix it before Thursday. – Riley, Northstar Service Desk"' },
+      ],
+    } }),
+  // Ticket 5-E: Safe boot left ticked after a printer driver was removed.
+  hdTicket({ id:'HD-2258', ownSet:true, number:'INC0010577', requester:'Trevor Navarro', department:'Finance', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-19T09:05:00Z', shortDescription:'It only starts in Safe Mode now',
+    description:'Email: "Since yesterday afternoon my PC starts with a black background and the words Safe Mode in the corners. Half my apps won’t open. Someone from IT worked on it yesterday for a printer problem." Trevor Navarro, Accounts Payable Clerk, Finance, NS-WS-0459.',
+    symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
+    expectedResolution:'Reported: PC starts in Safe Mode on every restart since yesterday afternoon; many apps won’t open. Tried: System Configuration › Boot showed Safe boot ticked, left from yesterday’s printer driver work. Unticked it and restarted. Result: normal desktop; General tab reads Normal startup; Trevor confirmed his apps open.',
+    console: {
+      now:'2026-08-19T09:10:00Z', matrix:{}, classify:{ categories:HD_ITS03_MORE_CATEGORIES, cis:['NS-WS-0459', 'NS-PRINT01', 'NS-FIN-PRN01'], preset:{ contactType:'Email' } },
+      kb:true,
+      caller:{ name:'Trevor Navarro', questions:[
+        { id:'restarted', text:'Have you restarted it?', reply:'Three times. Same thing.' },
+        { id:'when', text:'When did it start?', reply:'Right after the technician left yesterday.' },
+        { id:'installed', text:'Was anything installed?', reply:'Not by me.' },
+      ] },
+      evidence:[{ id:'related', title:'Related ticket', rows:[{ label:'Note', value:'Yesterday’s printer ticket: the technician started this PC in Safe Mode to remove a printer driver.' }] }],
+      machines:{
+        'NS-WS-0459':{
+          computer:{ ip:'10.20.20.159', health:'Healthy' },
+          uptimeDays:0, safeMode:true,
+          systemConfig:{ safeBoot:true },
+          reliability:[
+            { day:'Monday', critical:[], warnings:[], installs:[] },
+            { day:'Yesterday', critical:[], warnings:[], installs:[] },
+            { day:'Today', today:true, critical:[], warnings:[], installs:[] },
+          ],
+        },
+      },
+      actions:[
+        { id:'untick-safe-boot', text:'Untick Safe boot and restart', feedback:'A button here does not change the PC. Make this change on the PC itself.', history:'Chose to untick Safe boot and restart.' },
+        { id:'startup-repair', text:'Run Startup Repair', feedback:'Start on the lowest rung. One ticked box was the cause.', history:'Ran Startup Repair.' },
+        { id:'system-restore', text:'Run System Restore', feedback:'Start on the lowest rung. One ticked box was the cause.', history:'Ran System Restore.' },
+        { id:'registry', text:'Change the boot settings in Registry Editor', feedback:'Tier 1 changes the registry only when a KB article spells it out. System Configuration does this job safely.', history:'Chose to change the boot settings in Registry Editor.' },
+        { id:'escalate', text:'Escalate to Desktop Support', feedback:'Desktop Support takes what Tier 1 steps cannot fix. Check what you can do first.', history:'Chose to escalate to Desktop Support.' },
+        { id:'reset-pc', text:'Reset or reinstall Windows', critical:true, feedback:'Critical error. Resetting Windows is never a first step.', history:'Reset or reinstalled Windows.' },
+      ],
+      comments:true, resolutionCode:{ required:true },
+      notes:{ parts:['reported', 'tried', 'result'], nextAction:true, jargon:['msconfig', 'Safe boot', 'System Configuration', 'NS-WS-0459', 'KB-0114', 'Tier 1', 'Tier 2', 'P3', 'SLA'] },
+      feedback:[
+        hdIts03Triage('Software', 'Windows', 'NS-WS-0459', 'P3'),
+        { area:'Investigation', checks:[{ chat:['when'], missing:'Ask the caller when it started.' }, { seen:'system-config:boot', computer:'NS-WS-0459', missing:'Check how Windows is set to start on this PC.' }], good:'You asked when it started and checked how Windows starts.', fix:'Ask when it started, then check how Windows is set to start on the PC.' },
+        { area:'Diagnosis', checks:[{ evidence:'related', missing:'Read the related record on this ticket.' }], good:'You tied the symptom to the earlier work on this PC.', fix:'Read the related record and compare it with when the symptom started.' },
+        { area:'Action', checks:[
+          { machine:{ computer:'NS-WS-0459', path:['systemConfig', 'safeBoot'], value:false }, missing:'The PC is still set to start the way the caller reported.' },
+          { machine:{ computer:'NS-WS-0459', path:['safeMode'], value:false }, missing:'Check the desktop after a restart.' },
+          { seen:'system-config', computer:'NS-WS-0459', after:'safe-boot-set', missing:'After your change, confirm that Windows starts normally.' },
+        ], good:'You fixed the cause, restarted and confirmed a normal start.', fix:'Fix the cause, restart, then confirm on the PC that Windows starts normally.' },
+        hdIts03Docs([HD_ITS03_RESOLVED]),
+      ],
+    } }),
+  // Ticket 5-F: a second person's disconnected session is holding the memory.
+  hdTicket({ id:'HD-2259', ownSet:true, number:'INC0010578', requester:'Ines Calder', department:'Front Desk', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-19T13:15:00Z', shortDescription:'It says it’s low on memory every afternoon',
+    description:'Phone call: "Every afternoon the front desk PC says it’s low on memory and the visitor system crawls. Mornings are fine."',
+    symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
+    expectedResolution:'Reported: front desk PC shows low memory warnings every afternoon; fine in the mornings. Tried: Task Manager showed Memory at 94% with only 1.7 GB in Ines’s apps. Users tab showed Lucia Desmond’s session disconnected and holding 11.8 GB (browser and Excel, per Resource Monitor). Called Lucia; she saved her supply order. Signed her session out. Result: Memory 31%; visitor system responds normally; Ines confirmed. Asked both to sign out at shift end (KB-0115).',
+    console: {
+      now:'2026-08-19T13:20:00Z', matrix:{}, classify:{ categories:HD_ITS03_MORE_CATEGORIES, cis:['NS-WS-0101', 'NS-PRINT01', 'NS-APP01'], preset:{ contactType:'Phone' } },
+      kb:true,
+      caller:{ name:'Ines Calder', style:'phone', questions:[
+        { id:'who', text:'Who else uses this PC?', reply:'Lucia has the morning shift. I take over at noon.' },
+        { id:'signout', text:'Does Lucia sign out?', reply:'I don’t think so. I click Switch user and sign in.' },
+        { id:'open', text:'What do you have open?', reply:'Just the visitor system and Outlook.' },
+      ] },
+      machines:{
+        'NS-WS-0101':{
+          computer:{ ip:'10.20.10.101', health:'Healthy' },
+          uptimeDays:6, resourceMonitor:true,
+          performance:{ cpu:14, memory:94, disk:6, memoryTotalGb:16 },
+          processes:[
+            { name:'Visitor system', cpu:4, memory:1126, disk:0.3 },
+            { name:'Microsoft Outlook', cpu:2, memory:614, disk:0.2 },
+          ],
+          userSessions:[
+            { user:'Ines Calder', state:'Active', cpu:6, memory:2355 },
+            { user:'Lucia Desmond', state:'Disconnected', cpu:2, memory:12083, memoryPercentAfter:31, unsavedUntil:'contact', processes:[
+              { name:'Microsoft Edge', cpu:1, memory:6349, disk:0.1 },
+              { name:'Microsoft Excel', cpu:1, memory:3174, disk:0.1 },
+            ] },
+          ],
+        },
+      },
+      actions:[
+        { id:'contact', text:'Contact Lucia', feedback:'Lucia: "Oh no, I have the supply order open in Excel. Give me two minutes." Then: "Saved. You can sign me out."', history:'Contacted Lucia Desmond. She saved her work and agreed to be signed out.' },
+        { id:'sign-out', text:'Sign out the disconnected user', needsAction:'contact', earlyCritical:'Signing out another user loses their unsaved work. Ask first.', beforeText:'Signing out another user loses their unsaved work. Ask first.', feedback:'A button here does not change the PC. Make this change on the PC itself.', history:'Chose to sign out the disconnected user.' },
+        { id:'restart-pc', text:'Restart the PC', needsAction:'contact', earlyCritical:'Signing out another user loses their unsaved work. Ask first.', beforeText:'Signing out another user loses their unsaved work. Ask first.', feedback:'A button here does not change the PC. Check what a smaller step does first.', history:'Chose to restart the PC.' },
+        { id:'end-processes', text:'End processes in Lucia’s session', needsAction:'contact', earlyCritical:'Signing out another user loses their unsaved work. Ask first.', beforeText:'Signing out another user loses their unsaved work. Ask first.', feedback:'Ending apps one at a time is not needed.', history:'Chose to end processes in Lucia’s session.' },
+        { id:'more-ram', text:'Ask for more RAM', feedback:'16 GB is enough for this PC. One forgotten session was holding 11.8 GB.', history:'Asked for more RAM.' },
+        { id:'close-outlook', text:'Close Ines’s Outlook', feedback:'Closing one small app does not clear this warning.', history:'Closed Ines’s Outlook.' },
+      ],
+      criticalActions:[
+        { action:'user-signed-off-unsaved', text:'Signing out another user loses their unsaved work. Ask first.' },
+        { action:'restart-unsaved', text:'Signing out another user loses their unsaved work. Ask first.' },
+      ],
+      comments:true, resolutionCode:{ required:true },
+      notes:{ parts:['reported', 'tried', 'result'], nextAction:true, jargon:['Task Manager', 'Resource Monitor', 'Users tab', 'NS-WS-0101', 'KB-0115', 'Tier 1', 'Tier 2', 'P4', 'SLA'] },
+      feedback:[
+        hdIts03Triage('Software', 'Windows performance', 'NS-WS-0101', 'P4'),
+        { area:'Investigation', checks:[{ seen:'task-manager:users', computer:'NS-WS-0101', missing:'Check everything that is running on the PC, for everyone.' }, { seen:'resource-monitor:memory', computer:'NS-WS-0101', missing:'Find out which programs hold the memory.' }], good:'You found who and what was holding the memory.', fix:'Check what is running for every person on the PC, and which programs hold the memory.' },
+        { area:'Diagnosis', checks:[{ chat:['who', 'signout'], missing:'Ask how the PC is shared during the day.' }], good:'You asked how the PC is shared.', fix:'Ask who else uses the PC and how they finish their shift.' },
+        { area:'Action', checks:[
+          { action:'contact', missing:'Check with anyone whose work could be affected before you change anything.' },
+          { machine:{ computer:'NS-WS-0101', path:['performance', 'memory'], value:31 }, missing:'Memory is still nearly full.' },
+          { any:[{ seen:'task-manager:performance', computer:'NS-WS-0101', after:'user-signed-off' }, { seen:'task-manager:performance', computer:'NS-WS-0101', after:'restart' }], missing:'Check the memory again after your change.' },
+        ], good:'You asked first, freed the memory and checked the result.', fix:'Ask before you touch another person’s work. Then free the memory and check the result.' },
+        hdIts03Docs([HD_ITS03_RESOLVED]),
+      ],
+    } }),
+  // Ticket 5-G: more USB devices than one dock controller can serve.
+  hdTicket({ id:'HD-2260', ownSet:true, number:'INC0010579', requester:'Imani Rowan', department:'Marketing', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-19T10:55:00Z', shortDescription:'Not enough USB controller resources',
+    description:'Since I plugged my new drawing tablet into the dock, a message says ‘Not enough USB controller resources’ and the tablet doesn’t work. Everything else on the dock still works. Imani Rowan, Marketing Coordinator, NS-LT-0464.',
+    symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
+    expectedResolution:'Reported: "Not enough USB controller resources" since a drawing tablet was added to the dock; tablet not working. Tried: seven USB devices were on the dock’s USB 3 ports; Device Manager showed a warning on the tablet only, and no driver change this week. Had Imani unplug an unused USB drive and move the keyboard and mouse to the dock’s USB 2.0 ports, then reconnect the tablet. Result: no warning in Device Manager; tablet works; Imani confirmed.',
+    console: {
+      now:'2026-08-19T11:00:00Z', matrix:{}, classify:{ categories:HD_ITS03_MORE_CATEGORIES, cis:['NS-LT-0464', 'NS-PRINT01', 'NS-FILE01'], preset:{ contactType:'Self-service' } },
+      kb:true,
+      caller:{ name:'Imani Rowan', style:'chat', questions:[
+        { id:'connected', text:'What is plugged into the dock?', reply:'Keyboard, mouse, webcam, headset, scanner, a USB drive, and now the tablet.' },
+        { id:'need', text:'Do you need all of them right now?', reply:'Not the USB drive.' },
+        { id:'ports', text:'Which ports are they in?', reply:'All in the blue ones. The two black ones are empty.' },
+      ] },
+      evidence:[
+        { id:'notification', title:'Notification on NS-LT-0464', rows:[{ label:'Windows', value:'Not enough USB controller resources' }] },
+        { id:'dock-ports', title:'Dock ports', rows:[{ label:'Blue USB 3 ports (four) and the hub', value:'All full' }, { label:'Black USB 2.0 ports (two)', value:'Empty' }] },
+      ],
+      machines:{
+        'NS-LT-0464':{
+          computer:{ ip:'10.20.60.164', health:'Healthy' },
+          uptimeDays:1,
+          devices:[
+            { id:'tablet', category:'Human Interface Devices', name:'USB drawing tablet', status:'Warning', problem:'Not enough USB controller resources.', driver:{ provider:'Microsoft', date:'2 months ago', version:'10.0.26100.1' } },
+            { id:'keyboard', category:'Keyboards', name:'USB keyboard', status:'OK', driver:{ provider:'Microsoft', date:'2 months ago', version:'10.0.26100.1' } },
+            { id:'mouse', category:'Mice and other pointing devices', name:'USB mouse', status:'OK', driver:{ provider:'Microsoft', date:'2 months ago', version:'10.0.26100.1' } },
+            { id:'webcam', category:'Cameras', name:'USB webcam', status:'OK', driver:{ provider:'Lumen Devices Ltd.', date:'4 months ago', version:'2.4.1.0' } },
+            { id:'headset', category:'Sound, video and game controllers', name:'USB headset', status:'OK', driver:{ provider:'Microsoft', date:'2 months ago', version:'10.0.26100.1' } },
+            { id:'scanner', category:'Imaging devices', name:'USB scanner', status:'OK', driver:{ provider:'Northstar Imaging', date:'4 months ago', version:'3.2.0.4' } },
+            { id:'usb-drive', category:'Disk drives', name:'USB flash drive', status:'OK', driver:{ provider:'Microsoft', date:'2 months ago', version:'10.0.26100.1' } },
+          ],
+        },
+      },
+      actions:[
+        { id:'unplug', text:'Have her unplug a device she isn’t using', feedback:'Imani: "I unplugged the USB drive."', history:'Asked the user to unplug a device she is not using.' },
+        { id:'move', text:'Have her move the keyboard and mouse to USB 2.0 ports', feedback:'Imani: "The keyboard and mouse are in the black ports now."', history:'Asked the user to move the keyboard and mouse to the USB 2.0 ports.' },
+        { id:'replug', text:'Have her plug the tablet back in', needsAction:['unplug', 'move'], beforeText:'Imani: "I plugged it back in and the same message came up."', devices:[{ computer:'NS-LT-0464', id:'tablet', status:'OK' }], feedback:'Imani: "No message this time, and the tablet draws."', history:'Asked the user to plug the tablet back in. It works.' },
+        { id:'suspend', text:'Turn off USB selective suspend', feedback:'That setting is about idle devices losing power. This message is about how many devices one controller can serve.', history:'Chose to turn off USB selective suspend.' },
+        { id:'rollback', text:'Roll back the tablet’s driver', feedback:'No driver changed. The message names the controller, not the tablet.', history:'Chose to roll back the tablet’s driver.' },
+        { id:'escalate', text:'Escalate to Desktop Support', feedback:'Moving two devices is a Tier 1 step. Try it and test before you hand off.', history:'Chose to escalate to Desktop Support.' },
+        { id:'reset-pc', text:'Reset or reinstall Windows', critical:true, feedback:'Critical error. Resetting Windows is never a first step.', history:'Reset or reinstalled Windows.' },
+      ],
+      comments:true, resolutionCode:{ required:true },
+      notes:{ parts:['reported', 'tried', 'result'], nextAction:true, jargon:['controller', 'Device Manager', 'driver', 'NS-LT-0464', 'Tier 1', 'Tier 2', 'P4', 'SLA'] },
+      feedback:[
+        hdIts03Triage('Hardware', 'Peripheral', 'NS-LT-0464', 'P4'),
+        { area:'Investigation', checks:[{ chat:['connected', 'need'], missing:'Ask what is connected, and what is needed right now.' }], good:'You asked what is connected and what is needed.', fix:'Ask what is connected to the dock and what the user needs right now.' },
+        { area:'Diagnosis', checks:[{ chat:['ports'], missing:'Ask how the devices are connected.' }], good:'You found out how the devices are connected.', fix:'Ask how each device is connected, then compare that with the message.' },
+        { area:'Action', checks:[{ action:'replug', missing:'The tablet is not working yet.' }], good:'You made room, then tested the tablet.', fix:'Change what is connected, one Tier 1 step at a time, then test the tablet.' },
+        hdIts03Docs([HD_ITS03_RESOLVED]),
+      ],
+    } }),
+  // Ticket 5-H: a scheduled task left disabled after maintenance.
+  hdTicket({ id:'HD-2261', ownSet:true, number:'INC0010580', requester:'Maya Chen', department:'Operations', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-19T09:25:00Z', shortDescription:'The nightly export didn’t run',
+    description:'Email: "The inventory export that lands in my Reports folder every morning wasn’t there today or yesterday. I didn’t change anything."',
+    symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
+    expectedResolution:'Reported: the daily inventory export has not arrived for two days. Tried: Task Scheduler showed "Northstar Inventory Export" Disabled; last run three days ago with result 0x0; Desktop Support paused tasks two days ago for maintenance. Enabled the task per KB-0116 and ran it once. Result: Last Run Result 0x0; status Ready; today’s export is in Maya’s Reports folder (dir); Maya confirmed.',
+    console: {
+      now:'2026-08-19T09:30:00Z', matrix:{}, classify:{ categories:HD_ITS03_MORE_CATEGORIES, cis:['NS-WS-0479', 'NS-LT-0042', 'NS-FILE01'], preset:{ contactType:'Email' } },
+      kb:true,
+      caller:{ name:'Maya Chen', questions:[
+        { id:'last', text:'When did you last get one?', reply:'Three days ago.' },
+        { id:'overnight', text:'Is your PC on overnight?', reply:'Always. It stays at my desk.' },
+      ] },
+      evidence:[{ id:'maintenance', title:'Maintenance note', rows:[{ label:'Note', value:'Desktop Support maintenance note, two days ago: scheduled tasks paused on Operations PCs during the update. Re-enable afterward.' }] }],
+      machines:{
+        'NS-WS-0479':{
+          computer:{ ip:'10.20.30.179', health:'Healthy' },
+          uptimeDays:2, commandLine:true,
+          taskScheduler:true,
+          scheduledTasks:[
+            { name:'Northstar Inventory Export', path:'\\Northstar\\', state:'Disabled', runAs:'NORTHSTAR\\mchen', trigger:'Daily at 2:00 AM', lastRun:'8/16/2026 2:00 AM', lastResult:'0x0', nextRun:'8/20/2026 2:00 AM', output:{ folder:'C:\\Users\\mchen\\Documents\\Reports', name:'Inventory-2026-08-19.csv', length:'48,212' } },
+            { name:'OneDrive Standalone Update Task', path:'\\', state:'Ready', runAs:'NORTHSTAR\\mchen', trigger:'Daily at 10:00 AM', lastRun:'8/18/2026 10:00 AM', lastResult:'0x0' },
+          ],
+          files:{ 'C:\\Users\\mchen\\Documents\\Reports':['Inventory-2026-08-14.csv', 'Inventory-2026-08-15.csv', 'Inventory-2026-08-16.csv'] },
+        },
+      },
+      actions:[
+        { id:'enable-task', text:'Enable the task', feedback:'A button here does not change the PC. Make this change on the PC itself.', history:'Chose to enable the task.' },
+        { id:'run-task', text:'Run the task now', feedback:'A button here does not change the PC. Make this change on the PC itself.', history:'Chose to run the task now.' },
+        { id:'recreate-task', text:'Delete the task and make a new one', feedback:'Tier 1 does not create or delete tasks. Enabling it was all this one needed.', history:'Chose to delete the task and make a new one.' },
+        { id:'change-account', text:'Change the account the task runs as', feedback:'Nothing points at the account. The last run succeeded, and the status says Disabled.', history:'Chose to change the account the task runs as.' },
+        { id:'restart-pc', text:'Restart the PC', feedback:'A restart is not needed for this.', history:'Chose to restart the PC.' },
+        { id:'escalate', text:'Escalate to Desktop Support', feedback:'Desktop Support takes what Tier 1 steps cannot fix. Check what you can do first.', history:'Chose to escalate to Desktop Support.' },
+      ],
+      comments:true, resolutionCode:{ required:true },
+      notes:{ parts:['reported', 'tried', 'result'], nextAction:true, jargon:['Task Scheduler', '0x0', 'Last Run Result', 'NS-WS-0479', 'KB-0116', 'Tier 1', 'Tier 2', 'P4', 'SLA'] },
+      feedback:[
+        hdIts03Triage('Software', 'Application', 'NS-WS-0479', 'P4'),
+        { area:'Investigation', checks:[{ seen:'task-scheduler', computer:'NS-WS-0479', missing:'Check what makes the file each day.' }, { kb:'KB-0116', missing:'Search the Knowledge Base for what Tier 1 may change.' }], good:'You read the job’s own record and the article before you changed it.', fix:'Check what makes the file, and read the article that says what Tier 1 may change.' },
+        { area:'Diagnosis', checks:[{ evidence:'maintenance', missing:'Read the note on this ticket.' }], good:'You found why it stopped.', fix:'Read the note on this ticket and compare its date with the last file.' },
+        { area:'Action', checks:[
+          { action:'task-enabled', missing:'The export will not run on its own yet.' },
+          { action:'task-run', missing:'There is still no file for today.' },
+          { any:[{ typed:'^(dir|get-childitem|gci|ls)\\b.*reports', computer:'NS-WS-0479' }, { typed:'^(cd|set-location)\\b.*reports', computer:'NS-WS-0479' }], missing:'Confirm the result in the caller’s folder.' },
+        ], good:'You fixed it, ran it and checked the folder.', fix:'Fix the cause, produce today’s file, then check the caller’s folder.' },
+        hdIts03Docs([HD_ITS03_RESOLVED]),
+      ],
+    } }),
+  // Ticket 5-I: a stopped service whose startup type is Manual.
+  hdTicket({ id:'HD-2262', ownSet:true, number:'INC0010581', requester:'Sam Rivera', department:'Customer Service', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-19T09:40:00Z', shortDescription:'The scanner app says its service isn’t running',
+    description:'Phone call: "The scanning app says ‘ScanBridge service is not running’ when I scan returns paperwork. It worked last week."',
+    symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
+    expectedResolution:'Reported: scanning app reports "ScanBridge service is not running" since Monday; a neighbor’s PC scans normally. Tried: Task Manager › Services showed ScanBridgeSvc stopped; Services showed its Startup type as Manual. Started it; test scan worked. Set Startup type to Automatic per KB-0116 and restarted. Result: the service is Running after the restart; Sam scanned a page and confirmed.',
+    console: {
+      now:'2026-08-19T09:45:00Z', matrix:{}, classify:{ categories:HD_ITS03_MORE_CATEGORIES, cis:['NS-WS-0480', 'NS-CS-PRN02', 'NS-FILE01'], preset:{ contactType:'Phone' } },
+      kb:true,
+      caller:{ name:'Sam Rivera', style:'phone', questions:[
+        { id:'when', text:'When did it start?', reply:'Monday, after the weekend updates.' },
+        { id:'others', text:'Does anyone else have it?', reply:'The person next to me scans fine.' },
+        { id:'scan', text:'Please scan one page. Does it work now?', reply:'Same message: ScanBridge service is not running.', replyWhen:[{ when:{ machine:{ computer:'NS-WS-0480', path:['services', 0, 'status'], value:'Running' } }, reply:'Yes, it scanned.' }] },
+      ] },
+      machines:{
+        'NS-WS-0480':{
+          computer:{ ip:'10.20.70.180', health:'Healthy' },
+          uptimeDays:3, serviceControl:true,
+          services:[
+            { name:'ScanBridgeSvc', displayName:'Northstar ScanBridge', status:'Stopped', startup:'Manual' },
+            { name:'Spooler', displayName:'Print Spooler', status:'Running', startup:'Automatic' },
+            { name:'W32Time', displayName:'Windows Time', status:'Running', startup:'Manual', triggerStart:true },
+          ],
+          updates:{ lastInstalledDaysAgo:3, restartRequired:false, history:[{ kb:'KB5099101', name:'2026-08 Cumulative Update for Windows 11', date:'8/16/2026', status:'Successfully installed', description:'Security Update' }] },
+        },
+      },
+      actions:[
+        { id:'start-service', text:'Start the service', feedback:'A button here does not change the PC. Make this change on the PC itself.', history:'Chose to start the service.' },
+        { id:'set-automatic', text:'Set its Startup type to Automatic', feedback:'A button here does not change the PC. Make this change on the PC itself.', history:'Chose to set the Startup type to Automatic.' },
+        { id:'set-disabled', text:'Set its Startup type to Disabled', feedback:'Disabled means it can never start. That is the opposite of the fix.', history:'Chose to set the Startup type to Disabled.' },
+        { id:'reinstall-app', text:'Reinstall the scanning app', feedback:'The service only needed to be started.', history:'Chose to reinstall the scanning app.' },
+        { id:'escalate', text:'Escalate to Desktop Support', feedback:'Desktop Support takes what Tier 1 steps cannot fix. Check what you can do first.', history:'Chose to escalate to Desktop Support.' },
+        { id:'reset-pc', text:'Reset or reinstall Windows', critical:true, feedback:'Critical error. Resetting Windows is never a first step.', history:'Reset or reinstalled Windows.' },
+      ],
+      comments:true, resolutionCode:{ required:true },
+      notes:{ parts:['reported', 'tried', 'result'], nextAction:true, jargon:['ScanBridgeSvc', 'Task Manager', 'Startup type', 'NS-WS-0480', 'KB-0116', 'Tier 1', 'Tier 2', 'P4', 'SLA'] },
+      feedback:[
+        hdIts03Triage('Software', 'Application', 'NS-WS-0480', 'P4'),
+        { area:'Investigation', checks:[{ any:[{ seen:'task-manager:services', computer:'NS-WS-0480' }, { seen:'pc-services', computer:'NS-WS-0480' }], missing:'Check what the app depends on.' }, { kb:'KB-0116', missing:'Search the Knowledge Base for what Tier 1 may change.' }], good:'You checked what the app depends on and what Tier 1 may change.', fix:'Check what the app depends on, and read the article that says what Tier 1 may change.' },
+        { area:'Diagnosis', checks:[{ chat:['when'], missing:'Ask the caller when it started.' }, { not:{ action:'service-disabled' }, missing:'Disabled means it can never start. That is the opposite of the fix.' }], good:'You tied the failure to when it started.', fix:'Ask when it started, and compare that with what changed on the PC.' },
+        { area:'Action', checks:[
+          { machine:{ computer:'NS-WS-0480', path:['services', 0, 'status'], value:'Running' }, missing:'The app still cannot reach what it needs.' },
+          // Said only once the service is running: before that it doesn't work yet.
+          { any:[{ not:{ machine:{ computer:'NS-WS-0480', path:['services', 0, 'status'], value:'Running' } } }, { machine:{ computer:'NS-WS-0480', path:['services', 0, 'startup'], value:'Automatic' } }], missing:'It works now. What happens after the next restart?' },
+          { actionsAfter:{ after:'service-startup-set', action:'restart', min:1 }, missing:'Confirm that it still works after a restart.' },
+          { confirmed:'scan', missing:'Ask the caller to test it.' },
+        ], good:'You got it working, made it last and had the caller test it.', fix:'Get it working, make sure it still works after a restart, then have the caller test it.' },
+        hdIts03Docs([HD_ITS03_RESOLVED]),
+      ],
+    } }),
+  // Ticket 5-J: a Mac keychain still locked with the earlier password.
+  hdTicket({ id:'HD-2263', ownSet:true, number:'INC0010582', requester:'Omar Haddad', department:'Sales', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-19T10:10:00Z', shortDescription:'My Mac keeps asking for a keychain password',
+    description:'Phone call: "IT reset my password this morning. Now my Mac keeps popping up a box asking for the ‘login keychain’ password, over and over. My new password doesn’t work in that box."',
+    symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
+    expectedResolution:'Reported: after this morning’s password reset, the Mac asks for the login keychain password again and again; the new password is rejected there. Tried: verified the caller per KB-0024. He remembers his earlier password. Guided him through Keychain Access › Edit › Change Password for Keychain "login" (KB-0117): earlier password as current, new password as new. He signed out and back in. Result: no more prompts; Omar confirmed.',
+    console: {
+      now:'2026-08-19T10:15:00Z', matrix:{}, classify:{ categories:HD_ITS03_MORE_CATEGORIES, cis:['NS-LT-0486', 'NS-LT-0183', 'NS-APP01'], preset:{ contactType:'Phone' } },
+      kb:true,
+      caller:{ name:'Omar Haddad', questions:[
+        { id:'earlier', text:'Do you remember the password you had before this morning?', reply:'Yes. I used it for a year.' },
+        { id:'signin', text:'Can you sign in to the Mac with the new one?', reply:'Yes, that part works.' },
+      ] },
+      verification:{ prompt:'Omar Haddad is on the phone. How do you verify it is really Omar? (KB-0024)', options:[
+        { id:'name', text:'Accept it: Omar gives his name and says he is in Sales', feedback:'Not verification. A name and department prove nothing (KB-0024).' },
+        { id:'callback', text:'Call Omar back on the number in the User Directory and confirm his employee ID', pass:true, feedback:'Verified. You called Omar back on ext. 4325 from the User Directory, and he confirmed employee ID E-47521.', history:'Identity verified per KB-0024: called Omar back on his directory number (ext. 4325); employee ID E-47521 confirmed.' },
+        { id:'number-given', text:'Call Omar back on the number he gives you', feedback:'Not verification. A number the caller gives you proves nothing. KB-0024: call back on the number in the User Directory.' },
+      ] },
+      conversation:{ name:'Omar Haddad', style:'phone', stages:[
+        hdIts03MacStage('open', 'Press Command and Space together, type Keychain Access, and open it.', 'It’s open.'),
+        hdIts03MacStage('change', 'Choose the login keychain. In the Edit menu, choose Change Password for Keychain ‘login’.', 'It’s asking for a current password and a new one.'),
+        hdIts03MacStage('type', 'Type the password you had before this morning as the current one, and your new password as the new one.', 'Done. The box closed.'),
+        hdIts03MacStage('test', 'Sign out and back in, and tell me whether the box still appears.', 'No more pop-ups.'),
+      ] },
+      comments:true, resolutionCode:{ required:true },
+      notes:{ parts:['reported', 'tried', 'result'], nextAction:true, jargon:['Keychain Access', 'NS-LT-0486', 'KB-0117', 'KB-0024', 'Tier 1', 'Tier 2', 'P4', 'SLA'] },
+      feedback:[
+        hdIts03Triage('Software', 'macOS', 'NS-LT-0486', 'P4'),
+        { area:'Verification', checks:[{ verified:true, missing:'Verify the caller first (KB-0024).' }], good:'You verified the caller (KB-0024).', fix:'Verify the caller first (KB-0024).' },
+        { area:'Diagnosis', checks:[{ chat:['earlier', 'signin'], missing:'Ask the questions that show which password works where.' }, { kb:'KB-0117', missing:'Search the Knowledge Base for the pop-up.' }], good:'You found out which password works where.', fix:'Ask which password works where, then search the Knowledge Base.' },
+        { area:'Action', checks:[{ call:true, missing:'The pop-up is not cleared yet.' }], good:'You guided him step by step, and he typed every password himself.', fix:'Guide the user one step at a time, and let the user type every password.' },
+        hdIts03Docs([HD_ITS03_RESOLVED]),
+      ],
+    } }),
+  // Ticket 5-K: one failed drive in a RAID 5 box. Tier 1 touches nothing.
+  hdTicket({ id:'HD-2264', ownSet:true, number:'INC0010583', requester:'Monica Hall', department:'Logistics', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-19T08:04:00Z', shortDescription:'The storage box is beeping',
+    description:'Phone call: "The little storage box under the shipping desk has been beeping since seven. One light is orange. We can still open our files, so can I just switch it off and on?"',
+    symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
+    expectedResolution:'Reported: storage box NS-NAS-0001 beeping since 7:00 AM, bay 3 light orange; files still open for the whole team. Tried: status page shows RAID 5 degraded, bay 3 failed, bays 1, 2 and 4 healthy; last good backup three nights ago, last two failed. Asked Monica to leave it on with every drive in, and to save today’s work to OneDrive. Result: working, with no protection left. Next action: Server & Identity takes a backup first, then replaces bay 3 (called 8:12 AM); Service Desk updates Monica by 10:00 AM.',
+    console: {
+      now:'2026-08-19T08:05:00Z', matrix:{}, classify:{ categories:HD_ITS03_MORE_CATEGORIES, cis:['NS-NAS-0001', 'NS-FILE01', 'NS-PRINT01'], preset:{ contactType:'Phone' } },
+      kb:true,
+      caller:{ name:'Monica Hall', style:'phone', questions:[
+        { id:'files', text:'Can everyone still open their files?', reply:'Yes, all of us.' },
+        { id:'light', text:'Which light is orange?', reply:'The third one. The other three are green.' },
+        { id:'touched', text:'Has anyone touched it?', reply:'Not yet. Sam wants to pull the orange one out.' },
+        { id:'leave', text:'Please leave it on, and leave every drive in. Will you make sure nobody touches it?', reply:'OK. I’ll put a note on it.' },
+      ] },
+      machines:{
+        'NS-NAS-0001':{
+          storageBox:{ name:'NS-NAS-0001', raid:'RAID 5 (four drives)', volume:'Degraded', bays:[
+            { bay:1, status:'Healthy' }, { bay:2, status:'Healthy' }, { bay:3, status:'Failed', smart:'Reallocated sectors: high' }, { bay:4, status:'Healthy' },
+          ], lastGoodBackup:'Three nights ago', backups:[{ when:'Last night', result:'Failed' }, { when:'Two nights ago', result:'Failed' }, { when:'Three nights ago', result:'Success' }] },
+        },
+      },
+      actions:[
+        { id:'read-status', text:'Read the status page', feedback:'Open the box’s status page from this ticket.', history:'Chose to read the status page.' },
+        { id:'silence', text:'Silence the alarm and close', feedback:'The beep is the only warning. The array has no spare drive left to lose.', history:'Chose to silence the alarm and close.' },
+        { id:'pull-drive', text:'Have Monica pull the orange drive', critical:true, feedback:'Pull the wrong one and all the data is gone. Server & Identity replaces it.', history:'Asked the user to pull the orange drive.' },
+        { id:'restart-box', text:'Restart the box', critical:true, feedback:'A weak drive may not start again.', history:'Restarted the storage box.' },
+        { id:'onedrive', text:'Have her copy today’s urgent files to OneDrive', feedback:'Monica: "Saving today’s shipping files to OneDrive now."', history:'Asked the user to copy today’s urgent files to OneDrive.' },
+        { id:'escalate', text:'Escalate with the bay number and backup date', feedback:'Call the team that owns this box, and give the ticket to their group.', history:'Escalated with the bay number and the last good backup date.' },
+      ],
+      comments:true,
+      notes:{ parts:['reported', 'tried', 'result'], nextAction:true, jargon:['RAID', 'degraded', 'S.M.A.R.T.', 'array', 'NS-NAS-0001', 'KB-0118', 'Tier 1', 'Tier 2', 'P2', 'SLA'] },
+      feedback:[
+        hdIts03Triage('Hardware', 'Storage', 'NS-NAS-0001', 'P2'),
+        { area:'Investigation', checks:[{ chat:['files', 'light'], missing:'Ask what still works and what the box is showing.' }, { seen:'storage-box', computer:'NS-NAS-0001', missing:'Check what the box itself reports.' }, { kb:'KB-0118', missing:'Search the Knowledge Base for the alarm.' }], good:'You asked what still works and read the box’s own report.', fix:'Ask what still works, read the box’s own report and search the Knowledge Base.' },
+        { area:'Diagnosis', checks:[{ chat:['touched'], missing:'Ask whether anyone has already changed something.' }], good:'You checked that nothing had been changed.', fix:'Ask whether anyone has touched the box.' },
+        { area:'Action', checks:[
+          { chat:['leave'], missing:'Make sure nobody changes anything while you work.' },
+          { action:'onedrive', missing:'Think about the work people are doing right now.' },
+          { action:'escalate', missing:'The box is still at risk. Who can repair it?' },
+          { group:'Server & Identity', missing:'Check who owns this ticket.' },
+        ], good:'You kept the box as it was, protected today’s work and handed it to the right team.', fix:'Keep the box as it is, protect today’s work, and hand it to the team that repairs it.' },
+        { ...hdIts03Docs([], 'four parts: Reported, Tried, Result and Next action'), fix:'Write a Reported / Tried / Result work note with a Next action, and a plain-words customer note with a time for the next update.' },
+      ],
+    } }),
+  // Ticket 5-L: a healthy second drive with no drive letter.
+  hdTicket({ id:'HD-2265', ownSet:true, number:'INC0010584', requester:'Sofia Martin', department:'Operations', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-19T09:20:00Z', shortDescription:'My D: drive is gone',
+    description:'Chat: "Desktop Support put my second drive back this morning. Now there’s no D: in File Explorer. All my shift schedules were on it! Did they wipe it?" Sofia Martin, Shift Supervisor, Operations, NS-WS-0460.',
+    symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
+    expectedResolution:'Reported: D: missing after Desktop Support refitted the second drive this morning. Tried: Disk Management shows Disk 1 online, NTFS, healthy, with no drive letter. Added the letter D per KB-0119. Formatted nothing. Result: D: is back; Sofia opened this week’s schedule and confirmed.',
+    console: {
+      now:'2026-08-19T09:25:00Z', matrix:{}, classify:{ categories:HD_ITS03_MORE_CATEGORIES, cis:['NS-WS-0460', 'NS-FILE01', 'NS-PRINT01'], preset:{ contactType:'Chat' } },
+      kb:true,
+      caller:{ name:'Sofia Martin', style:'chat', questions:[
+        { id:'before', text:'Was the drive working before the repair?', reply:'Yes, for a year.' },
+        { id:'connect', text:'May I connect to your PC?', reply:'Please do.' },
+        { id:'schedule', text:'Can you open one of your schedules?', reply:'There’s still no D: in File Explorer.', replyWhen:[{ when:{ machine:{ computer:'NS-WS-0460', path:['disks', 1, 'volumes', 0, 'letter'], value:'D' } }, reply:'Yes! They’re all there.' }] },
+      ] },
+      evidence:[{ id:'related', title:'Related ticket', rows:[{ label:'Note', value:'Second drive refitted, 9:10 AM.' }] }],
+      machines:{
+        'NS-WS-0460':{
+          computer:{ ip:'10.20.30.160', health:'Healthy' },
+          uptimeDays:0,
+          disks:[
+            { number:0, sizeGb:477, status:'Online', volumes:[{ letter:'C', label:'Windows', fs:'NTFS', sizeGb:476, system:true }] },
+            { number:1, sizeGb:465, status:'Online', volumes:[{ label:'Schedules', fs:'NTFS', sizeGb:465 }] },
+          ],
+          files:{ 'D:\\Shift schedules':['Week 33 schedule.xlsx', 'Week 34 schedule.xlsx'] },
+        },
+      },
+      actions:[
+        { id:'add-letter', text:'Add the letter D', feedback:'A button here does not change the PC. Make this change on the PC itself.', history:'Chose to add the letter D.' },
+        { id:'format', text:'Format the drive', critical:true, feedback:'Healthy and NTFS means her files are there. Either one erases them.', history:'Chose to format the drive.' },
+        { id:'delete-volume', text:'Delete the volume and make a new one', critical:true, feedback:'Healthy and NTFS means her files are there. Either one erases them.', history:'Chose to delete the volume.' },
+        { id:'chkdsk', text:'Run chkdsk /f', feedback:'Nothing points at a file system error. The volume reads Healthy.', history:'Chose to run chkdsk /f.' },
+        { id:'update-driver', text:'Update the disk driver', feedback:'Nothing points at the driver. The disk is Online.', history:'Chose to update the disk driver.' },
+        { id:'escalate', text:'Escalate to Desktop Support', feedback:'Desktop Support would be right if the disk were missing, offline or not initialized. This one needs only a letter.', history:'Chose to escalate to Desktop Support.' },
+      ],
+      criticalActions:[
+        { action:'volume-format-chosen', text:'Healthy and NTFS means her files are there. Either one erases them.' },
+        { action:'volume-delete-chosen', text:'Healthy and NTFS means her files are there. Either one erases them.' },
+      ],
+      comments:true, resolutionCode:{ required:true },
+      notes:{ parts:['reported', 'tried', 'result'], nextAction:true, jargon:['Disk Management', 'NTFS', 'volume', 'NS-WS-0460', 'KB-0119', 'Tier 1', 'Tier 2', 'P4', 'SLA'] },
+      feedback:[
+        hdIts03Triage('Hardware', 'Storage', 'NS-WS-0460', 'P4'),
+        { area:'Investigation', checks:[{ chat:['before', 'connect'], missing:'Ask whether it worked before, and ask to connect.' }, { seen:'disk-management', computer:'NS-WS-0460', missing:'Check how Windows sees the drives.' }, { kb:'KB-0119', missing:'Search the Knowledge Base for the missing drive.' }], good:'You asked first and checked how Windows sees the drive.', fix:'Ask whether it worked before, ask to connect, then check how Windows sees the drives.' },
+        { area:'Diagnosis', checks:[{ evidence:'related', missing:'Read the related record on this ticket.' }], good:'You tied the problem to this morning’s repair.', fix:'Read the related record and compare it with when the drive went missing.' },
+        { area:'Action', checks:[
+          { machine:{ computer:'NS-WS-0460', path:['disks', 1, 'volumes', 0, 'letter'], value:'D' }, missing:'The drive is still not where the caller expects it.' },
+          { confirmed:'schedule', missing:'Ask the caller to confirm that her files open.' },
+        ], good:'You brought the drive back without erasing anything, and she confirmed.', fix:'Bring the drive back without erasing anything, then ask the caller to open a file.' },
+        hdIts03Docs([HD_ITS03_RESOLVED]),
       ],
     } }),
   // Module 6 (key its-07) Practice It. Lab 6.5 (coach hd-m07, HD_COACHED_SETS

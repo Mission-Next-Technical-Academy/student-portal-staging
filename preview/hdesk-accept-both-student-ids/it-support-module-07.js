@@ -581,7 +581,7 @@ const ITS07_STEPS = [
   { num: '6.7', section: 'prove', icon: 'ri-award-line', labKey: ITS07_PROVE_KEY, target: 'its07-prove-it', short: 'Assessment Lab', title: 'Assessment Lab' },
 ];
 // The Prove It card's sentences before this page moved to the engine, word for word.
-// The Prove It stays open as it is today: it does not wait for Lab 6.5 or Lab 6.6.
+// The engine locks the Prove It until every Practice It lab is done or submitted (2026-12-26).
 const ITS07_PROVE_SUMMARY = 'Work a new ticket on your own in the IT Service Desk simulator: no coach, no hints, and no feedback before you submit. Set the ticket fields, ask the user what you need in the chat, check the user’s computer with the tool screens, fix what you can the approved way, decide what happens next, and write a key finding, a work note, and a reply to the user. You don’t need to type any command. Plan on about 20 minutes. Your instructor reviews your work.';
 
 // Module Home and the screens are the engine's; below Home, Module 6's labs

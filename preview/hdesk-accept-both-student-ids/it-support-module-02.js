@@ -1254,7 +1254,7 @@ const its02Learn = HdeskLearn.register({
     hardware: { data: ITS02_CHECKS.hardware, saved: ['hardwareCheckCompleted', 'hardwareCheckCompletedAt'], passTenths: ITS02_CHECK_PASS_TENTHS },
     aplus: { data: ITS02_CHECKS.aplus, saved: ['aplusCheckCompleted', 'aplusCheckCompletedAt'], passTenths: ITS02_CHECK_PASS_TENTHS },
   },
-  // Open, with no lock: whether the Prove It waits for the labs is not decided.
+  // The engine locks the Prove It until every Practice It lab is done or submitted (2026-12-26).
   prove: { labKey: ITS02_PROVE_KEY, prepLabKey: ITS02_LAB23_KEY, prepLabName: 'Lab 4.11', summary: ITS02_PROVE_SUMMARY, nextModule: 5, pendingText: 'Press Submit in the simulator when you finish the ticket.' },
   state: { id: ITS02_LAB_ID, load: its02Load, save: its02Save, get: () => its02State },
 });
