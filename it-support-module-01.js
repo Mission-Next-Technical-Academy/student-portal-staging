@@ -56,7 +56,7 @@ const ITS01_LESSONS = [
       { ul: [
         'Mission Next is a clock-hour program licensed by the Florida Commission for Independent Education (CIE). The time you spend in lessons, labs and live sessions is part of your official record.',
         'The course runs for 6 weeks, two modules a week, with live sessions and self-paced work in the LMS.',
-        'Every module follows the same rhythm: Learn It (three short lessons), Practice It (a coached lab, then practice tickets that aren’t graded) and Prove It (one graded ticket that your instructor reviews).',
+        'Every module follows the same rhythm: Learn It (short lessons), Practice It (a coached lab, then practice tickets that aren’t graded) and Prove It (one graded ticket that your instructor reviews).',
         'To finish the program, you complete all required assignments and projects, score at least 70% overall, attend at least 80% of live sessions, and pay all tuition and fees in full.',
         'Your instructor grades self-paced lab work and answers questions within 24 hours, not counting weekends and holidays. If you’re falling behind, tell your instructor early rather than letting it slide.',
         'No certification exam is required to finish the program.',
@@ -1113,7 +1113,7 @@ function its01Sources() {
  * tickets Lab 1.9 (their keys never change). */
 const ITS01_STEPS = [
   { num: 'Start Here', section: 'learn', icon: 'ri-compass-3-line', circle: 'ri-flag-line', start: 'start', target: 'its01-start', short: 'Program Orientation', title: 'Program Orientation' },
-  { num: '1.1', section: 'learn', icon: 'ri-book-open-line', reading: 1, target: 'its01-reading-1', short: 'The Help Desk Role', title: 'The Help Desk Role and Support Tiers' },
+  { num: '1.1', section: 'learn', icon: 'ri-book-open-line', reading: 1, target: 'its01-reading-1', short: 'Help Desk Role', title: 'The Help Desk Role and Support Tiers' },
   { num: '1.2', section: 'learn', icon: 'ri-book-open-line', reading: 2, target: 'its01-reading-2', short: 'The Troubleshooting Method', title: 'The Troubleshooting Method and Writing It Down' },
   { num: '1.3', section: 'learn', icon: 'ri-book-open-line', reading: 3, target: 'its01-reading-3', short: 'Verifying Callers', title: 'Verifying Callers and Using the Knowledge Base' },
   { num: '1.4', section: 'learn', icon: 'ri-book-open-line', reading: 4, target: 'its01-reading-4', short: 'Policies and Licenses', title: 'Policies, Licenses and Regulated Data' },

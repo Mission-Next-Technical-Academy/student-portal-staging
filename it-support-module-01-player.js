@@ -473,7 +473,7 @@ const ITS01_PLAYER = {
 const its01Kit = () => HdeskLearn.get('its-01').kit;
 
 // Labels only (not reading text): the strip under Start Here's rhythm item and the four finish tiles.
-const ITS01_RHYTHM = [['1 · Learn It', 'Three short lessons'], ['2 · Practice It', 'A coached lab, then practice tickets that aren’t graded'], ['3 · Prove It', 'One graded ticket that your instructor reviews']];
+const ITS01_RHYTHM = [['1 · Learn It', 'Short lessons'], ['2 · Practice It', 'A coached lab, then practice tickets that aren’t graded'], ['3 · Prove It', 'One graded ticket that your instructor reviews']];
 const ITS01_FINISH = [['ri-file-list-3-line', 'All assignments and projects'], ['ri-line-chart-line', '70% or more overall'], ['ri-video-line', '80% of live sessions'], ['ri-bank-card-line', 'Tuition and fees paid']];
 const ITS01_HELP_NAMES = ['Instructional support (Course content, labs, tickets, grades)', 'Technical support (Sign-in, pages, the simulator)', 'Administrative support (Enrollment, billing, records, ADA)'];
 const ITS01_CHAIN_NAMES = ['Your instructor (Step 1)', 'Program Director (Step 2)', 'On-Site Administrator (Step 3)', 'Florida CIE (Step 4)'];
