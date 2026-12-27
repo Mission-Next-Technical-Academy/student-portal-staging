@@ -5981,6 +5981,7 @@ function hdWinTaskTab(computerName, tab) {
   hdState.machineView = { ...hdMachineView(), computer:computerName, tab };
   hdWinOpened(computerName, 'pc-task-manager', tab);
   hdSave(); render();
+  hdFocusSoon(`[data-hd-win-tab="${tab}"]`);
 }
 function hdWinTaskSort(computerName, column) {
   if (!['cpu', 'memory', 'disk'].includes(column)) return;
