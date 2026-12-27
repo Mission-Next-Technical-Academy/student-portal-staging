@@ -1,0 +1,13 @@
+/* Module 5 (IT Help Desk, key its-03). The page's shell, Module Home, player
+ * and screens are the shared engine's (it-support-learn-engine.css, hdl-),
+ * and the reference table is Module 2's (its10-table). Here: what only
+ * Module 5's diagrams have, scoped with its03-: the red strip in the BitLocker
+ * diagram and the Tier 2 step on the repair ladder.
+ * Loaded after it-support-module-01.css and it-support-learn-engine.css. */
+
+/* BitLocker diagram: the "never" strip, outlined in red. */
+.its01-dg-box.its03-dg-warn { fill: #fef2f2; stroke: #dc2626; stroke-width: 2.5; }
+/* Repair ladder: the top step, Reset this PC, which Tier 2 decides. Its label
+   takes the engine's diagram label size (its01-dg-label). */
+.its01-dg-box.its03-dg-tier2 { fill: #fff7ed; stroke: var(--mn-signal-orange); stroke-width: 2.5; stroke-dasharray: 6 4; }
+.its01-dg-label.its03-dg-tier2-label { fill: var(--its-navy-deep); font-weight: 700; }
