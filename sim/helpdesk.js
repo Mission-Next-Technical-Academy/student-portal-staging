@@ -4505,7 +4505,9 @@ const HD_MACHINE_SCREENS = ['print-queue', 'printer-properties', 'device-manager
   // Excel's safe mode and COM add-ins (Module 12, key its-12).
   'office-excel',
   // Windows settings screens (Module 5, key its-03).
-  'power-options', 'explorer-options', 'time-language', 'accessibility', 'sound-panel', 'devices-printers', 'system-config'];
+  'power-options', 'explorer-options', 'time-language', 'accessibility', 'sound-panel', 'devices-printers', 'system-config',
+  // Windows admin tools (Module 5, key its-03).
+  'task-scheduler', 'resource-monitor', 'local-users', 'disk-management', 'storage-box'];
 function hdOwn(object, key) { return !!object && typeof object === 'object' && Object.prototype.hasOwnProperty.call(object, key); }
 function hdTicketMachineSpecs(ticket) {
   if (HD_PROVE || !ticket) return null;
@@ -4759,6 +4761,7 @@ function hdFeatureHelp(computer) {
   hdNetHelp(machine).forEach(line => lines.push(line));
   if (hdJoinState(machine)) lines.push(`Domain: Add-Computer -DomainName ${HD_ORG.domain} -OUPath "<OU>" [-Restart] (signs in with the provisioning account, KB-0097)`);
   if (hdPcServices(machine).length) lines.push('Services: Get-Service [-Name <name>], Start-Service -Name <name>');
+  if (hdWinHas(machine, 'command-line')) lines.push('Command line: hostname, whoami, winver, cd, dir, md, rmdir, robocopy, net use, net user, diskpart, format (add /? to any of them for help)');
   if (hdRemoteHasState(machine)) lines.push('Time and trust: w32tm /query /status, w32tm /resync, Test-ComputerSecureChannel, Get-Date, Get-WinEvent -LogName System -MaxEvents 20');
   return lines.length ? `\n${lines.join('\n')}` : '';
 }
@@ -4769,7 +4772,8 @@ function hdFeatureHelp(computer) {
 function hdMachineView() { return hdState.machineView && typeof hdState.machineView === 'object' ? hdState.machineView : {}; }
 function hdOpenMachineScreen(computerName, screen, extra) {
   if (!HD_MACHINE_SCREENS.includes(screen) || !hdFeatureMachine(computerName)) return;
-  hdState.selectedComputer = computerName;
+  // A storage box can have a status page without being a computer.
+  if (hdComputerByName(computerName)) hdState.selectedComputer = computerName;
   hdState.machineView = { computer:computerName, ...(extra || {}) };
   const item = extra && (extra.printer || extra.device) ? `:${extra.printer || extra.device}` : '';
   if (hdOwn(HD_WIN_SCREENS, screen)) hdWinOpened(computerName, screen, hdState.machineView.tab);
@@ -5258,20 +5262,52 @@ function hdPcServicesSeen(computerName, machine, rows, all) {
   keys.forEach(key => hdProveOpened(`${key}:${computerName}`, `Services${key === 'pc-services' ? '' : ` › ${key.slice(8)}`} · ${computerName}`));
 }
 // Starts a service; '' or an error line, as Start-Service prints.
+const HD_SERVICE_VIA = { powershell:'PowerShell', services:'Services', 'task-manager':'Task Manager › Services' };
 function hdPcServiceStartNow(computerName, machine, service, via) {
   if (service.status === 'Running') return '';
   if (/disabled/i.test(String(service.startup || ''))) return `Start-Service : Service '${service.displayName || service.name} (${service.name})' cannot be started due to the following error: Cannot start service ${service.name} on computer '.'.`;
   service.status = 'Running';
-  hdMachineAction(computerName, 'service-start', `started ${service.displayName || service.name} (${service.name}) from ${via === 'powershell' ? 'PowerShell' : 'Services'}`, { service:service.name, via });
+  hdMachineAction(computerName, 'service-start', `started ${service.displayName || service.name} (${service.name}) from ${HD_SERVICE_VIA[via] || 'Services'}`, { service:service.name, via });
   return '';
 }
-function hdPcServiceStart(computerName, serviceName) {
-  hdMachineChange(computerName, machine => {
+function hdPcServiceStart(computerName, serviceName, via) {
+  hdKeepFocus(() => hdMachineChange(computerName, machine => {
     const service = hdPcServices(machine).find(item => item.name === serviceName);
     if (!service || service.status === 'Running') return false;
-    hdPcServiceStartNow(computerName, machine, service, 'services');
+    hdPcServiceStartNow(computerName, machine, service, via || 'services');
     return undefined;
-  });
+  }));
+}
+// Stop and Startup type, only where serviceControl is on.
+function hdPcServiceStop(computerName, serviceName, via) {
+  hdKeepFocus(() => hdMachineChange(computerName, machine => {
+    const service = hdPcServices(machine).find(item => item.name === serviceName);
+    if (machine.serviceControl !== true || !service || service.status !== 'Running') return false;
+    service.status = 'Stopped';
+    hdMachineAction(computerName, 'service-stop', `stopped ${service.displayName || service.name} (${service.name}) from ${HD_SERVICE_VIA[via] || 'Services'}`, { service:service.name });
+    return undefined;
+  }));
+}
+const HD_STARTUP_TYPES = ['Automatic (Delayed Start)', 'Automatic', 'Manual', 'Disabled'];
+function hdPcServiceStartupSet(computerName, serviceName, elementId) {
+  const startup = hdFormValue(String(elementId));
+  if (!HD_STARTUP_TYPES.includes(startup)) return;
+  hdKeepFocus(() => hdMachineChange(computerName, machine => {
+    const service = hdPcServices(machine).find(item => item.name === serviceName);
+    if (machine.serviceControl !== true || !service || service.startup === startup) return false;
+    service.startup = startup;
+    // Disabled has its own id, so a ticket can mark it as a critical error.
+    hdMachineAction(computerName, startup === 'Disabled' ? 'service-disabled' : 'service-startup-set', `set ${service.displayName || service.name} (${service.name}) Startup type to ${startup} (Services)`, { service:service.name, startup });
+    return undefined;
+  }));
+}
+// Start (greyed while Disabled) or Stop, for Services and Task Manager.
+function hdPcServiceButton(computer, service, via, locked) {
+  const args = `'${hdJsArg(computer)}','${hdJsArg(service.name)}','${via}'`;
+  const label = hdEsc(service.displayName || service.name);
+  if (service.status === 'Running') return `<button type="button" class="btn btn-secondary btn-sm" data-hd-pc-service-stop="${hdEsc(service.name)}" aria-label="Stop: ${label}" ${locked} onclick="hdPcServiceStop(${args})">Stop</button>`;
+  const off = /disabled/i.test(String(service.startup || ''));
+  return `<button type="button" class="btn btn-primary btn-sm" data-hd-pc-service-start="${hdEsc(service.name)}" aria-label="Start: ${label}" ${off ? 'disabled' : locked} onclick="hdPcServiceStart(${args})">Start</button>`;
 }
 function hdPcServiceTable(rows) {
   return ['Status   Name               DisplayName', '------   ----               -----------', ...rows.map(service => `${String(service.status || 'Stopped').padEnd(8)} ${String(service.name).padEnd(18)} ${service.displayName || service.name}`)].join('\n');
@@ -5303,11 +5339,18 @@ VIEWS['helpdesk/pc-services'] = () => {
   const { computer, machine } = found; const n = `'${hdJsArg(computer.name)}'`;
   hdPcServicesSeen(computer.name, machine, services, true);
   const locked = hdProveLocked() ? 'disabled' : '';
-  const rows = services.map(service => {
+  const control = machine.serviceControl === true;
+  const rows = services.map((service, index) => {
     const startable = service.status !== 'Running' && !/disabled/i.test(String(service.startup || ''));
-    return `<tr data-hd-pc-service="${hdEsc(service.name)}" data-hd-service-status="${hdEsc(service.status || 'Stopped')}"><td><strong>${hdEsc(service.displayName || service.name)}</strong><small>${hdEsc(service.name)}</small></td><td>${hdBadge(service.status || 'Stopped', service.status === 'Running' ? 'ok' : 'warn')}</td><td>${hdEsc(service.startup || '')}</td><td>${startable ? `<button type="button" class="btn btn-primary btn-sm" data-hd-pc-service-start="${hdEsc(service.name)}" ${locked} onclick="hdPcServiceStart(${n},'${hdJsArg(service.name)}')">Start</button>` : ''}</td></tr>`;
+    const id = `hd-startup-type-${index}`;
+    const startup = control
+      ? `<select id="${id}" class="select" aria-label="Startup type: ${hdEsc(service.displayName || service.name)}" ${locked}>${hdSettingOptions(HD_STARTUP_TYPES, service.startup)}</select> <button type="button" class="btn btn-secondary btn-sm" data-hd-startup-apply="${hdEsc(service.name)}" aria-label="Apply Startup type: ${hdEsc(service.displayName || service.name)}" ${locked} onclick="hdPcServiceStartupSet(${n},'${hdJsArg(service.name)}','${id}')">Apply</button>`
+      : hdEsc(service.startup || '');
+    const action = control ? hdPcServiceButton(computer.name, service, 'services', locked)
+      : startable ? `<button type="button" class="btn btn-primary btn-sm" data-hd-pc-service-start="${hdEsc(service.name)}" ${locked} onclick="hdPcServiceStart(${n},'${hdJsArg(service.name)}')">Start</button>` : '';
+    return `<tr data-hd-pc-service="${hdEsc(service.name)}" data-hd-service-status="${hdEsc(service.status || 'Stopped')}"><td><strong>${hdEsc(service.displayName || service.name)}</strong><small>${hdEsc(service.name)}</small></td><td>${hdBadge(service.status || 'Stopped', service.status === 'Running' ? 'ok' : 'warn')}</td><td>${startup}</td><td>${action}</td></tr>`;
   }).join('');
-  return `${hdPageHeader('Services', computer.name, hdMachineBack(computer))}<div class="card" data-hd-pc-services="${hdEsc(computer.name)}"><div class="table-wrap"><table><thead><tr><th>Name</th><th>Status</th><th>Startup Type</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+  return `${hdPageHeader('Services', computer.name, hdMachineBack(computer))}<div class="card" data-hd-pc-services="${hdEsc(computer.name)}"${control ? ' data-hd-keep-focus' : ''}><div class="table-wrap"><table><thead><tr><th>Name</th><th>Status</th><th>Startup Type</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
 };
 
 // Windows Search's indexer, read from Outlook and from Settings.
@@ -5435,7 +5478,7 @@ VIEWS['helpdesk/settings-network'] = () => {
 function hdWinObject(machine, key) { const value = machine && machine[key]; return value && typeof value === 'object' && !Array.isArray(value) ? value : null; }
 // render() replaces the page: put keyboard focus back where it was.
 function hdKeepFocus(change) {
-  const controls = () => [...document.querySelectorAll('.hd-settings-view button, .hd-settings-view input, .hd-settings-view select')];
+  const controls = () => [...document.querySelectorAll('.hd-settings-view button, .hd-settings-view input, .hd-settings-view select, [data-hd-keep-focus] button, [data-hd-keep-focus] select')];
   const at = controls().indexOf(document.activeElement);
   change();
   if (at >= 0 && typeof requestAnimationFrame === 'function') requestAnimationFrame(() => { const list = controls(); const el = list[Math.min(at, list.length - 1)]; if (el) el.focus(); });
@@ -5676,6 +5719,688 @@ VIEWS['helpdesk/system-config'] = () => {
   return hdSettingPage('System Configuration', computer, `<div data-hd-system-config="${tab}">${hdSettingCard(hdSettingTabs('system-config', tab, n), body)}</div>`);
 };
 
+/* ---------- Windows admin tools (added 2026-12-27 for Module 5, key its-03) ----------
+ * Task Manager's Users and Services tabs, Task Scheduler, Resource Monitor,
+ * Local Users and Groups, Disk Management and a storage box's status page.
+ * The switches are listed above HD_WIN_SCREENS. Machine-state fields:
+ *   userSessions: [{ user, state:'Active' | 'Disconnected', cpu?, memory (MB),
+ *       processes?:[{ name, pid?, cpu?, memory, disk? }], memoryPercentAfter?,
+ *       unsavedUntil? }]   The Active session's processes are `processes`.
+ *     Sign off shows on every other session; memoryPercentAfter becomes
+ *     performance.memory once it ends. unsavedUntil: a ticket action id;
+ *     until that action is taken the session has unsaved work. Actions
+ *     user-signed-off | user-signed-off-unsaved { user }, restart-unsaved.
+ *   performance.memoryTotalGb?   shows "94% (15.0 of 16 GB)".
+ *   scheduledTasks: [{ name, path, state:'Ready' | 'Disabled', runAs, trigger,
+ *       lastRun, lastResult, nextRun?, runResult?, output?:{ folder, name,
+ *       length? } }]   Run records lastRun and runResult (default 0x0) and,
+ *     on 0x0, adds output to files. Actions task-run, task-enabled,
+ *     task-disabled { task }. Start-ScheduledTask and schtasks /Run do the
+ *     same. Tasks are never created or deleted here.
+ *   localUsers: [{ name, fullName?, description?, disabled?, groups?:[] }]
+ *   disks: [{ number, sizeGb, status:'Online' | 'Offline' | 'Not Initialized',
+ *       removable?, volumes:[{ letter?, label?, fs, sizeGb?, status?,
+ *       system? }] }]   removable: a USB drive (the only kind format erases).
+ *     Actions drive-letter-set { disk, letter, from }; Format and Delete
+ *     Volume record volume-format-chosen | volume-delete-chosen and erase
+ *     nothing, like Reset this PC. With disks or netDrives, the Windows
+ *     Desktop lists the drives File Explorer would show.
+ *   storageBox: { name?, raid, volume, bays:[{ bay, status, smart? }],
+ *       lastGoodBackup?, backups?:[{ when, result }] }   Read-only. A ticket
+ *     can name the box itself (no computer record): the ticket's computer card
+ *     opens this page.
+ * Seen keys: task-manager:users | services, task-scheduler,
+ * resource-monitor[:memory | :disk], local-users[:groups], disk-management,
+ * storage-box. */
+function hdSessionUnsaved(computerName, session) {
+  if (!session.unsavedUntil) return false;
+  // A graded shift keeps its actions in its own log.
+  if (HD_PROVE) return !((hdState.prove && hdState.prove.events) || []).some(event => event.type === 'action_taken' && event.value === session.unsavedUntil);
+  const ticket = hdMachineTicket(computerName);
+  return !(ticket && hdConsoleState(ticket).actions.some(action => action.id === session.unsavedUntil));
+}
+function hdSessionEnd(machine, session) {
+  machine.userSessions = machine.userSessions.filter(item => item !== session);
+  if (machine.performance && typeof session.memoryPercentAfter === 'number') machine.performance.memory = session.memoryPercentAfter;
+}
+// What Restart does for the switches above.
+function hdWinAdminRestart(computerName, machine) {
+  if (machine.serviceControl === true) hdPcServices(machine).forEach(service => {
+    const startup = String(service.startup || '');
+    service.status = /^automatic/i.test(startup) || (service.triggerStart === true && !/disabled/i.test(startup)) ? 'Running' : 'Stopped';
+  });
+  const others = hdWinList(machine, 'userSessions').filter(session => session.state !== 'Active');
+  if (others.length) {
+    const unsaved = others.filter(session => hdSessionUnsaved(computerName, session)).map(session => session.user);
+    others.forEach(session => hdSessionEnd(machine, session));
+    if (unsaved.length) hdMachineAction(computerName, 'restart-unsaved', `restarted while ${unsaved.join(', ')} had unsaved work`, { user:unsaved.join(', ') });
+  }
+  // The command line starts fresh: no DiskPart, back in the home folder.
+  if (machine.shell) machine.shell = {};
+}
+function hdWinSignOffUser(computerName, user) {
+  if (hdProveLocked()) return;
+  if (typeof confirm === 'function' && !confirm(`Are you sure you want to sign off ${user}? The user may lose unsaved data if you continue.`)) return;
+  hdMachineChange(computerName, machine => {
+    const session = hdWinList(machine, 'userSessions').find(item => item.user === user);
+    if (!session || session.state === 'Active') return false;
+    const unsaved = hdSessionUnsaved(computerName, session);
+    hdSessionEnd(machine, session);
+    hdMachineAction(computerName, unsaved ? 'user-signed-off-unsaved' : 'user-signed-off', `signed off ${user} (Task Manager › Users)`, { user });
+    return undefined;
+  });
+  // The row and its button are gone, so focus goes back to the tab.
+  hdFocusSoon('[data-hd-win-tab="users"]');
+}
+const hdGb = (mb) => `${(Number(mb || 0) / 1024).toFixed(1)} GB`;
+const hdTable = (attribute, heads, rows, empty) => `<div class="table-wrap"><table ${attribute}><thead><tr>${heads.map(head => `<th>${head}</th>`).join('')}</tr></thead><tbody>${rows || `<tr><td colspan="${heads.length}" class="muted">${empty}</td></tr>`}</tbody></table></div>`;
+function hdWinUsersTab(computer, machine, locked) {
+  const n = `'${hdJsArg(computer.name)}'`;
+  const rows = hdWinList(machine, 'userSessions').map(session => {
+    const active = session.state === 'Active';
+    const own = active && !Array.isArray(session.processes) ? hdWinList(machine, 'processes') : hdWinList(session, 'processes');
+    const signOff = active ? '' : `<button type="button" class="btn btn-secondary btn-sm" data-hd-sign-off="${hdEsc(session.user)}" aria-label="Sign Off: ${hdEsc(session.user)}" ${locked} onclick="hdWinSignOffUser(${n},'${hdJsArg(session.user)}')">Sign Off</button>`;
+    return `<tr data-hd-user="${hdEsc(session.user)}"><td><strong>${hdEsc(session.user)}</strong></td><td>${hdEsc(session.state || 'Active')}</td><td>${hdEsc(session.cpu || 0)}%</td><td>${hdEsc(hdGb(session.memory))}</td><td>${signOff}</td></tr>${own.map(p => `<tr data-hd-user-process="${hdEsc(session.user)}"><td style="padding-left:32px" class="muted">${hdEsc(p.name)}</td><td></td><td class="muted">${hdEsc(p.cpu || 0)}%</td><td class="muted">${hdEsc(p.memory || 0)} MB</td><td></td></tr>`).join('')}`;
+  }).join('');
+  return hdTable('data-hd-users', ['User', 'Status', 'CPU', 'Memory', ''], rows, 'No users are signed in.');
+}
+function hdWinServicesTab(computer, machine, locked) {
+  const rows = hdPcServices(machine).map((service, index) => `<tr data-hd-tm-service="${hdEsc(service.name)}" data-hd-service-status="${hdEsc(service.status || 'Stopped')}"><td>${hdEsc(service.name)}</td><td>${service.status === 'Running' ? hdEsc(service.pid || 1204 + index * 228) : ''}</td><td>${hdEsc(service.displayName || service.name)}</td><td>${hdEsc(service.status || 'Stopped')}</td><td>${machine.serviceControl === true ? hdPcServiceButton(computer.name, service, 'task-manager', locked) : ''}</td></tr>`).join('');
+  return `<p><button type="button" class="btn btn-secondary btn-sm" data-hd-open-services onclick="hdOpenMachineScreen('${hdJsArg(computer.name)}','pc-services')">Open Services</button></p>${hdTable('data-hd-tm-services', ['Name', 'PID', 'Description', 'Status', ''], rows, 'No services listed.')}`;
+}
+
+// Task Scheduler.
+function hdWinTasks(machine) { return hdWinList(machine, 'scheduledTasks').filter(task => task.name); }
+// Adds a file to a folder of the files list, once.
+function hdFolderAdd(machine, folder, file) {
+  machine.files = machine.files && typeof machine.files === 'object' ? machine.files : {};
+  const key = Object.keys(machine.files).find(item => hdWinPathKey(item) === hdWinPathKey(folder)) || folder;
+  const list = hdFolderFiles(machine.files[key]);
+  machine.files[key] = [...list.filter(item => item.name.toLowerCase() !== file.name.toLowerCase()), file];
+}
+// A folder's files as objects. A { name:'Quote-#.pdf', count:16 } entry is
+// that many numbered files.
+function hdFolderFiles(list) {
+  return (Array.isArray(list) ? list : []).map(item => (typeof item === 'string' ? { name:item } : item)).filter(item => item && item.name)
+    .flatMap(item => (Number(item.count) > 0 ? Array.from({ length:Number(item.count) }, (_, i) => ({ ...item, count:undefined, name:item.name.replace('#', String(i + 1)) })) : [item]));
+}
+// Runs a task now; false when it is Disabled. The screen, Start-ScheduledTask
+// and schtasks /Run all use this.
+function hdTaskRunNow(computerName, machine, task, via) {
+  if (task.state === 'Disabled') return false;
+  task.lastRun = hdRemoteShortTime(hdRemotePcNow(computerName, machine));
+  task.lastResult = String(task.runResult || '0x0');
+  const output = task.output;
+  if (task.lastResult === '0x0' && output && output.folder && output.name) hdFolderAdd(machine, output.folder, { name:output.name, length:output.length, modified:task.lastRun });
+  hdMachineAction(computerName, 'task-run', `ran the task "${task.name}" (${via})`, { task:task.name, result:task.lastResult });
+  return true;
+}
+function hdWinTaskDo(computerName, taskName, what) {
+  hdKeepFocus(() => hdMachineChange(computerName, machine => {
+    const task = hdWinTasks(machine).find(item => item.name === taskName);
+    if (machine.taskScheduler !== true || !task) return false;
+    if (what === 'run') return hdTaskRunNow(computerName, machine, task, 'Task Scheduler') ? undefined : false;
+    const state = what === 'enable' ? 'Ready' : 'Disabled';
+    if ((task.state === 'Disabled') === (state === 'Disabled')) return false;
+    task.state = state;
+    hdMachineAction(computerName, what === 'enable' ? 'task-enabled' : 'task-disabled', `${what}d the task "${task.name}" (Task Scheduler)`, { task:task.name });
+    return undefined;
+  }));
+}
+VIEWS['helpdesk/task-scheduler'] = () => {
+  const found = hdWinScreen('task-scheduler'); if (!found) return hdMachineMissing('Task Scheduler');
+  const { computer, machine } = found; const n = `'${hdJsArg(computer.name)}'`;
+  const locked = hdProveLocked() ? 'disabled' : '';
+  const rows = hdWinTasks(machine).map(task => {
+    const off = task.state === 'Disabled'; const t = `'${hdJsArg(task.name)}'`; const label = hdEsc(task.name);
+    const button = (what, text, disabled) => `<button type="button" class="btn btn-secondary btn-sm" data-hd-task-${what}="${label}" aria-label="${text}: ${label}" ${disabled} onclick="hdWinTaskDo(${n},${t},'${what}')">${text}</button>`;
+    const result = task.lastResult ? `${hdEsc(task.lastResult)}${task.lastResult === '0x0' ? ' <span class="muted">(The operation completed successfully.)</span>' : ''}` : '';
+    return `<tr data-hd-task="${label}"><td><strong>${label}</strong><small>${hdEsc(task.path || '\\')}</small></td><td data-hd-task-status>${hdEsc(task.state || 'Ready')}</td><td>${hdEsc(task.trigger || '')}</td><td>${off ? '' : hdEsc(task.nextRun || '')}</td><td>${hdEsc(task.lastRun || 'Never')}</td><td data-hd-task-result>${result}</td><td>${button('run', 'Run', off ? 'disabled' : locked)} ${off ? button('enable', 'Enable', locked) : button('disable', 'Disable', locked)}</td></tr>`;
+  }).join('');
+  return hdSettingPage('Task Scheduler', computer, `<div data-hd-task-scheduler>${hdSettingCard('<strong>Task Scheduler Library</strong>', hdTable('data-hd-tasks', ['Name', 'Status', 'Triggers', 'Next Run Time', 'Last Run Time', 'Last Run Result', ''], rows, 'No tasks.'))}</div>`);
+};
+
+// Resource Monitor: every session's processes, so the Active user's and the
+// others' are listed together.
+VIEWS['helpdesk/resource-monitor'] = () => {
+  const found = hdWinScreen('resource-monitor'); if (!found) return hdMachineMissing('Resource Monitor');
+  const { computer, machine } = found; const tab = hdWinTabOf('resource-monitor');
+  const all = [...hdWinList(machine, 'processes'), ...hdWinList(machine, 'userSessions').flatMap(session => hdWinList(session, 'processes'))]
+    .map((p, index) => ({ ...p, pid:p.pid || 2104 + index * 412 }));
+  const column = { cpu:'cpu', memory:'memory', disk:'disk' }[tab];
+  all.sort((a, b) => Number(b[column] || 0) - Number(a[column] || 0));
+  const value = { cpu:p => `${hdEsc(p.cpu || 0)}%`, memory:p => Math.round(Number(p.memory || 0) * 1024).toLocaleString('en-US'), disk:p => `${hdEsc(p.disk || 0)} MB/s` }[tab];
+  const head = { cpu:'CPU', memory:'Working Set (KB)', disk:'Disk' }[tab];
+  const perf = machine.performance && typeof machine.performance === 'object' ? machine.performance : {};
+  const summary = tab === 'memory' && perf.memory !== undefined ? `<p data-hd-resmon-used><strong>${hdEsc(perf.memory)}% Used Physical Memory</strong></p>` : '';
+  const rows = all.map(p => `<tr data-hd-resmon-process="${hdEsc(p.name)}"><td>${hdEsc(p.name)}</td><td>${hdEsc(p.pid)}</td><td>${value(p)}</td></tr>`).join('');
+  return hdSettingPage('Resource Monitor', computer, `<div data-hd-resource-monitor="${tab}">${hdSettingCard(hdSettingTabs('resource-monitor', tab, `'${hdJsArg(computer.name)}'`), `${summary}${hdTable('data-hd-resmon', ['Image', 'PID', head], rows, 'No processes listed.')}`)}</div>`);
+};
+
+// Local Users and Groups (read-only: Tier 1 doesn't change local accounts).
+function hdLocalUsers(machine) { return hdWinList(machine, 'localUsers').filter(user => user.name).slice().sort((a, b) => String(a.name).localeCompare(String(b.name))); }
+function hdLocalGroups(machine) {
+  const groups = new Map([['Administrators', []], ['Guests', []], ['Users', []]]);
+  hdLocalUsers(machine).forEach(user => (Array.isArray(user.groups) ? user.groups : []).forEach(group => groups.set(group, [...(groups.get(group) || []), user.name])));
+  return [...groups].sort((a, b) => a[0].localeCompare(b[0]));
+}
+VIEWS['helpdesk/local-users'] = () => {
+  const found = hdWinScreen('local-users'); if (!found) return hdMachineMissing('Local Users and Groups');
+  const { computer, machine } = found; const tab = hdWinTabOf('local-users');
+  const table = tab === 'groups'
+    ? hdTable('data-hd-local-groups', ['Name', 'Members'], hdLocalGroups(machine).map(([group, members]) => `<tr data-hd-local-group="${hdEsc(group)}"><td>${hdEsc(group)}</td><td>${hdEsc(members.join(', '))}</td></tr>`).join(''), 'No groups.')
+    : hdTable('data-hd-local-users', ['Name', 'Full Name', 'Description', 'Account'], hdLocalUsers(machine).map(user => `<tr data-hd-local-user="${hdEsc(user.name)}"><td>${hdEsc(user.name)}</td><td>${hdEsc(user.fullName || '')}</td><td>${hdEsc(user.description || '')}</td><td>${user.disabled ? 'Disabled' : 'Enabled'}</td></tr>`).join(''), 'No users.');
+  return hdSettingPage('Local Users and Groups', computer, `<div data-hd-local-users-screen="${tab}">${hdSettingCard(hdSettingTabs('local-users', tab, `'${hdJsArg(computer.name)}'`), table)}</div>`);
+};
+
+// Disk Management, diskpart and format share these.
+function hdDisks(machine) { return hdWinList(machine, 'disks'); }
+function hdVolumes(machine) { return hdDisks(machine).flatMap(disk => hdWinList(disk, 'volumes').map(volume => ({ disk, volume }))); }
+function hdNetDrives(machine) { return hdWinList(machine, 'netDrives').filter(drive => drive.letter && drive.path); }
+function hdDiskStatus(disk) { return disk.status || 'Online'; }
+// The volume with this letter on an online disk, or null.
+function hdVolumeAt(machine, letter) { return hdVolumes(machine).find(item => hdDiskStatus(item.disk) === 'Online' && String(item.volume.letter || '').toUpperCase() === letter) || null; }
+function hdFreeLetters(machine) {
+  const used = new Set([...hdVolumes(machine).map(item => item.volume.letter), ...hdNetDrives(machine).map(drive => drive.letter)].filter(Boolean).map(letter => String(letter).toUpperCase()));
+  return [...'DEFGHIJKLMNOPQRSTUVWXYZ'].filter(letter => !used.has(letter));
+}
+// Moves (or, with no new letter, drops) every folder on a drive letter.
+function hdDriveFiles(machine, from, to) {
+  if (!from || !machine.files) return;
+  Object.keys(machine.files).filter(key => hdWinPathKey(key) === `${from}:`.toLowerCase() || hdWinPathKey(key).startsWith(`${from}:\\`.toLowerCase())).forEach(key => {
+    if (to) machine.files[`${to}${key.slice(1)}`] = machine.files[key];
+    delete machine.files[key];
+  });
+}
+function hdDiskLetterSet(computerName, diskNumber, index) {
+  const letter = hdFormValue(`hd-letter-${diskNumber}-${index}`);
+  hdKeepFocus(() => hdMachineChange(computerName, machine => {
+    const disk = hdDisks(machine).find(item => item.number === diskNumber);
+    const volume = disk && hdWinList(disk, 'volumes')[index];
+    if (!volume || volume.system || hdDiskStatus(disk) !== 'Online' || !hdFreeLetters(machine).includes(letter)) return false;
+    const from = volume.letter || '';
+    hdDriveFiles(machine, from, letter);
+    volume.letter = letter;
+    hdMachineAction(computerName, 'drive-letter-set', `${from ? `changed drive ${from}: to ${letter}:` : `added the drive letter ${letter}:`} on Disk ${diskNumber} (Disk Management)`, { disk:diskNumber, letter, from });
+    return undefined;
+  }));
+}
+// Format and Delete Volume are recorded choices; nothing is erased.
+function hdDiskChoose(computerName, diskNumber, index, what) {
+  if (hdProveLocked() || !['format', 'delete'].includes(what)) return;
+  const machine = hdFeatureMachine(computerName);
+  const disk = hdDisks(machine).find(item => item.number === diskNumber);
+  const volume = disk && hdWinList(disk, 'volumes')[index]; if (!volume) return;
+  const name = volume.letter ? `${volume.letter}:` : `the volume on Disk ${diskNumber}`;
+  if (typeof confirm === 'function' && !confirm(what === 'format' ? `Formatting erases all data on ${name}. Format it?` : `Deleting erases all data on ${name}. Delete this volume?`)) return;
+  // The message is inside the change, so a view-only session never says it.
+  hdKeepFocus(() => hdMachineChange(computerName, () => {
+    hdMachineAction(computerName, `volume-${what}-chosen`, `chose ${what === 'format' ? 'Format' : 'Delete Volume'} on ${name} (Disk Management)`, { disk:diskNumber, letter:volume.letter || '' });
+    if (!HD_PROVE && typeof toast === 'function') toast('Recorded as your choice. This training shell never erases a disk.');
+  }));
+}
+VIEWS['helpdesk/disk-management'] = () => {
+  const found = hdWinScreen('disk-management'); if (!found) return hdMachineMissing('Disk Management');
+  const { computer, machine } = found; const n = `'${hdJsArg(computer.name)}'`;
+  const locked = hdProveLocked() ? 'disabled' : '';
+  const free = hdFreeLetters(machine);
+  const cards = hdDisks(machine).map(disk => {
+    const online = hdDiskStatus(disk) === 'Online';
+    const rows = hdWinList(disk, 'volumes').map((volume, index) => {
+      const id = `hd-letter-${disk.number}-${index}`; const name = volume.letter ? `${volume.letter}:` : 'no drive letter';
+      const what = `${volume.label || 'Volume'} (${name}) on Disk ${disk.number}`;
+      const choose = (kind, text) => `<button type="button" class="btn btn-ghost btn-sm" data-hd-volume-${kind} aria-label="${text}: ${hdEsc(what)}" ${locked} onclick="hdDiskChoose(${n},${Number(disk.number)},${index},'${kind}')">${text}…</button>`;
+      const actions = !online ? '' : volume.system ? '<span class="muted">System volume</span>'
+        : `<select id="${id}" class="select" aria-label="Drive letter for ${hdEsc(what)}" ${locked}>${hdSettingOptions(free, '')}</select> <button type="button" class="btn btn-secondary btn-sm" data-hd-letter-set="${Number(disk.number)}" aria-label="Change Drive Letter and Paths: ${hdEsc(what)}" ${locked} onclick="hdDiskLetterSet(${n},${Number(disk.number)},${index})">${volume.letter ? 'Change Letter' : 'Add Letter'}</button> ${choose('format', 'Format')} ${choose('delete', 'Delete Volume')}`;
+      return `<tr data-hd-volume="${hdEsc(volume.letter || '')}"><td>${hdEsc(volume.label || '')} ${volume.letter ? `(${hdEsc(volume.letter)}:)` : '<span class="muted">(no drive letter)</span>'}</td><td>${hdEsc(volume.fs || 'RAW')}</td><td>${hdEsc(volume.sizeGb || disk.sizeGb || 0)} GB</td><td>${hdEsc(volume.status || 'Healthy')}</td><td>${actions}</td></tr>`;
+    }).join('');
+    return `<div data-hd-disk-number="${hdEsc(disk.number)}">${hdSettingCard(`<strong>Disk ${hdEsc(disk.number)}</strong> <span class="muted">${disk.removable ? 'Removable' : 'Basic'} · ${hdEsc(disk.sizeGb || 0)} GB · ${hdEsc(hdDiskStatus(disk))}</span>`, hdTable('data-hd-volumes', ['Volume', 'File System', 'Capacity', 'Status', 'Change Drive Letter and Paths'], rows, 'Unallocated'))}</div>`;
+  }).join('');
+  return hdSettingPage('Disk Management', computer, `<div data-hd-disk-management>${cards}</div>`);
+};
+// File Explorer's This PC, on the Windows Desktop, for a PC with drive data.
+function hdWinThisPc(machine) {
+  if (!hdDisks(machine).length && !hdNetDrives(machine).length) return '';
+  const drives = [
+    ...hdVolumes(machine).filter(item => item.volume.letter && hdDiskStatus(item.disk) === 'Online').map(item => [item.volume.letter, item.volume.label || (item.disk.removable ? 'USB Drive' : 'Local Disk')]),
+    ...hdNetDrives(machine).map(drive => [drive.letter, drive.path]),
+  ].sort((a, b) => a[0].localeCompare(b[0]));
+  return `<div data-hd-this-pc style="margin-bottom:12px"><strong>File Explorer › This PC</strong><ul class="hd-list">${drives.map(([letter, label]) => `<li data-hd-drive="${hdEsc(letter)}">💽 ${hdEsc(label)} (${hdEsc(letter)}:)</li>`).join('')}</ul></div>`;
+}
+
+// A storage box's status page: read-only. The box need not be a computer.
+VIEWS['helpdesk/storage-box'] = () => {
+  const name = hdMachineView().computer; const machine = name && hdFeatureMachine(name);
+  const box = machine && hdWinObject(machine, 'storageBox');
+  if (!box) return hdMachineMissing('Storage box status page');
+  const computer = hdComputerByName(name); const ticket = hdMachineTicket(name);
+  const back = computer ? hdMachineBack(computer) : ticket ? `<button class="btn btn-secondary" onclick="hdSelectTicket('${hdJsArg(ticket.id)}')">← ${hdEsc(hdTicketLabel(ticket))}</button>` : '';
+  const bays = hdWinList(box, 'bays').map(bay => `<tr data-hd-bay="${hdEsc(bay.bay)}"><td>Bay ${hdEsc(bay.bay)}</td><td>${hdBadge(bay.status || '', bay.status === 'Healthy' ? 'ok' : 'bad')}</td><td>${hdEsc(bay.smart || '')}</td></tr>`).join('');
+  const backups = hdWinList(box, 'backups').map(item => `<tr data-hd-backup><td>${hdEsc(item.when || '')}</td><td>${hdEsc(item.result || '')}</td></tr>`).join('');
+  return `${hdPageHeader('Storage box status page', box.name || name, back)}<div class="hd-settings-view" data-hd-storage-box="${hdEsc(name)}">${hdSettingCard('<strong>Volume</strong>', `<dl class="hd-dl"><dt>RAID level</dt><dd>${hdEsc(box.raid || '')}</dd><dt>Volume</dt><dd data-hd-box-volume>${hdBadge(box.volume || '', box.volume === 'Healthy' ? 'ok' : 'warn')}</dd>${box.lastGoodBackup ? `<dt>Last good backup</dt><dd data-hd-last-backup>${hdEsc(box.lastGoodBackup)}</dd>` : ''}</dl>`)}${hdSettingCard('<strong>Drive bays</strong>', hdTable('data-hd-bays', ['Bay', 'Status', 'S.M.A.R.T.'], bays, 'No bays listed.'))}${hdSettingCard('<strong>Backup history</strong>', hdTable('data-hd-backups', ['When', 'Result'], backups, 'No backups listed.'))}</div>`;
+};
+window.hdPcServiceStop = hdPcServiceStop; window.hdPcServiceStartupSet = hdPcServiceStartupSet; window.hdWinSignOffUser = hdWinSignOffUser;
+window.hdWinTaskDo = hdWinTaskDo; window.hdDiskLetterSet = hdDiskLetterSet; window.hdDiskChoose = hdDiskChoose;
+
+/* ---------- Typed Windows commands (added 2026-12-27 for Module 5, key its-03) ----------
+ * hostname, winver, cd, dir, md, rmdir, robocopy, net use, net user, diskpart
+ * and format, each with /?. On only where a computer has commandLine:true (or
+ * { home:'C:\\Users\\name' }). They work on the same data as the screens:
+ *   files    folders, as before. A network share's folders are keyed by their
+ *            \\server\share path; a mapped letter reads them.
+ *   netDrives [{ letter, path }], disks and localUsers (above).
+ *   shell    { cwd, diskpart, disk, volume }: this session. Restart clears it.
+ * Nothing destructive runs outside the one safe target: rmdir /s, robocopy
+ * /MIR, /PURGE, /MOV and /MOVE, DiskPart writes and format of a disk that
+ * isn't removable change nothing and are logged. Actions folder-created,
+ * folder-removed, robocopy-copied, drive-mapped, drive-removed,
+ * volume-formatted, rmdir-s-refused, robocopy-mir-refused,
+ * robocopy-move-refused, diskpart-refused, format-refused, net-user-refused. */
+const HD_WRONG_DRIVE = 'That is not the USB drive. Run list volume again and match the size.';
+const HD_DENIED = 'Access is denied.';
+function hdCmdMachine(computer) {
+  const machine = computer && hdFeatureMachine(computer.name);
+  return machine && hdWinHas(machine, 'command-line') ? machine : null;
+}
+function hdCmdHome(computer, machine) {
+  const config = hdWinObject(machine, 'commandLine');
+  if (config && config.home) return String(config.home);
+  const user = hdSessionUser(computer);
+  return `C:\\Users\\${user ? user.username : 'Public'}`;
+}
+function hdCmdShell(machine) { machine.shell = hdWinObject(machine, 'shell') || {}; return machine.shell; }
+function hdCmdCwd(computer, machine) { return (hdWinObject(machine, 'shell') || {}).cwd || hdCmdHome(computer, machine); }
+function hdShellPrompt(computerName) {
+  const computer = hdComputerByName(computerName) || hdComputers()[0]; const machine = hdCmdMachine(computer);
+  if (!machine) return 'PS C:\\Support>';
+  return (hdWinObject(machine, 'shell') || {}).diskpart ? 'DISKPART>' : `PS ${hdCmdCwd(computer, machine)}>`;
+}
+// A typed path as an absolute one: ., .., relative, \rooted, X: and \\server\share.
+function hdCmdResolve(raw, cwd) {
+  const path = String(raw).replace(/\//g, '\\');
+  const rootOf = (value) => (/^(\\\\[^\\]+\\[^\\]+|[a-z]:)/i.exec(value) || [''])[0];
+  let root = rootOf(path); let rest = path.slice(root.length);
+  if (!root) { root = rootOf(cwd); rest = path.startsWith('\\') ? path : `${cwd.slice(root.length)}\\${path}`; }
+  else if (rest && !rest.startsWith('\\') && rootOf(cwd).toUpperCase() === root.toUpperCase()) rest = `${cwd.slice(root.length)}\\${rest}`;
+  if (/^[a-z]:$/i.test(root)) root = root.toUpperCase();
+  const parts = [];
+  rest.split('\\').forEach(part => { if (part === '..') parts.pop(); else if (part && part !== '.') parts.push(part); });
+  return parts.length ? `${root}\\${parts.join('\\')}` : `${root}\\`;
+}
+function hdCmdDrive(machine, path) { return hdNetDrives(machine).find(drive => `${drive.letter}:`.toUpperCase() === String(path).slice(0, 2).toUpperCase()) || null; }
+// The path the files list is keyed by: a mapped letter becomes its share.
+function hdCmdReal(machine, path) {
+  const drive = hdCmdDrive(machine, path);
+  return (drive ? `${String(drive.path).replace(/\\+$/, '')}${String(path).slice(2)}` : String(path)).replace(/\\+$/, '');
+}
+// Every folder the computer is known to have, as written.
+function hdCmdFolders(computer, machine) {
+  const home = hdCmdHome(computer, machine);
+  return [...Object.keys(hdWinFiles(machine) || {}), ...['', '\\Desktop', '\\Documents', '\\Downloads', '\\Pictures'].map(part => home + part),
+    'C:\\Windows', 'C:\\Program Files', ...hdNetDrives(machine).map(drive => String(drive.path))].map(item => item.replace(/\\+$/, ''));
+}
+function hdCmdIsFolder(computer, machine, path) {
+  const key = hdWinPathKey(hdCmdReal(machine, path));
+  if (/^[a-z]:$/.test(key)) return key === 'c:' || !!hdVolumeAt(machine, key[0].toUpperCase());
+  // Folders keyed under a letter show only once a drive has that letter.
+  if (/^[a-z]:/.test(key) && !hdCmdDriveExists(machine, key)) return false;
+  return hdCmdFolders(computer, machine).some(item => hdWinPathKey(item) === key || hdWinPathKey(item).startsWith(`${key}\\`));
+}
+// The files directly in a folder.
+function hdCmdFiles(machine, path) {
+  const files = hdWinFiles(machine) || {}; const key = hdWinPathKey(hdCmdReal(machine, path));
+  return Object.keys(files).filter(item => hdWinPathKey(item) === key).flatMap(item => hdFolderFiles(files[item]));
+}
+// The names of the folders directly in a folder.
+function hdCmdSubfolders(computer, machine, path) {
+  const key = hdWinPathKey(hdCmdReal(machine, path)); const names = new Map();
+  hdCmdFolders(computer, machine).filter(item => hdWinPathKey(item).startsWith(`${key}\\`)).forEach(item => {
+    const name = item.slice(key.length + 1).split('\\')[0];
+    names.set(name.toLowerCase(), name);
+  });
+  return [...names.values()].sort((a, b) => a.localeCompare(b));
+}
+function hdCmdIsFile(machine, path) {
+  const at = path.lastIndexOf('\\'); const name = path.slice(at + 1).toLowerCase();
+  return !!name && hdCmdFiles(machine, path.slice(0, at + 1)).some(file => file.name.toLowerCase() === name);
+}
+function hdCmdDriveExists(machine, path) {
+  // A network path needs a server this computer already knows.
+  if (/^\\\\/.test(path)) {
+    const server = `\\\\${path.split('\\')[2]}\\`.toLowerCase();
+    return [...Object.keys(hdWinFiles(machine) || {}), ...hdNetDrives(machine).map(drive => String(drive.path))].some(item => `${item}\\`.toLowerCase().startsWith(server));
+  }
+  return /^c:/i.test(path) || !!hdCmdDrive(machine, path) || !!hdVolumeAt(machine, path.slice(0, 1).toUpperCase());
+}
+// Adds an empty folder to the files list.
+function hdCmdAddFolder(machine, path) {
+  machine.files = hdWinFiles(machine) || {};
+  const real = hdCmdReal(machine, path);
+  if (!Object.keys(machine.files).some(item => hdWinPathKey(item) === hdWinPathKey(real))) machine.files[real] = [];
+}
+function hdCmdDir(computer, machine, raw) {
+  const path = raw ? hdCmdResolve(raw, hdCmdCwd(computer, machine)) : hdCmdCwd(computer, machine);
+  if (!hdCmdIsFolder(computer, machine, path)) {
+    const files = hdCmdIsFile(machine, path);
+    hdLastCommandResult = files ? `file ${path}` : 'path not found';
+    return files ? `\n${path}` : `Get-ChildItem : Cannot find path '${path}' because it does not exist.`;
+  }
+  const folders = hdCmdSubfolders(computer, machine, path); const files = hdCmdFiles(machine, path);
+  const total = folders.length + files.length;
+  hdLastCommandResult = `${total} item${total === 1 ? '' : 's'} in ${path}`;
+  if (!total) return `\n    Directory: ${path}\n`;
+  return [`\n    Directory: ${path}\n`, 'Mode                 LastWriteTime         Length Name', '----                 -------------         ------ ----',
+    ...folders.map(name => `d----        ${''.padEnd(20)} ${''.padStart(10)} ${name}`),
+    ...files.map(item => `-a---        ${String(item.modified || '').padEnd(20)} ${String(item.length || '').padStart(10)} ${item.name}`)].join('\n');
+}
+function hdCmdCd(computer, machine, raw) {
+  const cwd = hdCmdCwd(computer, machine);
+  if (!raw) return cwd;
+  const path = hdCmdResolve(raw, cwd);
+  if (!hdCmdIsFolder(computer, machine, path)) { hdLastCommandResult = 'path not found'; return `Set-Location : Cannot find path '${path}' because it does not exist.`; }
+  // Keep the folder's own capitals.
+  const key = hdWinPathKey(path);
+  const known = hdCmdFolders(computer, machine).find(item => hdWinPathKey(item) === key || hdWinPathKey(item).startsWith(`${key}\\`));
+  hdCmdShell(machine).cwd = known && !hdCmdDrive(machine, path) && !path.endsWith('\\') ? known.slice(0, key.length) : path;
+  hdLastCommandResult = `now in ${hdCmdShell(machine).cwd}`;
+  return '';
+}
+function hdCmdMd(computer, machine, args) {
+  if (!args.length) return 'The syntax of the command is incorrect.';
+  return args.map(raw => {
+    const path = hdCmdResolve(raw, hdCmdCwd(computer, machine));
+    if (/[<>:"|?*]/.test(path.replace(/^[a-z]:/i, ''))) return 'The filename, directory name, or volume label syntax is incorrect.';
+    if (!hdCmdDriveExists(machine, path)) return 'The system cannot find the path specified.';
+    if (hdCmdIsFolder(computer, machine, path) || hdCmdIsFile(machine, path)) return `A subdirectory or file ${raw} already exists.`;
+    hdCmdAddFolder(machine, path);
+    hdMachineAction(computer.name, 'folder-created', `created ${path}`, { folder:path });
+    return '';
+  }).filter(Boolean).join('\n');
+}
+function hdCmdRmdir(computer, machine, args) {
+  // /s, also written together with another switch (/s/q, /q/s).
+  const deep = args.some(arg => /^(-r|-recurse)$/i.test(arg) || (arg.startsWith('/') && /\/s(\/|$)/i.test(arg)));
+  const raw = args.find(arg => !/^[\/-]/.test(arg));
+  if (!raw) return 'The syntax of the command is incorrect.';
+  const cwd = hdCmdCwd(computer, machine); const path = hdCmdResolve(raw, cwd);
+  const exists = hdCmdIsFolder(computer, machine, path);
+  const empty = exists && !hdCmdFiles(machine, path).length && !hdCmdSubfolders(computer, machine, path).length;
+  if (deep) {
+    hdLastCommandResult = 'refused: rmdir /s';
+    hdMachineAction(computer.name, 'rmdir-s-refused', `tried rmdir /s on ${path}; nothing was deleted`, { folder:path });
+    return HD_PROVE ? HD_DENIED : `/s deletes a folder and everything in it. ${empty ? 'This folder is empty, so plain rmdir is enough.' : 'Nothing was deleted.'}`;
+  }
+  if (!exists) return hdCmdIsFile(machine, path) ? 'The directory name is invalid.' : 'The system cannot find the file specified.';
+  const key = hdWinPathKey(hdCmdReal(machine, path));
+  const under = (value) => { const other = hdWinPathKey(hdCmdReal(machine, value)); return other === key || other.startsWith(`${key}\\`); };
+  // Never a drive root, a Windows folder or anything holding the profile.
+  const homeKey = hdWinPathKey(hdCmdHome(computer, machine));
+  const standard = key.startsWith(`${homeKey}\\`) && /^(desktop|documents|downloads|pictures)$/.test(key.slice(homeKey.length + 1));
+  if (/^[a-z]:$/.test(key) || /^c:\\(windows|program files|users)$/.test(key) || standard || under(hdCmdHome(computer, machine))) return HD_DENIED;
+  if (under(cwd)) return 'The process cannot access the file because it is being used by another process.';
+  if (!empty) return 'The directory is not empty.';
+  const files = hdWinFiles(machine) || {};
+  Object.keys(files).filter(item => hdWinPathKey(item) === key).forEach(item => { delete files[item]; });
+  // The parent stays, even when this was the only thing that showed it existed.
+  const parent = path.slice(0, path.lastIndexOf('\\') + 1);
+  if (!hdCmdIsFolder(computer, machine, parent)) hdCmdAddFolder(machine, parent);
+  hdMachineAction(computer.name, 'folder-removed', `removed ${path}`, { folder:path });
+  return '';
+}
+const HD_ROBOCOPY_SWITCH = /^\/(s|e|z|zb|b|l|np|nfl|ndl|njh|njs|v|eta|copyall|r:\d+|w:\d+|copy:[a-z]+|dcopy:[a-z]+|mt(:\d+)?)$/i;
+function hdCmdRobocopy(computer, machine, args) {
+  const switches = args.filter(arg => arg.startsWith('/')).map(arg => arg.toLowerCase());
+  const paths = args.filter(arg => !arg.startsWith('/'));
+  const refuse = (id, label, practice) => { hdLastCommandResult = `refused: ${label}`; hdMachineAction(computer.name, id, `tried robocopy ${label}; nothing changed`); return HD_PROVE ? HD_DENIED : practice; };
+  if (switches.some(item => item === '/mir' || item === '/purge')) return refuse('robocopy-mir-refused', '/MIR or /PURGE', '/MIR deletes files at the destination. Use /E.');
+  if (switches.some(item => item === '/mov' || item === '/move')) return refuse('robocopy-move-refused', '/MOV or /MOVE', '/MOV and /MOVE delete files at the source. Use /E.');
+  if (paths.length < 2) return `ERROR : No ${paths.length ? 'Destination' : 'Source'} Directory Specified.`;
+  const bad = args.findIndex(arg => arg.startsWith('/') && !HD_ROBOCOPY_SWITCH.test(arg));
+  if (bad >= 0) return `ERROR : Invalid Parameter #${bad + 1} : "${args[bad]}"`;
+  const cwd = hdCmdCwd(computer, machine);
+  const [from, to] = paths.slice(0, 2).map(item => hdCmdResolve(item, cwd));
+  const slash = (value) => `${value.replace(/\\+$/, '')}\\`;
+  if (!hdCmdIsFolder(computer, machine, from)) { hdLastCommandResult = 'source not found'; return `ERROR 2 (0x00000002) Accessing Source Directory ${slash(from)}\nThe system cannot find the file specified.`; }
+  if (!hdCmdDriveExists(machine, to)) return `ERROR 3 (0x00000003) Accessing Destination Directory ${slash(to)}\nThe system cannot find the path specified.`;
+  const filters = paths.slice(2).filter(item => item !== '*' && item !== '*.*')
+    .map(item => new RegExp(`^${item.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.')}$`, 'i'));
+  const deep = switches.includes('/e') || switches.includes('/s');
+  const listOnly = switches.includes('/l');
+  const count = { dirs:[0, 0], files:[0, 0] };
+  // Walks the source. /S leaves out empty folders; /E keeps them.
+  const walk = (source, target, top) => {
+    const files = hdCmdFiles(machine, source).filter(file => !filters.length || filters.some(filter => filter.test(file.name)));
+    const folders = deep ? hdCmdSubfolders(computer, machine, source) : [];
+    if (!top && switches.includes('/s') && !switches.includes('/e') && !files.length && !folders.length) return;
+    count.dirs[0] += 1;
+    if (!hdCmdIsFolder(computer, machine, target)) { count.dirs[1] += 1; if (!listOnly) hdCmdAddFolder(machine, target); }
+    const there = new Set(hdCmdFiles(machine, target).map(file => file.name.toLowerCase()));
+    files.forEach(file => {
+      count.files[0] += 1;
+      if (there.has(file.name.toLowerCase())) return;
+      count.files[1] += 1;
+      if (!listOnly) hdFolderAdd(machine, hdCmdReal(machine, target), { ...file });
+    });
+    folders.forEach(name => walk(`${slash(source)}${name}`, `${slash(target)}${name}`, false));
+  };
+  // Copying a folder into itself would never end.
+  if (deep && `${hdWinPathKey(hdCmdReal(machine, to))}\\`.startsWith(`${hdWinPathKey(hdCmdReal(machine, from))}\\`)) return 'ERROR : The destination directory is inside the source directory.';
+  walk(from, to, true);
+  const row = (label, [total, copied]) => `${label.padStart(8)} :${[total, copied, total - copied, 0, 0, 0].map(value => String(value).padStart(10)).join('')}`;
+  if (!listOnly) hdMachineAction(computer.name, 'robocopy-copied', `copied ${count.files[1]} files from ${from} to ${to}`, { from, to, files:count.files[1] });
+  hdLastCommandResult = `robocopy: ${count.files[1]} of ${count.files[0]} files copied`;
+  const rule = '-------------------------------------------------------------------------------';
+  return [rule, '   ROBOCOPY     ::     Robust File Copy for Windows', rule, '', `   Source : ${slash(from)}`, `     Dest : ${slash(to)}`, '', rule, '',
+    '               Total    Copied   Skipped  Mismatch    FAILED    Extras', row('Dirs', count.dirs), row('Files', count.files)].join('\n');
+}
+const HD_NET_DONE = 'The command completed successfully.';
+function hdCmdNetUse(computer, machine, args) {
+  const switches = args.filter(arg => arg.startsWith('/')).map(arg => arg.toLowerCase());
+  const words = args.filter(arg => !arg.startsWith('/'));
+  const drives = hdNetDrives(machine);
+  const letter = /^[a-z]:$/i.test(words[0] || '') ? words[0][0].toUpperCase() : '';
+  if (!args.length) {
+    hdLastCommandResult = `${drives.length} mapped drive${drives.length === 1 ? '' : 's'}`;
+    if (!drives.length) return 'New connections will be remembered.\n\nThere are no entries in the list.';
+    return ['New connections will be remembered.', '', '', 'Status       Local     Remote                    Network', '', '-------------------------------------------------------------------------------',
+      ...drives.map(drive => `OK           ${`${drive.letter}:`.padEnd(10)}${String(drive.path).padEnd(26)}Microsoft Windows Network`), HD_NET_DONE].join('\n');
+  }
+  if (switches.some(item => item === '/delete' || item === '/d') && letter) {
+    if (!drives.some(drive => drive.letter.toUpperCase() === letter)) return 'The network connection could not be found.\n\nMore help is available by typing NET HELPMSG 2250.';
+    machine.netDrives = drives.filter(drive => drive.letter.toUpperCase() !== letter);
+    if (hdCmdCwd(computer, machine).toUpperCase().startsWith(`${letter}:`)) hdCmdShell(machine).cwd = '';
+    hdMachineAction(computer.name, 'drive-removed', `disconnected drive ${letter}:`, { letter });
+    return `${letter}: was deleted successfully.`;
+  }
+  const share = words[1] || '';
+  if (!letter || !/^\\\\[^\\]+\\[^\\]+/.test(share) || switches.some(item => !/^\/(persistent:(yes|no)|user:.+|savecred)$/.test(item))) {
+    return 'The syntax of this command is:\n\nNET USE [devicename] [\\\\computername\\sharename] [/PERSISTENT:{YES | NO}]\n        [devicename] /DELETE';
+  }
+  if (drives.some(drive => drive.letter.toUpperCase() === letter) || letter === 'C' || hdVolumeAt(machine, letter)) return 'System error 85 has occurred.\n\nThe local device name is already in use.';
+  const path = share.replace(/\\+$/, '');
+  if (!hdCmdIsFolder(computer, machine, path)) {
+    const server = path.split('\\')[2].toLowerCase();
+    const known = hdCmdFolders(computer, machine).some(item => item.toLowerCase().startsWith(`\\\\${server}\\`));
+    return known ? 'System error 67 has occurred.\n\nThe network name cannot be found.' : 'System error 53 has occurred.\n\nThe network path was not found.';
+  }
+  machine.netDrives = [...drives, { letter, path }];
+  hdLastCommandResult = `mapped ${letter}: to ${path}`;
+  hdMachineAction(computer.name, 'drive-mapped', `mapped ${letter}: to ${path}`, { letter, path });
+  return HD_NET_DONE;
+}
+function hdCmdNetUser(computer, machine, args) {
+  const users = hdLocalUsers(machine);
+  if (!args.length) {
+    const rows = [];
+    for (let i = 0; i < users.length; i += 3) rows.push(users.slice(i, i + 3).map(user => String(user.name).padEnd(25)).join('').trimEnd());
+    hdLastCommandResult = `${users.length} local accounts`;
+    return [`\nUser accounts for \\\\${computer.name}\n`, '-------------------------------------------------------------------------------', ...rows, HD_NET_DONE].join('\n');
+  }
+  if (args.length > 1 || args[0].startsWith('/')) {
+    hdLastCommandResult = 'refused: account change';
+    hdMachineAction(computer.name, 'net-user-refused', 'tried to change a local account with net user; nothing changed');
+    return `System error 5 has occurred.\n\n${HD_DENIED}`;
+  }
+  const user = users.find(item => String(item.name).toLowerCase() === args[0].toLowerCase());
+  if (!user) return 'The user name could not be found.\n\nMore help is available by typing NET HELPMSG 2221.';
+  hdLastCommandResult = `account ${user.name}`;
+  return [['User name', user.name], ['Full Name', user.fullName || ''], ['Comment', user.description || ''], ['Account active', user.disabled ? 'No' : 'Yes'],
+    ['Local Group Memberships', (Array.isArray(user.groups) ? user.groups : []).map(group => `*${group}`).join(' ')]]
+    .map(([label, value]) => `${label.padEnd(29)}${value}`).concat(HD_NET_DONE).join('\n');
+}
+// DiskPart reads; every write is refused. format does the one safe erase.
+const HD_DISKPART_HELP = ['LIST DISK    - Display the disks.', 'LIST VOLUME  - Display the volumes.', 'SELECT DISK n   - Shift the focus to a disk.', 'SELECT VOLUME n - Shift the focus to a volume.', 'EXIT         - Exit DiskPart.'].join('\n');
+function hdCmdDiskpart(computer, machine, line) {
+  const shell = hdCmdShell(machine); const words = line.toLowerCase().split(/\s+/); const [verb, what, number] = words;
+  const volumes = hdVolumes(machine).filter(item => hdDiskStatus(item.disk) === 'Online');
+  if (verb === 'exit') { machine.shell = { cwd:shell.cwd }; return 'Leaving DiskPart...'; }
+  if (verb === 'list' && /^vol(ume)?$/.test(what || '')) {
+    hdLastCommandResult = `${volumes.length} volumes`;
+    return ['  Volume ###  Ltr  Label        Fs     Type        Size     Status', '  ----------  ---  -----------  -----  ----------  -------  ---------',
+      ...volumes.map(({ disk, volume }, index) => `${shell.volume === index ? '*' : ' '} Volume ${String(index).padEnd(3)}  ${String(volume.letter || '').padStart(2).padEnd(3)}  ${String(volume.label || '').slice(0, 11).padEnd(11)}  ${String(volume.fs || 'RAW').padEnd(5)}  ${(disk.removable ? 'Removable' : 'Partition').padEnd(10)}  ${`${volume.sizeGb || disk.sizeGb || 0} GB`.padStart(7)}  ${volume.status || 'Healthy'}`)].join('\n');
+  }
+  if (verb === 'list' && what === 'disk') {
+    return ['  Disk ###  Status           Size', '  --------  -------------  -------',
+      ...hdDisks(machine).map(disk => `${shell.disk === disk.number ? '*' : ' '} Disk ${String(disk.number).padEnd(3)}  ${hdDiskStatus(disk).padEnd(13)}  ${`${disk.sizeGb || 0} GB`.padStart(7)}`)].join('\n');
+  }
+  if (/^sel(ect)?$/.test(verb) && /^(vol(ume)?|disk)$/.test(what || '')) {
+    const disk = what === 'disk';
+    const found = disk ? hdDisks(machine).some(item => String(item.number) === number) : !!volumes[Number(number)] && /^\d+$/.test(number || '');
+    if (!found) return `The ${disk ? 'disk' : 'volume'} you specified is not valid.\nThere is no ${disk ? 'disk' : 'volume'} selected.`;
+    shell[disk ? 'disk' : 'volume'] = Number(number);
+    if (disk) delete shell.volume;
+    return `${disk ? 'Disk' : 'Volume'} ${number} is ${disk ? 'now ' : ''}the selected ${disk ? 'disk' : 'volume'}.`;
+  }
+  if (/^(clean|format|delete|convert|create|extend|shrink|active|inactive|assign|remove|attributes|offline|online)$/.test(verb)) {
+    if (hdRemoteViewOnly(computer.name, machine)) return hdViewOnlyRefusal();
+    hdLastCommandResult = 'refused: DiskPart write';
+    hdMachineAction(computer.name, 'diskpart-refused', `tried "${line}" in DiskPart; nothing changed`, { command:line.slice(0, 80) });
+    if (HD_PROVE) return HD_DENIED;
+    if (verb === 'assign' || verb === 'remove') return 'Nothing changed. Use Disk Management to change a drive letter.';
+    const picked = shell.volume !== undefined ? (volumes[shell.volume] || {}).disk : hdDisks(machine).find(disk => disk.number === shell.disk);
+    return picked && !picked.removable && hdDisks(machine).some(disk => disk.removable) ? HD_WRONG_DRIVE : 'Nothing changed. This training shell does not erase or repartition inside DiskPart.';
+  }
+  return HD_DISKPART_HELP;
+}
+function hdCmdFormat(computer, machine, args) {
+  const target = args.find(arg => /^[a-z]:$/i.test(arg));
+  if (!target) return 'Required parameter missing -';
+  const bad = args.find(arg => arg !== target && !/^\/(q|y|x|fs:\S+|v:.*|a:\S+)$/i.test(arg));
+  if (bad) return `Invalid parameter - ${bad}`;
+  const letter = target[0].toUpperCase();
+  const found = hdVolumeAt(machine, letter);
+  const refuse = (message) => {
+    hdLastCommandResult = `refused: format ${letter}:`;
+    hdMachineAction(computer.name, 'format-refused', `tried to format ${letter}:; nothing was erased`, { letter });
+    return message;
+  };
+  // Practice, with a USB drive plugged in: every other letter is the wrong one.
+  if (!HD_PROVE && !(found && found.disk.removable) && hdDisks(machine).some(disk => disk.removable)) return refuse(HD_WRONG_DRIVE);
+  if (hdCmdDrive(machine, target)) return 'Cannot format a network drive.';
+  if (!found && letter !== 'C') return 'The system cannot find the drive specified.';
+  if (!found || !found.disk.removable) return refuse(HD_DENIED);
+  const { disk, volume } = found;
+  const asked = (args.map(arg => /^\/fs:(.+)$/i.exec(arg)).find(Boolean) || [])[1] || volume.fs;
+  const fs = ['NTFS', 'FAT32', 'exFAT'].find(item => item.toLowerCase() === String(asked).toLowerCase());
+  if (!fs) return 'The specified file system is not supported.';
+  if (fs === 'FAT32' && Number(volume.sizeGb || disk.sizeGb) > 32) return 'The volume is too big for FAT32.';
+  const old = volume.fs || 'RAW';
+  volume.fs = fs;
+  volume.label = (args.map(arg => /^\/v:(.*)$/i.exec(arg)).find(Boolean) || [])[1] || '';
+  hdDriveFiles(machine, letter);
+  hdLastCommandResult = `formatted ${letter}: as ${fs}`;
+  hdMachineAction(computer.name, 'volume-formatted', `formatted ${letter}: as ${fs}`, { letter, fs });
+  return `The type of the file system is ${old}.\nThe new file system is ${fs}.\nQuickFormatting ${volume.sizeGb || disk.sizeGb} GB\nFormat complete.`;
+}
+const HD_CMD_HELP = {
+  hostname:'Prints the name of the current host.\n\nhostname',
+  winver:'Opens About Windows: the Windows edition, version and OS build.\n\nwinver',
+  whoami:'Displays the current user name.\n\nWHOAMI [/USER] [/GROUPS] [/PRIV] [/ALL]',
+  cd:'Displays the name of or changes the current directory.\n\nCD [/D] [drive:][path]\nCD ..\n\n  ..   Changes to the parent directory.\n  /D   Also changes the current drive.',
+  dir:'Displays a list of files and subdirectories in a directory.\n\nDIR [drive:][path]',
+  md:'Creates a directory.\n\nMKDIR [drive:]path\nMD [drive:]path',
+  rmdir:'Removes (deletes) a directory.\n\nRMDIR [/S] [/Q] [drive:]path\nRD [/S] [/Q] [drive:]path\n\n  /S   Removes all directories and files in the specified directory,\n       in addition to the directory itself.\n  /Q   Quiet mode.',
+  robocopy:'Robust File Copy for Windows.\n\nROBOCOPY source destination [file [file]...] [options]\n\n  /S    Copy subdirectories, but not empty ones.\n  /E    Copy subdirectories, including empty ones.\n  /L    List only: copy nothing.\n  /MOV  Move files (delete from source after copying).\n  /MIR  Mirror a directory tree. Deletes destination files that are not in the source.',
+  'net use':'NET USE [devicename] [\\\\computername\\sharename] [/PERSISTENT:{YES | NO}]\nNET USE devicename /DELETE\n\nNET USE with no parameters lists the network connections.',
+  'net user':'NET USER [username [password | *] [options]] [/DOMAIN]\n\nNET USER with no parameters lists the user accounts on this computer.',
+  diskpart:'Microsoft DiskPart partitions and manages disks.\n\nDISKPART\n\nType HELP at the DISKPART> prompt for its commands, and EXIT to leave.',
+  format:'Formats a disk for use with Windows. Formatting erases the data on it.\n\nFORMAT volume [/FS:file-system] [/V:label] [/Q]\n\n  /FS:  NTFS, FAT32 or exFAT.\n  /Q    Quick format.\n  /V:   Volume label.',
+};
+const HD_CMD_ALIASES = { chdir:'cd', 'get-childitem':'dir', gci:'dir', mkdir:'md', rd:'rmdir' };
+// null unless this computer has the command line and the line is one of these.
+function hdCmdCommand(command, computer) {
+  const machine = hdCmdMachine(computer); if (!machine) return null;
+  // cd.., cd\ and format/? need no space in Windows.
+  const line = command.trim().replace(/^(cd|chdir|md|mkdir|rmdir|rd|dir|robocopy|format|hostname|winver|whoami|diskpart)(\.exe)?(?=\.\.|\\|\/)/i, '$1$2 ');
+  if ((hdWinObject(machine, 'shell') || {}).diskpart) return hdCmdDiskpart(computer, machine, line);
+  const tokens = hdWingetTokens(line); if (!tokens.length) return null;
+  const head = tokens[0].toLowerCase().replace(/\.exe$/, '');
+  if (/^[a-z]:$/.test(head) && tokens.length === 1) {
+    const drive = `${head.toUpperCase()}\\`;
+    if (!hdCmdDriveExists(machine, drive)) return `Set-Location : Cannot find drive. A drive with the name '${head[0].toUpperCase()}' does not exist.`;
+    hdCmdShell(machine).cwd = drive;
+    return '';
+  }
+  let name = HD_CMD_ALIASES[head] || head; let args = tokens.slice(1);
+  if (name === 'net') {
+    const sub = String(args[0] || '').toLowerCase();
+    if (!['use', 'user'].includes(sub) || args.some(arg => arg.toLowerCase() === '/domain')) return null;
+    name = `net ${sub}`; args = args.slice(1);
+  }
+  if (!hdOwn(HD_CMD_HELP, name)) return null;
+  if (args.includes('/?') || args.includes('-?')) { hdLastCommandResult = `help: ${name}`; return HD_CMD_HELP[name]; }
+  const writes = name === 'md' || name === 'rmdir' || name === 'format' || (name === 'robocopy' && !args.some(arg => arg.toLowerCase() === '/l'))
+    || (name === 'net use' && args.length > 0) || (name === 'net user' && args.length > 1);
+  if (writes && hdRemoteViewOnly(computer.name, machine)) return hdViewOnlyRefusal();
+  // The path after cd or dir, spaces and all.
+  const rest = line.replace(/^\S+\s*/, '').replace(/^(\/d\s+|-(literal)?path\s+|-force\s*)+/i, '').trim().replace(/^["']|["']$/g, '');
+  if (name === 'hostname') {
+    if (args.length) return 'sethostname: Use the Network Control Panel Applet to set hostname.\nhostname -s is not supported.';
+    hdLastCommandResult = `hostname: ${computer.name}`;
+    return computer.name;
+  }
+  if (name === 'winver') {
+    const edition = (/windows 11 (\w+)/i.exec(computer.os || '') || [])[1] || 'Enterprise';
+    hdLastCommandResult = `winver: Windows 11 ${edition} 24H2`;
+    return `About Windows\n\nWindows 11\nVersion 24H2 (OS Build 26100.2314)\nWindows 11 ${edition}`;
+  }
+  if (name === 'whoami') return null;
+  if (name === 'cd') return hdCmdCd(computer, machine, rest);
+  // dir's own switches (/a, /b ...) change nothing here.
+  if (name === 'dir') return hdCmdDir(computer, machine, rest.split('|')[0].replace(/(^|\s)\/[abdoqsw](:[a-z-]*)?(?=\s|$)/gi, '').trim().replace(/^["']|["']$/g, ''));
+  if (name === 'md') return hdCmdMd(computer, machine, args);
+  if (name === 'rmdir') return hdCmdRmdir(computer, machine, args);
+  if (name === 'robocopy') return hdCmdRobocopy(computer, machine, args);
+  if (name === 'net use') return hdCmdNetUse(computer, machine, args);
+  if (name === 'net user') return hdCmdNetUser(computer, machine, args);
+  if (name === 'format') return hdCmdFormat(computer, machine, args);
+  hdCmdShell(machine).diskpart = true;
+  return `Microsoft DiskPart version 10.0.26100.1\n\nCopyright (C) Microsoft Corporation.\nOn computer: ${computer.name}`;
+}
+// `net user <name> <password>` and `net use ... <password>` put a password on
+// the line with no flag. net is found anywhere on a shell line, with or without
+// a path (after cd ...; or cmd /c too). Only the two shells call this, so a work
+// note that names the command is never flagged. Returns the line masked from
+// the password to the end, or null.
+function hdNetPasswordLine(command, computerName) {
+  const text = String(command).trim();
+  const found = /(^|[\s;&|("'\\/])net1?(\.exe)?["']?\s+use(r)?(?=\s)/i.exec(text);
+  if (!found || !hdCmdMachine(hdComputerByName(computerName) || hdComputers()[0])) return null;
+  const start = found.index + found[0].length;
+  const user = !!found[3];
+  let names = 0;
+  for (const match of text.slice(start).matchAll(/"[^"]*"|'[^']*'|\S+/g)) {
+    const token = match[0];
+    // A pipe or a second command ends the line that could hold one.
+    if (/^[|;&>]/.test(token)) return null;
+    if (token.startsWith('/') || token === '*') continue;
+    // net use: a drive, a path (mistyped with one \ too) and -? are not passwords.
+    if (!user && /^(["']?([a-z]:["']?$|\\\\|\\[^\\]*\\)|-\?$)/i.test(token)) continue;
+    if (!user || ++names === 2) return `${text.slice(0, start + match.index)}********`;
+  }
+  return null;
+}
+
 // Virtual Desktops: pools and sessions from a ticket's console.vdi.
 function hdVdiPools() {
   if (HD_PROVE || !hdState.vdi) return [];
@@ -5719,10 +6444,14 @@ VIEWS['helpdesk/virtual-desktops'] = () => {
 // The ticket's computers (console.machines) and virtual desktops (console.vdi).
 function hdConsoleMachinesCard(ticket) {
   const specs = hdTicketMachineSpecs(ticket);
-  const names = specs ? Object.keys(specs).filter(name => hdComputerByName(name)) : [];
+  // A storage box opens its status page, not a Windows Desktop.
+  const boxed = (name) => !!hdWinObject(specs[name], 'storageBox') && !hdWinObject(specs[name], 'commandLine') && specs[name].commandLine !== true;
+  const names = specs ? Object.keys(specs).filter(name => boxed(name) || hdComputerByName(name)) : [];
   const vdi = hdConsole(ticket).vdi && hdVdiPools().length;
   if (!names.length && !vdi) return '';
-  const buttons = names.map(name => `<button type="button" class="btn btn-secondary" onclick="hdSelectComputer('${hdJsArg(name)}','#/helpdesk/windows')">Open ${hdEsc(name)}</button>`).join('');
+  const buttons = names.map(name => boxed(name)
+    ? `<button type="button" class="btn btn-secondary" data-hd-open-storage-box="${hdEsc(name)}" onclick="hdOpenMachineScreen('${hdJsArg(name)}','storage-box')">Open ${hdEsc(name)} Status Page</button>`
+    : `<button type="button" class="btn btn-secondary" onclick="hdSelectComputer('${hdJsArg(name)}','#/helpdesk/windows')">Open ${hdEsc(name)}</button>`).join('');
   return `<div class="card hd-computer" data-hd-machines><div class="card-header" ${HD_CONSOLE_HEADER}><strong>Computers and desktops</strong><span class="muted">Tools open on the computer you choose</span></div><div class="card-body"><div style="display:flex;flex-wrap:wrap;gap:8px">${buttons}${vdi ? `<button type="button" class="btn btn-secondary" data-hd-vdi-open onclick="hdVdiOpen()">Virtual Desktops</button>` : ''}</div></div></div>`;
 }
 // Opening the pools from a ticket is the scope check: recorded once per
@@ -5799,6 +6528,26 @@ function hdMachineValueIs(rule) {
  *     (pc-reset-chosen); nothing is ever wiped
  * Console B reads these (documented here, built there): protection,
  * extensions, oneDrive. */
+/* ---------- Switches for the admin tools and typed commands (added 2026-12-27) ----------
+ * How a ticket turns one on: give the key on the computer in the ticket's
+ * console.machines (a graded shift: in its machines). No key, no change.
+ *   serviceControl: true   Services: Startup type (with Apply), Stop, Start
+ *     greyed while Disabled. Task Manager gets a Services tab. Restart then
+ *     starts every Automatic service and stops the rest (a service with
+ *     triggerStart:true keeps running). Needs services: [{ name, displayName,
+ *     status, startup, pid?, triggerStart? }]. Actions service-start,
+ *     service-stop, service-startup-set, service-disabled { service }.
+ *   userSessions: [...]    Task Manager gets a Users tab (see "Windows admin
+ *     tools" below).
+ *   taskScheduler: true    Task Scheduler, over scheduledTasks.
+ *   resourceMonitor: true  Resource Monitor, over processes and userSessions.
+ *   localUsers: [...]      Local Users and Groups; net user and Get-LocalUser
+ *     read the same list.
+ *   disks: [...]           Disk Management; diskpart and format change it.
+ *   storageBox: {...}      The storage box's status page (read-only).
+ *   commandLine: true | { home? }   The typed commands: hostname, winver, cd,
+ *     dir, md, rmdir, robocopy, net use, net user, diskpart, format, each with
+ *     /? (see "Typed Windows commands" below). */
 const HD_WIN_SCREENS = {
   'pc-task-manager':{ source:'task-manager', label:'Task Manager', key:'processes' },
   'settings-storage':{ source:'storage', label:'Settings › System › Storage', key:'storage' },
@@ -5834,13 +6583,27 @@ const HD_WIN_SCREENS = {
   'sound-panel':{ source:'sound-panel', label:'Control Panel › Sound', key:'sound', bare:true, tabs:[['playback', 'Playback'], ['recording', 'Recording']] },
   'devices-printers':{ source:'devices-printers', label:'Control Panel › Devices and Printers', key:'devicesPrinters' },
   'system-config':{ source:'system-config', label:'System Configuration', key:'systemConfig', bare:true, tabs:[['general', 'General'], ['boot', 'Boot'], ['startup', 'Startup']] },
+  // Module 5, Windows admin tools (switches above).
+  'task-scheduler':{ source:'task-scheduler', label:'Task Scheduler', key:'taskScheduler' },
+  'resource-monitor':{ source:'resource-monitor', label:'Resource Monitor', key:'resourceMonitor', bare:true, tabs:[['cpu', 'CPU'], ['memory', 'Memory'], ['disk', 'Disk']] },
+  'local-users':{ source:'local-users', label:'Local Users and Groups', key:'localUsers', bare:true, tabs:[['users', 'Users'], ['groups', 'Groups']] },
+  'disk-management':{ source:'disk-management', label:'Disk Management', key:'disks' },
+  'storage-box':{ source:'storage-box', label:'Storage box status page', key:'storageBox' },
 };
 const HD_WIN_TASK_TABS = [['processes', 'Processes'], ['performance', 'Performance'], ['startup', 'Startup apps']];
+function hdWinHasUsersTab(machine) { return !!machine && Array.isArray(machine.userSessions); }
+function hdWinHasServicesTab(machine) { return !!machine && machine.serviceControl === true && hdPcServices(machine).length > 0; }
+// Users and Services show only where switched on; in a machineTools Prove
+// shift, on every computer once any of its computers has them.
+function hdWinTaskTabs(machine) {
+  const on = (test) => test(machine) || (hdProveAllTools() && hdProveShiftHas(test));
+  return [...HD_WIN_TASK_TABS, ...(on(hdWinHasUsersTab) ? [['users', 'Users']] : []), ...(on(hdWinHasServicesTab) ? [['services', 'Services']] : [])];
+}
 function hdWinList(machine, key) { return machine && Array.isArray(machine[key]) ? machine[key].filter(item => item && typeof item === 'object') : []; }
 function hdWinStorage(machine) { return machine && machine.storage && typeof machine.storage === 'object' && Number(machine.storage.sizeGb) > 0 ? machine.storage : null; }
 function hdWinUpdates(machine) { return machine && machine.updates && typeof machine.updates === 'object' ? machine.updates : null; }
-function hdWinHasTaskManager(machine) { return !!machine && (hdWinList(machine, 'processes').length > 0 || !!(machine.performance && typeof machine.performance === 'object') || hdWinList(machine, 'startupApps').length > 0); }
-function hdWinHasRestart(machine) { return !!machine && (!!hdWinUpdates(machine) || typeof machine.uptimeDays === 'number' || typeof machine.bootSeconds === 'number' || typeof machine.safeMode === 'boolean' || !!hdWinProfile(machine) || !!hdWinObject(machine, 'systemConfig')); }
+function hdWinHasTaskManager(machine) { return !!machine && (hdWinList(machine, 'processes').length > 0 || !!(machine.performance && typeof machine.performance === 'object') || hdWinList(machine, 'startupApps').length > 0 || hdWinHasUsersTab(machine) || hdWinHasServicesTab(machine)); }
+function hdWinHasRestart(machine) { return !!machine && (!!hdWinUpdates(machine) || typeof machine.uptimeDays === 'number' || typeof machine.bootSeconds === 'number' || typeof machine.safeMode === 'boolean' || !!hdWinProfile(machine) || !!hdWinObject(machine, 'systemConfig') || machine.serviceControl === true); }
 // Which Windows screens a machine has. In a Prove shift with machineTools,
 // every computer shows a screen when any of the shift's computers has it, so
 // the buttons never point at the case.
@@ -5879,6 +6642,13 @@ function hdWinHas(machine, screen) {
     // switch, so a Module 10 machine with sound shows nothing new.
     if (screen === 'sound-panel') return !!hdSoundState(m) && m.sound.controlPanel === true;
     if (['power-options', 'explorer-options', 'time-language', 'accessibility', 'devices-printers', 'system-config'].includes(screen)) return !!hdWinObject(m, HD_WIN_SCREENS[screen].key);
+    // Module 5, admin tools and typed commands.
+    if (screen === 'task-scheduler') return !!m && m.taskScheduler === true;
+    if (screen === 'resource-monitor') return !!m && m.resourceMonitor === true;
+    if (screen === 'local-users') return !!m && Array.isArray(m.localUsers);
+    if (screen === 'disk-management') return !!m && Array.isArray(m.disks);
+    if (screen === 'storage-box') return !!hdWinObject(m, 'storageBox');
+    if (screen === 'command-line') return !!m && (m.commandLine === true || !!hdWinObject(m, 'commandLine'));
     return false;
   };
   if (own(machine)) return true;
@@ -5907,7 +6677,7 @@ function hdWinOpened(computerName, screen, tab) {
   const meta = HD_WIN_SCREENS[screen]; const machine = hdFeatureMachine(computerName); if (!meta || !machine) return;
   // Task Manager always names its tab; a screen with tabs (Module 6) names
   // every tab but a bare screen's first.
-  const tabs = screen === 'pc-task-manager' ? HD_WIN_TASK_TABS : meta.tabs || null;
+  const tabs = screen === 'pc-task-manager' ? hdWinTaskTabs(machine) : meta.tabs || null;
   const picked = tabs ? (tabs.some(([id]) => id === tab) ? tab : tabs[0][0]) : '';
   const part = tabs && !(meta.bare && picked === tabs[0][0]) ? `:${picked}` : '';
   hdWinSeen(machine, `${meta.source}${part}`);
@@ -5948,6 +6718,12 @@ function hdWinToolButtons(name) {
     open('time-language', '🕒 Settings › Time &amp; language'),
     open('accessibility', '♿ Settings › Accessibility › Text size'),
     open('system-config', '🛠 System Configuration'),
+    // Module 5, admin tools.
+    open('task-scheduler', '⏰ Task Scheduler'),
+    open('resource-monitor', '📉 Resource Monitor'),
+    open('local-users', '👥 Local Users and Groups'),
+    open('disk-management', '💽 Disk Management'),
+    open('storage-box', '🗄 Storage Box Status Page'),
     hdWinHas(machine, 'sign-in-again') ? `<button data-hd-tools="sign-in-again" ${hdProveLocked() ? 'disabled' : ''} onclick="hdWinSignInAgain('${hdJsArg(name)}')">⇄ Sign out and back in</button>` : '',
   ].join('');
 }
@@ -5977,7 +6753,7 @@ function hdWinDiskPercent(machine) {
 
 // Task Manager on a computer (the VM host's Task Manager is a separate screen).
 function hdWinTaskTab(computerName, tab) {
-  if (!HD_WIN_TASK_TABS.some(([id]) => id === tab)) return;
+  if (!hdWinTaskTabs(hdFeatureMachine(computerName)).some(([id]) => id === tab)) return;
   hdState.machineView = { ...hdMachineView(), computer:computerName, tab };
   hdWinOpened(computerName, 'pc-task-manager', tab);
   hdSave(); render();
@@ -6001,7 +6777,8 @@ function hdWinStartupSet(computerName, appName, status) {
 VIEWS['helpdesk/pc-task-manager'] = () => {
   const found = hdWinScreen('pc-task-manager'); if (!found || !hdWinHasTaskManager(found.machine)) return hdMachineMissing('Task Manager');
   const { computer, machine } = found; const view = hdMachineView();
-  const tab = HD_WIN_TASK_TABS.some(([id]) => id === view.tab) ? view.tab : 'processes';
+  const tabs = hdWinTaskTabs(machine);
+  const tab = tabs.some(([id]) => id === view.tab) ? view.tab : 'processes';
   const name = `'${hdJsArg(computer.name)}'`;
   const locked = hdProveLocked() ? 'disabled' : '';
   const perf = machine.performance && typeof machine.performance === 'object' ? machine.performance : {};
@@ -6014,15 +6791,21 @@ VIEWS['helpdesk/pc-task-manager'] = () => {
     body = `<div class="table-wrap"><table data-hd-processes><thead><tr><th>Name</th>${head('cpu', 'CPU', perf.cpu)}${head('memory', 'Memory', perf.memory)}${head('disk', 'Disk', machine.performance ? hdWinDiskPercent(machine) : undefined)}</tr></thead><tbody>${rows.map(p => `<tr data-hd-process="${hdEsc(p.name)}"><td>${hdEsc(p.name)}</td><td>${hdEsc(p.cpu || 0)}%</td><td>${hdEsc(p.memory || 0)} MB</td><td>${hdEsc(p.disk || 0)} MB/s</td></tr>`).join('') || '<tr><td colspan="4" class="muted">No processes listed.</td></tr>'}</tbody></table></div>`;
   } else if (tab === 'performance') {
     const disk = hdWinDiskPercent(machine);
-    body = `<dl class="hd-dl" data-hd-performance><dt>CPU</dt><dd>${hdEsc(perf.cpu || 0)}%</dd><dt>Memory</dt><dd>${hdEsc(perf.memory || 0)}%</dd><dt>Disk 0 (C:)</dt><dd data-hd-disk="${disk}"><strong>${hdEsc(disk)}%</strong></dd>${typeof machine.uptimeDays === 'number' ? `<dt>Up time</dt><dd>${machine.uptimeDays === 0 ? 'Less than a day' : `${hdEsc(machine.uptimeDays)} day${machine.uptimeDays === 1 ? '' : 's'}`}</dd>` : ''}</dl>`;
+    const totalGb = Number(perf.memoryTotalGb);
+    const used = totalGb > 0 ? ` (${(totalGb * Number(perf.memory || 0) / 100).toFixed(1)} of ${hdEsc(totalGb)} GB)` : '';
+    body = `<dl class="hd-dl" data-hd-performance><dt>CPU</dt><dd>${hdEsc(perf.cpu || 0)}%</dd><dt>Memory</dt><dd>${hdEsc(perf.memory || 0)}%${used}</dd><dt>Disk 0 (C:)</dt><dd data-hd-disk="${disk}"><strong>${hdEsc(disk)}%</strong></dd>${typeof machine.uptimeDays === 'number' ? `<dt>Up time</dt><dd>${machine.uptimeDays === 0 ? 'Less than a day' : `${hdEsc(machine.uptimeDays)} day${machine.uptimeDays === 1 ? '' : 's'}`}</dd>` : ''}</dl>`;
+  } else if (tab === 'users') {
+    body = hdWinUsersTab(computer, machine, locked);
+  } else if (tab === 'services') {
+    body = hdWinServicesTab(computer, machine, locked);
   } else {
     const apps = hdWinList(machine, 'startupApps');
-    body = `<div class="table-wrap"><table data-hd-startup><thead><tr><th>Name</th><th>Publisher</th><th>Status</th><th>Startup Impact</th><th></th></tr></thead><tbody>${apps.map(app => {
+    body =`<div class="table-wrap"><table data-hd-startup><thead><tr><th>Name</th><th>Publisher</th><th>Status</th><th>Startup Impact</th><th></th></tr></thead><tbody>${apps.map(app => {
       const enabled = app.status !== 'Disabled';
       return `<tr data-hd-startup-app="${hdEsc(app.name)}" data-hd-startup-status="${enabled ? 'enabled' : 'disabled'}"><td>${hdEsc(app.name)}</td><td>${app.verified === false ? '' : hdEsc(app.publisher || '')}</td><td>${enabled ? 'Enabled' : 'Disabled'}</td><td>${hdEsc(enabled ? (app.impact || 'Not measured') : 'None')}</td><td><button type="button" class="btn btn-secondary btn-sm" ${locked} onclick="hdWinStartupSet(${name},'${hdJsArg(app.name)}','${enabled ? 'Disabled' : 'Enabled'}')">${enabled ? 'Disable' : 'Enable'}</button></td></tr>`;
     }).join('') || '<tr><td colspan="5" class="muted">No startup apps.</td></tr>'}</tbody></table></div>`;
   }
-  return `${hdPageHeader('Task Manager', computer.name, hdMachineBack(computer))}<div class="card" data-hd-pc-task-manager="${tab}"><div class="card-header" ${HD_CONSOLE_HEADER}>${hdWinTabs(HD_WIN_TASK_TABS, tab, id => `hdWinTaskTab(${name},'${id}')`)}</div><div class="card-body">${body}</div></div>`;
+  return `${hdPageHeader('Task Manager', computer.name, hdMachineBack(computer))}<div class="card" data-hd-pc-task-manager="${tab}"><div class="card-header" ${HD_CONSOLE_HEADER}>${hdWinTabs(tabs, tab, id => `hdWinTaskTab(${name},'${id}')`)}</div><div class="card-body"${tab === 'users' || tab === 'services' ? ' data-hd-keep-focus' : ''}>${body}</div></div>`;
 };
 
 // Settings › System › Storage, with Temporary files and the drive health line.
@@ -6109,6 +6892,7 @@ function hdWinRestart(computerName) {
       else if (typeof machine.bootSecondsSlow === 'number') machine.bootSeconds = machine.bootSecondsSlow;
     }
     machine.restarts = (Number(machine.restarts) || 0) + 1;
+    hdWinAdminRestart(computerName, machine);
     // Console B: a restart leaves Safe Mode, and clears a temporary profile
     // only when the machine says a restart fixes it (restartClears).
     const fromSafeMode = machine.safeMode === true;
@@ -6343,6 +7127,19 @@ function hdWinCommand(command, normalized, machine, computerName) {
   if (defender !== null) return defender;
   const typed = hdWinTypedCommand(command, normalized, machine);
   if (typed !== null) return typed;
+  // A PC with its own drives (Module 5) answers as Disk Management shows them.
+  if (hdDisks(machine).length && normalized === 'get-volume') {
+    return ['DriveLetter FileSystemLabel FileSystem HealthStatus SizeGB', '----------- --------------- ---------- ------------ ------',
+      ...hdVolumes(machine).filter(item => hdDiskStatus(item.disk) === 'Online').map(({ disk, volume }) => `${String(volume.letter || '').padEnd(11)} ${String(volume.label || '').padEnd(15)} ${String(volume.fs || 'RAW').padEnd(10)} ${String(volume.status || 'Healthy').padEnd(12)} ${volume.sizeGb || disk.sizeGb || 0}`)].join('\n');
+  }
+  if (hdDisks(machine).length && normalized === 'get-disk') {
+    return ['Number OperationalStatus Size', '------ ----------------- ------', ...hdDisks(machine).map(disk => `${String(disk.number).padEnd(6)} ${hdDiskStatus(disk).padEnd(17)} ${disk.sizeGb || 0} GB`)].join('\n');
+  }
+  // A PC with its own account list (Module 5) answers from it.
+  const accounts = hdLocalUsers(machine);
+  if (accounts.length && /^get-localuser(\s*\||$)/.test(normalized)) {
+    return ['Name                 Enabled Description', '----                 ------- -----------', ...accounts.map(user => `${String(user.name).padEnd(20)} ${(user.disabled ? 'False' : 'True').padEnd(7)} ${user.description || ''}`)].join('\n');
+  }
   const processes = hdWinList(machine, 'processes');
   if (processes.length && /^get-process(\s*\||$)/.test(normalized)) {
     const rows = processes.slice();
@@ -7188,6 +7985,7 @@ function hdWinDesktopNotices(name) {
   if (profile && profile.temporary) {
     out.push(`<div class="callout warning" role="status" data-hd-profile="temporary"><strong>Signed in with a temporary profile</strong><p>You've been signed in with a temporary profile. You can't access your files, and files created in this profile will be deleted when you sign out. To fix this, sign out and try signing in later. Please see the event log for details or contact your system administrator.</p></div>`);
   }
+  out.push(hdWinThisPc(machine));
   out.push(hdWinDesktopFiles(machine));
   return out.join('');
 }
@@ -8179,7 +8977,8 @@ function hdSchtasksArg(command, flag) {
 function hdTaskLeaf(name) { return String(name || '').split('\\').filter(Boolean).pop() || ''; }
 function hdPracticeTasks(computer) {
   const machine = hdMachine(computer.name);
-  if (machine && Array.isArray(machine.scheduledTasks)) return machine.scheduledTasks;
+  // A Task Scheduler fixture may leave out what the shell commands print.
+  if (machine && Array.isArray(machine.scheduledTasks)) return machine.scheduledTasks.map(task => Object.assign(task, { path:task.path || '\\', state:task.state || 'Ready', logonType:task.logonType || 'Interactive only', credentialChangedDaysAgo:task.credentialChangedDaysAgo === undefined ? null : task.credentialChangedDaysAgo }));
   return HD_PRACTICE_MACHINES['NS-LT-0117'].scheduledTasks.filter(task => task.runAs === 'SYSTEM');
 }
 function hdTaskDetail(task, scenario, style) {
@@ -8294,6 +9093,15 @@ function hdPracticeCommand(command, normalized, computer) {
     const name = isStart ? hdCommandArg(command, 'taskname') : hdSchtasksArg(command, 'tn');
     const task = name && findTask(name);
     if (!task) { hdLastCommandResult = `task ${name || '(none)'} not found on ${computer.name}`; return isStart ? notFound('Start-ScheduledTask', name || '(none)') : `ERROR: The system cannot find the file specified. (No task "${name || '(none)'}" on ${computer.name}.)`; }
+    const feature = hdFeatureMachine(computer.name);
+    if (feature && feature.taskScheduler === true) {
+      if (!hdTaskRunNow(computer.name, feature, task, isStart ? 'Start-ScheduledTask' : 'schtasks /Run')) {
+        hdLastCommandResult = `${task.name} is disabled`;
+        return isRun ? `ERROR: The scheduled task "${task.name}" could not run because it is disabled.` : 'Start-ScheduledTask : The operator or administrator has refused the request.';
+      }
+      hdLastCommandResult = `${task.name} ran: ${task.lastResult}`;
+      return isRun ? `SUCCESS: Attempted to run the scheduled task "${task.path}${task.name}".` : '';
+    }
     if (!scenario || task.name !== spec.task) { hdLastCommandResult = `${task.name} started`; return isRun ? `SUCCESS: Attempted to run the scheduled task "${task.path}${task.name}".` : ''; }
     const run = hdM01TaskRun(isStart ? 'Start-ScheduledTask' : 'schtasks /Run');
     hdLastCommandResult = `${task.name} ran at ${run.time}: ${run.result}${run.relocked ? '; account locked again' : ''}`;
@@ -9456,6 +10264,9 @@ const HD_VIEW_ONLY_RESULT = 'blocked: the session is view only';
 function hdViewOnlyWriteBlocked(normalized, computer) {
   const machine = computer && hdFeatureMachine(computer.name);
   if (!machine || !hdRemoteViewOnly(computer.name, machine) || !hdCommandChangesPc(normalized)) return null;
+  return hdViewOnlyRefusal();
+}
+function hdViewOnlyRefusal() {
   hdLastCommandResult = HD_VIEW_ONLY_RESULT;
   return HD_PROVE ? 'This session is view-only. Nothing changed.' : 'This session is view-only, so nothing changed. Reads still work. Ask for full control in Quick Assist, then run it again.';
 }
@@ -9463,6 +10274,10 @@ function hdViewOnlyWriteBlocked(normalized, computer) {
 // every other caller leaves it out and gets the selected computer, as before.
 function hdPowerShellOutput(command, computerName) {
   const normalized=command.trim().toLowerCase().replace(/\s+/g, ' '); const computer=hdComputerByName(computerName || hdState.selectedComputer)||hdComputers()[0];
+  // Module 5 typed commands, only where the computer turns them on. First, so
+  // that inside DiskPart every line goes to DiskPart.
+  const cmdOutput = hdCmdCommand(command, computer);
+  if(cmdOutput !== null) return cmdOutput;
   if(normalized==='get-help') return `Supported: Get-ComputerInfo, Get-Service, Get-Process, Get-Volume, Get-Disk, Get-NetIPConfiguration, Get-WinEvent, Get-LocalUser, Get-LocalGroup, Get-LocalGroupMember, Add-LocalGroupMember, Remove-LocalGroupMember, Get-Printer, Add-Printer, Get-ADUser, Get-ADGroup, Get-ADComputer, Resolve-DnsName, Test-NetConnection, whoami /groups, gpupdate /force, gpresult /r, Clear-Host${HD_PROVE ? '' : `
 Sessions: Enter-PSSession -ComputerName <name>, Exit-PSSession
 Scheduled tasks: Get-ScheduledTask [-TaskName <name>], Get-ScheduledTaskInfo -TaskName <name>, Start-ScheduledTask -TaskName <name>, ${hdM01Tier2() ? '' : 'Set-ScheduledTask -TaskName <name> -User <DOMAIN\\user>, '}schtasks /Query [/TN <name> /V /FO LIST], ${hdM01Tier2() ? '' : 'schtasks /Change /TN <name> /RU <DOMAIN\\user>, '}schtasks /Run /TN <name>
@@ -9522,8 +10337,10 @@ function hdRunPowerShell(event) {
   if(hdProveLocked()) return;
   // A password typed by mistake is never run, shown or recorded, in Practice
   // or Prove. Any other command is shown and recorded exactly as typed.
-  const passwordTyped = hdHasPasswordArg(command);
-  const shown = hdRedactCommand(command);
+  const netMasked = hdNetPasswordLine(command, hdState.selectedComputer);
+  const passwordTyped = !!netMasked || hdHasPasswordArg(command);
+  const shown = netMasked || hdRedactCommand(command);
+  const prompt = hdShellPrompt(hdState.selectedComputer);
   const logged = hdProveEvent('command_run', { command:shown.slice(0, 200), computer:hdState.selectedComputer });
   hdM01Tick();
   const computer = hdState.selectedComputer;
@@ -9534,7 +10351,7 @@ function hdRunPowerShell(event) {
     // Module 8: a reset's one-time password is never saved in the transcript;
     // the view shows it from memory until it is marked read (hdAcctOtp).
     const otp = hdAcctOtp && hdAcctOtp.value && output.includes(hdAcctOtp.value) ? hdAcctOtp : null;
-    hdState.powershell.push({type:'command',text:`PS C:\\Support> ${shown}`},{type:'output',text:otp ? output.split(otp.value).join(HD_OTP_HIDDEN) : output});
+    hdState.powershell.push({type:'command',text:`${prompt} ${shown}`},{type:'output',text:otp ? output.split(otp.value).join(HD_OTP_HIDDEN) : output});
     if (otp) otp.psRow = hdState.powershell.length - 1;
     hdPracticeEvent('command_run', { command:shown.slice(0, 200), computer, result:(hdLastCommandResult || hdFirstLine(output)).slice(0, 200) });
   }
@@ -9542,7 +10359,7 @@ function hdRunPowerShell(event) {
   if (hdHasArrivals()) hdCheckArrivals();
   hdSave(); render();
 }
-VIEWS['helpdesk/powershell'] = () => `${hdPageHeader('PowerShell', `Connected to ${hdEsc(hdState.selectedComputer)} · training commands`)}<div class="hd-terminal"><div class="hd-terminal-title">Northstar Enterprise Support Shell</div><div class="hd-terminal-output">${hdState.powershell.map((row, index)=>`<pre class="${row.type}">${hdEsc(hdAcctOtp && !hdAcctOtp.shown && hdAcctOtp.state === hdState && hdAcctOtp.psRow === index ? String(row.text).split(HD_OTP_HIDDEN).join(hdAcctOtp.value) : row.text)}</pre>`).join('')}</div><form onsubmit="hdRunPowerShell(event)" class="hd-terminal-input"><label class="hd-sr-label" for="hd-ps-input">PowerShell command</label><span>PS C:\\Support&gt;</span><input id="hd-ps-input" autocomplete="off" spellcheck="false" placeholder="Get-Help" autofocus><button>Run</button></form></div><div class="callout info">Command-line output is simulated and limited to the course fixtures. Use it to collect repeatable evidence for ticket notes.</div>`;
+VIEWS['helpdesk/powershell'] = () => `${hdPageHeader('PowerShell', `Connected to ${hdEsc(hdState.selectedComputer)} · training commands`)}<div class="hd-terminal"><div class="hd-terminal-title">Northstar Enterprise Support Shell</div><div class="hd-terminal-output">${hdState.powershell.map((row, index)=>`<pre class="${row.type}">${hdEsc(hdAcctOtp && !hdAcctOtp.shown && hdAcctOtp.state === hdState && hdAcctOtp.psRow === index ? String(row.text).split(HD_OTP_HIDDEN).join(hdAcctOtp.value) : row.text)}</pre>`).join('')}</div><form onsubmit="hdRunPowerShell(event)" class="hd-terminal-input"><label class="hd-sr-label" for="hd-ps-input">PowerShell command</label><span>${hdEsc(hdShellPrompt(hdState.selectedComputer))}</span><input id="hd-ps-input" autocomplete="off" spellcheck="false" placeholder="Get-Help" autofocus><button>Run</button></form></div><div class="callout info">Command-line output is simulated and limited to the course fixtures. Use it to collect repeatable evidence for ticket notes.</div>`;
 
 // The fixed screen every older ticket sees (no server state in the shift).
 const hdServerManagerFixed = () => `${hdPageHeader('Server Manager', 'Inspect Windows Server roles, services, health, and endpoint dependencies.')}<div class="hd-metric-grid">${hdMetric('Servers',hdServers().length,'2 domain controllers')}${hdMetric('Online',hdServers().filter(s=>s.status==='Online').length,'Responding to management')}${hdMetric('Degraded',hdServers().filter(s=>s.status==='Degraded').length,'Service investigation required','warning')}${hdMetric('Critical roles','AD DS · DNS · DHCP','Authentication and connectivity')}</div><div class="card"><div class="table-wrap"><table><thead><tr><th>Server</th><th>Role</th><th>Address</th><th>Status</th><th>CPU</th><th>Memory</th><th>Role / Service Health</th></tr></thead><tbody>${hdServers().map(s=>`<tr><td><strong>${s.name}</strong><small>${s.os}</small></td><td>${s.role}</td><td><code>${s.ip}</code></td><td>${hdBadge(s.status,s.status==='Online'?'ok':'warn')}</td><td>${s.cpu}</td><td>${s.memory}</td><td>${s.service}</td></tr>`).join('')}</tbody></table></div></div>`;
@@ -12756,10 +13573,11 @@ function hdRemoteRun(event) {
   const command = String(input ? input.value : '').trim(); if (!command) return;
   const name = session.computer;
   // The PowerShell screen's rules: a typed password never runs or shows.
-  const passwordTyped = hdHasPasswordArg(command);
+  const netMasked = hdNetPasswordLine(command, name);
+  const passwordTyped = !!netMasked || hdHasPasswordArg(command);
   // Also masks a password given as plain text (-NewPassword '...'), since
   // this line goes on the ticket's activity too.
-  const shown = hdMaskPasswordText(hdRedactCommand(command))
+  const shown = hdMaskPasswordText(hdRedactCommand(netMasked || command))
     .replace(/(^|\s)(-newpassword)(\s*:\s*|\s+)[\s\S]*$/i, '$1$2 ********')
     .replace(/(convertto-securestring\s+)("[^"]*"|'[^']*'|\S+)/ig, '$1********');
   const logged = hdProveEvent('command_run', { command:shown.slice(0, 200), computer:name, via:'remote-console' });
