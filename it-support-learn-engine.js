@@ -1281,11 +1281,15 @@ const HdeskLearn = (() => {
     // (public.lab_pass_mark(), 70), and a submitted Prove It opens the next
     // module (helpDeskSubmitted in portal/app.js).
     // What opens after this Prove It. The capstone opens only when every earlier
-    // module is complete and approved; any other module opens on submit.
+    // module is complete and approved; any other module opens on submit, unless
+    // an earlier Prove It is returned (it locks the modules after it; Megan, 2026-12-17).
     function nextModuleLine(prog, number) {
       const next = Object.values((prog && prog.modules) || {}).find((entry) => entry.number === number);
-      return next && next.isCapstone
-        ? `Module ${number}, the capstone, opens once every task in Modules 1 to ${number - 1} is complete and your instructor has approved your Prove Its.`
+      if (next && next.isCapstone) return `Module ${number}, the capstone, opens once every task in Modules 1 to ${number - 1} is complete and your instructor has approved your Prove Its.`;
+      const own = ((prog && prog.modules) || {})[cfg.moduleKey];
+      const earlier = own && m.user ? helpDeskFailedModules(prog, m.user).find((entry) => entry.number < own.number) : null;
+      return earlier
+        ? `Once you resubmit your Module ${earlier.number} Prove It and submit this one, Module ${number} opens.`
         : `Once you submit, Module ${number} opens, even before it’s graded.`;
     }
 
