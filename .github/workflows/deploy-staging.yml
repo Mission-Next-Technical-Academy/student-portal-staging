@@ -24,7 +24,8 @@
 # root deploy (every merge to master starts one) and once an hour.
 #
 # Jobs:
-#   build    runs the branch's code (ci-check.sh); read-only token
+#   build    runs the branch's code (ci-check.sh and, since 2026-12-27,
+#            stamp-asset-tags.py when the commit has it); read-only token
 #   publish  runs no branch code; writes the build to the `site` branch
 #   deploy   uploads the `site` branch to Pages, one deploy at a time
 #
@@ -215,6 +216,17 @@ jobs:
               pages += 1
           print(f'marked {pages} pages as staging')
           PY
+
+      # 2026-12-27: runs after every step that rewrites site files, because tags
+      # come from the final contents. It is branch code: never run it in publish.
+      - name: Write version tags
+        run: |
+          set -euo pipefail
+          if [ -f bin/stamp-asset-tags.py ]; then
+            python3 -I bin/stamp-asset-tags.py _site
+          else
+            echo "No version tag script in this commit; tags left as written."
+          fi
 
       - name: Verify the assembled staging site
         run: |

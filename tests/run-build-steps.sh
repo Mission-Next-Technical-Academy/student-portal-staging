@@ -53,6 +53,7 @@ cp -R "$src/." "$work/src"
 for name in "Assemble single-origin site (same layout as production)" \
             "Point the site at the staging database" \
             "Mark every page as staging and hide it from search engines" \
+            "Write version tags" \
             "Verify the assembled staging site" \
             "Remove .git and .github folders from the build"; do
   if run_step "$work/src" "$name" > "$work/out" 2>&1; then pass "build step: $name"
@@ -98,6 +99,31 @@ if run_step "$work/src" "Check the build before publishing" BUILD_DIR=_site > /d
   pass "clean build accepted again after each case"
 else
   fail "clean build refused after the cases"
+fi
+
+# 4. Version tags (2026-12-27): script present, missing and failing. Stand-in
+# scripts, so the cases hold whether or not the checkout has the real one.
+stamp="$work/src/bin/stamp-asset-tags.py"
+cat > "$stamp" <<'PY'
+import os, pathlib, sys
+assert sys.argv[1:] == ['_site'] and sys.flags.isolated
+assert os.environ['STAGING_SUPABASE_URL'] in pathlib.Path('_site/supabase-config.js').read_text()
+pathlib.Path('_site/stamped.txt').write_text('stamped')
+PY
+run_step "$work/src" "Write version tags" > "$work/out" 2>&1 && [ -f "$site/stamped.txt" ] \
+  && pass "version tags: script present, it runs on _site" || { fail "version tags: script present"; cat "$work/out"; }
+
+rm -f -- "$stamp"
+run_step "$work/src" "Write version tags" > "$work/out" 2>&1 \
+  && grep -qx "No version tag script in this commit; tags left as written." "$work/out" \
+  && pass "version tags: script missing, the build carries on" || { fail "version tags: script missing"; cat "$work/out"; }
+
+echo 'raise SystemExit("stand-in failure")' > "$stamp"
+if run_step "$work/src" "Write version tags" > "$work/out" 2>&1; then
+  fail "version tags: script failed but the step passed"
+else
+  grep -qx "stand-in failure" "$work/out" && pass "version tags: script fails, the step fails" \
+    || { fail "version tags: step failed for another reason"; cat "$work/out"; }
 fi
 
 echo

@@ -51,8 +51,8 @@ jobs:
 
   # Runs deploy-staging.yml's own build steps and its publish check on
   # student-portal's current master, so a file publish would refuse is found
-  # here and not in a deploy. student-portal is only copied and read; none of
-  # its code runs.
+  # here and not in a deploy. student-portal is copied and read; the only code
+  # of its own that runs is bin/stamp-asset-tags.py, if master has it (2026-12-27).
   build-steps:
     runs-on: ubuntu-latest
     steps:
