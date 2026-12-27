@@ -523,8 +523,8 @@ const HdeskLearn = (() => {
       const message = '<button type="button" class="hdl-stuck" data-hdl-message><i class="ri-message-3-line" aria-hidden="true"></i> Stuck? Message Instructor</button>';
       if (next) {
         const line = next.state === 'returned' ? 'Returned by your instructor.' : '';
-        // On a lab while the Prove It waits for the labs: say so (2026-12-26).
-        const prove = next.section === 'practice' && list.find((step) => lockNote(step));
+        // While the Prove It waits for the labs: say so (2026-12-26).
+        const prove = list.find((step) => lockNote(step));
         return `<div class="hdl-next">
       <div><span class="hdl-pill"><i class="ri-play-fill" aria-hidden="true"></i> Up Next</span>
         <h3>${next.num} · ${esc(next.title)}</h3>
@@ -1883,6 +1883,19 @@ ${options.after ? options.after() : ''}
       };
       list.addEventListener('focusout', leave);
       list.addEventListener('mouseout', leave);
+      // A floating box with no room below in the scrolling list opens above its row instead.
+      const place = (event) => {
+        const item = itemOf(event.target);
+        const tasks = item && item.querySelector('.hdl-tasks');
+        const panel = list.closest('.hdl-modlist');
+        if (!tasks || !panel) return;
+        item.classList.remove('is-up');
+        if (!tasks.offsetHeight || getComputedStyle(tasks).position !== 'absolute') return;
+        const room = panel.getBoundingClientRect();
+        item.classList.toggle('is-up', tasks.getBoundingClientRect().bottom > room.bottom && item.getBoundingClientRect().top - tasks.offsetHeight >= room.top);
+      };
+      list.addEventListener('mouseover', place);
+      list.addEventListener('focusin', place);
     }
 
     Object.assign(m, {

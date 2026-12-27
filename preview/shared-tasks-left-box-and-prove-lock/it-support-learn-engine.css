@@ -147,6 +147,8 @@ a.hdl-mod:hover { transform: translateX(2px); border-color: var(--hdl-rule); }
   .hdl-mod-item { position: relative; }
   .hdl-tasks { position: absolute; top: calc(100% - 8px); left: 48px; right: 0; z-index: 1; margin: 0; pointer-events: none; }
   .hdl-mod-item:hover .hdl-tasks { display: block; }
+  /* No room below in the scrolling list (wireTasks measures): open above the row. */
+  .hdl-mod-item.is-up .hdl-tasks { top: auto; bottom: calc(100% - 4px); }
 }
 .hdl-mod-item:focus-within .hdl-tasks, .hdl-mod-item.is-open .hdl-tasks { display: block; }
 .hdl-mod-item.is-shut .hdl-tasks { display: none; }
