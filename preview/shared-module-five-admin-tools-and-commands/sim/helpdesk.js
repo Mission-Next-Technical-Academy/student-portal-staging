@@ -6042,6 +6042,8 @@ function hdCmdFolders(computer, machine) {
 function hdCmdIsFolder(computer, machine, path) {
   const key = hdWinPathKey(hdCmdReal(machine, path));
   if (/^[a-z]:$/.test(key)) return key === 'c:' || !!hdVolumeAt(machine, key[0].toUpperCase());
+  // Folders keyed under a letter show only once a drive has that letter.
+  if (/^[a-z]:/.test(key) && !hdCmdDriveExists(machine, key)) return false;
   return hdCmdFolders(computer, machine).some(item => hdWinPathKey(item) === key || hdWinPathKey(item).startsWith(`${key}\\`));
 }
 // The files directly in a folder.
@@ -6286,14 +6288,17 @@ function hdCmdFormat(computer, machine, args) {
   const bad = args.find(arg => arg !== target && !/^\/(q|y|x|fs:\S+|v:.*|a:\S+)$/i.test(arg));
   if (bad) return `Invalid parameter - ${bad}`;
   const letter = target[0].toUpperCase();
-  if (hdCmdDrive(machine, target)) return 'Cannot format a network drive.';
   const found = hdVolumeAt(machine, letter);
-  if (!found && letter !== 'C') return 'The system cannot find the drive specified.';
-  if (!found || !found.disk.removable) {
+  const refuse = (message) => {
     hdLastCommandResult = `refused: format ${letter}:`;
     hdMachineAction(computer.name, 'format-refused', `tried to format ${letter}:; nothing was erased`, { letter });
-    return !HD_PROVE && hdDisks(machine).some(disk => disk.removable) ? HD_WRONG_DRIVE : HD_DENIED;
-  }
+    return message;
+  };
+  // Practice, with a USB drive plugged in: every other letter is the wrong one.
+  if (!HD_PROVE && !(found && found.disk.removable) && hdDisks(machine).some(disk => disk.removable)) return refuse(HD_WRONG_DRIVE);
+  if (hdCmdDrive(machine, target)) return 'Cannot format a network drive.';
+  if (!found && letter !== 'C') return 'The system cannot find the drive specified.';
+  if (!found || !found.disk.removable) return refuse(HD_DENIED);
   const { disk, volume } = found;
   const asked = (args.map(arg => /^\/fs:(.+)$/i.exec(arg)).find(Boolean) || [])[1] || volume.fs;
   const fs = ['NTFS', 'FAT32', 'exFAT'].find(item => item.toLowerCase() === String(asked).toLowerCase());
