@@ -108,6 +108,20 @@ const HD_PROVE = (() => {
   const student = (params.get('student') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
   return { moduleKey, student, shift: HD_PROVE_SHIFTS[moduleKey], blocked: !student };
 })();
+// Module 5 parts (2026-12-27): the course page that can save Guided Lab Part B
+// and tickets 5-E to 5-L adds parts=2 to its launch links, and done=<ticket
+// ids it already saved>. Without parts=2 the lab and the set are as before.
+const HD_PARTS = (() => {
+  const params = new URLSearchParams(location.search);
+  const on = params.get('parts') === '2';
+  return { on, done: on ? (params.get('done') || '').split(',').filter(Boolean) : [] };
+})();
+// A set with what its parts2 adds (users, computers, articles, tickets).
+function hdWithParts(set) {
+  const more = HD_PARTS.on && set.parts2;
+  if (!more) return set;
+  return { ...set, ...more, tickets:[...set.tickets, ...more.tickets], complete:[...set.complete, ...more.complete], done:{ ...set.done, ...more.done } };
+}
 // A practice set (?practice=<key>&student=<id>, HD_PRACTICE_SETS): a module's
 // unguided practice tickets, not graded. Only its tickets, no coach, and its
 // own saved state per student, so it never replaces the shift a coached lab
@@ -126,8 +140,16 @@ const HD_PRACTICE_SET = (() => {
     if (student) sessionStorage.setItem(remembered, student);
     else student = (sessionStorage.getItem(remembered) || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
   } catch (_) { /* storage blocked: this load only */ }
-  return { key, student, set: HD_PRACTICE_SETS[key] };
+  const set = hdWithParts(HD_PRACTICE_SETS[key]);
+  return { key, student, set, parts: set !== HD_PRACTICE_SETS[key] };
 })();
+// The tickets this launch still has to finish: the set's required ones
+// (complete, or every ticket), less what the course page already saved (done=).
+function hdPracticeNeeded() {
+  const set = HD_PRACTICE_SET.set;
+  const all = Array.isArray(set.complete) ? set.complete : set.tickets;
+  return HD_PRACTICE_SET.parts ? all.filter(id => !HD_PARTS.done.includes(id)) : all;
+}
 function hdStateKey() {
   if (HD_PRACTICE_SET) return `defender-lab.helpdesk.practice.v1.${HD_PRACTICE_SET.key}${HD_PRACTICE_SET.student ? `.${HD_PRACTICE_SET.student}` : ''}`;
   return HD_PROVE ? `defender-lab.helpdesk.prove.v1.${HD_PROVE.moduleKey}.${HD_PROVE.student}` : HD_STATE_KEY;
@@ -162,11 +184,11 @@ function hdPracticeClosed() {
   if (!HD_PRACTICE_SET || !hdState || !Array.isArray(hdState.tickets)) return false;
   // complete: the tickets the set needs closed (Module 2 keeps 2-B's related
   // tickets in the set without requiring them); otherwise every ticket.
-  const needed = Array.isArray(HD_PRACTICE_SET.set.complete) ? HD_PRACTICE_SET.set.complete : HD_PRACTICE_SET.set.tickets;
+  const needed = hdPracticeNeeded();
   // done: { id:[rule] } (Module 3 on): a ticket that never closes counts as
   // done when every rule holds (hdConsoleRule), in place of the state test.
   const done = HD_PRACTICE_SET.set.done && typeof HD_PRACTICE_SET.set.done === 'object' ? HD_PRACTICE_SET.set.done : {};
-  return needed.every(id => {
+  return needed.length > 0 && needed.every(id => {
     const ticket = hdState.tickets.find(item => item.id === id);
     if (ticket && Array.isArray(done[id]) && done[id].length) return done[id].every(rule => hdConsoleRule(ticket, rule));
     // A converted incident (Canceled – Converted) is closed too.
@@ -175,9 +197,10 @@ function hdPracticeClosed() {
 }
 function hdPracticeReport() {
   if (!hdPracticeClosed() || hdState.practiceSaved === true || hdPracticeSending) return;
+  const sent = hdPracticeNeeded().slice();
   const done = reply => {
     hdPracticeSending = false;
-    if (reply && reply.saved === true) { hdState.practiceSaved = true; hdState.practiceReason = ''; }
+    if (reply && reply.saved === true) { hdState.practiceSaved = true; hdState.practiceReason = ''; if (HD_PRACTICE_SET.parts) hdState.practiceSavedTickets = [...new Set([...(hdState.practiceSavedTickets || []), ...HD_PARTS.done, ...sent])]; }
     else hdState.practiceReason = (reply && reply.reason) || 'unconfirmed';
     hdSave(); render();
   };
@@ -196,7 +219,7 @@ function hdPracticeReport() {
   timer = setTimeout(() => { window.removeEventListener('message', onReply); done({ reason:'unconfirmed' }); }, HD_PRACTICE_REPLY_MS);
   hdPracticeSending = true;
   render();
-  opener.postMessage({ type:'mnt-practice-complete', id:HD_PRACTICE_SET.key, nonce, student:HD_PRACTICE_SET.student, tickets:(Array.isArray(HD_PRACTICE_SET.set.complete) ? HD_PRACTICE_SET.set.complete : HD_PRACTICE_SET.set.tickets).slice() }, origin);
+  opener.postMessage({ type:'mnt-practice-complete', id:HD_PRACTICE_SET.key, nonce, student:HD_PRACTICE_SET.student, tickets:sent.slice() }, origin);
 }
 function hdPracticeNotice() {
   if (!HD_PRACTICE_SET || !hdState) return '';
@@ -339,8 +362,12 @@ function hdFreshState(templates = hdSharedTemplates(), practice = templates.ever
 // A shift with only a set's tickets, built from every Practice template so
 // a set's own (ownSet) tickets are there. A set with `now` runs on its own
 // fixed clock (hdShiftNow), which only "Next day" moves.
+function hdSetTemplates(set) {
+  const late = typeof HD_LATE_TICKETS === 'undefined' ? [] : HD_LATE_TICKETS;
+  return HD_TICKET_TEMPLATES.filter(template => !late.includes(template.id) || set.tickets.includes(template.id));
+}
 function hdFreshSetState(set) {
-  const state = hdFreshState(HD_TICKET_TEMPLATES, true);
+  const state = hdFreshState(hdSetTemplates(set), true);
   state.tickets = state.tickets.filter(ticket => set.tickets.includes(ticket.id));
   // Module 8: a set may work an older ticket its own way (ticketOverrides:
   // { '<id>': { ...fields, console } }), only in this set. The shared shift
@@ -638,6 +665,12 @@ function hdPracticeSetUpgrade(saved) {
   // shift reports nothing to the course page, so no graded work is lost. A
   // coached set (ticketSet) shares the key but holds its own tickets: kept.
   if (!HD_PRACTICE_SET) {
+    // Module 5 parts=2: a Part A shift saved before this launch gains Part B's
+    // ticket and keeps its work.
+    if (saved.ticketSet === 'its-03-guided' && HD_PARTS.on && !HD_PARTS.done.includes('HD-2180')) {
+      saved.ticketSet = 'its-03-guided-ab';
+      return hdAddSetTickets(saved, hdCoachedSets()[saved.ticketSet]);
+    }
     if (saved.ticketSet) return saved;
     const shared = hdSharedTemplates().map(template => template.id);
     const kept = saved.tickets.filter(ticket => ticket && (shared.includes(ticket.id) || ticket.raisedFrom));
@@ -654,11 +687,21 @@ function hdPracticeSetUpgrade(saved) {
     const template = HD_TICKET_TEMPLATES.find(item => item.id === ticket.id);
     if (template && template.console && template.console.priorityReason) Object.assign(ticket, { priority:template.priority, sla:template.sla });
   });
+  // Module 5 parts=2: a completion saved for fewer tickets than this launch
+  // needs is sent again, once those are done.
+  if (HD_PRACTICE_SET.parts && saved.practiceSaved === true) {
+    const had = saved.practiceSavedTickets || HD_PRACTICE_SETS[HD_PRACTICE_SET.key].complete;
+    if (hdPracticeNeeded().some(id => !had.includes(id))) saved.practiceSaved = false;
+  }
+  return hdAddSetTickets(saved, HD_PRACTICE_SET.set);
+}
+// Adds the set's tickets a saved shift doesn't have yet.
+function hdAddSetTickets(saved, set) {
   // A ticket another one raises (console.raise, Module 7) joins only when raised.
   const raised = saved.tickets.map(ticket => hdRaiseConfig(ticket)).filter(Boolean).map(config => config.ticket);
-  const missing = HD_PRACTICE_SET.set.tickets.filter(id => !raised.includes(id) && !saved.tickets.some(ticket => ticket.id === id));
+  const missing = set.tickets.filter(id => !raised.includes(id) && !saved.tickets.some(ticket => ticket.id === id));
   if (!missing.length) return saved;
-  const fresh = hdFreshState(HD_TICKET_TEMPLATES, true);
+  const fresh = hdFreshState(hdSetTemplates(set), true);
   missing.forEach(id => {
     const ticket = fresh.tickets.find(item => item.id === id); if (!ticket) return;
     saved.tickets.push(ticket);
@@ -1936,6 +1979,8 @@ function hdConsoleAction(id, actionId) {
   // beforeText. Not a critical error, and it can be taken again later.
   const needed = action.needsAction ? [].concat(action.needsAction).filter(Boolean) : [];
   if (needed.length && !needed.every(need => state.actions.some(entry => entry.id === need))) {
+    // earlyCritical (a line): trying it too early is also a critical error.
+    if (action.earlyCritical) hdConsoleCritical(ticket, `early:${action.id}`, action.earlyCritical);
     state.lastAction = `before:${action.id}`;
     hdHistory(ticket, `Action: ${action.text}. Result: ${action.beforeText || 'not yet'}`);
     hdPracticeEvent('action_refused', { ticket:ticket.id, action:action.id, reason:'needs-action' });
@@ -1949,6 +1994,12 @@ function hdConsoleAction(id, actionId) {
   hdPracticeEvent('action_taken', { ticket:ticket.id, action:action.id, critical:action.critical === true });
   // Module 09 (console B): a cable moved or plugged in (link).
   hdNetLinkChange(action.link);
+  // Module 5: what the action does to a device (devices: [{computer,id,status}]).
+  (action.devices || []).forEach(change => {
+    const machine = hdFeatureMachine(change.computer);
+    const device = machine && (machine.devices || []).find(item => item.id === change.id);
+    if (device) { device.status = change.status; delete device.problem; }
+  });
   toast(action.feedback || 'Done.');
   hdRerender();
 }
@@ -3729,6 +3780,9 @@ function hdCallChoose(id, choiceId, now = hdNowMs()) {
   call.tries.push({ stage:stage.id, choice:choice.id, pass:choice.pass === true });
   if (call.tries.length > 80) call.tries.splice(0, call.tries.length - 80);
   hdMoodMove(ticket, typeof choice.mood === 'number' ? choice.mood : (choice.pass ? 0 : 1), choice.line);
+  // critical (a line): saying this is a critical error (Module 5's 5-J);
+  // criticalId counts the same mistake once across stages.
+  if (choice.critical) hdConsoleCritical(ticket, `call:${choice.criticalId || choice.id}`, choice.critical);
   call.lastLine = choice.line || ''; call.lastTone = choice.pass ? 'success' : 'warn';
   hdPracticeEvent('call_reply', { ticket:ticket.id, stage:stage.id, choice:choice.id, pass:choice.pass === true });
   if (!choice.pass) { hdRerender(); return; }

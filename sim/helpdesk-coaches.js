@@ -41,7 +41,9 @@
     'hd-m02-server': ['HD-2173'],
     // Module 5 (key its-03) Lab 5.5. Older attempts keep HD-2109 on their
     // sheet (portal/admin-sheets/hdesk.js).
-    'hd-m03': ['HD-2180'],
+    // With parts=2 (HD_PARTS) Part B's HD-2256 is sent too, or alone when
+    // Part A is already saved.
+    'hd-m03': typeof HD_PARTS === 'undefined' || !HD_PARTS.on ? ['HD-2180'] : HD_PARTS.done.includes('HD-2180') ? ['HD-2256'] : ['HD-2180', 'HD-2256'],
     // Module 9 (key its-04) Lab 9.8. Older attempts keep HD-2104 and HD-2105
     // (the instructor sheet's EARLIER_TICKETS_BY_LAB).
     'hd-m04': ['HD-2212', 'HD-2213', 'SR-2222'],
@@ -381,7 +383,7 @@
   // hd-m02, or a VM-lab ticket step on a shift without its set.
   function hd2ForgetStale(id, setKey) {
     if ((typeof HD_PRACTICE_SET !== 'undefined' && HD_PRACTICE_SET) || (typeof HD_PROVE !== 'undefined' && HD_PROVE)) return;
-    if (typeof hdState === 'undefined' || !hdState || hdState.ticketSet === setKey) return;
+    if (typeof hdState === 'undefined' || !hdState || [].concat(setKey).includes(hdState.ticketSet)) return;
     const stale = (raw) => { try { const saved = JSON.parse(raw || 'null'); return Boolean(saved && saved.id === id); } catch { return false; } };
     try { if (stale(localStorage.getItem('mnt.coach.resume'))) localStorage.removeItem('mnt.coach.resume'); } catch { /* storage blocked */ }
     try { if (stale(sessionStorage.getItem('mnt.coach.state'))) sessionStorage.removeItem('mnt.coach.state'); } catch { /* storage blocked */ }
@@ -757,14 +759,142 @@
     const note = t && typeof hdConsoleCompleteNote === 'function' ? hdConsoleCompleteNote(t) : null;
     return Boolean(note) && needs.every((item) => { try { return new RegExp(item.pattern, 'i').test(note.text); } catch { return false; } });
   };
-  hd2ForgetStale('hd-m03', 'its-03-guided');
+  // Module 5 Part B (2026-12-27), only with parts=2: HD-2256 after Part A, or
+  // alone when Part A is already saved (done=HD-2180). Without it, the lab is
+  // Part A, as it was.
+  const HD3_PARTS = typeof HD_PARTS !== 'undefined' && HD_PARTS.on;
+  const HD3_B_ONLY = HD3_PARTS && HD_PARTS.done.includes('HD-2180');
+  const HD3_KEY = !HD3_PARTS ? 'its-03-guided' : HD3_B_ONLY ? 'its-03-guided-b' : 'its-03-guided-ab';
+  // A saved run of this lab resumes only on the shift its steps fit. Another
+  // coach's launch leaves any of the three alone.
+  hd2ForgetStale('hd-m03', new URLSearchParams(location.search).get('coach') !== 'hd-m03' ? ['its-03-guided', 'its-03-guided-ab', 'its-03-guided-b']
+    : HD3_PARTS ? [HD3_KEY] : ['its-03-guided', 'its-03-guided-ab']);
+  // Read now: coach.js takes restart out of the address once the page loads.
+  const HD3_RESTART = new URLSearchParams(location.search).get('restart') === '1';
+  // A saved Part B shift keeps its work when a launch of another shape (an
+  // older tab without parts=2, or done=HD-2180) starts the steps again.
+  const hd3Reset = () => {
+    const saved = typeof hdState !== 'undefined' && hdState ? hdState.ticketSet : '';
+    if (!HD3_RESTART && saved !== HD3_KEY && ['its-03-guided-ab', 'its-03-guided-b'].includes(saved)) {
+      const wanted = hdCoachedSets()[HD3_KEY];
+      if (wanted.tickets.some((id) => !hdState.tickets.some((t) => t.id === id))) {
+        hdState.ticketSet = 'its-03-guided-ab';
+        hdAddSetTickets(hdState, wanted);
+      }
+      hdSave();
+    } else if (typeof hdUseTicketSet === 'function') hdUseTicketSet(HD3_KEY);
+  };
 
-  MODULE_COACHES.push({
+  const HDB_ID = 'HD-2256';
+  const HDB_PC = 'NS-LT-0463';
+  const hdbMachine = () => hd2Machine(HDB_PC) || {};
+  const hdbSeen = (key) => (hdbMachine().seen || []).includes(key);
+  const hdbTyped = (pattern) => hd2Typed(HDB_PC, pattern);
+  const hdbOldLaptop = 'c:\\users\\ebrooks\\documents\\old-laptop';
+  // Files in the folders directly under Documents\Old-Laptop, however they got
+  // there. A copy from the drive's root lands one level too deep: not counted.
+  const hdbCopied = () => Object.entries(hdbMachine().files || {})
+    .filter(([folder]) => folder.toLowerCase().startsWith(`${hdbOldLaptop}\\`) && !folder.slice(hdbOldLaptop.length + 1).includes('\\'))
+    .reduce((sum, [, list]) => sum + (typeof hdFolderFiles === 'function' ? hdFolderFiles(list).length : 0), 0);
+  const hdbCommand = (...lines) => ` <details><summary>Show me the command</summary>${lines.map((line) => `<code>${line}</code>`).join(' then ')}</details>`;
+  const hdbStep = (route, target, title, instruction, why, success, waitLabel, check) => ({ route, target, title, instruction, body: `Why: ${why} Success looks like: ${success}`, waitLabel: `Next Step: ${waitLabel}`, check });
+  const HDB_PS = ['#/helpdesk/powershell', '#hd-ps-input'];
+  const HDB_DESK = '#/helpdesk/windows';
+  const hdbTool = (screen) => `[data-hd-tools="${screen}"], .hd-settings-view`;
+  const HDB_STEPS = !HD3_PARTS ? [] : [
+    hdbStep('#/helpdesk/tickets', 'select[data-hd-field="category"], [data-hd-machines]', 'Part B: Set the Ticket’s Fields',
+      'Open Elena Brooks’s ticket. Set <strong>Category</strong> Hardware › Laptop, <strong>Configuration item</strong> NS-LT-0463, <strong>Impact</strong> 3 and <strong>Urgency</strong> 2. Assign it to yourself.',
+      'Every ticket starts the same way.', 'P4, assigned to you.', 'Triaged and Assigned',
+      () => { const t = hd2Ticket(HDB_ID); return hd2Triaged(HDB_ID, 'Hardware', 'Laptop', HDB_PC, 'P4') && Boolean(t) && t.assignedTechnician === 'Riley Morgan'; }),
+    hdbStep(...HDB_PS, 'Check Which PC You Are On',
+      `Open <strong>NS-LT-0463</strong> from the ticket, then open PowerShell. Check the computer’s name.${hdbCommand('hostname')}`,
+      'Prove you are on the right PC before you change anything.', 'NS-LT-0463, the CI on the ticket.', 'Computer Name Checked',
+      () => hdbTyped(/^hostname(\.exe)?$/i)),
+    hdbStep(...HDB_PS, 'Check Whose Sign-In You Are In',
+      `Check which account is signed in.${hdbCommand('whoami')}`,
+      'Prove whose sign-in you are working in.', 'northstar\\ebrooks.', 'Account Checked',
+      () => hdbTyped(/^whoami(\.exe)?$/i)),
+    hdbStep(...HDB_PS, 'Check the Windows Edition',
+      `Check the edition and version of Windows.${hdbCommand('winver')}`,
+      'The edition decides what the PC can do at work.', 'Windows 11 Enterprise, version 24H2.', 'Edition Checked',
+      () => hdbTyped(/^winver(\.exe)?$/i)),
+    hdbStep(HDB_DESK, hdbTool('power-options'), 'Set the Power Options',
+      'Open <strong>Control Panel › Power Options</strong>. Keep the Balanced plan. Set “When I close the lid” to <strong>Do nothing</strong> when plugged in. Turn off fast startup. In the plan’s advanced settings, set <strong>USB selective suspend</strong> to Disabled when plugged in (KB-0113).',
+      'She works with the lid closed on a dock. Fast startup can stop a dock from being detected. Selective suspend is why her scanner dropped off.', 'all four settings saved.', 'Power Options Saved',
+      () => { const p = hdbMachine().powerOptions || {}; return p.plan === 'Balanced' && p.lidPluggedIn === 'Do nothing' && p.fastStartup === false && p.usbPluggedIn === 'Disabled'; }),
+    hdbStep(HDB_DESK, hdbTool('explorer-options'), 'Show Extensions and Hidden Items',
+      'Open <strong>File Explorer Options › View</strong>. Untick “Hide extensions for known file types” and choose “Show hidden files, folders and drives”.',
+      'Every file shows its real ending, and you can see hidden folders if a KB sends you there.', 'a file on the desktop now shows .pdf.', 'Extensions and Hidden Items Shown',
+      () => { const o = hdbMachine().explorerOptions || {}; return o.hideExtensions === false && o.showHidden === true; }),
+    hdbStep(HDB_DESK, hdbTool('time-language'), 'Fix the Clock',
+      'Open <strong>Settings › Time &amp; language › Date &amp; time</strong>. Turn on “Set time automatically” and press <strong>Sync Now</strong>.',
+      'The clock is 7 minutes slow. A clock that far off can break sign-in.', '“Last successful time synchronization: today”, and the clock matches the ticket’s time.', 'Clock Synced',
+      () => (hdbMachine().timeLanguage || {}).setAutomatically === true && hd2Did(HDB_ID, 'clock-resync', (a) => a.result === 'success')),
+    hdbStep(HDB_DESK, hdbTool('time-language'), 'Add the Spanish Keyboard',
+      'In Time &amp; language › <strong>Language &amp; region</strong>, add the <strong>Spanish (United States)</strong> keyboard.',
+      'She writes to customers in two languages.', 'two keyboards listed.', 'Keyboard Added',
+      () => ((hdbMachine().timeLanguage || {}).keyboards || []).includes('Spanish (United States)')),
+    hdbStep(HDB_DESK, hdbTool('accessibility'), 'Set the Text Size',
+      'Open <strong>Settings › Accessibility › Text size</strong> and set it to <strong>125%</strong>.',
+      'She asked for larger text on her old laptop too.', 'text size 125%.', 'Text Size Set',
+      () => Number((hdbMachine().accessibility || {}).textSize) === 125),
+    hdbStep(HDB_DESK, hdbTool('sound-panel'), 'Choose the Right Microphone',
+      'Open <strong>Control Panel › Sound › Recording</strong>. Set “Headset Microphone” as the default device.',
+      'Callers heard the laptop’s microphone, across the room. The Recording tab chooses the microphone.', 'Headset Microphone shows the green check mark.', 'Microphone Set',
+      () => (hdbMachine().sound || {}).input === 'headset'),
+    hdbStep(...HDB_PS, 'Map Her Home Folder',
+      `Connect drive H: to Elena’s home folder on the file server.${hdbCommand('net use H: \\\\NS-FILE01\\Home\\ebrooks')}`,
+      'Her old files were saved to her home folder on the file server.', '“The command completed successfully.”', 'Drive Mapped',
+      () => (hdbMachine().netDrives || []).some((d) => String(d.letter).toUpperCase() === 'H' && /^\\\\ns-file01\\home\\ebrooks$/i.test(d.path))),
+    hdbStep(...HDB_PS, 'Copy Her Files',
+      `Read robocopy’s help. Then make a folder for her old files in Documents, and copy them into it, subfolders included.${hdbCommand('robocopy /?', 'md C:\\Users\\ebrooks\\Documents\\Old-Laptop', 'robocopy H:\\Old-Laptop C:\\Users\\ebrooks\\Documents\\Old-Laptop /E')}`,
+      'Ask a command for its help before you use it. /E brings the subfolders too.', 'the summary shows Files: Total 148, Copied 148, FAILED 0.', 'Files Copied',
+      () => hdbTyped(/^robocopy(\.exe)?\s*\/\?/i) && hdbCopied() === 148),
+    hdbStep(...HDB_PS, 'Check the Copy',
+      `Go to the new folder and list what is in it.${hdbCommand('cd C:\\Users\\ebrooks\\Documents\\Old-Laptop', 'dir')}`,
+      'Check the copy from the destination’s side.', '9 folders listed.', 'Copy Checked',
+      // 10: the nine folders, plus one left by a copy from the drive's root.
+      () => (hdState.practiceLog || []).some((e) => e && e.type === 'command_run' && e.computer === HDB_PC && [`9 items in ${hdbOldLaptop}`, `10 items in ${hdbOldLaptop}`].includes(String(e.result || '').toLowerCase()))),
+    hdbStep(...HDB_PS, 'Remove the Empty Setup Folder',
+      `Remove the empty folder Setup-Temp in Documents.${hdbCommand('rmdir C:\\Users\\ebrooks\\Documents\\Setup-Temp')}`,
+      'The setup left an empty folder behind. rmdir removes only an empty folder, which makes it safe.', 'the folder is gone from dir.', 'Folder Removed',
+      () => hd2Did(HDB_ID, 'folder-removed', (a) => /\\setup-temp$/i.test(a.folder || ''))),
+    hdbStep(HDB_DESK, hdbTool('devices-printers'), 'Set the Default Printer',
+      'Open <strong>Control Panel › Devices and Printers</strong>. Set the Sales floor printer as the default.',
+      'The default was “Microsoft Print to PDF”, so her first print would have gone nowhere.', 'the Sales printer shows the green check mark.', 'Default Printer Set',
+      () => (hdbMachine().devicesPrinters || {}).default === 'NS-SLS-PRN01 on NS-PRINT01'),
+    hdbStep(HDB_DESK, '[data-hd-tools="local-users"], [data-hd-tools="command-line"], #hd-ps-input, .hd-settings-view', 'Check the Local Accounts',
+      `List the local accounts in PowerShell. Then open <strong>Local Users and Groups › Users</strong>.${hdbCommand('net user')}`,
+      'Check for local accounts that should not be there. The command and the console show the same list.', 'five accounts, all standard.', 'Accounts Checked',
+      () => hdbTyped(/^net(\.exe)?\s+user$/i) && hdbSeen('local-users')),
+    hdbStep(HDB_DESK, '[data-hd-tools="settings-apps"], [data-hd-tools="pc-task-manager"], .hd-settings-view, .hd-chat', 'Remove the App That Is Not Approved',
+      'Open <strong>Settings › Apps › Installed apps</strong> and compare it with the <strong>Software Catalog</strong>. ZipFast Free is not in the catalog. Uninstall it, and tell Elena that 7-Zip is the approved app. Then check <strong>Task Manager › Startup apps</strong>, <strong>Task Scheduler</strong> and <strong>Services</strong> for anything it left behind.',
+      'An app that is not in the catalog is not approved. Some apps leave a startup entry, a task or a changed service behind (KB-0084).', 'ZipFast Free is gone. Nothing of it is left in any of the three places.', 'App Removed and Checked',
+      () => !(hdbMachine().installedApps || []).some((app) => app.name === 'ZipFast Free') && hd2Rule(HDB_ID, { chat: ['zipfast'] })
+        && hdbSeen('software-catalog') && hdbSeen('task-manager:startup') && hdbSeen('task-scheduler') && hdbSeen('pc-services')),
+    hdbStep(...HDB_PS, 'Format Her USB Drive',
+      `Find Elena’s USB drive by its size, 57 GB, and note its letter. Then format it as exFAT.${hdbCommand('diskpart', 'list volume', 'exit', 'format E: /FS:exFAT /Q')}`,
+      'Formatting erases a drive, so find it by size, not by guessing the letter. exFAT lets the trade-show booth’s Mac read and write it, and holds her 6 GB video.', '“Format complete.” Volume E shows exFAT.', 'USB Drive Formatted',
+      () => hdbTyped(/^list\s+vol(ume)?$/i) && ((((hdbMachine().disks || [])[1] || {}).volumes || [])[0] || {}).fs === 'exFAT'),
+    hdbStep('#/helpdesk/ticket', '#hd-note-input, .hd-comments, #hd-resolution-code, .hd-chat', 'Write It Up and Resolve It',
+      'Ask Elena to check her new laptop. Write a <strong>work note</strong> with the lines Reported:, Tried: and Result:. In it, include the robocopy counts, the clock fix and the removed app. Post a <strong>customer note</strong> to Elena in plain words. Set the resolution code to <strong>Solution provided</strong> and resolve the ticket.',
+      'An evidence-based note is how the next technician knows what was done.', 'the checker finds the robocopy counts, the clock fix and the removed app in the note.', 'Resolved with a Note and Customer Note',
+      () => {
+        const t = hd2Ticket(HDB_ID);
+        const note = t && typeof hdConsoleCompleteNote === 'function' ? hdConsoleCompleteNote(t) : null;
+        const needs = (t && hdConsole(t).notes && hdConsole(t).notes.needs) || [];
+        return Boolean(note) && needs.every((item) => new RegExp(item.pattern, 'i').test(note.text))
+          && hd2Rule(HDB_ID, { confirmed: 'confirm' }) && hd2Rule(HDB_ID, { comment: true })
+          && hd2Rule(HDB_ID, { code: 'Solution provided' }) && hd2Rule(HDB_ID, { status: 'Resolved' });
+      }),
+  ];
+
+  const HD3_COACH = {
     id: 'hd-m03', module: 5, name: 'Guided Lab: the slow-computer sequence and system repair', role: 'Tier 1 Help Desk Technician',
     summary: 'Noah Williams in Sales says his desk PC has crawled since Monday. Read the evidence in the right order, free space the safe way, repair and check Windows, finish the update and prove the fix. Feedback only, no score.',
     completionToken: 'hd-m03', home: '#/helpdesk/tickets',
     resetState: () => {
-      if (typeof hdUseTicketSet === 'function') hdUseTicketSet('its-03-guided');
+      hd3Reset();
       if (typeof hdState !== 'undefined' && hdState) hdState.selectedTicketId = null;
     },
     allow: ['#/helpdesk/dashboard', '#/helpdesk/tickets', '#/helpdesk/ticket', '#/helpdesk/windows', '#/helpdesk/powershell', '#/helpdesk/pc-task-manager', '#/helpdesk/settings-storage',
@@ -946,7 +1076,21 @@
         finish: { label: 'Finish', href: itsPortalUrl('#/program/it-support/module/5', 'hd-m03') },
       },
     ],
-  });
+  };
+  if (HD3_PARTS) {
+    // Part B's steps go before the finish step; Part A's keep their places, so
+    // a saved step still fits. Part B alone has only its own.
+    const finish = HD3_COACH.steps.pop();
+    finish.instruction = finish.instruction.replace('Ticket worked.', HD3_B_ONLY ? 'Ticket worked.' : 'Both tickets worked.');
+    HD3_COACH.steps = [...(HD3_B_ONLY ? [] : HD3_COACH.steps), ...HDB_STEPS, finish];
+    HD3_COACH.allow.push('#/helpdesk/power-options', '#/helpdesk/explorer-options', '#/helpdesk/time-language', '#/helpdesk/accessibility', '#/helpdesk/sound-panel',
+      '#/helpdesk/devices-printers', '#/helpdesk/local-users', '#/helpdesk/task-scheduler', '#/helpdesk/pc-services', '#/helpdesk/disk-management');
+  }
+  if (HD3_B_ONLY) {
+    HD3_COACH.name = 'Guided Lab: Laptop Refresh for a Field Rep';
+    HD3_COACH.summary = 'Elena Brooks in Sales has a new laptop. Set it up like her old one and bring her files over. Feedback only, no score.';
+  }
+  MODULE_COACHES.push(HD3_COACH);
 
   /* ---------------------------------------------------------- hd-m07 ---- */
   /* Module 6 (key its-07) Lab 6.5, the endpoint check on HD-2176 (coached set
