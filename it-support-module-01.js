@@ -593,7 +593,10 @@ function its01AupConfirmed() {
 // Start Here is done, from saved state: the current AUP acknowledged and the
 // orientation check complete. The lock, the last page's gate and Module Home
 // read this.
-function its01StartDone() {
+// saved: another copy of the saved state, read only (the Your Modules list on
+// another module's page, 2026-12-26), when this page's state isn't loaded.
+function its01StartDone(saved) {
+  if (saved && saved !== its01State) return saved.aupAcknowledged === true && saved.aupVersion === ITS01_AUP_VERSION && saved.orientationCheckCompleted === true;
   return its01AupConfirmed() && its01Learn.checkCompleted('orientation');
 }
 function its01Day(iso) {
@@ -1144,7 +1147,7 @@ const its01Learn = HdeskLearn.register({
   // Start Here is the filed lesson 0, drawn whole as one lesson (its blocks, 9 pages).
   sources: {
     start: {
-      lesson: 0, isDone: () => its01StartDone(),
+      lesson: 0, isDone: (saved) => its01StartDone(saved),
       doneTitle: 'You Finished Orientation',
       doneText: 'Policy acknowledged and orientation check complete. Start Here now counts as done on Module 1 Home.',
       eyebrow: 'Module 1 · Start Here', heading: 'Start Here · Program Orientation', crumb: 'Start Here', noCount: true,
