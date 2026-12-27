@@ -4503,7 +4503,9 @@ const HD_MACHINE_SCREENS = ['print-queue', 'printer-properties', 'device-manager
   // Sound, Services, search status and Outlook on the web (Module 10, key its-08, console B).
   'settings-sound', 'pc-services', 'outlook-search', 'settings-search', 'outlook-web',
   // Excel's safe mode and COM add-ins (Module 12, key its-12).
-  'office-excel'];
+  'office-excel',
+  // Windows settings screens (Module 5, key its-03).
+  'power-options', 'explorer-options', 'time-language', 'accessibility', 'sound-panel', 'devices-printers', 'system-config'];
 function hdOwn(object, key) { return !!object && typeof object === 'object' && Object.prototype.hasOwnProperty.call(object, key); }
 function hdTicketMachineSpecs(ticket) {
   if (HD_PROVE || !ticket) return null;
@@ -5394,6 +5396,286 @@ VIEWS['helpdesk/settings-network'] = () => {
   return `${hdPageHeader('Settings', `${computer.name} · Network & internet`, hdMachineBack(computer))}<div class="card" data-hd-netset><div class="card-body"><ul class="hd-list">${ethernet}<li>Wi-Fi: Connected</li></ul></div></div>`;
 };
 
+/* ---------- Windows settings screens (added 2026-12-27 for Module 5, key its-03) ----------
+ * Control Panel › Power Options, Sound, and Devices and Printers; File Explorer
+ * Options; Settings › Time & language and Accessibility; System Configuration.
+ * Each is off unless the computer's machine fixture (a ticket's
+ * console.machines, or a Prove shift's machines) has its key. A ticket turns
+ * one on by giving the key; no older machine has any of them. In a machineTools
+ * Prove shift a screen shows on every computer once one of them has the key.
+ *   powerOptions: { plan, lidBattery, lidPluggedIn, fastStartup, usbBattery,
+ *     usbPluggedIn }   plan: Balanced | Power saver | High performance; lid*:
+ *     Do nothing | Sleep | Hibernate | Shut down; usb* (USB selective suspend):
+ *     Enabled | Disabled. Actions power-plan-set, lid-action-set,
+ *     fast-startup-set, usb-suspend-set. Fast startup is only a saved setting:
+ *     it acts at Shut down, and Restart always starts fresh.
+ *   explorerOptions: { openTo:'Home' | 'This PC', singleClick, showHidden,
+ *     hideExtensions, hideProtected, desktopFiles:[{ name, hidden? }] }
+ *     desktopFiles show on the Windows Desktop as these settings say. Actions
+ *     explorer-option-set { option, setting }, explorer-history-cleared.
+ *   timeLanguage: { setAutomatically, timeZone, keyboards:[names] }   The time
+ *     shown and Sync Now use machine.clock (lastSync, offsetMinutes). Sync Now
+ *     and w32tm on this PC fail while the services list has W32Time not
+ *     Running. Actions time-auto-set, clock-resync, keyboard-added,
+ *     keyboard-removed.
+ *   accessibility: { textSize }   100 to 225. Action text-size-set.
+ *   sound: + controlPanel:true (with Module 10's outputs, output, inputs,
+ *     input) shows Control Panel › Sound. Actions sound-output, sound-input.
+ *   devicesPrinters: { printers:[names], default }   Action
+ *     default-printer-set.
+ *   systemConfig: { safeBoot, network }   System Configuration (msconfig). OK
+ *     on the Boot tab records safe-boot-set; every Restart then starts Safe
+ *     Mode until Safe boot is unticked. A machine that starts in Safe Mode also
+ *     needs safeMode:true.
+ * Seen keys (machine.seen; Prove sources with the computer): power-options,
+ * explorer-options[:view], time-language[:language], accessibility,
+ * sound-panel[:recording], devices-printers, system-config[:boot | :startup].
+ * shortcut: a graded shift's submitted summary (hdProveWindowsSummary) does not
+ * carry these settings yet; add the ones a graded shift turns on. */
+function hdWinObject(machine, key) { const value = machine && machine[key]; return value && typeof value === 'object' && !Array.isArray(value) ? value : null; }
+// render() replaces the page: put keyboard focus back where it was.
+function hdKeepFocus(change) {
+  const controls = () => [...document.querySelectorAll('.hd-settings-view button, .hd-settings-view input, .hd-settings-view select')];
+  const at = controls().indexOf(document.activeElement);
+  change();
+  if (at >= 0 && typeof requestAnimationFrame === 'function') requestAnimationFrame(() => { const list = controls(); const el = list[Math.min(at, list.length - 1)]; if (el) el.focus(); });
+}
+// The view's computer and the screen's own state, or null.
+function hdSetting(screen) {
+  const found = hdWinScreen(screen); const data = found && hdWinObject(found.machine, HD_WIN_SCREENS[screen].key);
+  return data ? { ...found, data, n:`'${hdJsArg(found.computer.name)}'`, locked:hdProveLocked() ? 'disabled' : '' } : null;
+}
+function hdSettingChange(computerName, key, change) {
+  hdKeepFocus(() => hdMachineChange(computerName, machine => { const data = hdWinObject(machine, key); return data ? change(data, machine) : false; }));
+}
+function hdFormValue(id) { const el = document.getElementById(id); return el ? String(el.value) : null; }
+function hdFormTicked(id) { const el = document.getElementById(id); return el ? !!el.checked : null; }
+const hdSettingOptions = (list, current) => list.map(item => `<option${item === current ? ' selected' : ''}>${hdEsc(item)}</option>`).join('');
+const hdSettingCard = (title, body) => `<div class="card"><div class="card-header" ${HD_CONSOLE_HEADER}>${title}</div><div class="card-body">${body}</div></div>`;
+const hdSettingPage = (title, computer, body) => `${hdPageHeader(title, computer.name, hdMachineBack(computer))}<div class="hd-settings-view">${body}</div>`;
+const hdSettingTabs = (screen, tab, n) => hdWinTabs(HD_WIN_SCREENS[screen].tabs, tab, id => `hdWinScreenTab(${n},'${screen}','${id}')`);
+const hdSettingTick = (id, label, on, locked, type, name) => `<label style="display:flex;gap:8px;align-items:center;min-height:32px"><input type="${type || 'checkbox'}" id="${id}" ${name ? `name="${name}"` : ''} ${on ? 'checked' : ''} ${locked}> ${label}</label>`;
+
+// Control Panel › Power Options.
+const HD_POWER_PLANS = ['Balanced', 'Power saver', 'High performance'];
+const HD_LID_ACTIONS = ['Do nothing', 'Sleep', 'Hibernate', 'Shut down'];
+const HD_USB_SUSPEND = ['Enabled', 'Disabled'];
+const HD_POWER_SOURCES = [['Battery', 'On battery'], ['PluggedIn', 'Plugged in']];
+// Every button saves the whole page, so choosing a plan drops no other choice.
+function hdPowerSave(computerName, plan) {
+  hdSettingChange(computerName, 'powerOptions', power => {
+    if (HD_POWER_PLANS.includes(plan) && power.plan !== plan) {
+      power.plan = plan;
+      hdMachineAction(computerName, 'power-plan-set', `chose the ${plan} power plan (Power Options)`, { plan });
+    }
+    HD_POWER_SOURCES.forEach(([source, when]) => {
+      const setting = hdFormValue(`hd-lid-${source}`);
+      if (!HD_LID_ACTIONS.includes(setting) || (power[`lid${source}`] || 'Sleep') === setting) return;
+      power[`lid${source}`] = setting;
+      hdMachineAction(computerName, 'lid-action-set', `set closing the lid to ${setting}, ${when.toLowerCase()} (Power Options)`, { source, setting });
+    });
+    const on = hdFormTicked('hd-fast-startup');
+    if (on !== null && on !== (power.fastStartup === true)) {
+      power.fastStartup = on;
+      hdMachineAction(computerName, 'fast-startup-set', `${on ? 'turned on' : 'turned off'} fast startup (Power Options)`, { on });
+    }
+    HD_POWER_SOURCES.forEach(([source, when]) => {
+      const setting = hdFormValue(`hd-usb-${source}`);
+      if (!HD_USB_SUSPEND.includes(setting) || (power[`usb${source}`] || 'Enabled') === setting) return;
+      power[`usb${source}`] = setting;
+      hdMachineAction(computerName, 'usb-suspend-set', `set USB selective suspend to ${setting}, ${when.toLowerCase()} (Power Options)`, { source, setting });
+    });
+  });
+}
+VIEWS['helpdesk/power-options'] = () => {
+  const view = hdSetting('power-options'); if (!view) return hdMachineMissing('Power Options');
+  const { computer, data, n, locked } = view;
+  const selects = (id, list, key, fallback) => HD_POWER_SOURCES.map(([source, when]) => `<label>${when} <select id="${id}-${source}" class="select" ${locked}>${hdSettingOptions(list, data[`${key}${source}`] || fallback)}</select></label>`).join(' ');
+  const plans = HD_POWER_PLANS.map(plan => `<button type="button" class="btn ${plan === data.plan ? 'btn-primary' : 'btn-secondary'} btn-sm" aria-pressed="${plan === data.plan}" data-hd-power-plan="${plan}" ${locked} onclick="hdPowerSave(${n},'${plan}')">${plan}</button>`).join('');
+  return hdSettingPage('Control Panel › Power Options', computer, `<div data-hd-power-options>
+    ${hdSettingCard('<strong>Choose or customize a power plan</strong>', `<div style="display:flex;flex-wrap:wrap;gap:8px">${plans}</div>`)}
+    ${hdSettingCard('<strong>Choose what closing the lid does</strong>', `<p><strong>When I close the lid</strong></p><p style="display:flex;flex-wrap:wrap;gap:12px">${selects('hd-lid', HD_LID_ACTIONS, 'lid', 'Sleep')}</p><p><strong>Shutdown settings</strong></p>${hdSettingTick('hd-fast-startup', 'Turn on fast startup (recommended)', data.fastStartup === true, locked)}<button type="button" class="btn btn-primary btn-sm" data-hd-power-lid-save ${locked} onclick="hdPowerSave(${n})">Save Changes</button>`)}
+    ${hdSettingCard('<strong>Advanced settings</strong>', `<p><strong>USB settings › USB selective suspend setting</strong></p><p style="display:flex;flex-wrap:wrap;gap:12px">${selects('hd-usb', HD_USB_SUSPEND, 'usb', 'Enabled')}</p><button type="button" class="btn btn-primary btn-sm" data-hd-power-usb-save ${locked} onclick="hdPowerSave(${n})">Apply</button>`)}
+    </div>`);
+};
+
+// File Explorer Options, and the desktop files it changes.
+function hdExplorerSet(computerName, explorer, option, setting, label) {
+  if (explorer[option] === setting) return;
+  explorer[option] = setting;
+  hdMachineAction(computerName, 'explorer-option-set', `${label} (File Explorer Options)`, { option, setting });
+}
+function hdExplorerApply(computerName, tab) {
+  hdSettingChange(computerName, 'explorerOptions', explorer => {
+    // A setting the fixture leaves out has the Windows default.
+    explorer.openTo = explorer.openTo || 'Home';
+    explorer.singleClick = explorer.singleClick === true;
+    explorer.showHidden = explorer.showHidden === true;
+    explorer.hideExtensions = explorer.hideExtensions !== false;
+    explorer.hideProtected = explorer.hideProtected !== false;
+    if (tab === 'view') {
+      const show = hdFormTicked('hd-explorer-showHidden'); const ext = hdFormTicked('hd-explorer-hideExtensions'); const system = hdFormTicked('hd-explorer-hideProtected');
+      if (show !== null) hdExplorerSet(computerName, explorer, 'showHidden', show, show ? 'chose Show hidden files, folders, and drives' : 'chose Don’t show hidden files, folders, or drives');
+      if (ext !== null) hdExplorerSet(computerName, explorer, 'hideExtensions', ext, `${ext ? 'ticked' : 'unticked'} Hide extensions for known file types`);
+      if (system !== null) hdExplorerSet(computerName, explorer, 'hideProtected', system, `${system ? 'ticked' : 'unticked'} Hide protected operating system files`);
+    } else {
+      const openTo = hdFormValue('hd-explorer-openTo'); const single = hdFormTicked('hd-explorer-singleClick');
+      if (['Home', 'This PC'].includes(openTo)) hdExplorerSet(computerName, explorer, 'openTo', openTo, `set Open File Explorer to ${openTo}`);
+      if (single !== null) hdExplorerSet(computerName, explorer, 'singleClick', single, `chose ${single ? 'Single' : 'Double'}-click to open an item`);
+    }
+  });
+}
+function hdExplorerClearHistory(computerName) {
+  // The General tab's choices are saved too, so the redraw drops none.
+  hdExplorerApply(computerName, 'general');
+  hdSettingChange(computerName, 'explorerOptions', explorer => {
+    explorer.historyCleared = true;
+    hdMachineAction(computerName, 'explorer-history-cleared', 'cleared File Explorer history (File Explorer Options)');
+  });
+}
+VIEWS['helpdesk/explorer-options'] = () => {
+  const view = hdSetting('explorer-options'); if (!view) return hdMachineMissing('File Explorer Options');
+  const { computer, data, n, locked } = view; const tab = hdWinTabOf('explorer-options');
+  const body = tab === 'view'
+    ? `<p><strong>Hidden files and folders</strong></p>${hdSettingTick('hd-explorer-dontShow', 'Don’t show hidden files, folders, or drives', data.showHidden !== true, locked, 'radio', 'hd-explorer-hidden')}${hdSettingTick('hd-explorer-showHidden', 'Show hidden files, folders, and drives', data.showHidden === true, locked, 'radio', 'hd-explorer-hidden')}${hdSettingTick('hd-explorer-hideExtensions', 'Hide extensions for known file types', data.hideExtensions !== false, locked)}${hdSettingTick('hd-explorer-hideProtected', 'Hide protected operating system files (Recommended)', data.hideProtected !== false, locked)}`
+    : `<p><label>Open File Explorer to: <select id="hd-explorer-openTo" class="select" ${locked}>${hdSettingOptions(['Home', 'This PC'], data.openTo || 'Home')}</select></label></p><p><strong>Click items as follows</strong></p>${hdSettingTick('hd-explorer-singleClick', 'Single-click to open an item', data.singleClick === true, locked, 'radio', 'hd-explorer-click')}${hdSettingTick('hd-explorer-doubleClick', 'Double-click to open an item', data.singleClick !== true, locked, 'radio', 'hd-explorer-click')}<p><strong>Privacy</strong></p><p><button type="button" class="btn btn-secondary btn-sm" data-hd-explorer-clear ${locked} onclick="hdExplorerClearHistory(${n})">Clear File Explorer History</button>${data.historyCleared ? ' <span role="status" data-hd-explorer-cleared>Cleared.</span>' : ''}</p>`;
+  return hdSettingPage('File Explorer Options', computer, `<div data-hd-explorer-options="${tab}">${hdSettingCard(hdSettingTabs('explorer-options', tab, n), `${body}<button type="button" class="btn btn-primary btn-sm" data-hd-explorer-apply ${locked} onclick="hdExplorerApply(${n},'${tab}')">Apply</button>`)}</div>`);
+};
+function hdWinDesktopFiles(machine) {
+  const explorer = hdWinObject(machine, 'explorerOptions'); if (!explorer) return '';
+  const files = hdWinList(explorer, 'desktopFiles').filter(file => file.name && (!file.hidden || explorer.showHidden === true));
+  if (!files.length) return '';
+  const shown = (name) => explorer.hideExtensions === false ? String(name) : String(name).replace(/(.)\.[^.]+$/, '$1');
+  return `<div data-hd-desktop-files style="margin-bottom:12px"><strong>Desktop files</strong><ul class="hd-list">${files.map(file => `<li data-hd-desktop-file>📄 ${hdEsc(shown(file.name))}${file.hidden ? ' <span class="muted">(hidden)</span>' : ''}</li>`).join('')}</ul></div>`;
+}
+
+// Settings › Time & language. Sync Now is the same resync w32tm runs; turning
+// Set time automatically on does not sync by itself here.
+const HD_KEYBOARDS = ['English (United Kingdom)', 'English (United States)', 'French (Canada)', 'Spanish (Mexico)', 'Spanish (United States)'];
+function hdKeyboards(time) { return Array.isArray(time.keyboards) && time.keyboards.length ? time.keyboards.map(String) : ['English (United States)']; }
+// Only a PC with these screens: an older PC's w32tm answers as before.
+function hdTimeServiceDown(machine) {
+  const service = hdWinObject(machine, 'timeLanguage') && hdPcService(machine, 'W32Time');
+  return !!service && service.status !== 'Running';
+}
+function hdTimeAutoSet(computerName, on) {
+  hdSettingChange(computerName, 'timeLanguage', time => {
+    if ((time.setAutomatically === true) === (on === true)) return false;
+    time.setAutomatically = on === true;
+    hdMachineAction(computerName, 'time-auto-set', `turned Set time automatically ${on ? 'on' : 'off'} (Settings › Time & language)`, { on:on === true });
+  });
+}
+function hdTimeSync(computerName) {
+  hdSettingChange(computerName, 'timeLanguage', (time, machine) => {
+    time.syncFailed = !/completed successfully/.test(hdRemoteResync(computerName, machine, 'Sync Now (Settings › Time & language)'));
+  });
+}
+function hdKeyboardAdd(computerName) {
+  const keyboard = hdFormValue('hd-keyboard-add');
+  if (!HD_KEYBOARDS.includes(keyboard)) return;
+  hdSettingChange(computerName, 'timeLanguage', time => {
+    const list = hdKeyboards(time); if (list.includes(keyboard)) return false;
+    time.keyboards = [...list, keyboard];
+    hdMachineAction(computerName, 'keyboard-added', `added the ${keyboard} keyboard (Settings › Time & language)`, { keyboard });
+  });
+}
+function hdKeyboardRemove(computerName, keyboard) {
+  hdSettingChange(computerName, 'timeLanguage', time => {
+    const list = hdKeyboards(time); if (list.length < 2 || !list.includes(keyboard)) return false;
+    time.keyboards = list.filter(item => item !== keyboard);
+    hdMachineAction(computerName, 'keyboard-removed', `removed the ${keyboard} keyboard (Settings › Time & language)`, { keyboard });
+  });
+}
+VIEWS['helpdesk/time-language'] = () => {
+  const view = hdSetting('time-language'); if (!view) return hdMachineMissing('Time & language');
+  const { computer, machine, data, n, locked } = view; const tab = hdWinTabOf('time-language');
+  let body;
+  if (tab === 'date-time') {
+    const name = computer.name; const last = hdRemoteLastSync(name, machine);
+    const now = hdRemoteNow(hdRemoteTicket(name));
+    const shortTime = last ? hdRemoteShortTime(last) : '';
+    const when = !last ? 'Never' : last.toISOString().slice(0, 10) === now.toISOString().slice(0, 10) ? `today at ${shortTime.slice(shortTime.indexOf(' ') + 1)}` : shortTime;
+    const on = data.setAutomatically === true;
+    body = `<p data-hd-time-now><strong>${hdEsc(hdRemoteShortTime(hdRemotePcNow(name, machine)))}</strong></p><label style="display:flex;gap:8px;align-items:center;min-height:32px"><input type="checkbox" role="switch" data-hd-time-auto ${on ? 'checked' : ''} ${locked} onchange="hdTimeAutoSet(${n},this.checked)"> Set time automatically <span class="muted">${on ? 'On' : 'Off'}</span></label><dl class="hd-dl"><dt>Time zone</dt><dd>${hdEsc(data.timeZone || '(UTC-05:00) Eastern Time (US & Canada)')}</dd></dl><p data-hd-last-sync>Last successful time synchronization: ${hdEsc(when)}</p>${data.syncFailed ? '<div class="callout warning" role="alert" data-hd-sync-failed>Time synchronization failed</div>' : ''}<button type="button" class="btn btn-primary btn-sm" data-hd-sync-now ${locked} onclick="hdTimeSync(${n})">Sync Now</button>`;
+  } else {
+    const list = hdKeyboards(data);
+    const rows = list.map(keyboard => `<li data-hd-keyboard="${hdEsc(keyboard)}">${hdEsc(keyboard)}${list.length > 1 ? ` <button type="button" class="btn btn-ghost btn-sm" aria-label="Remove ${hdEsc(keyboard)}" ${locked} onclick="hdKeyboardRemove(${n},'${hdJsArg(keyboard)}')">Remove</button>` : ''}</li>`).join('');
+    body = `<p><strong>Installed keyboards</strong></p><ul class="hd-list">${rows}</ul><p><label>Add a keyboard <select id="hd-keyboard-add" class="select" ${locked}>${hdSettingOptions(HD_KEYBOARDS.filter(item => !list.includes(item)), '')}</select></label> <button type="button" class="btn btn-primary btn-sm" data-hd-keyboard-add ${locked} onclick="hdKeyboardAdd(${n})">Add Keyboard</button></p>`;
+  }
+  return hdSettingPage('Settings › Time & language', computer, `<div data-hd-time-language="${tab}">${hdSettingCard(hdSettingTabs('time-language', tab, n), body)}</div>`);
+};
+
+// Settings › Accessibility › Text size.
+function hdTextSizeApply(computerName) {
+  const size = Math.round(Number(hdFormValue('hd-text-size')));
+  if (!(size >= 100 && size <= 225)) return;
+  hdSettingChange(computerName, 'accessibility', access => {
+    if ((Number(access.textSize) || 100) === size) return false;
+    access.textSize = size;
+    hdMachineAction(computerName, 'text-size-set', `set text size to ${size}% (Settings › Accessibility)`, { size });
+  });
+}
+VIEWS['helpdesk/accessibility'] = () => {
+  const view = hdSetting('accessibility'); if (!view) return hdMachineMissing('Accessibility');
+  const { computer, data, n, locked } = view; const size = Number(data.textSize) || 100;
+  return hdSettingPage('Settings › Accessibility › Text size', computer, `<div data-hd-accessibility="${hdEsc(size)}">${hdSettingCard('<strong>Text size</strong>', `<p id="hd-text-size-preview" style="font-size:${14 * size / 100}px">The quick brown fox jumps over the lazy dog.</p><p><label>Drag the slider until the sample text is easy to read <input id="hd-text-size" type="range" min="100" max="225" step="5" value="${hdEsc(size)}" ${locked} oninput="document.getElementById('hd-text-size-value').textContent=this.value+'%';document.getElementById('hd-text-size-preview').style.fontSize=(14*this.value/100)+'px'"></label> <output id="hd-text-size-value">${hdEsc(size)}%</output></p><button type="button" class="btn btn-primary btn-sm" data-hd-text-size-apply ${locked} onclick="hdTextSizeApply(${n})">Apply</button>`)}</div>`);
+};
+
+// Control Panel › Sound: the same devices as Settings › System › Sound.
+VIEWS['helpdesk/sound-panel'] = () => {
+  const view = hdSetting('sound-panel'); const sound = view && hdSoundState(view.machine);
+  if (!sound) return hdMachineMissing('Sound');
+  const { computer, n, locked } = view; const tab = hdWinTabOf('sound-panel');
+  const kind = tab === 'recording' ? 'input' : 'output';
+  const list = (Array.isArray(kind === 'input' ? sound.inputs : sound.outputs) ? sound[`${kind}s`] : []).filter(item => item && item.id);
+  const rows = list.map(item => `<tr data-hd-sound-device="${hdEsc(item.id)}"><td>${hdEsc(item.name || item.id)}</td><td>${sound[kind] === item.id ? hdBadge('✓ Default Device', 'ok') : `<button type="button" class="btn btn-secondary btn-sm" aria-label="Set Default: ${hdEsc(item.name || item.id)}" ${locked} onclick="hdKeepFocus(() => hdSoundSet(${n},'${kind}','${hdJsArg(item.id)}'))">Set Default</button>`}</td></tr>`).join('');
+  return hdSettingPage('Control Panel › Sound', computer, `<div data-hd-sound-panel="${tab}">${hdSettingCard(hdSettingTabs('sound-panel', tab, n), `<div class="table-wrap"><table><thead><tr><th>Device</th><th>Status</th></tr></thead><tbody>${rows || '<tr><td colspan="2" class="muted">No audio devices are installed.</td></tr>'}</tbody></table></div>`)}</div>`);
+};
+
+// Control Panel › Devices and Printers.
+function hdDefaultPrinterSet(computerName, printer) {
+  hdSettingChange(computerName, 'devicesPrinters', devices => {
+    if (!Array.isArray(devices.printers) || !devices.printers.includes(printer) || devices.default === printer) return false;
+    devices.default = printer;
+    hdMachineAction(computerName, 'default-printer-set', `set ${printer} as the default printer (Devices and Printers)`, { printer });
+  });
+}
+VIEWS['helpdesk/devices-printers'] = () => {
+  const view = hdSetting('devices-printers'); if (!view) return hdMachineMissing('Devices and Printers');
+  const { computer, data, n, locked } = view;
+  const rows = (Array.isArray(data.printers) ? data.printers : []).map(printer => `<tr data-hd-printer="${hdEsc(printer)}"><td>🖨 ${hdEsc(printer)}</td><td>${data.default === printer ? hdBadge('✓ Default', 'ok') : `<button type="button" class="btn btn-secondary btn-sm" aria-label="Set as Default Printer: ${hdEsc(printer)}" ${locked} onclick="hdDefaultPrinterSet(${n},'${hdJsArg(printer)}')">Set as Default Printer</button>`}</td></tr>`).join('');
+  return hdSettingPage('Control Panel › Devices and Printers', computer, `<div data-hd-devices-printers>${hdSettingCard('<strong>Printers</strong>', `<div class="table-wrap"><table><thead><tr><th>Name</th><th>Default</th></tr></thead><tbody>${rows || '<tr><td colspan="2" class="muted">No printers are installed.</td></tr>'}</tbody></table></div>`)}</div>`);
+};
+
+// System Configuration (msconfig). Safe boot acts at the next Restart.
+function hdSafeBootName(config) { return config.network ? 'Safe Mode with Networking' : 'Safe Mode'; }
+function hdSysConfigOk(computerName) {
+  const safeBoot = hdFormTicked('hd-safe-boot'); if (safeBoot === null) return;
+  const network = safeBoot && hdFormTicked('hd-safe-network') === true;
+  hdSettingChange(computerName, 'systemConfig', config => {
+    if (safeBoot === (config.safeBoot === true) && network === (config.network === true)) return false;
+    config.safeBoot = safeBoot; config.network = network; config.restartPrompt = true;
+    hdMachineAction(computerName, 'safe-boot-set', safeBoot ? `ticked Safe boot, ${network ? 'Network' : 'Minimal'} (System Configuration › Boot)` : 'unticked Safe boot (System Configuration › Boot)', { on:safeBoot });
+  });
+}
+function hdSysConfigLater(computerName) {
+  hdSettingChange(computerName, 'systemConfig', config => { config.restartPrompt = false; });
+}
+VIEWS['helpdesk/system-config'] = () => {
+  const view = hdSetting('system-config'); if (!view) return hdMachineMissing('System Configuration');
+  const { computer, machine, data, n, locked } = view; const tab = hdWinTabOf('system-config');
+  const safeBoot = data.safeBoot === true;
+  let body;
+  if (tab === 'general') {
+    body = `<p><strong>Startup selection</strong></p>${[['Normal startup', !safeBoot], ['Diagnostic startup', false], ['Selective startup', safeBoot]].map(([label, on], index) => hdSettingTick(`hd-startup-selection-${index}`, label, on, 'disabled', 'radio', 'hd-startup-selection')).join('')}`;
+  } else if (tab === 'boot') {
+    body = `<p class="muted">Windows 11 (C:\\Windows) : Current OS; Default OS</p><p><strong>Boot options</strong></p>${hdSettingTick('hd-safe-boot', 'Safe boot', safeBoot, `${locked} onchange="for (const id of ['hd-safe-minimal', 'hd-safe-network']) document.getElementById(id).disabled = !this.checked"`)}<div style="padding-left:24px">${hdSettingTick('hd-safe-minimal', 'Minimal', data.network !== true, safeBoot ? locked : 'disabled', 'radio', 'hd-safe-option')}${hdSettingTick('hd-safe-network', 'Network', data.network === true, safeBoot ? locked : 'disabled', 'radio', 'hd-safe-option')}</div><button type="button" class="btn btn-primary btn-sm" data-hd-msconfig-ok ${locked} onclick="hdSysConfigOk(${n})">OK</button>${data.restartPrompt ? `<div class="callout info" role="status" style="margin-top:12px" data-hd-msconfig-restart><p>You may need to restart your computer to apply these changes. Before restarting, save any open files and close all programs.</p><button type="button" class="btn btn-primary btn-sm" ${locked} onclick="hdWinRestart(${n})">Restart</button> <button type="button" class="btn btn-secondary btn-sm" ${locked} onclick="hdSysConfigLater(${n})">Exit Without Restart</button></div>` : ''}`;
+  } else {
+    body = `<p>To manage startup items, use the Startup section of Task Manager.</p>${hdWinHas(machine, 'pc-task-manager') ? `<button type="button" class="btn btn-secondary btn-sm" data-hd-msconfig-task-manager onclick="hdOpenMachineScreen(${n},'pc-task-manager',{tab:'startup'})">Open Task Manager</button>` : ''}`;
+  }
+  return hdSettingPage('System Configuration', computer, `<div data-hd-system-config="${tab}">${hdSettingCard(hdSettingTabs('system-config', tab, n), body)}</div>`);
+};
+
 // Virtual Desktops: pools and sessions from a ticket's console.vdi.
 function hdVdiPools() {
   if (HD_PROVE || !hdState.vdi) return [];
@@ -5544,13 +5826,21 @@ const HD_WIN_SCREENS = {
   'outlook-web':{ source:'outlook-web', label:'Outlook on the web', key:'outlookWeb' },
   // Module 12.
   'office-excel':{ source:'office-excel', label:'Excel', key:'office' },
+  // Module 5, Windows settings screens.
+  'power-options':{ source:'power-options', label:'Control Panel › Power Options', key:'powerOptions' },
+  'explorer-options':{ source:'explorer-options', label:'File Explorer Options', key:'explorerOptions', bare:true, tabs:[['general', 'General'], ['view', 'View']] },
+  'time-language':{ source:'time-language', label:'Settings › Time & language', key:'timeLanguage', bare:true, tabs:[['date-time', 'Date & time'], ['language', 'Language & region']] },
+  accessibility:{ source:'accessibility', label:'Settings › Accessibility › Text size', key:'accessibility' },
+  'sound-panel':{ source:'sound-panel', label:'Control Panel › Sound', key:'sound', bare:true, tabs:[['playback', 'Playback'], ['recording', 'Recording']] },
+  'devices-printers':{ source:'devices-printers', label:'Control Panel › Devices and Printers', key:'devicesPrinters' },
+  'system-config':{ source:'system-config', label:'System Configuration', key:'systemConfig', bare:true, tabs:[['general', 'General'], ['boot', 'Boot'], ['startup', 'Startup']] },
 };
 const HD_WIN_TASK_TABS = [['processes', 'Processes'], ['performance', 'Performance'], ['startup', 'Startup apps']];
 function hdWinList(machine, key) { return machine && Array.isArray(machine[key]) ? machine[key].filter(item => item && typeof item === 'object') : []; }
 function hdWinStorage(machine) { return machine && machine.storage && typeof machine.storage === 'object' && Number(machine.storage.sizeGb) > 0 ? machine.storage : null; }
 function hdWinUpdates(machine) { return machine && machine.updates && typeof machine.updates === 'object' ? machine.updates : null; }
 function hdWinHasTaskManager(machine) { return !!machine && (hdWinList(machine, 'processes').length > 0 || !!(machine.performance && typeof machine.performance === 'object') || hdWinList(machine, 'startupApps').length > 0); }
-function hdWinHasRestart(machine) { return !!machine && (!!hdWinUpdates(machine) || typeof machine.uptimeDays === 'number' || typeof machine.bootSeconds === 'number' || typeof machine.safeMode === 'boolean' || !!hdWinProfile(machine)); }
+function hdWinHasRestart(machine) { return !!machine && (!!hdWinUpdates(machine) || typeof machine.uptimeDays === 'number' || typeof machine.bootSeconds === 'number' || typeof machine.safeMode === 'boolean' || !!hdWinProfile(machine) || !!hdWinObject(machine, 'systemConfig')); }
 // Which Windows screens a machine has. In a Prove shift with machineTools,
 // every computer shows a screen when any of the shift's computers has it, so
 // the buttons never point at the case.
@@ -5585,6 +5875,10 @@ function hdWinHas(machine, screen) {
     if (screen === 'outlook-web') return !!hdOwaState(m);
     // Module 12.
     if (screen === 'office-excel') return !!hdOfficeState(m);
+    // Module 5, Windows settings screens. Control Panel › Sound has its own
+    // switch, so a Module 10 machine with sound shows nothing new.
+    if (screen === 'sound-panel') return !!hdSoundState(m) && m.sound.controlPanel === true;
+    if (['power-options', 'explorer-options', 'time-language', 'accessibility', 'devices-printers', 'system-config'].includes(screen)) return !!hdWinObject(m, HD_WIN_SCREENS[screen].key);
     return false;
   };
   if (own(machine)) return true;
@@ -5646,6 +5940,14 @@ function hdWinToolButtons(name) {
     open('outlook-web', '🌐 Outlook on the web'),
     // Module 12.
     open('office-excel', '📗 Excel'),
+    // Module 5, Windows settings screens.
+    open('power-options', '⚡ Control Panel › Power Options'),
+    open('sound-panel', '🔈 Control Panel › Sound'),
+    open('devices-printers', '🖨 Control Panel › Devices and Printers'),
+    open('explorer-options', '📁 File Explorer Options'),
+    open('time-language', '🕒 Settings › Time &amp; language'),
+    open('accessibility', '♿ Settings › Accessibility › Text size'),
+    open('system-config', '🛠 System Configuration'),
     hdWinHas(machine, 'sign-in-again') ? `<button data-hd-tools="sign-in-again" ${hdProveLocked() ? 'disabled' : ''} onclick="hdWinSignInAgain('${hdJsArg(name)}')">⇄ Sign out and back in</button>` : '',
   ].join('');
 }
@@ -5679,6 +5981,7 @@ function hdWinTaskTab(computerName, tab) {
   hdState.machineView = { ...hdMachineView(), computer:computerName, tab };
   hdWinOpened(computerName, 'pc-task-manager', tab);
   hdSave(); render();
+  hdFocusSoon(`[data-hd-win-tab="${tab}"]`);
 }
 function hdWinTaskSort(computerName, column) {
   if (!['cpu', 'memory', 'disk'].includes(column)) return;
@@ -5809,7 +6112,13 @@ function hdWinRestart(computerName) {
     // Console B: a restart leaves Safe Mode, and clears a temporary profile
     // only when the machine says a restart fixes it (restartClears).
     const fromSafeMode = machine.safeMode === true;
-    if (fromSafeMode) { machine.safeMode = false; machine.safeModeOption = ''; }
+    // A ticked Safe boot box (System Configuration) starts Safe Mode on every
+    // restart until it is unticked.
+    const config = hdWinObject(machine, 'systemConfig');
+    const safeBoot = !!config && config.safeBoot === true;
+    if (config) config.restartPrompt = false;
+    if (safeBoot) { machine.safeMode = true; machine.safeModeOption = hdSafeBootName(config); }
+    else if (fromSafeMode) { machine.safeMode = false; machine.safeModeOption = ''; }
     if (machine.recoveryStep) machine.recoveryStep = 'recovery';
     // A restart adds a boot event, so an open event's row number moves.
     if (hdState.eventLog && typeof hdState.eventLog === 'object') hdState.eventLog = { ...hdState.eventLog, open:null };
@@ -5818,7 +6127,7 @@ function hdWinRestart(computerName) {
     // Module 09 (console B): a restart finishes a domain join.
     const joining = hdJoinState(machine);
     if (joining && joining.pendingRestart) joining.pendingRestart = false;
-    hdMachineAction(computerName, 'restart', finished ? 'restarted the computer to finish the update' : fromSafeMode ? 'restarted the computer out of Safe Mode' : 'restarted the computer', { finishedUpdate:finished, ...(fromSafeMode ? { fromSafeMode:true } : {}) });
+    hdMachineAction(computerName, 'restart', finished ? 'restarted the computer to finish the update' : safeBoot ? 'restarted the computer in Safe Mode' : fromSafeMode ? 'restarted the computer out of Safe Mode' : 'restarted the computer', { finishedUpdate:finished, ...(fromSafeMode && !safeBoot ? { fromSafeMode:true } : {}), ...(safeBoot ? { safeMode:true } : {}) });
     if (typeof toast === 'function' && !HD_PROVE) toast(`${computerName} restarted.`);
   });
 }
@@ -6260,6 +6569,7 @@ function hdWinScreenTab(computerName, screen, tab) {
   hdState.machineView = { ...hdMachineView(), computer:computerName, tab, odError:'' };
   hdWinOpened(computerName, screen, tab);
   hdSave(); render();
+  hdFocusSoon(`[data-hd-win-tab="${tab}"]`); // the redraw drops keyboard focus
 }
 function hdWinTabOf(screen) { const tabs = HD_WIN_SCREENS[screen].tabs; const tab = hdMachineView().tab; return tabs.some(([id]) => id === tab) ? tab : tabs[0][0]; }
 // What was removed on this computer (kept on the machine, so a Prove It has it).
@@ -6823,10 +7133,14 @@ function hdWinStartupOption(computerName, number) {
   hdMachineChange(computerName, machine => {
     if (!hdWinHasRecovery(machine) || hdWinRecoveryStep(machine) !== 'startup-menu') return false;
     machine.recoveryStep = 'recovery';
-    const safe = option >= 4 && option <= 6;
+    const chosen = option >= 4 && option <= 6;
+    // A ticked Safe boot box wins over a normal startup option.
+    const config = hdWinObject(machine, 'systemConfig');
+    const safe = chosen || (!!config && config.safeBoot === true);
     machine.safeMode = safe;
-    machine.safeModeOption = safe ? HD_WIN_STARTUP_OPTIONS[option - 1].replace(/^Enable /, '') : '';
-    hdMachineAction(computerName, safe ? 'safe-mode-started' : 'startup-option', `pressed ${option} in Startup Settings (${HD_WIN_STARTUP_OPTIONS[option - 1]})`, { option });
+    machine.safeModeOption = chosen ? HD_WIN_STARTUP_OPTIONS[option - 1].replace(/^Enable /, '') : safe ? hdSafeBootName(config) : '';
+    if (config) config.restartPrompt = false;
+    hdMachineAction(computerName, chosen ? 'safe-mode-started' : 'startup-option', `pressed ${option} in Startup Settings (${HD_WIN_STARTUP_OPTIONS[option - 1]})`, { option });
     started = true;
   });
   if (started) navigate('#/helpdesk/windows');
@@ -6844,7 +7158,7 @@ VIEWS['helpdesk/settings-recovery'] = () => {
   let title; let body;
   if (step === 'recovery') {
     title = 'Recovery options';
-    body = `<ul class="hd-list">${reset('Reset PC', 'Reset this PC: choose to keep or remove your personal files, then reinstall Windows')}${go('choose', 'Restart now', 'Advanced startup: restart from a device or disc, change Windows startup settings, or restore Windows from a system image')}</ul>${machine.safeMode && !HD_PROVE ? '<p class="muted">This computer is in Safe Mode. Restart it to start Windows normally.</p>' : ''}`;
+    body = `<ul class="hd-list">${reset('Reset PC', 'Reset this PC: choose to keep or remove your personal files, then reinstall Windows')}${go('choose', 'Restart now', 'Advanced startup: restart from a device or disc, change Windows startup settings, or restore Windows from a system image')}</ul>${machine.safeMode && !HD_PROVE && !(hdWinObject(machine, 'systemConfig') || {}).safeBoot ? '<p class="muted">This computer is in Safe Mode. Restart it to start Windows normally.</p>' : ''}`;
   } else if (step === 'choose') {
     title = 'Choose an option';
     body = `<ul class="hd-list">${go('continue', 'Continue', 'Exit and continue to Windows 11')}${go('troubleshoot', 'Troubleshoot', 'Reset your PC or see advanced options')}${off('Turn off your PC')}</ul>`;
@@ -6874,6 +7188,7 @@ function hdWinDesktopNotices(name) {
   if (profile && profile.temporary) {
     out.push(`<div class="callout warning" role="status" data-hd-profile="temporary"><strong>Signed in with a temporary profile</strong><p>You've been signed in with a temporary profile. You can't access your files, and files created in this profile will be deleted when you sign out. To fix this, sign out and try signing in later. Please see the event log for details or contact your system administrator.</p></div>`);
   }
+  out.push(hdWinDesktopFiles(machine));
   return out.join('');
 }
 
@@ -12158,12 +12473,20 @@ function hdRemoteSeen(name, machine, key, label) {
   hdWinSeenSave(machine, [key]);
   hdProveOpened(`${key}:${name}`, `${label} · ${name}`);
 }
-function hdRemoteResync(name, machine) {
+const HD_TIME_SERVICE_STOPPED = 'The following error occurred: The service has not been started. (0x80070426)';
+// via: the screen that asked (Settings' Sync Now); w32tm /resync without it.
+function hdRemoteResync(name, machine, via) {
   const clock = machine.clock = { ...(hdRemoteClock(machine) || {}) };
   const before = hdRemoteShortTime(hdRemotePcNow(name, machine));
+  const how = via || 'w32tm /resync';
+  if (hdTimeServiceDown(machine)) {
+    hdLastCommandResult = 'resync failed: service not started';
+    hdMachineAction(name, 'clock-resync', `${how} failed: the time did not synchronize`, { result:'failed', before });
+    return HD_TIME_SERVICE_STOPPED;
+  }
   if (clock.reachable === false) {
     hdLastCommandResult = 'resync failed: no time data';
-    hdMachineAction(name, 'clock-resync', 'w32tm /resync failed: no time data was available', { result:'failed', before });
+    hdMachineAction(name, 'clock-resync', `${how} failed: no time data was available`, { result:'failed', before });
     return 'Sending resync command to local computer...\nThe computer did not resync because no time data was available.';
   }
   delete clock.shown; clock.offsetMinutes = 0; clock.synced = true;
@@ -12171,7 +12494,8 @@ function hdRemoteResync(name, machine) {
   clock.lastSync = hdRemoteNow(hdRemoteTicket(name)).toISOString(); delete clock.lastSyncMinutesAgo;
   const after = hdRemoteShortTime(hdRemotePcNow(name, machine));
   hdLastCommandResult = `resync succeeded: clock ${after}`;
-  hdMachineAction(name, 'clock-resync', `w32tm /resync: the clock synced with ${clock.source} (${before} to ${after})`, { result:'success', before, after });
+  if (hdWinObject(machine, 'timeLanguage')) machine.timeLanguage.syncFailed = false;
+  hdMachineAction(name, 'clock-resync', `${how}: the clock synced with ${clock.source} (${before} to ${after})`, { result:'success', before, after });
   return 'Sending resync command to local computer...\nThe command completed successfully.';
 }
 function hdRemoteCommand(command, normalized, computer) {
@@ -12188,6 +12512,7 @@ function hdRemoteCommand(command, normalized, computer) {
     if (hdProveLocked()) return '';
     if (/^w32tm(\.exe)? \/query\b.*\/status\b/.test(normalized)) {
       hdRemoteSeen(name, machine, 'w32tm-status', 'w32tm /query /status');
+      if (hdTimeServiceDown(machine)) { hdLastCommandResult = 'w32tm: service not started'; return HD_TIME_SERVICE_STOPPED; }
       const out = hdRemoteW32tmStatus(name, machine);
       hdLastCommandResult = hdRemoteSynced(hdRemoteClock(machine) || {}) ? `synced, source ${(hdRemoteClock(machine) || {}).source || HD_REMOTE_TIME_SERVER}` : 'not synchronized, source Local CMOS Clock';
       return out;
