@@ -5986,12 +5986,15 @@ const HD_PROVE_SHIFTS = {
    * and the evidence cards (each opening is recorded), and writes a
    * key-finding note, the handoff note, the customer update and a KB draft.
    * A Warm handoff control logs a call to the chosen group. No typed commands
-   * and no SLA bar. Screens show the INC number only. Only what the student
-   * sees lives here: no expected values. */
+   * and no SLA bar. Screens show the INC number only.
+   * Version 2 (2026-12-28) adds two questions to ask Jordan and, with
+   * followUp: true, an optional Follow-up date and time.
+   * Only what the student sees lives here: no expected values. */
   'its-11': {
     title: 'Prove It: Independent Ticket',
     labKey: 'lab-its-11-prove-it',
-    rubricVersion: 'hdesk-its-11-prove-v1',
+    rubricVersion: 'hdesk-its-11-prove-v2',
+    followUp: true,
     now: '2026-08-18T10:15:00Z',
     timeBoxMinutes: 30,
     selectedComputer: 'NS-LT-0190',
@@ -6006,6 +6009,13 @@ const HD_PROVE_SHIFTS = {
       // Impact x Urgency) and the assignment group (ui/helpdesk.js).
       matrix: true,
       categoryOptions: ['Account / access', 'Application', 'Hardware', 'Network', 'Security'],
+      // Each question asked is recorded and shows the answer.
+      console: {
+        caller: { name: 'Jordan Bell', style: 'phone', questions: [
+          { id: 'c1', text: 'Say the problem back to Jordan and ask if you have it right.', reply: 'Yes. One thing: I need it working by 8:00, not 9:00. The reports take an hour to run before the close.' },
+          { id: 'c2', text: 'Ask Jordan where his close files are saved.', reply: 'Most are on the Finance drive. A few are on my desktop.' },
+        ] },
+      },
       // Earlier calls on this ticket. Each opens on its own and is recorded.
       history: [
         { id: 'fri', title: 'Friday · first call', author: 'Service Desk', text: 'New laptop NS-LT-0190: Outlook and the Finance drive weren’t set up. Fixed both.' },
@@ -6018,7 +6028,7 @@ const HD_PROVE_SHIFTS = {
         { id: 'software-center', title: 'Software Center on NS-LT-0190', lines: ['NorthLedger 2026.2: Succeeded', 'NLRuntime 6: Failed', 'Install type: device-wide'],
           notes: ['A runtime is an add-on a program needs before it will start.', 'A device-wide install changes the laptop for every user.'] },
         { id: 'finance-laptops', title: 'Other Finance laptops', lines: ['Finance laptops set up before this month run NorthLedger normally. NS-LT-0190 has the new standard setup that new laptops get.'] },
-        { id: 'loaners', title: 'Service Desk loaner pool', lines: ['2 laptops with the earlier setup are available today. NorthLedger runs on them.'] },
+        { id: 'loaners', title: 'Service Desk loaner pool', lines: ['2 laptops with the earlier setup are available today. NorthLedger runs on them.', 'Loaners are shared. Each one is wiped when it comes back.'] },
       ],
       diagnosisOptions: ['Account permissions', 'NorthLedger server down', 'Runtime missing on the new laptop setup', 'User needs training'],
       // Ids are this ticket's own, so no other Prove It's steps land on them.
@@ -6030,6 +6040,13 @@ const HD_PROVE_SHIFTS = {
         { id: 'q5', text: 'Escalate the ticket' },
         { id: 'q6', text: 'Offer a loaner laptop' },
         { id: 'q7', text: 'Reinstall NorthLedger from Software Center again' },
+        { id: 'q8', text: 'Say the problem back to Jordan and check you have it right' },
+        { id: 'q9', text: 'Tell Jordan where to keep his files while he uses a loaner' },
+        { id: 'q10', text: 'Set a follow-up to check with Jordan after the close' },
+        { id: 'q11', text: 'Explain to Jordan why the reinstall was worth trying' },
+        { id: 'q12', text: 'Tell Jordan the earlier technician should not have made that promise' },
+        { id: 'q13', text: 'Tell Jordan that new laptops often have small problems like this' },
+        { id: 'q14', text: 'Ask Jordan to send you his month-end workbook to test with' },
       ],
       // Module 3's writing boxes beside the work note and the reply.
       labels: { resolutionNote: 'Handoff note', resolutionHint: 'Reported / Tried / Result / Next action, for the team that takes it next', userReply: 'Customer update' },

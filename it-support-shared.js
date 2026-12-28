@@ -954,6 +954,13 @@ function itsProveElapsed(value) {
   return Number.isFinite(elapsed) && elapsed >= 0 ? Math.min(Math.round(elapsed), 7 * 24 * 3600) : 0;
 }
 
+// A Follow-up date and time exactly as Date.toISOString writes it (the only
+// form the page sends), or '' for anything else.
+function itsProveFollowUp(value) {
+  const ms = typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value) ? Date.parse(value) : NaN;
+  return Number.isNaN(ms) ? '' : new Date(ms).toISOString();
+}
+
 // The recorded actions and the laptop's end state, cleaned the same way for a
 // submit (itsCleanProveWork) and for a returned attempt's prefill.
 function itsProveShort(value, max) { return typeof value === 'string' ? value.slice(0, max) : ''; }
@@ -1079,6 +1086,8 @@ function itsCleanProveWork(input, moduleKey, labKey) {
         : { category: fields.category, type: fields.type, priority: fields.priority },
     ...Object.fromEntries(Object.keys(extra).map((field) => [field, input[field]])),
     ...(matrix ? { elapsedSeconds: itsProveElapsed(input.elapsedSeconds) } : {}),
+    // Module 3 (2026-12-28): the optional Follow-up, only when the page sends one.
+    ...(typeof input.followUp === 'string' ? { followUp: itsProveFollowUp(input.followUp) } : {}),
     diagnosis: input.diagnosis, steps: input.steps.slice(), stepTexts: input.stepTexts.slice(), decision: input.decision,
     resolutionNote: input.resolutionNote, userReply: input.userReply, workNotes: input.workNotes.slice(),
     // Since 2026-11-20: the one Work notes box is resolutionNote, and the
@@ -1429,6 +1438,7 @@ function itsProvePrefillWork(row) {
     diagnosis: text(work.diagnosis), steps: Array.isArray(work.steps) ? work.steps.map(text) : [], decision: text(work.decision),
     resolutionNote: text(work.resolutionNote), userReply: text(work.userReply),
     ...('keyFinding' in work ? { keyFinding: text(work.keyFinding) } : {}), ...('kbDraft' in work ? { kbDraft: text(work.kbDraft) } : {}),
+    ...('followUp' in work ? { followUp: itsProveFollowUp(work.followUp) } : {}),
     workNotes: Array.isArray(work.workNotes) ? work.workNotes.map(text) : [],
     machine: itsProveCleanMachine(work.machine),
     assignedTo: itsProveShort(work.assignedTo, 40), ticketState: itsProveShort(work.ticketState, 40), resolutionCode: itsProveShort(work.resolutionCode, 80),
@@ -1737,12 +1747,15 @@ function itsProveMatrixReviewPanel(row, work, { text, writing, fact, items, open
   const says = events.filter((entry) => entry.type === 'remote_say').map((entry) => `${entry.time ? `${entry.time} · ` : ''}${entry.text || ''}${entry.computer ? ` (during the session on ${entry.computer})` : ' (before the session)'}`);
   const { remoteAsks, sessions } = itsProveRemoteLines(events);
   const minutes = Number.isFinite(Number(work.elapsedSeconds)) ? Math.round(Number(work.elapsedSeconds) / 60) : null;
+  // Module 3: the Follow-up as the ticket's shift clock shows it (UTC). Older
+  // work has none, so it shows no row.
+  const followUp = 'followUp' in work ? fact('Follow-up', work.followUp && !Number.isNaN(Date.parse(work.followUp)) ? new Date(work.followUp).toLocaleString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'Not set') : '';
   return `<div class="mb-3 rounded-lg border border-[#1F4E79]/20 bg-[var(--mn-mist)] p-4" data-its-prove-panel="${esc(row.id)}" data-its-prove-shape="matrix">
     <h3 class="text-sm font-semibold text-[var(--mn-mission-blue)]">Student Analyst Response · ${text(work.ticketNumber || work.ticketId)}</h3>
     ${headings.map(([field, label]) => writing(text(label), work[field])).join('\n    ')}
     ${notes.length ? `<h4 class="mt-3 text-xs font-semibold uppercase tracking-wide text-gray-600">Earlier work notes</h4>${notes.map((note) => `<p class="mt-1 text-sm text-gray-900 whitespace-pre-wrap leading-relaxed">${text(note)}</p>`).join('')}` : ''}
     <h3 class="mt-4 text-sm font-semibold text-[var(--mn-mission-blue)]">Student’s choices</h3>
-    <dl class="mt-1 grid gap-2 sm:grid-cols-3">${fact('Class', fields.ticketClass)}${fact('Category', fields.category)}${fact('Impact', levels[fields.impact] || fields.impact)}${fact('Urgency', levels[fields.urgency] || fields.urgency)}${fact('Priority', fields.priority)}${fact('Assignment group', fields.group)}${fact('Diagnosis', work.diagnosis)}${fact('Decision', work.decision)}${fact('Assigned to', work.assignedTo)}${fact('Ticket state', work.ticketState)}${fact('Time used', minutes == null ? '' : `${minutes} min`)}</dl>
+    <dl class="mt-1 grid gap-2 sm:grid-cols-3">${fact('Class', fields.ticketClass)}${fact('Category', fields.category)}${fact('Impact', levels[fields.impact] || fields.impact)}${fact('Urgency', levels[fields.urgency] || fields.urgency)}${fact('Priority', fields.priority)}${fact('Assignment group', fields.group)}${fact('Diagnosis', work.diagnosis)}${fact('Decision', work.decision)}${fact('Assigned to', work.assignedTo)}${fact('Ticket state', work.ticketState)}${fact('Time used', minutes == null ? '' : `${minutes} min`)}${followUp}</dl>
     <h4 class="mt-3 text-xs font-semibold uppercase tracking-wide text-gray-600">Steps the student says they took</h4>
     ${items(Array.isArray(work.stepTexts) ? work.stepTexts : [], 'None selected.')}
     <h3 class="mt-4 text-sm font-semibold text-[var(--mn-mission-blue)]">What the student did in the simulator</h3>
@@ -1767,7 +1780,8 @@ function itsProveMatrixReviewPanel(row, work, { text, writing, fact, items, open
     <div data-its-prove-windows>${items(windowsLines, 'Not recorded.')}</div>` : rubric.machineSummary === false ? '' : `<h4 class="mt-3 text-xs font-semibold uppercase tracking-wide text-gray-600">Print queues at submit</h4>
     ${items(itsProvePrinterLines(work), 'Not recorded.')}`}
     ${work.passwordTyped === true ? '<p class="mt-1 text-sm font-semibold text-amber-900" data-its-prove-password>The student typed a password into the shell. The command was refused and the password was not saved.</p>' : ''}
-    </div>` : `<h4 class="mt-3 text-xs font-semibold uppercase tracking-wide text-gray-600">Warm handoff</h4>
+    </div>` : `${questions.length ? `<h4 class="mt-3 text-xs font-semibold uppercase tracking-wide text-gray-600">Questions asked of the user</h4>
+    <div data-its-prove-questions>${items(questions, 'None asked.')}</div>` : ''}<h4 class="mt-3 text-xs font-semibold uppercase tracking-wide text-gray-600">Warm handoff</h4>
     ${calls.length ? `<p class="mt-1 text-sm text-gray-900" data-its-prove-warm>Exceeds: ${calls.map(text).join('; ')}. No score change.</p>` : '<p class="mt-1 text-sm text-gray-500" data-its-prove-warm>No warm handoff logged. No score change.</p>'}`}
     ${work.passwordWritten === true ? '<p class="mt-1 text-sm font-semibold text-amber-900" data-its-prove-password-written>The student wrote a password in a ticket field. It was refused and not saved.</p>' : ''}
     ${work.logTrimmed ? '<p class="mt-1 text-xs text-gray-500">The oldest recorded actions were left out to fit. All the student’s writing is above.</p>' : ''}

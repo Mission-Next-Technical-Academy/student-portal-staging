@@ -54,7 +54,7 @@
     // course page works out Priority), and four pieces of writing. writing:
     // the extra boxes and their limits, besides the work note and the reply.
     'lab-its-11-prove-it': {
-      version: 'hdesk-its-11-prove-v1',
+      version: 'hdesk-its-11-prove-v2',
       moduleKey: 'its-11',
       matrixFields: true,
       writing: { keyFinding: 600, kbDraft: 4000 },

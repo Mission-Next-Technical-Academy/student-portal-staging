@@ -667,6 +667,8 @@ function hdProveUpgrade(saved) {
     diagnosis:fresh.prove.order.diagnosis.includes(old.diagnosis) ? old.diagnosis : '',
     decision:['Resolve', 'Escalate'].includes(old.decision) ? old.decision : '',
     resolutionNote:text(old.resolutionNote), userReply:text(old.userReply),
+    // The ticket's other writing boxes (Module 3's key finding and KB draft).
+    ...Object.fromEntries(Object.keys(hdProveWriting()).filter(field => HD_PROVE_EXTRA_TEXT.includes(field)).map(field => [field, text(old[field])])),
     events:Array.isArray(old.events) ? old.events.slice(-400) : [], opened:Array.isArray(old.opened) ? old.opened.slice() : [],
     passwordTyped:old.passwordTyped === true, passwordWritten:old.passwordWritten === true,
     // The returned attempt this draft's log was already cleared for (hdProveFreshLog).
@@ -1511,7 +1513,10 @@ function hdConsole(ticket) {
     // Module 12: a capstone shift also turns on the major incident controls
     // (never the matrix, comments box, link or Resolve parent of a coached lab).
     const major = hdCapstone() && config.majorIncident && typeof config.majorIncident === 'object' ? { majorIncident:config.majorIncident } : {};
-    return { ...major, ...(config.kb === true ? { kb:true } : {}), ...(arrivals.length ? { arrivals } : {}), ...(caller && caller.questions.length ? { caller } : {}),
+    // Module 3 (shift followUp: true): the Follow-up date and time, with no
+    // jump, so the shift clock never moves.
+    const followUp = HD_PROVE.shift.followUp === true ? { followUp:{} } : {};
+    return { ...major, ...followUp, ...(config.kb === true ? { kb:true } : {}), ...(arrivals.length ? { arrivals } : {}), ...(caller && caller.questions.length ? { caller } : {}),
       ...(convert && convert.items.length ? { convert } : {}), ...(teamMessages.length ? { teamMessages } : {}) };
   }
   const over = hdSetTicketOverride(hdActiveSetSafe(), ticket.id);
@@ -4688,7 +4693,7 @@ function hdWarmHandoff(id) {
 // clock the student reads is UTC in every browser (hdShiftTimeText).
 function hdFollowUpValue(iso) { return iso ? new Date(iso).toISOString().slice(0, 16) : ''; }
 function hdFollowUpSet(id) {
-  const ticket = hdTicketById(id); if (!ticket || !hdConsole(ticket).followUp || !hdCommsOpen(ticket)) return;
+  const ticket = hdTicketById(id); if (!ticket || !hdConsole(ticket).followUp || !hdCommsOpen(ticket) || hdProveLocked()) return;
   const value = String((document.getElementById('hd-follow-up-input') || {}).value || '').trim();
   const ms = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value) ? Date.parse(`${value}:00Z`) : NaN;
   if (Number.isNaN(ms)) { toast('Choose the follow-up date and time.'); return; }
@@ -4696,6 +4701,7 @@ function hdFollowUpSet(id) {
   const state = hdConsoleState(ticket);
   state.followUp = new Date(ms).toISOString();
   hdClearDraft(ticket, 'followUp');
+  hdProveEdited();
   hdHistory(ticket, `Follow-up set for ${hdShiftTimeText(state.followUp)}.`);
   hdPracticeEvent('follow_up_set', { ticket:ticket.id, at:state.followUp });
   hdRerender();
@@ -4947,7 +4953,7 @@ function hdWarmHandoffControl(ticket) {
 function hdFollowUpControl(ticket) {
   const config = hdConsole(ticket).followUp; if (!config) return '';
   const state = hdConsoleState(ticket);
-  const open = hdCommsOpen(ticket);
+  const open = hdCommsOpen(ticket) && !hdProveLocked();
   // With nothing set, the picker opens on the ticket's shift time (never the
   // computer's date), so only the time needs changing.
   const value = hdDraft(ticket, 'followUp') || hdFollowUpValue(state.followUp || hdShiftIso(ticket));
@@ -16129,7 +16135,9 @@ function hdProvePrefillProtection(summary, machine) {
 function hdProveExtraPackage(prove) {
   if (!hdProveMatrix()) return {};
   const writing = Object.fromEntries(Object.keys(hdProveWriting()).filter(field => HD_PROVE_EXTRA_TEXT.includes(field)).map(field => [field, String(prove[field] || '')]));
-  return { ...writing, elapsedSeconds:Math.max(0, Math.round((Date.now() - (Date.parse(prove.startedAt) || Date.now())) / 1000)) };
+  // Module 3: the Follow-up as it stands at submit ('' when none is set).
+  const followUp = HD_PROVE.shift.followUp === true ? { followUp:hdConsoleState(hdState.tickets[0]).followUp || '' } : {};
+  return { ...writing, ...followUp, elapsedSeconds:Math.max(0, Math.round((Date.now() - (Date.parse(prove.startedAt) || Date.now())) / 1000)) };
 }
 
 // Which required parts are still empty. Completeness only: nothing here looks
@@ -16232,6 +16240,7 @@ function hdProvePrefill(work) {
   prove.resolutionNote = hdMaskPasswordText(String(work.resolutionNote || '').slice(0, 4000));
   prove.userReply = hdMaskPasswordText(String(work.userReply || '').slice(0, 4000));
   ticket.notes = (Array.isArray(work.workNotes) ? work.workNotes : []).map(text => ({ time:'Earlier attempt', author:'Riley Morgan', text:hdMaskPasswordText(String(text)) }));
+  if (HD_PROVE.shift.followUp === true && Date.parse(work.followUp)) hdConsoleState(ticket).followUp = new Date(work.followUp).toISOString();
   hdProvePrefillActions(work, prove, ticket);
   hdSave();
   return true;
@@ -16561,7 +16570,7 @@ function hdProveTicketView(ticket) {
       </div>
       <aside class="hd-ticket-side">
         ${hdProveFieldsCard(ticket, prove, locked)}
-        ${hdProveWarmCard(ticket, prove, locked)}
+        ${hdProveWarmCard(ticket, prove, locked)}${hdProveFollowUpCard(ticket)}
         ${hdProveCloseCard(ticket, locked)}
         ${hdCapstone() ? `<div class="card"><div class="card-header" ${HD_PROVE_HEADER}><strong>Submit</strong></div><div class="card-body hd-control-stack"><p class="muted">The KB article, the after-action review and Submit are on the queue page.</p><button type="button" class="btn btn-secondary" onclick="navigate('#/helpdesk/tickets')">Go to the Queue</button></div></div>` : `<div class="card"><div class="card-header" ${HD_PROVE_HEADER}><strong>Submit</strong></div><div class="card-body hd-control-stack">${HD_PROVE.shift.timeBoxMinutes ? `<p id="hd-prove-time" class="muted" role="status">${hdEsc(hdProveTimeText())}</p>` : ''}${hdProveSubmitCard()}</div></div>`}
       </aside>
@@ -16603,6 +16612,15 @@ function hdProveWarmCard(ticket, prove, locked) {
   if (!spec || spec.warmHandoff !== true) return '';
   const calls = hdState.prove.events.filter(event => event.type === 'warm_handoff' && event.label && (!hdCapstone() || event.ticket === ticket.id)).map(event => `<p>${hdEsc(event.label)}</p>`).join('');
   return `<div class="card"><div class="card-header" ${HD_PROVE_HEADER}><strong>Warm handoff</strong></div><div class="card-body hd-control-stack"><p class="muted">Calls the assignment group you chose and logs the call on the ticket.</p>${locked ? '' : `<button id="hd-prove-warm" type="button" class="btn btn-secondary" ${prove.fields.group ? '' : 'disabled'} onclick="hdProveWarmHandoff()">Call the Assignment Group</button>`}${calls || '<p class="muted">No calls logged.</p>'}</div></div>`;
+}
+// Module 3: the Follow-up date and time (shift followUp: true). Optional, so
+// it is never one of the parts Submit asks for.
+function hdProveFollowUpCard(ticket) {
+  const control = hdFollowUpControl(ticket);
+  if (!control) return '';
+  // A picked time counts only once it is set, and a resolved ticket has no picker.
+  const next = hdProveLocked() ? '' : hdCommsOpen(ticket) ? ' Pick a date and time, then press Set Follow-up.' : ' Changing your decision reopens the ticket.';
+  return `<div class="card"><div class="card-header" ${HD_PROVE_HEADER}><strong>Follow-up</strong></div><div class="card-body hd-control-stack">${control}${hdConsoleState(ticket).followUp ? '' : `<p class="muted">No follow-up set.${next}</p>`}</div></div>`;
 }
 window.hdProveSetField=hdProveSetField; window.hdProveChoose=hdProveChoose; window.hdProveToggleStep=hdProveToggleStep;
 window.hdProveText=hdProveText; window.hdProvePackage=hdProvePackage; window.hdProveMark=hdProveMark; window.hdProveSubmit=hdProveSubmit;
