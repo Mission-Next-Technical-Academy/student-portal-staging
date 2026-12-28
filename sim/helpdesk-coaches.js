@@ -3235,7 +3235,7 @@
     ],
   });
 
-  /* hd-m11 — Module 3 (key its-11): Lab 3.5, a frustrated caller. One ticket,
+  /* hd-m11 — Module 3 (key its-11): Lab 3.8, a frustrated caller. One ticket,
    * eight steps, then Finish. Wes Turner calls about a slow laptop with a
    * deadline today. Every check reads the saved ticket state, so it passes
    * whatever order the student works in. The mood meter is feedback only:

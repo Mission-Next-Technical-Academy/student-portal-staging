@@ -1119,23 +1119,6 @@ function its03Explore(blocks, at, key, hint, noun, extra) {
   }).join('');
 }
 
-// The tables in `at`, with a button per line that highlights its row.
-// finds: [button label, the row's first cell].
-function its03Finder(blocks, at, key, prompt, finds) {
-  const k = its03Kit();
-  const current = k.ui(`${key}-current`);
-  const lit = current === undefined ? null : finds[Number(current)];
-  const found = k.seen(key);
-  const cells = (row, tag) => row.map((cell) => `<${tag}${tag === 'th' ? ' scope="col"' : ''}>${k.text(cell)}</${tag}>`).join('');
-  return `${at.map((i) => {
-    const t = blocks[i].table;
-    return `<div class="its10-table-wrap" tabindex="0" role="region" aria-label="${esc(t.caption)}"><table class="its10-table"><caption>${esc(t.caption)}</caption><thead><tr>${cells(t.head, 'th')}</tr></thead><tbody>${t.rows.map((row) => `<tr${lit && row[0] === lit[1] ? ' class="is-lit"' : ''}>${cells(row, 'td')}</tr>`).join('')}</tbody></table></div>`;
-  }).join('')}
-    <div class="hdl-part"><p class="hdl-part-label">${esc(prompt)} Each button highlights the matching table row.</p>
-    <div class="hdl-finds">${finds.map(([name], i) => k.button('add', key, i, current === String(i), `hdl-find${found.includes(String(i)) ? ' is-seen' : ''}`, `${found.includes(String(i)) ? '<i class="ri-check-line" aria-hidden="true"></i> ' : ''}${esc(name)}`)).join('')}</div>
-    <p class="hdl-count" data-live="${key}" aria-live="polite">${lit ? `${esc(lit[0])}: ${k.text(lit[1])}` : ''}</p></div>`;
-}
-
 const ITS03_FINDS = {
   tabs: [['One app is frozen', 'Processes'], ['Is the disk at 100%?', 'Performance'], ['Something launches at every sign-in', 'Startup apps'], ['Someone else is still signed in to this shared PC', 'Users'], ['A background service has stopped', 'Services']],
   settings: [['Make the text bigger', 'Ease of Access'], ['Add a Spanish keyboard', 'Time and Language'], ['One app can’t use the camera', 'Privacy'], ['Pair a Bluetooth mouse', 'Devices'], ['Which edition is this PC?', 'System']],
@@ -1215,7 +1198,7 @@ const ITS03_PARTS = {
     ]);
   },
   tabs(blocks) {
-    return its03Finder(blocks, [1], 'tabs', 'Which tab answers this?', ITS03_FINDS.tabs);
+    return its03Kit().rowFinder(blocks, [1], 'tabs', 'Which tab answers this?', ITS03_FINDS.tabs);
   },
   snapins(blocks) {
     return its03Explore(blocks, [6, 7], 'snapins', 'Click a snap-in to see its command.', 'snap-ins', ['A ticket', ITS03_TICKETS_FOR.snapins]);
@@ -1255,7 +1238,7 @@ const ITS03_PARTS = {
       <p class="hdl-count">${found.length} of ${picks.length} situations picked</p></div>`;
   },
   settings(blocks) {
-    return its03Finder(blocks, [18, 19, 20, 21], 'settings', 'Where do you click?', ITS03_FINDS.settings);
+    return its03Kit().rowFinder(blocks, [18, 19, 20, 21], 'settings', 'Where do you click?', ITS03_FINDS.settings);
   },
   pickWay() {
     return its03Lines('way', 'Pick the Command', [
@@ -1289,7 +1272,7 @@ const ITS03_PARTS = {
     return its03Explore(blocks, [1], 'types', 'Click a file type to see what it is and what you do.', 'file types');
   },
   panes(blocks) {
-    return its03Finder(blocks, [6], 'panes', 'Where do you click?', ITS03_FINDS.panes);
+    return its03Kit().rowFinder(blocks, [6], 'panes', 'Where do you click?', ITS03_FINDS.panes);
   },
   // Six cards; each back is that feature's "What it is" cell (blocks 12 to 14).
   macCards(blocks) {

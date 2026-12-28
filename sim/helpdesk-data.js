@@ -896,7 +896,7 @@ const HD_PRACTICE_SETS = {
       'HD-2279':[{ status:'On Hold – Awaiting Vendor' }, { vendorCase:true }],
       'HD-2280':[{ reportSent:true }] },
     ...HD_M02_PRACTICE_EXTRA },
-  // Module 3 Lab 3.6: each ticket runs on its own clock (console.now), so the
+  // Module 3 Lab 3.9: each ticket runs on its own clock (console.now), so the
   // set has none. HD-2165 counts as done when it is Resolved; the other two
   // count as done by their rules (handed on, with the follow-up set).
   'its-11': { title:'Module 3 practice tickets', tickets:['HD-2165', 'HD-2166', 'HD-2167'], complete:['HD-2165', 'HD-2166', 'HD-2167'], queue:true, queueList:'all',
@@ -984,8 +984,8 @@ const HD_COACHED_SETS = {
   'its-10-guided': { title:'Lab 2.5 · Guided Lab: Queue Shift', tickets:['HD-2158', 'HD-2159', 'HD-2160', 'SEC-2163', 'HD-2162', 'SR-2161', 'HD-2276'], now:'2026-08-18T08:35:00Z', queue:true,
     workOrder:{ tickets:['HD-2158', 'HD-2159', 'HD-2160', 'SEC-2163', 'HD-2162', 'SR-2161'], groups:[['HD-2158'], ['HD-2159', 'HD-2160', 'SEC-2163'], ['HD-2162'], ['SR-2161']] },
     joins:{ 'HD-2276':{ ticket:'HD-2162', resolved:true } }, ...HD_M02_GUIDED_EXTRA },
-  // Module 3 Lab 3.5: one live call on a fixed clock (Wednesday 10:10).
-  'its-11-guided': { title:'Lab 3.5 · Guided Lab: a frustrated caller', tickets:['HD-2164'], now:'2026-08-19T10:10:00Z' },
+  // Module 3 Lab 3.8: one live call on a fixed clock (Wednesday 10:10).
+  'its-11-guided': { title:'Lab 3.8 · Guided Lab: a frustrated caller', tickets:['HD-2164'], now:'2026-08-19T10:10:00Z' },
   // With parts=2 (HD_PARTS, ui/helpdesk.js): Part A, then the desk visit
   // (HD-2288, on its own clock, console.now).
   'its-11-guided-ab': { title:'Lab 3.8 · Guided Lab: a frustrated caller and a desk visit', tickets:['HD-2164', 'HD-2288'], now:'2026-08-19T10:10:00Z', ...HD_M03_VISIT_EXTRA },
@@ -1930,9 +1930,9 @@ const HD_TICKET_TEMPLATES = [
         { time:'Tue 09:20', action:'Sam Rivera confirmed calls are arriving. Resolved.' },
       ],
     } }),
-  // Module 3 Practice It. Lab 3.5 (coach, HD_COACHED_SETS 'its-11-guided') is
-  // one live call; Lab 3.6 (HD_PRACTICE_SETS 'its-11') is three tickets, each
-  // on its own clock (console.now). Worked with the communication features in
+  // Module 3 Practice It. Lab 3.8 (coach, HD_COACHED_SETS 'its-11-guided') is
+  // one live call; Lab 3.9 (HD_PRACTICE_SETS 'its-11') is three tickets, each
+  // on its own clock (console.now). parts=2 adds the desk visit and two tickets. Worked with the communication features in
   // ui/helpdesk.js. No typed commands. Practice feedback only, never points.
   hdTicket({ id:'HD-2164', ownSet:true, number:'INC0010440', requester:'Wes Turner', department:'Marketing', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-19T10:10:00Z', shortDescription:'Laptop very slow',
     description:'Laptop very slow. The caller is on the line.',

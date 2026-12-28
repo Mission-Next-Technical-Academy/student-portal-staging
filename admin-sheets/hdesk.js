@@ -86,8 +86,8 @@
     'lab-its-10-priority-queue': 'Module 2 · Lab 2.5 · Guided Lab: Queue Shift',
     'lab-its-10-practice-tickets': 'Module 2 · Lab 2.6 · Practice Tickets (not graded)',
     'lab-its-10-prove-it': 'Module 2 · Assessment Lab',
-    'lab-its-11-handoff-documentation': 'Module 3 · Lab 3.5 · Guided Lab: a frustrated caller',
-    'lab-its-11-practice-tickets': 'Module 3 · Lab 3.6 · Practice tickets (not graded)',
+    'lab-its-11-handoff-documentation': 'Module 3 · Lab 3.8 · Guided Lab: a frustrated caller and a desk visit',
+    'lab-its-11-practice-tickets': 'Module 3 · Lab 3.9 · Practice tickets (not graded)',
     'lab-its-11-prove-it': 'Module 3 · Prove It: Independent Ticket',
     'lab-its-12-capstone': 'Module 12 · IT Help Desk Capstone',
   };
@@ -260,7 +260,7 @@
     };
   }
 
-  // Lab 3.5 from 2026-11-21 (Module 3, key its-11): one call, HD-2164
+  // Lab 3.8 from 2026-11-21 (Module 3, key its-11): the call, HD-2164
   // (INC0010440), worked with the call and handoff features. An attempt that
   // saved HD-2164 gets this sheet; an older attempt (HD-2113 and HD-2124)
   // keeps the generic ticket sheet. Practice It: the checks inform the
@@ -270,6 +270,23 @@
   const CALL_KEY = 'lab-its-11-handoff-documentation';
   const CALL_ID = 'HD-2164';
   const CALL_GROUP = 'Desktop Support (Tier 2)';
+  // Part B from 2026-12-28: the desk visit, HD-2288 (INC0010588). The student's
+  // own writing, then the lab work and customer note every console lab shows.
+  const VISIT_ID = 'HD-2288';
+  function visitSections(ticket) {
+    const writing = ticket.writing || {};
+    const explain = ticket.console && ticket.console.explain;
+    const notes = savedNotes(ticket).filter((note) => note.author === 'Riley Morgan' || !note.author);
+    return [{
+      id: 'visit-writing-hd-2288', title: `Desk visit writing · ${ticket.number || VISIT_ID}`, recordedSince: '2026-12-28',
+      instructorPrompt: 'Lab 3.8 Part B, the desk visit. Read the description of the fault, what the student told the customer would happen next, and the work note for the next team.',
+      response: [
+        { label: 'Description (student)', text: writing.description || 'Not written' },
+        { label: 'Student explanation to the customer', text: (explain && explain.text) || 'Not written' },
+        ...(notes.length ? noteResponses(notes) : [{ label: 'Student work notes', text: 'None' }]),
+      ],
+    }].concat(labConsoleSections(ticket, VISIT_ID));
+  }
   function callSections(ticket) {
     const work = ticket && ticket.console ? ticket.console : null;
     const has = Boolean(work);
@@ -532,6 +549,7 @@
       prompt: 'Lab 11.8 Part B. Look in the ticket history for: Andre verified with his employee ID and his manager (no callback), the phone’s last check-in read in Intune, Lock sent (Wipe left to Security Operations), his sign-in log read for anything since the theft, the ticket assigned to Security Operations (SOC) and the warm handoff. The customer note should say the lock is sent and how to get a replacement.' },
     'HD-2232': { articles: [], questions: ['icon', 'wifi', 'printer', 'retry'],
       prompt: 'Lab 11.8 Part C, the parent. Look in the ticket history for: Impact 1 and Urgency 1 (P1), Propose major incident, the call to the Service Desk lead, the five floor 4 tickets added as children (the password reset left alone), Celia’s three answers, Monitoring read, the ticket assigned to Network Operations with a note, the message to Facilities, an update at 10:10 with a workaround and a next-update time, the clock moved on and a second update at 10:40, the clock moved on again before Celia was asked to retry, the parent resolved with its children, and the problem raised.' },
+    'HD-2288': { articles: ['KB-0130'], questions: [], prompt: 'Lab 3.8 Part B, the desk visit. Read the articles opened and the customer note.' },
     'HD-2233': { articles: [], questions: [], comment: false, notes: false, prompt: 'Lab 11.8 Part C, a child. It should be linked to the parent, take the parent’s priority, show the parent’s updates and close with the parent.' },
     'HD-2234': { articles: [], questions: [], comment: false, notes: false, prompt: 'Lab 11.8 Part C, a child. It should be linked to the parent, take the parent’s priority, show the parent’s updates and close with the parent.' },
     'HD-2235': { articles: [], questions: [], comment: false, notes: false, prompt: 'Lab 11.8 Part C, a child. It should be linked to the parent, take the parent’s priority, show the parent’s updates and close with the parent.' },
@@ -604,9 +622,11 @@
       return own.some((ticket) => QUEUE_IDS.includes(ticket.id)) ? queueSections(own, result) : prioritySections(tickets);
     }
     if (key === CALL_KEY) {
-      // Chosen from this attempt's own tickets, as Lab 2.5 is.
+      // Chosen from this attempt's own tickets, as Lab 2.5 is. An attempt saved
+      // before 2026-12-28 has no desk visit (Part B) to show.
       const call = workTickets(result).find((ticket) => ticket.id === CALL_ID);
-      if (call) return callSections(call);
+      const visit = workTickets(result).find((ticket) => ticket.id === VISIT_ID);
+      if (call) return callSections(call).concat(visit ? visitSections(visit) : []);
     }
     // A card holding Lab 4.11 and Lab 4.12 grades both labs' tickets, in course order.
     const cardKeys = new Set([key].concat(ctx.rows.map((row) => row && row.lab_key)));

@@ -2648,20 +2648,20 @@ const LABS = [
     parentAllocations: [allocation('ITHD-101.2', 20)], objective: 'Independently work a new ticket queue: classify and prioritize every ticket, link tickets about one outage, order the queue by priority and SLA time left, and document the work.',
     description: 'An independent Prove It on a queue you have not seen in practice, with no coach, hints or feedback before you submit. Your instructor reviews it.',
     skills: ['Ticket Triage', 'Prioritization', 'Documentation'], portalEntry: '#/program/it-support/module/2' }),
-  // Module 3's guided lab. Students see it as Lab 3.5; the key is older than
+  // Module 3's guided lab. Students see it as Lab 3.8; the key is older than
   // that numbering. Since 2026-11-22 Module 3's Prove It gates completion
   // (the its11 Prove It migration) and this lab is Practice It.
-  itsLab({ key: 'lab-its-11-handoff-documentation', module: 'its-11', title: 'Lab 3.5 · Guided Lab: a frustrated caller', difficulty: 'Foundational', minutes: 25, phase: 'practice',
-    parentAllocations: [allocation('ITHD-101.2', 25)], objective: 'Take a call from a frustrated user: let him finish, ask the questions that set the priority, explain the next step in plain words, hand the ticket to the right team with a note they can act on, and keep the update time you promised.',
-    description: 'A coach-guided phone call in the IT Service Desk simulator, each step with a why and what success looks like. Feedback only, no score.',
+  itsLab({ key: 'lab-its-11-handoff-documentation', module: 'its-11', title: 'Lab 3.8 · Guided Lab: a frustrated caller and a desk visit', difficulty: 'Foundational', minutes: 25, phase: 'practice',
+    parentAllocations: [allocation('ITHD-101.2', 25)], objective: 'Take a call from a frustrated user and make a desk visit to another: listen, ask the questions that find the problem, explain the next step in plain words, respect the person and their privacy, hand work to the right team with a note they can act on, and keep the update times you promised.',
+    description: 'A coach-guided phone call and desk visit in the IT Service Desk simulator, each step with a why and what success looks like. Feedback only, no score.',
     skills: ['Documentation', 'Escalation', 'Customer Communication'], portalEntry: '#/program/it-support/module/3' }),
-  // Module 3's three unguided practice tickets: not graded, no score. The
-  // simulator reports when all three are done and the course page saves a
+  // Module 3's five unguided practice tickets: not graded, no score. The
+  // simulator reports when all five are done and the course page saves a
   // completion record (it-support-module-11.js). No course_module_labs row:
   // it never gates completion.
-  itsLab({ key: 'lab-its-11-practice-tickets', module: 'its-11', title: 'Lab 3.6 · Practice tickets', difficulty: 'Foundational', minutes: 20, phase: 'practice',
-    parentAllocations: [allocation('ITHD-101.2', 20)], objective: 'Work three tickets on your own: settle an upset caller and fix the problem, set an honest expectation on a VIP request that needs approval, and chase a stalled ticket with the team that owns it.',
-    description: 'Three unguided tickets in the IT Service Desk simulator, with "Check my work" feedback and no score. Finish all three and a completion record is saved to your account.',
+  itsLab({ key: 'lab-its-11-practice-tickets', module: 'its-11', title: 'Lab 3.9 · Practice tickets', difficulty: 'Foundational', minutes: 20, phase: 'practice',
+    parentAllocations: [allocation('ITHD-101.2', 20)], objective: 'Work five tickets on your own: settle an upset caller and fix the problem, set an honest expectation on a VIP request that needs approval, chase a stalled ticket with the team that owns it, help someone whose first language is not English, and help someone without judging their mistake.',
+    description: 'Five unguided tickets in the IT Service Desk simulator, with "Check my work" feedback and no score. Finish all five and a completion record is saved to your account.',
     skills: ['Customer Communication', 'Escalation', 'Expectation Setting'], portalEntry: '#/program/it-support/module/3' }),
   // Module 3's Prove It: one ticket (?prove=its-11), scored on the server and
   // graded by the instructor. It gates Module 3's completion.

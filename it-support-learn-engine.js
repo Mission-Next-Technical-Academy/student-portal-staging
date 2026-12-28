@@ -1128,6 +1128,22 @@ const HdeskLearn = (() => {
     <p class="hdl-count">${found.length} of ${names.length} found</p>`;
     }
 
+    // The tables in `at`, with a button per line that highlights its row.
+    // finds: [button label, the row's first cell].
+    function rowFinder(filed, at, key, prompt, finds) {
+      const current = ui(`${key}-current`);
+      const lit = current === undefined ? null : finds[Number(current)];
+      const found = seen(key);
+      const cells = (row, tag) => row.map((cell) => `<${tag}${tag === 'th' ? ' scope="col"' : ''}>${text(cell)}</${tag}>`).join('');
+      return `${at.map((i) => {
+        const t = filed[i].table;
+        return `<div class="its10-table-wrap" tabindex="0" role="region" aria-label="${esc(t.caption)}"><table class="its10-table"><caption>${esc(t.caption)}</caption><thead><tr>${cells(t.head, 'th')}</tr></thead><tbody>${t.rows.map((row) => `<tr${lit && row[0] === lit[1] ? ' class="is-lit"' : ''}>${cells(row, 'td')}</tr>`).join('')}</tbody></table></div>`;
+      }).join('')}
+    <div class="hdl-part"><p class="hdl-part-label">${esc(prompt)} Each button highlights the matching table row.</p>
+    <div class="hdl-finds">${finds.map(([name], i) => partButton('add', key, i, current === String(i), `hdl-find${found.includes(String(i)) ? ' is-seen' : ''}`, `${found.includes(String(i)) ? '<i class="ri-check-line" aria-hidden="true"></i> ' : ''}${esc(name)}`)).join('')}</div>
+    <p class="hdl-count" data-live="${key}" aria-live="polite">${lit ? `${esc(lit[0])}${/[.?!]$/.test(lit[0]) ? '' : ':'} ${text(lit[1])}` : ''}</p></div>`;
+    }
+
     function ticket(tone, rows, foot = '') {
       return `<div class="hdl-ticket is-${tone}" data-live="ticket" aria-live="polite"><dl>${rows.map(([name, value]) => `<dt>${esc(name)}</dt><dd>${esc(value)}</dd>`).join('')}</dl>${foot}</div>`;
     }
@@ -1206,7 +1222,7 @@ const HdeskLearn = (() => {
     const ticked = (key) => seen(key).length;
 
     // What a module's own parts draw with.
-    const kit = { ui, seen, button: partButton, toggle, cards, explorer, finder, ticket, sorter, walk, pipeline, verifyFlow, hub, checklist, ticked, text, table, blocks };
+    const kit = { ui, seen, button: partButton, toggle, cards, explorer, finder, rowFinder, ticket, sorter, walk, pipeline, verifyFlow, hub, checklist, ticked, text, table, blocks };
 
     /* ------------------------------------------------------ Lesson page */
 

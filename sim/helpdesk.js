@@ -173,6 +173,8 @@ const HD_PRACTICE_REASONS = {
   'signed-out': 'You’re signed out on your course page, so your completion wasn’t saved. Sign in there, then press Save my completion.',
   'no-student': 'These tickets weren’t opened from your course page, so your completion can’t be saved. Open them from your course page.',
   'other-student': 'These tickets were opened for a different student, so your completion wasn’t saved. Open them from your own course page.',
+  // A tab opened before the set gained tickets sends too few (2026-12-28).
+  incomplete: 'Your completion wasn’t saved, because your course page didn’t get every ticket in this set. Open the practice tickets again from your course page, then press Save my completion.',
 };
 let hdPracticeSending = false;
 // The State (and On Hold reason) chosen but not yet applied, per ticket:

@@ -1,4 +1,5 @@
-/* Module 3 (key its-11): the Learn It player's data for Lessons 3.1 to 3.3 (2026-12-17).
+/* Module 3 (key its-11): the Learn It player's data for Lessons 3.1 to 3.5
+ * (2026-12-17; 3.4 and 3.5 added 2026-12-28).
  *
  * The shared engine (it-support-learn-engine.js) draws the player: one page
  * at a time, each ending in one to three ungraded questions. Reading text is
@@ -285,6 +286,222 @@ const ITS11_PLAYER = {
       ],
     },
   ],
+  // Lesson 3.4: blocks after "Reading 4" (2026-12-28).
+  4: [
+    {
+      title: 'Look and Sound Professional', at: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], parts: ['wordSorter'],
+      warm: {
+        q: 'Which label of a handoff note holds the exact ask: which team, what you need them to do, and by when?',
+        answer: 0,
+        options: [
+          ['Next action', 'It names the team, the ask and the time.'],
+          ['Tried', 'That label holds what you checked, changed and ruled out.'],
+          ['Reported', 'That label holds the user’s symptom and the impact.'],
+        ],
+      },
+      check: {
+        q: 'The Service Desk’s dress code is business casual. Riley is asked to take a loaner to the boardroom, and the request says, “Board meeting today: formal dress on this floor.” What does Riley do?',
+        answer: 0,
+        options: [
+          ['Dresses formally for the visit', 'Attire matches the place you are working in.'],
+          ['Goes as is, because the work matters more than clothes', 'The customer judges the visit before the work starts.'],
+          ['Asks the director to step out and meet in the hallway', 'That moves the customer to suit the technician.'],
+        ],
+      },
+      more: [
+        {
+          q: 'A user asks, “Can you fix this?” Riley has never seen the error. Which reply is confident without promising?',
+          answer: 2,
+          options: [
+            ['“No idea. This system is always breaking.”', 'It runs down the tools and gives the user nothing to hold on to.'],
+            ['“Definitely. Ten minutes, tops.”', 'Nobody can know that yet.'],
+            ['“This one is new to me. I know where to look, and I’ll tell you what I find.”', 'It is honest about the unknown and sure about the next step.'],
+          ],
+        },
+        {
+          q: 'Which chat reply uses proper language for a customer?',
+          answer: 1,
+          options: [
+            ['“np, will ping u EOD”', 'Short forms and letters leave the customer guessing.'],
+            ['“Thanks, Tamsin. I’ll update you by 3:00 this afternoon.”', 'Plain words, and a time.'],
+            ['“Your SSO token’s TTL expired, so re-auth.”', 'Those are technical terms and letters the customer never needs.'],
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Give the Customer Your Full Attention', at: [12, 13, 14, 15, 16, 17, 18, 19, 20], parts: ['distractionSorter'],
+      check: {
+        q: 'Riley promised to call a user back at 2:00. At 1:50, Riley’s current call is going to run another 20 minutes. What does Riley do?',
+        answer: 1,
+        options: [
+          ['Calls at 2:20 and apologizes then', 'The user has already waited without knowing why.'],
+          ['Sends the user a message before 2:00 with a new time', 'If you will be late, say so before the time passes.'],
+          ['Skips the callback, because the user will call again if it matters', 'That breaks a promise Riley made.'],
+        ],
+      },
+      more: [
+        {
+          q: 'A customer is explaining her problem at the Service Desk counter. Riley’s personal phone lights up with a text. What does Riley do?',
+          answer: 0,
+          options: [
+            ['Leaves it, and keeps looking at the customer', 'She has Riley’s full attention.'],
+            ['Glances at it and types a one-word reply', 'Texting while a customer talks tells her she comes second.'],
+            ['Reads it without replying', 'Looking away is still a distraction, and she can see it.'],
+          ],
+        },
+        {
+          q: 'A caller is halfway through describing an error Riley recognizes. What does Riley do?',
+          answer: 2,
+          options: [
+            ['Cuts in with the fix to save time', 'The rest of the story may change the answer.'],
+            ['Puts the caller on hold and starts the fix', 'The caller hasn’t finished, and a hold needs their permission.'],
+            ['Lets the caller finish, then confirms the details', 'Listening to the end catches what a guess would miss.'],
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Respect the Person and Their Privacy', at: [21, 22, 23, 24, 25, 26, 27, 28, 29], swap: { 27: 'privacyFinder' },
+      check: {
+        q: 'A requester’s record reads “Dr. Mairead Halloran, Director of Research”. Riley has never spoken with her. How does Riley open the call?',
+        answer: 1,
+        options: [
+          ['“Hey Mairead, it’s Riley from IT.”', 'A first name assumes a familiarity that isn’t there yet.'],
+          ['“Good morning, Dr. Halloran. This is Riley from the Service Desk.”', 'Her title and last name, until she invites something else.'],
+          ['“Good morning, Mrs. Halloran.”', 'That swaps the title she uses for a guess.'],
+        ],
+      },
+      more: [
+        {
+          q: 'A user who works in English as a second language writes, “I do not understand your message.” Riley’s message was: “We’re out of the woods. I’ll touch base EOD.” What does Riley send?',
+          answer: 2,
+          options: [
+            ['The same message again, in capital letters', 'Louder is not clearer.'],
+            ['“Never mind, it’s all good.”', 'It still doesn’t tell the user what happened.'],
+            ['“The problem is fixed. I will write to you again before 5:00 today.”', 'Plain words, with no sayings and no letters to decode.'],
+          ],
+        },
+        {
+          q: 'While clearing a stuck print queue, Riley finds a page in the tray headed “Severance Offer”. What does Riley do with it?',
+          answer: 2,
+          options: [
+            ['Reads it to see whose it is', 'The page is private, and reading it isn’t needed.'],
+            ['Drops it in the recycling bin', 'That destroys someone’s document, and anyone could pick it out.'],
+            ['Turns it face down, asks who printed a page without saying what it is, and hands it over', 'The owner gets the page, and nobody else learns what it is.'],
+          ],
+        },
+      ],
+    },
+  ],
+  // Lesson 3.5: blocks after "Reading 5" (2026-12-28).
+  5: [
+    {
+      title: 'Ask, Restate, Verify', at: [0, 1, 2, 3, 4, 5, 6, 7], parts: ['openClosedSorter'],
+      warm: {
+        q: 'Which message would a customer outside IT understand?',
+        answer: 0,
+        options: [
+          ['“I’ll connect to your computer and check it before 5:00 today.”', 'Plain words, and a time.'],
+          ['“I’ll RDP in by EOD.”', 'Those letters mean nothing to most customers.'],
+          ['“Gimme a sec, I’ll take a peek.”', 'Casual slang sounds careless at work.'],
+        ],
+      },
+      check: {
+        q: 'A user says, “The shared drive is acting weird.” What is the best first question?',
+        answer: 0,
+        options: [
+          ['“What happens when you open it?”', 'An open-ended question lets the user describe the problem.'],
+          ['“Is it slow?”', 'That is a guess with a yes-or-no answer.'],
+          ['“Did you change something on it?”', 'It points at the user before the facts are known.'],
+        ],
+      },
+      more: [
+        {
+          q: 'After a long explanation from a user, which line restates the issue and verifies it?',
+          answer: 2,
+          options: [
+            ['“Got it. I’ll take a look.”', 'It doesn’t show what was understood.'],
+            ['“That’s a common one. It’s the cable.”', 'That jumps to a cause without checking the story.'],
+            ['“So the label printer worked this morning, stopped after the paper was changed, and now prints blank labels. Do I have that right?”', 'It says the problem back and asks.'],
+          ],
+        },
+        {
+          q: 'Riley restates a problem, and the customer answers, “No. Not every file. Only the PDFs.” What just happened?',
+          answer: 1,
+          options: [
+            ['The customer is being difficult', 'A correction is help, not trouble.'],
+            ['The restatement caught a misunderstanding before Riley acted on it', 'That is what restating is for.'],
+            ['Riley should not have restated the problem', 'Without it, Riley would have worked on the wrong thing.'],
+          ],
+        },
+      ],
+    },
+    {
+      title: 'When a Customer Is Difficult', at: [8, 9, 10, 11, 12, 13, 14], parts: ['trapSorter'],
+      check: {
+        q: 'A user says quietly, “I think I caused this. I unplugged something under my desk.” Which reply fits?',
+        answer: 2,
+        options: [
+          ['“Please don’t touch the cables down there.”', 'It lectures the user for being honest.'],
+          ['“You wouldn’t believe how often people do that.”', 'It makes the user one of a crowd of careless people.'],
+          ['“Thanks for telling me. That helps me find it faster.”', 'It takes the fact and leaves the judgment out.'],
+        ],
+      },
+      more: [
+        {
+          q: 'A user says, “This is the second laptop you people have given me that doesn’t work.” Riley set up neither one. Which reply fits?',
+          answer: 0,
+          options: [
+            ['“Two laptops in a row is frustrating. Let’s see what this one is doing.”', 'It hears the problem and moves to the next step.'],
+            ['“I didn’t set up either of them.”', 'It defends Riley and does nothing for the user.'],
+            ['“The first one worked fine when it left here.”', 'It argues about the past.'],
+          ],
+        },
+        {
+          q: 'After a tense call, Riley thinks of a funny way to tell the story. Where can Riley tell it?',
+          answer: 2,
+          options: [
+            ['In the team’s chat channel, with the name left out', 'Details can identify the person, and it mocks a customer.'],
+            ['On a personal social media account, after work', 'What happens on the job stays on the job.'],
+            ['Nowhere. If Riley needs advice, Riley talks to the lead in private', 'Discretion covers every customer, named or not.'],
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Set Expectations and Close the Loop', at: [15, 16, 17, 18, 19, 20], parts: ['closingSteps'],
+      check: {
+        q: 'A laptop’s screen has a line of dead pixels. A repair takes five business days, with a loaner. A standard replacement laptop could be ready tomorrow. The user hasn’t said which she wants. What does Riley do?',
+        answer: 2,
+        options: [
+          ['Books the repair, because it costs the company less', 'That makes the user’s choice for her.'],
+          ['Sets up the replacement, because it is faster', 'Faster may not be what she wants.'],
+          ['Lays out both, with how long each takes, and lets her choose', 'Options are offered, not decided.'],
+        ],
+      },
+      more: [
+        {
+          q: 'Which closing customer note documents the service?',
+          answer: 1,
+          options: [
+            ['“Resolved.”', 'It tells the customer nothing about what was done.'],
+            ['“Hi Fenella, your monitor stand was replaced today, and the screen is back at the height you set. Nothing else on your PC changed. If it slips again, reply to this ticket (INC0030305).”', 'What was wrong, what was done, and what to do next.'],
+            ['“Fixed the thing we talked about.”', 'Nobody reading it later would know what “the thing” was.'],
+          ],
+        },
+        {
+          q: 'Riley resolved a ticket on Tuesday. Which of these is a follow-up to verify satisfaction?',
+          answer: 2,
+          options: [
+            ['The update Riley posted on Tuesday while working on it', 'That was a status update on an open ticket.'],
+            ['The ticket closing by itself after five days', 'Nobody asked the customer anything.'],
+            ['A short message on Thursday asking whether it is still working', 'It checks, after the fix, that the customer is satisfied.'],
+          ],
+        },
+      ],
+    },
+  ],
 };
 
 /* ---------------------------------------------------- Interactive parts */
@@ -379,5 +596,67 @@ const ITS11_PARTS = {
   // A block another part on its page already shows.
   shown() {
     return '';
+  },
+  wordSorter() {
+    const lines = [
+      ['“Your mailbox hit its quota.”', 'Jargon', 'Quota is a technical term. Say the mailbox is full.'],
+      ['“ETA is EOD, FYI.”', 'Acronym', 'Three sets of letters for the customer to decode.'],
+      ['“No worries, I’ll sort it in a jiffy.”', 'Slang', 'Casual words sound careless at work.'],
+      ['“It needs a firmware flash.”', 'Jargon', 'Say the device needs an update to its built-in software.'],
+      ['“BRB.”', 'Acronym', 'Use the words: I’ll be right back.'],
+    ];
+    return its11Kit().sorter('words', 'Try it: which kind of word is it?', lines, [['Jargon', 'Jargon'], ['Acronym', 'Acronym'], ['Slang', 'Slang']]);
+  },
+  distractionSorter() {
+    const lines = [
+      ['Your personal phone buzzes with a group chat.', 'Distraction', 'It can wait until the customer is done.'],
+      ['You type the customer’s words into the ticket while they talk.', 'Part of the Job', 'Notes are listening. Say that you are taking them.'],
+      ['A coworker leans in to ask about lunch.', 'Distraction', 'That is a personal interruption.'],
+      ['You scroll a social media site while a scan runs on the customer’s PC.', 'Distraction', 'You are still with the customer.'],
+      ['You open the KB article for the next step.', 'Part of the Job', 'It is work on their problem. Tell them what you are doing.'],
+    ];
+    return its11Kit().sorter('distraction', 'Try it: distraction, or part of the job?', lines, [['Distraction', 'Distraction'], ['Part of the Job', 'Part of the Job']]);
+  },
+  // Block 27 is the table; each button lights the row it belongs to.
+  privacyFinder(blocks) {
+    return its11Kit().rowFinder(blocks, [27], 'private', 'Where is it, and what is your move?', [
+      ['A salary spreadsheet is open on the screen.', 'On a computer'],
+      ['A pay stub is sitting in the printer tray.', 'At a printer'],
+      ['A doctor’s letter lies next to the keyboard.', 'On a desk'],
+      ['The last person left tax forms in a loaner’s Downloads folder.', 'On a loaner or shared PC'],
+    ]);
+  },
+  openClosedSorter() {
+    const lines = [
+      ['“What happens when you try to print?”', 'Open', 'The customer has to describe it.'],
+      ['“Is the printer’s light green?”', 'Closed', 'It has a short, fixed answer.'],
+      ['“Tell me what you were doing when it stopped.”', 'Open', 'It asks for the story.'],
+      ['“Did it work yesterday?”', 'Closed', 'Yes or no.'],
+    ];
+    return its11Kit().sorter('openclosed', 'Try it: open or closed?', lines, [['Open', 'Open'], ['Closed', 'Closed']]);
+  },
+  trapSorter() {
+    const lines = [
+      ['“That’s not what happened. Our logs say otherwise.”', 'Arguing or Defensive', 'It fights the customer over who is right.'],
+      ['“Everyone gets that error. It’s nothing.”', 'Dismissing', 'It shrinks a problem that matters to them.'],
+      ['“You really should know not to click links like that.”', 'Judgmental', 'It lectures the person.'],
+      ['“Well, nobody told us about it.”', 'Arguing or Defensive', 'It protects the desk and helps nobody.'],
+    ];
+    return its11Kit().sorter('traps', 'Try it: which trap is this reply?', lines, [['Arguing or Defensive', 'Arguing or Defensive'], ['Dismissing', 'Dismissing'], ['Judgmental', 'Judgmental']]);
+  },
+  // Each step shows its row of block 17's table.
+  closingSteps(blocks) {
+    const table = blocks[17].table;
+    const step = (name, habit) => {
+      const row = table.rows.find((cells) => cells[0] === habit);
+      return { name, detail: `**${row[0]}:** ${row[1]}. Sounds like: ${row[2]}` };
+    };
+    return its11Kit().pipeline('closing', 'The last five minutes of a ticket', [
+      step('Offer the Options', 'Offer repair or replacement options'),
+      step('Agree on a Timeline', 'Set expectations and a timeline'),
+      step('Do the Work or Hand It Off', 'Meet them'),
+      step('Document the Service', 'Document the service'),
+      step('Follow Up Later', 'Follow up later'),
+    ]);
   },
 };
