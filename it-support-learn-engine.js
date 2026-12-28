@@ -995,12 +995,15 @@ const HdeskLearn = (() => {
       return Number.isInteger(saved.page) && saved.page > 0 ? Math.min(saved.page, pageOpen(id)) : 0;
     }
 
+    // The signed-in student's own ids (it-support-shared.js), current one first.
+    const ownIds = () => (typeof itsOwnStudentIds === 'function' ? itsOwnStudentIds(m.user) : [LabRuntime.anonymousStudentId(m.user)]);
+
     // Another student signed in on this browser: their places are removed.
     function forgetOthers() {
-      const mine = `.${LabRuntime.anonymousStudentId(m.user)}`;
+      const mine = ownIds().flatMap((id) => [`.${id}`, `.${id}.unsynced`]);
       const keys = [];
       for (let i = 0; i < localStorage.length; i += 1) keys.push(localStorage.key(i));
-      keys.filter((key) => key && key.includes(`.${cfg.keepPrefix}`) && !key.endsWith(mine)).forEach((key) => localStorage.removeItem(key));
+      keys.filter((key) => key && key.includes(`.${cfg.keepPrefix}`) && !mine.some((end) => key.endsWith(end))).forEach((key) => localStorage.removeItem(key));
     }
 
     /* ----------------------------------------------- Browser history */
@@ -1009,7 +1012,7 @@ const HdeskLearn = (() => {
     // The entries keep the page's own address: the portal's router isn't involved.
     function entry(saved = typeof history === 'undefined' ? null : history.state) {
       const found = saved && saved[P];
-      return found && m.user && found.who === LabRuntime.anonymousStudentId(m.user) && players[found.reading] ? found : null;
+      return found && m.user && ownIds().includes(found.who) && players[found.reading] ? found : null;
     }
 
     function push(id, from, to) {
@@ -1796,7 +1799,7 @@ ${options.after ? options.after() : ''}
 
     // The screen a history entry names, for the student signed in.
     function screenEntry(saved = typeof history === 'undefined' ? null : history.state) {
-      return saved && saved[`${P}screen`] && m.user && saved.who === LabRuntime.anonymousStudentId(m.user) ? saved[`${P}screen`] : null;
+      return saved && saved[`${P}screen`] && m.user && ownIds().includes(saved.who) ? saved[`${P}screen`] : null;
     }
 
     // Opens a check or the Prove It in the page, or (null) goes back to Module

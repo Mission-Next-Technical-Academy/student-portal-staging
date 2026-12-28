@@ -532,14 +532,20 @@ function itsConfirmCoachReceipt(event, saved, reason) {
   event.source.postMessage({ type: 'mnt-coach-received', id: event.data.id, nonce: event.data.nonce, saved: saved === true, ...(reason ? { reason } : {}) }, event.origin);
 }
 
+// Every anonymous id this student may be saved under: the current one and,
+// where LabRuntime knows it, the older one still in open links and storage.
+function itsOwnStudentIds(user) {
+  return typeof LabRuntime.studentIdsFor === 'function' ? LabRuntime.studentIdsFor(user) : [LabRuntime.anonymousStudentId(user)];
+}
+
 // Finished work belongs to the student whose launch link opened it (the
 // anonymous id it carried). Saving it for whoever is signed in now could
 // credit another student, so a missing or different id saves nothing.
-// Returns null when the ids match, else the reason to send back.
+// Returns null when the id is one of the student's own, else the reason to send back.
 function itsCoachStudentMismatch(event, user) {
   const student = event.data && typeof event.data.student === 'string' ? event.data.student : '';
   if (!student) return 'no-student';
-  return student === LabRuntime.anonymousStudentId(user) ? null : 'other-student';
+  return itsOwnStudentIds(user).includes(student) ? null : 'other-student';
 }
 
 // The walkthrough link names the student by the anonymous id (a hash, never
