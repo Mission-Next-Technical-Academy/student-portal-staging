@@ -8692,7 +8692,10 @@ function hdVmStart(name) {
     if (!HD_VM_FIRST_RUN.includes(vm.setupStage)) vm.setupStage = 'boot';
   } else { delete vm.setupStage; hdVmBusy(vm); }
   hdVmChanged();
+  // The Start button is gone: focus moves to the VM's screen.
+  if (hdVmSetupOn(vm)) hdVmFocusScreen();
 }
+function hdVmFocusScreen() { if (typeof hdFocusSoon === 'function') hdFocusSoon(['[data-hd-vm-focus]', '[data-hd-vm-apps] button']); }
 // A simulated wait (an install, an update, a repair), fast-forwarded.
 function hdVmBusy(vm, stage) {
   if (stage) vm.setupStage = stage;
@@ -8718,6 +8721,8 @@ function hdVmFinishInstall(name, quiet) {
   delete hdVmPane[vm.name];
   if (quiet) { hdVmSave(); return; }
   hdVmChanged();
+  // Only when nothing else has focus: a timer must not pull it from a field.
+  if (hdVmSetupOn(vm) && typeof document !== 'undefined' && document.activeElement === document.body) hdVmFocusScreen();
 }
 function hdVmPowerOff(name) { const vm = hdVmByName(name); if (!vm || vm.state !== 'Running') return; vm.state = 'Off'; hdVmChanged(); }
 // The VM whose "Delete?" box is open: the page's own dialog, as for "Keep
@@ -8876,7 +8881,7 @@ function hdVmScreen(vm) {
   const lines = (hdVmConsoleLines[vm.name] || []).map(row => `<pre class="${row.type}">${hdEsc(row.text)}</pre>`).join('');
   const shortcut = vm.shortcut ? `<div data-hd-vm-shortcut="present">📄 ${hdEsc((HD_VM.lab.shortcut) || 'Shortcut')} <button type="button" class="btn btn-ghost btn-sm" onclick="hdVmDeleteShortcut('${name}')">Delete</button></div>` : '<div data-hd-vm-shortcut="gone" class="muted">The desktop shortcut is gone.</div>';
   const server = image.kind === 'server' ? `<div class="card" data-hd-vm-server-manager><div class="card-header"><strong>Server Manager</strong><span class="muted">${hdEsc(vm.name)} · Local Server</span></div><div class="card-body"><p class="muted">Roles and features: none yet. You’ll work in Server Manager in a later module.</p></div></div>` : '';
-  return `<div class="hd-windows-screen" data-hd-vm-screen="running"><div class="hd-window-bar"><span>${hdEsc(vm.name)} · ${hdEsc(image.os || image.label || '')} · ${hdEsc(vm.network)} · ${hdEsc(hdVmAddress(vm))}</span><span>Running</span></div><div class="hd-window-body">${setup && vm.installed ? hdVmAppBar(vm) : ''}${hdVmStopHtml(vm)}${shortcut}${server}
+  return `<div class="hd-windows-screen" data-hd-vm-screen="running"><div class="hd-window-bar"><span>${hdEsc(vm.name)} · ${hdEsc(image.os || image.label || '')} · ${hdEsc(vm.network)} · ${hdEsc(hdVmAddress(vm))}</span><span>Running</span></div><div class="hd-window-body">${setup && vm.installed ? hdVmAppBar(vm) : ''}${setup && vm.repairInstalled && !(vm.seen || []).includes('files') ? '<div class="callout info" role="status" data-hd-vm-repaired>Repair finished. Open Documents to check that your file is still there.</div>' : ''}${hdVmStopHtml(vm)}${shortcut}${server}
     <div class="hd-terminal"><div class="hd-terminal-title">Command Prompt · ${hdEsc(vm.name)}</div><div class="hd-terminal-output" data-hd-vm-console="${hdEsc(vm.name)}">${lines}</div><form onsubmit="hdVmRunConsole(event,'${name}')" class="hd-terminal-input"><span>C:\\&gt;</span><input id="hd-vm-console-input" autocomplete="off" spellcheck="false" placeholder="ping 10.0.5.10" aria-label="Command for ${hdEsc(vm.name)}"><button>Run</button></form></div>
   </div></div>`;
 }
