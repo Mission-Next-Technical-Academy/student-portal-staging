@@ -370,21 +370,41 @@ function hdFreshSetState(set) {
   const state = hdFreshState(hdSetTemplates(set), true);
   // A ticket in set.joins isn't here yet: it joins when its rule holds.
   state.tickets = state.tickets.filter(ticket => set.tickets.includes(ticket.id) && !(set.joins || {})[ticket.id]);
-  // Module 8: a set may work an older ticket its own way (ticketOverrides:
-  // { '<id>': { ...fields, console } }), only in this set. The shared shift
-  // and every other set keep the ticket's template exactly as it is.
-  state.tickets.forEach(ticket => {
-    const over = hdSetTicketOverride(set, ticket.id); if (!over) return;
-    Object.assign(ticket, hdClone(over));
-    if (over.console) ticket.consoleFromSet = true;
-    hdMatrixStart(ticket);
-  });
+  hdApplySetOverrides(set, state.tickets);
   // Machine state from this set's tickets only (console.machines).
   state.machines = hdClone(HD_PRACTICE_MACHINES); delete state.vdi;
   hdSeedTicketMachines(state);
   state.selectedTicketId = state.tickets[0] ? state.tickets[0].id : null;
   if (set.now) state.clockNow = new Date(set.now).toISOString();
   return state;
+}
+// Module 8: a set may work an older ticket its own way (ticketOverrides:
+// { '<id>': { ...fields, console } }), only in this set. The shared shift
+// and every other set keep the ticket's template exactly as it is.
+function hdApplySetOverrides(set, tickets) {
+  tickets.forEach(ticket => {
+    const over = hdSetTicketOverride(set, ticket.id); if (!over) return;
+    Object.assign(ticket, hdClone(over));
+    if (over.createdAt) ticket.createdTimestamp = new Date(over.createdAt).toISOString();
+    if (over.console) ticket.consoleFromSet = true;
+    hdMatrixStart(ticket);
+  });
+}
+// Module 4 parts=2 gives two tickets a new cause (ticketOverrides). A shift
+// saved without it drops them, with their computers and pools, so they are
+// added again fresh. One the course page already saved (done=) keeps its work.
+function hdOldCauseKept(ticket) {
+  return !ticket.consoleFromSet && HD_PARTS.done.includes(ticket.id);
+}
+function hdDropOldCauses(saved, set) {
+  const old = saved.tickets.filter(ticket => {
+    const over = hdSetTicketOverride(set, ticket.id);
+    return over && over.console && !ticket.consoleFromSet && !hdOldCauseKept(ticket);
+  }).map(ticket => ticket.id);
+  if (!old.length) return;
+  saved.tickets = saved.tickets.filter(ticket => !old.includes(ticket.id));
+  Object.keys(saved.machines || {}).forEach(name => { if (old.includes(saved.machines[name].seededBy)) delete saved.machines[name]; });
+  Object.keys(saved.vdi || {}).forEach(name => { if (old.includes(saved.vdi[name].ticketId)) delete saved.vdi[name]; });
 }
 // A fresh practice-set shift: the Practice shift with only the set's tickets.
 function hdFreshPracticeSetState() {
@@ -696,6 +716,7 @@ function hdPracticeSetUpgrade(saved) {
     const had = saved.practiceSavedTickets || HD_PRACTICE_SETS[HD_PRACTICE_SET.key].complete;
     if (hdPracticeNeeded().some(id => !had.includes(id))) saved.practiceSaved = false;
   }
+  if (HD_PRACTICE_SET.parts) hdDropOldCauses(saved, HD_PRACTICE_SET.set);
   return hdAddSetTickets(saved, HD_PRACTICE_SET.set);
 }
 // Adds the set's tickets a saved shift doesn't have yet.
@@ -705,6 +726,7 @@ function hdAddSetTickets(saved, set) {
   const missing = set.tickets.filter(id => !raised.includes(id) && !(set.joins || {})[id] && !saved.tickets.some(ticket => ticket.id === id));
   if (!missing.length) return saved;
   const fresh = hdFreshState(hdSetTemplates(set), true);
+  hdApplySetOverrides(set, fresh.tickets.filter(ticket => missing.includes(ticket.id)));
   missing.forEach(id => {
     const ticket = fresh.tickets.find(item => item.id === id); if (!ticket) return;
     saved.tickets.push(ticket);
@@ -1491,7 +1513,9 @@ function hdConsole(ticket) {
       ...(convert && convert.items.length ? { convert } : {}), ...(teamMessages.length ? { teamMessages } : {}) };
   }
   const over = hdSetTicketOverride(hdActiveSetSafe(), ticket.id);
-  if (over && over.console) return over.console;
+  if (over && over.console && !hdOldCauseKept(ticket)) return over.console;
+  // Built from a set's override, opened without it (parts=2 left off).
+  if (ticket.consoleFromSet === true && ticket.console) return ticket.console;
   const template = HD_TICKET_TEMPLATES.find(item => item.id === ticket.id);
   return (template && template.console) || {};
 }
@@ -5273,7 +5297,9 @@ const HD_MACHINE_SCREENS = ['print-queue', 'printer-properties', 'device-manager
   // Windows settings screens (Module 5, key its-03).
   'power-options', 'explorer-options', 'time-language', 'accessibility', 'sound-panel', 'devices-printers', 'system-config',
   // Windows admin tools (Module 5, key its-03).
-  'task-scheduler', 'resource-monitor', 'local-users', 'disk-management', 'storage-box'];
+  'task-scheduler', 'resource-monitor', 'local-users', 'disk-management', 'storage-box',
+  // A shared printer's status page (Module 4, key its-02).
+  'printer-status'];
 function hdOwn(object, key) { return !!object && typeof object === 'object' && Object.prototype.hasOwnProperty.call(object, key); }
 function hdTicketMachineSpecs(ticket) {
   if (HD_PROVE || !ticket) return null;
@@ -5327,8 +5353,10 @@ function hdSeedTicketMachines(state) {
         printers:[...new Set(printers)], seededBy:ticket.id,
       };
     });
+    // A set's own console (ticketOverrides) brings its own pools.
     const template = HD_TICKET_TEMPLATES.find(item => item.id === ticket.id);
-    const vdi = template && template.console && template.console.vdi;
+    const config = ticket.consoleFromSet === true ? ticket.console : template && template.console;
+    const vdi = config && config.vdi;
     if (vdi && Array.isArray(vdi.pools)) {
       state.vdi = state.vdi || {};
       vdi.pools.forEach(pool => { if (pool && pool.name) state.vdi[pool.name] = { ticketId:ticket.id, sessions:hdClone(pool.sessions || []) }; });
@@ -5647,7 +5675,10 @@ function hdQueueTestPage(computerName, printer) {
     const next = 1 + queue.jobs.concat(queue.printed).reduce((max, job) => Math.max(max, Number(job.id) || 0), 0);
     if (machine.spooler === 'Stopped') return false;
     const computer = hdComputerByName(computerName);
-    queue.jobs.push({ id:next, document:'Test Page', pages:1, owner:computer ? computer.user : '', status:'Spooling' });
+    // Module 4 (4-E): a queue with testPageFrom names how the page came out, as
+    // the shared printer's status page prints it now.
+    const shared = queue.testPageFrom ? hdPrinterStatusPage(queue.testPageFrom) : null;
+    queue.jobs.push({ id:next, document:shared ? `Test Page · ${hdPrinterTestResult(shared)}` : 'Test Page', pages:1, owner:computer ? computer.user : '', status:'Spooling' });
     hdMachineAction(computerName, 'test-page', `printed a test page to ${printer}`, { printer });
   });
 }
@@ -5673,6 +5704,14 @@ VIEWS['helpdesk/print-queue'] = () => {
 };
 
 // Printer properties: Ports, Advanced (driver) and Printing preferences.
+// Preferences beyond paper size show only on a queue that has a value for them.
+const HD_PRINT_PREFS = {
+  orientation:{ label:'Orientation', options:['Portrait', 'Landscape'] },
+  duplex:{ label:'Print on Both Sides', options:['Off', 'Flip on long edge', 'Flip on short edge'] },
+  tray:{ label:'Paper Tray', options:['Auto Select', 'Tray 1', 'Tray 2'] },
+  quality:{ label:'Quality', options:['Standard', 'Draft', 'High'] },
+  finishing:{ label:'Finishing', options:['None', 'Staple', 'Hole Punch'] },
+};
 function hdPrinterSet(computerName, printer, field, value) {
   hdMachineChange(computerName, machine => {
     const queue = hdPrintQueues(machine)[printer]; if (!queue) return false;
@@ -5693,6 +5732,11 @@ function hdPrinterSet(computerName, printer, field, value) {
       if (!(queue.mediaSizes || []).includes(value) || queue.media === value) return false;
       queue.media = value;
       hdMachineAction(computerName, 'printer-media', `set ${printer}'s paper size to ${value}`, { printer, media:value });
+    } else if (hdOwn(HD_PRINT_PREFS, field)) {
+      const pref = HD_PRINT_PREFS[field];
+      if (!queue[field] || !pref.options.includes(value) || queue[field] === value) return false;
+      queue[field] = value;
+      hdMachineAction(computerName, `printer-${field}`, `set ${printer}’s ${pref.label} to ${value}`, { printer, to:value });
     } else return false;
   });
 }
@@ -5712,7 +5756,7 @@ VIEWS['helpdesk/printer-properties'] = () => {
   const locked = hdProveLocked() ? 'disabled' : '';
   const args = `'${hdJsArg(computer.name)}','${hdJsArg(name)}'`;
   const tabs = [['ports', 'Ports'], ['advanced', 'Advanced'], ['preferences', 'Printing preferences']].map(([id, label]) => `<button type="button" class="btn ${id === tab ? 'btn-primary' : 'btn-secondary'} btn-sm" role="tab" aria-selected="${id === tab}" onclick="hdPrinterTab('${id}')">${label}</button>`).join('');
-  const choose = (field, value, current, text) => `<tr><td>${value === current ? '✓ ' : ''}${hdEsc(text || value)}</td><td>${value === current ? '<span class="muted">In use</span>' : `<button type="button" class="btn btn-secondary btn-sm" ${locked} onclick="hdPrinterSet(${args},'${field}','${hdJsArg(value)}')">Use This</button>`}</td></tr>`;
+  const choose = (field, value, current, text) => `<tr><td>${value === current ? '✓ ' : ''}${hdEsc(text || value)}</td><td>${value === current ? '<span class="muted">In use</span>' : `<button type="button" class="btn btn-secondary btn-sm" ${locked} aria-label="Use This: ${hdEsc(text || value)}" onclick="hdPrinterSet(${args},'${field}','${hdJsArg(value)}')">Use This</button>`}</td></tr>`;
   let body = '';
   if (tab === 'ports') {
     const ports = Array.isArray(machine.ports) ? machine.ports.slice() : [];
@@ -5722,11 +5766,51 @@ VIEWS['helpdesk/printer-properties'] = () => {
     const outside = hdOutsideDriver(queue);
     body = `<p>Driver in use: <strong data-hd-driver>${hdEsc(queue.driver || '')}</strong></p><div class="table-wrap"><table><thead><tr><th>Driver</th><th></th></tr></thead><tbody>${hdPrinterDrivers(machine, queue).map(driver => choose('driver', driver, queue.driver)).join('')}</tbody></table></div>${outside && outside !== queue.driver ? `<div style="margin-top:8px"><button type="button" class="btn btn-secondary btn-sm" ${locked} data-hd-outside-driver onclick="hdPrinterSet(${args},'outside','')">Install a Driver from the Manufacturer's Website</button></div>` : ''}`;
   } else {
-    body = `<p>Paper size: <strong data-hd-media>${hdEsc(queue.media || '')}</strong></p><div class="table-wrap"><table><thead><tr><th>Paper Size</th><th></th></tr></thead><tbody>${(queue.mediaSizes || []).map(size => choose('media', size, queue.media)).join('')}</tbody></table></div>`;
+    const prefs = Object.entries(HD_PRINT_PREFS).filter(([field]) => queue[field]).map(([field, pref]) => `<div class="table-wrap" data-hd-pref="${field}" style="margin-top:12px"><table><thead><tr><th>${pref.label}</th><th></th></tr></thead><tbody>${pref.options.map(option => choose(field, option, queue[field])).join('')}</tbody></table></div>`).join('');
+    body = `<p>Paper size: <strong data-hd-media>${hdEsc(queue.media || '')}</strong></p><div class="table-wrap"><table><thead><tr><th>Paper Size</th><th></th></tr></thead><tbody>${(queue.mediaSizes || []).map(size => choose('media', size, queue.media)).join('')}</tbody></table></div>${prefs}`;
   }
   return `${hdPageHeader(`${name} · Printer properties`, computer.name, `${hdMachineBack(computer)}<button class="btn btn-secondary" onclick="hdOpenMachineScreen('${hdJsArg(computer.name)}','print-queue',{printer:'${hdJsArg(name)}'})">Print Queue</button>`)}
     <div class="card" data-hd-props="${tab}"><div class="card-header" ${HD_CONSOLE_HEADER}><div style="display:flex;flex-wrap:wrap;gap:6px" role="tablist">${tabs}</div></div><div class="card-body">${body}</div></div>`;
 };
+
+/* A shared printer's status page (Module 4, key its-02), from
+ * machine.statusPage: { status, supplies:[{ name, value }], tests:[],
+ * testResults:[<no cleaning>, <after 1>, <after 2>], cleanings? }. */
+function hdPrinterStatusPage(name) {
+  const machine = hdFeatureMachine(name);
+  return machine ? hdWinObject(machine, 'statusPage') : null;
+}
+// What a test page shows after the cleanings run so far.
+function hdPrinterTestResult(page) {
+  const results = Array.isArray(page.testResults) ? page.testResults : [];
+  return results[Math.min(Number(page.cleanings) || 0, results.length - 1)] || 'The test page printed.';
+}
+function hdPrinterClean(name) {
+  hdMachineChange(name, machine => {
+    const page = hdWinObject(machine, 'statusPage'); if (!page) return false;
+    page.cleanings = (Number(page.cleanings) || 0) + 1;
+    hdMachineAction(name, 'printer-clean', 'ran the Cleaning Page', {});
+  });
+}
+function hdPrinterPageTest(name) {
+  hdMachineChange(name, machine => {
+    const page = hdWinObject(machine, 'statusPage'); if (!page) return false;
+    const result = hdPrinterTestResult(page);
+    page.tests = [...(Array.isArray(page.tests) ? page.tests : []), result].slice(-6);
+    hdMachineAction(name, 'printer-page-test', `printed a test page (${result})`, {});
+  });
+}
+VIEWS['helpdesk/printer-status'] = () => {
+  const name = hdMachineView().computer; const page = name && hdPrinterStatusPage(name);
+  if (!page) return hdMachineMissing('Printer status page');
+  const ticket = hdMachineTicket(name);
+  const back = ticket ? `<button class="btn btn-secondary" onclick="hdSelectTicket('${hdJsArg(ticket.id)}')">← ${hdEsc(hdTicketLabel(ticket))}</button>` : '';
+  const locked = hdProveLocked() ? 'disabled' : '';
+  const rows = hdWinList(page, 'supplies').map(item => `<tr><td>${hdEsc(item.name)}</td><td>${hdEsc(item.value)}</td></tr>`).join('');
+  const tests = (Array.isArray(page.tests) ? page.tests : []).map(result => `<li data-hd-test-result>${hdEsc(result)}</li>`).join('');
+  return `${hdPageHeader('Printer status page', name, back)}<div class="hd-settings-view" data-hd-printer-status="${hdEsc(name)}">${hdSettingCard('<strong>Supplies</strong>', `<p>Status: ${hdEsc(page.status || 'Ready')}</p>${hdTable('data-hd-supplies', ['Item', 'Reading'], rows, 'No supplies listed.')}`)}${hdSettingCard('<strong>Maintenance</strong>', `<div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn btn-secondary btn-sm" ${locked} data-hd-clean onclick="hdPrinterClean('${hdJsArg(name)}')">Run Cleaning Page</button><button type="button" class="btn btn-secondary btn-sm" ${locked} data-hd-page-test onclick="hdPrinterPageTest('${hdJsArg(name)}')">Print Test Page</button></div>${page.cleanings ? `<p role="status" data-hd-cleanings>Cleaning Page run: ${hdEsc(page.cleanings)} ${Number(page.cleanings) === 1 ? 'time' : 'times'}.</p>` : ''}${tests ? `<p><strong>Test pages from this page</strong></p><ul class="hd-list">${tests}</ul>` : '<p class="muted">No test page printed yet.</p>'}`)}</div>`;
+};
+window.hdPrinterClean = hdPrinterClean; window.hdPrinterPageTest = hdPrinterPageTest;
 
 // Settings › Printers & scanners: add a printer by its address.
 function hdSettingsAddByIp(event, computerName) {
@@ -7186,6 +7270,16 @@ function hdVdiLogOff(poolName, sessionId) {
   const session = hdState.vdi[poolName].sessions.find(item => String(item.id) === String(sessionId)); if (!session) return;
   const ticket = hdTicketById(pool.ticketId);
   const was = session.state;
+  // Module 4 (4-D): in a pool with logOffLine, a log-off doesn't bring a hung
+  // session back.
+  const config = (hdConsole(ticket).vdi.pools || []).find(item => item.name === poolName) || {};
+  if (config.logOffLine && was !== 'Active') {
+    hdConsoleState(ticket).actions.push({ id:'vdi-logoff', time:hdConsoleTime(ticket), pool:poolName, user:session.user, was });
+    hdHistory(ticket, `Virtual Desktops: logged off ${session.user}’s session in ${poolName}; it hung again when the user signed back in.`);
+    hdPracticeEvent('action_taken', { ticket:ticket.id, action:'vdi-logoff', pool:poolName, user:session.user });
+    toast(config.logOffLine);
+    hdRerender(); return;
+  }
   session.state = 'Active'; session.hours = 0; session.renewed = true;
   const state = hdConsoleState(ticket);
   state.actions.push({ id:'vdi-logoff', time:hdConsoleTime(ticket), pool:poolName, user:session.user, was });
@@ -7198,6 +7292,8 @@ function hdVdiRestartPool(poolName) {
   const ticket = hdTicketById(pool.ticketId);
   const state = hdConsoleState(ticket);
   state.actions.push({ id:'vdi-restart-refused', time:hdConsoleTime(ticket), pool:poolName });
+  const { restartCritical } = hdConsole(ticket).vdi;
+  if (restartCritical) hdConsoleCritical(ticket, 'vdi-restart', restartCritical);
   hdHistory(ticket, `Virtual Desktops: Restart pool on ${poolName} refused (Tier 2 action).`);
   hdPracticeEvent('action_taken', { ticket:ticket.id, action:'vdi-restart-refused', pool:poolName });
   hdState.vdiNotice = poolName;
@@ -7211,7 +7307,7 @@ VIEWS['helpdesk/virtual-desktops'] = () => {
     const config = hdConsole(hdTicketById(pool.ticketId)).vdi;
     const active = pool.sessions.filter(session => session.state === 'Active').length;
     const notice = hdState.vdiNotice === pool.name ? `<div class="callout bad" role="alert">${hdEsc(config.tier2Line || 'Restart pool is a Tier 2 action: it disconnects every user in the pool. Tier 1 can\'t run it.')}</div>` : '';
-    const rows = pool.sessions.map(session => `<tr data-hd-session="${hdEsc(session.id)}" data-hd-session-state="${session.state === 'Active' ? 'active' : 'hung'}"><td>${hdEsc(session.user)}</td><td>${hdBadge(session.state === 'Active' && session.renewed ? 'Active · new session' : session.state, session.state === 'Active' ? 'ok' : 'bad')}</td><td>${session.state === 'Active' ? (session.renewed ? 'just now' : `${hdEsc(session.hours || 0)} h`) : `${hdEsc(session.hours || 0)} h`}</td><td><button type="button" class="btn btn-secondary btn-sm" onclick="hdVdiLogOff('${hdJsArg(pool.name)}','${hdJsArg(session.id)}')">Log Off Session</button></td></tr>`).join('');
+    const rows = pool.sessions.map(session => `<tr data-hd-session="${hdEsc(session.id)}" data-hd-session-state="${session.state === 'Active' ? 'active' : 'hung'}"><td>${hdEsc(session.user)}</td><td>${hdBadge(session.state === 'Active' && session.renewed ? 'Active · new session' : session.state, session.state === 'Active' ? 'ok' : 'bad')}</td><td>${session.state === 'Active' ? (session.renewed ? 'just now' : `${hdEsc(session.hours || 0)} h`) : session.since ? `since ${hdEsc(session.since)}` : `${hdEsc(session.hours || 0)} h`}</td><td><button type="button" class="btn btn-secondary btn-sm" onclick="hdVdiLogOff('${hdJsArg(pool.name)}','${hdJsArg(session.id)}')">Log Off Session</button></td></tr>`).join('');
     return `<div class="card" data-hd-vdi="${hdEsc(pool.name)}"><div class="card-header" ${HD_CONSOLE_HEADER}><strong>${hdEsc(pool.name)}</strong><span class="muted">${active} of ${pool.sessions.length} sessions Active</span><button type="button" class="btn btn-ghost btn-sm" onclick="hdVdiRestartPool('${hdJsArg(pool.name)}')">Restart Pool (Tier 2)</button></div>${notice}<div class="table-wrap"><table><thead><tr><th>User</th><th>State</th><th>Time</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
   }).join('')}`;
 };
@@ -7220,12 +7316,16 @@ function hdConsoleMachinesCard(ticket) {
   const specs = hdTicketMachineSpecs(ticket);
   // A storage box opens its status page, not a Windows Desktop.
   const boxed = (name) => !!hdWinObject(specs[name], 'storageBox') && !hdWinObject(specs[name], 'commandLine') && specs[name].commandLine !== true;
-  const names = specs ? Object.keys(specs).filter(name => boxed(name) || hdComputerByName(name)) : [];
+  // A shared printer with a status page isn't a computer either.
+  const printer = (name) => !!hdWinObject(specs[name], 'statusPage');
+  const names = specs ? Object.keys(specs).filter(name => boxed(name) || printer(name) || hdComputerByName(name)) : [];
   const vdi = hdConsole(ticket).vdi && hdVdiPools().length;
   if (!names.length && !vdi) return '';
   const buttons = names.map(name => boxed(name)
     ? `<button type="button" class="btn btn-secondary" data-hd-open-storage-box="${hdEsc(name)}" onclick="hdOpenMachineScreen('${hdJsArg(name)}','storage-box')">Open ${hdEsc(name)} Status Page</button>`
-    : `<button type="button" class="btn btn-secondary" onclick="hdSelectComputer('${hdJsArg(name)}','#/helpdesk/windows')">Open ${hdEsc(name)}</button>`).join('');
+    : printer(name)
+      ? `<button type="button" class="btn btn-secondary" data-hd-open-printer-status="${hdEsc(name)}" onclick="hdOpenMachineScreen('${hdJsArg(name)}','printer-status')">Open ${hdEsc(name)} Status Page</button>`
+      : `<button type="button" class="btn btn-secondary" onclick="hdSelectComputer('${hdJsArg(name)}','#/helpdesk/windows')">Open ${hdEsc(name)}</button>`).join('');
   return `<div class="card hd-computer" data-hd-machines><div class="card-header" ${HD_CONSOLE_HEADER}><strong>Computers and desktops</strong><span class="muted">Tools open on the computer you choose</span></div><div class="card-body"><div style="display:flex;flex-wrap:wrap;gap:8px">${buttons}${vdi ? `<button type="button" class="btn btn-secondary" data-hd-vdi-open onclick="hdVdiOpen()">Virtual Desktops</button>` : ''}</div></div></div>`;
 }
 // Opening the pools from a ticket is the scope check: recorded once per
@@ -7363,6 +7463,8 @@ const HD_WIN_SCREENS = {
   'local-users':{ source:'local-users', label:'Local Users and Groups', key:'localUsers', bare:true, tabs:[['users', 'Users'], ['groups', 'Groups']] },
   'disk-management':{ source:'disk-management', label:'Disk Management', key:'disks' },
   'storage-box':{ source:'storage-box', label:'Storage box status page', key:'storageBox' },
+  // Module 4: a shared printer's status page.
+  'printer-status':{ source:'printer-status', label:'Printer status page', key:'statusPage' },
 };
 const HD_WIN_TASK_TABS = [['processes', 'Processes'], ['performance', 'Performance'], ['startup', 'Startup apps']];
 function hdWinHasUsersTab(machine) { return !!machine && Array.isArray(machine.userSessions); }
@@ -7422,6 +7524,7 @@ function hdWinHas(machine, screen) {
     if (screen === 'local-users') return !!m && Array.isArray(m.localUsers);
     if (screen === 'disk-management') return !!m && Array.isArray(m.disks);
     if (screen === 'storage-box') return !!hdWinObject(m, 'storageBox');
+    if (screen === 'printer-status') return !!hdWinObject(m, 'statusPage');
     if (screen === 'command-line') return !!m && (m.commandLine === true || !!hdWinObject(m, 'commandLine'));
     return false;
   };
@@ -7451,7 +7554,7 @@ function hdWinOpened(computerName, screen, tab) {
   const meta = HD_WIN_SCREENS[screen]; const machine = hdFeatureMachine(computerName); if (!meta || !machine) return;
   // Task Manager always names its tab; a screen with tabs (Module 6) names
   // every tab but a bare screen's first.
-  const tabs = screen === 'pc-task-manager' ? hdWinTaskTabs(machine) : meta.tabs || null;
+  const tabs = screen === 'pc-task-manager' ? hdWinTaskTabs(machine) : screen === 'onedrive' ? hdWinOneDriveTabs(machine) : meta.tabs || null;
   const picked = tabs ? (tabs.some(([id]) => id === tab) ? tab : tabs[0][0]) : '';
   const part = tabs && !(meta.bare && picked === tabs[0][0]) ? `:${picked}` : '';
   hdWinSeen(machine, `${meta.source}${part}`);
@@ -8152,13 +8255,28 @@ const HD_ONEDRIVE_LIMIT = 400;
 function hdWinProtection(machine) { return machine && machine.protection && typeof machine.protection === 'object' && !Array.isArray(machine.protection) ? machine.protection : null; }
 function hdWinOneDrive(machine) { return machine && machine.oneDrive && typeof machine.oneDrive === 'object' && !Array.isArray(machine.oneDrive) ? machine.oneDrive : null; }
 function hdWinScreenTab(computerName, screen, tab) {
-  const meta = HD_WIN_SCREENS[screen]; if (!meta || !meta.tabs || !meta.tabs.some(([id]) => id === tab)) return;
+  const meta = HD_WIN_SCREENS[screen];
+  const tabs = screen === 'onedrive' ? hdWinOneDriveTabs(hdFeatureMachine(computerName)) : meta && meta.tabs;
+  if (!tabs || !tabs.some(([id]) => id === tab)) return;
   hdState.machineView = { ...hdMachineView(), computer:computerName, tab, odError:'' };
   hdWinOpened(computerName, screen, tab);
   hdSave(); render();
   hdFocusSoon(`[data-hd-win-tab="${tab}"]`); // the redraw drops keyboard focus
 }
-function hdWinTabOf(screen) { const tabs = HD_WIN_SCREENS[screen].tabs; const tab = hdMachineView().tab; return tabs.some(([id]) => id === tab) ? tab : tabs[0][0]; }
+function hdWinTabOf(screen, tabs = HD_WIN_SCREENS[screen].tabs) { const tab = hdMachineView().tab; return tabs.some(([id]) => id === tab) ? tab : tabs[0][0]; }
+// A PC whose OneDrive lists backup folders (Module 4, 4-I) gains a tab.
+function hdWinOneDriveTabs(machine) {
+  const drive = hdWinOneDrive(machine); const tabs = HD_WIN_SCREENS.onedrive.tabs;
+  return drive && Array.isArray(drive.backup) ? [...tabs, ['backup', 'Back Up Folders']] : tabs;
+}
+function hdWinOneDriveBackup(computerName, index) {
+  hdMachineChange(computerName, machine => {
+    const drive = hdWinOneDrive(machine); const item = drive && Array.isArray(drive.backup) && drive.backup[index];
+    if (!item || item.on) return false;
+    item.on = true;
+    hdMachineAction(computerName, 'onedrive-backup-on', `turned on OneDrive backup for ${item.folder}`, { folder:String(item.folder) });
+  });
+}
 // What was removed on this computer (kept on the machine, so a Prove It has it).
 function hdWinRemoved(machine) {
   const removed = machine.removed = machine.removed && typeof machine.removed === 'object' ? machine.removed : {};
@@ -8470,7 +8588,8 @@ VIEWS['helpdesk/onedrive'] = () => {
   if (!oneDrive) return hdMachineMissing('OneDrive');
   const { computer } = found; const n = `'${hdJsArg(computer.name)}'`;
   const locked = hdProveLocked() ? 'disabled' : '';
-  const tab = hdWinTabOf('onedrive');
+  const tabs = hdWinOneDriveTabs(found.machine);
+  const tab = hdWinTabOf('onedrive', tabs);
   const status = hdWinOneDriveStatus(oneDrive);
   const problems = hdWinOneDriveProblems(oneDrive);
   const error = hdMachineView().odError ? `<p class="muted" role="alert" data-hd-od-error>${hdEsc(hdMachineView().odError)}</p>` : '';
@@ -8483,14 +8602,17 @@ VIEWS['helpdesk/onedrive'] = () => {
       const options = [`<option value="file">This file: ${hdEsc(file.name)}</option>`, ...parts.map((part, i) => `<option value="folder:${i}">Folder: ${hdEsc(part)}</option>`)].join('');
       return `<div data-hd-sync-problem="${index}"><strong>${hdEsc(file.name)}</strong><p><code data-hd-sync-path>${hdEsc(hdWinOneDrivePath(oneDrive, file))}</code></p><ul class="hd-list">${causes.map(cause => `<li data-hd-sync-cause>${hdEsc(cause)}</li>`).join('')}</ul><form class="filterbar" onsubmit="event.preventDefault();hdWinOneDriveRenameFrom(${n},${index})"><label>Rename <select id="hd-od-target-${index}" class="select" ${locked}>${options}</select></label><label>New name <input id="hd-od-name-${index}" class="ipt" maxlength="120" ${locked}></label><button type="submit" class="btn btn-secondary btn-sm" ${locked} data-hd-od-rename>Rename</button><button type="button" class="btn btn-ghost btn-sm" ${locked} data-hd-od-delete onclick="hdWinOneDriveDelete(${n},${index})">Delete File</button></form></div>`;
     }).join('')}</div>${error}` : `<p class="muted" data-hd-sync-none>No sync problems.</p>${error}`;
+  } else if (tab === 'backup') {
+    const rows = oneDrive.backup.map((item, index) => `<tr data-hd-backup-folder="${hdEsc(item.folder)}"><td>${hdEsc(item.folder)}</td><td>${hdEsc(item.holds || '')}</td><td>${hdBadge(item.on ? 'Up to date' : 'Not backed up', item.on ? 'ok' : 'warn')}</td><td>${item.on ? '' : `<button type="button" class="btn btn-secondary btn-sm" ${locked} data-hd-backup-on aria-label="Start Backup: ${hdEsc(item.folder)}" onclick="hdWinOneDriveBackup(${n},${index})">Start Backup</button>`}</td></tr>`).join('');
+    body = `<p class="muted">Folders OneDrive backs up from this PC.</p>${hdTable('data-hd-backup-folders', ['Folder', 'Holds', 'Status', ''], rows, 'No folders listed.')}`;
   } else {
     const synced = hdWinOneDriveFiles(oneDrive).filter(file => !hdWinOneDriveCauses(oneDrive, file).length);
     body = `<p class="muted">My files, as OneDrive on the web shows them.</p><div class="table-wrap"><table data-hd-onedrive-web><thead><tr><th>Name</th><th>Folder</th></tr></thead><tbody>${synced.map(file => `<tr data-hd-web-file="${hdEsc(file.name)}"><td>${hdEsc(file.name)}</td><td>${hdEsc(file.folder ? `My files › ${String(file.folder).split('\\').join(' › ')}` : 'My files')}</td></tr>`).join('') || '<tr><td colspan="2" class="muted">No files.</td></tr>'}</tbody></table></div>`;
   }
-  return `${hdPageHeader('OneDrive', computer.name, hdMachineBack(computer))}<div class="card" data-hd-onedrive="${tab}"><div class="card-header" ${HD_CONSOLE_HEADER}>${hdWinTabs(HD_WIN_SCREENS.onedrive.tabs, tab, id => `hdWinScreenTab(${n},'onedrive','${id}')`)}<span aria-hidden="true" data-hd-onedrive-icon="${status.id}">${status.icon}</span></div><div class="card-body">${body}</div></div>`;
+  return `${hdPageHeader('OneDrive', computer.name, hdMachineBack(computer))}<div class="card" data-hd-onedrive="${tab}"><div class="card-header" ${HD_CONSOLE_HEADER}>${hdWinTabs(tabs, tab, id => `hdWinScreenTab(${n},'onedrive','${id}')`)}<span aria-hidden="true" data-hd-onedrive-icon="${status.id}">${status.icon}</span></div><div class="card-body">${body}</div></div>`;
 };
 window.hdWinScreenTab=hdWinScreenTab; window.hdWinThreatSet=hdWinThreatSet; window.hdWinRealtimeSet=hdWinRealtimeSet; window.hdWinExclusionFrom=hdWinExclusionFrom; window.hdWinScanNow=hdWinScanNow;
-window.hdWinRemoveExtension=hdWinRemoveExtension; window.hdWinOneDriveRenameFrom=hdWinOneDriveRenameFrom; window.hdWinOneDriveRename=hdWinOneDriveRename; window.hdWinOneDriveDelete=hdWinOneDriveDelete; window.hdWinOneDriveControl=hdWinOneDriveControl;
+window.hdWinRemoveExtension=hdWinRemoveExtension; window.hdWinOneDriveRenameFrom=hdWinOneDriveRenameFrom; window.hdWinOneDriveRename=hdWinOneDriveRename; window.hdWinOneDriveDelete=hdWinOneDriveDelete; window.hdWinOneDriveControl=hdWinOneDriveControl; window.hdWinOneDriveBackup=hdWinOneDriveBackup;
 
 /* ---------- Windows client tools, console B (added for Module 5, key its-03) ----------
  * Event Viewer's logs on a computer, Reliability Monitor, the Safe Mode
