@@ -655,8 +655,17 @@ function hdScrubSavedCommands(state) {
 // (the step ids are new) and the laptop starts as the current fixture says.
 function hdProveUpgrade(saved) {
   if (!HD_PROVE || !saved || !saved.prove || saved.prove.rubricVersion === HD_PROVE.shift.rubricVersion) return saved;
-  // A queue shift has only one version so far: a draft that doesn't match
-  // it is not a queue draft, so it starts fresh.
+  // A queue shift's versions hold the same tickets (Module 2, 2026-12-28): a
+  // draft keeps every choice and word, with the current ticket text.
+  if (HD_PROVE.shift.queue === true && saved.prove.shape === 'queue' && Array.isArray(saved.tickets)) {
+    saved.tickets.forEach(ticket => {
+      const source = HD_PROVE.shift.tickets.find(item => item.id === ticket.id);
+      if (source) Object.assign(ticket, { description:source.description, conversation:hdClone(source.conversation || []) });
+    });
+    saved.prove.rubricVersion = HD_PROVE.shift.rubricVersion;
+    try { localStorage.setItem(hdStateKey(), JSON.stringify(saved)); } catch (_) {}
+    return saved;
+  }
   if (HD_PROVE.shift.queue === true || hdCapstone()) { const fresh = hdFreshProveState(); try { localStorage.setItem(hdStateKey(), JSON.stringify(fresh)); } catch (_) {} return fresh; }
   const fresh = hdFreshProveState();
   const old = saved.prove;
@@ -3970,7 +3979,7 @@ function hdAssetRecordsHtml(data, book) {
   const found = query ? new Set(hdAssetSearch(query).map(row => row.id)) : null;
   const shown = records.filter(item => (!type || item.type === type) && (!status || item.status === status) && (!found || found.has(hdAssetId(item))));
   const filter = (key, label, chosen, values) => `<label>${label} <select class="select" data-hd-asset-filter="${key}" onchange="hdAssetFilter('${key}',this.value)">${hdOptions(values, chosen, 'All')}</select></label>`;
-  const rows = shown.map(item => `<tr data-hd-asset-row="${hdEsc(hdAssetId(item))}"><td><strong>${hdEsc(hdAssetId(item))}</strong></td><td>${hdEsc(item.type || '')}</td><td>${hdEsc(item.model || '')}</td><td>${hdEsc(item.assignedTo || '')}</td><td>${hdEsc(item.status || '')}</td><td>${hdEsc(item.warrantyEnds || '')}</td><td><button type="button" class="btn btn-secondary btn-sm" aria-label="Open ${hdEsc(hdAssetId(item))}" onclick="hdAssetOpen('${hdJsArg(hdAssetId(item))}')">Open</button></td></tr>`).join('');
+  const rows = shown.map(item => `<tr data-hd-asset-row="${hdEsc(hdAssetId(item))}"><td><strong>${hdEsc(hdAssetId(item))}</strong></td><td>${hdEsc(item.type || '')}</td><td>${hdEsc(item.model || (item.tag && item.name) || '')}</td><td>${hdEsc(item.assignedTo || '')}</td><td>${hdEsc(item.status || '')}</td><td>${hdEsc(item.warrantyEnds || '')}</td><td><button type="button" class="btn btn-secondary btn-sm" aria-label="Open ${hdEsc(hdAssetId(item))}" onclick="hdAssetOpen('${hdJsArg(hdAssetId(item))}')">Open</button></td></tr>`).join('');
   return `<div class="filterbar" style="flex-wrap:wrap;gap:10px">${filter('type', 'Type', type, [...new Set(records.map(item => item.type).filter(Boolean))])}${filter('status', 'Status', status, [...new Set(records.map(item => item.status).filter(Boolean))])}<form onsubmit="hdAssetQuery(event)" style="display:flex;gap:6px"><input id="hd-asset-query" class="ipt" maxlength="80" value="${hdEsc(query)}" aria-label="Search records by tag, name or user" placeholder="Tag, name or user"><button type="submit" class="btn btn-secondary btn-sm">Search</button></form><span class="muted">${shown.length} shown</span></div>
     <div class="card"><div class="table-wrap"><table><thead><tr><th>Asset Tag</th><th>Type</th><th>Model</th><th>Assigned To</th><th>Status</th><th>Warranty Ends</th><th></th></tr></thead><tbody>${rows || '<tr><td colspan="7" class="muted">No records match.</td></tr>'}</tbody></table></div></div>`;
 }
@@ -15012,8 +15021,11 @@ VIEWS['helpdesk/environment'] = () => `${hdPageHeader('Enterprise Map', `${HD_OR
  * order and no feedback before Submit: nothing here says which choice is
  * right. Module 1's one-ticket Prove It never comes here. */
 const HD_PROVE_CLASSES = ['Incident', 'Service request', 'Security incident'];
-const HD_PROVE_QUEUE_LIMITS = { reason:1000, shortDescription:160, description:4000 };
+const HD_PROVE_QUEUE_LIMITS = { reason:1000, shortDescription:160, description:4000, finding:300 };
 function hdProveQueue() { return !!(HD_PROVE && HD_PROVE.shift && HD_PROVE.shift.queue === true); }
+// ticketFields (Module 2): every ticket also takes a Configuration item and a
+// one-line asset finding. Both are optional.
+function hdProveQueueAssets() { return hdProveQueue() && HD_PROVE.shift.ticketFields === true; }
 // A queue ticket as the student first sees it: nothing set. The ticket
 // factory's defaults (priority, business impact, SLA text) are cleared so no
 // screen can show them.
@@ -15097,6 +15109,9 @@ function hdProveQueueSet(number, field, value) {
     const parent = hdProveQueueByNumber(text);
     // No loop at any depth (A under B, B under C, C under A).
     ticket.parentId = parent && parent.id !== ticket.id && !hdIsAncestorOf(ticket.id, parent) ? parent.id : '';
+  } else if (field === 'ci' && hdProveQueueAssets()) {
+    ticket.ci = hdAssetSearch('').some(row => row.id === text) ? text : '';
+    ticket.ciQuery = '';
   } else return;
   ticket.priority = hdMatrixPriority(ticket.impact, ticket.urgency);
   hdProveEvent('field_set', { source:ticket.number, label:field, value:field === 'parent' ? (hdTicketById(ticket.parentId) || {}).number || '' : ticket[field] });
@@ -15104,21 +15119,47 @@ function hdProveQueueSet(number, field, value) {
   hdProveQueueArrive();
   hdProveQueueRender();
 }
+function hdProveQueueCiSearch(event, number) {
+  if (event) event.preventDefault();
+  const ticket = hdProveQueueByNumber(number);
+  if (hdProveLocked() || !hdProveQueueAssets() || !ticket) return;
+  const input = document.getElementById('hd-ci-query');
+  ticket.ciQuery = String(input ? input.value : '').trim().slice(0, 80);
+  hdSave();
+  hdProveQueueRender();
+}
+// The queue's Configuration item: a search of Assets, the same on every ticket.
+// The buttons pass the INC number, never the internal id.
+function hdProveQueueCiField(ticket, locked) {
+  const number = hdEsc(ticket.number);
+  const off = locked ? 'disabled' : '';
+  const chosen = hdAssetSearch('').find(row => row.id === ticket.ci);
+  const query = locked ? '' : ticket.ciQuery || '';
+  const results = query ? hdAssetSearch(query) : [];
+  const list = !query ? '' : results.length
+    ? `<div style="display:grid;gap:6px">${results.map(row => `<button type="button" class="btn btn-secondary" ${HD_CONSOLE_CHOICE} data-hd-ci-result="${hdEsc(row.id)}" onclick="hdProveQueueSet('${number}','ci','${hdJsArg(row.id)}')">${hdEsc(row.label)}<small class="muted"> ${hdEsc(row.detail)}</small></button>`).join('')}</div>`
+    : '<small class="muted">No asset matches. Try the tag, the name or the user.</small>';
+  const clear = chosen && !locked ? `<button type="button" class="btn btn-ghost btn-sm" onclick="hdProveQueueSet('${number}','ci','')">Clear</button>` : '';
+  return `<div data-hd-field="ci" style="display:grid;gap:6px"><span>Configuration item</span><strong data-hd-ci="${hdEsc(ticket.ci || '')}">${chosen ? hdEsc(chosen.label) : 'Not set'}</strong>${clear}<form onsubmit="hdProveQueueCiSearch(event,'${number}')" style="display:flex;gap:6px"><input id="hd-ci-query" class="ipt" maxlength="80" value="${hdEsc(query)}" ${off} aria-label="Search Assets by tag, name or user" placeholder="Tag, name or user" style="min-width:0;flex:1"><button type="submit" class="btn btn-secondary btn-sm" ${off}>Search</button></form>${list}</div>`;
+}
 // Typing is saved, not recorded as events, and never redraws the page. A box
 // that holds a password isn't saved and holds Submit back, as on Module 1.
 function hdProveQueueText(number, field, value) {
-  if (hdProveLocked() || !hdProveQueue() || !HD_PROVE_QUEUE_LIMITS[field]) return;
-  const ticket = field === 'reason' ? hdProveQueueByNumber(number) : hdProveRewriteTicket();
-  if (!ticket || (field !== 'reason' && ticket.number !== number)) return;
+  if (hdProveLocked() || !hdProveQueue() || !HD_PROVE_QUEUE_LIMITS[field] || (field === 'finding' && !hdProveQueueAssets())) return;
+  // The reason and the asset finding are the ticket's; the rest is the rewrite.
+  const own = field === 'reason' || field === 'finding';
+  const ticket = own ? hdProveQueueByNumber(number) : hdProveRewriteTicket();
+  if (!ticket || (!own && ticket.number !== number)) return;
   const text = String(value || '').slice(0, HD_PROVE_QUEUE_LIMITS[field]);
   const key = `${field}:${number}`;
   if (hdPasswordInText(text)) {
-    if (!hdProveRefused[key]) hdProveRefused[key] = `${hdRefusePasswordText(null, field === 'reason' ? `reason on ${number}` : `rewrite of ${number}`)} Remove it to submit.`;
+    const where = field === 'reason' ? `reason on ${number}` : field === 'finding' ? `asset finding on ${number}` : `rewrite of ${number}`;
+    if (!hdProveRefused[key]) hdProveRefused[key] = `${hdRefusePasswordText(null, where)} Remove it to submit.`;
     hdProveSyncSubmit();
     return;
   }
   delete hdProveRefused[key];
-  if (field === 'reason') ticket.reason = text; else hdState.prove.rewrite[field] = text;
+  if (own) ticket[field] = text; else hdState.prove.rewrite[field] = text;
   hdProveEdited();
   hdSave();
   hdProveSyncSubmit();
@@ -15173,7 +15214,8 @@ function hdProveQueuePackage() {
   const tickets = {};
   hdState.tickets.forEach(ticket => {
     tickets[ticket.id] = { number:ticket.number, impact:ticket.impact, urgency:ticket.urgency, priority:ticket.priority, ticketClass:ticket.ticketClass,
-      parentId:ticket.parentId || '', position:order.indexOf(ticket.id) + 1, reason:ticket.reason || '' };
+      parentId:ticket.parentId || '', position:order.indexOf(ticket.id) + 1, reason:ticket.reason || '',
+      ...(hdProveQueueAssets() ? { ci:ticket.ci || '', finding:ticket.finding || '' } : {}) };
   });
   const rewrite = hdProveRewriteTicket();
   const arrival = prove.arrivals[0];
@@ -15208,6 +15250,10 @@ function hdProveQueuePrefill(work) {
     ticket.ticketClass = HD_PROVE_CLASSES.includes(sent.ticketClass) ? sent.ticketClass : '';
     ticket.parentId = ids.includes(sent.parentId) && sent.parentId !== source.id ? sent.parentId : '';
     ticket.reason = hdMaskPasswordText(String(sent.reason || '').slice(0, HD_PROVE_QUEUE_LIMITS.reason));
+    if (hdProveQueueAssets()) {
+      ticket.ci = hdAssetSearch('').some(row => row.id === sent.ci) ? sent.ci : '';
+      ticket.finding = hdMaskPasswordText(String(sent.finding || '').slice(0, HD_PROVE_QUEUE_LIMITS.finding));
+    }
     return ticket;
   });
   hdState.tickets = tickets.sort(hdProveQueueByCreated);
@@ -15238,7 +15284,10 @@ function hdProveQueueSla(ticket) {
   return `<span data-sla="${hdEsc(sla.cls)}"><small class="muted">${hdEsc(sla.phase || '')} </small>${hdBadge(sla.label, sla.cls)}</span>`;
 }
 function hdProveQueuePriority(ticket) { return ticket.priority ? hdBadge(ticket.priority, ticket.priority.toLowerCase()) : '<span class="muted">Not set</span>'; }
-const HD_PROVE_QUEUE_INTRO = '<div class="callout info"><strong>Prove It.</strong> Work this queue on your own: there is no coach and no feedback before you submit. On every ticket set Impact, Urgency and Class, and link a ticket to a parent ticket where that applies. Put the queue in the order you would work it, and give a reason on your top two tickets and on any P1 or P2. One ticket has a Rewrite box: rewrite that ticket. Your instructor reviews your work.</div>';
+function hdProveQueueIntro() {
+  const assets = hdProveQueueAssets();
+  return `<div class="callout info"><strong>Prove It.</strong> Work this queue on your own: there is no coach and no feedback before you submit. On every ticket set Impact, Urgency and Class, ${assets ? 'and the Configuration item where a ticket names a device or an app. Link' : 'and link'} a ticket to a parent ticket where that applies. ${assets ? 'Add an asset finding where a record changes what happens next. ' : ''}Put the queue in the order you would work it, and give a reason on your top two tickets and on any P1 or P2. One ticket has a Rewrite box: rewrite that ticket. Your instructor reviews your work.</div>`;
+}
 // One Submit bar for the queue page and every ticket page. It sticks to the
 // bottom of the window, so Submit and what is still needed stay in view.
 function hdProveQueueSubmitBlock() {
@@ -15259,7 +15308,7 @@ function hdProveQueueView() {
     const number = hdEsc(ticket.number);
     return `<li data-hd-prove-order="${number}" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px;border:1px solid #e4e7ec;border-radius:8px"><strong>${index + 1}. ${number}</strong>${hdProveQueuePriority(ticket)}${hdProveQueueSla(ticket)}<span style="flex:1 1 160px">${hdEsc(ticket.title)}</span><button type="button" class="btn btn-ghost btn-sm" data-hd-prove-move="up:${number}" aria-label="Move ${number} up" ${locked || index === 0 ? 'disabled' : ''} onclick="hdProveQueueMove('${number}',-1)">Move Up</button><button type="button" class="btn btn-ghost btn-sm" data-hd-prove-move="down:${number}" aria-label="Move ${number} down" ${locked || index === order.length - 1 ? 'disabled' : ''} onclick="hdProveQueueMove('${number}',1)">Move Down</button></li>`;
   }).join('');
-  return `${hdPageHeader('Ticket Queue', 'Incidents assigned to your group › Unassigned')}${hdProveBlockedNotice()}${HD_PROVE.blocked ? '' : `${HD_PROVE_QUEUE_INTRO}
+  return `${hdPageHeader('Ticket Queue', 'Incidents assigned to your group › Unassigned')}${hdProveBlockedNotice()}${HD_PROVE.blocked ? '' : `${hdProveQueueIntro()}
     <div class="card"><div class="table-wrap"><table><thead><tr><th>Number</th><th>Short Description</th><th>Caller</th><th>Created</th><th>Priority</th><th>SLA</th><th>Class</th></tr></thead><tbody>${rows}</tbody></table></div></div>
     <div class="card hd-work-order"><div class="card-header" ${HD_PROVE_HEADER}><strong>Your work order</strong><span class="muted">Use Move up and Move down. The first ticket is the one you work first.</span></div><div class="card-body"><ol style="list-style:none;margin:0;padding:0;display:grid;gap:6px">${items}</ol></div></div>
     ${hdProveQueueSubmitBlock()}`}`;
@@ -15284,20 +15333,22 @@ function hdProveQueueTicketView(ticket) {
   const rewriting = hdProveRewriteTicket();
   const rewrite = rewriting && rewriting.id === ticket.id ? `<div class="card" data-hd-prove-rewrite><div class="card-header" ${HD_PROVE_HEADER}><strong>Rewrite this ticket</strong><span class="muted">Write it so the next technician can act on it without asking again.</span></div><div class="card-body hd-control-stack"><label>Short description<input id="hd-prove-rewrite-short" class="ipt" maxlength="${HD_PROVE_QUEUE_LIMITS.shortDescription}" ${off} value="${hdEsc(prove.rewrite.shortDescription)}" oninput="hdProveQueueText('${number}','shortDescription',this.value)"></label><label>Description<textarea id="hd-prove-rewrite-description" class="ipt hd-note-input" rows="7" maxlength="${HD_PROVE_QUEUE_LIMITS.description}" ${off} oninput="hdProveQueueText('${number}','description',this.value)">${hdEsc(prove.rewrite.description)}</textarea></label></div></div>` : '';
   return `${hdPageHeader(ticket.number, ticket.title, `<button class="btn btn-secondary" onclick="navigate('#/helpdesk/tickets')">← Queue</button>`)}
-    ${hdProveBanner()}${HD_PROVE_QUEUE_INTRO}
+    ${hdProveBanner()}${hdProveQueueIntro()}
     <div class="hd-ticket-layout">
       <div class="hd-ticket-main">
         <div class="card"><div class="card-header" ${HD_PROVE_HEADER}><strong>Requester statement</strong>${hdBadge('New', 'new')}</div><div class="card-body"><blockquote class="hd-request">${hdEsc(ticket.description)}</blockquote><div class="hd-field-grid"><div><span>Caller</span><strong>${hdEsc(ticket.requester)}</strong></div><div><span>Title</span><strong>${hdEsc(ticket.requesterTitle)}</strong></div><div><span>Department</span><strong>${hdEsc(ticket.department)}</strong></div><div><span>Contact type</span><strong>${hdEsc(ticket.contactType)}</strong></div><div><span>Created</span><strong>${hdEsc(hdShiftTimeText(ticket.createdTimestamp))}</strong></div><div><span>SLA</span><strong>${hdProveQueueSla(ticket)}</strong></div></div></div></div>
         ${replies}
         ${rewrite}
-        <div class="card"><div class="card-header" ${HD_PROVE_HEADER}><strong>Reason</strong><span class="muted">Needed on your top two tickets and on any P1 or P2: why this priority and this place in the queue.</span></div><div class="card-body"><textarea id="hd-prove-reason" class="ipt hd-note-input" aria-label="Reason for ${number}" rows="4" maxlength="${HD_PROVE_QUEUE_LIMITS.reason}" ${off} oninput="hdProveQueueText('${number}','reason',this.value)">${hdEsc(ticket.reason)}</textarea></div></div>
+        <div class="card"><div class="card-header" ${HD_PROVE_HEADER}><strong>Reason</strong><span class="muted">Needed on your top two tickets and on any P1 or P2: why this priority and this place in the queue.</span></div><div class="card-body"><textarea id="hd-prove-reason" class="ipt hd-note-input" aria-label="Reason for ${number}" rows="4" maxlength="${HD_PROVE_QUEUE_LIMITS.reason}" ${off} oninput="hdProveQueueText('${number}','reason',this.value)">${hdEsc(ticket.reason)}</textarea></div></div>${hdProveQueueAssets() ? `
+        <div class="card"><div class="card-header" ${HD_PROVE_HEADER}><strong>Asset Finding</strong><span class="muted">One line, where a record changes what happens next.</span></div><div class="card-body"><input id="hd-prove-finding" class="ipt" aria-label="Asset finding for ${number}" maxlength="${HD_PROVE_QUEUE_LIMITS.finding}" ${off} value="${hdEsc(ticket.finding || '')}" oninput="hdProveQueueText('${number}','finding',this.value)" style="width:100%"></div></div>` : ''}
       </div>
       <aside class="hd-ticket-side">
         <div class="card"><div class="card-header" ${HD_PROVE_HEADER}><strong>Ticket fields</strong></div><div class="card-body hd-control-stack">
           ${hdProveQueueSelect(ticket, 'impact', 'Impact', levels, ticket.impact, locked)}
           ${hdProveQueueSelect(ticket, 'urgency', 'Urgency', levels, ticket.urgency, locked)}
           <div class="hd-priority-preset" data-hd-priority="${hdEsc(ticket.priority || '')}"><span>Priority</span> ${ticket.priority ? `${hdBadge(ticket.priority, ticket.priority.toLowerCase())} ${hdEsc(HD_PRIORITY_NAMES[ticket.priority])}` : '<span class="muted">Not set</span>'}<p class="muted" style="margin:4px 0 0">Calculated from Impact × Urgency. You don't type it.</p></div>
-          ${hdProveQueueSelect(ticket, 'ticketClass', 'Class', HD_PROVE_CLASSES.map(value => [value, value]), ticket.ticketClass, locked)}
+          ${hdProveQueueSelect(ticket, 'ticketClass', 'Class', HD_PROVE_CLASSES.map(value => [value, value]), ticket.ticketClass, locked)}${hdProveQueueAssets() ? `
+          ${hdProveQueueCiField(ticket, locked)}` : ''}
           ${hdProveQueueSelect(ticket, 'parent', 'Parent ticket (same outage)', parents.map(item => [item.number, `${item.number} · ${item.title}`]), parent ? parent.number : '', locked)}
           ${children.length ? `<p class="muted">Parent of ${children.map(item => hdEsc(item.number)).join(', ')}</p>` : ''}
         </div></div>
@@ -15305,6 +15356,7 @@ function hdProveQueueTicketView(ticket) {
     </div>
     ${hdProveQueueSubmitBlock()}`;
 }
+window.hdProveQueueCiSearch=hdProveQueueCiSearch;
 window.hdProveQueueSet=hdProveQueueSet; window.hdProveQueueText=hdProveQueueText; window.hdProveQueueMove=hdProveQueueMove; window.hdProveQueueOpen=hdProveQueueOpen;
 
 /* ---------- Module 12 capstone shift (key its-12) ----------

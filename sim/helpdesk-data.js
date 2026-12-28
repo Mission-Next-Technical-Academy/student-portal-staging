@@ -6265,13 +6265,16 @@ const HD_PROVE_SHIFTS = {
    * marked `rewrite`. The queue and the ticket show only the INC number.
    * `arrives` keeps a ticket out of the queue until the student has triaged
    * `afterTriaged` tickets or `afterMinutes` real minutes have passed since
-   * the attempt started; it is created at the shift clock. Only what the
-   * student sees lives here: no expected values. */
+   * the attempt started; it is created at the shift clock. ticketFields
+   * (2026-12-28, version 2) adds a Configuration item and an asset finding to
+   * every ticket; assets, relationships and licenses are what Assets shows.
+   * Only what the student sees lives here: no expected values. */
   'its-10': {
     title: 'Assessment Lab',
     labKey: 'lab-its-10-prove-it',
-    rubricVersion: 'hdesk-its-10-prove-v1',
+    rubricVersion: 'hdesk-its-10-prove-v2',
     queue: true,
+    ticketFields: true,
     now: '2026-08-17T08:05:00Z',
     timeBoxMinutes: 20,
     tickets: [
@@ -6300,12 +6303,35 @@ const HD_PROVE_SHIFTS = {
         requester: 'Dina Foster', requesterTitle: 'Executive Assistant', department: 'Executive Office', createdAt: '2026-08-17T07:53:00Z', contactType: 'Email',
         description: 'URGENT!!! My second monitor keeps flickering. Please fix ASAP.',
         conversation: [
-          { from: 'Dina Foster', role: 'Executive Assistant', text: 'It’s only the second screen. My laptop screen is fine and I can keep working on it.' },
+          { from: 'Dina Foster', role: 'Executive Assistant', text: 'It’s only the second screen, the older one on the left. My laptop screen is fine and I can keep working on it.' },
         ] },
       { id: 'SEC-2142', number: 'INC0010461', title: 'Text from "IT" about MFA',
         requester: 'Jordan Bell', requesterTitle: 'Financial Analyst', department: 'Finance', createdAt: '2026-08-17T07:55:00Z', contactType: 'Phone',
         description: 'Got a text from \'IT\' saying re-register MFA or lose access. I tapped the link, it looked weird, I closed it. Didn’t type anything.',
         conversation: [] },
+    ],
+    // A record's description is its name here: a Prove shift may hold no field
+    // that reads like an answer field (bin/its-curriculum-check.js).
+    assets: [
+      { tag: 'NS-LT-0099', name: 'Northstar Standard Laptop SL-14', type: 'Laptop', assignedTo: 'Dina Foster', location: 'Executive Office', status: 'In use' },
+      { tag: 'NS-DK-0112', type: 'Dock', assignedTo: 'Dina Foster', location: 'Executive Office', status: 'In use' },
+      { tag: 'NS-MN-0418', name: '27-inch monitor', type: 'Monitor', assignedTo: 'Dina Foster', location: 'Executive Office', status: 'In use', purchased: 'March 2025', warrantyEnds: 'March 2028' },
+      { tag: 'NS-MN-0231', name: '24-inch monitor', type: 'Monitor', assignedTo: 'Dina Foster', location: 'Executive Office', status: 'In use', purchased: 'June 2021', warrantyEnds: 'June 2024' },
+      { tag: 'NS-LT-0068', name: 'Northstar Standard Laptop SL-14', type: 'Laptop', assignedTo: 'Elena Ruiz', location: 'Logistics', status: 'In use', note: 'Healthy' },
+      { tag: 'NS-HH-0014', name: 'HS-14', type: 'Handheld scanner', assignedTo: 'Dock A shared pool', location: 'Warehouse, dock A', status: 'In use',
+        note: 'Also depending on Warehouse wireless network (dock A): 11 more handheld scanners and both dock A label printers.' },
+      { tag: 'NS-LT-0205', name: 'Northstar Standard Laptop SL-14', type: 'Laptop', assignedTo: 'Grace Kim', location: 'Human Resources', status: 'In use' },
+      { name: 'Warehouse wireless network (dock A)', type: 'Service' },
+    ],
+    relationships: [
+      { from: 'NS-HH-0014', type: 'Depends on', to: 'Warehouse wireless network (dock A)' },
+      { from: 'Warehouse wireless network (dock A)', type: 'Used by', to: '11 more handheld scanners (dock A)' },
+      { from: 'Warehouse wireless network (dock A)', type: 'Used by', to: 'Both dock A label printers' },
+    ],
+    licenses: [
+      { name: 'Microsoft Visio', owned: 10, assigned: 10, note: 'Approved in the Software Catalog. To add a license: catalog item Software license purchase, approved by the cost center’s manager.' },
+      { name: 'PDF Studio Enterprise', owned: 200, assigned: 163 },
+      { name: 'Customer Service phone app', owned: 40, assigned: 37 },
     ],
   },
   /* Module 3 (key its-11): one ticket on a fixed Tuesday 10:15 shift clock,

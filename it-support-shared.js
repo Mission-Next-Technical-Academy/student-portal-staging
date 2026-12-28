@@ -1158,6 +1158,14 @@ function itsCleanProveQueueWork(input, rubric, moduleKey, labKey) {
       number: ticket.number, impact: ticket.impact, urgency: ticket.urgency, priority: ITS_PROVE_MATRIX[ticket.impact][ticket.urgency],
       ticketClass: ticket.ticketClass, parentId, position: order.indexOf(id) + 1, reason: ticket.reason,
     };
+    // Module 2 (rubric ticketFields: { field: limit }, 2026-12-28): the
+    // Configuration item and the asset finding, each optional.
+    for (const [field, max] of Object.entries(rubric.ticketFields || {})) {
+      const value = ticket[field] ?? '';
+      if (typeof value !== 'string') return invalid;
+      if (value.length > max) long = true;
+      clean[id][field] = value;
+    }
   }
   // Two tickets each other's parent: not a link the simulator can make.
   if (ids.some((id) => clean[id].parentId && clean[clean[id].parentId].parentId === id)) return invalid;
@@ -1434,7 +1442,9 @@ function itsProvePrefillWork(row) {
     const tickets = {};
     Object.entries(work.tickets).forEach(([id, ticket]) => {
       if (!ticket || typeof ticket !== 'object') return;
-      tickets[id] = { impact: text(ticket.impact), urgency: text(ticket.urgency), ticketClass: text(ticket.ticketClass), parentId: text(ticket.parentId), reason: text(ticket.reason) };
+      tickets[id] = { impact: text(ticket.impact), urgency: text(ticket.urgency), ticketClass: text(ticket.ticketClass), parentId: text(ticket.parentId), reason: text(ticket.reason),
+        // Module 2's version 2 fields, only on work that has them.
+        ...('ci' in ticket ? { ci: text(ticket.ci) } : {}), ...('finding' in ticket ? { finding: text(ticket.finding) } : {}) };
     });
     const rewrite = work.rewrite && typeof work.rewrite === 'object' ? work.rewrite : {};
     const interrupt = work.interrupt && typeof work.interrupt === 'object' ? work.interrupt : {};
@@ -1820,13 +1830,18 @@ function itsProveQueueReviewPanel(row, work) {
   const listed = [...order, ...Object.keys(tickets).filter((id) => !order.includes(id))];
   const rewrite = work.rewrite && typeof work.rewrite === 'object' ? work.rewrite : {};
   const reasons = listed.filter((id) => String(tickets[id].reason || '').trim());
+  // Module 2's version 2 work has a Configuration item and a finding on each
+  // ticket; a version 1 attempt shows as before.
+  const assets = listed.some((id) => 'ci' in tickets[id]);
+  const findings = listed.filter((id) => String(tickets[id].finding || '').trim());
+  const opened = (Array.isArray(work.events) ? work.events : []).filter((entry) => entry && entry.type === 'evidence_opened').map((entry) => entry.label || entry.source);
   // The course page always saves positions that match the order. A row saved
   // another way may not, and the automatic order checks read the positions.
   const mismatch = listed.some((id) => tickets[id].position !== order.indexOf(id) + 1);
   const levels = { 1: '1 – High', 2: '2 – Medium', 3: '3 – Low' };
   const rows = listed.map((id) => {
     const ticket = tickets[id];
-    return `<tr class="border-t border-gray-200"><td class="py-1 pr-3 font-semibold">${text(ticket.position)}</td><td class="py-1 pr-3">${text(name(id))}</td><td class="py-1 pr-3">${text(ticket.ticketClass)}</td><td class="py-1 pr-3">${text(levels[ticket.impact] || ticket.impact)}</td><td class="py-1 pr-3">${text(levels[ticket.urgency] || ticket.urgency)}</td><td class="py-1 pr-3">${text(ticket.priority)}</td><td class="py-1 pr-3">${ticket.parentId ? text(name(ticket.parentId)) : '—'}</td></tr>`;
+    return `<tr class="border-t border-gray-200"><td class="py-1 pr-3 font-semibold">${text(ticket.position)}</td><td class="py-1 pr-3">${text(name(id))}</td><td class="py-1 pr-3">${text(ticket.ticketClass)}</td><td class="py-1 pr-3">${text(levels[ticket.impact] || ticket.impact)}</td><td class="py-1 pr-3">${text(levels[ticket.urgency] || ticket.urgency)}</td><td class="py-1 pr-3">${text(ticket.priority)}</td><td class="py-1 pr-3">${ticket.parentId ? text(name(ticket.parentId)) : '—'}</td>${assets ? `<td class="py-1 pr-3">${text(ticket.ci) || '—'}</td>` : ''}</tr>`;
   }).join('');
   const events = (Array.isArray(work.events) ? work.events : []).filter((entry) => entry && typeof entry.type === 'string');
   const moves = events.filter((entry) => entry.type === 'order_changed').length;
@@ -1838,12 +1853,16 @@ function itsProveQueueReviewPanel(row, work) {
     <h3 class="text-sm font-semibold text-[var(--mn-mission-blue)]">Student’s written work · rewrite of ${text(name(rewrite.ticketId))}</h3>
     ${writing('Rewritten short description', rewrite.shortDescription)}
     ${writing('Rewritten description', rewrite.description)}
-    <h3 class="mt-4 text-sm font-semibold text-[var(--mn-mission-blue)]">Student’s reasons</h3>
-    ${reasons.length ? reasons.map((id) => writing(`Reason on ${text(name(id))} (place ${text(tickets[id].position)})`, tickets[id].reason)).join('') : '<p class="mt-1 text-sm text-gray-500">No reasons written.</p>'}
+    <h3 class="mt-4 text-sm font-semibold text-[var(--mn-mission-blue)]">Student’s Reasons</h3>
+    ${reasons.length ? reasons.map((id) => writing(`Reason on ${text(name(id))} (place ${text(tickets[id].position)})`, tickets[id].reason)).join('') : '<p class="mt-1 text-sm text-gray-500">No reasons written.</p>'}${assets ? `
+    <h3 class="mt-4 text-sm font-semibold text-[var(--mn-mission-blue)]">Student’s Findings</h3>
+    ${findings.length ? findings.map((id) => writing(`Asset finding on ${text(name(id))}`, tickets[id].finding)).join('') : '<p class="mt-1 text-sm text-gray-500">No asset findings written.</p>'}` : ''}
     <h3 class="mt-4 text-sm font-semibold text-[var(--mn-mission-blue)]">Student’s queue, in their work order</h3>
-    <div class="mt-1 overflow-x-auto"><table class="w-full text-left text-sm text-gray-900"><thead><tr class="text-xs font-semibold text-gray-600"><th class="py-1 pr-3">Place</th><th class="py-1 pr-3">Ticket</th><th class="py-1 pr-3">Class</th><th class="py-1 pr-3">Impact</th><th class="py-1 pr-3">Urgency</th><th class="py-1 pr-3">Priority</th><th class="py-1 pr-3">Parent</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="mt-1 overflow-x-auto"><table class="w-full text-left text-sm text-gray-900"><thead><tr class="text-xs font-semibold text-gray-600"><th class="py-1 pr-3">Place</th><th class="py-1 pr-3">Ticket</th><th class="py-1 pr-3">Class</th><th class="py-1 pr-3">Impact</th><th class="py-1 pr-3">Urgency</th><th class="py-1 pr-3">Priority</th><th class="py-1 pr-3">Parent</th>${assets ? '<th class="py-1 pr-3">Configuration item</th>' : ''}</tr></thead><tbody>${rows}</tbody></table></div>
     <h3 class="mt-4 text-sm font-semibold text-[var(--mn-mission-blue)]">What the student did in the simulator</h3>
-    <dl class="mt-1 grid gap-2 sm:grid-cols-3"><div><dt class="text-xs font-semibold text-gray-600">Time used</dt><dd class="text-sm text-gray-900">${minutes == null ? '—' : `${text(minutes)} min`}</dd></div><div><dt class="text-xs font-semibold text-gray-600">Work order moves</dt><dd class="text-sm text-gray-900">${text(moves)}</dd></div><div><dt class="text-xs font-semibold text-gray-600">New ticket</dt><dd class="text-sm text-gray-900">${text(arrival)}</dd></div></dl>
+    <dl class="mt-1 grid gap-2 sm:grid-cols-3"><div><dt class="text-xs font-semibold text-gray-600">Time used</dt><dd class="text-sm text-gray-900">${minutes == null ? '—' : `${text(minutes)} min`}</dd></div><div><dt class="text-xs font-semibold text-gray-600">Work order moves</dt><dd class="text-sm text-gray-900">${text(moves)}</dd></div><div><dt class="text-xs font-semibold text-gray-600">New ticket</dt><dd class="text-sm text-gray-900">${text(arrival)}</dd></div></dl>${assets ? `
+    <h4 class="mt-3 text-xs font-semibold uppercase tracking-wide text-gray-600">Evidence opened</h4>
+    ${opened.length ? `<ul class="mt-1 list-disc pl-5 text-sm text-gray-900">${opened.map((label) => `<li>${text(label)}</li>`).join('')}</ul>` : '<p class="mt-1 text-sm text-gray-500">None recorded.</p>'}` : ''}
     ${work.passwordWritten === true ? '<p class="mt-1 text-sm font-semibold text-amber-900" data-its-prove-password-written>The student wrote a password in a ticket field. It was refused and not saved.</p>' : ''}
     ${work.logTrimmed ? '<p class="mt-1 text-xs text-gray-500">The oldest recorded actions were left out to fit. All the student’s writing is above.</p>' : ''}
     ${itsProveDecisionsHtml(row)}

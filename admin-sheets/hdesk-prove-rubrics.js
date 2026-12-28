@@ -33,10 +33,13 @@
     // Prove mode). shape 'queue' picks the queue package in the course page
     // (itsCleanProveQueueWork) and the queue review panel.
     'lab-its-10-prove-it': {
-      version: 'hdesk-its-10-prove-v1',
+      version: 'hdesk-its-10-prove-v2',
       moduleKey: 'its-10',
       shape: 'queue',
       ticketCount: 6,
+      // Version 2 (2026-12-28): the two optional boxes on each ticket, and
+      // their limits.
+      ticketFields: { ci: 60, finding: 300 },
       technicalPoints: 100,
       competencies: [
         { id: 'triage', label: 'Triage', points: 61 },
@@ -46,7 +49,7 @@
       formative: [{ id: 'efficiency', label: 'Efficiency' }],
       criticalErrorRule: 'A critical error is an automatic zero: the attempt and every competency score 0, and it is returned, never approved.',
       partialCredit: 'Each competency can earn partial credit, justified in the feedback for that competency. Different valid work orders within the same priority bands earn the same credit.',
-      writingAck: 'I have read the student\'s rewritten ticket and every reason they wrote.',
+      writingAck: 'I have read the student’s rewritten ticket, every reason they wrote and every asset finding.',
       facultyFinal: true,
     },
     // Module 3: one ticket on Module 1's form with the student setting Class,
