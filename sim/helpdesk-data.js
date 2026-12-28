@@ -993,6 +993,24 @@ const HD_VM_LABS = {
       { title:'A VDI desktop', text:'A user’s whole Windows desktop runs as a VM on a server (ticket 4-D).' },
       { title:'A cloud VM in Azure', text:'IaaS: the company rents the server and still manages its Windows.' },
     ],
+    // Added 2026-12-28, only with parts=2 (ui/helpdesk.js): Windows Setup, a
+    // feature update and a repair inside the client VM.
+    parts2:{
+      images:[
+        { id:'win11', label:'Windows 11 Enterprise 23H2 (ISO)', kind:'client', minRamGb:4, os:'Windows 11' },
+        { id:'winsrv', label:'Windows Server (ISO)', kind:'server', minRamGb:2, os:'Windows Server' },
+      ],
+      setup:{
+        holdUpdate:'hd-m02-vm', account:'labuser', file:'test-note.txt',
+        storage:{ sizeGb:63.9, freeGb:41 },
+        compat:['TPM 2.0: present · Secure Boot: on · Apps: 3 of 3 supported', 'Processor: supported'],
+        disk:{ number:0, sizeGb:64, volumes:[
+          { label:'EFI System Partition', fs:'FAT32', size:'100 MB', status:'Healthy (EFI System Partition)' },
+          { letter:'C', fs:'NTFS', size:'63.2 GB', status:'Healthy (Boot)' },
+          { label:'Recovery Partition', fs:'NTFS', size:'750 MB', status:'Healthy (Recovery Partition)' },
+        ] },
+      },
+    },
   },
 };
 

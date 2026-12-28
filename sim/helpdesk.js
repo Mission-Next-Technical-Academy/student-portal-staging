@@ -6718,12 +6718,20 @@ VIEWS['helpdesk/disk-management'] = () => {
       const choose = (kind, text) => `<button type="button" class="btn btn-ghost btn-sm" data-hd-volume-${kind} aria-label="${text}: ${hdEsc(what)}" ${locked} onclick="hdDiskChoose(${n},${Number(disk.number)},${index},'${kind}')">${text}…</button>`;
       const actions = !online ? '' : volume.system ? '<span class="muted">System volume</span>'
         : `<select id="${id}" class="select" aria-label="Drive letter for ${hdEsc(what)}" ${locked}>${hdSettingOptions(free, '')}</select> <button type="button" class="btn btn-secondary btn-sm" data-hd-letter-set="${Number(disk.number)}" aria-label="Change Drive Letter and Paths: ${hdEsc(what)}" ${locked} onclick="hdDiskLetterSet(${n},${Number(disk.number)},${index})">${volume.letter ? 'Change Letter' : 'Add Letter'}</button> ${choose('format', 'Format')} ${choose('delete', 'Delete Volume')}`;
-      return `<tr data-hd-volume="${hdEsc(volume.letter || '')}"><td>${hdEsc(volume.label || '')} ${volume.letter ? `(${hdEsc(volume.letter)}:)` : '<span class="muted">(no drive letter)</span>'}</td><td>${hdEsc(volume.fs || 'RAW')}</td><td>${hdEsc(volume.sizeGb || disk.sizeGb || 0)} GB</td><td>${hdEsc(volume.status || 'Healthy')}</td><td>${actions}</td></tr>`;
+      return hdWinVolumeRow(disk, volume, actions);
     }).join('');
-    return `<div data-hd-disk-number="${hdEsc(disk.number)}">${hdSettingCard(`<strong>Disk ${hdEsc(disk.number)}</strong> <span class="muted">${disk.removable ? 'Removable' : 'Basic'} · ${hdEsc(disk.sizeGb || 0)} GB · ${hdEsc(hdDiskStatus(disk))}</span>`, hdTable('data-hd-volumes', ['Volume', 'File System', 'Capacity', 'Status', 'Change Drive Letter and Paths'], rows, 'Unallocated'))}</div>`;
+    return hdWinDiskCard(disk, rows, 'Change Drive Letter and Paths');
   }).join('');
   return hdSettingPage('Disk Management', computer, `<div data-hd-disk-management>${cards}</div>`);
 };
+// One volume row and one disk (also in a practice VM's Disk Management, which
+// only looks; its small partitions carry their own size text).
+function hdWinVolumeRow(disk, volume, actions) {
+  return `<tr data-hd-volume="${hdEsc(volume.letter || '')}"><td>${hdEsc(volume.label || '')} ${volume.letter ? `(${hdEsc(volume.letter)}:)` : '<span class="muted">(no drive letter)</span>'}</td><td>${hdEsc(volume.fs || 'RAW')}</td><td>${hdEsc(volume.size || `${volume.sizeGb || disk.sizeGb || 0} GB`)}</td><td>${hdEsc(volume.status || 'Healthy')}</td><td>${actions}</td></tr>`;
+}
+function hdWinDiskCard(disk, rows, lastColumn) {
+  return `<div data-hd-disk-number="${hdEsc(disk.number)}">${hdSettingCard(`<strong>Disk ${hdEsc(disk.number)}</strong> <span class="muted">${disk.removable ? 'Removable' : 'Basic'} · ${hdEsc(disk.sizeGb || 0)} GB · ${hdEsc(hdDiskStatus(disk))}</span>`, hdTable('data-hd-volumes', ['Volume', 'File System', 'Capacity', 'Status', lastColumn], rows, 'Unallocated'))}</div>`;
+}
 // File Explorer's This PC, on the Windows Desktop, for a PC with drive data.
 function hdWinThisPc(machine) {
   if (!hdDisks(machine).length && !hdNetDrives(machine).length) return '';
@@ -7605,6 +7613,10 @@ function hdWinTempRemove(computerName) {
     if (items.some(item => item.recycleBin)) hdMachineAction(computerName, 'recycle-bin-emptied', 'emptied the Recycle Bin');
   });
 }
+// The drive's card (also in a practice VM's Storage, Module 4).
+function hdWinDriveCard(storage, used, health) {
+  return `<div class="card"><div class="card-header" ${HD_CONSOLE_HEADER}><strong>Local Disk (${hdEsc(storage.drive || 'C:')})</strong><span class="muted" data-hd-free="${hdEsc(storage.freeGb)}">${hdEsc(hdWinRound(storage.freeGb))} GB free of ${hdEsc(storage.sizeGb)} GB</span></div><div class="card-body"><div class="hd-progress"><i style="width:${Math.min(100, Math.max(0, Math.round(used / Number(storage.sizeGb) * 100)))}%"></i></div><p>${hdEsc(used)} GB used</p>${health ? `<p data-hd-drive-health>Drive health: <strong>${hdEsc(health.status || '')}</strong>${health.note ? ` <span class="muted">${hdEsc(health.note)}</span>` : ''}</p>` : ''}</div></div>`;
+}
 VIEWS['helpdesk/settings-storage'] = () => {
   const found = hdWinScreen('settings-storage'); if (!found) return hdMachineMissing('Storage');
   const { computer, machine } = found; const storage = hdWinStorage(machine);
@@ -7622,7 +7634,7 @@ VIEWS['helpdesk/settings-storage'] = () => {
     return `<li data-hd-temp="${hdEsc(item.id)}"><button type="button" class="btn btn-ghost btn-sm" role="checkbox" aria-checked="${on}" ${locked || (Number(item.gb) > 0 ? '' : 'disabled')} onclick="hdWinTempTick(${name},'${hdJsArg(item.id)}')">${on ? '☑' : '☐'} ${hdEsc(item.name)}</button> <span class="muted">${hdEsc(hdWinRound(item.gb))} GB</span>${item.recycleBin ? ' <span class="muted">Files the user deleted. They can still be restored until it is emptied.</span>' : ''}</li>`;
   }).join('');
   return `${hdPageHeader('Storage', `Settings › System › Storage · ${computer.name}`, hdMachineBack(computer))}<div class="hd-settings-view" data-hd-storage>
-    <div class="card"><div class="card-header" ${HD_CONSOLE_HEADER}><strong>Local Disk (${hdEsc(storage.drive || 'C:')})</strong><span class="muted" data-hd-free="${hdEsc(storage.freeGb)}">${hdEsc(hdWinRound(storage.freeGb))} GB free of ${hdEsc(storage.sizeGb)} GB</span></div><div class="card-body"><div class="hd-progress"><i style="width:${Math.min(100, Math.max(0, Math.round(used / Number(storage.sizeGb) * 100)))}%"></i></div><p>${hdEsc(used)} GB used</p>${health ? `<p data-hd-drive-health>Drive health: <strong>${hdEsc(health.status || '')}</strong>${health.note ? ` <span class="muted">${hdEsc(health.note)}</span>` : ''}</p>` : ''}</div></div>
+    ${hdWinDriveCard(storage, used, health)}
     <div class="card"><div class="card-header"><strong>What is using space</strong></div><div class="card-body"><ul class="hd-list">${categories.map(item => `<li>${hdEsc(item.name)} <span class="muted">${hdEsc(hdWinRound(item.gb))} GB</span></li>`).join('')}</ul></div></div>
     ${temp.length ? `<div class="card"><div class="card-header" ${HD_CONSOLE_HEADER}><strong>Temporary files</strong><span class="muted">${hdEsc(tempGb)} GB</span></div><div class="card-body"><ul class="hd-list">${rows}</ul><button type="button" class="btn btn-primary btn-sm" ${locked} data-hd-temp-remove onclick="hdWinTempRemove(${name})">Remove Files</button></div></div>` : ''}
     </div>`;
@@ -7706,10 +7718,14 @@ VIEWS['helpdesk/settings-update'] = () => {
   const history = (Array.isArray(updates.history) ? updates.history : []).filter(item => item && typeof item === 'object');
   const uptime = typeof machine.uptimeDays === 'number' ? (machine.uptimeDays === 0 ? 'Less than a day' : `${machine.uptimeDays} day${machine.uptimeDays === 1 ? '' : 's'}`) : '';
   return `${hdPageHeader('Windows Update', `Settings › Windows Update · ${computer.name}`, hdMachineBack(computer))}<div class="hd-settings-view" data-hd-windows-update>
-    <div class="card"><div class="card-body">${status}<dl class="hd-dl"><dt>Last update installed</dt><dd data-hd-last-installed>${hdEsc(last)}</dd>${uptime ? `<dt>Time since last restart</dt><dd data-hd-uptime>${hdEsc(uptime)}</dd>` : ''}</dl></div></div>
-    <div class="card"><div class="card-header"><strong>Update history</strong></div><div class="table-wrap"><table><thead><tr><th>Update</th><th>Date</th><th>Status</th></tr></thead><tbody>${history.map(item => `<tr><td>${hdEsc(item.name || '')}${item.kb ? ` (${hdEsc(item.kb)})` : ''}</td><td>${hdEsc(item.date || '')}</td><td>${hdEsc(item.status || '')}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">No updates listed.</td></tr>'}</tbody></table></div></div>
+    ${hdWinUpdateCards(status, last, uptime, history)}
     </div>`;
 };
+// The status and history cards (also in a practice VM's Windows Update).
+function hdWinUpdateCards(status, last, uptime, history) {
+  return `<div class="card"><div class="card-body">${status}<dl class="hd-dl"><dt>Last update installed</dt><dd data-hd-last-installed>${hdEsc(last)}</dd>${uptime ? `<dt>Time since last restart</dt><dd data-hd-uptime>${hdEsc(uptime)}</dd>` : ''}</dl></div></div>
+    <div class="card"><div class="card-header"><strong>Update history</strong></div><div class="table-wrap"><table><thead><tr><th>Update</th><th>Date</th><th>Status</th></tr></thead><tbody>${history.map(item => `<tr><td>${hdEsc(item.name || '')}${item.kb ? ` (${hdEsc(item.kb)})` : ''}</td><td>${hdEsc(item.date || '')}</td><td>${hdEsc(item.status || '')}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">No updates listed.</td></tr>'}</tbody></table></div></div>`;
+}
 
 // Settings › Apps › Installed apps, with Uninstall.
 function hdWinUninstall(computerName, appName) {
@@ -8746,8 +8762,12 @@ VIEWS['helpdesk/settings-recovery'] = () => {
     title = 'Startup Settings';
     body = `<p>Press a number to choose from the options below:</p><ol class="hd-list" data-hd-startup-menu>${HD_WIN_STARTUP_OPTIONS.map((label, index) => `<li><button type="button" class="btn btn-secondary btn-sm" ${locked} data-hd-startup-option="${index + 1}" onclick="hdWinStartupOption(${n},${index + 1})">${index + 1}) ${label}</button></li>`).join('')}</ol>`;
   }
-  return `${hdPageHeader('Recovery', `Settings › System › Recovery · ${computer.name}`, hdMachineBack(computer))}<div class="card" data-hd-recovery="${step}"><div class="card-header" ${HD_CONSOLE_HEADER}><strong>${title}</strong>${back}</div><div class="card-body">${body}</div></div>`;
+  return `${hdPageHeader('Recovery', `Settings › System › Recovery · ${computer.name}`, hdMachineBack(computer))}${hdWinRecoveryCard(step, title, back, body)}`;
 };
+// The Recovery card (also in a practice VM's Recovery).
+function hdWinRecoveryCard(step, title, back, body) {
+  return `<div class="card" data-hd-recovery="${step}"><div class="card-header" ${HD_CONSOLE_HEADER}><strong>${title}</strong>${back}</div><div class="card-body">${body}</div></div>`;
+}
 
 // The Windows Desktop: Safe Mode and the signed-in profile.
 function hdWinDesktopNotices(name) {
@@ -9014,6 +9034,15 @@ const HD_VM_INSTALL_MS = 4000;
 const HD_VM_REPLY_MS = 8000;
 const HD_VM_SAVE_DELAY_MS = 600;
 const HD_VM_MAX = 4;
+// The course page refuses a saved summary longer than this.
+const HD_VM_MAX_CHARS = 8192;
+// Windows Setup and repair (added 2026-12-28): the screens Setup goes through
+// in order, then the two waits on an installed VM. Both cleaners keep only these.
+const HD_VM_STAGES = ['boot', 'language', 'edition', 'license', 'type', 'where', 'parts', 'installing', 'region', 'keyboard', 'device', 'account', 'updating', 'repairing'];
+const HD_VM_FIRST_RUN = ['region', 'keyboard', 'device', 'account'];
+const HD_VM_EDITIONS = ['Home', 'Pro', 'Enterprise'];
+const HD_VM_VERSIONS = ['23H2', '24H2'];
+const HD_VM_SEEN = ['about', 'update', 'storage', 'compat', 'files', 'reset', 'diskmgmt'];
 function hdVmLabs() { return typeof HD_VM_LABS === 'undefined' || !HD_VM_LABS ? {} : HD_VM_LABS; }
 // The lab this tab runs: the one whose coaches include the launching coach.
 const HD_VM = (() => {
@@ -9024,6 +9053,8 @@ const HD_VM = (() => {
   if (!coach) { try { const saved = JSON.parse(sessionStorage.getItem('mnt.coach.state') || 'null'); coach = saved && typeof saved.id === 'string' ? saved.id : ''; } catch (_) { coach = ''; } }
   const key = Object.keys(labs).find(name => Array.isArray(labs[name].coaches) && labs[name].coaches.includes(coach));
   if (!key) return null;
+  // parts=2 adds the lab's parts2 (Windows Setup and repair, Module 4).
+  const lab = HD_PARTS.on && labs[key].parts2 ? { ...labs[key], ...labs[key].parts2 } : labs[key];
   // ui/coach.js removes student= once the page loads; a reload finds it here.
   const remembered = 'defender-lab.helpdesk.vm.student';
   let student = '';
@@ -9033,15 +9064,18 @@ const HD_VM = (() => {
     if (student) sessionStorage.setItem(remembered, student);
     else student = (sessionStorage.getItem(remembered) || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
   } catch (_) { /* storage blocked: this load only */ }
-  return { key, lab:labs[key], student };
+  return { key, coach, lab, student };
 })();
 function hdVmKey() { return `defender-lab.helpdesk.vm.v1.${HD_VM.key}.${HD_VM.student || 'anonymous'}`; }
-function hdVmFresh() { return { version:1, lab:HD_VM ? HD_VM.key : '', vms:[], form:null, selected:'', modesViewed:[], cpuSeen:false, taskTab:'processes', savedAt:'' }; }
+function hdVmFresh() { return { version:1, lab:HD_VM ? HD_VM.key : '', vms:[], form:null, selected:'', viewMode:'', modesViewed:[], cpuSeen:false, taskTab:'processes', savedAt:'' }; }
 // The sync status: phase 'asking' until the course page answers (or not);
 // unsynced: the savedAt the server hasn't confirmed; status for the line.
 let hdVmSync = { phase:'asking', status:'', unsynced:'', loadedUnsynced:'', sending:false, timer:0, serverSeen:false, asked:0 };
 let hdVm = null;
 let hdVmConsoleLines = {};
+// The open desktop app and a wrong pick's message (Windows Setup, below).
+let hdVmPane = {};
+let hdVmStop = null;
 function hdVmUnsyncedKey() { return `${hdVmKey()}.unsynced`; }
 
 // The same rules the course page applies (portal/it-support-shared.js
@@ -9049,16 +9083,35 @@ function hdVmUnsyncedKey() { return `${hdVmKey()}.unsynced`; }
 function hdVmCleanVm(vm) {
   if (!vm || typeof vm !== 'object' || typeof vm.name !== 'string' || !/^[A-Za-z0-9-]{1,15}$/.test(vm.name)) return null;
   const int = (value, min, max, fallback) => Number.isInteger(value) && value >= min && value <= max ? value : fallback;
-  const snapshots = Array.isArray(vm.snapshots) ? vm.snapshots.slice(0, 5).filter(item => item && typeof item.name === 'string' && item.name.trim()).map(item => ({ name:item.name.slice(0, 40), shortcut:item.shortcut !== false, at:typeof item.at === 'string' ? item.at.slice(0, 40) : '' })) : [];
+  const snapshots = Array.isArray(vm.snapshots) ? vm.snapshots.slice(0, 5).filter(item => item && typeof item.name === 'string' && item.name.trim()).map(item => ({ name:item.name.slice(0, 40), shortcut:item.shortcut !== false, at:typeof item.at === 'string' ? item.at.slice(0, 40) : '', ...(HD_VM_VERSIONS.includes(item.version) ? { version:item.version } : {}) })) : [];
   const pings = Array.isArray(vm.pings) ? vm.pings.slice(-20).filter(item => item && typeof item.to === 'string').map(item => ({ to:item.to.slice(0, 40), ok:item.ok === true, mode:HD_VM_MODES.includes(item.mode) ? item.mode : '' })) : [];
-  return {
+  const clean = {
     name:vm.name, image:typeof vm.image === 'string' && /^[a-z0-9-]{1,20}$/.test(vm.image) ? vm.image : '',
     memoryGb:int(vm.memoryGb, 1, 64, 1), cores:int(vm.cores, 1, 16, 1), diskGb:int(vm.diskGb, 1, 2048, 64),
     diskType:vm.diskType === 'fixed' ? 'fixed' : 'dynamic', network:HD_VM_MODES.includes(vm.network) ? vm.network : 'NAT',
     state:['Off', 'Installing', 'Running'].includes(vm.state) ? vm.state : 'Off', installed:vm.installed === true,
     installStartedAt:Number.isFinite(vm.installStartedAt) ? vm.installStartedAt : 0, shortcut:vm.shortcut !== false,
     snapshots, pings, restored:int(vm.restored, 0, 99, 0), shortcutDeleted:vm.shortcutDeleted === true,
+    ...hdVmSetupFields(vm),
   };
+  hdVmBackfill(clean);
+  return clean;
+}
+// A client VM installed before Windows Setup was added gets what Setup would
+// have recorded.
+function hdVmBackfill(vm) { if (hdVmSetupOn(vm) && vm.installed && !vm.version) Object.assign(vm, { edition:'Enterprise', version:HD_VM_VERSIONS[0], partitionStyle:'GPT' }); }
+// The Windows Setup and repair fields, each kept only when set.
+function hdVmSetupFields(vm) {
+  const out = {};
+  if (HD_VM_EDITIONS.includes(vm.edition)) out.edition = vm.edition;
+  if (HD_VM_VERSIONS.includes(vm.version)) out.version = vm.version;
+  if (vm.partitionStyle === 'GPT') out.partitionStyle = 'GPT';
+  if (HD_VM_STAGES.includes(vm.setupStage)) out.setupStage = vm.setupStage;
+  if (typeof vm.account === 'string' && /^[A-Za-z0-9-]{1,20}$/.test(vm.account)) out.account = vm.account;
+  ['repairInstalled', 'pxeTried', 'upgradeTried', 'loadDriverSeen'].forEach(key => { if (vm[key] === true) out[key] = true; });
+  const seen = Array.isArray(vm.seen) ? HD_VM_SEEN.filter(item => vm.seen.includes(item)) : [];
+  if (seen.length) out.seen = seen;
+  return out;
 }
 function hdVmCleanForm(form) {
   if (!form || typeof form !== 'object') return null;
@@ -9090,7 +9143,21 @@ function hdVmSummary() {
   if (!HD_VM) return null;
   const state = hdVmState();
   const { taskTab, ...summary } = hdClone(state);
+  // Over the course page's limit: the oldest pings go first.
+  while (JSON.stringify(summary).length > HD_VM_MAX_CHARS) {
+    const most = summary.vms.reduce((found, vm) => (vm.pings.length > (found ? found.pings.length : 0) ? vm : found), null);
+    if (!most) break;
+    hdVmTrimPings(most.pings, most.pings.length - 1);
+  }
   return summary;
+}
+// Drops the oldest pings down to max, but keeps each address's first reply:
+// the lab checks read it.
+function hdVmTrimPings(pings, max) {
+  if (pings.length <= max) return;
+  const replied = new Set();
+  const sticky = pings.map(item => item.ok && !replied.has(item.to) && !!replied.add(item.to));
+  pings.splice(Math.max(sticky.indexOf(false), 0), pings.length - max);
 }
 function hdVmState() {
   if (!HD_VM) return null;
@@ -9207,7 +9274,30 @@ function hdVmAdopt(server) {
   hdVmSync.base = server.savedAt || '';
   hdVmSync.status = 'saved';
 }
-function hdVmRefresh() { if (typeof render === 'function') render(); }
+function hdVmRefresh() {
+  if (typeof render !== 'function') return;
+  // In a Windows Setup lab a redraw (the save reply) keeps the keyboard focus
+  // and a name being typed on a first-run screen.
+  if (!(HD_VM && HD_VM.lab.setup) || typeof document === 'undefined') { render(); return; }
+  const focus = hdVmFocusKey(document.activeElement);
+  const box = () => document.getElementById('hd-vm-device-name') || document.getElementById('hd-vm-account-name');
+  const before = box();
+  const kept = before && { id:before.id, value:before.value };
+  render();
+  const after = kept && box();
+  if (after && after.id === kept.id) after.value = kept.value;
+  const target = focus && document.querySelector && document.querySelector(focus);
+  if (target && target.focus) target.focus();
+}
+// A selector that finds the focused control again after a redraw.
+function hdVmFocusKey(el) {
+  if (!el || !el.getAttribute) return '';
+  if (el.id) return `#${el.id}`;
+  if (el.getAttribute('name') === 'hd-vm-partition') return 'input[name="hd-vm-partition"]:checked';
+  if (el.hasAttribute('data-hd-vm-focus')) return '[data-hd-vm-focus]';
+  const action = el.getAttribute('data-hd-vm-do');
+  return action && /^[a-z0-9 :()-]+$/i.test(action) ? `[data-hd-vm-do="${action}"]` : '';
+}
 function hdVmSaveLine() {
   const line = {
     closed:'Open this lab from the course page to save your VMs. Until then they are kept in this browser only.',
@@ -9297,12 +9387,13 @@ function hdVmCreate() {
   state.form = null;
   hdVmChanged();
 }
-function hdVmSelect(name) { const state = hdVmState(); if (!state || !hdVmByName(name)) return; state.selected = hdVmByName(name).name; hdVmChanged(); }
+// Picking a VM or its network shows its desktop again, so the console is there.
+function hdVmSelect(name) { const state = hdVmState(); if (!state || !hdVmByName(name)) return; state.selected = hdVmByName(name).name; delete hdVmPane[state.selected]; hdVmChanged(); }
 // Settings on a VM that exists: network mode any time; memory and cores
 // while it is off.
 function hdVmSet(name, field, value) {
   const vm = hdVmByName(name); if (!vm) return;
-  if (field === 'network') { if (!HD_VM_MODES.includes(value)) return; vm.network = value; hdVmModeViewed(value); }
+  if (field === 'network') { if (!HD_VM_MODES.includes(value)) return; vm.network = value; delete hdVmPane[vm.name]; hdVmModeViewed(value); }
   else if (field === 'memoryGb' || field === 'cores') {
     if (vm.state !== 'Off') { toast('Power off the VM to change its memory or CPU cores.'); return; }
     const number = Math.round(Number(value));
@@ -9316,19 +9407,45 @@ function hdVmSet(name, field, value) {
 }
 function hdVmStart(name) {
   const vm = hdVmByName(name); if (!vm || vm.state !== 'Off') return;
-  if (!vm.installed) {
-    vm.state = 'Installing'; vm.installStartedAt = hdNowMs();
-    setTimeout(() => { hdVmFinishInstall(vm.name); }, HD_VM_INSTALL_MS);
-  } else vm.state = 'Running';
+  delete hdVmPane[vm.name];
+  if (vm.installed) vm.state = 'Running';
+  else if (hdVmSetupOn(vm)) {
+    // Windows Setup: from the boot menu, or back on the first-run screens.
+    vm.state = 'Running';
+    if (!HD_VM_FIRST_RUN.includes(vm.setupStage)) vm.setupStage = 'boot';
+  } else { delete vm.setupStage; hdVmBusy(vm); }
   hdVmChanged();
+  // The Start button is gone: focus moves to the VM's screen.
+  if (hdVmSetupOn(vm)) hdVmFocusScreen();
 }
-// The simulated install, fast-forwarded to a desktop.
+function hdVmFocusScreen() { if (typeof hdFocusSoon === 'function') hdFocusSoon(['[data-hd-vm-focus]', '[data-hd-vm-apps] button']); }
+// A simulated wait (an install, an update, a repair), fast-forwarded.
+function hdVmBusy(vm, stage) {
+  if (stage) vm.setupStage = stage;
+  vm.state = 'Installing'; vm.installStartedAt = hdNowMs();
+  setTimeout(() => { hdVmFinishInstall(vm.name); }, HD_VM_INSTALL_MS);
+}
+// The end of a wait: a desktop, or after Setup's copy the first-run screens.
 function hdVmFinishInstall(name, quiet) {
   const vm = (hdVm ? hdVm.vms : []).find(item => item.name === name);
   if (!vm || vm.state !== 'Installing') return;
-  vm.state = 'Running'; vm.installed = true;
+  vm.state = 'Running';
+  const stage = vm.setupStage;
+  if (stage === 'installing') vm.setupStage = 'region';
+  else {
+    vm.installed = true; delete vm.setupStage;
+    if (stage === 'updating') vm.version = HD_VM_VERSIONS[1];
+    if (stage === 'repairing') vm.repairInstalled = true;
+    // What the student read before no longer counts: About and the files are
+    // checked again.
+    if (stage === 'updating' || stage === 'repairing') vm.seen = (vm.seen || []).filter(item => item !== 'about' && item !== 'files');
+  }
+  hdVmBackfill(vm);
+  delete hdVmPane[vm.name];
   if (quiet) { hdVmSave(); return; }
   hdVmChanged();
+  // Only when nothing else has focus: a timer must not pull it from a field.
+  if (hdVmSetupOn(vm) && typeof document !== 'undefined' && document.activeElement === document.body) hdVmFocusScreen();
 }
 function hdVmPowerOff(name) { const vm = hdVmByName(name); if (!vm || vm.state !== 'Running') return; vm.state = 'Off'; hdVmChanged(); }
 // The VM whose "Delete?" box is open: the page's own dialog, as for "Keep
@@ -9351,14 +9468,20 @@ function hdVmSnapshot(name, snapshotName) {
   const vm = hdVmByName(name); if (!vm) return;
   const label = String(snapshotName || '').trim().slice(0, 40);
   if (!label) { toast('Type a name for the snapshot.'); return; }
-  if (vm.snapshots.length >= 5) { toast('This VM already has five snapshots. Real snapshots fill the host’s disk too.'); return; }
-  vm.snapshots.push({ name:label, shortcut:vm.shortcut, at:new Date(hdNowMs()).toISOString() });
+  if (vm.snapshots.length >= 5) {
+    // The upgrade lab needs this one snapshot, so it replaces the oldest.
+    if (!(hdVmSetupOn(vm) && label.toLowerCase() === 'before-24h2')) { toast('This VM already has five snapshots. Real snapshots fill the host’s disk too.'); return; }
+    vm.snapshots.shift();
+    toast('The oldest snapshot was removed to make room.');
+  }
+  vm.snapshots.push({ name:label, shortcut:vm.shortcut, at:new Date(hdNowMs()).toISOString(), ...(vm.version ? { version:vm.version } : {}) });
   hdVmChanged();
 }
 function hdVmRestore(name, index) {
   const vm = hdVmByName(name); if (!vm) return;
   const snapshot = vm.snapshots[Number(index)]; if (!snapshot) return;
   vm.shortcut = snapshot.shortcut;
+  if (snapshot.version) vm.version = snapshot.version;
   vm.restored = Math.min((vm.restored || 0) + 1, 99);
   hdVmChanged();
 }
@@ -9382,10 +9505,10 @@ function hdVmAddress(vm) {
 // Who a guest can reach: another running guest on the same mode, except NAT
 // (each NAT guest sits behind its own router, so guests never meet there).
 function hdVmReaches(from, address) {
-  if (!from || from.state !== 'Running') return false;
+  if (!from || from.state !== 'Running' || from.setupStage) return false;
   if (address === hdVmAddress(from)) return true;
   if (from.network === 'NAT') return false;
-  return hdVmState().vms.some(vm => vm !== from && vm.state === 'Running' && vm.network === from.network && hdVmAddress(vm) === address);
+  return hdVmState().vms.some(vm => vm !== from && vm.state === 'Running' && !vm.setupStage && vm.network === from.network && hdVmAddress(vm) === address);
 }
 function hdVmCommand(name, command) {
   const vm = hdVmByName(name); if (!vm) return '';
@@ -9400,13 +9523,8 @@ function hdVmCommand(name, command) {
     const ok = hdVmReaches(vm, target);
     output = hdPingText(target, ok ? [] : null);
     vm.pings.push({ to:target.slice(0, 40), ok, mode:vm.network });
-    // Still 20 at most (the course page keeps 20), but each address's first
-    // reply stays: the lab checks read it, so later pings never trim it away.
-    if (vm.pings.length > 20) {
-      const replied = new Set();
-      const sticky = vm.pings.map(item => item.ok && !replied.has(item.to) && !!replied.add(item.to));
-      vm.pings.splice(Math.max(sticky.indexOf(false), 0), vm.pings.length - 20);
-    }
+    // Still 20 at most (the course page keeps 20).
+    hdVmTrimPings(vm.pings, 20);
     hdVmSave();
   } else if (/^ipconfig$/i.test(text)) output = `Ethernet adapter Ethernet:\n\n   IPv4 Address. . . . . . . . . . . : ${hdVmAddress(vm)}\n   Subnet Mask . . . . . . . . . . . : 255.255.255.0`;
   else if (/^hostname$/i.test(text)) output = vm.name;
@@ -9477,14 +9595,161 @@ function hdVmScreen(vm) {
   if (vm.state === 'Off') return `<div class="hd-windows-screen" data-hd-vm-screen="off"><div class="hd-window-body"><p class="muted">${hdEsc(vm.name)} is powered off.</p></div></div>`;
   if (vm.state === 'Installing') {
     const pct = Math.min(99, Math.round(((hdNowMs() - vm.installStartedAt) / HD_VM_INSTALL_MS) * 100));
-    return `<div class="hd-windows-screen" data-hd-vm-screen="installing"><div class="hd-window-body"><strong>Installing ${hdEsc(image.os || image.label || 'the guest OS')}…</strong><div class="hd-progress"><i style="width:${Math.max(pct, 5)}%"></i></div><p class="muted">Fast-forwarded: a real install takes 20 to 40 minutes.</p></div></div>`;
+    const wait = { installing:'Installing Windows', updating:`Installing Windows 11, version ${HD_VM_VERSIONS[1]}`, repairing:`Reinstalling Windows 11, version ${vm.version || ''}` }[vm.setupStage] || `Installing ${image.os || image.label || 'the guest OS'}`;
+    return `<div class="hd-windows-screen" data-hd-vm-screen="installing"><div class="hd-window-body"><strong>${hdEsc(wait)}…</strong><div class="hd-progress"><i style="width:${Math.max(pct, 5)}%"></i></div><p class="muted">Fast-forwarded: a real install takes 20 to 40 minutes.</p></div></div>`;
   }
+  const setup = hdVmSetupOn(vm);
+  if (setup && vm.setupStage) return hdVmSetupScreen(vm);
+  if (setup && vm.installed && hdVmPane[vm.name]) return hdVmAppScreen(vm);
   const lines = (hdVmConsoleLines[vm.name] || []).map(row => `<pre class="${row.type}">${hdEsc(row.text)}</pre>`).join('');
   const shortcut = vm.shortcut ? `<div data-hd-vm-shortcut="present">📄 ${hdEsc((HD_VM.lab.shortcut) || 'Shortcut')} <button type="button" class="btn btn-ghost btn-sm" onclick="hdVmDeleteShortcut('${name}')">Delete</button></div>` : '<div data-hd-vm-shortcut="gone" class="muted">The desktop shortcut is gone.</div>';
   const server = image.kind === 'server' ? `<div class="card" data-hd-vm-server-manager><div class="card-header"><strong>Server Manager</strong><span class="muted">${hdEsc(vm.name)} · Local Server</span></div><div class="card-body"><p class="muted">Roles and features: none yet. You’ll work in Server Manager in a later module.</p></div></div>` : '';
-  return `<div class="hd-windows-screen" data-hd-vm-screen="running"><div class="hd-window-bar"><span>${hdEsc(vm.name)} · ${hdEsc(image.os || image.label || '')} · ${hdEsc(vm.network)} · ${hdEsc(hdVmAddress(vm))}</span><span>Running</span></div><div class="hd-window-body">${shortcut}${server}
+  return `<div class="hd-windows-screen" data-hd-vm-screen="running"><div class="hd-window-bar"><span>${hdEsc(vm.name)} · ${hdEsc(image.os || image.label || '')} · ${hdEsc(vm.network)} · ${hdEsc(hdVmAddress(vm))}</span><span>Running</span></div><div class="hd-window-body">${setup && vm.installed ? hdVmAppBar(vm) : ''}${setup && vm.repairInstalled && !(vm.seen || []).includes('files') ? '<div class="callout info" role="status" data-hd-vm-repaired>Repair finished. Open Documents to check that your file is still there.</div>' : ''}${hdVmStopHtml(vm)}${shortcut}${server}
     <div class="hd-terminal"><div class="hd-terminal-title">Command Prompt · ${hdEsc(vm.name)}</div><div class="hd-terminal-output" data-hd-vm-console="${hdEsc(vm.name)}">${lines}</div><form onsubmit="hdVmRunConsole(event,'${name}')" class="hd-terminal-input"><span>C:\\&gt;</span><input id="hd-vm-console-input" autocomplete="off" spellcheck="false" placeholder="ping 10.0.5.10" aria-label="Command for ${hdEsc(vm.name)}"><button>Run</button></form></div>
   </div></div>`;
+}
+/* Windows Setup, upgrade and repair inside a client VM (added 2026-12-28).
+ * On only when the lab's data has `setup` (HD_VM_LABS parts2, a launch with
+ * parts=2). vm.setupStage is Setup's screen; '' is a desktop. The open app
+ * (hdVmPane) and a wrong pick's message (hdVmStop) are this tab's memory,
+ * never saved. Nothing here touches a ticket's computer. */
+function hdVmSetupOn(vm) { return !!(HD_VM && HD_VM.lab.setup && (hdVmImage(vm.image) || {}).kind === 'client'); }
+function hdVmSee(vm, key) { if (!(vm.seen || []).includes(key)) vm.seen = HD_VM_SEEN.filter(item => item === key || (vm.seen || []).includes(item)); }
+function hdVmStopHtml(vm) { return hdVmStop && hdVmStop.name === vm.name ? `<div class="callout warning" role="alert" data-hd-vm-stop>${hdEsc(hdVmStop.text)}</div>` : ''; }
+function hdVmButton(name, action, label, value, kind) {
+  return `<button type="button" class="btn ${kind || 'btn-secondary'} btn-sm" data-hd-vm-do="${action}${value ? `:${hdEsc(value)}` : ''}" onclick="hdVmDo('${hdJsArg(name)}','${action}','${hdJsArg(value || '')}')">${hdEsc(label)}</button>`;
+}
+function hdVmWindow(vm, attribute, bar, title, body) {
+  return `<div class="hd-windows-screen" data-hd-vm-screen="${attribute}"><div class="hd-window-bar"><span>${hdEsc(vm.name)} · ${hdEsc(bar)}</span><span>Running</span></div><div class="hd-window-body">${hdVmStopHtml(vm)}<h3 tabindex="-1" data-hd-vm-focus>${hdEsc(title)}</h3>${body}</div></div>`;
+}
+const hdVmRow = (...buttons) => `<p style="display:flex;gap:6px;flex-wrap:wrap">${buttons.join('')}</p>`;
+// Every click on a Setup screen or a desktop app. A wrong pick only explains.
+function hdVmDo(name, action, value) {
+  const vm = hdVmByName(name); if (!vm || !hdVmSetupOn(vm) || vm.state !== 'Running') return;
+  const setup = HD_VM.lab.setup;
+  const at = vm.setupStage || '';
+  const stop = text => { hdVmStop = { name:vm.name, text }; };
+  const go = stage => { vm.setupStage = stage; delete hdVmPane[vm.name]; };
+  const open = (app, extra) => { hdVmPane[vm.name] = { app, ...extra }; };
+  const typed = id => { const input = document.getElementById(id); return input ? String(input.value || '').trim() : ''; };
+  hdVmStop = null;
+  if (at) {
+    if (at === 'boot') {
+      if (action === 'pxe') vm.pxeTried = true;
+      else if (action === 'hard-disk') stop('The disk is empty, so nothing on it can start. Pick Virtual DVD (ISO).');
+      else if (action === 'iso') { if (vm.pxeTried) go('language'); else stop('Pick Network (PXE) first and read the message.'); }
+    } else if (at === 'language' && action === 'install-now') go('edition');
+    else if (at === 'edition' && action === 'edition') {
+      if (value === 'Enterprise') { vm.edition = value; go('license'); }
+      else stop('Northstar’s PCs run Enterprise. Home cannot join the company’s domain.');
+    } else if (at === 'license' && action === 'accept') go('type');
+    else if (at === 'type') {
+      if (action === 'upgrade') vm.upgradeTried = true;
+      else if (action === 'custom') { if (vm.upgradeTried) go('where'); else stop('Click Upgrade first and read the message.'); }
+    } else if (at === 'where' || at === 'parts') {
+      const pane = hdVmPane[vm.name] || {};
+      if (action === 'load-driver') open('driver', { part:pane.part });
+      else if (action === 'driver-cancel') { vm.loadDriverSeen = true; open('', { part:pane.part }); }
+      else if (at === 'where' && action === 'new') open('new');
+      else if (at === 'where' && action === 'apply') go('parts');
+      else if (at === 'parts' && action === 'select') open('', { part:value });
+      else if (at === 'parts' && (action === 'delete' || action === 'format' || (action === 'next' && pane.part !== 'Primary'))) stop('Setup formats the partition for you. Select Primary and click Next.');
+      else if (at === 'parts' && action === 'next') {
+        if (!vm.loadDriverSeen) stop('Click Load driver first, read what it asks for, then click Cancel.');
+        else { vm.partitionStyle = 'GPT'; delete hdVmPane[vm.name]; hdVmBusy(vm, 'installing'); }
+      }
+    } else if (at === 'region' && action === 'yes') go('keyboard');
+    else if (at === 'keyboard' && action === 'yes') go('device');
+    else if (at === 'device' && action === 'name') {
+      if (typed('hd-vm-device-name').toLowerCase() === vm.name.toLowerCase()) go('account');
+      else stop(`This lab names the PC ${vm.name}.`);
+    } else if (at === 'account' && action === 'account') {
+      if (typed('hd-vm-account-name').toLowerCase() === setup.account) {
+        Object.assign(vm, { account:setup.account, installed:true, version:HD_VM_VERSIONS[0] });
+        delete vm.setupStage; delete hdVmPane[vm.name];
+      } else stop(`This lab uses the local account ${setup.account}.`);
+    }
+  } else if (vm.installed) {
+    if (action === 'desktop') delete hdVmPane[vm.name];
+    else if (['about', 'update', 'storage', 'compat', 'files'].includes(action)) { open(action); hdVmSee(vm, action); }
+    else if (['recovery', 'diskmgmt'].includes(action)) open(action);
+    else if (action === 'install-update' && vm.version === HD_VM_VERSIONS[0]) {
+      if (HD_VM.coach === setup.holdUpdate) stop('Leave it for now. Lab 4.19 takes a snapshot first.');
+      else if (!vm.snapshots.some(item => item.name.toLowerCase() === 'before-24h2')) stop('Take the snapshot first. It is your way back.');
+      else hdVmBusy(vm, 'updating');
+    } else if (action === 'reset') open('reset');
+    else if (action === 'reset-choice') open('reset-how');
+    else if (action === 'reset-go') stop('Stop. Reset is a Tier 2 decision. Click Cancel.');
+    else if (action === 'reset-cancel') { if ((hdVmPane[vm.name] || {}).app === 'reset-how') hdVmSee(vm, 'reset'); open('recovery'); }
+    else if (action === 'reinstall') hdVmBusy(vm, 'repairing');
+    else if (action === 'disk-menu') open('diskmgmt', { menu:true });
+    else if (action === 'disk-general') open('disk-properties', { tab:'general' });
+    else if (action === 'disk-volumes') { open('disk-properties', { tab:'volumes' }); hdVmSee(vm, 'diskmgmt'); }
+    else if (action === 'delete-volume') stop('This step only looks. Close the menu.');
+  }
+  hdVmChanged();
+  // Arrow keys stay on the partition list; a desktop has no heading to focus.
+  if (typeof hdFocusSoon === 'function') hdFocusSoon(action === 'select' ? 'input[name="hd-vm-partition"]:checked' : ['[data-hd-vm-focus]', '[data-hd-vm-apps] button']);
+}
+function hdVmSetupScreen(vm) {
+  const name = vm.name; const setup = HD_VM.lab.setup; const pane = hdVmPane[name] || {};
+  const button = (action, label, value, kind) => hdVmButton(name, action, label, value, kind);
+  const screen = (title, body) => hdVmWindow(vm, vm.setupStage, HD_VM_FIRST_RUN.includes(vm.setupStage) ? 'Windows 11' : vm.setupStage === 'boot' ? 'Boot Menu' : 'Windows Setup', title, body);
+  const note = text => `<div class="callout info" role="status">${hdEsc(text)}</div>`;
+  if (vm.setupStage === 'boot') return screen('Select a boot device', `${vm.pxeTried ? note('No boot server answered. Network boot needs a deployment server on this network.') : ''}${hdVmRow(button('pxe', 'Network (PXE)'), button('iso', 'Virtual DVD (ISO)'), button('hard-disk', 'Hard disk'))}`);
+  if (vm.setupStage === 'language') return screen('Windows 11 Setup', `<dl class="hd-dl"><dt>Language to install</dt><dd>English (United States)</dd><dt>Keyboard</dt><dd>US</dd></dl>${hdVmRow(button('install-now', 'Install now', '', 'btn-primary'))}`);
+  if (vm.setupStage === 'edition') return screen('Select the operating system you want to install', hdVmRow(...HD_VM_EDITIONS.map(edition => button('edition', `Windows 11 ${edition}`, edition))));
+  if (vm.setupStage === 'license') return screen('Applicable notices and license terms', `<p class="muted">Microsoft Software License Terms (training copy).</p>${hdVmRow(button('accept', 'I accept the license terms', '', 'btn-primary'))}`);
+  if (vm.setupStage === 'type') return screen('Which type of installation do you want?', `${vm.upgradeTried ? note('Upgrade is available only when a supported version of Windows is already running.') : ''}${hdVmRow(button('upgrade', 'Upgrade'), button('custom', 'Custom: Install Windows only'))}`);
+  if (vm.setupStage === 'where' || vm.setupStage === 'parts') {
+    const driver = pane.app === 'driver' ? `<div class="callout info" data-hd-vm-driver><p><strong>Load driver.</strong> Browse to the storage maker’s driver (.inf file), for example on a USB drive. Setup needs it only when it cannot see a disk.</p>${button('driver-cancel', 'Cancel')}</div>` : '';
+    if (vm.setupStage === 'where') {
+      const create = pane.app === 'new' ? `<div data-hd-vm-new-partition><label>Size (MB) <input class="input" value="${vm.diskGb * 1024}" readonly></label> ${button('apply', 'Apply', '', 'btn-primary')}</div>` : '';
+      return screen('Where do you want to install Windows?', `<ul class="hd-list" style="list-style:none;padding-left:0"><li><label style="display:flex;gap:6px;align-items:center;min-height:24px"><input type="radio" name="hd-vm-unallocated" checked> Drive 0 Unallocated Space · ${hdEsc(vm.diskGb)} GB</label></li></ul>${hdVmRow(button('load-driver', 'Load driver'), button('new', 'New'))}${driver}${create}`);
+    }
+    const rows = [['System', '100 MB'], ['MSR', '16 MB'], ['Primary', `${(vm.diskGb - 0.1).toFixed(1)} GB`]].map(([label, size]) => `<li><label style="display:flex;gap:6px;align-items:center;min-height:24px"><input type="radio" name="hd-vm-partition" ${pane.part === label ? 'checked' : ''} onchange="hdVmDo('${hdJsArg(name)}','select','${label}')"> Drive 0 Partition: ${label} (${size})</label></li>`).join('');
+    return screen('Where do you want to install Windows?', `<ul class="hd-list" data-hd-vm-partitions style="list-style:none;padding-left:0">${rows}</ul>${hdVmRow(button('load-driver', 'Load driver'), button('delete', 'Delete'), button('format', 'Format'), button('next', 'Next', '', 'btn-primary'))}${driver}`);
+  }
+  if (vm.setupStage === 'region') return screen('Is this the right country or region?', `<p>United States</p>${hdVmRow(button('yes', 'Yes', '', 'btn-primary'))}`);
+  if (vm.setupStage === 'keyboard') return screen('Is this the right keyboard layout?', `<p>US</p>${hdVmRow(button('yes', 'Yes', '', 'btn-primary'))}`);
+  const field = (id, label, action) => `<form onsubmit="event.preventDefault();hdVmDo('${hdJsArg(name)}','${action}','')" style="display:flex;gap:6px;flex-wrap:wrap;align-items:end"><label>${label} <input class="input" id="${id}" maxlength="20" autocomplete="off" spellcheck="false"></label><button class="btn btn-primary btn-sm" data-hd-vm-do="${action}">Next</button></form>`;
+  if (vm.setupStage === 'device') return screen('Name your device', field('hd-vm-device-name', 'Device name', 'name'));
+  return screen('Who’s going to use this device?', `${field('hd-vm-account-name', 'Local account name', 'account')}<p class="muted">The simulator sets the password for ${hdEsc(setup.account)}.</p>`);
+}
+function hdVmAppBar(vm) {
+  return `<div data-hd-vm-apps style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${[['about', 'Settings › System › About'], ['storage', 'Settings › System › Storage'], ['recovery', 'Settings › System › Recovery'], ['update', 'Windows Update'], ['diskmgmt', 'Disk Management'], ['compat', 'Compatibility'], ['files', 'Documents']].map(([app, label]) => hdVmButton(vm.name, app, label)).join('')}</div>`;
+}
+function hdVmAppScreen(vm) {
+  const name = vm.name; const setup = HD_VM.lab.setup; const pane = hdVmPane[name];
+  const button = (action, label, value, kind) => hdVmButton(name, action, label, value, kind);
+  const app = (title, body) => hdVmWindow(vm, `app-${pane.app}`, `Windows 11 ${vm.edition || ''}`, title, `${body}${hdVmRow(button('desktop', '← Desktop', '', 'btn-ghost'))}`);
+  if (pane.app === 'about') return app('Settings › System › About', hdWinAboutCard('', [['Device name', name], ['Edition', `Windows 11 ${vm.edition || 'Enterprise'}`], ['Version', vm.version || HD_VM_VERSIONS[0]]], ''));
+  if (pane.app === 'storage') {
+    const storage = setup.storage;
+    return app('Settings › System › Storage', hdWinDriveCard(storage, hdWinRound(storage.sizeGb - storage.freeGb), null));
+  }
+  if (pane.app === 'update') {
+    const done = vm.version === HD_VM_VERSIONS[1];
+    const status = done ? '<div class="callout info" data-hd-update-status="current"><strong>You’re up to date</strong></div>'
+      : `<div class="callout info" data-hd-update-status="pending"><strong>Windows 11, version ${HD_VM_VERSIONS[1]} is available</strong><p>${button('install-update', 'Download and install', '', 'btn-primary')}</p></div>`;
+    return app('Windows Update', hdWinUpdateCards(status, done ? 'Today' : 'Unknown', '', done ? [{ name:`Windows 11, version ${HD_VM_VERSIONS[1]}`, date:'Today', status:'Successfully installed' }] : []));
+  }
+  if (pane.app === 'compat') return app('Compatibility', `<div class="card" data-hd-vm-compat><div class="card-body">${setup.compat.map(line => `<p>${hdEsc(line)}</p>`).join('')}</div></div>`);
+  if (pane.app === 'files') return app('Documents', `<ul class="hd-list" data-hd-vm-files><li>📄 ${hdEsc(setup.file)}</li></ul>`);
+  if (pane.app === 'recovery') {
+    const item = (label, note, control) => `<li><strong>${label}</strong> <span class="muted">${note}</span> ${control}</li>`;
+    return app('Settings › System › Recovery', hdWinRecoveryCard('recovery', 'Recovery options', '', `<ul class="hd-list">${item('Fix problems using Windows Update', 'Reinstalls this version of Windows and keeps your apps, files and settings.', button('reinstall', 'Reinstall now'))}${item('Reset this PC', 'Choose to keep or remove your personal files, then reinstall Windows.', button('reset', 'Reset this PC'))}${item('Advanced startup', 'Restart from a device or disc, or change startup settings. Not used in this lab.', '<button type="button" class="btn btn-secondary btn-sm" disabled>Restart now</button>')}</ul>`));
+  }
+  if (pane.app === 'reset') return app('Reset this PC: Choose an option', '<p class="muted">Nothing changes yet. Pick one to see the next screen.</p>' + hdVmRow(button('reset-choice', 'Keep my files'), button('reset-choice', 'Remove everything'), button('reset-cancel', 'Cancel', '', 'btn-ghost')));
+  if (pane.app === 'reset-how') return app('Reset this PC: How would you like to reinstall Windows?', hdVmRow(button('reset-go', 'Cloud download'), button('reset-go', 'Local reinstall'), button('reset-cancel', 'Cancel', '', 'btn-ghost')));
+  if (pane.app === 'disk-properties') {
+    const volumes = pane.tab === 'volumes';
+    return app(`Disk ${setup.disk.number} Properties`, `${hdVmRow(button('disk-general', 'General', '', volumes ? 'btn-secondary' : 'btn-primary'), button('disk-volumes', 'Volumes', '', volumes ? 'btn-primary' : 'btn-secondary'))}${volumes ? `<dl class="hd-dl" data-hd-vm-disk-style><dt>Disk</dt><dd>Disk ${setup.disk.number}</dd><dt>Status</dt><dd>Online</dd><dt>Capacity</dt><dd>${setup.disk.sizeGb} GB</dd></dl><p>Partition style: GUID Partition Table (GPT)</p>` : '<p>Basic disk, simulated.</p>'}${hdVmRow(button('diskmgmt', 'Close'))}`);
+  }
+  // Disk Management, read-only here. Disk 0's menu opens by click or right-click.
+  const rows = setup.disk.volumes.map(volume => hdWinVolumeRow(setup.disk, volume, button('delete-volume', 'Delete Volume…', volume.label || volume.letter, 'btn-ghost'))).join('');
+  const menu = pane.menu ? hdVmRow(button('disk-general', 'Properties')) : '';
+  return app('Disk Management', `<div data-hd-disk-management oncontextmenu="event.preventDefault();hdVmDo('${hdJsArg(name)}','disk-menu','')">${hdVmRow(button('disk-menu', `Disk ${setup.disk.number} ▾`))}${menu}${hdWinDiskCard(setup.disk, rows, 'Actions')}</div>`);
 }
 function hdVmDetail(vm) {
   const image = hdVmImage(vm.image) || {};
@@ -9538,7 +9803,7 @@ function hdVmDashboardCard() {
 window.hdVmNew=hdVmNew; window.hdVmCancelNew=hdVmCancelNew; window.hdVmFormSet=hdVmFormSet; window.hdVmViewMode=hdVmViewMode; window.hdVmCreate=hdVmCreate;
 window.hdVmSelect=hdVmSelect; window.hdVmSet=hdVmSet; window.hdVmStart=hdVmStart; window.hdVmPowerOff=hdVmPowerOff; window.hdVmDelete=hdVmDelete; window.hdVmDeleteCancel=hdVmDeleteCancel;
 window.hdVmSnapshot=hdVmSnapshot; window.hdVmRestore=hdVmRestore; window.hdVmDeleteShortcut=hdVmDeleteShortcut; window.hdVmRunConsole=hdVmRunConsole; window.hdVmTaskTab=hdVmTaskTab;
-window.hdVmState=hdVmState; window.hdVmByName=hdVmByName; window.hdVmSummary=hdVmSummary; window.hdVmAddress=hdVmAddress;
+window.hdVmState=hdVmState; window.hdVmByName=hdVmByName; window.hdVmSummary=hdVmSummary; window.hdVmAddress=hdVmAddress; window.hdVmDo=hdVmDo;
 if (HD_VM) hdVmAskServer();
 
 /* ---------- HD-2101 Practice scenario: runtime ---------- */
@@ -10978,8 +11243,12 @@ VIEWS['helpdesk/settings-about'] = () => {
   }
   const restart = domain.pendingRestart ? `<div class="callout warning" data-hd-join-restart><p>You must restart your computer to apply these changes.</p><button type="button" class="btn btn-primary btn-sm" ${locked} onclick="hdJoinRestart(${n})">Restart Now</button></div>` : '';
   const change = domain.joined ? '' : `<button type="button" class="btn btn-secondary btn-sm" data-hd-join-change ${locked} onclick="hdJoinStart(${n})">Domain or Workgroup › Change</button>`;
-  return `${hdPageHeader('Settings', `${computer.name} · System › About`, hdMachineBack(computer))}<div class="card" data-hd-about data-hd-joined="${domain.joined ? 'yes' : 'no'}"><div class="card-header"><strong>Device specifications</strong></div><div class="card-body"><dl class="hd-dl">${rows.map(([k, v]) => `<dt>${hdEsc(k)}</dt><dd data-hd-about-prop="${hdEsc(k)}">${hdEsc(v)}</dd>`).join('')}</dl>${change}</div></div>${panel}${restart}`;
+  return `${hdPageHeader('Settings', `${computer.name} · System › About`, hdMachineBack(computer))}${hdWinAboutCard(`data-hd-joined="${domain.joined ? 'yes' : 'no'}"`, rows, change)}${panel}${restart}`;
 };
+// The "Device specifications" card (also in a practice VM's About).
+function hdWinAboutCard(attributes, rows, extra) {
+  return `<div class="card" data-hd-about ${attributes}><div class="card-header"><strong>Device specifications</strong></div><div class="card-body"><dl class="hd-dl">${rows.map(([k, v]) => `<dt>${hdEsc(k)}</dt><dd data-hd-about-prop="${hdEsc(k)}">${hdEsc(v)}</dd>`).join('')}</dl>${extra}</div></div>`;
+}
 window.hdJoinStart = hdJoinStart; window.hdJoinCancel = hdJoinCancel; window.hdJoinDomain = hdJoinDomain; window.hdJoinAccount = hdJoinAccount; window.hdJoinOu = hdJoinOu; window.hdJoinRestart = hdJoinRestart;
 window.hdClosetOpen = hdClosetOpen;
 // Add-Computer, on a computer with a domain block; null otherwise.

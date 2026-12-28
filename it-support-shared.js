@@ -779,6 +779,25 @@ function itsCleanCoachWork(input, coachId) {
 const ITS_VM_COACHES = ['hd-m02-vm', 'hd-m02-server'];
 const ITS_VM_MODES = ['NAT', 'Bridged', 'Internal', 'Host-only'];
 const ITS_VM_MAX_CHARS = 8192;
+// Windows Setup and repair inside a client VM (added 2026-12-28): the same
+// values the simulator keeps (ui/helpdesk.js hdVmSetupFields).
+const ITS_VM_STAGES = ['boot', 'language', 'edition', 'license', 'type', 'where', 'parts', 'installing', 'region', 'keyboard', 'device', 'account', 'updating', 'repairing'];
+const ITS_VM_EDITIONS = ['Home', 'Pro', 'Enterprise'];
+const ITS_VM_VERSIONS = ['23H2', '24H2'];
+const ITS_VM_SEEN = ['about', 'update', 'storage', 'compat', 'files', 'reset', 'diskmgmt'];
+// Each field only when set, so a VM from before them is stored unchanged.
+function itsVmSetupFields(vm) {
+  const out = {};
+  if (ITS_VM_EDITIONS.includes(vm.edition)) out.edition = vm.edition;
+  if (ITS_VM_VERSIONS.includes(vm.version)) out.version = vm.version;
+  if (vm.partitionStyle === 'GPT') out.partitionStyle = 'GPT';
+  if (ITS_VM_STAGES.includes(vm.setupStage)) out.setupStage = vm.setupStage;
+  if (typeof vm.account === 'string' && /^[A-Za-z0-9-]{1,20}$/.test(vm.account)) out.account = vm.account;
+  ['repairInstalled', 'pxeTried', 'upgradeTried', 'loadDriverSeen'].forEach((key) => { if (vm[key] === true) out[key] = true; });
+  const seen = Array.isArray(vm.seen) ? ITS_VM_SEEN.filter((item) => vm.seen.includes(item)) : [];
+  if (seen.length) out.seen = seen;
+  return out;
+}
 function itsCleanVmState(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input) || input.version !== 1 || !Array.isArray(input.vms) || input.vms.length > 4) return null;
   let size = 0;
@@ -799,10 +818,11 @@ function itsCleanVmState(input) {
       state: ['Off', 'Installing', 'Running'].includes(vm.state) ? vm.state : 'Off', installed: vm.installed === true,
       installStartedAt: Number.isFinite(vm.installStartedAt) ? vm.installStartedAt : 0, shortcut: vm.shortcut !== false,
       snapshots: Array.isArray(vm.snapshots) ? vm.snapshots.slice(0, 5).filter((item) => item && typeof item.name === 'string' && item.name.trim())
-        .map((item) => ({ name: text(item.name, 40), shortcut: item.shortcut !== false, at: text(item.at, 40) })) : [],
+        .map((item) => ({ name: text(item.name, 40), shortcut: item.shortcut !== false, at: text(item.at, 40), ...(ITS_VM_VERSIONS.includes(item.version) ? { version: item.version } : {}) })) : [],
       pings: Array.isArray(vm.pings) ? vm.pings.slice(-20).filter((item) => item && typeof item.to === 'string')
         .map((item) => ({ to: text(item.to, 40), ok: item.ok === true, mode: mode(item.mode) })) : [],
       restored: int(vm.restored, 0, 99, 0), shortcutDeleted: vm.shortcutDeleted === true,
+      ...itsVmSetupFields(vm),
     });
   }
   const form = input.form && typeof input.form === 'object' && !Array.isArray(input.form) ? {

@@ -392,6 +392,74 @@
   hd2ForgetStale('hd-m02', 'its-02-guided');
   hd2ForgetStale('hd-m02-server', 'its-02-server');
 
+  // Module 4 parts=2 (2026-12-28): Windows Setup in Lab 4.9, a feature update
+  // and a repair in Lab 4.10. Without it both labs are as before.
+  const HD2_PARTS = typeof HD_PARTS !== 'undefined' && HD_PARTS.on;
+  // The screen Setup has reached; an installed VM is past all of them.
+  const HD2_SETUP = ['boot', 'language', 'edition', 'license', 'type', 'where', 'parts', 'installing', 'region'];
+  const hd2Past = (vm, stage) => Boolean(vm) && (vm.installed || HD2_SETUP.indexOf(vm.setupStage) >= HD2_SETUP.indexOf(stage)
+    || ['keyboard', 'device', 'account'].includes(vm.setupStage));
+  const hd2Seen = (vm, ...keys) => Boolean(vm) && keys.every((key) => (vm.seen || []).includes(key));
+  const hd2Desktop = (vm) => Boolean(vm && vm.installed) && vm.state === 'Running' && !vm.setupStage;
+  const hd2W11 = () => hd2Vm('NS-TEST-W11');
+  // The settings Lab 4.9 asks for.
+  const hd2Settings = (vm) => Boolean(vm) && vm.image === 'win11' && vm.memoryGb === 4 && vm.cores === 2 && vm.diskGb === 64 && vm.diskType === 'dynamic' && vm.network === 'NAT';
+  const hd2VmStep = (title, instruction, why, success, waitLabel, check) => ({ route: '#/helpdesk/vm-manager', target: '[data-hd-vm-screen]', title, instruction, body: `Why: ${why} Success looks like: ${success}`, waitLabel: `Next Step: ${waitLabel}`, check });
+  const HD2_SETUP_STEPS = !HD2_PARTS ? [] : [
+    hd2VmStep('Boot: Network, Then the ISO',
+      'Click <strong>Start</strong> on NS-TEST-W11. In the boot menu, pick <strong>Network (PXE)</strong>. Read the message. Then pick <strong>Virtual DVD (ISO)</strong>.',
+      'A PC must boot from something that holds the installer. Network boot needs a deployment server, and this lab has none.',
+      '“No boot server answered”, then the Windows Setup screen.', 'Windows Setup Open',
+      () => { const vm = hd2W11(); return Boolean(vm) && (vm.installed || (vm.pxeTried === true && hd2Past(vm, 'language'))); }),
+    hd2VmStep('Edition and License',
+      'Keep English (United States) and the US keyboard. Click <strong>Install now</strong>. Pick <strong>Windows 11 Enterprise</strong> and accept the license terms.',
+      'Northstar’s PCs run Enterprise. The edition decides what the PC can do at work (Module 5).',
+      'Setup asks which type of installation you want.', 'License Accepted',
+      () => hd2Past(hd2W11(), 'type')),
+    hd2VmStep('Upgrade or Clean Install',
+      'Click <strong>Upgrade</strong> and read the message. Then click <strong>Custom: Install Windows only</strong>.',
+      'An upgrade needs a Windows that is already running. A new, empty disk can only take a clean install.',
+      '“Where do you want to install Windows?”', 'Custom Install Chosen',
+      () => { const vm = hd2W11(); return Boolean(vm) && (vm.installed || (vm.upgradeTried === true && hd2Past(vm, 'where'))); }),
+    hd2VmStep('Partition the Disk',
+      'Click <strong>Load driver</strong>, read what it asks for, and click Cancel. Select the 64 GB of unallocated space, click <strong>New</strong>, then <strong>Apply</strong>. Select the Primary partition and click Next.',
+      'Load driver is for storage Setup cannot see. This disk is seen, so no driver is needed. Setup makes the partitions and formats the Primary one as NTFS.',
+      'Three partitions listed: System (100 MB), MSR (16 MB) and Primary (63.9 GB). Then “Installing Windows”.', 'Windows Installing',
+      () => { const vm = hd2W11(); return Boolean(vm) && (vm.installed || (vm.loadDriverSeen === true && hd2Past(vm, 'installing'))); }),
+    hd2VmStep('First-Run Screens',
+      'After the restart: pick United States, the US keyboard, the name <code>NS-TEST-W11</code>, and the local account <code>labuser</code>. The simulator sets its password.',
+      'These first-run screens are what a user sees on a brand-new PC.',
+      'A Windows 11 desktop, and the VM shows Running.', 'Windows 11 Installed and Running',
+      () => { const vm = hd2W11(); return hd2Settings(vm) && hd2Desktop(vm); }),
+    hd2VmStep('Version and Updates',
+      'Open <strong>Settings › System › About</strong>. Then open <strong>Windows Update</strong> and read what is offered. Do not install it.',
+      'About shows the edition and version. A feature update is a new version, and the next lab installs it after a snapshot.',
+      '“Windows 11 Enterprise, version 23H2”, and “Windows 11, version 24H2 is available”.', 'About and Windows Update Read',
+      () => hd2Seen(hd2W11(), 'about', 'update')),
+  ];
+  const HD2_UPGRADE_STEPS = !HD2_PARTS ? [] : [
+    hd2VmStep('Before the Upgrade',
+      'Take a snapshot named <code>Before-24H2</code>. Open <strong>Settings › System › Storage</strong> and read the free space. Open the VM’s <strong>Compatibility</strong> card.',
+      'Three checks come before any upgrade: a way back, app and driver support, and hardware. A snapshot is your way back in a lab. On a real PC it is a backup.',
+      'The snapshot is listed. 41 GB free. The card reads “TPM 2.0: present · Secure Boot: on · Apps: 3 of 3 supported”.', 'Three Checks Done',
+      () => { const vm = hd2W11(); return hd2Seen(vm, 'storage', 'compat') && vm.snapshots.some((s) => s.name.toLowerCase() === 'before-24h2'); }),
+    hd2VmStep('Install the Feature Update',
+      'Open <strong>Windows Update</strong> and click <strong>Download and install</strong> on version 24H2. After the restart, open About. Then open <code>Documents</code> and the desktop.',
+      'A feature update installs like an upgrade: it keeps apps, files and settings.',
+      'About reads 24H2. <code>test-note.txt</code> and the desktop shortcut are still there.', 'On Version 24H2',
+      () => { const vm = hd2W11(); return hd2Desktop(vm) && vm.version === '24H2' && hd2Seen(vm, 'about', 'files'); }),
+    hd2VmStep('Reset and Repair',
+      'Open <strong>Settings › System › Recovery</strong>. Click <strong>Reset this PC</strong>, read both pairs of choices, and click Cancel. Then click <strong>Reinstall now</strong> under “Fix problems using Windows Update”.',
+      'Reset this PC can erase everything, and it is a Tier 2 decision. Reinstall now is a repair installation: the same version over itself, keeping apps, files and settings.',
+      'You saw Keep my files, Remove everything, Cloud download and Local reinstall. After the repair, <code>test-note.txt</code> is still there and About still reads 24H2.', 'Repaired, Documents Opened',
+      () => { const vm = hd2W11(); return hd2Desktop(vm) && vm.repairInstalled === true && hd2Seen(vm, 'reset', 'files'); }),
+    hd2VmStep('Disk Management',
+      'Open <strong>Disk Management</strong> in the VM. Find the three partitions. Right-click <strong>Disk 0</strong>, choose Properties, then Volumes.',
+      'Setup added a Recovery partition during the install. The partition style shows whether the disk is MBR or GPT.',
+      'EFI System Partition, (C:) NTFS and Recovery Partition. “Partition style: GUID Partition Table (GPT)”.', 'Partition Style Read',
+      () => hd2Seen(hd2W11(), 'diskmgmt')),
+  ];
+
   /* ------------------------------------------------------- Lab 4.9 ------ */
   MODULE_COACHES.push({
     id: 'hd-m02-vm', module: 4, name: 'Guided Lab: build a Windows client VM', role: 'Tier 1 Help Desk Technician',
@@ -457,13 +525,15 @@
         route: '#/helpdesk/vm-manager', target: '[data-hd-vm-start], [data-hd-vm-screen]',
         title: 'Start It',
         instruction: 'Click <strong>Start</strong> on NS-TEST-W11.',
-        body: 'Why: a guest OS needs its own license, updates and antivirus, just like a real PC. Success looks like: the install fast-forwards to a Windows 11 desktop and the VM shows Running. The lab checks 4 GB, 2 cores, a 64 GB dynamic disk, NAT and Windows 11 installed; if one is off, the screen names it.',
-        waitLabel: 'Next Step: Windows 11 Installed and Running',
+        body: `Why: a guest OS needs its own license, updates and antivirus, just like a real PC. Success looks like: ${HD2_PARTS ? 'the VM shows Running and its boot menu opens. The lab checks 4 GB, 2 cores, a 64 GB dynamic disk, NAT and Windows 11; if one is off, the screen names it.' : 'the install fast-forwards to a Windows 11 desktop and the VM shows Running. The lab checks 4 GB, 2 cores, a 64 GB dynamic disk, NAT and Windows 11 installed; if one is off, the screen names it.'}`,
+        waitLabel: HD2_PARTS ? 'Next Step: VM Started' : 'Next Step: Windows 11 Installed and Running',
+        // With Windows Setup, Start opens the boot menu; the install comes next.
         check: () => {
-          const vm = hd2Vm('NS-TEST-W11');
-          return Boolean(vm) && vm.image === 'win11' && vm.memoryGb === 4 && vm.cores === 2 && vm.diskGb === 64 && vm.diskType === 'dynamic' && vm.network === 'NAT' && vm.installed && vm.state === 'Running';
+          const vm = hd2W11();
+          return hd2Settings(vm) && ((vm.installed && vm.state === 'Running') || (HD2_PARTS && vm.state !== 'Off' && Boolean(vm.setupStage)));
         },
       },
+      ...HD2_SETUP_STEPS,
       {
         route: '#/helpdesk/vm-manager', target: '[data-hd-vm-finish]',
         title: 'Finish the Lab',
@@ -500,6 +570,7 @@
         waitLabel: 'Next Step: Shortcut Back',
         check: () => { const vm = hd2Vm('NS-TEST-W11'); return Boolean(vm) && vm.shortcutDeleted && vm.restored > 0 && vm.shortcut; },
       },
+      ...HD2_UPGRADE_STEPS,
       {
         route: '#/helpdesk/vm-manager', target: '[data-hd-vm-new], [data-hd-vm-form], [data-hd-vm-start]',
         title: 'Build a Server VM',
