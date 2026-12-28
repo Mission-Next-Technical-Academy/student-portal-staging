@@ -812,6 +812,25 @@ function itsCleanCoachWork(input, coachId) {
 const ITS_VM_COACHES = ['hd-m02-vm', 'hd-m02-server'];
 const ITS_VM_MODES = ['NAT', 'Bridged', 'Internal', 'Host-only'];
 const ITS_VM_MAX_CHARS = 8192;
+// Windows Setup and repair inside a client VM (added 2026-12-28): the same
+// values the simulator keeps (ui/helpdesk.js hdVmSetupFields).
+const ITS_VM_STAGES = ['boot', 'language', 'edition', 'license', 'type', 'where', 'parts', 'installing', 'region', 'keyboard', 'device', 'account', 'updating', 'repairing'];
+const ITS_VM_EDITIONS = ['Home', 'Pro', 'Enterprise'];
+const ITS_VM_VERSIONS = ['23H2', '24H2'];
+const ITS_VM_SEEN = ['about', 'update', 'storage', 'compat', 'files', 'reset', 'diskmgmt'];
+// Each field only when set, so a VM from before them is stored unchanged.
+function itsVmSetupFields(vm) {
+  const out = {};
+  if (ITS_VM_EDITIONS.includes(vm.edition)) out.edition = vm.edition;
+  if (ITS_VM_VERSIONS.includes(vm.version)) out.version = vm.version;
+  if (vm.partitionStyle === 'GPT') out.partitionStyle = 'GPT';
+  if (ITS_VM_STAGES.includes(vm.setupStage)) out.setupStage = vm.setupStage;
+  if (typeof vm.account === 'string' && /^[A-Za-z0-9-]{1,20}$/.test(vm.account)) out.account = vm.account;
+  ['repairInstalled', 'pxeTried', 'upgradeTried', 'loadDriverSeen'].forEach((key) => { if (vm[key] === true) out[key] = true; });
+  const seen = Array.isArray(vm.seen) ? ITS_VM_SEEN.filter((item) => vm.seen.includes(item)) : [];
+  if (seen.length) out.seen = seen;
+  return out;
+}
 function itsCleanVmState(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input) || input.version !== 1 || !Array.isArray(input.vms) || input.vms.length > 4) return null;
   let size = 0;
@@ -832,10 +851,11 @@ function itsCleanVmState(input) {
       state: ['Off', 'Installing', 'Running'].includes(vm.state) ? vm.state : 'Off', installed: vm.installed === true,
       installStartedAt: Number.isFinite(vm.installStartedAt) ? vm.installStartedAt : 0, shortcut: vm.shortcut !== false,
       snapshots: Array.isArray(vm.snapshots) ? vm.snapshots.slice(0, 5).filter((item) => item && typeof item.name === 'string' && item.name.trim())
-        .map((item) => ({ name: text(item.name, 40), shortcut: item.shortcut !== false, at: text(item.at, 40) })) : [],
+        .map((item) => ({ name: text(item.name, 40), shortcut: item.shortcut !== false, at: text(item.at, 40), ...(ITS_VM_VERSIONS.includes(item.version) ? { version: item.version } : {}) })) : [],
       pings: Array.isArray(vm.pings) ? vm.pings.slice(-20).filter((item) => item && typeof item.to === 'string')
         .map((item) => ({ to: text(item.to, 40), ok: item.ok === true, mode: mode(item.mode) })) : [],
       restored: int(vm.restored, 0, 99, 0), shortcutDeleted: vm.shortcutDeleted === true,
+      ...itsVmSetupFields(vm),
     });
   }
   const form = input.form && typeof input.form === 'object' && !Array.isArray(input.form) ? {
@@ -1037,7 +1057,8 @@ function itsCleanProveWork(input, moduleKey, labKey) {
     if (input[field].length > max) return tooLarge;
   }
   if (!filled(input.diagnosis, 300) || !['Resolve', 'Escalate'].includes(input.decision)) return invalid;
-  if (!Array.isArray(input.steps) || !Array.isArray(input.stepTexts) || input.steps.length > 20 || input.steps.length !== input.stepTexts.length) return invalid;
+  // 30: a path pool can offer more than 20 steps (Module 5 has 21, 2026-12-28).
+  if (!Array.isArray(input.steps) || !Array.isArray(input.stepTexts) || input.steps.length > 30 || input.steps.length !== input.stepTexts.length) return invalid;
   if (!input.steps.every((id) => /^[a-z0-9_-]{1,16}$/i.test(String(id))) || !input.stepTexts.every((text) => isText(text, 300))) return invalid;
   if (typeof input.resolutionNote !== 'string' || !input.resolutionNote.trim() || typeof input.userReply !== 'string' || !input.userReply.trim()) return invalid;
   if (!Array.isArray(input.workNotes) || !input.workNotes.every((note) => typeof note === 'string')) return invalid;
@@ -1669,6 +1690,14 @@ function itsProveWindowsLines(work) {
   const restarts = Number(machine.restarts) || 0;
   lines.push(`Restarted: ${restarts ? `yes (${restarts} time${restarts === 1 ? '' : 's'})` : 'no'}`);
   if (typeof machine.bootSeconds === 'number' && Number.isFinite(machine.bootSeconds)) lines.push(`Last boot time (Event ID 100): ${Number(machine.bootSeconds)} s`);
+  // Module 5: services, scheduled tasks and the clock at submit.
+  const map = (value) => (value && typeof value === 'object' && !Array.isArray(value) ? Object.entries(value) : null);
+  const services = map(machine.serviceState);
+  if (services) lines.push(`Services: ${services.map(([name, item]) => `${name} (${(item && item.status) || '?'}, ${(item && item.startup) || '?'})`).join(', ') || '(none)'}`);
+  const tasks = map(machine.taskState);
+  if (tasks) lines.push(`Scheduled tasks: ${tasks.map(([name, state]) => `${name} (${state})`).join(', ') || '(none)'}`);
+  const offset = machine.clockState && machine.clockState.offsetMinutes;
+  if (Number.isFinite(offset)) lines.push(`Clock: ${offset ? `${Math.abs(offset)} minutes ${offset < 0 ? 'slow' : 'fast'}` : 'correct'}`);
   if (extensions) lines.push(`Browser extensions: ${extensions.join(', ') || '(none)'}`);
   const removedExtensions = names(machine.removedExtensions);
   if (removedExtensions) lines.push(`Extensions removed: ${removedExtensions.join(', ') || '(none)'}`);
