@@ -265,7 +265,7 @@ const ITS03_PLAYER = {
       ],
     },
     {
-      title: 'File Systems', at: [6, 7, 8, 9, 10], parts: ['driveMatrix'],
+      title: 'File Systems', at: [6, 7, 8, 9, 10, 11], parts: ['driveMatrix'],
       check: {
         q: 'Lena copies a 6 GB video to a USB drive, and Windows says the file is too large. The drive has 50 GB free. What is the most likely cause?',
         answer: 0,
@@ -297,7 +297,7 @@ const ITS03_PLAYER = {
       ],
     },
     {
-      title: 'Windows Editions', at: [11, 12, 13, 14, 15], swap: { 12: 'editions' },
+      title: 'Windows Editions', at: [12, 13, 14, 15, 16], swap: { 13: 'editions' },
       check: {
         q: 'Marcus bought a laptop at a store, and joining it to Northstar’s domain fails. Which edition is most likely installed?',
         answer: 0,
@@ -329,7 +329,7 @@ const ITS03_PLAYER = {
       ],
     },
     {
-      title: 'Life Cycle and Upgrades', at: [16, 17, 18, 19, 20, 21, 22, 23, 24], parts: ['upgradePath'],
+      title: 'Life Cycle and Upgrades', at: [17, 18, 19, 20, 21, 22, 23, 24, 25, 26], parts: ['upgradePath'],
       check: {
         q: 'A user wants Windows 11 and must keep her installed apps and files. Her PC meets the requirements. Which path fits?',
         answer: 0,
@@ -692,7 +692,7 @@ const ITS03_PLAYER = {
           options: [
             ['`help me`', 'That is not something a command understands.'],
             ['`dir`', 'That lists a folder’s contents.'],
-            ['`/?`', 'Every command shows its help that way.'],
+            ['`/?`', 'In Command Prompt, `/?` after a command shows its help.'],
           ],
         },
         {
@@ -1189,10 +1189,10 @@ const ITS03_PARTS = {
       <p class="hdl-count" data-live="matrix" aria-live="polite">${open.length} of 8 boxes opened</p></div>`;
   },
   editions(blocks) {
-    return its03Explore(blocks, [12], 'editions', 'Click a feature to see each edition’s answer.', 'features', ['A ticket it explains', ITS03_TICKETS_FOR.editions]);
+    return its03Explore(blocks, [13], 'editions', 'Click a feature to see each edition’s answer.', 'features', ['A ticket it explains', ITS03_TICKETS_FOR.editions]);
   },
   upgradePath() {
-    const stays = 'It stays on Windows 10. Report it: Windows 10 is past end of support.';
+    const stays = 'Have the UEFI settings checked: it may only be switched off. If the PC really doesn’t have it, it stays on Windows 10. Report it: Windows 10 is past end of support.';
     return its03Kit().verifyFlow('Can this PC move to Windows 11?', [
       { title: 'Question 1', text: 'Does it have TPM 2.0?' },
       { title: 'If No', text: stays, tone: 'stop' },

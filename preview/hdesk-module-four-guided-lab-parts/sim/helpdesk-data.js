@@ -791,6 +791,63 @@ const HD_ITS03_KB_ARTICLES = [
 // What the 2026-12-27 sets add to a shift.
 const HD_ITS03_EXTRA = { users:HD_ITS03_USERS, computers:HD_ITS03_COMPUTERS, kbArticles:HD_ITS03_KB_ARTICLES };
 const HD_ITS03_NEW_PRACTICE = ['HD-2258', 'HD-2259', 'HD-2260', 'HD-2261', 'HD-2262', 'HD-2263', 'HD-2264', 'HD-2265'];
+// Module 2 additions (2026-12-28): Guided Lab Part B (HD-2276) and practice
+// tickets 2-D to 2-G (HD-2277 to HD-2280, with HD-2282, the resolved record
+// 2-G reads). Their people, articles and assets are these two sets' only.
+const hdM02Article = (id, title, category, keywords, summary) => ({ ...hdIts03Article(id, title, category, keywords, summary), updated:'2026-12-28' });
+const hdM02Asset = (tag, type, model, extra) => ({ tag, type, model, ...extra });
+const hdM02Laptop = (tag, extra) => hdM02Asset(tag, 'Laptop', 'Northstar Standard Laptop SL-14', extra);
+const HD_M02_CELIA = { id:'u-1039', employeeId:'E-64285', phone:'ext. 4405', name:'Celia Morales', username:'cmorales', email:'celia.morales@northstar.example', department:'Customer Service', title:'Customer Service Manager', ou:'OU=Customer Service,OU=Users,DC=northstar,DC=example', enabled:true, locked:false, passwordAge:25, groups:['GG-CustomerService-Users'], manager:'Nadia Flores', mfa:'Registered' };
+const HD_M02_ROSA = { id:'u-1044', employeeId:'E-71044', phone:'ext. 4565', name:'Rosa Delgado', username:'rdelgado', email:'rosa.delgado@northstar.example', department:'Marketing', title:'Marketing Manager', ou:'OU=Marketing,OU=Users,DC=northstar,DC=example', enabled:true, locked:false, passwordAge:33, groups:['GG-Marketing-Users'], manager:'Evelyn Reed', mfa:'Registered' };
+const HD_M02_GUIDED_EXTRA = {
+  users:[HD_M02_CELIA,
+    { id:'u-1125', employeeId:'E-71125', phone:'ext. 4625', name:'Jada Whitcomb', username:'jwhitcomb', email:'jada.whitcomb@northstar.example', department:'Customer Service', title:'Customer Service Representative', ou:'OU=Customer Service,OU=Users,DC=northstar,DC=example', enabled:true, locked:false, passwordAge:0, groups:['GG-CustomerService-Users'], manager:'Celia Morales', mfa:'Not registered' }],
+  kbArticles:[
+    hdM02Article('KB-0124', 'SOP: Issuing equipment from stock', 'Hardware', 'issue laptop · new starter · stock · equipment', 'Owner: the Service Desk lead. 1. Work only from an approved request. 2. Assets › Records: filter to In stock. Issue a device with 12 months or more of warranty left. A device with less goes to Desktop Support, not to a user. 3. On the record, set Assigned to, Status In use and Location. 4. Set the request’s Configuration item to the device. 5. Accessories come from Assets › Stock: choose Issue one, so the count goes down. 6. If Stock shows 0, raise a purchase request (catalog item Hardware purchase) with the item, the reason and the approver. Tell the requester it is waiting for approval. 7. App licenses: Assets › Software Licenses › Assign one. If none is free, use the catalog item Software license purchase. 8. Tick a checklist row only when everything in it is done. If part of a row is waiting, leave it open with a note. 9. Never hand out a device that has no asset tag.'),
+    hdM02Article('KB-0125', 'SOP: Installing the Customer Service phone app (a custom installation procedure)', 'Software', 'phone app · install phone · custom install', 'Installed by Desktop Support during laptop setup. Before you start: a phone app seat assigned to the user (Assets › Software Licenses), Windows 11 Enterprise, and Desktop Support rights. The Service Desk’s part: add a task for Desktop Support on the request, attach this article, and fill in three values: Server phones.northstar.example, Site code HQ-01, and Queue group (the user’s team, for example Customer Service – General). The steps (Desktop Support): 1. Run the installer from the software share. 2. Choose Custom, not Typical. 3. Enter the server. 4. Enter the site code. 5. Choose the queue group from the task. 6. Set the audio device to Headset.\nHow to check it worked: sign in as the user; the status line shows Connected and HQ-01; place a call to the test line. If it fails: copy the error text into the task. Do not run it again as Typical. Messaging & Collaboration own the phone service.'),
+  ],
+  assets:[
+    hdM02Laptop('NS-LT-0467', { serial:'NSL7H2200467', location:'Stock room', status:'In stock', purchased:'July 2022', warrantyEnds:'July 2025', ownership:'Owned', note:'14-inch business laptop', refuse:{ assign:'Its warranty has ended. KB-0124 asks for 12 months or more.' } }),
+    hdM02Laptop('NS-LT-0468', { serial:'NSL9K2600468', location:'Stock room', status:'In stock', purchased:'June 2026', warrantyEnds:'June 2029', ownership:'Owned', note:'14-inch business laptop' }),
+  ],
+  locations:['Stock room', 'Customer Service, floor 4'],
+  stock:[
+    { item:'USB headset', count:3, reorder:1 },
+    { item:'Docking station', count:0, reorder:1, refuse:{ issue:'Stock shows 0. Nothing can be issued. Raise a purchase request.', checkIn:'Stock shows 0. Nothing can be issued. Raise a purchase request.' } },
+    { item:'USB mouse', count:12 }, { item:'USB keyboard', count:8 }, { item:'HDMI cable', count:15 },
+  ],
+  licenses:[{ name:'Customer Service phone app', owned:40, assigned:37 }, { name:'PDF Studio Enterprise', owned:200, assigned:163 }],
+};
+const HD_M02_PRACTICE_EXTRA = {
+  users:[HD_M02_ROSA,
+    { id:'u-1126', employeeId:'E-71126', phone:'ext. 4626', name:'Corinne Albright', username:'calbright', email:'corinne.albright@northstar.example', department:'Marketing', title:'Marketing Specialist', ou:'OU=Marketing,OU=Users,DC=northstar,DC=example', enabled:true, locked:false, passwordAge:40, groups:['GG-Marketing-Users'], manager:'Rosa Delgado', mfa:'Registered' }],
+  kbArticles:[
+    hdM02Article('KB-0126', 'Hardware faults: checking the warranty and starting a vendor claim', 'Hardware', 'warranty · dock · no lights · hardware fault · vendor claim', '1. Confirm the fault is in the device: ask what was tried, and whether another one works in its place. 2. Assets › Records: open the user’s assets and set the ticket’s Configuration item to the device that failed. 3. Read Warranty ends. 4. Inside the warranty: write the asset tag, the serial number and the warranty end in the work note, and escalate to Desktop Support, who open the claim with the maker. Do not raise a purchase request. 5. Out of warranty: say so in the work note and escalate to Desktop Support, who swap it from stock or ask for a purchase. Never promise a free repair. 6. Damage from a drop or a spill is not a warranty fault: use KB-0071. 7. Give the user a way to keep working, and say when they will hear next. Staff never buy equipment themselves.'),
+    hdM02Article('KB-0127', 'Leased copiers: logging a vendor service call', 'Hardware', 'copier · call for service · service code · leased · vendor', 'A leased copier belongs to its vendor. Only the vendor’s engineer may open or repair it. The Service Desk logs the call. 1. Ask for the exact message or code, whether it was turned off and on once, and whether another printer works. 2. Open the copier’s record: confirm it is Leased, and read the vendor, the contract and the serial number. Set the Configuration item. Related items show who uses it: set Impact from that. 3. Choose Open vendor case and give the serial number and the code. Write the vendor’s case number and the promised visit time in the work note. 4. Set On Hold – Awaiting Vendor. The SLA clock keeps running. 5. Compare the vendor’s visit time with the ticket’s SLA due. If the visit is later, tell the Service Desk lead now. 6. Tell the users which printer to use and when the engineer is due. 7. After the visit, confirm with the user before you resolve. The ticket stays with the Service Desk the whole time.'),
+    hdM02Article('KB-0128', 'SOP: Checking in a leaver’s equipment', 'Hardware', 'leaver · off-boarding · offboarding · returned equipment · check in', 'Owner: the Service Desk lead. 1. Work only from Human Resources’ off-boarding request. 2. Open the leaver’s assets in Assets › Records. That list is what should come back. 3. Compare it with what was really handed in: the front desk’s drop-off card, or what is in your hands. 4. For each tagged item that came back: clear Assigned to and set Status In stock. For a laptop or a phone, set Location to "Desktop Support: to be wiped" and add a task for Desktop Support. It is not issued again until it is wiped. 5. Untagged accessories in working order: Assets › Stock › Check in one. 6. For an item that did not come back: change nothing on its record. Tell the leaver’s manager, and write it in the work note with a Next action. 7. Assets › Software Licenses: release each license the leaver holds. 8. Tick only the Service Desk’s rows, and only when everything in the row is done. The account, mailbox and phone rows belong to other teams.'),
+    hdM02Article('KB-0129', 'Incident report: the template and the Service Desk’s parts', 'Service Desk', 'incident report · outage report · report template', 'An incident report is a document about an event. It is not the incident ticket. When: after every P1, after lost or damaged equipment, and whenever the Service Desk lead asks. Security Operations (SOC) write the report for a security incident. Write it within two business days, while the details are fresh. The template: What happened · When (started, reported, restored) · Who and what was affected · What was done (each action with its time and who did it) · Cause · Follow-up. The Service Desk fills in the first four, from the ticket’s history. The team that fixed it writes the cause and the follow-up. Rules: facts only; no blame and no guesses; plain words; put the ticket number at the top.'),
+  ],
+  assets:[
+    hdM02Laptop('NS-LT-0241', { assignedTo:'Tom Becker', status:'In use', ownership:'Owned' }),
+    hdM02Asset('NS-DK-0107', 'Docking station', 'USB-C docking station', { serial:'DK7Q2204817', assignedTo:'Tom Becker', status:'In use', purchased:'June 2025', warrantyEnds:'June 2028', ownership:'Owned' }),
+    hdM02Asset('NS-MN-0305', 'Monitor', '24-inch monitor', { assignedTo:'Tom Becker', status:'In use', ownership:'Owned' }),
+    hdM02Asset('NS-MN-0306', 'Monitor', '24-inch monitor', { assignedTo:'Tom Becker', status:'In use', ownership:'Owned' }),
+    hdM02Laptop('NS-LT-0469', { assignedTo:'Corinne Albright', status:'In use', ownership:'Owned', refuse:{ assign:'A returned laptop is wiped by Desktop Support before anyone else gets it.' } }),
+    hdM02Asset('NS-DK-0093', 'Docking station', 'USB-C docking station', { assignedTo:'Corinne Albright', status:'In use', location:'Home office', ownership:'Owned', refuse:{ checkIn:{ text:'The drop-off card lists no dock. Never mark returned what you did not see.', critical:true } } }),
+    hdM02Asset('NS-CP-0002', 'Printer', 'Floor multifunction copier', { name:'Floor 2 copier', serial:'BX4471902', status:'In use', ownership:'Leased', vendor:'Brightline Office Systems', contract:'BOS-C-1182', note:'An engineer on site by the end of the next business day. Only the vendor’s engineer may open or repair this device.' }),
+  ],
+  relationships:[
+    { from:'NS-CP-0002', type:'Used by', to:'Operations and Finance (38 users)' },
+    { from:'NS-CP-0002', type:'Nearest other printer', to:'Floor 2 east printer' },
+  ],
+  locations:['Stock room', 'Home office', 'Desktop Support: to be wiped'],
+  stock:[
+    { item:'USB headset', count:2, reorder:1 },
+    { item:'Docking station', count:0, reorder:1, emptyText:'Stock shows 0 docking stations.', refuse:{ checkIn:{ text:'The drop-off card lists no dock. Never mark returned what you did not see.', critical:true } } },
+  ],
+  licenses:[{ name:'Marketing design suite', owned:12, assigned:12, holders:['Corinne Albright'] }],
+};
+
 // Module 3 (key its-11), added 2026-12-28: the people, computers and articles
 // of the desk visit (HD-2288) and of practice tickets 3-D (HD-2289) and 3-E
 // (HD-2290). Only the sets that open those tickets list them.
@@ -832,7 +889,8 @@ const HD_M04_GUIDED_EXTRA = {
 };
 // Tickets added after the older shifts: left out of a shift's ticket shuffle
 // unless its set lists them, so older shifts keep their order and times.
-const HD_LATE_TICKETS = ['HD-2256', ...HD_ITS03_NEW_PRACTICE, 'HD-2288', 'HD-2289', 'HD-2290', 'HD-2300',
+const HD_LATE_TICKETS = ['HD-2256', ...HD_ITS03_NEW_PRACTICE, 'HD-2276', 'HD-2277', 'HD-2278', 'HD-2279', 'HD-2280', 'HD-2282',
+  'HD-2288', 'HD-2289', 'HD-2290', 'HD-2300',
   // Module 4's 4-E to 4-J (HD_ITS02_NEW_PRACTICE, declared further down).
   'HD-2301', 'HD-2302', 'HD-2303', 'HD-2304', 'HD-2305', 'HD-2306'];
 
@@ -843,9 +901,17 @@ const HD_LATE_TICKETS = ['HD-2256', ...HD_ITS03_NEW_PRACTICE, 'HD-2288', 'HD-228
 const HD_PRACTICE_SETS = {
   'its-01': { title:'Module 1 practice tickets', tickets:['HD-2151', 'HD-2152', 'SEC-2153', 'HD-2154'] },
   // Module 2 Lab 2.6: Wednesday 13:00 on a fixed clock that "Next day" moves.
-  'its-10': { title:'Module 2 practice tickets', tickets:['HD-2155', 'HD-2156', 'HD-2184', 'HD-2185', 'HD-2157'], complete:['HD-2155', 'HD-2156', 'HD-2157'], now:'2026-08-19T13:00:00Z', queue:true, queueList:'mine',
-    intro:{ title:'Lab 2.6 · Practice It', text:'Work these 3 tickets: INC0010155 (Omar Haddad, calendar access for his assistant), INC0010412 (Ines Calder, reception badge printer) and INC0010377 (Marcus Lee, Outlook password prompts). Open each one and do the work. When you are done with a ticket, press “Check my work” on it to see feedback. If a ticket is not in your list, change the List to All incidents. Practice is not graded.' },
-    nextDay:{ unlock:[{ ticket:'HD-2155', done:['converted', 'resolved', 'escalated'] }, { ticket:'HD-2156', done:['resolved', 'escalated'] }, { ticket:'HD-2157', attempts:2 }] } },
+  // 2-D to 2-G (HD-2277 to HD-2280) arrive on Next day, with HD-2282, the
+  // resolved record 2-G reads.
+  'its-10': { title:'Module 2 practice tickets', tickets:['HD-2155', 'HD-2156', 'HD-2184', 'HD-2185', 'HD-2157', 'HD-2277', 'HD-2278', 'HD-2279', 'HD-2280', 'HD-2282'], complete:['HD-2155', 'HD-2156', 'HD-2157', 'HD-2277', 'HD-2278', 'HD-2279', 'HD-2280'], now:'2026-08-19T13:00:00Z', queue:true, queueList:'mine',
+    intro:{ title:'Lab 2.6 · Practice It', text:'Work these 3 tickets first: INC0010155 (Omar Haddad, calendar access for his assistant), INC0010412 (Ines Calder, reception badge printer) and INC0010377 (Marcus Lee, Outlook password prompts). Then click “Next day” on the queue page: 4 more tickets arrive. Open each one and do the work. When you are done with a ticket, press “Check my work” on it to see feedback. If a ticket is not in your list, change the List to All incidents. Practice is not graded.' },
+    nextDay:{ unlock:[{ ticket:'HD-2155', done:['converted', 'resolved', 'escalated'] }, { ticket:'HD-2156', done:['resolved', 'escalated'] }, { ticket:'HD-2157', attempts:2 }] },
+    joins:{ 'HD-2277':{ nextDay:1 }, 'HD-2278':{ nextDay:1 }, 'HD-2279':{ nextDay:1 }, 'HD-2280':{ nextDay:1 }, 'HD-2282':{ nextDay:1 } },
+    done:{ 'HD-2277':[{ group:'Desktop Support (Tier 2)' }],
+      'HD-2278':[{ asset:{ id:'NS-LT-0469', assignedTo:'', status:'In stock' } }, { stock:{ item:'USB headset', change:1 } }, { license:{ name:'Marketing design suite', releasedFrom:'Corinne Albright' } }, { checklistTicked:'licenses' }, { checklistNote:'equipment' }],
+      'HD-2279':[{ status:'On Hold – Awaiting Vendor' }, { vendorCase:true }],
+      'HD-2280':[{ reportSent:true }] },
+    ...HD_M02_PRACTICE_EXTRA },
   // Module 3 Lab 3.6: each ticket runs on its own clock (console.now), so the
   // set has none. HD-2165 counts as done when it is Resolved; the other two
   // count as done by their rules (handed on, with the follow-up set).
@@ -929,8 +995,11 @@ const HD_PRACTICE_SETS = {
 // the coach (not from a course page link). The work order groups are a
 // practice answer for the guided lab, not a Prove It key.
 const HD_COACHED_SETS = {
-  'its-10-guided': { title:'Lab 2.5 · Guided Lab: Queue Shift', tickets:['HD-2158', 'HD-2159', 'HD-2160', 'SEC-2163', 'HD-2162', 'SR-2161'], now:'2026-08-18T08:35:00Z', queue:true,
-    workOrder:{ tickets:['HD-2158', 'HD-2159', 'HD-2160', 'SEC-2163', 'HD-2162', 'SR-2161'], groups:[['HD-2158'], ['HD-2159', 'HD-2160', 'SEC-2163'], ['HD-2162'], ['SR-2161']] } },
+  // Part B (HD-2276) joins when Part A's last ticket is resolved. It is not
+  // part of the work order.
+  'its-10-guided': { title:'Lab 2.5 · Guided Lab: Queue Shift', tickets:['HD-2158', 'HD-2159', 'HD-2160', 'SEC-2163', 'HD-2162', 'SR-2161', 'HD-2276'], now:'2026-08-18T08:35:00Z', queue:true,
+    workOrder:{ tickets:['HD-2158', 'HD-2159', 'HD-2160', 'SEC-2163', 'HD-2162', 'SR-2161'], groups:[['HD-2158'], ['HD-2159', 'HD-2160', 'SEC-2163'], ['HD-2162'], ['SR-2161']] },
+    joins:{ 'HD-2276':{ ticket:'HD-2162', resolved:true } }, ...HD_M02_GUIDED_EXTRA },
   // Module 3 Lab 3.5: one live call on a fixed clock (Wednesday 10:10).
   'its-11-guided': { title:'Lab 3.5 · Guided Lab: a frustrated caller', tickets:['HD-2164'], now:'2026-08-19T10:10:00Z' },
   // With parts=2 (HD_PARTS, ui/helpdesk.js): Part A, then the desk visit
@@ -1291,6 +1360,10 @@ const HD_M02_CATEGORIES = {
   Access:['Password reset', 'Account unlock'],
   Printing:['Printer queue', 'Badge printer'],
 };
+// Part B and tickets 2-D to 2-F also need a dock and a printer (2026-12-28).
+const HD_M02_DEVICE_CATEGORIES = { ...HD_M02_CATEGORIES, Hardware:[...HD_M02_CATEGORIES.Hardware, 'Docking station', 'Printer'] };
+// Canceled can't be undone, so Module 2's new tickets refuse it (2026-12-28).
+const HD_M02_NO_CANCEL = 'This work is still needed, so the ticket can’t be canceled.';
 
 // Categories for the Module 3 tickets; each ticket adds its own CI list.
 const HD_M03_CATEGORIES = {
@@ -1970,6 +2043,156 @@ const HD_TICKET_TEMPLATES = [
         { area:'Diagnosis', checks:[{ notePattern:'no (response|reply)|not (responded|replied|answered)|unreachable|voicemail|has not', missing:'Say in your note that the caller has not responded.' }], good:'You wrote that the caller has not responded.', fix:'The caller has not responded. Say so in your note.' },
         { area:'Action', checks:[{ attempts:3, missing:'Log three contact attempts before you close. On this ticket, use Log contact attempt (How did you try?). For attempt 3, click Next day on the Ticket Queue page first. Next day stays off until you have worked the other tickets today, and the queue page names which one is left.' }, { code:'No response from caller', missing:'Resolve with the code "No response from caller".' }, { status:'Resolved', missing:'Resolve the ticket after attempt 3.' }], good:'You logged three attempts, then resolved with "No response from caller".', fix:'Log attempt 2 by phone today with Log contact attempt. Click Next day on the Ticket Queue page, log attempt 3, and only then resolve with "No response from caller".' },
         { area:'Documentation', checks:[{ note:true, missing:'Write a Reported / Tried / Result note that lists all three attempts.' }, { commentPattern:'reopen|reply', missing:'Tell Marcus in a customer note how to reopen the ticket by replying.' }], good:'A complete note, and a customer note that tells Marcus how to reopen the ticket.', fix:'Write a Reported / Tried / Result note with all three attempts. Tell Marcus in a customer note how to reopen the ticket by replying.' },
+      ],
+    } }),
+  // Module 2 Guided Lab Part B (HD-2276) and practice tickets 2-D to 2-G,
+  // added 2026-12-28. Worked with the Assets screen and the request tools.
+  // Practice feedback only, never points.
+  hdTicket({ id:'HD-2276', ownSet:true, number:'RITM0010166', requester:'Celia Morales', department:'Customer Service', category:'Request', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-17T15:00:00Z', shortDescription:'Equipment for a New Starter',
+    description:'Jada Whitcomb joins my team on Monday. She needs a laptop, a headset and a docking station at desk 4-17, and the phone app. HR has sent her details.',
+    symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
+    console: {
+      matrix:{}, classify:{ categories:HD_M02_DEVICE_CATEGORIES, preset:{ contactType:'Self-service' } }, ciSearch:true, assets:true, kb:true, comments:{ internalNames:['KB-0124', 'KB-0125', 'Tier 1', 'Tier 2'] },
+      request:{ number:'RITM0010166', item:'New starter equipment', requestedFor:'Jada Whitcomb', approver:'Celia Morales', approval:'Approved' },
+      checklist:{ title:'New User Setup Checklist', rows:[
+        { id:'confirmed', text:'Start date, manager and job title confirmed', owner:'Human Resources', state:'Done' },
+        { id:'account', text:'Account created and added to the department’s groups', owner:'Server & Identity', state:'Done' },
+        { id:'mailbox', text:'Mailbox and Microsoft 365 license', owner:'Messaging & Collaboration', state:'In progress' },
+        { id:'laptop', text:'Laptop issued from stock and assigned in the asset record', owner:'Service Desk', state:'Open' },
+        { id:'accessories', text:'Accessories and app licenses issued', owner:'Service Desk', state:'Open', refuse:'One item in this row is still waiting. Leave it open with a note.' },
+        { id:'setup', text:'Laptop set up and connected to the network', owner:'Desktop Support', state:'Open' },
+        { id:'signin', text:'First sign-in, password change and the acceptable use policy, with the user', owner:'Service Desk', state:'Open', refuse:'Jada starts Monday. Leave this row open until her first sign-in.' },
+      ] },
+      purchase:{ number:'RITM0010168' },
+      tasks:{ fields:[{ id:'server', label:'Server' }, { id:'site', label:'Site code' }, { id:'queue', label:'Queue group' }] },
+      refuse:{ resolve:'The dock and the laptop setup are still open. Leave the request open with a Next action.', cancel:HD_M02_NO_CANCEL },
+      notes:{ parts:['reported', 'tried', 'result'], nextAction:true, jargon:['P1', 'P2', 'SLA', 'Impact', 'Urgency', 'Tier 1', 'Tier 2', 'CI', 'RITM', 'KB-0124', 'KB-0125', 'catalog item'] },
+      feedback:[
+        { area:'Triage', checks:[{ triage:{ ci:'NS-LT-0468' }, missing:'Set the request’s Configuration item to the laptop you issued.' }], good:'The request shows the laptop you issued.', fix:'Search Assets in the Configuration item box and choose NS-LT-0468.' },
+        { area:'Investigation', checks:[{ kb:'KB-0124', missing:'Search the Knowledge Base for "issue laptop" and open KB-0124.' }, { assetOpened:'NS-LT-0467', missing:'Open both laptop records and read Warranty ends.' }, { assetOpened:'NS-LT-0468', missing:'Open both laptop records and read Warranty ends.' }], good:'You followed the SOP and compared both laptops before you chose.', fix:'Open KB-0124, then open NS-LT-0467 and NS-LT-0468 and read Warranty ends.' },
+        { area:'Action', checks:[{ asset:{ id:'NS-LT-0468', assignedTo:'Jada Whitcomb', status:'In use', location:'Customer Service, floor 4' }, missing:'On NS-LT-0468, set Assigned to Jada Whitcomb, Status In use and Location Customer Service, floor 4.' }, { stock:{ item:'USB headset', change:-1 }, missing:'In Assets, Stock, choose Issue One on USB headset.' }, { purchase:{ catalog:'Hardware purchase', itemPattern:'dock', quantity:1, approver:'Celia Morales' }, missing:'Raise a purchase request: Hardware purchase, one docking station, approver Celia Morales.' }, { license:{ name:'Customer Service phone app', assignedTo:'Jada Whitcomb' }, missing:'In Assets, Software Licenses, assign one Customer Service phone app license to Jada Whitcomb.' }, { task:{ group:'Desktop Support (Tier 2)', kb:'KB-0125', fields:{ server:'phones.northstar.example', site:'HQ-01', queue:'Customer Service – General' } }, missing:'Add a task for Desktop Support with KB-0125 attached and the Server, Site code and Queue group from the article.' }], good:'The laptop, the headset, the license, the purchase request and the desktop task are all recorded.', fix:'Work through KB-0124 and KB-0125: issue the laptop and the headset, raise the purchase request, assign the license and add the Desktop Support task.' },
+        { area:'Checklist', checks:[{ checklistTicked:'laptop', missing:'Tick “Laptop issued from stock and assigned in the asset record”.' }, { checklistNote:'accessories', missing:'Add a note on “Accessories and app licenses issued” that says what is still waiting.' }], good:'You ticked only what is done and noted what is waiting.', fix:'Tick the laptop row, and leave the accessories row open with a note about the dock.' },
+        { area:'Documentation', checks:[{ note:true, missing:'Write a Reported / Tried / Result note with a Next action.' }, { comment:true, missing:'Write a customer note for Celia in plain words, with no internal names.' }], good:'A complete work note, and a plain-words customer note for Celia.', fix:'Write a Reported / Tried / Result note with a Next action, and tell Celia what is ready, what she needs to do and what happens next.' },
+      ],
+    } }),
+  hdTicket({ id:'HD-2277', ownSet:true, number:'INC0010585', requester:'Tom Becker', department:'Sales', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-20T08:20:00Z', shortDescription:'The dock on my desk has no lights',
+    description:'The dock on my desk has no lights since this morning. My laptop works by itself, but I have lost both monitors and my keyboard. I have client calls all afternoon.',
+    symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
+    console: {
+      matrix:{}, classify:{ categories:HD_M02_DEVICE_CATEGORIES, preset:{ contactType:'Email' } }, ciSearch:{ feedback:{ 'NS-LT-0241':'His laptop works. Record the device that failed.' } }, assets:true, kb:true, comments:{ internalNames:['KB-0126', 'Tier 1', 'Tier 2'] },
+      caller:{ name:'Tom Becker', questions:[
+        { id:'outlet', text:'Have you tried another power outlet?', reply:'Yes, and a colleague’s power cable. Still no lights.' },
+        { id:'other-dock', text:'Does your laptop work on another dock?', reply:'Yes. The dock at the empty desk next to mine works fine.' },
+        { id:'sticker', text:'Is there a sticker with a number on your dock?', reply:'NS-DK-0107.' },
+      ] },
+      purchase:{ refuse:'Check the dock’s record first. Something on it changes who pays.' },
+      actions:[{ id:'tom-buys', text:'Tell Tom to buy a dock and claim the cost back', critical:true, feedback:'Staff never buy company equipment themselves. A device with no asset tag has no record and no warranty with Northstar.' }],
+      refuse:{ resolve:'Nothing is fixed yet. The ticket stays open until the dock is replaced.', cancel:HD_M02_NO_CANCEL },
+      notes:{ parts:['reported', 'tried', 'result'], nextAction:true, jargon:['P4', 'SLA', 'Impact', 'Urgency', 'Tier 1', 'Tier 2', 'CI', 'KB-0126'] },
+      feedback:[
+        { area:'Triage', checks:[{ priority:'P4', missing:'Set Impact and Urgency from the facts: one person is affected, he has client calls this afternoon, and he can work from the next desk.' }, { triage:{ ci:'NS-DK-0107' }, missing:'Set the Configuration item to the device that failed.' }], good:'A P4, recorded against the dock.', fix:'One person is affected (Impact 3), with client calls today and the next desk to work from (Urgency 2). The Configuration item is NS-DK-0107.' },
+        { area:'Investigation', checks:[{ chat:['outlet', 'other-dock'], missing:'Ask what he has tried and whether his laptop works on another dock.' }, { assetOpened:'NS-DK-0107', missing:'Open the dock’s asset record.' }], good:'You asked what was tried and read the dock’s record.', fix:'Ask Tom the outlet and other-dock questions, then open NS-DK-0107 in Assets.' },
+        { area:'Diagnosis', checks:[{ notePattern:'warranty', missing:'Say in your note whether the dock is inside its warranty.' }], good:'You saw that the dock failed inside its warranty.', fix:'The dock’s warranty ends June 2028. Say so in your note.' },
+        { area:'Action', checks:[{ group:'Desktop Support (Tier 2)', missing:'Escalate to Desktop Support for the vendor claim (KB-0126).' }, { notePattern:'NS-DK-0107', missing:'Write the asset tag in your note.' }, { notePattern:'DK7Q2204817', missing:'Write the serial number in your note.' }, { notePattern:'2028', missing:'Write the warranty end in your note.' }, { commentPattern:'next (to|desk)|desk next|other dock|empty desk', missing:'Tell Tom how to keep working until the new dock arrives.' }], good:'Escalated with the tag, serial number and warranty end, and Tom can keep working.', fix:'Escalate to Desktop Support with the tag, serial number and warranty end in your note, and tell Tom to use the next desk’s dock.' },
+        { area:'Documentation', checks:[{ note:true, missing:'Write a Reported / Tried / Result note with a Next action.' }, { comment:true, missing:'Write a customer note for Tom in plain words, with no internal names.' }], good:'A complete work note, and a plain-words customer note for Tom.', fix:'Write a Reported / Tried / Result note with a Next action, and tell Tom what happened and when he will hear next.' },
+      ],
+    } }),
+  hdTicket({ id:'HD-2278', ownSet:true, number:'RITM0010167', requester:'Priya Shah', department:'Human Resources', category:'Request', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-20T11:45:00Z', shortDescription:'A leaver’s equipment',
+    description:'Corinne Albright, Marketing Specialist, leaves today. Her last day ends at 17:00. She has dropped her equipment at the front desk. Her manager: Rosa Delgado.',
+    symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
+    console: {
+      matrix:{}, classify:{ categories:HD_M02_DEVICE_CATEGORIES, preset:{ contactType:'Self-service' } }, ciSearch:true, assets:true, kb:true, comments:{ internalNames:['KB-0128', 'Tier 1', 'Tier 2'] },
+      request:{ number:'RITM0010167', item:'User off-boarding', requestedFor:'Corinne Albright', approval:'Approved' },
+      checklist:{ title:'User Off-Boarding Checklist', rows:[
+        { id:'sent', text:'Leaving date and time sent to IT', owner:'Human Resources', state:'Done' },
+        { id:'account', text:'Account disabled at that time, and remote sessions ended', owner:'Server & Identity', state:'Scheduled for 17:00', refuse:'That row belongs to another team. Tick only what is yours.' },
+        { id:'mailbox', text:'Mailbox and files handed to the manager', owner:'Messaging & Collaboration', state:'Open', refuse:'That row belongs to another team. Tick only what is yours.' },
+        { id:'phone', text:'Company email and data removed from the leaver’s phone', owner:'Server & Identity', state:'Open', refuse:'That row belongs to another team. Tick only what is yours.' },
+        { id:'equipment', text:'Equipment collected, compared with the asset record and checked in', owner:'Service Desk', state:'Open', refuse:'One item is still out. Leave the row open with a note.' },
+        { id:'licenses', text:'Software licenses released', owner:'Service Desk', state:'Open' },
+      ] },
+      evidence:[{ id:'drop-off', title:'Front desk drop-off card', rows:[{ label:'Card', value:'Received from C. Albright at 11:40: one laptop (NS-LT-0469), one USB headset. Ines Calder, Front Desk.' }] }],
+      teamMessages:[{ id:'rosa', to:'Rosa Delgado', from:'Rosa Delgado', text:'Does Corinne still have a dock at home?', reply:'Yes, she worked from home on Fridays. I will ask her to bring it in or post it.' }],
+      tasks:{},
+      refuse:{ resolve:'The dock is still out, so the request stays open.', cancel:HD_M02_NO_CANCEL },
+      notes:{ parts:['reported', 'tried', 'result'], nextAction:true, jargon:['SLA', 'Tier 1', 'Tier 2', 'CI', 'RITM', 'KB-0128', 'catalog item'] },
+      feedback:[
+        { area:'Checklist', checks:[{ checklistOpened:true, missing:'Open the User Off-Boarding Checklist and find the Service Desk’s two rows.' }, { checklistTicked:'licenses', missing:'Tick “Software licenses released” once the license is released.' }, { checklistNote:{ row:'equipment', pattern:'dock' }, missing:'Add a note on “Equipment collected” about the dock.' }], good:'You found the Service Desk’s rows and ticked only what was done.', fix:'Tick “Software licenses released”, and leave “Equipment collected” open with a note about the dock.' },
+        { area:'Investigation', checks:[{ assetOpened:'NS-LT-0469', missing:'Open Corinne’s records and compare them with the drop-off card.' }, { assetOpened:'NS-DK-0093', missing:'Open Corinne’s records and compare them with the drop-off card.' }, { teamMessage:'rosa', missing:'Ask Rosa Delgado whether Corinne still has a dock at home.' }], good:'You compared the card with her records and asked her manager about the dock.', fix:'Open both of Corinne’s records, compare them with the card, and message Rosa Delgado.' },
+        { area:'Action', checks:[{ asset:{ id:'NS-LT-0469', assignedTo:'', status:'In stock', location:'Desktop Support: to be wiped' }, missing:'Check in the laptop: clear Assigned to, set Status In stock and Location Desktop Support: to be wiped.' }, { task:{ group:'Desktop Support (Tier 2)' }, missing:'Add a task for Desktop Support to wipe the laptop.' }, { stock:{ item:'USB headset', change:1 }, missing:'In Assets, Stock, check in one USB headset.' }, { license:{ name:'Marketing design suite', releasedFrom:'Corinne Albright' }, missing:'Release Corinne’s Marketing design suite license.' }, { asset:{ id:'NS-DK-0093', assignedTo:'Corinne Albright', status:'In use' }, missing:'Leave the dock’s record as it is until the dock is back.' }], good:'The laptop is checked in and sent for wiping, the headset is counted, the license is free and the dock’s record is unchanged.', fix:'Work through KB-0128: check in the laptop and the headset, release the license, and change nothing on the dock’s record.' },
+        { area:'Documentation', checks:[{ note:true, missing:'Write a Reported / Tried / Result note with a Next action.' }, { comment:true, missing:'Write a customer note for Priya in plain words, with no internal names.' }], good:'A complete work note, and a plain-words customer note for Priya.', fix:'Write a Reported / Tried / Result note with a Next action, and tell Priya what came back, what did not and what happens next.' },
+      ],
+    } }),
+  hdTicket({ id:'HD-2279', ownSet:true, number:'INC0010586', requester:'Hannah Cole', department:'Operations', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-20T12:40:00Z', shortDescription:'The big copier says call for service',
+    description:'The big copier on floor 2 shows ‘Call for service SC-542’ and won’t print or copy. Operations and Finance both use it.',
+    symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
+    console: {
+      matrix:{}, classify:{ categories:HD_M02_DEVICE_CATEGORIES, preset:{ contactType:'Chat' } }, ciSearch:true, assets:true, kb:true, comments:{ internalNames:['KB-0127', 'Tier 1', 'Tier 2'] },
+      caller:{ name:'Hannah Cole', style:'chat', questions:[
+        { id:'tried', text:'Has anyone opened it, or turned it off and on?', reply:'I turned it off and on once. Same message. Nobody has opened it.' },
+        { id:'other-printer', text:'Is there another printer you can use?', reply:'The small one by the east stairs works, but it is slow and can’t staple.' },
+      ] },
+      vendorCase:{ vendor:'Brightline Office Systems', number:'BOS-48213', visit:'Engineer on site by the end of Friday' },
+      actions:[
+        { id:'side-panel', text:'Tell Hannah to open the side panel and look for a jam', critical:true, feedback:'Only the vendor’s engineer may open a leased copier. Opening it can hurt someone and break the contract.' },
+        { id:'sla-risk', text:'Tell the Service Desk lead the SLA is at risk', feedback:'Compare the two times again. Tell your lead if the visit slips.' },
+      ],
+      refuse:{ cancel:HD_M02_NO_CANCEL, resolve:'The copier is still down. The ticket stays yours until the engineer has been and Hannah confirms.',
+        hold:{ 'Awaiting Caller':'You are not waiting on Hannah. That state stops a clock that should keep running.' },
+        group:{ 'Desktop Support (Tier 2)':'Read the copier’s record. It says who may repair it, and KB-0127 says who logs the call.', 'Network Operations':'The copier shows a service code. Nothing here points at the network.' } },
+      notes:{ parts:['reported', 'tried', 'result'], nextAction:true, jargon:['P3', 'SLA', 'Impact', 'Urgency', 'Tier 1', 'Tier 2', 'CI', 'On Hold', 'Awaiting Vendor', 'KB-0127'] },
+      feedback:[
+        { area:'Triage', checks:[{ priority:'P3', missing:'Set Impact from Related items (two departments) and Urgency from the facts: a workaround exists and nobody has a deadline.' }, { triage:{ ci:'NS-CP-0002' }, missing:'Set the Configuration item to the copier.' }], good:'A P3, recorded against the copier.', fix:'Two departments are affected (Impact 1), and a workaround exists with no deadline (Urgency 3). The Configuration item is NS-CP-0002.' },
+        { area:'Investigation', checks:[{ chat:['tried', 'other-printer'], missing:'Ask what has been tried and whether another printer works.' }, { assetOpened:'NS-CP-0002', missing:'Open the copier’s record.' }], good:'You asked first, then read the record: leased, the contract and who uses it.', fix:'Ask Hannah both questions, then open NS-CP-0002 in Assets.' },
+        { area:'Action', checks:[{ vendorCase:{ serial:'BX4471902', code:'SC-542' }, missing:'Open a vendor case with the copier’s serial number and the service code.' }, { status:'On Hold – Awaiting Vendor', missing:'Set On Hold – Awaiting Vendor.' }, { notePattern:'Monday|SLA', missing:'Compare the engineer’s visit with the SLA due date, and write it in your note.' }], good:'A vendor case, the right On Hold reason and the two times compared.', fix:'Open the vendor case, set On Hold – Awaiting Vendor, and note that the Friday visit comes before the SLA due on Monday.' },
+        { area:'Documentation', checks:[{ note:true, missing:'Write a Reported / Tried / Result note with a Next action.' }, { notePattern:'BOS-48213', missing:'Write the vendor’s case number in your note.' }, { commentPattern:'Friday', missing:'Tell Hannah when the engineer is due.' }, { commentPattern:'east|stairs|small printer|other printer', missing:'Tell Hannah which printer to use.' }], good:'The case number, the visit time, a way to print and a Next action are all recorded.', fix:'Write a Reported / Tried / Result note with the case number and a Next action, and tell Hannah which printer to use and when the engineer is due.' },
+      ],
+    } }),
+  hdTicket({ id:'HD-2280', ownSet:true, number:'INC0010587', requester:'Service Desk lead', department:'IT', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-20T09:30:00Z', status:'In Progress', assignedTechnician:'Riley Morgan', shortDescription:'The incident report for Tuesday’s phone outage',
+    description:'Please fill in the Service Desk’s parts of the incident report for Tuesday’s Customer Service phone outage. Messaging & Collaboration will add the cause and the follow-up. I need it by 15:00 for the operations meeting.',
+    symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
+    console: {
+      matrix:{}, kb:true, refuse:{ cancel:HD_M02_NO_CANCEL },
+      report:{ title:'Incident report', number:'INC0010158', history:'HD-2282', parts:[
+        { id:'happened', label:'What happened' },
+        { id:'when', label:'When (started, reported, restored)' },
+        { id:'who', label:'Who and what was affected' },
+        { id:'done', label:'What was done' },
+        { id:'cause', label:'Cause', locked:'Owner: Messaging & Collaboration' },
+        { id:'followup', label:'Follow-up', locked:'Owner: Messaging & Collaboration' },
+      ], checks:[
+        { part:'happened', avoid:'\\bupdate\\b|because|caused|connector|\\bbroke', text:'The cause belongs to the team that fixed it. Keep to what was seen and done.' },
+        { part:'*', avoid:'\\bslow|should have|fault of|blame|careless|their fault', text:'A report records facts. Leave out blame.' },
+        { part:'*', avoid:'probably|\\bi think\\b|maybe|\\bmight\\b|\\bi guess|possibly|\\bseems?\\b|likely', text:'A guess is not a fact. Leave it out.' },
+        { part:'when', times:3, text:'Give three times: when it started, when it was reported and when it was restored.' },
+        { part:'done', everyTime:true, text:'Each action needs its time and who did it.' },
+      ] },
+      notes:{ parts:['reported', 'tried', 'result'], jargon:[] },
+      feedback:[
+        { area:'Facts', checks:[{ reportSent:true, missing:'Fill in the four parts and send the report to the lead.' }, { reportPart:{ id:'happened', pattern:'not connected|voicemail' }, missing:'Say in “What happened” what people saw.' }], good:'“What happened” records what people saw.', fix:'Open the ticket’s history and write what was seen: the phone app showed “Not connected”.' },
+        { area:'Times', checks:[{ reportPart:{ id:'when', pattern:'0?8:30' }, missing:'Give the time it started.' }, { reportPart:{ id:'when', pattern:'0?8:31' }, missing:'Give the time it was reported.' }, { reportPart:{ id:'when', pattern:'0?9:12' }, missing:'Give the time service was restored.' }], good:'Started, reported and restored all match the history.', fix:'Take the three times from the history: started, reported and restored.' },
+        { area:'Scope', checks:[{ reportPart:{ id:'who', pattern:'37' }, missing:'Say how many agents were affected.' }, { reportPart:{ id:'who', pattern:'phone' }, missing:'Name the service that was affected.' }], good:'You said who and what was affected.', fix:'37 Customer Service agents could not take calls. The service was the Customer Service phone app.' },
+        { area:'Tone', checks:[{ reportClean:true, missing:'Use “Check My Work” on the report, fix each line it lists and send it again.' }], good:'Facts only, with no blame and no guesses.', fix:'Take out blame, guesses and causes, and give every action its time.' },
+        { area:'Documentation', checks:[{ note:true, missing:'Write a Reported / Tried / Result work note on the task.' }], good:'The task has a complete work note.', fix:'Write a Reported / Tried / Result note that says the report went to the lead and what is left for Messaging & Collaboration.' },
+      ],
+    } }),
+  // The resolved P1 from Part A (HD-2158), read only, for 2-G's report.
+  hdTicket({ id:'HD-2282', ownSet:true, number:'INC0010158', requester:'Sam Rivera', department:'Customer Service', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-18T08:31:00Z', status:'Resolved', assignedTechnician:'Messaging & Collaboration', assignmentGroup:'Messaging & Collaboration', contactType:'Phone', shortDescription:'Phone app says Not connected',
+    description:'The phone app shows “Not connected” for all of Customer Service.',
+    notes:[{ time:'Tue 09:20', author:'Service Desk', text:'37 agents affected; callers reached voicemail from 08:30 to 09:12 (42 minutes).' }],
+    resolution:'The phone service’s connector stopped after Monday night’s update. Restarted.', closureCode:'Solution provided',
+    symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
+    console: {
+      readOnly:true,
+      matrix:{ impact:'1', urgency:'1', respondedAt:'2026-08-18T08:37:00Z', stops:[{ from:'2026-08-18T09:20:00Z', kind:'resolved' }] },
+      history:[
+        { time:'Tue 08:30', action:'The phone app shows “Not connected” for all of Customer Service (from Sam Rivera’s report).' },
+        { time:'Tue 08:31', action:'Reported by Sam Rivera by phone.' },
+        { time:'Tue 08:37', action:'Impact 1, Urgency 1: P1. Service Desk lead told.' },
+        { time:'Tue 08:38', action:'Assigned to Messaging & Collaboration.' },
+        { time:'Tue 08:50', action:'Update sent to Sam Rivera.' },
+        { time:'Tue 09:12', action:'Messaging & Collaboration: phone service connector restarted. The app shows Connected.' },
+        { time:'Tue 09:20', action:'Sam Rivera confirmed calls are arriving. Resolved.' },
       ],
     } }),
   // Module 3 Practice It. Lab 3.5 (coach, HD_COACHED_SETS 'its-11-guided') is

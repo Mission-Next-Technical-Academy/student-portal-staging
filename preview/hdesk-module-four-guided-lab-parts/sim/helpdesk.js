@@ -192,7 +192,7 @@ function hdPracticeClosed() {
     const ticket = hdState.tickets.find(item => item.id === id);
     if (ticket && Array.isArray(done[id]) && done[id].length) return done[id].every(rule => hdConsoleRule(ticket, rule));
     // A converted incident (Canceled – Converted) is closed too.
-    return Boolean(ticket && (['Resolved', 'Escalated'].includes(ticket.status) || (ticket.status === 'Canceled' && ticket.cancelReason === 'Converted')));
+    return Boolean(ticket && (['Resolved', 'Closed', 'Escalated'].includes(ticket.status) || (ticket.status === 'Canceled' && ticket.cancelReason === 'Converted')));
   });
 }
 function hdPracticeReport() {
@@ -2384,7 +2384,10 @@ function hdKbBody(text) {
   const start = (mark) => mark.index + mark[1].length;
   const intro = value.slice(0, start(steps[0])).trim();
   const items = steps.map((mark, i) => value.slice(mark.index + mark[0].length, i + 1 < steps.length ? start(steps[i + 1]) : value.length).trim());
-  return `${intro ? `<p>${hdEsc(intro)}</p>` : ''}<ol class="hd-kb-steps" style="margin:0 0 8px;padding-left:20px;display:grid;gap:6px">${items.map(item => `<li>${hdEsc(item)}</li>`).join('')}</ol>`;
+  // A line break after the last step starts a closing paragraph.
+  const [last, ...after] = items[items.length - 1].split('\n');
+  items[items.length - 1] = last;
+  return `${intro ? `<p>${hdEsc(intro)}</p>` : ''}<ol class="hd-kb-steps" style="margin:0 0 8px;padding-left:20px;display:grid;gap:6px">${items.map(item => `<li>${hdEsc(item)}</li>`).join('')}</ol>${after.length ? `<p>${hdEsc(after.join(' '))}</p>` : ''}`;
 }
 function hdConsoleKbCard(ticket) {
   if (!hdConsole(ticket).kb) return '';
@@ -2846,7 +2849,11 @@ function hdMatrixTransition(id, status) {
     hdRerender(); return;
   }
   if (status === 'In Progress' && ticket.status === 'New') { hdMatrixAssignToMe(ticket); hdRerender(); return; }
-  if (status === 'Canceled') ticket.cancelReason = 'Canceled';
+  if (status === 'Canceled') {
+    const stop = (hdConsole(ticket).refuse || {}).cancel;
+    if (stop) { hdRefuse(ticket, stop, 'cancel'); return; }
+    ticket.cancelReason = 'Canceled';
+  }
   if (status === 'In Progress' && ticket.status === 'Resolved') { ticket.closureCode = ''; ticket.resolution = ''; }
   hdMatrixSetStatus(ticket, status);
   hdHistory(ticket, status === 'In Progress' ? 'State changed to In Progress.' : `State changed to ${status}.`);
@@ -3476,7 +3483,8 @@ function hdWorkOrderSubmit() {
 // that still need work today.
 function hdNextDayRuleMet(rule) {
   const ticket = hdTicketById(rule.ticket); if (!ticket) return true;
-  if (rule.attempts) return hdContactAttempts(ticket).length >= rule.attempts;
+  // A Closed ticket takes no more attempts, so it can't hold the day shut.
+  if (rule.attempts) return ticket.status === 'Closed' || hdContactAttempts(ticket).length >= rule.attempts;
   const done = Array.isArray(rule.done) ? rule.done : [];
   return done.some(kind => (kind === 'converted' && ticket.status === 'Canceled' && ticket.cancelReason === 'Converted')
     || (kind === 'resolved' && ['Resolved', 'Closed'].includes(ticket.status))
@@ -4163,12 +4171,18 @@ function hdVendorCaseOpen(id) {
   state.vendorCase = { number:String(config.number || ''), serial, code };
   hdToolSaved(ticket, ['vendor.serial', 'vendor.code'], `Vendor case ${config.number} opened with ${config.vendor}: ${config.visit}.`, 'vendor_case_opened');
 }
+function hdVendorCaseCancel(id) {
+  const ticket = hdTicketById(id); const state = ticket && hdConsole(ticket).vendorCase && hdConsoleState(ticket);
+  if (!state || !state.vendorCase || hdTicketDone(ticket)) return;
+  const number = state.vendorCase.number; delete state.vendorCase;
+  hdToolSaved(ticket, [], `Vendor case ${number} canceled.`, 'vendor_case_canceled');
+}
 function hdVendorCaseCard(ticket) {
   const config = hdConsole(ticket).vendorCase; if (!config) return '';
   const opened = hdConsoleState(ticket).vendorCase;
   if (!opened && hdTicketDone(ticket)) return '';
   const body = opened
-    ? `<dl class="hd-dl"><dt>Vendor</dt><dd>${hdEsc(config.vendor)}</dd><dt>Case number</dt><dd>${hdEsc(opened.number)}</dd><dt>Serial number</dt><dd>${hdEsc(opened.serial)}</dd><dt>Service code</dt><dd>${hdEsc(opened.code)}</dd><dt>Visit</dt><dd>${hdEsc(config.visit)}</dd></dl>`
+    ? `<dl class="hd-dl"><dt>Vendor</dt><dd>${hdEsc(config.vendor)}</dd><dt>Case number</dt><dd>${hdEsc(opened.number)}</dd><dt>Serial number</dt><dd>${hdEsc(opened.serial)}</dd><dt>Service code</dt><dd>${hdEsc(opened.code)}</dd><dt>Visit</dt><dd>${hdEsc(config.visit)}</dd></dl>${hdTicketDone(ticket) ? '' : `<button type="button" class="btn btn-ghost btn-sm" onclick="hdVendorCaseCancel('${ticket.id}')">Cancel This Case</button>`}`
     : `<div style="display:grid;gap:8px">${hdToolInput(ticket, 'vendor.serial', 'Serial number')}${hdToolInput(ticket, 'vendor.code', 'Service code')}<div><button type="button" class="btn btn-secondary" onclick="hdVendorCaseOpen('${ticket.id}')">Open Vendor Case</button></div></div>`;
   return `<div class="card" data-hd-vendor-case="${opened ? 'open' : 'none'}"><div class="card-header" ${HD_CONSOLE_HEADER}><strong>Vendor case</strong><span class="muted">${hdEsc(config.vendor)}</span></div><div class="card-body">${body}</div></div>`;
 }
@@ -4300,6 +4314,8 @@ function hdToolRule(ticket, rule) {
   if (rule.vendorCase) return !!state.vendorCase && ['serial', 'code'].every(key => rule.vendorCase[key] === undefined || same(state.vendorCase[key], rule.vendorCase[key]));
   if (rule.reportSent) return !!(state.report && state.report.sent);
   if (rule.reportClean) return !!(state.report && state.report.sent && !state.report.sent.issues.length);
+  // reportPart: { id, pattern }   the sent report's part says this
+  if (rule.reportPart) return !!(state.report && state.report.sent) && test(rule.reportPart.pattern, state.report.sent.parts[rule.reportPart.id]);
   return undefined;
 }
 

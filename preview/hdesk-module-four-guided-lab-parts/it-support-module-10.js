@@ -652,7 +652,7 @@ function its10Lab1() {
   const button = itsWalkthroughButton(its10Learn.user, [ITS10_LAB1_KEY]);
   return `<section class="its01-section its01-lab-section" id="its10-lab-2-1" aria-labelledby="its10-lab-2-1-title">
     <div class="its01-section-heading"><span>1</span><div><p class="its01-kicker">Practice It · coached</p><h2 id="its10-lab-2-1-title">${esc(itsLabTitle(ITS10_LAB1_KEY))}</h2></div></div>
-    <p class="its01-instruction">Work a six-ticket morning queue in the IT Service Desk simulator. Add the queue columns, set Impact and Urgency on every ticket, convert a request, link two tickets about one outage, put the queue in order, send a security ticket to the SOC, pause a ticket while you wait on the caller, attach a knowledge article, write a work note and a customer note, and resolve a ticket with a knowledge draft. A coach walks you through every step.</p>
+    <p class="its01-instruction">Work a six-ticket morning queue in the IT Service Desk simulator. Add the queue columns, set Impact and Urgency on every ticket, convert a request, link two tickets about one outage, put the queue in order, send a security ticket to the SOC, pause a ticket while you wait on the caller, attach a knowledge article, write a work note and a customer note, and resolve a ticket with a knowledge draft. Then, from an approved request, issue a new starter’s laptop, headset and app license and hand the setup to Desktop Support. A coach walks you through every step.</p>
     <p class="its01-instruction">Practice: not graded. Feedback only, no score.</p>
     <a class="itsw-evidence-button" data-its10-console-launch href="${esc(itsCoachLaunchHref(ITS10_COACH_ID, its10Learn.user))}" target="_blank" rel="opener">
       <i class="${button.icon}" aria-hidden="true"></i> ${{ redo: 'Redo the walkthrough', review: 'Review the walkthrough', start: ITS10_LAB1_START }[button.mode]}
@@ -663,10 +663,10 @@ function its10Lab1() {
   </section>`;
 }
 
-// Lab 2.6, Module 2's unguided tickets (2-A to 2-C), not graded: the
+// Lab 2.6, Module 2's unguided tickets (2-A to 2-G), not graded: the
 // simulator opens just these tickets in their own saved shift
 // (?practice=its-10, ui/helpdesk.js), with feedback but no score. Opened
-// with an opener, so once all three are closed the simulator can report it
+// with an opener, so once all seven are done the simulator can report it
 // (its10ReceivePracticeCompletion).
 function its10PracticeTicketsHref(user) {
   const student = typeof LabRuntime !== 'undefined' ? LabRuntime.anonymousStudentId(user) : '';
@@ -675,12 +675,12 @@ function its10PracticeTicketsHref(user) {
 function its10PracticeTickets() {
   return `<section class="its01-section its01-lab-section" id="its10-practice-tickets" aria-labelledby="its10-practice-tickets-title">
     <div class="its01-section-heading"><span>2</span><div><p class="its01-kicker">Practice It · on your own</p><h2 id="its10-practice-tickets-title">${esc(itsLabTitle(ITS10_PRACTICE_KEY))}</h2></div></div>
-    <p class="its01-instruction">Three tickets to work on your own: Omar Haddad says his new assistant can’t use his calendar, Ines Calder writes back that the badge printer is still broken, and Marcus Lee hasn’t answered since Monday. Decide what each ticket really is, follow the knowledge base and Northstar policy, and keep each SLA honest. Press Check my work on a ticket for feedback.</p>
-    <p class="its01-instruction">Practice: not graded. Your answers aren’t sent. Finish all three tickets: resolve or escalate each one. The simulator then tells this page, and your account records that you completed Lab 2.6.</p>
+    <p class="its01-instruction">Seven tickets to work on your own. Three are waiting: Omar Haddad says his new assistant can’t use his calendar, Ines Calder writes back that the badge printer is still broken, and Marcus Lee hasn’t answered since Monday. Four more arrive on the next day: a dead dock, a leaver’s equipment, a copier that says call for service and an incident report. Decide what each ticket really is, follow the knowledge base and Northstar policy, and keep each SLA honest. Press Check my work on a ticket for feedback.</p>
+    <p class="its01-instruction">Practice: not graded. Your answers aren’t sent. Finish all seven tickets. The simulator then tells this page, and your account records that you completed Lab 2.6.</p>
     <a class="itsw-evidence-button" data-its10-practice-launch href="${esc(its10PracticeTicketsHref(its10Learn.user))}" target="_blank" rel="opener">
       <i class="ri-play-list-line" aria-hidden="true"></i> Open the practice tickets
     </a>
-    ${itsLabStatusHtml(its10Learn.user, ITS10_PRACTICE_KEY, { label: 'Lab 2.6', prefix: 'its01', pendingText: 'Finish all three tickets: resolve or escalate each one.' })}
+    ${itsLabStatusHtml(its10Learn.user, ITS10_PRACTICE_KEY, { label: 'Lab 2.6', prefix: 'its01', pendingText: 'Finish all seven tickets.' })}
   </section>`;
 }
 
@@ -743,15 +743,35 @@ function wireItsModuleTenLab() {
 
 /* ------------------------------------------- Lab 2.5 and Lab 2.6 saves */
 
-// Lab 2.5's finished work: the coach's last work step, read from the cleaned
-// snapshot (itsCleanCoachWork): the mouse ticket HD-2162 resolved, with its
-// knowledge draft in Review. The coach shows Finish only after that step, but
-// a reopened ticket or an old tab could still send a message.
+// Lab 2.5's finished work, read from the cleaned snapshot (itsCleanCoachWork):
+// Part A, the mouse ticket HD-2162 resolved with its knowledge draft in Review,
+// and Part B (2026-12-28), the new starter request HD-2276 with every result
+// recorded and the request still open. The coach shows Finish only after both,
+// but a reopened ticket or an old tab could still send a message.
 const ITS10_LAB1_LAST_TICKET = 'HD-2162';
+const ITS10_LAB1_PART_B = 'HD-2276';
+function its10PartBComplete(ticket) {
+  const work = ticket && ticket.console;
+  if (!work || ['Resolved', 'Closed', 'Canceled'].includes(ticket.status)) return false;
+  const assets = work.assets || { records: [], stock: [], licenses: [] };
+  const checklist = work.checklist || { ticked: [], notes: {} };
+  const purchase = work.purchase || {};
+  return [
+    assets.records.some((row) => row.id === 'NS-LT-0468' && row.assignedTo === 'Jada Whitcomb'),
+    Boolean(work.classification && work.classification.ci === 'NS-LT-0468'),
+    assets.stock.some((row) => row.item === 'USB headset' && row.to - row.from === -1),
+    purchase.catalog === 'Hardware purchase',
+    assets.licenses.some((row) => row.name === 'Customer Service phone app' && row.assigned.includes('Jada Whitcomb')),
+    (work.tasks || []).some((task) => task.group === 'Desktop Support (Tier 2)' && task.kb === 'KB-0125' && ['server', 'site', 'queue'].every((key) => task.fields[key])),
+    checklist.ticked.includes('laptop') && Boolean(checklist.notes.accessories),
+    Array.isArray(work.noteMissing) && !work.noteMissing.length && work.comments > 0,
+  ].every(Boolean);
+}
 function its10Lab1Complete(work) {
-  const ticket = work && Array.isArray(work.tickets) ? work.tickets.find((entry) => entry.id === ITS10_LAB1_LAST_TICKET) : null;
+  const find = (id) => (work && Array.isArray(work.tickets) ? work.tickets.find((entry) => entry.id === id) : null);
+  const ticket = find(ITS10_LAB1_LAST_TICKET);
   const done = ticket && (ticket.status === 'Resolved' || ticket.status === 'Closed');
-  return Boolean(done && ticket.console && ticket.console.kbDraft === 'Review');
+  return Boolean(done && ticket.console && ticket.console.kbDraft === 'Review') && its10PartBComplete(find(ITS10_LAB1_PART_B));
 }
 
 async function its10ReceiveCoachCompletion(event) {
@@ -774,7 +794,7 @@ async function its10ReceiveCoachCompletion(event) {
 
   // Submit first: Lab 2.5 counts as complete only once the portal has its
   // attempt (saved now, or already waiting or approved).
-  const received = await itsSubmitWalkthroughLabs(user, 'its-10', [ITS10_LAB1_KEY], work);
+  const received = await itsSubmitWalkthroughLabs(user, 'its-10', [ITS10_LAB1_KEY], work, [ITS10_LAB1_LAST_TICKET, ITS10_LAB1_PART_B]);
   const stillSignedIn = await itsStillSignedIn(user);
   if (stillSignedIn) its10Learn.user = user;
   if (received) {
@@ -794,12 +814,12 @@ async function its10ReceiveCoachCompletion(event) {
   if (section) section.scrollIntoView({ block: 'start' });
 }
 
-// Lab 2.6's completion: the simulator's practice set says its three tickets
-// are closed (ui/helpdesk.js hdPracticeReport; the set's `complete` list in
+// Lab 2.6's completion: the simulator's practice set says its seven tickets
+// are done (ui/helpdesk.js hdPracticeReport; the set's `complete` list in
 // ui/helpdesk-data.js). Saved once, as a lab attempt with no score and no
 // answers: completion, its time and the ticket ids. Every message gets an
 // answer, so the simulator can say whether it was saved.
-const ITS10_PRACTICE_TICKETS = ['HD-2155', 'HD-2156', 'HD-2157'];
+const ITS10_PRACTICE_TICKETS = ['HD-2155', 'HD-2156', 'HD-2157', 'HD-2277', 'HD-2278', 'HD-2279', 'HD-2280'];
 const ITS10_PRACTICE_LOCK_MS = 15000;
 function its10StorageGet(key) { try { return localStorage.getItem(key); } catch (_) { return null; } }
 function its10StorageSet(key, value) { try { localStorage.setItem(key, value); } catch (_) { /* storage blocked: no lock */ } }
@@ -840,7 +860,7 @@ async function its10ReceivePracticeCompletion(event) {
       saved = true;
     } else {
       saved = await itsSubmitLabAttempt(user, 'its-10', ITS10_PRACTICE_KEY, {
-        state: 'complete', result: { source: 'mnt-practice-complete', practiceSet: 'its-10', tickets: ITS10_PRACTICE_TICKETS.slice() },
+        state: 'complete', result: { source: 'mnt-practice-complete', practiceSet: 'its-10', tickets: ITS10_PRACTICE_TICKETS.slice(), parts: ITS10_PRACTICE_TICKETS.slice() },
       });
     }
   } finally {

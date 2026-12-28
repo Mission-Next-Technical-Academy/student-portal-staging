@@ -100,7 +100,7 @@ const ITS01_CARDS = (() => {
       ['Credit card payment information', 'Card number, expiry date, security code. Keep it out of your notes and tell your lead.'],
       ['PCI DSS', 'The card industry’s security standard. The card brands and banks enforce it through contracts.'],
       ['PHI', 'Protected health information: a diagnosis, a treatment or an insurance record tied to a person.', 'Healthcare data'],
-      ['HIPAA', 'A United States law. It covers healthcare data.'],
+      ['HIPAA', 'A United States law. Health care providers, health plans and the companies that work for them must protect health information.'],
       ['Need to know', 'Open only what the ticket needs.'],
       ['Data retention requirement', 'How long a kind of record must be kept, and when it must be deleted.'],
       ['“Delete the old mail to free up space”', 'Check the retention policy or ask your lead first.'],

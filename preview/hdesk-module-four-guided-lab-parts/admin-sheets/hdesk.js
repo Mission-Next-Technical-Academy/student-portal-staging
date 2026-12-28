@@ -229,7 +229,35 @@
       instructorPrompt: 'Priority first, then the SLA clock: the P1 first, the three P2s in any order, then the P4, then the P5. Ask the learner why the order differs from arrival order. Practice It: never a score.',
       answer: [['Student’s work order', order ? (order.length ? order.map((id, index) => `${index + 1}. ${queueLabel(byId(id), id)}`) : 'Not set') : null], ['Check order said', orderResult ? (orderResult === 'ok' ? 'This order works.' : orderResult) : order ? 'Not checked' : null]],
       checks: [{ label: 'Check order accepted the work order', expected: 'This order works', test: () => (order ? orderResult === 'ok' : null), given: () => (orderResult ? (orderResult === 'ok' ? 'Accepted' : orderResult) : order ? 'Not checked' : null), fix: 'Re-sort by Priority, then SLA due, drag the rows into that order and click Check order.' }],
-    }].concat(QUEUE_TICKETS.map((entry) => queueTicketSection(entry, byId(entry.id))));
+    }].concat(QUEUE_TICKETS.map((entry) => queueTicketSection(entry, byId(entry.id))), byId('HD-2276') ? [partBSection(byId('HD-2276'))] : []);
+  }
+  // Lab 2.5 Part B (from 2026-12-28): the new starter request. No checks: the
+  // simulator shows the student its own feedback; this is what they recorded.
+  function partBSection(ticket) {
+    const work = ticket.console || {};
+    const assets = work.assets || {};
+    const checklist = work.checklist || {};
+    const purchase = work.purchase;
+    const lines = (list) => (list.length ? list : 'None');
+    return {
+      id: 'queue-hd-2276', title: 'Part B · New starter equipment · RITM0010166', recordedSince: '2026-12-28', required: false, mechanics: false,
+      instructorPrompt: 'Lab 2.5 Part B. Look for the in-warranty laptop assigned to the new starter, one headset issued, a purchase request for the dock, a phone app license, a Desktop Support task with KB-0125, the accessories row left open with a note, and the request still open. Practice It: never a score.',
+      answer: [
+        ['Request state', text(ticket.status)],
+        ['Asset records changed', lines((assets.records || []).map((row) => [row.id, row.assignedTo || 'Unassigned', row.status, row.location].filter(Boolean).join(' · ')))],
+        ['Stock changed', lines((assets.stock || []).map((row) => `${row.item}: ${row.from} to ${row.to}`))],
+        ['Licenses assigned', lines((assets.licenses || []).flatMap((row) => (row.assigned || []).map((name) => `${row.name}: ${name}`)))],
+        ['Purchase request', purchase ? `${purchase.catalog} · ${purchase.item} × ${purchase.quantity} · Approver ${purchase.approver}` : 'None'],
+        ['Checklist rows ticked', lines(checklist.ticked || [])],
+      ],
+      response: [
+        ...noteResponses(savedNotes(ticket)),
+        ...(ticket.customerComments || []).filter((comment) => comment && comment.text).map((comment) => ({ label: `Customer note · ${comment.time || ''}`, text: comment.text })),
+        ...Object.entries(checklist.notes || {}).map(([row, note]) => ({ label: `Checklist note · ${row}`, text: note })),
+        ...(purchase && purchase.reason ? [{ label: 'Purchase reason', text: purchase.reason }] : []),
+        ...(work.tasks || []).map((task) => ({ label: `Task · ${task.group}`, text: [task.text, task.kb, ...Object.entries(task.fields || {}).map(([key, value]) => `${key}: ${value}`)].filter(Boolean).join(' · ') })),
+      ],
+    };
   }
 
   // Lab 3.5 from 2026-11-21 (Module 3, key its-11): one call, HD-2164
@@ -714,7 +742,7 @@
     const tickets = Array.isArray(result.tickets) ? result.tickets.filter((id) => typeof id === 'string') : [];
     const completedAt = ctx && ctx.row && ctx.row.completed_at;
     return [{
-      id: 'practice-completion', title: 'Practice completion', required: false, instructorPrompt: 'Practice only, not graded. The student finished every practice ticket (resolved or escalated each one); no score and no answers are saved. Nothing to grade here: use this module’s Prove It for review.',
+      id: 'practice-completion', title: 'Practice completion', required: false, instructorPrompt: 'Practice only, not graded. The student finished every required practice ticket; no score and no answers are saved. Nothing to grade here: use this module’s Prove It for review.',
       answer: [['Completed', completedAt ? new Date(completedAt).toLocaleString() : null], ['Tickets finished', tickets.length ? tickets.join(', ') : null], ['Graded', 'No: Practice It, no score and no answers saved']],
     }];
   }
