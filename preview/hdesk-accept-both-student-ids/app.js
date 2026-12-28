@@ -7102,6 +7102,7 @@ function moduleCard(program, key, user) {
           ${home
             ? `<span><i class="ri-book-open-line"></i> ${home.lessons} ${home.lessons === 1 ? 'Lesson or Check' : 'Lessons &amp; Checks'}</span>
           <span><i class="ri-flask-line"></i> ${home.labs} Lab${home.labs === 1 ? '' : 's'}</span>
+          ${home.decks ? `<span><i class="ri-stack-line"></i> ${home.decks} Flashcard Deck</span>` : ''}
           ${m.durationMinutes ? `<span><i class="ri-time-line"></i> ${formatInstructionalMinutes(m.durationMinutes)}</span>` : ''}`
             : `${m.durationMinutes ? `<span><i class="ri-time-line"></i> ${formatHandsOnDuration(m.durationMinutes)}</span>` : ''}
           ${curriculumItems.length ? `<span><i class="ri-book-open-line"></i> ${curriculumItems.length} Curriculum Block${curriculumItems.length === 1 ? '' : 's'}</span>` : ''}

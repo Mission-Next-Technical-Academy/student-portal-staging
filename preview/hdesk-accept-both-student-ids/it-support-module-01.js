@@ -11,12 +11,12 @@
  *     acknowledge the policy and pass the orientation check, both saved to the
  *     student's account. Not graded, not a lab, no lab key. Until both are
  *     done, every later step is locked (a page-flow lock, not a permission).
- *   - Learn It: Lessons 1.1 to 1.3 (the three readings of its-01-lesson-02),
- *     then the Knowledge Check 1.4 (not graded; only "complete" and its date
- *     are saved, at 70% of first picks).
- *   - Practice It, never reviewed: Lab 1.5, the guided lab (key
+ *   - Learn It: Lessons 1.1 to 1.5 (the five readings of its-01-lesson-02),
+ *     then the Knowledge Check 1.6 and the A+ Check 1.7 (not graded; only
+ *     "complete" and its date are saved, at 70% of first picks). (2026-12-27)
+ *   - Practice It, never reviewed: Lab 1.8, the guided lab (key
  *     lab-its-01-ticket-triage, the real 'hd-m01' coach in the IT Service
- *     Desk simulator, ui/helpdesk.js + ui/coach.js), then Lab 1.6, the
+ *     Desk simulator, ui/helpdesk.js + ui/coach.js), then Lab 1.9, the
  *     practice tickets HD-2151, HD-2152, SEC-2153 and HD-2154 (key
  *     lab-its-01-practice-tickets, not graded). Students see these numbers;
  *     the keys are older than the numbering.
@@ -56,7 +56,7 @@ const ITS01_LESSONS = [
       { ul: [
         'Mission Next is a clock-hour program licensed by the Florida Commission for Independent Education (CIE). The time you spend in lessons, labs and live sessions is part of your official record.',
         'The course runs for 6 weeks, two modules a week, with live sessions and self-paced work in the LMS.',
-        'Every module follows the same rhythm: Learn It (three short lessons), Practice It (a coached lab, then practice tickets that aren’t graded) and Prove It (one graded ticket that your instructor reviews).',
+        'Every module follows the same rhythm: Learn It (short lessons), Practice It (a coached lab, then practice tickets that aren’t graded) and Prove It (one graded ticket that your instructor reviews).',
         'To finish the program, you complete all required assignments and projects, score at least 70% overall, attend at least 80% of live sessions, and pay all tuition and fees in full.',
         'Your instructor grades self-paced lab work and answers questions within 24 hours, not counting weekends and holidays. If you’re falling behind, tell your instructor early rather than letting it slide.',
         'No certification exam is required to finish the program.',
@@ -225,8 +225,125 @@ const ITS01_LESSONS = [
         'Escalate to Tier 2 when the KB says so.',
         'Route it to Security Operations (SOC) when the caller can’t be verified (Lesson 1.3).',
       ] },
+      /* Readings 4 and 5 (2026-12-27): A+ Core 2 4.6 and 4.10. Their pages are in
+       * it-support-module-01-player.js, and `at` there counts from the block
+       * after each heading. */
+      { h: 'Reading 4 · Policies, Licenses and Regulated Data', learn: [
+        'Explain what an acceptable use policy, an NDA and a splash screen are for',
+        'Tell the license types apart, and say when software may be installed',
+        'Spot regulated data in a ticket and keep it out of your notes',
+        'Say what to do first when you find something that breaks policy',
+      ] },
+      { p: 'You acknowledged an Acceptable Use Policy in Start Here. Every employer has one. A help desk technician sees more screens, files and accounts than almost anyone in the company, so the rules about that access matter most for you.' },
+      { table: { caption: 'Four documents and what each one does', head: ['Document', 'What it is', 'Where you meet it'], rows: [
+        ['Acceptable use policy (AUP)', 'The rules for using the company’s computers, network, email and internet. Each person acknowledges it', '“Can I install this?” “Can I use work email for my side business?” The AUP has the answer'],
+        ['Non-disclosure agreement (NDA)', 'A legal promise not to share confidential information. One side shares, and the other keeps it secret', 'New employees and contractors sign one. So do you: what you see on a user’s screen stays there'],
+        ['Mutual non-disclosure agreement (MNDA)', 'An NDA that binds both sides. Each side shares, and each must keep the other’s information secret', 'Two companies that work together, such as Northstar and a vendor'],
+        ['Splash screen', 'A notice shown before sign-in, or before joining a network. The person accepts it to continue', 'An “authorized use only” notice on a PC, or the page a guest Wi-Fi network shows first'],
+      ] } },
+      { h5: 'Compliance' },
+      { p: '**Compliance** means following the rules that apply to the company. There are two kinds.' },
+      { ul: [
+        '**Regulatory compliance:** rules from outside the company, such as laws and industry standards.',
+        '**Business compliance:** the company’s own policies, such as the rule that software comes only from the approved list.',
+      ] },
+      { p: 'A policy belongs to the company, not to one manager. If a manager says “skip it this once,” the policy still applies. Only the company’s exception process can change it. Breaking these rules can cost the company fines and contracts, and it can cost a technician the job.' },
+      { p: 'A splash screen is a compliance tool. A typical one reads: “This system is for authorized use only. Activity may be monitored.” It reminds people of the rules every time, and it shows they were told.' },
+      { h5: 'When You Find Something That Breaks Policy' },
+      { p: '**Prohibited content** is material that policy or law does not allow on company systems: copied movies, music or software with no license, adult content, content that promotes violence or hate. **Prohibited activity** is an action policy does not allow, such as using someone else’s login or running a personal business on company systems.' },
+      { p: 'You were not looking for it, but you found it. Your first moves:' },
+      { ol: [
+        'Stop. Don’t open more, copy, delete or forward anything.',
+        'Don’t question the user, and don’t talk about it with coworkers.',
+        'Report it the way policy says: to your lead or to Security Operations (SOC).',
+        'Write down what you saw, where and when.',
+      ] },
+      { p: 'What happens after your report, including how evidence is kept, is in Module 11.' },
+      { h5: 'Why You Will See Two Names' },
+      { p: 'The A+ exam sometimes uses a different name from the one on your screen or in your workplace. Products and workplaces rename things faster than exams are rewritten. When the names differ, this course shows the everyday name first, then the exam’s name in an **On the Exam** line. Learn both: one gets the job done, the other gets the question right.' },
+      { note: { title: 'On the Exam', text: 'CompTIA writes “splash screens”. On a Windows PC, administrators call the same notice a logon banner or a legal notice. CompTIA writes “prohibited content/activity” as one item.' } },
+      { p: '“Can you install this for me?” is one of the most common requests a help desk gets. Before “will it install?” comes “is the company allowed to use it?” When you buy software, you do not own it. You buy a **license**: permission to use it under the maker’s conditions.' },
+      { table: { caption: 'License words and what they mean for a ticket', head: ['Term', 'What it means', 'At the help desk'], rows: [
+        ['License', 'Permission to use software under the maker’s conditions', 'No license, no install'],
+        ['EULA (end-user license agreement)', 'The conditions themselves: the text you accept when you install', 'It says who may use the software, on how many devices and for what'],
+        ['Valid license', 'A license that is genuine, current and not already used up', 'A key from an unknown website, or one already used on another PC, is not valid'],
+        ['Perpetual license', 'Pay once and use that version with no end date', 'Updates and support may cost extra later. The other common model is a subscription: pay each month or year, and it stops when you stop paying'],
+        ['Personal-use license', 'For one person’s own use, not for work. Often free or low cost', 'It does not cover work, even on that person’s work laptop'],
+        ['Corporate-use license', 'Bought by the company, for its people, for work', 'The apps the company has approved have one'],
+        ['Open-source license', 'The source code is public. Anyone may use, change and share it under the license’s conditions', 'Usually free, but it still has conditions, and it still needs approval before it goes on a company PC'],
+      ] } },
+      { h5: 'Digital Rights Management' },
+      { p: '**Digital rights management (DRM)** is technology that enforces a license. It controls who can open, copy or share a file or an app. An e-book that opens only in the account that bought it is DRM. So is a video that will not play on a second device, and software that must be activated.' },
+      { p: 'The ticket sounds like this: “I paid for it, but it won’t open on my new PC.” Tier 1 never looks for a way around DRM. Going around it breaks the license.' },
+      { h5: 'Why the Help Desk Cares' },
+      { ul: [
+        'Software with no valid license can mean fines for the company when it is audited.',
+        'Unlicensed copies get no updates, so they are a security risk.',
+        'This is why users cannot install whatever they like, and why “I already own it” is not the end of the question.',
+      ] },
+      { note: { title: 'On the Exam', text: 'CompTIA writes “personal-use license vs. corporate-use license”. Software makers usually say “home” or “non-commercial” for personal use, and “commercial”, “business” or “volume” for corporate use. CompTIA lists licensing, DRM and the EULA together on one line.' } },
+      { p: 'Tickets are full of other people’s information: names, employee IDs, screenshots of whatever was on the screen. Some kinds of information are protected by law or by contract. That is **regulated data**. A technician who pastes it into a work note has put it where it does not belong.' },
+      { table: { caption: 'Four kinds of regulated data', head: ['Kind', 'Examples', 'Rules you will hear named', 'In a ticket'], rows: [
+        ['PII (personally identifiable information)', 'A name with a home address, a date of birth, a personal phone number. Anything that identifies a person, alone or combined with other details', 'Privacy laws. GDPR for people in the European Union', 'Record the employee ID, not personal details'],
+        ['Personal government-issued information', 'Social Security number, driver’s license, passport, taxpayer ID', 'Privacy and identity-theft laws', 'Never ask for one to verify a caller. Never type one into a ticket'],
+        ['Credit card payment information', 'Card number, expiry date, security code', 'PCI DSS, the card industry’s security standard. The card brands and banks enforce it through contracts', 'If a user sends a card number, keep it out of your notes and tell your lead'],
+        ['Healthcare data', 'A diagnosis, a treatment or an insurance record tied to a person. Called PHI, protected health information', 'HIPAA, a United States law', 'The reason for someone’s sick leave has no place in a work note'],
+      ] } },
+      { p: 'KB-0024 verifies a caller with a callback and the employee ID. Neither one is regulated data. That is on purpose.' },
+      { h5: 'Three Habits' },
+      { ol: [
+        '**Need to know.** Open only what the ticket needs.',
+        '**Keep it out of notes, screenshots and chat.** Crop a screenshot before you attach it. Write “card number visible in the user’s screenshot; not attached.”',
+        '**Report data in the wrong place.** If regulated data arrives in an email to the desk, or sits in a folder everyone can open, tell your lead or Security Operations. Don’t fix it by deleting it.',
+      ] },
+      { h5: 'Data Retention' },
+      { p: 'A **data retention requirement** says how long a kind of record must be kept, and when it must be deleted. Some come from law: financial and tax records are kept for years. Some come from company policy: tickets, email, camera footage.' },
+      { p: 'Both mistakes cause trouble. Delete too early, and the company cannot produce a record it is required to have. Keep too long, and there is more to leak and more to hand over in a lawsuit. So when someone asks you to delete old mail “to free up space,” or to bring back a file from years ago, check the retention policy or ask your lead first.' },
+      { note: { title: 'On the Exam', text: 'CompTIA writes “personal government-issued information” and “healthcare data”. Workplaces and laws usually say “government ID” and “PHI”.' } },
+      { h: 'Reading 5 · AI at the Help Desk', learn: [
+        'Say where AI shows up inside everyday work apps',
+        'Name three limits of AI: hallucinations, accuracy and bias',
+        'Tell a public AI tool from a private one, and say what never goes into a public one',
+        'Follow an AI policy: appropriate use, and giving credit',
+      ] },
+      { p: 'Users will tell you, “The AI told me to do it.” Some of your own tools will have AI built in. You need to know what it is good for and where it goes wrong.' },
+      { p: '**AI** (artificial intelligence) here means software that writes answers, summaries, text or pictures after learning patterns from a very large number of examples. The kind people chat with is called **generative AI**. It predicts words that are likely to come next. It does not look facts up, and it does not understand them the way a person does. So it can sound sure and be wrong.' },
+      { h5: 'AI Built Into Apps' },
+      { p: '**Application integration** means AI built into an app people already use, not a separate website. A meeting app that writes a summary. Email that drafts a reply. A ticket system that suggests a category or a KB article. A chat helper on a support page.' },
+      { p: 'The tickets sound like this: “Where did this summary come from?” “A reply went out that I didn’t write.” An AI built into an app can see what the app can see, so the app’s settings and permissions matter.' },
+      { table: { caption: 'Three limits of AI', head: ['Limit', 'What it means', 'What it looks like', 'Your move'], rows: [
+        ['Hallucination', 'The AI states something false as if it were fact', 'A command that does not exist. A KB article number that is not real. A policy nobody wrote', 'Check it against the KB or the maker’s documentation before you act'],
+        ['Accuracy', 'Even when nothing is invented, the answer can be wrong, out of date or wrong for this company', 'Steps for an older version of Windows. Advice that is fine at home and against company policy', 'The KB and company policy win over an AI answer'],
+        ['Bias', 'The answers lean unfairly, because the examples it learned from did', 'A tool that ranks job applicants lower for no job-related reason', 'A person reviews anything that affects people. AI does not judge a person'],
+      ] } },
+      { p: 'AI learned from data that has gaps, mistakes and old information, and it cannot tell you which parts it is unsure of. So the rule is short: **AI drafts. You check. You are responsible** for what you type, run or send.' },
+      { note: { title: 'On the Exam', text: 'CompTIA says “application integration”. Apps rarely use those words. Look for “assistant” or “AI features” in an app’s menus.' } },
+      { p: 'Where an AI tool runs decides what you may type into it.' },
+      { table: { caption: 'Public and private AI tools', head: ['', 'Public AI tool', 'Private AI tool'], rows: [
+        ['What it is', 'Open to anyone on the internet, free or paid for by one person', 'Set up or bought by the company for its people, under a contract'],
+        ['Data security: who can reach what you type', 'It leaves the company. The provider stores it, and you cannot take it back', 'It stays under the company’s control, behind the company’s sign-in'],
+        ['Data source: what its answers are built from', 'The public internet and whatever else it learned from. It knows nothing about your company’s systems', 'It can also use the company’s own documents, such as its KB, so answers fit the company'],
+        ['Data privacy: what happens to personal data', 'It may be kept and used to improve the tool. Personal or regulated data typed in is exposed', 'The company’s privacy rules and the contract cover it'],
+        ['May company or customer data go in?', 'Never', 'Only what the AI policy allows'],
+      ] } },
+      { h5: 'An AI Policy' },
+      { p: 'A company’s AI policy says which tools are approved and what they may be used for. Two ideas are in every one.' },
+      { ul: [
+        '**Appropriate use:** approved tools only. No confidential, customer or regulated data in a public tool. A person checks the output. AI does not make decisions about people.',
+        '**Plagiarism:** presenting work you did not create as your own. Handing in AI-written text as if you wrote it is plagiarism. AI can also repeat someone else’s words. Say when you used AI, and where the rules ask for your own work, do your own work.',
+      ] },
+      { p: 'At Northstar the rule is simple: no AI tool is approved for company data. Nothing from a ticket, a customer or a company system goes into one.' },
+      { h5: 'Your Course Has an AI Rule Too' },
+      { p: 'In Start Here you read this course’s AI rule. It is an AI policy, and it has both ideas.' },
+      { ul: [
+        'Never copy, paste, upload or screenshot course content into an AI tool. That includes lessons, tickets, lab steps, check questions, your own work and any personal information.',
+        'Knowledge Checks, A+ checks and Prove It labs are no AI. They show what you can do.',
+        'When you study, you may ask an AI tool a general question typed in your own words (appropriate use).',
+        'If AI ideas end up in anything you submit, say so (the answer to plagiarism).',
+      ] },
+      { note: { title: 'On the Exam', text: 'CompTIA writes “private vs. public”. Vendors usually say “enterprise” or “business” for private tools, and “consumer” or “free” for public ones.' } },
     ],
-    comingUp: 'Work Sam Rivera’s account-lockout ticket end to end in the IT Service Desk simulator (Lab 1.5, the guided lab), applying everything from these lessons.',
+    comingUp: 'Work Sam Rivera’s account-lockout ticket end to end in the IT Service Desk simulator (Lab 1.8, the guided lab), applying everything from these lessons.',
   },
 ];
 
@@ -484,20 +601,21 @@ const ITS01_AUP_PARAGRAPHS = [
 
 // The case-state id the retired validation lab used; kept so earlier acknowledgements carry over.
 const ITS01_STATE_ID = 'its01-lms-validation-v1';
-// Students see the guided lab as Lab 1.5 and the practice tickets as Lab 1.6;
+// Students see the guided lab as Lab 1.8 and the practice tickets as Lab 1.9;
 // the keys are older than that numbering.
 const ITS01_LAB2_KEY = 'lab-its-01-ticket-triage';
 const ITS01_PRACTICE_KEY = 'lab-its-01-practice-tickets';
 const ITS01_PROVE_KEY = 'lab-its-01-prove-it';
 
 const ITS01_LAB_KEYS = [ITS01_LAB2_KEY, ITS01_PRACTICE_KEY, ITS01_PROVE_KEY];
-const ITS01_LAB2_START = 'Start Lab 1.5 walkthrough';
+const ITS01_LAB2_START = 'Start Lab 1.8 walkthrough';
 
 const ITS01_DEFAULT_STATE = {
   aupReadVersion: null, aupAcknowledged: false, aupVersion: null, aupAcknowledgedAt: null,
   orientationCheckCompleted: false, orientationCheckCompletedAt: null,
   learnCheckCompleted: false, learnCheckCompletedAt: null,
   aplusCheckCompleted: false, aplusCheckCompletedAt: null,
+  aplusCore2CheckCompleted: false, aplusCore2CheckCompletedAt: null,
   consoleStarted: false, consoleCompleted: false,
 };
 
@@ -694,7 +812,7 @@ function its01Acknowledge() {
  *     orientationCheckCompletedAt), never the answers. The questions and choices
  *     show in a new random order on every attempt. No `why` lines: the results
  *     show only Right. or Not quite. and the wrong pick's ifWrong line.
- *   - learn, aplus: Knowledge Check 1.4 asks both, in this order (the 8 learn
+ *   - learn, aplus: Knowledge Check 1.6 asks both, in this order (the 8 learn
  *     questions, then the 4 A+ questions). A pass (9 of 12) saves both old
  *     checks' fields. Complete when both fields are true.
  * No check records a lab attempt or a lab key. The completion is worked out
@@ -766,10 +884,55 @@ const ITS01_CHECKS = {
     ],
   },
 };
-// Knowledge Check 1.4: the 8 learn questions, then the 4 A+ questions. A pass
+// Knowledge Check 1.6: the 8 learn questions, then the 4 A+ questions. A pass
 // writes both old checks' fields in one save; it is done when both are true.
 const ITS01_CHECK_PASS_TENTHS = 7;
 const ITS01_KNOWLEDGE_CHECK = { title: 'Knowledge Check', questions: [...ITS01_CHECKS.learn.questions, ...ITS01_CHECKS.aplus.questions] };
+
+/* Step 1.7, the A+ Check (2026-12-27): 12 exam-style questions on Lessons 1.4
+ * and 1.5 (A+ Core 2 4.6 and 4.10). Its own saved flag, so a student who passed
+ * the Knowledge Check before this step existed still has it to do. */
+const ITS01_APLUS_CHECK = {
+  title: 'A+ Check',
+  questions: [
+    { q: 'A developer needs a tool whose source code anyone may read, change and share, as long as they follow the license’s conditions. Which license type is that?', choices: ['Open-source license', 'Perpetual license', 'Personal-use license', 'Corporate-use license'], answer: 0,
+      why: 'The code is public, and the license sets the conditions.',
+      ifWrong: [null, 'That is about how long a license lasts.', 'That limits the software to one person’s own use.', 'That is bought by a company for work, and it does not open the code.'] },
+    { q: 'A technician finds an activation key for a paid app on a public forum. The app accepts the key. Is the install licensed?', choices: ['Yes, because the app activated', 'No, the key is not a valid license', 'Yes, if the app is removed within 30 days', 'Only if the user accepts the AUP'], answer: 1,
+      why: 'A valid license is genuine and comes from the maker or a reseller.',
+      ifWrong: ['Activation shows the key worked, not that it was bought.', null, 'The length of use does not make a license valid.', 'The AUP is the company’s policy, not the maker’s license.'] },
+    { q: 'During setup, an app shows terms the user must accept, including “for non-commercial use only.” What is that text?', choices: ['A splash screen', 'DRM', 'The EULA', 'An NDA'], answer: 2,
+      why: 'It is the agreement between the software maker and the person using it.',
+      ifWrong: ['That is a notice before sign-in or network access.', 'That is technology that enforces the terms, not the terms themselves.', null, 'That is a promise to keep information secret.'] },
+    { q: 'A hospital wants every staff member reminded of the patient-privacy rules at each sign-in, and to accept them before going on. What does it set up?', choices: ['A perpetual license', 'A mutual NDA', 'A data retention schedule', 'A splash screen'], answer: 3,
+      why: 'It shows the notice before access and records that it was accepted.',
+      ifWrong: ['That is a way to pay for software.', 'That is an agreement between two parties who share secrets.', 'That says how long records are kept.', null] },
+    { q: 'A shop keeps customers’ card numbers so repeat orders are faster. Which rules apply to that data?', choices: ['PCI DSS', 'HIPAA', 'The shop’s EULA', 'An open-source license'], answer: 0,
+      why: 'It is the card industry’s standard for handling card data.',
+      ifWrong: [null, 'That law covers health information.', 'A license covers software use, not customers’ data.', 'That covers source code.'] },
+    { q: 'A ticket’s attachment is a doctor’s note that names an employee and a diagnosis. Which kind of regulated data is in that note?', choices: ['Credit card payment information', 'Personal government-issued information', 'Healthcare data', 'Public data'], answer: 2,
+      why: 'It ties a medical condition to a named person.',
+      ifWrong: ['Nothing about a payment card is in the note.', 'No government ID number is in the note.', null, 'Nothing about a person’s health is public.'] },
+    { q: 'A contractor will see Northstar’s unreleased prices while repairing a database. Northstar shares information, and the contractor shares none. Which document protects Northstar?', choices: ['A mutual NDA', 'An NDA', 'A EULA', 'An acceptable use policy'], answer: 1,
+      why: 'The contractor promises to keep what they see secret.',
+      ifWrong: ['That binds both sides, and only one side is sharing here.', null, 'That covers the use of software.', 'That covers how people use company systems.'] },
+    { q: 'A company wants an AI assistant that answers from its own policy documents and keeps every question inside the company. Which kind of tool is that?', choices: ['A public AI tool', 'A private AI tool', 'A search engine', 'A splash screen'], answer: 1,
+      why: 'The company controls it, and it can use the company’s documents.',
+      ifWrong: ['What is typed into one leaves the company.', null, 'That finds pages. It does not answer from the company’s documents.', 'That is a notice before access.'] },
+    { q: 'An AI chatbot gives a user a link to a vendor’s support article. The page has never existed. What is this called?', choices: ['Bias', 'Plagiarism', 'A hallucination', 'Application integration'], answer: 2,
+      why: 'The AI invented something and stated it as fact.',
+      ifWrong: ['That is an unfair lean in the answers.', 'That is presenting someone else’s work as your own.', null, 'That is AI built into an app.'] },
+    { q: 'An AI answer was correct two years ago, but the product has changed since. Nothing in it was invented. Which limit does this show?', choices: ['Accuracy', 'Bias', 'Data privacy', 'Plagiarism'], answer: 0,
+      why: 'An answer can be out of date without being made up.',
+      ifWrong: [null, 'That is about unfairness toward people or groups.', 'That is about what happens to personal data.', 'That is about credit for work.'] },
+    { q: 'An AI picture tool is asked for “a help desk technician” many times and always shows the same kind of person. Which limit is this?', choices: ['A hallucination', 'Accuracy', 'Data security', 'Bias'], answer: 3,
+      why: 'The tool learned a lopsided pattern from its examples.',
+      ifWrong: ['The pictures show what was asked for; nothing false is stated as fact.', 'The pictures are not out of date or wrong for one company.', 'That is about who can reach what is typed in.', null] },
+    { q: 'Which use of AI fits a typical company AI policy?', choices: ['Pasting a customer list into a free chatbot to sort it', 'Letting an AI tool decide which employee gets a warning', 'Asking the approved assistant to tidy the wording of a draft, then checking it yourself', 'Sending an AI-written reply to a customer without reading it'], answer: 2,
+      why: 'An approved tool, no private data, and a person checks the result.',
+      ifWrong: ['Customer data never goes into a public tool.', 'AI does not make decisions about people.', null, 'A person is responsible for what is sent.'] },
+  ],
+};
 
 /* ----------------------------------------------------- Orientation check */
 
@@ -877,12 +1040,12 @@ function its01PageClick(event) {
 
 /* ------------------------------------------------------------- Sections */
 
-// Lab 1.5, the guided lab: INC0010150, Sam Rivera's account lockout, with the
+// Lab 1.8, the guided lab: INC0010150, Sam Rivera's account lockout, with the
 // 'hd-m01' coach. Feedback only: no score. While Start Here is not done the
 // section shows the lock message instead of its launch link (the engine's
 // lock closes the engine's own steps only).
 function its01Lab2Status() {
-  return itsLabStatusHtml(its01Learn.user, ITS01_LAB2_KEY, { label: 'Lab 1.5', prefix: 'its01', pendingText: 'Complete the guided walkthrough in the simulator to finish this lab.' });
+  return itsLabStatusHtml(its01Learn.user, ITS01_LAB2_KEY, { label: 'Lab 1.8', prefix: 'its01', pendingText: 'Complete the guided walkthrough in the simulator to finish this lab.' });
 }
 
 function its01LockedNote() {
@@ -907,7 +1070,7 @@ function its01Lab2() {
   </section>`;
 }
 
-// Lab 1.6, Module 1's unguided tickets (1-A to 1-D), not graded: the
+// Lab 1.9, Module 1's unguided tickets (1-A to 1-D), not graded: the
 // simulator opens just these tickets in their own saved shift
 // (?practice=its-01, ui/helpdesk.js), with feedback but no score. Opened
 // with an opener, so once all four are closed the simulator can report it
@@ -923,11 +1086,11 @@ function its01PracticeTickets() {
     <div class="its01-section-heading"><span>2</span><div><p class="its01-kicker">Practice It · on your own</p><h2 id="its01-practice-tickets-title">${esc(itsLabTitle(ITS01_PRACTICE_KEY))}</h2></div></div>
     <p class="its01-instruction">Four more tickets to work on your own: Leah Brooks has forgotten her password, Ravi Shah has cracked his laptop screen, a caller wants an executive’s password reset in a hurry, and Hana Okafor needs her team printer added to her laptop.</p>
     <p class="its01-instruction">Use the method, search the knowledge base, and verify callers with KB-0024. Press Check my work on a ticket for feedback.</p>
-    <p class="its01-instruction">Practice: not graded. Your answers aren’t sent. Finish all four tickets: resolve, escalate, or route each one. The simulator then tells this page, and your account records that you completed Lab 1.6.</p>
+    <p class="its01-instruction">Practice: not graded. Your answers aren’t sent. Finish all four tickets: resolve, escalate, or route each one. The simulator then tells this page, and your account records that you completed Lab 1.9.</p>
     ${locked ? its01LockedNote() : `<a class="itsw-evidence-button" data-its01-practice-launch href="${esc(its01PracticeTicketsHref(user))}" target="_blank" rel="opener">
       <i class="ri-play-list-line" aria-hidden="true"></i> Open the practice tickets
     </a>
-    ${itsLabStatusHtml(user, ITS01_PRACTICE_KEY, { label: 'Lab 1.6', prefix: 'its01', pendingText: 'Finish all four tickets: resolve, escalate, or route each one.' })}`}
+    ${itsLabStatusHtml(user, ITS01_PRACTICE_KEY, { label: 'Lab 1.9', prefix: 'its01', pendingText: 'Finish all four tickets: resolve, escalate, or route each one.' })}`}
   </section>`;
 }
 
@@ -946,20 +1109,23 @@ function its01Sources() {
 /* Module Home's rows, in order (the engine draws the header card, path,
  * progress card and step groups). Start Here comes first and is not a numbered
  * lesson; until it is done, every other row is locked (the engine's lock).
- * Lab numbers match their step: the guided lab is Lab 1.5 and the practice
- * tickets Lab 1.6 (their keys never change). */
+ * Lab numbers match their step: the guided lab is Lab 1.8 and the practice
+ * tickets Lab 1.9 (their keys never change). */
 const ITS01_STEPS = [
   { num: 'Start Here', section: 'learn', icon: 'ri-compass-3-line', circle: 'ri-flag-line', start: 'start', target: 'its01-start', short: 'Program Orientation', title: 'Program Orientation' },
-  { num: '1.1', section: 'learn', icon: 'ri-book-open-line', reading: 1, target: 'its01-reading-1', short: 'The Help Desk Role', title: 'The Help Desk Role and Support Tiers' },
+  { num: '1.1', section: 'learn', icon: 'ri-book-open-line', reading: 1, target: 'its01-reading-1', short: 'Help Desk Role', title: 'The Help Desk Role and Support Tiers' },
   { num: '1.2', section: 'learn', icon: 'ri-book-open-line', reading: 2, target: 'its01-reading-2', short: 'The Troubleshooting Method', title: 'The Troubleshooting Method and Writing It Down' },
   { num: '1.3', section: 'learn', icon: 'ri-book-open-line', reading: 3, target: 'its01-reading-3', short: 'Verifying Callers', title: 'Verifying Callers and Using the Knowledge Base' },
-  { num: '1.4', section: 'learn', icon: 'ri-question-line', check: 'check', target: 'its01-checks', short: 'Knowledge Check', title: 'Knowledge Check' },
-  { num: '1.5', section: 'practice', icon: 'ri-tools-line', labKey: ITS01_LAB2_KEY, target: 'its01-lab-1-2', short: 'Guided Lab', title: 'Guided Lab' },
-  { num: '1.6', section: 'practice', icon: 'ri-tools-line', labKey: ITS01_PRACTICE_KEY, target: 'its01-practice-tickets', short: 'Practice Tickets', title: 'Practice Tickets' },
-  { num: '1.7', section: 'prove', icon: 'ri-award-line', labKey: ITS01_PROVE_KEY, target: 'its01-prove-it', short: 'Assessment Lab', title: 'Assessment Lab' },
+  { num: '1.4', section: 'learn', icon: 'ri-book-open-line', reading: 4, target: 'its01-reading-4', short: 'Policies and Licenses', title: 'Policies, Licenses and Regulated Data' },
+  { num: '1.5', section: 'learn', icon: 'ri-book-open-line', reading: 5, target: 'its01-reading-5', short: 'AI at the Help Desk', title: 'AI at the Help Desk' },
+  { num: '1.6', section: 'learn', icon: 'ri-question-line', check: 'check', target: 'its01-checks', short: 'Knowledge Check', title: 'Knowledge Check' },
+  { num: '1.7', section: 'learn', icon: 'ri-question-line', check: 'aplus', target: 'its01-aplus-check', short: 'A+ Check', title: 'A+ Check' },
+  { num: '1.8', section: 'practice', icon: 'ri-tools-line', labKey: ITS01_LAB2_KEY, target: 'its01-lab-1-2', short: 'Guided Lab', title: 'Guided Lab' },
+  { num: '1.9', section: 'practice', icon: 'ri-tools-line', labKey: ITS01_PRACTICE_KEY, target: 'its01-practice-tickets', short: 'Practice Tickets', title: 'Practice Tickets' },
+  { num: '1.10', section: 'prove', icon: 'ri-award-line', labKey: ITS01_PROVE_KEY, target: 'its01-prove-it', short: 'Assessment Lab', title: 'Assessment Lab' },
 ];
 const ITS01_PROVE_SUMMARY = 'Work one new ticket on your own in the IT Service Desk simulator: no coach, no hints, and no feedback before you submit. Your instructor reviews your work.';
-const ITS01_OBJECTIVE = 'By the end of this module you can explain what a Tier 1 technician does, use the troubleshooting method, verify a caller, and work your first tickets in the IT Service Desk simulator. You start with the program orientation.';
+const ITS01_OBJECTIVE = 'By the end of this module you can explain what a Tier 1 technician does, use the troubleshooting method, verify a caller, and work your first tickets in the IT Service Desk simulator. You start with the program orientation. A+ Core 2 4.6 and 4.10.';
 
 // Module Home and the screens are the engine's; below Home, Module 1's labs
 // and Further Reading.
@@ -968,11 +1134,13 @@ function viewItsModuleOne(user, program) {
     after: () => `${its01Lab2()}
       ${its01PracticeTickets()}
 
+      ${its01Learn.flashcards()}
+
       <section class="its01-section" id="its01-sources" aria-labelledby="its01-sources-title"><div class="its01-section-heading"><span><i class="ri-book-open-line" aria-hidden="true"></i></span><div><p class="its01-kicker">Reference — not a graded step</p><h2 id="its01-sources-title" tabindex="-1">Sources &amp; Further Reading</h2></div></div>${its01Sources()}</section>`,
   });
 }
 
-// The engine wires the page; Module 1 adds Start Here's parts and its Lab 1.5 launch.
+// The engine wires the page; Module 1 adds Start Here's parts and its Lab 1.8 launch.
 function wireItsModuleOneLab() {
   its01Learn.wire((event) => {
     its01PageClick(event);
@@ -987,7 +1155,7 @@ function wireItsModuleOneLab() {
   });
 }
 
-// Lab 1.5's finished work: INC0010150 (HD-2150) resolved, with every outcome
+// Lab 1.8's finished work: INC0010150 (HD-2150) resolved, with every outcome
 // the simulator recorded for it (ui/helpdesk.js hdConsoleOutcomes): caller
 // verified, account unlocked, sign-in confirmed, the "if it happens again"
 // comment, a complete note and a resolution code. A critical verification
@@ -1007,7 +1175,7 @@ async function its01ReceiveCoachCompletion(event) {
   const wrongStudent = itsCoachStudentMismatch(event, user);
   if (wrongStudent) { itsConfirmCoachReceipt(event, false, wrongStudent); return; }
 
-  // Lab 1.5 saves only finished work: HD-2150 resolved with every outcome
+  // Lab 1.8 saves only finished work: HD-2150 resolved with every outcome
   // met. The coach shows Finish only after the ticket is resolved, but a
   // reopened ticket or an old tab could still send one.
   const work = itsCleanCoachWork(event.data.work);
@@ -1020,7 +1188,7 @@ async function its01ReceiveCoachCompletion(event) {
   }
   itsIncompleteWalkthroughs.delete(coachKey);
 
-  // Submit first: Lab 1.5 counts as complete only once the portal has its
+  // Submit first: Lab 1.8 counts as complete only once the portal has its
   // attempt (saved now, or already waiting or approved).
   const received = await itsSubmitWalkthroughLabs(user, 'its-01', [ITS01_LAB2_KEY], work);
   const stillSignedIn = await itsStillSignedIn(user);
@@ -1042,7 +1210,7 @@ async function its01ReceiveCoachCompletion(event) {
   if (section) section.scrollIntoView({ block: 'start' });
 }
 
-// Lab 1.6's completion: the simulator's practice set says all four tickets
+// Lab 1.9's completion: the simulator's practice set says all four tickets
 // are closed (ui/helpdesk.js hdPracticeReport). Saved once, as a lab attempt
 // with no score and no answers: completion, its time and the ticket ids.
 // Every message gets an answer, so the simulator can say whether it was
@@ -1104,7 +1272,7 @@ function its01StorageGet(key) { try { return localStorage.getItem(key); } catch 
 function its01StorageSet(key, value) { try { localStorage.setItem(key, value); } catch (_) { /* storage blocked: not remembered */ } }
 function its01StorageRemove(key) { try { localStorage.removeItem(key); } catch (_) { /* storage blocked */ } }
 
-// The student's saved Lab 1.6 record, read from the database: the attempt
+// The student's saved Lab 1.9 record, read from the database: the attempt
 // (in the shape latestLabAttemptByKey holds), false when there is none, or
 // null when the read failed. A superseded record (the academy set it aside,
 // e.g. a progress reset) doesn't count: the new work gets its own record.
@@ -1116,11 +1284,11 @@ async function its01SavedPracticeAttempt(user) {
       .eq('user_id', user.userId).eq('lab_key', ITS01_PRACTICE_KEY)
       .not('completed_at', 'is', null)
       .order('completed_at', { ascending: false });
-    if (error) { console.error('Lab 1.6 completion read failed', error); return null; }
+    if (error) { console.error('Lab 1.9 completion read failed', error); return null; }
     const row = Array.isArray(data) ? data.find((entry) => entry && !entry.superseded_at && entry.redo_requested !== true) : null;
     return row ? { completedAt: row.completed_at, reviewedAt: row.reviewed_at || null, redoRequested: row.redo_requested === true, supersededAt: row.superseded_at || null } : false;
   } catch (error) {
-    console.error('Lab 1.6 completion read threw', error);
+    console.error('Lab 1.9 completion read threw', error);
     return null;
   }
 }
@@ -1162,11 +1330,13 @@ const its01Learn = HdeskLearn.register({
     'start.8': () => its01StartDone(),
   },
   comingUpOnLast: true,
+  flashcards: ITS01_CARDS,
   checks: {
     orientation: { data: ITS01_CHECKS.orientation, saved: ['orientationCheckCompleted', 'orientationCheckCompletedAt'], passTenths: 10 },
     check: { data: ITS01_KNOWLEDGE_CHECK, saved: [['learnCheckCompleted', 'learnCheckCompletedAt'], ['aplusCheckCompleted', 'aplusCheckCompletedAt']], passTenths: ITS01_CHECK_PASS_TENTHS },
+    aplus: { data: ITS01_APLUS_CHECK, saved: ['aplusCore2CheckCompleted', 'aplusCore2CheckCompletedAt'], passTenths: ITS01_CHECK_PASS_TENTHS },
   },
-  prove: { labKey: ITS01_PROVE_KEY, prepLabKey: ITS01_LAB2_KEY, prepLabName: 'Lab 1.5', summary: ITS01_PROVE_SUMMARY, nextModule: 2, pendingText: 'Press Submit in the simulator when you finish the ticket.' },
+  prove: { labKey: ITS01_PROVE_KEY, prepLabKey: ITS01_LAB2_KEY, prepLabName: 'Lab 1.8', summary: ITS01_PROVE_SUMMARY, nextModule: 2, pendingText: 'Press Submit in the simulator when you finish the ticket.' },
   state: { id: ITS01_STATE_ID, load: its01Load, save: its01Save, get: () => its01State },
 });
 // A saved "done" from elsewhere (itsReadingSet) redraws Module Home.

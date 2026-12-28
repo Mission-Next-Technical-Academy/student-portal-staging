@@ -210,7 +210,7 @@ const HdeskLearn = (() => {
     if (!m) return null;
     const steps = m.config.steps;
     const lessons = steps.filter((step) => step.section === 'learn').length;
-    return { title: moduleTitle(module.title), description: text(m.config.objective), lessons, labs: steps.length - lessons };
+    return { title: moduleTitle(module.title), description: text(m.config.objective), lessons, labs: steps.length - lessons, ...(m.config.flashcards ? { decks: 1 } : {}) };
   }
 
   function createModule(cfg) {
@@ -241,6 +241,7 @@ const HdeskLearn = (() => {
       player: null, // { reading, page } while a lesson is open
       picks: {}, // '<reading>.<page>.<question>' -> every pick, in order
       ui: {}, // interactive part -> its current choice(s)
+      deck: null, deckSwapped: false, // the flashcard run on screen
       saves: {}, // reading -> 'saving' | 'failed'
       screen: null, // a check id or 'prove' while that screen is open
       open: {}, openUser: null, // which step groups the student opened or closed
@@ -699,7 +700,145 @@ const HdeskLearn = (() => {
 
       ${lockNotice()}<section class="hdl-card hdl-progress" aria-labelledby="${P}-progress-title" data-hdl-progress>${progress(list)}</section>
 
-      <section class="hdl-groups" aria-label="Module steps" data-hdl-groups>${groups(list)}</section>`;
+      <section class="hdl-groups" aria-label="Module steps" data-hdl-groups>${groups(list)}</section>${deck ? `
+      <button type="button" class="hdl-card hdl-deck-link" data-hdl-jump="${P}-flashcards"><i class="ri-stack-line" aria-hidden="true"></i> Flashcards · Optional, not graded</button>` : ''}`;
+    }
+
+    /* ---------------------------------------------------- Flashcards */
+
+    // cfg.flashcards: { sets: [{ id, title, lesson }], cards: [{ id, set,
+    // lesson, front, back, exam? }] } (2026-12-27). An optional study aid: no
+    // score, no completion, nothing sent to the server. m.deck is the run on
+    // screen (page memory). Got It and Still Learning marks stay in this
+    // browser, per student and module; Sign Out removes them (savedAt).
+    const deck = cfg.flashcards;
+    const marksId = `${P}-flashcards`;
+    const MIXED_COUNT = 10;
+    const deckMarks = () => (m.user && LabRuntime.load(marksId, m.user).marks) || {};
+
+    function deckMark(cardId, value) {
+      try {
+        LabRuntime.save(marksId, m.user, { labId: marksId, anonymousStudentId: LabRuntime.anonymousStudentId(m.user), marks: { ...deckMarks(), [cardId]: value }, savedAt: new Date().toISOString() });
+      } catch (_) { /* storage blocked or full: the mark is not kept */ }
+    }
+
+    // One pass through cards (positions in deck.cards). from: a set id or 'mixed'.
+    const deckRun = (from, cards) => ({ from, cards, at: 0, turned: false, got: [], done: false });
+    const deckCard = () => deck.cards[m.deck.cards[m.deck.at]];
+    // Swap Sides shows the meaning first and asks for the term.
+    const deckOnTerm = () => m.deck.turned === m.deckSwapped;
+    const deckButton = (act, label, cls, key = act, extra = '') => `<button type="button" class="${cls}" data-hdl-deck-act="${act}" data-k="${key}"${extra}>${label}</button>`;
+    const cardsIn = (setId) => deck.cards.map((card, i) => [card, i]).filter(([card]) => card.set === setId).map(([, i]) => i);
+
+    function deckPicker() {
+      const marks = deckMarks();
+      const lessons = [...new Set(deck.sets.map((set) => set.lesson))];
+      return `${deckButton('mixed', `Mixed Review · ${Math.min(MIXED_COUNT, deck.cards.length)} cards`, 'hdl-continue', 'mixed')}
+      ${lessons.map((lesson) => {
+    const step = steps.find((entry) => entry.num === lesson);
+    return `<h3>Lesson ${esc(lesson)}${step ? ` · ${esc(step.title)}` : ''}</h3>
+      <div class="hdl-deck-sets">${deck.sets.filter((set) => set.lesson === lesson).map((set) => {
+    const own = cardsIn(set.id);
+    const got = own.filter((i) => marks[deck.cards[i].id] === 'got').length;
+    return deckButton('set', `<strong>${esc(set.title)}</strong><span>${own.length} cards${got ? ` · ${got} marked Got It` : ''}</span>`, 'hdl-deck-set', `set:${set.id}`, ` data-value="${esc(set.id)}"`);
+  }).join('')}</div>`;
+  }).join('')}`;
+    }
+
+    // Only the side on screen is drawn, so a screen reader can't read the answer early.
+    function deckCardHtml(turning) {
+      const card = deckCard();
+      const term = deckOnTerm();
+      return `<p class="hdl-deck-count">Card ${m.deck.at + 1} of ${m.deck.cards.length}</p>
+      <div class="hdl-deck-card${term ? '' : ' is-meaning'}${turning ? ' is-turning' : ''}">
+        ${term
+    ? `<p class="hdl-deck-term">${text(card.front)}</p>${card.exam ? `<p class="hdl-deck-exam"><strong>On the Exam:</strong> ${text(card.exam)}</p>` : ''}`
+    : `<p>${text(card.back)}</p><p class="hdl-deck-from">From Lesson ${esc(card.lesson)}</p>`}
+      </div>
+      <div class="hdl-deck-row">${deckButton('flip', 'Flip Card', 'hdl-continue')}${deckButton('got', 'Got It', 'hdl-back')}${deckButton('learning', 'Still Learning', 'hdl-back')}</div>
+      <div class="hdl-deck-row">${deckButton('shuffle', 'Shuffle', 'hdl-find')}${deckButton('swap', 'Swap Sides', 'hdl-find', 'swap', ` aria-pressed="${m.deckSwapped}"`)}${deckButton('sets', 'Back to Sets', 'hdl-find')}</div>`;
+    }
+
+    function deckSummary() {
+      const { got, cards } = m.deck;
+      const all = got.length === cards.length;
+      return `<p class="hdl-deck-summary" tabindex="-1" data-hdl-deck-focus>You marked ${got.length} of ${cards.length} Got It.${all ? ' Every card is Got It.' : ''}</p>
+      <div class="hdl-deck-row">${all ? '' : deckButton('again', 'Run Still Learning Cards Again', 'hdl-continue')}${deckButton('sets', 'Back to Sets', 'hdl-back')}</div>`;
+    }
+
+    function deckHtml(turning) {
+      // The deck sits under Module Home, outside the engine's steps, so it checks the module lock itself.
+      if (lockOn()) {
+        const start = steps.find((step) => step.num === cfg.lock.startStep);
+        return `<div class="hdl-deck-locked"><p><i class="ri-lock-line" aria-hidden="true"></i> ${esc(cfg.lock.message)}</p>${start ? stepLink(start, 'hdl-continue', `Go to ${start.num} · ${esc(start.title)}`) : ''}</div>`;
+      }
+      if (!m.deck) return deckPicker();
+      return m.deck.done ? deckSummary() : deckCardHtml(turning);
+    }
+
+    // module.flashcards(): the section a module places in its `after` HTML.
+    function flashcards() {
+      if (!deck) return '';
+      return `<section class="its01-section hdl-deck-section" id="${P}-flashcards" aria-labelledby="${P}-flashcards-title">
+      <div class="its01-section-heading"><span><i class="ri-stack-line" aria-hidden="true"></i></span><div><p class="its01-kicker">Reference — not a graded step</p><h2 id="${P}-flashcards-title" tabindex="-1">Flashcards</h2></div></div>
+      <p>Run a set before a check, or any time you have five minutes. Flashcards are optional and are not graded.</p>
+      <div class="hdl-deck" data-hdl-deck>${deckHtml()}</div>
+      <p class="its01-sr-only" data-hdl-deck-live aria-live="polite"></p>
+    </section>`;
+    }
+
+    // What the screen reader hears after a change: the side showing, or the result.
+    function deckSays() {
+      if (!m.deck) return '';
+      if (m.deck.done) return `You marked ${m.deck.got.length} of ${m.deck.cards.length} Got It.`;
+      const term = deckOnTerm();
+      const card = deckCard();
+      const side = term ? `${card.front}${card.exam ? `. On the Exam: ${card.exam}` : ''}` : card.back;
+      return `${term ? 'Front' : 'Back'} of card ${m.deck.at + 1} of ${m.deck.cards.length}: ${side.replace(/\*\*|`/g, '')}`;
+    }
+
+    function deckDraw(focusKey, turning) {
+      const box = document.querySelector(`${SHELL} [data-hdl-deck]`);
+      if (!box) return;
+      box.innerHTML = deckHtml(turning);
+      const target = (focusKey && box.querySelector(`[data-k="${focusKey}"]`)) || box.querySelector('[data-hdl-deck-focus]');
+      if (target && typeof target.focus === 'function') target.focus({ preventScroll: true });
+      const live = document.querySelector(`${SHELL} [data-hdl-deck-live]`);
+      if (live) live.textContent = deckSays();
+    }
+
+    // act: set, mixed, flip, got, learning, shuffle, swap, sets, again, and the
+    // arrow keys' prev and next. value: the set id.
+    function deckAction(act, value) {
+      if (!deck || !m.user || lockOn()) return;
+      const run = m.deck;
+      let focus = 'flip';
+      if (act === 'set') {
+        const own = cardsIn(value);
+        if (!own.length) return;
+        m.deck = deckRun(value, own);
+      } else if (act === 'mixed') m.deck = deckRun('mixed', shuffled(deck.cards.length).slice(0, MIXED_COUNT));
+      else if (!run) return;
+      else if (act === 'sets') { focus = run.from === 'mixed' ? 'mixed' : `set:${run.from}`; m.deck = null; }
+      else if (act === 'again') {
+        const left = run.cards.filter((i) => !run.got.includes(i));
+        if (!run.done || !left.length) return;
+        m.deck = deckRun(run.from, left);
+      } else if (run.done) return;
+      else if (act === 'flip') run.turned = !run.turned;
+      else if (act === 'swap') { m.deckSwapped = !m.deckSwapped; run.turned = false; focus = 'swap'; }
+      else if (act === 'shuffle') { m.deck = deckRun(run.from, shuffled(run.cards.length).map((i) => run.cards[i])); focus = 'shuffle'; }
+      else if (act === 'prev') { if (!run.at) return; run.at -= 1; run.turned = false; }
+      else if (act === 'got' || act === 'learning' || act === 'next') {
+        const index = run.cards[run.at];
+        if (act !== 'next') {
+          deckMark(deck.cards[index].id, act);
+          run.got = run.got.filter((i) => i !== index).concat(act === 'got' ? [index] : []);
+        }
+        run.turned = false;
+        if (run.at === run.cards.length - 1) run.done = true; else run.at += 1;
+      } else return;
+      deckDraw(focus, act === 'flip');
     }
 
     /* -------------------------------------------------------- Blocks */
@@ -752,6 +891,8 @@ const HdeskLearn = (() => {
       m.picks = {};
       m.ui = {};
       m.saves = {};
+      m.deck = null;
+      m.deckSwapped = false;
     }
 
     // A lesson's blocks: the ones after its "Reading N" heading in the lessons.
@@ -772,12 +913,19 @@ const HdeskLearn = (() => {
 
     // A page may have no questions (check omitted).
     const pageQuestions = (id, page) => [players[id][page].check, ...(players[id][page].more || [])].filter(Boolean);
+    // page.warm (2026-12-27): one question from an earlier lesson, drawn first
+    // on the page. It is not one of pageQuestions, so their written numbers and
+    // older saved places still fit. Its pick is saved as '<lesson>.<page>.w'.
+    const warmOf = (id, page) => players[id][page].warm;
+    const warmRight = (id, page) => !warmOf(id, page) || (m.picks[`${id}.${page}.w`] || []).includes(warmOf(id, page).answer);
+    const questionsRight = (id, page) => warmRight(id, page) && pageQuestions(id, page).every((check, q) => (m.picks[`${id}.${page}.${q}`] || []).includes(check.answer));
     // A page's display order: new each time the page opens (each open sets a new
     // m.player or a new page), and kept while the student retries a wrong pick.
     function pageOrder(id, page) {
       const key = `${id}.${page}`;
       if (!m.pageOrder || m.pageOrder.player !== m.player || m.pageOrder.key !== key) {
-        m.pageOrder = { player: m.player, key, ...orderOf(pageQuestions(id, page), (check) => check.options.length) };
+        const warm = warmOf(id, page);
+        m.pageOrder = { player: m.player, key, ...orderOf(pageQuestions(id, page), (check) => check.options.length), warm: warm ? shuffled(warm.options.length) : null };
       }
       return m.pageOrder;
     }
@@ -789,7 +937,7 @@ const HdeskLearn = (() => {
       return !gate || Boolean(gate(state(), m.user, m));
     }
     function pageRight(id, page) {
-      return pageQuestions(id, page).every((check, q) => (m.picks[`${id}.${page}.${q}`] || []).includes(check.answer)) && gateOpen(id, page);
+      return questionsRight(id, page) && gateOpen(id, page);
     }
 
     // A lesson built from a whole filed lesson (cfg.sources) is done by its
@@ -836,11 +984,14 @@ const HdeskLearn = (() => {
       const saved = stored.version === placeVersion(id) ? stored : {};
       // Answers still in memory are at least as new as the stored ones, which may have failed to save.
       const inMemory = Object.keys(m.picks).some((key) => key.startsWith(`${id}.`));
-      players[id].forEach((_, page) => pageQuestions(id, page).forEach((check, q) => {
-        const key = `${id}.${page}.${q}`;
+      const restore = (key, check) => {
         const list = saved.picks && saved.picks[key];
         if (!inMemory && Array.isArray(list) && list.every((c) => Number.isInteger(c) && c >= 0 && c < check.options.length)) m.picks[key] = [...new Set(list)];
-      }));
+      };
+      players[id].forEach((_, page) => {
+        pageQuestions(id, page).forEach((check, q) => restore(`${id}.${page}.${q}`, check));
+        if (warmOf(id, page)) restore(`${id}.${page}.w`, warmOf(id, page));
+      });
       return Number.isInteger(saved.page) && saved.page > 0 ? Math.min(saved.page, pageOpen(id)) : 0;
     }
 
@@ -1062,29 +1213,42 @@ const HdeskLearn = (() => {
       }).join('') + (page.parts || []).map((name) => cfg.parts[name](list, kit)).join('');
     }
 
+    // One page question's choices and feedback. picks: the choices already made.
+    // order: the choice numbers as shown. attr(c): the button's click and focus marks.
+    function questionBody(check, picks, order, attr, promptId, live) {
+      const settled = picks.includes(check.answer);
+      const last = picks[picks.length - 1];
+      const options = order.map((c, spot) => {
+        const picked = picks.includes(c);
+        return `<button type="button" class="its01-choice${picked ? (c === check.answer ? ' is-answer' : ' is-wrong') : ''}" ${attr(c)} aria-pressed="${picked}"${settled || picked ? ' aria-disabled="true"' : ''}><span>${LETTERS[spot]}</span> ${text(check.options[c][0])}</button>`;
+      }).join('');
+      const feedback = last === undefined ? '' : `<p class="its01-check-result ${settled ? 'is-right' : 'is-wrong'}"><i class="${settled ? 'ri-check-line' : 'ri-close-line'}" aria-hidden="true"></i> <strong>${settled ? 'Correct.' : 'Not quite.'}</strong> ${text(check.options[last][1])}</p>`;
+      return `<p class="its01-check-prompt" id="${promptId}">${text(check.q)}</p>
+      <div class="its01-choices" role="group" aria-labelledby="${promptId}">${options}</div>
+      <div data-live="${live}" aria-live="polite">${feedback}</div>`;
+    }
+
+    // The warm-up, above the page's blocks (page.warm).
+    function pageWarm(id, index) {
+      const warm = warmOf(id, index);
+      if (!warm) return '';
+      const body = questionBody(warm, m.picks[`${id}.${index}.w`] || [], pageOrder(id, index).warm, (c) => `data-hdl-warm="${c}" data-k="warm:${c}"`, `${P}-page-warm`, 'warm');
+      return `<section class="hdl-understand hdl-warm" aria-labelledby="${P}-warm-title">
+    <h3 id="${P}-warm-title">Warm-Up: From an Earlier Lesson</h3>
+    <div class="hdl-question">${body}</div>
+  </section>`;
+    }
+
     // A wrong pick says why (never the right answer) and the student tries again. Not graded and not saved.
     function pageCheck(id, index) {
       const questions = pageQuestions(id, index);
       if (!questions.length) return '';
       const order = pageOrder(id, index);
       // q and c are the written numbers (picks keep them); shown and spot are the places on screen.
-      const body = order.q.map((q, shown) => {
-        const check = questions[q];
-        const picks = m.picks[`${id}.${index}.${q}`] || [];
-        const settled = picks.includes(check.answer);
-        const last = picks[picks.length - 1];
-        const options = order.c[q].map((c, spot) => {
-          const picked = picks.includes(c);
-          return `<button type="button" class="its01-choice${picked ? (c === check.answer ? ' is-answer' : ' is-wrong') : ''}" data-hdl-pick="${q}.${c}" data-k="pick:${q}.${c}" aria-pressed="${picked}"${settled || picked ? ' aria-disabled="true"' : ''}><span>${LETTERS[spot]}</span> ${text(check.options[c][0])}</button>`;
-        }).join('');
-        const feedback = last === undefined ? '' : `<p class="its01-check-result ${settled ? 'is-right' : 'is-wrong'}"><i class="${settled ? 'ri-check-line' : 'ri-close-line'}" aria-hidden="true"></i> <strong>${settled ? 'Correct.' : 'Not quite.'}</strong> ${text(check.options[last][1])}</p>`;
-        return `<div class="hdl-question">
+      const body = order.q.map((q, shown) => `<div class="hdl-question">
       ${questions.length > 1 ? `<p class="hdl-question-num">Question ${shown + 1} of ${questions.length}</p>` : ''}
-      <p class="its01-check-prompt" id="${P}-page-q${q}">${text(check.q)}</p>
-      <div class="its01-choices" role="group" aria-labelledby="${P}-page-q${q}">${options}</div>
-      <div data-live="pick${q}" aria-live="polite">${feedback}</div>
-    </div>`;
-      }).join('');
+      ${questionBody(questions[q], m.picks[`${id}.${index}.${q}`] || [], order.c[q], (c) => `data-hdl-pick="${q}.${c}" data-k="pick:${q}.${c}"`, `${P}-page-q${q}`, `pick${q}`)}
+    </div>`).join('');
       return `<section class="hdl-understand" aria-labelledby="${P}-understand-title">
     <h3 id="${P}-understand-title">Check Your Understanding</h3>
     ${body}
@@ -1108,7 +1272,7 @@ const HdeskLearn = (() => {
       const step = stepOfReading(id);
       const next = stepAfter(step);
       const all = pages.every((_, i) => pageRight(id, i));
-      const total = pages.reduce((sum, _, i) => sum + pageQuestions(id, i).length, 0);
+      const total = pages.reduce((sum, _, i) => sum + pageQuestions(id, i).length + (warmOf(id, i) ? 1 : 0), 0);
       return `<div class="hdl-card hdl-done" role="status" tabindex="-1" data-hdl-done data-live="done">
     <span class="hdl-done-pill">${step.num} · Done</span>
     <h2>${esc((sourceOf(id) && sourceOf(id).doneTitle) || 'You Finished the Lesson')}</h2>
@@ -1163,12 +1327,13 @@ const HdeskLearn = (() => {
           <p class="hdl-page-eyebrow">Page ${index + 1} of ${pages.length}</p>
           <h2 tabindex="-1" data-hdl-page-title>${esc(pageTitle(page))}</h2>
           ${index === 0 && learn ? `<h4>What You’ll Learn</h4><ul>${learn.map((item) => `<li>${text(item)}</li>`).join('')}</ul>` : ''}
+          ${pageWarm(id, index)}
           ${pageBlocks(page, list)}
           ${pageCheck(id, index)}
         </article>
         <div class="hdl-pager">
           <button type="button" class="hdl-back" data-hdl-page="${index - 1}" data-k="back"${index ? '' : ' disabled'}>Back</button>
-          ${!last && !canGo ? `<p>${pageQuestions(id, index).length && !pageQuestions(id, index).every((check, q) => (m.picks[`${id}.${index}.${q}`] || []).includes(check.answer)) ? 'Answer the check at the end of this page to go on.' : 'Finish this page to go on.'}</p>` : ''}
+          ${!last && !canGo ? `<p>${questionsRight(id, index) ? 'Finish this page to go on.' : warmOf(id, index) ? 'Answer every question on this page to go on.' : 'Answer the check at the end of this page to go on.'}</p>` : ''}
           <button type="button" class="hdl-continue" data-hdl-page="${index + 1}" data-k="forward"${canGo ? '' : ' disabled'}>${last ? 'Last Page' : 'Next Page'}</button>
         </div>
         ${last ? playerDone(id, lesson, lastReading, head) : ''}
@@ -1377,6 +1542,9 @@ ${options.after ? options.after() : ''}
       const boxesEl = document.querySelector(`${SHELL} [data-hdl-boxes]`);
       if (!boxesEl || !m.user) return;
       const list = stepsOf(m.user);
+      // The flashcards follow the lock: redraw them only when it just opened or shut, so a card on screen keeps focus.
+      const cardsEl = deck && document.querySelector(`${SHELL} [data-hdl-deck]`);
+      if (cardsEl && Boolean(cardsEl.querySelector('.hdl-deck-locked')) !== lockOn()) cardsEl.innerHTML = deckHtml();
       const parts = [['[data-hdl-path]', path], ['[data-hdl-progress]', progress], ['[data-hdl-groups]', groups]]
         .map(([attr, html]) => [document.querySelector(`${SHELL} ${attr}`), html]);
       // A keyboard user on a step link keeps focus on the same link after the redraw.
@@ -1501,6 +1669,18 @@ ${options.after ? options.after() : ''}
       draw(`pick:${question}.${choice}`, `pick${question}`);
     }
 
+    function pickWarm(choice) {
+      const { reading: id, page } = m.player;
+      const warm = warmOf(id, page);
+      const key = `${id}.${page}.w`;
+      const picks = m.picks[key] || [];
+      if (!warm || picks.includes(warm.answer) || picks.includes(choice)) return;
+      m.picks[key] = picks.concat(choice);
+      keep(id);
+      if (page === players[id].length - 1) save(id);
+      draw(`warm:${choice}`, 'warm');
+    }
+
     function go(page) {
       const { reading: id, page: from } = m.player;
       // An earlier page is already in the browser's history: go back to it.
@@ -1567,6 +1747,11 @@ ${options.after ? options.after() : ''}
       const choice = hit('[data-hdl-pick]');
       if (choice) {
         pick(...choice.dataset.hdlPick.split('.').map(Number));
+        return true;
+      }
+      const warm = hit('[data-hdl-warm]');
+      if (warm) {
+        pickWarm(Number(warm.dataset.hdlWarm));
         return true;
       }
       if (hit('[data-hdl-save-retry]')) {
@@ -1791,6 +1976,11 @@ ${options.after ? options.after() : ''}
           return;
         }
         if (playerClick(event)) return;
+        const card = event.target.closest('[data-hdl-deck-act]');
+        if (card) {
+          deckAction(card.dataset.hdlDeckAct, card.dataset.value);
+          return;
+        }
         // Module Home, the breadcrumb's Module link, Not Yet and Review Lessons
         // point at the page already open: they close the screen.
         if (m.screen && event.target.closest(`a[href="${HASH}"]:not([data-hdl-go])`)) {
@@ -1841,6 +2031,13 @@ ${options.after ? options.after() : ''}
       });
       // The choices are one radio group: the arrow keys move the choice.
       shell.addEventListener('keydown', (event) => {
+        // Left and Right move through flashcards, only while focus is inside the deck.
+        const turn = { ArrowRight: 'next', ArrowLeft: 'prev' }[event.key];
+        if (turn && m.deck && !m.deck.done && !(event.altKey || event.ctrlKey || event.metaKey) && event.target.closest && event.target.closest('.hdl-deck')) {
+          event.preventDefault();
+          deckAction(turn);
+          return;
+        }
         const radio = event.target.closest && event.target.closest('[data-hdl-choice]');
         const move = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
         const id = currentCheck();
@@ -1912,6 +2109,7 @@ ${options.after ? options.after() : ''}
       stepsOf, tasksLeft, moduleList, home, refreshHome, rerender, showOnHome,
       screenShow, screenPop, screenDraw, screenEntry, checkAction, checkChoose, checkCompleted, readSavedPicks, picksDiffer,
       checkBegin, checkSet, checkOrder, checkRight, checkDone, checkPassed,
+      pickWarm, flashcards, deckHtml, deckAction,
     });
     return m;
   }

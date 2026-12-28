@@ -7,10 +7,9 @@
  * lesson's blocks. Blocks 5 and 7 are the titles of pages 3 and 6, so no page
  * lists them: the title is the block.
  *
- * Lessons 1.1 to 1.3 (readings 1 to 3 of ITS01_LESSONS[1]) are plain pages for
- * now, with no checks and no interactive parts: each page lists its blocks as
- * the lesson files them. `at` counts from the block after the "Reading N"
- * heading.
+ * Lessons 1.1 to 1.5 (readings 1 to 5 of ITS01_LESSONS[1]): each page lists its
+ * blocks as the lesson files them, with its checks and interactive parts. `at`
+ * counts from the block after the "Reading N" heading. (Updated 2026-12-27.)
  *
  * Start Here's AUP part (`aup`) and orientation check (`orientation`) need this
  * module's saved state, so they live in it-support-module-01.js. Part memory
@@ -283,6 +282,190 @@ const ITS01_PLAYER = {
       },
     },
   ],
+  // Lessons 1.4 and 1.5 (2026-12-27). `warm` is one question from an earlier
+  // lesson, above the page; Next waits for it too.
+  4: [
+    {
+      title: 'The Rules You Work Under', at: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], parts: ['coverSort'],
+      warm: {
+        q: 'Someone comes to the desk and asks for a loaner laptop “for Dana in Sales, she sent me.” What comes before you hand anything over?',
+        answer: 0,
+        options: [
+          ['Confirm who the device is for, using the company’s procedure', 'Verification comes before a device is handed over, as it does before an account change.'],
+          ['Write down the laptop’s asset tag', 'Recording the tag is useful, but it does not tell you who should have the laptop.'],
+          ['Ask which department will pay for it', 'Billing is not what protects the device or the person.'],
+        ],
+      },
+      check: {
+        q: 'While fixing a laptop, Riley notices a folder of movies that look copied with no license. What does Riley do first?',
+        answer: 1,
+        options: [
+          ['Delete the folder so the laptop is clean', 'Deleting it destroys what the company may need to see.'],
+          ['Stop, leave it untouched and report it the way policy says', 'The report goes to the lead or to Security Operations.'],
+          ['Ask the user where the movies came from', 'Questioning the user is not Tier 1’s job, and it can warn them.'],
+        ],
+      },
+      more: [
+        {
+          q: 'Northstar and a shipping vendor will each show the other a private price list. Which agreement fits?',
+          answer: 2,
+          options: [
+            ['An acceptable use policy', 'That sets rules for using company systems.'],
+            ['A one-way NDA', 'That protects only one company’s information.'],
+            ['A mutual NDA', 'Both sides share, and both must keep it secret.'],
+          ],
+        },
+        {
+          q: 'A manager tells a technician, “Skip the software request process this once. I approve it.” What is true?',
+          answer: 0,
+          options: [
+            ['The policy still applies', 'It belongs to the company, and only the exception process can change it.'],
+            ['A manager’s approval replaces the policy', 'A manager runs a team, not the company’s rules.'],
+            ['It is fine if the approval is written in the ticket', 'A note records the request. It does not make it allowed.'],
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Software Licenses', at: [15, 16, 17, 18, 19, 20, 21, 22], swap: { 16: 'licenses' },
+      check: {
+        q: 'A user wants the photo editor she pays for at home put on her work laptop. “I already have a license,” she says. What is the problem?',
+        answer: 0,
+        options: [
+          ['Her license is for personal use', 'It does not cover work, even on her work laptop.'],
+          ['The laptop is too slow for it', 'Speed has nothing to do with whether it is allowed.'],
+          ['Open-source apps are not allowed', 'Nothing says this app is open source.'],
+        ],
+      },
+      more: [
+        {
+          q: 'A design app was bought with a perpetual license three years ago. What does “perpetual” tell you?',
+          answer: 2,
+          options: [
+            ['It renews each year', 'That describes paying on a schedule.'],
+            ['It may go on any number of PCs', 'Perpetual is about time, not the number of devices.'],
+            ['That version can be used with no end date', 'Pay once and keep using it.'],
+          ],
+        },
+        {
+          q: 'A user bought a training video. It will not play after she copied it to a second laptop. What is most likely stopping it?',
+          answer: 1,
+          options: [
+            ['A failing drive', 'A failing drive would cause errors with other files too.'],
+            ['DRM', 'It ties the file to the account or device that bought it.'],
+            ['The acceptable use policy', 'A policy is a document. It cannot stop a file from playing.'],
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Regulated Data', at: [23, 24, 25, 26, 27, 28, 29, 30, 31], swap: { 24: 'regulated' },
+      check: {
+        q: 'A user emails the desk a screenshot of an error. Behind the error window, a customer’s card number can be read. What do you do with the screenshot?',
+        answer: 1,
+        options: [
+          ['Attach it to the ticket as evidence', 'That copies the card number into the ticket system.'],
+          ['Keep the card number out of the ticket and tell your lead', 'Crop it or describe the error in words.'],
+          ['Post it in the team chat to ask for advice', 'That shows the card number to more people.'],
+        ],
+      },
+      more: [
+        {
+          q: 'To verify a caller, a new technician asks for the caller’s Social Security number. Why is that wrong?',
+          answer: 2,
+          options: [
+            ['It takes too long', 'Time is not the problem.'],
+            ['Most callers do not know it', 'Most people know theirs, and that is not the problem.'],
+            ['It is government-issued information the desk does not need', 'KB-0024 verifies with a callback and the employee ID.'],
+          ],
+        },
+        {
+          q: 'A manager asks you to permanently delete a former employee’s mailbox today, “to save space.” What do you check first?',
+          answer: 0,
+          options: [
+            ['The data retention policy', 'Some records must be kept for a set time.'],
+            ['How much disk space is free', 'Free space does not decide what may be deleted.'],
+            ['The mail app’s EULA', 'A license covers using the software, not how long records are kept.'],
+          ],
+        },
+      ],
+    },
+  ],
+  5: [
+    {
+      title: 'What AI Does, and Where It Fails', at: [0, 1, 2, 3, 4, 5, 6, 7], parts: ['limitSort'],
+      warm: {
+        q: 'Which of these never belongs in a work note?',
+        answer: 0,
+        options: [
+          ['A caller’s Social Security number', 'It is government-issued information the desk does not need.'],
+          ['The asset tag NS-LT-0215', 'An asset tag identifies a device, and the note needs it.'],
+          ['The KB article number you followed', 'That tells the next technician what you did.'],
+        ],
+      },
+      check: {
+        q: 'An AI assistant gives Riley five steps for a printer problem. Northstar’s KB article gives different steps. Which does Riley follow?',
+        answer: 1,
+        options: [
+          ['The AI’s steps, because they are newer', 'Nothing shows they are newer, or written for Northstar.'],
+          ['The KB article', 'It is the approved fix for Northstar’s systems.'],
+          ['Whichever is shorter', 'Length says nothing about which is right.'],
+        ],
+      },
+      more: [
+        {
+          q: 'A meeting app now adds a written summary to every meeting by itself. Which term describes AI built into an app like that?',
+          answer: 1,
+          options: [
+            ['Hallucination', 'That is one way AI fails, not where it is built in.'],
+            ['Application integration', 'The AI is part of an app people already use.'],
+            ['Data retention', 'That is about how long records are kept.'],
+          ],
+        },
+        {
+          q: 'A tool that sorts job applications keeps ranking one group lower, though their qualifications match the others. Which limit is this?',
+          answer: 0,
+          options: [
+            ['Bias', 'The tool learned an unfair pattern from its examples.'],
+            ['Hallucination', 'That is when AI invents something. Nothing here was invented.'],
+            ['Application integration', 'That is where AI is built in, not a way it fails.'],
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Public or Private, and the Policy', at: [8, 9, 10, 11, 12, 13, 14, 15, 16, 17], parts: ['publicSort'],
+      check: {
+        q: 'To save time, a coworker pastes a customer’s whole ticket, with the name and home address, into a free AI chatbot and asks for a summary. What went wrong?',
+        answer: 1,
+        options: [
+          ['Nothing, because the summary stays private', 'What is typed into a public tool leaves the company.'],
+          ['Personal data left the company’s control', 'A public tool stores what is typed into it.'],
+          ['The summary may be biased', 'Bias is a real limit, but it is not what went wrong here.'],
+        ],
+      },
+      more: [
+        {
+          q: 'A technician pastes an AI-written article into the KB under their own name, with no note that AI wrote it. Which policy idea does that break?',
+          answer: 1,
+          options: [
+            ['Data source', 'That is about what a tool’s answers are built from.'],
+            ['Plagiarism', 'It presents work the technician did not create as their own.'],
+            ['Application integration', 'That is about AI built into apps.'],
+          ],
+        },
+        {
+          q: 'Why can a private AI tool give answers that fit your company better than a public one?',
+          answer: 2,
+          options: [
+            ['It is never wrong', 'Every AI tool can be wrong, private ones too.'],
+            ['It answers faster', 'Speed is not the difference.'],
+            ['Its data source can include the company’s own documents', 'It can draw on the company’s KB and policies.'],
+          ],
+        },
+      ],
+    },
+  ],
 };
 
 /* ---------------------------------------------------- Interactive parts */
@@ -290,7 +473,7 @@ const ITS01_PLAYER = {
 const its01Kit = () => HdeskLearn.get('its-01').kit;
 
 // Labels only (not reading text): the strip under Start Here's rhythm item and the four finish tiles.
-const ITS01_RHYTHM = [['1 · Learn It', 'Three short lessons'], ['2 · Practice It', 'A coached lab, then practice tickets that aren’t graded'], ['3 · Prove It', 'One graded ticket that your instructor reviews']];
+const ITS01_RHYTHM = [['1 · Learn It', 'Short lessons'], ['2 · Practice It', 'A coached lab, then practice tickets that aren’t graded'], ['3 · Prove It', 'One graded ticket that your instructor reviews']];
 const ITS01_FINISH = [['ri-file-list-3-line', 'All assignments and projects'], ['ri-line-chart-line', '70% or more overall'], ['ri-video-line', '80% of live sessions'], ['ri-bank-card-line', 'Tuition and fees paid']];
 const ITS01_HELP_NAMES = ['Instructional support (Course content, labs, tickets, grades)', 'Technical support (Sign-in, pages, the simulator)', 'Administrative support (Enrollment, billing, records, ADA)'];
 const ITS01_CHAIN_NAMES = ['Your instructor (Step 1)', 'Program Director (Step 2)', 'On-Site Administrator (Step 3)', 'Florida CIE (Step 4)'];
@@ -302,6 +485,43 @@ const ITS01_AI_LINES = [
   ['Uploading a screenshot of a lab ticket to an AI tool', 'Not allowed', 'Screenshots of course content count too. Never upload them.'],
   ['Using an AI tool during a Prove It lab', 'Not allowed', 'Prove It labs are no AI: they show what you can do.'],
   ['Saying so when AI ideas end up in work you submit', 'Allowed', 'If AI ideas end up in anything you submit, you say so.'],
+];
+// Lessons 1.4 and 1.5: the activity lines ([line, the right choice, why]).
+const ITS01_COVER_LINES = [
+  ['“A contractor must not share Northstar’s customer list.”', 'NDA', 'An NDA is a promise to keep confidential information secret.'],
+  ['“No personal file-sharing apps on work laptops.”', 'AUP', 'The AUP sets the rules for using company systems.'],
+  ['“A notice at sign-in: Authorized use only. Activity may be monitored.”', 'Splash Screen', 'It is shown before access, and the person accepts it.'],
+  ['“Work email is not for a side business.”', 'AUP', 'That is a rule about using a company system.'],
+];
+// One ticket per license row, in the table's order. The first row (License) has none.
+const ITS01_LICENSE_TICKETS = [
+  '',
+  '“The setup screen says: free for home use only.”',
+  '“I found a product key online for five dollars.”',
+  '“We paid for this in 2023. Why does it want money for the new version?”',
+  '“I already pay for it at home. Just put it on my work laptop.”',
+  '“Our whole team needs this app.”',
+  '“It’s free and open, so I can just install it, right?”',
+];
+// Each button's line, and the row of the regulated data table it belongs to.
+const ITS01_REGULATED_FINDS = [
+  ['A passport number', 1],
+  ['A full name next to a home address', 0],
+  ['The 16 digits and expiry date on a card', 2],
+  ['A doctor’s note that names a condition', 3],
+];
+const ITS01_LIMIT_LINES = [
+  ['“An AI answer cites KB-9999, which does not exist.”', 'Hallucination', 'The AI states something false as if it were fact.'],
+  ['“The steps were right for Windows 10, and this PC runs Windows 11.”', 'Accuracy', 'Even when nothing is invented, the answer can be wrong, out of date or wrong for this company.'],
+  ['“An AI picture tool asked for ‘a manager’ shows the same kind of person every time.”', 'Bias', 'The answers lean unfairly, because the examples it learned from did.'],
+  ['“The AI gives a command with a switch that command has never had.”', 'Hallucination', 'The AI states something false as if it were fact.'],
+];
+const ITS01_PUBLIC_LINES = [
+  ['“What does DNS do?”', 'OK to Ask', 'A general question in your own words shares nothing private.'],
+  ['“A customer’s name, address and order history”', 'Never', 'That is PII.'],
+  ['“How does a print queue work?”', 'OK to Ask', 'It is general knowledge, and nothing in it belongs to the company.'],
+  ['“A screenshot of a ticket”', 'Never', 'A ticket’s contents are company data.'],
+  ['“Northstar’s price list for next year”', 'Never', 'That is confidential company information.'],
 ];
 // The three policy and three more cards: front question per card.
 const ITS01_POLICY_FRONTS = ['What do live sessions ask of you?', 'Whose work do you hand in?'];
@@ -479,6 +699,34 @@ const ITS01_PARTS = {
     if (blocks[19].ul.length !== tags.length) return k.blocks([blocks[19]]);
     return `<div class="its01-router" role="group" aria-label="Where a ticket goes"><div class="its01-router-ticket"><i class="ri-ticket-2-line" aria-hidden="true"></i><strong>New ticket</strong></div>
       <ul class="its01-router-paths">${blocks[19].ul.map((item, i) => `<li><span class="its01-router-tag"><i class="${tags[i][0]}" aria-hidden="true"></i>${tags[i][1]}</span><p>${k.text(item)}</p></li>`).join('')}</ul></div>`;
+  },
+  /* ---- Lessons 1.4 and 1.5. */
+  coverSort() {
+    return its01Kit().sorter('cover', 'Try it: which document covers it?', ITS01_COVER_LINES, [['AUP', 'AUP'], ['NDA', 'NDA'], ['Splash Screen', 'Splash Screen']]);
+  },
+  // Block 16's license table, one button per term, with the ticket each explains.
+  licenses(blocks) {
+    const t = blocks[16].table;
+    return its01Kit().explorer('license', { caption: t.caption, head: t.head.concat('A ticket it explains'), rows: t.rows.map((row, i) => row.concat(ITS01_LICENSE_TICKETS[i] || '')) }, 'Click a term to see its meaning and, for most terms, a ticket it explains.', 'terms');
+  },
+  // Block 24's table, with a button per line that highlights its row.
+  regulated(blocks) {
+    const k = its01Kit();
+    const t = blocks[24].table;
+    const current = k.ui('regulated-current');
+    const lit = current === undefined ? -1 : ITS01_REGULATED_FINDS[Number(current)][1];
+    const found = k.seen('regulated');
+    const cells = (row, tag) => row.map((cell) => `<${tag}${tag === 'th' ? ' scope="col"' : ''}>${k.text(cell)}</${tag}>`).join('');
+    return `<div class="its10-table-wrap" tabindex="0" role="region" aria-label="${esc(t.caption)}"><table class="its10-table"><caption>${esc(t.caption)}</caption><thead><tr>${cells(t.head, 'th')}</tr></thead><tbody>${t.rows.map((row, i) => `<tr${i === lit ? ' class="is-lit"' : ''}>${cells(row, 'td')}</tr>`).join('')}</tbody></table></div>
+      <div class="hdl-part"><p class="hdl-part-label">Which kind is it? Each button highlights the matching table row.</p>
+      <div class="hdl-finds">${ITS01_REGULATED_FINDS.map(([name], i) => k.button('add', 'regulated', i, current === String(i), `hdl-find${found.includes(String(i)) ? ' is-seen' : ''}`, `${found.includes(String(i)) ? '<i class="ri-check-line" aria-hidden="true"></i> ' : ''}${esc(name)}`)).join('')}</div>
+      <p class="hdl-count" data-live="regulated" aria-live="polite">${lit < 0 ? '' : `${esc(ITS01_REGULATED_FINDS[Number(current)][0])}: ${k.text(t.rows[lit][0])}`}</p></div>`;
+  },
+  limitSort() {
+    return its01Kit().sorter('limit', 'Pick the Limit: which limit does each line show?', ITS01_LIMIT_LINES, [['Hallucination', 'Hallucination'], ['Accuracy', 'Accuracy'], ['Bias', 'Bias']]);
+  },
+  publicSort() {
+    return its01Kit().sorter('public', 'Try it: may it go into a public AI tool?', ITS01_PUBLIC_LINES, [['OK to Ask', 'OK to Ask'], ['Never', 'Never']]);
   },
   // A block another part on its page already shows.
   shown() {

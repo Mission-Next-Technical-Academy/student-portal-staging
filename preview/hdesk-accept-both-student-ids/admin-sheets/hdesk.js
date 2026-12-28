@@ -56,7 +56,7 @@
     // Retired 2026-11-10; kept so its past attempts still open.
     'lab-its-01-lms-validation': 'Module 1 · LMS & Environment Validation',
     'lab-its-01-ticket-triage': 'Module 1 · Guided Ticket Triage',
-    'lab-its-01-practice-tickets': 'Module 1 · Lab 1.6 · Practice tickets',
+    'lab-its-01-practice-tickets': 'Module 1 · Lab 1.9 · Practice tickets',
     'lab-its-02-vm-build': 'Module 4 · Lab 4.9 · Guided Lab: build a Windows client VM (checked, not graded)',
     'lab-its-02-vm-snapshot-server': 'Module 4 · Lab 4.10 · Guided Lab: snapshot, server and a virtual desktop (checked, not graded)',
     'lab-its-02-device-manager': 'Module 4 · Lab 4.11 · Guided Lab: printers and peripherals',
@@ -701,7 +701,7 @@
     return [section];
   }
 
-  // Lab 1.6, the practice tickets: a completion record only (no score, no
+  // Lab 1.9, the practice tickets: a completion record only (no score, no
   // answers), saved when the simulator reports all three tickets closed.
   // Practice It is never reviewed: nothing here is a decision.
   function practiceCompletionSections(result, ctx) {
