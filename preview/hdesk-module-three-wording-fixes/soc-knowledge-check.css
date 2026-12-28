@@ -1,0 +1,15 @@
+/* SOC lesson knowledge checks: shared pending / verdict / retry styles. */
+.soc-kc-slot:empty, .soc-kc-summary-slot:empty { display: none; }
+.soc-kc-feedback { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0 0; padding: 8px 10px; border-radius: 8px; border-left: 3px solid; font-size: 13px; line-height: 1.4; }
+.soc-kc-feedback.is-correct { background: #ecfdf5; border-color: #10b981; color: #065f46; }
+.soc-kc-feedback.is-incorrect { background: #fef2f2; border-color: #ef4444; color: #991b1b; }
+.soc-kc-feedback.is-pending { background: #eff6ff; border-color: #3b82f6; color: #1e3a8a; }
+.soc-kc-summary { margin: 10px 0 0; padding: 9px 12px; border-radius: 8px; font-size: 13px; line-height: 1.4; }
+.soc-kc-summary.is-pass { background: #ecfdf5; color: #065f46; }
+.soc-kc-summary.is-hint { background: #fff7ed; color: #9a3412; }
+.soc-kc-summary.is-pending { background: #eff6ff; color: #1e3a8a; }
+.soc-kc-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.soc-kc-retry { background: #fff !important; color: #1e3a5f !important; border: 1px solid #94a3b8 !important; }
+.soc-kc-save-note { margin: 10px 0 0; padding: 9px 12px; color: #92400e; background: #fffbeb; border-left: 3px solid #f59e0b; border-radius: 8px; font-size: 12px; font-weight: 600; }
+.soc-kc-save-note[hidden] { display: none; }
+.soc-kc-retry { padding: .5rem .8rem; border-radius: 7px; cursor: pointer; font-weight: 600; }
