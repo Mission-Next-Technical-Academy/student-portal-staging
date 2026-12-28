@@ -100,7 +100,7 @@ const ITS03_LESSONS = [
         ['System Information', '`msinfo32`', 'A full hardware and software summary for the ticket (Lesson 5.1)', 'It only shows. Safe'],
         ['Resource Monitor', '`resmon`', 'More detail than Task Manager: which process is reading the disk, using the network or holding a file open', 'It only shows, unless you end a process'],
         ['System Configuration', '`msconfig`', 'How Windows starts: Normal or Diagnostic startup, the **Safe boot** box on the Boot tab, and which services load', 'A ticked Safe boot box starts the PC in Safe Mode **every time** until someone unticks it'],
-        ['Disk Cleanup', '`cleanmgr`', 'Remove temporary files (Lesson 5.3)', 'Never tick a user’s Downloads without asking'],
+        ['Disk Cleanup', '`cleanmgr`', 'Remove temporary files (Lesson 5.3)', 'Check each box before you clean. The newer list, Settings › System › Storage › Temporary files, includes Downloads: never tick it without asking'],
         ['Disk Defragment', '`dfrgui`', 'Put an HDD’s scattered file pieces back in order', 'Windows runs it on a schedule. SSDs are not defragmented; Windows sends them a “trim” instead'],
         ['Registry Editor', '`regedit`', 'View the registry, the database of Windows and app settings', 'A wrong edit can stop Windows from starting. Export the key first. Tier 1 changes only what a KB article spells out'],
       ] } },
@@ -293,6 +293,7 @@ const ITS03_LESSONS = [
         ['XFS', 'Linux', 'Built for very large files and heavy workloads. Common on Linux servers'],
         ['APFS (Apple File System)', 'macOS, iOS, iPadOS', 'Apple’s default. Built for SSDs, with encryption built in'],
       ] } },
+      { note: { title: 'On the Exam', text: 'The exam may spell the names out: New Technology File System (NTFS), File Allocation Table 32 (FAT32), Extensible File Allocation Table (exFAT) and fourth extended filesystem (ext4). CompTIA lists XFS as “Extended filesystem”.' } },
       { h5: 'Compatibility Between Operating Systems' },
       { ul: [
         'A Mac can **read** an NTFS drive but cannot write to it without extra software.',
@@ -312,6 +313,7 @@ const ITS03_LESSONS = [
       ] } },
       { ul: [
         '**Domain or workgroup.** A **domain** is a company network where a server controls sign-ins and settings. A **workgroup** is a small set of PCs that each keep separate accounts. Home cannot join a domain.',
+        '**Encryption on Home.** Home has no BitLocker settings, but many Home PCs turn on a simpler version, **Device Encryption**, when the owner signs in with a Microsoft account. So a Home user can still see a recovery key screen. That key is saved in their Microsoft account.',
         '**Desktop styles and user interface.** Windows 10 puts the Start button at the left and shows live tiles. Windows 11 centers the Start button and has no live tiles. The version changes the look. The edition does not.',
         '**N versions.** Sold in Europe without the built-in media apps, such as Media Player. Everything else is the same, and the media features can be added with a free download.',
         '**Windows 11 is 64-bit only.** Windows 10 also came in 32-bit, which can use only about 4 GB of RAM.',
@@ -321,7 +323,7 @@ const ITS03_LESSONS = [
       { p: 'Every OS version has a **life cycle**. Its maker supports it for a set time, then stops.' },
       { ul: [
         '**End of life (EOL):** the date support ends. After it, no more security fixes arrive. Windows 10 reached end of support on October 14, 2025.',
-        '**Update limitations:** an older device may not be allowed to install the newest version, even while it still works. A phone may stop getting updates after a few years. A Chromebook has a set date after which updates stop. A PC that fails Windows 11’s hardware check stays on Windows 10.',
+        '**Update limitations:** an older device may not be allowed to install the newest version, even while it still works. A phone may stop getting updates after a few years. A Chromebook has a set date after which updates stop. A PC that can’t meet Windows 11’s hardware requirements stays on Windows 10.',
         '**Why it matters:** an end-of-life system on the network is a security risk, and new apps may refuse to install on it. Report it. Don’t ignore it.',
       ] },
       { table: { caption: 'Two Ways to Move to a New Version', head: ['', 'In-place upgrade', 'Clean install'], rows: [
@@ -337,6 +339,7 @@ const ITS03_LESSONS = [
         '**TPM 2.0** (Trusted Platform Module): a security chip that protects encryption keys. BitLocker uses it.',
         '**UEFI** firmware with **Secure Boot**: the modern replacement for the old BIOS. Secure Boot stops untrusted software from loading at start-up.',
       ] },
+      { p: '**Missing, or only switched off?** Many PCs have TPM 2.0 or Secure Boot turned off in the UEFI settings. Have that checked before you tell a user the PC can’t move up.' },
       { p: 'It also needs a supported 64-bit processor, 4 GB of RAM and 64 GB of storage.' },
       { note: { title: 'On the Exam', text: 'CompTIA says “vendor life-cycle limitations: end-of-life (EOL)”. Microsoft says “end of support”. It is the same idea.' } },
 
@@ -377,7 +380,7 @@ const ITS03_LESSONS = [
         ['Low IOPS', 'IOPS means input/output operations per second: how many reads and writes a drive handles. A low number means storage is the bottleneck', 'Task Manager › Performance › Disk at 100%. An aging HDD, or a RAID array that is rebuilding'],
       ] } },
       { table: { caption: 'What Is Lost', head: ['Sign', 'What it means', 'Your move'], rows: [
-        ['Data loss or corruption', 'Files that won’t open, or that open damaged', 'Stop writing to the drive. Run `chkdsk`, then restore from backup'],
+        ['Data loss or corruption', 'Files that won’t open, or that open damaged', 'Stop saving to the drive. Copy off the files that still open, then restore the rest from backup. Don’t run a `chkdsk` repair (`/f` or `/r`) on a drive that may be failing: it can lose more'],
         ['RAID failure', 'One or more drives in the array failed. The array may keep running “degraded”', 'Tier 2 replaces the drive and the array rebuilds'],
         ['Array missing', 'The RAID controller no longer shows the array at all', 'Stop. Escalate at once: a wrong step can destroy the data'],
       ] } },
@@ -390,7 +393,7 @@ const ITS03_LESSONS = [
         'Pick the network command that answers a question',
         'Name the two disk commands that can erase a drive, and what to check first',
       ] },
-      { p: 'A command does one job fast, and its output pastes straight into a ticket. Open Command Prompt or PowerShell (Lesson 5.1). These commands work in both. The **prompt** shows the folder you are in: `C:\\Users\\rmorgan>`.' },
+      { p: 'A command does one job fast, and its output pastes straight into a ticket. Open Command Prompt (Lesson 5.1) for this lesson. PowerShell runs most of these commands too, but its `cd`, `dir`, `md` and `rmdir` are its own versions and don’t take the same switches. The **prompt** shows the folder you are in: `C:\\Users\\rmorgan>`.' },
       { table: { caption: 'Commands for finding your way', head: ['Command', 'What it does', 'Example'], rows: [
         ['`cd`', 'Changes folder. `cd ..` goes up one level', '`cd Documents`'],
         ['`dir`', 'Lists what is in the folder', '`dir`'],
@@ -401,7 +404,7 @@ const ITS03_LESSONS = [
         ['`net user`', 'Lists the accounts on this PC. Add a name to see one account’s details', '`net user`'],
       ] } },
       { p: 'Start remote work with `hostname` and `whoami`. Ten seconds proves you are on the right PC, as the right person, before you change anything.' },
-      { p: 'Never guess a switch. `/?` is always there.' },
+      { p: 'Never guess a switch. In Command Prompt, type `/?` after a command to see them.' },
       { table: { caption: 'Commands for folders and copies', head: ['Command', 'What it does', 'Care'], rows: [
         ['`md` (also `mkdir`)', 'Makes a folder: `md Old-Laptop`', 'None'],
         ['`rmdir` (also `rd`)', 'Removes a folder. By itself it removes only an **empty** folder', '`rmdir /s` deletes the folder and everything in it, with no Recycle Bin'],
@@ -427,7 +430,7 @@ const ITS03_LESSONS = [
         ['`net use`', 'Which network drives are mapped? It also maps one (`net use H: \\\\NS-FILE01\\Home\\rmorgan`) and removes one (`net use H: /delete`)'],
       ] } },
       { table: { caption: 'Disk and system commands', head: ['Command', 'What it does', 'Risk'], rows: [
-        ['`chkdsk`', 'Checks a drive’s file system for errors. `/f` fixes them, and `/r` also looks for bad sectors (Lesson 5.2)', 'Low. `/f` and `/r` may need a restart'],
+        ['`chkdsk`', 'Checks a drive’s file system for errors. `/f` fixes them, and `/r` also looks for bad sectors (Lesson 5.2)', 'Low on a healthy drive. If the drive may be failing, copy the data off first. `/f` and `/r` may need a restart'],
         ['`sfc`', '`sfc /scannow` checks Windows’ files and repairs them (Lesson 5.2)', 'Low'],
         ['`gpupdate`', 'Fetches the newest Group Policy now, instead of waiting. `gpupdate /force` reapplies everything', 'Low'],
         ['`gpresult`', 'Shows which policies actually applied. `gpresult /r` gives a summary', 'None. It only shows'],
@@ -588,7 +591,7 @@ const ITS03_LESSONS = [
         ['`/etc/shadow`', 'The passwords, scrambled (hashed)', 'Only root can read it'],
         ['`/etc/hosts`', 'Names matched to IP addresses by hand', 'It is checked **before** DNS, so a wrong line here beats the DNS server'],
         ['`/etc/fstab`', 'Which file systems mount at start-up', 'A wrong line can stop the PC from starting'],
-        ['`/etc/resolv.conf`', 'Which DNS servers this PC asks', 'The first place to look when names don’t resolve'],
+        ['`/etc/resolv.conf`', 'Which DNS servers this PC asks', 'The first place to look when names don’t resolve. On Ubuntu it often shows only `127.0.0.53`, a helper on the same PC: `resolvectl status` shows the real DNS servers'],
       ] } },
       { p: 'Tier 1 reads these files with `cat`. Changing one needs `sudo` and a KB article.' },
     ],
