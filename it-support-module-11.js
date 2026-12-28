@@ -268,7 +268,7 @@ const ITS11_LESSONS = [
           ['A different way of talking: very direct, very formal or very quiet', 'Take it as their normal. Check your understanding with a question', 'Read it as rude, cold or unsure'],
         ],
       } },
-      { p: 'A **title** goes before a name: Dr., Professor, Judge, Captain. A **designation** is a set of letters after a name that shows a qualification: PhD, MD, CPA.' },
+      { p: 'A **title** goes before a name: Dr., Professor, Judge, Captain. A **designation** is a set of letters after a name that shows a degree or a professional qualification: PhD, MD, CPA.' },
       { p: 'Being culturally sensitive is not guessing what a group of people is like. It is asking the person in front of you, and following their lead. Never joke about, imitate or comment on an accent, a name, a religion, an age or where someone is from.' },
       { h5: 'Private things you will see' },
       { table: {
@@ -306,13 +306,13 @@ const ITS11_LESSONS = [
       { h5: 'The Order' },
       { ol: [
         'Start open. Let the customer describe it.',
-        'Narrow with closed questions, one fact at a time.',
+        'Narrow it down: a more focused open question first (“What happens when you print from another program?”), then closed questions for single facts.',
         'Restate the issue.',
         'Verify.',
       ] },
       { p: 'Starting with closed questions turns the call into a guessing game. When the customer corrects your restatement, the move worked: you found the misunderstanding before you acted on it.' },
       { p: 'Two kinds of question to avoid: a leading one (“You didn’t restart it, did you?”) and a blaming one (“What did you do to it?”). In chat, it is still one question per message (Lesson 3.2).' },
-      { note: { title: 'On the Exam', text: 'CompTIA puts these under one line, clarifying customer statements. It names three ways: open-ended questions that narrow the scope of the issue, restating the issue, and questioning to verify understanding.' } },
+      { note: { title: 'On the Exam', text: 'CompTIA puts these under one line, clarifying customer statements. It names three ways: open-ended questions that narrow the scope of the issue, restating the issue, and questioning to verify understanding. If a question asks which kind of question narrows the scope, the exam’s answer is an open-ended one.' } },
       // Page 2: When a Customer Is Difficult
       { p: 'CALM (Lesson 3.1) is how you handle a hard conversation. The exam names the things that wreck one. Not every difficult customer is loud, so the right reply changes with the person.' },
       { h5: 'Four traps, and what to say instead' },
@@ -323,7 +323,7 @@ const ITS11_LESSONS = [
           ['Is angry and blames IT: “You people broke it again.”', '“We didn’t break anything. You must have changed a setting.”', 'Arguing, being defensive', '“I can hear how much trouble this has caused. Let’s find out what happened.”'],
           ['Is upset over something that looks small to you', '“That’s nothing. It happens all the time.”', 'Dismissing the issue', '“I can see why that’s stopping you. Let’s fix it.”'],
           ['Caused the problem, and is embarrassed', '“You really shouldn’t have done that.”', 'Being judgmental', '“Thanks for telling me. That helps me fix it faster.”'],
-          ['Is quiet and let down: an update never came', '“That wasn’t me.” Or a cheerful new promise', 'Being defensive', '“You should have had that update, and I’m sorry you didn’t. Here is what I know right now, and here is when you’ll hear from me.”'],
+          ['Is quiet and let down: an update never came', '“That wasn’t me.” Or a cheerful new promise', 'Being defensive, or dismissing the issue', '“You should have had that update, and I’m sorry you didn’t. Here is what I know right now, and here is when you’ll hear from me.”'],
         ],
       } },
       { p: 'A loud customer needs to be heard first. A quiet, let-down customer needs facts and one promise you will keep. Both get the same respect.' },

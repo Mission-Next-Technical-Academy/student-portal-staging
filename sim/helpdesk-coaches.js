@@ -696,7 +696,7 @@
       () => hd2bRule({ asset: { id: 'NS-MN-0307', assignedTo: 'Delphine Marchetti' } }) && hd2bRule({ teamMessage: 'replace' })),
     hd2bStep('#/helpdesk/ticket', '.hd-call', 'Carry the Box',
       'Read the box label: 14 lb. Choose how to carry it.',
-      'Check the weight before you lift. A light load still goes close to your body, with your knees bent', 'you chose “Both hands, close to my body, knees bent”', 'Box Carried',
+      'Check the weight before you lift. A light load still goes close to your body, with your knees bent and your back straight', 'you chose “Both hands, close to my body, knees bent”', 'Box Carried',
       () => hd2bRule({ stage: 'carry' })),
     hd2bStep('#/helpdesk/ticket', '.hd-call', 'The Old Printer',
       'At her desk, Delphine asks: “Can you take that old printer away too?” Its label says 48 lb. Choose your answer.',

@@ -868,7 +868,7 @@ const HD_M03_PRACTICE_EXTRA = {
   computers:[hdIts03Computer('NS-LT-0470', 'Wendell Fairweather', '10.20.40.170', 'Sales')],
   kbArticles:[
     hdM03Article('KB-0131', 'A badge that does not open a door', 'Facilities', 'badge door · door · reader · building access · red light', '1. Doors, badge readers and building access belong to Facilities, not IT. The Service Desk still takes the contact. 2. Ask which door, what the reader shows, whether the badge opens other doors, and when it last worked. 3. Don’t reset the user’s password or change their account: a badge is not a sign-in. 4. Message Facilities with the user’s name, the door and any deadline, and ask when it will work. 5. Assign the ticket to Facilities. Tell the user who has it and the time Facilities gave. Set a Follow-up just after that time. 6. If the user can’t get to where they work and Facilities hasn’t answered in 15 minutes, call the Facilities desk (a warm handoff).'),
-    hdM03Article('KB-0132', 'A lost or forgotten laptop charger', 'Hardware', 'charger · power adapter · lost charger · loaner charger', '1. Confirm who is asking before you hand anything over (KB-0071). In person: the photo on their badge matches their directory photo, and they confirm their employee ID. By phone or email: the callback in KB-0024. 2. Loaner chargers are in Service Desk stock. Lend one for up to 5 business days and write the loan and its return date on the ticket. 3. A replacement is a request: open “Laptop charger replacement” from the ticket. The user’s manager approves the cost. It arrives about 3 business days after approval. Never promise a date before it is approved. 4. The request asks how many chargers were replaced in the last 12 months. Enter the number. Don’t add a comment about the person. 5. Tell the user both parts: the loaner and its return date, and the request and what it is waiting for.'),
+    hdM03Article('KB-0132', 'A lost or forgotten laptop charger', 'Hardware', 'charger · power adapter · lost charger · loaner charger', '1. Confirm who is asking before you hand anything over. In person: the photo on their badge matches their directory photo, and they confirm their employee ID. By phone or email: the callback in KB-0024. 2. Loaner chargers are in Service Desk stock. Lend one for up to 5 business days and write the loan and its return date on the ticket. 3. A replacement is a request: open “Laptop charger replacement” from the ticket. The user’s manager approves the cost. It arrives about 3 business days after approval. Never promise a date before it is approved. 4. The request asks how many chargers were replaced in the last 12 months. Enter the number. Don’t add a comment about the person. 5. Tell the user both parts: the loaner and its return date, and the request and what it is waiting for.'),
   ],
 };
 // Module 4 (key its-02), added 2026-12-28: what Guided Lab Part B (HD-2300,
@@ -879,7 +879,7 @@ const HD_M04_GUIDED_EXTRA = {
   computers:[hdIts03Computer('NS-WS-0466', 'Delphine Marchetti', '10.20.30.166', 'Operations')],
   kbArticles:[
     HD_M03_KB_DESK_VISIT,
-    hdM03Article('KB-0136', 'Hazards to look for at a desk', 'Hardware', 'desk visit · power strip · safety · lifting · adapter', '1. Lifting: read the weight first. Carry with both hands, close to your body, knees bent. Anything over 40 lb (Northstar’s one-person limit), or awkward to hold, goes on a cart with a second person, or Facilities collects it. 2. Power: one power strip to one wall outlet. Strips plugged into each other, and heaters on a strip, are reported to Facilities. Ask the user to switch off and unplug a heater. Do not rewire a desk yourself. 3. Grounding: never use a two-prong adapter on a three-prong plug. Use a longer grounded cord. 4. Cables: tie them and keep them off walkways. 5. Damaged equipment: unplug it, box it, label it with its asset tag and the ticket number, and hand it to Desktop Support. 6. A fire that is more than small: leave and raise the alarm.'),
+    hdM03Article('KB-0136', 'Hazards to look for at a desk', 'Hardware', 'desk visit · power strip · safety · lifting · adapter', '1. Lifting: read the weight first. Bend your knees, keep your back straight, and lift with your legs. Carry with both hands, close to your body, and turn with your feet. Anything over 40 lb (Northstar’s one-person limit), or awkward to hold, goes on a cart with a second person, or Facilities collects it. 2. Power: one power strip to one wall outlet. Strips plugged into each other, and heaters on a strip, are reported to Facilities. Ask the user to switch off and unplug a heater. Do not rewire a desk yourself. 3. Grounding: never use a two-prong adapter on a three-prong plug. Use a longer grounded cord. 4. Cables: tie them and keep them off walkways. 5. Damaged equipment: unplug it, box it, label it with its asset tag and the ticket number, and hand it to Desktop Support. 6. A fire that is more than small: leave and raise the alarm.'),
   ],
   assets:[
     { tag:'NS-MN-0212', type:'Monitor', model:'24-inch monitor', assignedTo:'Delphine Marchetti', location:'Desk 2F-09', status:'In use', note:'Cracked in the weekend desk move.' },
@@ -1072,7 +1072,7 @@ const HD_BENCH = {
   ticket:'HD-2300',
   parts:[
     { letter:'C', title:'Part C: Training Bench', tools:['Wrist strap', 'ESD mat', 'Antistatic bags', 'Thermal paste', 'Cable ties', 'Goggles', 'Mask', 'Cleaning cloth'], intro:'This is a training bench in Desktop Support’s workroom. On tickets, work inside a computer goes to Desktop Support. Here you practice the safety steps and one small upgrade, on a PC nobody uses.',
-      card:'Training PC NS-WS-0465. Replace the 8 GB of memory with 16 GB. Add the NVMe drive and the network card. The power supply’s fan has failed: replace the supply. This PC needs 320 W and has a graphics card with one 8-pin power plug. Reseat the processor’s cooler with new paste. Training BIOS password: shown on this card in the simulator.',
+      card:'Training PC NS-WS-0465. Replace the 8 GB of memory with 16 GB. Add the NVMe drive and the network card. The power supply’s fan has failed: replace the supply. This PC needs 320 W and has a graphics card with one 8-pin power plug. Reseat the processor’s cooler with new paste. Windows is already on the new NVMe drive. The simulator fills in the training BIOS password.',
       finish:'On tickets, work inside a computer goes to Desktop Support.',
       steps:[
         { id:'C1', title:'Power Off', table:'NS-WS-0465, a training PC: a microATX board, one processor with 6 cores and 12 logical processors, one 8 GB DDR4 DIMM in slot A1, no M.2 drive, a graphics card, a 400 W power supply with a dead fan and a dusty front filter.',
@@ -1111,7 +1111,7 @@ const HD_BENCH = {
         ] },
         { id:'C6', title:'Power Supply', do:'Pick the power supply from three choices. Connect the 24-pin, the processor’s 8-pin and the graphics card’s 8-pin cables. Leave the spare cables in the box.', why:'Enough watts with room to spare, the right plugs, and an input that matches the wall. A power supply is replaced whole and never opened', success:'The 550 W modular supply is fitted with three cables connected', controls:[
           hdBenchPick('psu-300', 'Pick 300 W, No Graphics Plug', 'Too few watts, and no plug for the graphics card.'),
-          hdBenchPick('psu-230', 'Pick 550 W, Older, Slide Switch at 230 V', 'This workroom’s wall power is 120 V. The wrong setting can destroy it.'),
+          hdBenchPick('psu-230', 'Pick 550 W, Older, Slide Switch at 230 V', 'This workroom’s wall power is 120 V. Set to 230 V here, the PC just won’t start. The other mistake is worse: 115 V on 230 V power can destroy the supply.'),
           hdBenchControl('psu', 'Pick 550 W, 80 PLUS Gold, Modular, Input Switches by Itself'),
           hdBenchPick('open-psu', 'Open the Failed Supply to Fix Its Fan', 'Never. Its parts hold a dangerous charge. It is replaced whole.'),
           hdBenchControl('atx', 'Connect the 24-Pin Cable', { after:['psu'], notYet:'Pick the power supply first.' }),
@@ -1135,7 +1135,7 @@ const HD_BENCH = {
           hdBenchControl('mask', 'Put On the Mask'),
           hdBenchControl('filter', 'Clear the Front Filter', { after:['goggles', 'mask'], notYet:'Eyes and lungs first.' }),
         ] },
-        { id:'C10', title:'Firmware Settings', do:'Plug in and switch on. Open the firmware settings with the bench card’s password. Set the NVMe drive first in the boot order, Secure Boot on, TPM on, virtualization support on and USB boot off. Read the fan speed and the processor’s temperature. Save and exit.', why:'These are the settings from Lesson 4.9. Each one is behind a ticket you will meet', success:'Settings saved. Fan about 1,100 rpm, processor about 38 °C',
+        { id:'C10', title:'Firmware Settings', do:'Take off the strap. Plug in and switch on. Open the firmware settings. Set the NVMe drive first in the boot order, Secure Boot on, TPM on, virtualization support on and USB boot off. Read the fan speed and the processor’s temperature. Save and exit.', why:'These are the settings from Lesson 4.9. Each one is behind a ticket you will meet', success:'Settings saved. Fan about 1,100 rpm, processor about 38 °C',
           panel:{ title:'Firmware Settings', note:'Training BIOS password: filled in by the simulator.', rows:[
             { label:'Boot order', value:'USB drive first', by:'boot', then:'NVMe drive first' },
             { label:'Secure Boot', value:'Off', by:'secure', then:'On' },
@@ -1161,7 +1161,7 @@ const HD_BENCH = {
           hdBenchControl('taskmgr', 'Open Task Manager › Performance', { after:['start'], notYet:'Start Windows first.' }),
         ] },
         { id:'C12', title:'Laptop: Battery Off', table:'NS-LT-0465, a training laptop: a worn battery, one 8 GB DDR4 SODIMM and one free slot, an old M.2 SSD, no wireless card, a keyboard with three dead keys and a loose webcam cable.',
-          tray:['Three replacement batteries', 'DDR4 SODIMM', 'DDR4 DIMM', '512 GB M.2 SSD', 'Wireless card', 'Keyboard'], do:'Move to the training laptop, NS-LT-0465. Shut it down and unplug the charger. Keep the strap on. Remove the base cover, then disconnect the internal battery first.', why:'A laptop’s battery is always live. Unplugging the charger alone does not take the power off', success:'Battery disconnected', controls:[
+          tray:['Three replacement batteries', 'DDR4 SODIMM', 'DDR4 DIMM', '512 GB M.2 SSD', 'Wireless card', 'Keyboard'], do:'Move to the training laptop, NS-LT-0465. Shut it down and unplug the charger. Put the strap back on and clip it to bare metal. Remove the base cover, then disconnect the internal battery first.', why:'A laptop’s battery is always live. Unplugging the charger alone does not take the power off', success:'Battery disconnected', controls:[
           hdBenchControl('shut', 'Shut Down the Laptop'),
           hdBenchControl('charger', 'Unplug the Charger', { after:['shut'], notYet:'Shut the laptop down first.' }),
           hdBenchControl('cover', 'Remove the Base Cover', { after:['charger'], notYet:'Unplug the charger first.' }),
@@ -1202,7 +1202,7 @@ const HD_BENCH = {
           hdBenchControl('clip', 'Clip the Frame Back', { after:['cable'], notYet:'Reconnect the cable first.' }),
           hdBenchPick('battery-early', 'Reconnect the Battery', 'Battery last.'),
         ] },
-        { id:'C18', title:'Battery Last, Then Test', do:'Reconnect the battery last and close the cover. Start the laptop. Test the keys, Wi-Fi signal, webcam, microphone and battery.', why:'Every part you touched is tested before the laptop goes back', success:'Five green checks. 16 GB of memory',
+        { id:'C18', title:'Battery Last, Then Test', do:'Reconnect the battery last and close the cover. Take off the strap and start the laptop. Test the keys, Wi-Fi signal, webcam, microphone and battery.', why:'Every part you touched is tested before the laptop goes back', success:'Five green checks. 16 GB of memory',
           panel:{ title:'Laptop Checks', rows:[
             { label:'Keys', value:'Not tested', by:'keys', then:'✓ Every key types' },
             { label:'Wi-Fi signal', value:'Not tested', by:'wifi', then:'✓ Strong' },
@@ -1264,23 +1264,23 @@ const HD_BENCH = {
           panel:{ title:'Printer Panel', rows:[{ label:'Message', value:'Toner low (4%)', by:'calibrate', then:'Ready' }] }, controls:[
           hdBenchPick('refill', 'Fit a Refilled Cartridge', 'Use the maker’s cartridge.'),
           hdBenchControl('toner', 'Fit the Maker’s New Cartridge'),
-          hdBenchPick('vacuum', 'Vacuum Spilled Toner with an Ordinary Vacuum', 'Toner is fine enough to pass through it. Use a damp cloth.'),
+          hdBenchPick('vacuum', 'Vacuum Spilled Toner with an Ordinary Vacuum', 'Toner is fine enough to pass through it. Use a damp cloth, or a vacuum made for toner. Wash your hands in cold water: warm water sets toner.'),
           hdBenchControl('calibrate', 'Run Calibrate', { after:['toner'], notYet:'Replace the toner first.' }),
         ] },
-        { id:'D7', title:'Perform Maintenance', do:'The panel says “Perform maintenance”. Switch off and let the fuser cool. Fit the maintenance kit’s fuser and rollers. Switch on and reset the maintenance count.', why:'A hot fuser burns. Without the reset, the message stays', success:'The message is gone',
+        { id:'D7', title:'Perform Maintenance', do:'The panel says “Perform maintenance”. Switch off, unplug the cord and let the fuser cool. Fit the maintenance kit’s fuser and rollers. Plug in, switch on and reset the maintenance count.', why:'A hot fuser burns. Without the reset, the message stays', success:'The message is gone',
           panel:{ title:'Printer Panel', rows:[{ label:'Message', value:'Perform maintenance', by:'reset', then:'Ready' }] }, controls:[
-          hdBenchControl('off', 'Switch Off'),
-          hdBenchControl('cool', 'Wait for the Panel to Say Ready to Open', { after:['off'], notYet:'Switch off first.' }),
-          hdBenchControl('kit', 'Fit the Kit’s Fuser and Rollers', { after:['cool'], notYet:'Hot enough to burn. Wait for the panel to say Ready to open.' }),
-          hdBenchControl('on', 'Switch On', { after:['kit'], notYet:'Fit the maintenance kit first.' }),
+          hdBenchControl('off', 'Switch Off and Unplug'),
+          hdBenchControl('cool', 'Let the Fuser Cool (Time in the Kit’s Instructions)', { after:['off'], notYet:'Switch off first.' }),
+          hdBenchControl('kit', 'Fit the Kit’s Fuser and Rollers', { after:['cool'], notYet:'Hot enough to burn. Let it cool first.' }),
+          hdBenchControl('on', 'Plug In and Switch On', { after:['kit'], notYet:'Fit the maintenance kit first.' }),
           hdBenchPick('no-reset', 'Finish Without Resetting the Count', 'The message will come back. Reset the count.'),
           hdBenchControl('reset', 'Reset the Maintenance Count', { after:['on'], notYet:'Switch on first.' }),
         ] },
-        { id:'D8', title:'Clear a Jam', do:'A page jams. Open the doors the panel shows. Pull the sheet out with both hands, the way paper travels. Then fan and reload the damp stack.', why:'Pulling the wrong way tears paper and breaks parts', success:'No torn piece left. The next page prints', controls:[
+        { id:'D8', title:'Clear a Jam', do:'A page jams. Open the doors the panel shows. Pull the sheet out with both hands, the way paper travels. Then replace the damp stack with dry paper, and fan it.', why:'Pulling the wrong way tears paper and breaks parts', success:'No torn piece left. The next page prints', controls:[
           hdBenchControl('doors', 'Open the Doors the Panel Shows'),
           hdBenchPick('yank', 'Pull the Sheet Backward with One Hand', 'Pulling the wrong way tears paper and breaks parts.'),
           hdBenchControl('pull', 'Pull with Both Hands, the Way Paper Travels', { after:['doors'], notYet:'Open the doors first.' }),
-          hdBenchControl('fan', 'Fan and Reload the Damp Stack', { after:['pull'], notYet:'Pull the jammed sheet out first.' }),
+          hdBenchControl('fan', 'Fan and Load Dry Paper', { after:['pull'], notYet:'Pull the jammed sheet out first.' }),
         ] },
         { id:'D9', title:'Inkjet: Missing Lines', do:'At the inkjet: lines are missing from the test page. Run Clean printheads, print a test page, then align.', why:'A blocked nozzle leaves a gap', success:'A full test page',
           panel:{ title:'Inkjet Test Page', rows:[{ label:'Result', value:'Lines missing', by:'test', then:'Full page' }] }, controls:[
@@ -1289,13 +1289,14 @@ const HD_BENCH = {
           hdBenchControl('test', 'Print a Test Page', { after:['clean'], notYet:'Clean the printheads first.' }),
           hdBenchControl('align', 'Align the Printheads', { after:['test'], notYet:'Print a test page first.' }),
         ] },
-        { id:'D10', title:'Impact Printer: Faint Copies', do:'At the impact printer: the print is faint, and copy 3 of the form is blank. Let the head cool. Replace the ribbon, line up the tractor-feed holes and load three-part paper.', why:'Pins strike a ribbon. A worn ribbon prints faintly, and paper loaded crookedly jams', success:'All three copies are readable',
+        { id:'D10', title:'Impact Printer: Faint Copies', do:'At the impact printer: the print is faint, and copy 3 of the form is blank. Let the head cool. Replace the ribbon, line up the tractor-feed holes, load three-part paper and set the paper thickness lever for three parts.', why:'Pins strike a ribbon. A worn ribbon prints faintly. If the head sits too far from the paper, the last copy is faint or blank', success:'All three copies are readable',
           panel:{ title:'Test Form', rows:[{ label:'Copy 1', value:'Faint', by:'form', then:'Readable' }, { label:'Copy 3', value:'Blank', by:'form', then:'Readable' }] }, controls:[
           hdBenchControl('cool', 'Let the Head Cool'),
           hdBenchControl('ribbon', 'Replace the Ribbon', { after:['cool'], notYet:'Let the head cool first.' }),
           hdBenchControl('holes', 'Line Up the Tractor-Feed Holes'),
           hdBenchControl('paper', 'Load Three-Part Paper', { after:['holes'], notYet:'Line up the tractor-feed holes first.' }),
-          hdBenchControl('form', 'Print a Test Form', { after:['ribbon', 'paper'], notYet:'Replace the ribbon and load the paper first.' }),
+          hdBenchControl('gap', 'Set the Paper Thickness Lever to Three Parts', { after:['paper'], notYet:'Load the paper first.' }),
+          hdBenchControl('form', 'Print a Test Form', { after:['ribbon', 'paper', 'gap'], notYet:'Replace the ribbon, load the paper and set the lever first.' }),
         ] },
       ] },
   ],
@@ -2490,9 +2491,9 @@ const HD_TICKET_TEMPLATES = [
       now:'2026-08-19T12:40:00Z', matrix:{}, classify:{ categories:HD_M03_MORE_CATEGORIES, cis:['NS-LT-0470', 'NS-LT-0215', 'NS-LT-0291'], preset:{ contactType:'Walk-in' } },
       priorityCoach:{ impact:'3', urgency:'1', line:'One person (Impact 3) with a customer presentation at 3:00 today (Urgency 1): P3. How many chargers he has lost changes nothing.' },
       kb:true,
-      verification:{ prompt:'Wendell Fairweather is at the Service Desk counter. How do you verify him before you hand over any equipment? (KB-0071)', options:[
+      verification:{ prompt:'Wendell Fairweather is at the Service Desk counter. How do you verify him before you hand over any equipment? (KB-0132)', options:[
         { id:'name', text:'Accept it: he gives his name and department', feedback:'Not verification. Anyone can learn a name and a department.' },
-        { id:'badge', text:'Compare the photo on his badge with his directory photo, and confirm his employee ID', pass:true, feedback:'Verified in person. The badge photo matches the directory photo, and Wendell confirmed employee ID E-71133.', history:'Identity verified in person per KB-0071: badge photo matches the directory photo; employee ID E-71133 confirmed.' },
+        { id:'badge', text:'Compare the photo on his badge with his directory photo, and confirm his employee ID', pass:true, feedback:'Verified in person. The badge photo matches the directory photo, and Wendell confirmed employee ID E-71133.', history:'Identity verified in person per KB-0132: badge photo matches the directory photo; employee ID E-71133 confirmed.' },
         { id:'callback', text:'Call him back on the number in the User Directory', feedback:'KB-0024’s callback is for phone and email. He is in front of you: check his badge and his employee ID.' },
       ] },
       conversation:{ name:'Wendell Fairweather', style:'visit', stages:[
@@ -2535,7 +2536,7 @@ const HD_TICKET_TEMPLATES = [
         { area:'Triage', checks:[{ priority:'P3', missing:'Set Impact 3 (one person) and Urgency 1 (a presentation at 3:00 today). That makes the ticket P3.' }, { triage:{ category:'Hardware', subcategory:'Laptop', ci:'NS-LT-0470' }, missing:'Set Category to Hardware and Laptop, and the configuration item to his laptop.' }], good:'A P3 on his laptop: one person, with a presentation today.', fix:'Set Category Hardware › Laptop, CI NS-LT-0470, Impact 3 and Urgency 1. The ticket is P3.' },
         { area:'Communication', checks:[{ stage:'reply', missing:'Reply without judging him, and take the 3:00 presentation seriously.' }], good:'No joke and no lecture. You took his problem seriously.', fix:'Reply without judging: no joke, no lecture, and no "it is only a charger".' },
         { area:'Clarify', checks:[{ stage:'need', missing:'Ask what he needs between now and the end of the week.' }, { stage:'restate', missing:'Say it back and ask if you have it right.' }], good:'You found out what he needs and by when, and checked it.', fix:'Ask an open-ended question, then say the answer back and ask if it is right.' },
-        { area:'Action', checks:[{ verified:true, missing:'Verify him before you hand anything over (KB-0071).' }, { stage:'options', missing:'Lay out both options: the loaner now and the request.' }, { notePattern:'loaner', missing:'Record the loaner and its return date in your work note.' }, { notePattern:'\\b(aug(ust|\\.)?\\s*26|26\\s*aug|8/26|(5|five)\\s+business\\s+days)', missing:'Write when the loaner is due back in your work note.' }, { converted:true, missing:'Open the request "Laptop charger replacement" from the ticket.' }, { requestFor:'Wendell Fairweather', missing:'Set Requested for to Wendell Fairweather.' }, { requestField:{ id:'replaced', value:'3' }, missing:'Enter the number of chargers replaced in the last 12 months.' }, { requestField:{ id:'approval', value:'Requested' }, missing:'Set Approval to Requested: his manager approves the cost.' }, { requestOpen:true, missing:'Keep both records open.' }, { followUp:true, missing:'Set a Follow-up for the loaner’s return date.' }], good:'Verified, both options laid out, the loan recorded and the request opened, not promised.', fix:'Verify him, lay out both options, record the loaner, open the request and set a Follow-up for the return date.' },
+        { area:'Action', checks:[{ verified:true, missing:'Verify him before you hand anything over (KB-0132).' }, { stage:'options', missing:'Lay out both options: the loaner now and the request.' }, { notePattern:'loaner', missing:'Record the loaner and its return date in your work note.' }, { notePattern:'\\b(aug(ust|\\.)?\\s*26|26\\s*aug|8/26|(5|five)\\s+business\\s+days)', missing:'Write when the loaner is due back in your work note.' }, { converted:true, missing:'Open the request "Laptop charger replacement" from the ticket.' }, { requestFor:'Wendell Fairweather', missing:'Set Requested for to Wendell Fairweather.' }, { requestField:{ id:'replaced', value:'3' }, missing:'Enter the number of chargers replaced in the last 12 months.' }, { requestField:{ id:'approval', value:'Requested' }, missing:'Set Approval to Requested: his manager approves the cost.' }, { requestOpen:true, missing:'Keep both records open.' }, { followUp:true, missing:'Set a Follow-up for the loaner’s return date.' }], good:'Verified, both options laid out, the loan recorded and the request opened, not promised.', fix:'Verify him, lay out both options, record the loaner, open the request and set a Follow-up for the return date.' },
         { area:'Discretion', checks:[{ stage:'teammate', missing:'Answer the teammate without talking about him.' }], good:'The counter stays at the counter.', fix:'Do not discuss what happened at the counter.' },
         { area:'Documentation', checks:[{ note:true, missing:'Write a Reported / Tried / Result note with a Next action.' }, { notePattern:'next action', missing:'End your work note with a Next action: the ticket stays open.' }, { comment:true, missing:'Write a customer note for Wendell in plain words.' }], good:'A complete work note and a plain-words customer note.', fix:'Write a Reported / Tried / Result note with a Next action, and a customer note in plain words.' },
       ],
