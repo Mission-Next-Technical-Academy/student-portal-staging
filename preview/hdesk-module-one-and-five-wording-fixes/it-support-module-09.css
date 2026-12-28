@@ -1,0 +1,17 @@
+/* Module 11 (IT Help Desk, key its-09). The page's shell, Module Home, player
+ * and screens are the shared engine's (it-support-learn-engine.css, hdl-),
+ * and the reference table is Module 2's (its10-table). Here: what only
+ * Module 11's diagrams have, scoped with its09-: the red stop branch, the
+ * numbered badges and thin rules of the example email.
+ * Loaded after it-support-module-01.css and it-support-learn-engine.css. */
+
+/* Diagrams: a stop branch gets a dashed red outline, so it never relies on
+   colour alone. */
+.its01-dg-box.its09-dg-gone { fill: #fef2f2; stroke: #dc2626; stroke-width: 2; stroke-dasharray: 6 4; }
+/* A numbered badge on the example email: a filled circle with a white number.
+   Its number is 16 px or more, like the diagram's other text. */
+.its09-dg-badge { fill: var(--its-navy); }
+.its09-dg-badgetext { fill: #ffffff; font: 700 16px var(--mn-font-body); }
+.its01-dg-narrow .its09-dg-badgetext { font-size: 18px; }
+/* A thin rule between the rows of the example email. */
+.its09-dg-rule { stroke: #cbd5e1; stroke-width: 1; }
