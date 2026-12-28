@@ -8553,13 +8553,27 @@ function hdVmAdopt(server) {
 }
 function hdVmRefresh() {
   if (typeof render !== 'function') return;
-  // A redraw (the save reply) keeps a name being typed on a first-run screen.
-  const box = () => typeof document !== 'undefined' && document.getElementById ? document.getElementById('hd-vm-device-name') || document.getElementById('hd-vm-account-name') : null;
+  // In a Windows Setup lab a redraw (the save reply) keeps the keyboard focus
+  // and a name being typed on a first-run screen.
+  if (!(HD_VM && HD_VM.lab.setup) || typeof document === 'undefined') { render(); return; }
+  const focus = hdVmFocusKey(document.activeElement);
+  const box = () => document.getElementById('hd-vm-device-name') || document.getElementById('hd-vm-account-name');
   const before = box();
-  const kept = before && { id:before.id, value:before.value, focus:document.activeElement === before };
+  const kept = before && { id:before.id, value:before.value };
   render();
   const after = kept && box();
-  if (after && after.id === kept.id) { after.value = kept.value; if (kept.focus && after.focus) after.focus(); }
+  if (after && after.id === kept.id) after.value = kept.value;
+  const target = focus && document.querySelector && document.querySelector(focus);
+  if (target && target.focus) target.focus();
+}
+// A selector that finds the focused control again after a redraw.
+function hdVmFocusKey(el) {
+  if (!el || !el.getAttribute) return '';
+  if (el.id) return `#${el.id}`;
+  if (el.getAttribute('name') === 'hd-vm-partition') return 'input[name="hd-vm-partition"]:checked';
+  if (el.hasAttribute('data-hd-vm-focus')) return '[data-hd-vm-focus]';
+  const action = el.getAttribute('data-hd-vm-do');
+  return action && /^[a-z0-9 :()-]+$/i.test(action) ? `[data-hd-vm-do="${action}"]` : '';
 }
 function hdVmSaveLine() {
   const line = {
@@ -8650,12 +8664,13 @@ function hdVmCreate() {
   state.form = null;
   hdVmChanged();
 }
-function hdVmSelect(name) { const state = hdVmState(); if (!state || !hdVmByName(name)) return; state.selected = hdVmByName(name).name; hdVmChanged(); }
+// Picking a VM or its network shows its desktop again, so the console is there.
+function hdVmSelect(name) { const state = hdVmState(); if (!state || !hdVmByName(name)) return; state.selected = hdVmByName(name).name; delete hdVmPane[state.selected]; hdVmChanged(); }
 // Settings on a VM that exists: network mode any time; memory and cores
 // while it is off.
 function hdVmSet(name, field, value) {
   const vm = hdVmByName(name); if (!vm) return;
-  if (field === 'network') { if (!HD_VM_MODES.includes(value)) return; vm.network = value; hdVmModeViewed(value); }
+  if (field === 'network') { if (!HD_VM_MODES.includes(value)) return; vm.network = value; delete hdVmPane[vm.name]; hdVmModeViewed(value); }
   else if (field === 'memoryGb' || field === 'cores') {
     if (vm.state !== 'Off') { toast('Power off the VM to change its memory or CPU cores.'); return; }
     const number = Math.round(Number(value));
@@ -8962,10 +8977,10 @@ function hdVmSetupScreen(vm) {
     const driver = pane.app === 'driver' ? `<div class="callout info" data-hd-vm-driver><p><strong>Load driver.</strong> Browse to the storage maker’s driver (.inf file), for example on a USB drive. Setup needs it only when it cannot see a disk.</p>${button('driver-cancel', 'Cancel')}</div>` : '';
     if (vm.setupStage === 'where') {
       const create = pane.app === 'new' ? `<div data-hd-vm-new-partition><label>Size (MB) <input class="input" value="${vm.diskGb * 1024}" readonly></label> ${button('apply', 'Apply', '', 'btn-primary')}</div>` : '';
-      return screen('Where do you want to install Windows?', `<ul class="hd-list"><li><label style="display:flex;gap:6px;align-items:center;min-height:24px"><input type="radio" name="hd-vm-unallocated" checked> Drive 0 Unallocated Space · ${hdEsc(vm.diskGb)} GB</label></li></ul>${hdVmRow(button('load-driver', 'Load driver'), button('new', 'New'))}${driver}${create}`);
+      return screen('Where do you want to install Windows?', `<ul class="hd-list" style="list-style:none;padding-left:0"><li><label style="display:flex;gap:6px;align-items:center;min-height:24px"><input type="radio" name="hd-vm-unallocated" checked> Drive 0 Unallocated Space · ${hdEsc(vm.diskGb)} GB</label></li></ul>${hdVmRow(button('load-driver', 'Load driver'), button('new', 'New'))}${driver}${create}`);
     }
     const rows = [['System', '100 MB'], ['MSR', '16 MB'], ['Primary', `${(vm.diskGb - 0.1).toFixed(1)} GB`]].map(([label, size]) => `<li><label style="display:flex;gap:6px;align-items:center;min-height:24px"><input type="radio" name="hd-vm-partition" ${pane.part === label ? 'checked' : ''} onchange="hdVmDo('${hdJsArg(name)}','select','${label}')"> Drive 0 Partition: ${label} (${size})</label></li>`).join('');
-    return screen('Where do you want to install Windows?', `<ul class="hd-list" data-hd-vm-partitions>${rows}</ul>${hdVmRow(button('load-driver', 'Load driver'), button('delete', 'Delete'), button('format', 'Format'), button('next', 'Next', '', 'btn-primary'))}${driver}`);
+    return screen('Where do you want to install Windows?', `<ul class="hd-list" data-hd-vm-partitions style="list-style:none;padding-left:0">${rows}</ul>${hdVmRow(button('load-driver', 'Load driver'), button('delete', 'Delete'), button('format', 'Format'), button('next', 'Next', '', 'btn-primary'))}${driver}`);
   }
   if (vm.setupStage === 'region') return screen('Is this the right country or region?', `<p>United States</p>${hdVmRow(button('yes', 'Yes', '', 'btn-primary'))}`);
   if (vm.setupStage === 'keyboard') return screen('Is this the right keyboard layout?', `<p>US</p>${hdVmRow(button('yes', 'Yes', '', 'btn-primary'))}`);
