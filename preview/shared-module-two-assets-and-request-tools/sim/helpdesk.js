@@ -3872,7 +3872,7 @@ function hdAssetRecordHtml(data, record) {
   const reverse = type => ({ 'Depends on':'Used by', 'Used by':'Depends on' })[type] || type;
   const related = data.relationships.filter(row => row.from === id || row.to === id)
     .map(row => `<li>${hdEsc(row.from === id ? row.type : reverse(row.type))}: ${other(row.from === id ? row.to : row.from)}</li>`).join('');
-  const select = (element, label, options) => `<label>${label}<select id="${element}" class="select">${options}</select></label>`;
+  const select = (element, label, options) => `<label>${label} <select id="${element}" class="select">${options}</select></label>`;
   const status = HD_EDITABLE_STATUSES.includes(record.status)
     ? select('hd-asset-status', 'Status', HD_EDITABLE_STATUSES.map(value => `<option ${value === record.status ? 'selected' : ''}>${value}</option>`).join('')) : '';
   const form = HD_PROVE || !record.status ? '' : `<div class="card"><div class="card-header"><strong>Update the Record</strong></div><div class="card-body" style="display:grid;gap:8px;max-width:420px">${select('hd-asset-user', 'Assigned to', hdOptions([...new Set([...hdPeople(), record.assignedTo].filter(Boolean))], record.assignedTo, 'Not assigned'))}${status}${select('hd-asset-location', 'Location', hdOptions(hdAssetLocations(), record.location, 'Not set'))}<div><button type="button" class="btn btn-primary" onclick="hdAssetSave('${hdJsArg(id)}')">Save Record</button></div></div></div>`;
@@ -3950,7 +3950,7 @@ function hdToolInput(ticket, key, label, extra = '') {
   return `<label>${hdEsc(label)}<input id="hd-tool-${hdEsc(key)}" class="ipt" data-hd-tool="${hdEsc(key)}" maxlength="200" value="${hdEsc(hdDraft(ticket, `tool:${key}`))}" oninput="hdKeepDraft('${ticket.id}','tool:${hdJsArg(key)}',this.value)" ${extra}></label>`;
 }
 function hdToolSelect(ticket, key, label, values) {
-  return `<label>${hdEsc(label)}<select id="hd-tool-${hdEsc(key)}" class="select" data-hd-tool="${hdEsc(key)}" onchange="hdKeepDraft('${ticket.id}','tool:${hdJsArg(key)}',this.value)">${hdOptions(values, hdDraft(ticket, `tool:${key}`), 'Choose…')}</select></label>`;
+  return `<label>${hdEsc(label)} <select id="hd-tool-${hdEsc(key)}" class="select" data-hd-tool="${hdEsc(key)}" onchange="hdKeepDraft('${ticket.id}','tool:${hdJsArg(key)}',this.value)">${hdOptions(values, hdDraft(ticket, `tool:${key}`), 'Choose…')}</select></label>`;
 }
 // A password never goes into a ticket field.
 function hdToolPassword(ticket, texts, field) {
@@ -4045,7 +4045,7 @@ function hdTaskCard(ticket) {
     const values = fields.filter(field => task.fields[field.id]).map(field => `<dt>${hdEsc(field.label)}</dt><dd>${hdEsc(task.fields[field.id])}</dd>`).join('');
     return `<div data-hd-task="${index}"><strong>Task for ${hdEsc(task.group)}</strong><dl class="hd-dl">${task.text ? `<dt>Description</dt><dd>${hdEsc(task.text)}</dd>` : ''}${article ? `<dt>Knowledge</dt><dd>${hdEsc(article.id)} · ${hdEsc(article.title)}</dd>` : ''}${values}</dl>${closed ? '' : `<button type="button" class="btn btn-ghost btn-sm" onclick="hdTaskRemove('${ticket.id}',${index})">Remove Task</button>`}</div>`;
   }).join('');
-  const kb = `<label>Attached knowledge<select id="hd-tool-task.kb" class="select" data-hd-tool="task.kb" onchange="hdKeepDraft('${ticket.id}','tool:task.kb',this.value)"><option value="">None</option>${articles.map(article => `<option value="${hdEsc(article.id)}" ${hdDraft(ticket, 'tool:task.kb') === article.id ? 'selected' : ''}>${hdEsc(article.id)} · ${hdEsc(article.title)}</option>`).join('')}</select></label>`;
+  const kb = `<label>Attached knowledge <select id="hd-tool-task.kb" class="select" data-hd-tool="task.kb" onchange="hdKeepDraft('${ticket.id}','tool:task.kb',this.value)"><option value="">None</option>${articles.map(article => `<option value="${hdEsc(article.id)}" ${hdDraft(ticket, 'tool:task.kb') === article.id ? 'selected' : ''}>${hdEsc(article.id)} · ${hdEsc(article.title)}</option>`).join('')}</select></label>`;
   const form = closed ? '' : `<div style="display:grid;gap:8px">${hdToolSelect(ticket, 'task.group', 'Assignment group', HD_ASSIGNMENT_GROUPS)}${hdToolInput(ticket, 'task.text', 'Description')}${kb}${fields.map(field => hdToolInput(ticket, `task.field.${field.id}`, field.label)).join('')}<div><button type="button" class="btn btn-secondary" onclick="hdTaskAdd('${ticket.id}')">Add Task</button></div></div>`;
   return `<div class="card" data-hd-tasks><div class="card-header" ${HD_CONSOLE_HEADER}><strong>Tasks</strong><span class="muted">Work another team does for this request</span></div><div class="card-body">${list}${form}</div></div>`;
 }
@@ -4228,7 +4228,8 @@ function hdToolRule(ticket, rule) {
     const note = list.notes[spec.row] || '';
     return !!note && (!spec.pattern || test(spec.pattern, note));
   }
-  if (rule.vendorCase) return !!state.vendorCase;
+  // vendorCase: true | { serial?, code? }
+  if (rule.vendorCase) return !!state.vendorCase && ['serial', 'code'].every(key => rule.vendorCase[key] === undefined || same(state.vendorCase[key], rule.vendorCase[key]));
   if (rule.reportSent) return !!(state.report && state.report.sent);
   if (rule.reportClean) return !!(state.report && state.report.sent && !state.report.sent.issues.length);
   return undefined;
