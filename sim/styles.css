@@ -6072,6 +6072,11 @@ body.coach-shift-left .coach-panel { right: auto; left: 22px; }
   white-space: nowrap;
   border: 0;
 }
+/* The work area holds its own hidden labels. Without this they are placed
+   against the whole page, far below the window, so the page itself can be
+   scrolled (a coach step's scrollIntoView then pushes the coach bar's heading
+   off the top). */
+.wl-helpdesk .content { position: relative; }
 /* Below 768 px the Help Desk simulator shows a notice instead of the squeezed lab. */
 .hd-phone-notice {
   position: fixed;

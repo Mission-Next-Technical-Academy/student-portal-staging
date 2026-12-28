@@ -896,7 +896,8 @@
     resetState: () => {
       hd3Reset();
       // The set's tickets load in a random order, so open the one step 1 names.
-      if (typeof hdState !== 'undefined' && hdState) { hdState.selectedTicketId = HD3_B_ONLY ? HDB_ID : HD3_ID; hdState.openedTicketId = hdState.selectedTicketId; }
+      // Saved here: hd3Reset saved before this choice, and a reload reads the save.
+      if (typeof hdState !== 'undefined' && hdState) { hdState.selectedTicketId = HD3_B_ONLY ? HDB_ID : HD3_ID; hdState.openedTicketId = hdState.selectedTicketId; hdSave(); }
     },
     allow: ['#/helpdesk/dashboard', '#/helpdesk/tickets', '#/helpdesk/ticket', '#/helpdesk/windows', '#/helpdesk/powershell', '#/helpdesk/pc-task-manager', '#/helpdesk/settings-storage',
       '#/helpdesk/settings-update', '#/helpdesk/settings-apps', '#/helpdesk/software-catalog', '#/helpdesk/reliability', '#/helpdesk/settings-recovery', '#/helpdesk/event-viewer',
