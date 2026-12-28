@@ -15118,6 +15118,7 @@ function hdProveQueueSet(number, field, value) {
   hdSave();
   hdProveQueueArrive();
   hdProveQueueRender();
+  if (field === 'ci') hdProveQueueCiFocus('#hd-ci-query');
 }
 function hdProveQueueCiSearch(event, number) {
   if (event) event.preventDefault();
@@ -15127,6 +15128,13 @@ function hdProveQueueCiSearch(event, number) {
   ticket.ciQuery = String(input ? input.value : '').trim().slice(0, 80);
   hdSave();
   hdProveQueueRender();
+  hdProveQueueCiFocus('[data-hd-ci-result]', '#hd-ci-query');
+}
+// The redraw drops keyboard focus, so put it on the next thing to use.
+function hdProveQueueCiFocus(...selectors) {
+  if (typeof document === 'undefined' || !document.querySelector) return;
+  const target = selectors.map(css => document.querySelector(css)).find(Boolean);
+  if (target && typeof target.focus === 'function') target.focus();
 }
 // The queue's Configuration item: a search of Assets, the same on every ticket.
 // The buttons pass the INC number, never the internal id.
