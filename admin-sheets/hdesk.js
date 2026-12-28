@@ -83,8 +83,8 @@
     'lab-its-09-security-incidents': 'Module 11 · Report it, lock it, run the major incident',
     'lab-its-09-practice-tickets': 'Module 11 · Lab 11.9 · Practice tickets (not graded)',
     'lab-its-09-prove-it': 'Module 11 · Prove It: Independent Ticket',
-    'lab-its-10-priority-queue': 'Module 2 · Lab 2.5 · Guided Lab: Queue Shift',
-    'lab-its-10-practice-tickets': 'Module 2 · Lab 2.6 · Practice Tickets (not graded)',
+    'lab-its-10-priority-queue': 'Module 2 · Lab 2.9 · Guided Lab: Queue Shift',
+    'lab-its-10-practice-tickets': 'Module 2 · Lab 2.10 · Practice Tickets (not graded)',
     'lab-its-10-prove-it': 'Module 2 · Assessment Lab',
     'lab-its-11-handoff-documentation': 'Module 3 · Lab 3.8 · Guided Lab: a frustrated caller and a desk visit',
     'lab-its-11-practice-tickets': 'Module 3 · Lab 3.9 · Practice tickets (not graded)',
@@ -146,7 +146,7 @@
     return graded.concat(tickets.filter((ticket) => !worked.includes(ticket)).map(contextSection));
   }
 
-  // Lab 2.5 from 2026-11-19 (Module 2, key its-10): the guided queue shift,
+  // Lab 2.9 (Module 2, key its-10), from 2026-11-19: the guided queue shift,
   // six practice tickets the coach walks the student through. An attempt
   // that saved one of them gets this sheet; an older attempt (the P1-note
   // coach) keeps prioritySections. Practice It: the checks are feedback for
@@ -231,7 +231,7 @@
       checks: [{ label: 'Check order accepted the work order', expected: 'This order works', test: () => (order ? orderResult === 'ok' : null), given: () => (orderResult ? (orderResult === 'ok' ? 'Accepted' : orderResult) : order ? 'Not checked' : null), fix: 'Re-sort by Priority, then SLA due, drag the rows into that order and click Check order.' }],
     }].concat(QUEUE_TICKETS.map((entry) => queueTicketSection(entry, byId(entry.id))), byId('HD-2276') ? [partBSection(byId('HD-2276'))] : []);
   }
-  // Lab 2.5 Part B (from 2026-12-28): the new starter request. No checks: the
+  // Lab 2.9 Part B (from 2026-12-28): the new starter request. No checks: the
   // simulator shows the student its own feedback; this is what they recorded.
   function partBSection(ticket) {
     const work = ticket.console || {};
@@ -241,7 +241,7 @@
     const lines = (list) => (list.length ? list : 'None');
     return {
       id: 'queue-hd-2276', title: 'Part B · New starter equipment · RITM0010166', recordedSince: '2026-12-28', required: false, mechanics: false,
-      instructorPrompt: 'Lab 2.5 Part B. Look for the in-warranty laptop assigned to the new starter, one headset issued, a purchase request for the dock, a phone app license, a Desktop Support task with KB-0125, the accessories row left open with a note, and the request still open. Practice It: never a score.',
+      instructorPrompt: 'Lab 2.9 Part B. Look for the in-warranty laptop assigned to the new starter, one headset issued, a purchase request for the dock, a phone app license, a Desktop Support task with KB-0125, the accessories row left open with a note, and the request still open. Practice It: never a score.',
       answer: [
         ['Request state', text(ticket.status)],
         ['Asset records changed', lines((assets.records || []).map((row) => [row.id, row.assignedTo || 'Unassigned', row.status, row.location].filter(Boolean).join(' · ')))],
@@ -622,7 +622,7 @@
       return own.some((ticket) => QUEUE_IDS.includes(ticket.id)) ? queueSections(own, result) : prioritySections(tickets);
     }
     if (key === CALL_KEY) {
-      // Chosen from this attempt's own tickets, as Lab 2.5 is. An attempt saved
+      // Chosen from this attempt's own tickets, as Lab 2.9 is. An attempt saved
       // before 2026-12-28 has no desk visit (Part B) to show.
       const call = workTickets(result).find((ticket) => ticket.id === CALL_ID);
       const visit = workTickets(result).find((ticket) => ticket.id === VISIT_ID);

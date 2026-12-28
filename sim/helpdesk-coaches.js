@@ -2951,7 +2951,7 @@
     ],
   });
 
-  /* hd-m10 — Module 2 (key its-10): Lab 2.5, the practice queue. Six tickets,
+  /* hd-m10 — Module 2 (key its-10): Lab 2.9, the practice queue. Six tickets,
    * ten steps, then Finish. Every check reads the saved ticket state, so it
    * passes whatever order the student works in. Feedback only, no points. */
   const HD10_ID = { sam: 'HD-2158', noah: 'HD-2159', luis: 'HD-2160', amir: 'SR-2161', priya: 'HD-2162', maya: 'SEC-2163' };

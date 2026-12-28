@@ -2467,7 +2467,7 @@ function itsLabSubmitting(user, labKey) {
   return !!user && itsLabSubmissionsInFlight.has(`${user.userId}|${labKey}`);
 }
 
-/* The status line for one lab. label: "Lab 2.5", or "Lab" on a one-lab page.
+/* The status line for one lab. label: "Lab 2.9", or "Lab" on a one-lab page.
  * prefix: the module's status classes (its01, its02, itss). ready: every
  * file the lab needs is added. pendingText: the prompt before anything is
  * submitted. */

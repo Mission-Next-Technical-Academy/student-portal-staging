@@ -191,7 +191,7 @@ const HdeskLearn = (() => {
     return readings && typeof readings === 'object' && !Array.isArray(readings) ? readings : {};
   }
 
-  // "Lab 2.5 and Lab 2.6"; three or more take the serial comma.
+  // "Lab 2.9 and Lab 2.10"; three or more take the serial comma.
   function andList(items) {
     return items.length < 3 ? items.join(' and ') : `${items.slice(0, -1).join(', ')}, and ${items[items.length - 1]}`;
   }
@@ -485,7 +485,7 @@ const HdeskLearn = (() => {
 
     /* ---------------------------------------------------- Module Home */
 
-    // A locked Prove It's line, "Finish Lab 2.5 and Lab 2.6 to unlock your Prove It." ('' otherwise).
+    // A locked Prove It's line, "Finish Lab 2.9 and Lab 2.10 to unlock your Prove It." ('' otherwise).
     const lockNote = (step) => step.note || '';
 
     function stepLink(step, className, inner, aria) {

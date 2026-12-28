@@ -2954,7 +2954,7 @@ function hdConvertToRequest(id) {
   if (HD_PROVE && hdProveLocked()) return;
   const ticket = hdTicketById(id); const config = ticket && hdConsole(ticket).convert; if (!config || ticket.request) return;
   if (!HD_PROVE && ['Resolved', 'Closed', 'Canceled'].includes(ticket.status)) { toast('This ticket is closed, so it can’t be converted.'); return; }
-  // needsTriage (Lab 2.5's request): triage it before converting, because
+  // needsTriage (Lab 2.9's request): triage it before converting, because
   // converting locks Impact, Urgency and the classification.
   const triage = hdClassification(ticket);
   if (config.needsTriage && (!ticket.priority || !triage.category || !triage.ci)) { toast('Triage it first: set Category, Configuration item, Impact and Urgency, then convert.'); return; }
@@ -3526,7 +3526,7 @@ const HD_QUEUE_SORTS = { number:'Number', ...HD_QUEUE_COLUMNS };
 const HD_QUEUE_LISTS = { unassigned:'Assigned to my group › Unassigned', mine:'Assigned to my group › All open', all:'All incidents' };
 function hdQueueView() {
   const view = hdState.queueView = hdState.queueView || {};
-  // queueList: the list a set opens on (Lab 2.6 starts on All open, so the
+  // queueList: the list a set opens on (Lab 2.10 starts on All open, so the
   // tickets already assigned to Riley show); otherwise Unassigned.
   if (!HD_QUEUE_LISTS[view.list]) { const set = hdActiveSet(); view.list = set && HD_QUEUE_LISTS[set.queueList] ? set.queueList : 'unassigned'; }
   view.columns = Array.isArray(view.columns) ? view.columns.filter(key => HD_QUEUE_COLUMNS[key]) : [];
@@ -15003,7 +15003,7 @@ VIEWS['helpdesk/environment'] = () => `${hdPageHeader('Enterprise Map', `${HD_OR
 /* ---------- Prove It: a queue shift (Module 2) ----------
  * On when the Prove shift says queue: true. Several short tickets on the
  * shift's fixed clock (hdShiftNow). On each ticket the student sets Impact and
- * Urgency (Priority calculates, as in Lab 2.5), a Class, an optional parent
+ * Urgency (Priority calculates, as in Lab 2.9), a Class, an optional parent
  * ticket and a reason; they put the queue in work order with Move up and Move
  * down, and rewrite the ticket the shift marks `rewrite`. A ticket with
  * `arrives` joins the queue later (hdProveQueueArrive). The screens show only
@@ -15759,7 +15759,7 @@ function hdProveSetField(field, value) {
   hdProveSyncSubmit();
 }
 // Module 3: only values the ticket offers. Priority is Impact x Urgency, as in
-// Lab 2.5, and redraws in place; nothing says whether a choice is right.
+// Lab 2.9, and redraws in place; nothing says whether a choice is right.
 function hdProveMatrixValue(field, value) {
   const spec = hdProveSpec();
   const text = String(value || '');

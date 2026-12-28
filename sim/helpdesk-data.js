@@ -900,11 +900,11 @@ const HD_LATE_TICKETS = ['HD-2256', ...HD_ITS03_NEW_PRACTICE, 'HD-2276', 'HD-227
 // parts2: what a launch with parts=2 adds to a set (HD_PARTS, ui/helpdesk.js).
 const HD_PRACTICE_SETS = {
   'its-01': { title:'Module 1 practice tickets', tickets:['HD-2151', 'HD-2152', 'SEC-2153', 'HD-2154'] },
-  // Module 2 Lab 2.6: Wednesday 13:00 on a fixed clock that "Next day" moves.
+  // Module 2 Lab 2.10: Wednesday 13:00 on a fixed clock that "Next day" moves.
   // 2-D to 2-G (HD-2277 to HD-2280) arrive on Next day, with HD-2282, the
   // resolved record 2-G reads.
   'its-10': { title:'Module 2 practice tickets', tickets:['HD-2155', 'HD-2156', 'HD-2184', 'HD-2185', 'HD-2157', 'HD-2277', 'HD-2278', 'HD-2279', 'HD-2280', 'HD-2282'], complete:['HD-2155', 'HD-2156', 'HD-2157', 'HD-2277', 'HD-2278', 'HD-2279', 'HD-2280'], now:'2026-08-19T13:00:00Z', queue:true, queueList:'mine',
-    intro:{ title:'Lab 2.6 · Practice It', text:'Work these 3 tickets first: INC0010155 (Omar Haddad, calendar access for his assistant), INC0010412 (Ines Calder, reception badge printer) and INC0010377 (Marcus Lee, Outlook password prompts). Then click “Next day” on the queue page: 4 more tickets arrive. Open each one and do the work. When you are done with a ticket, press “Check my work” on it to see feedback. If a ticket is not in your list, change the List to All incidents. Practice is not graded.' },
+    intro:{ title:'Lab 2.10 · Practice It', text:'Work these 3 tickets first: INC0010155 (Omar Haddad, calendar access for his assistant), INC0010412 (Ines Calder, reception badge printer) and INC0010377 (Marcus Lee, Outlook password prompts). Then click “Next day” on the queue page: 4 more tickets arrive. Open each one and do the work. When you are done with a ticket, press “Check my work” on it to see feedback. If a ticket is not in your list, change the List to All incidents. Practice is not graded.' },
     nextDay:{ unlock:[{ ticket:'HD-2155', done:['converted', 'resolved', 'escalated'] }, { ticket:'HD-2156', done:['resolved', 'escalated'] }, { ticket:'HD-2157', attempts:2 }] },
     joins:{ 'HD-2277':{ nextDay:1 }, 'HD-2278':{ nextDay:1 }, 'HD-2279':{ nextDay:1 }, 'HD-2280':{ nextDay:1 }, 'HD-2282':{ nextDay:1 } },
     done:{ 'HD-2277':[{ group:'Desktop Support (Tier 2)' }],
@@ -997,7 +997,7 @@ const HD_PRACTICE_SETS = {
 const HD_COACHED_SETS = {
   // Part B (HD-2276) joins when Part A's last ticket is resolved. It is not
   // part of the work order.
-  'its-10-guided': { title:'Lab 2.5 · Guided Lab: Queue Shift', tickets:['HD-2158', 'HD-2159', 'HD-2160', 'SEC-2163', 'HD-2162', 'SR-2161', 'HD-2276'], now:'2026-08-18T08:35:00Z', queue:true,
+  'its-10-guided': { title:'Lab 2.9 · Guided Lab: Queue Shift', tickets:['HD-2158', 'HD-2159', 'HD-2160', 'SEC-2163', 'HD-2162', 'SR-2161', 'HD-2276'], now:'2026-08-18T08:35:00Z', queue:true,
     workOrder:{ tickets:['HD-2158', 'HD-2159', 'HD-2160', 'SEC-2163', 'HD-2162', 'SR-2161'], groups:[['HD-2158'], ['HD-2159', 'HD-2160', 'SEC-2163'], ['HD-2162'], ['SR-2161']] },
     joins:{ 'HD-2276':{ ticket:'HD-2162', resolved:true } }, ...HD_M02_GUIDED_EXTRA },
   // Module 3 Lab 3.8: one live call on a fixed clock (Wednesday 10:10).
@@ -1840,8 +1840,8 @@ const HD_TICKET_TEMPLATES = [
     return hdTicket({ id:`HD-${2119 + index}`, requester, department, category:'Incident', subcategory:'Enterprise application', priority:index === 0 ? 'P2' : 'P3', businessImpact:'Purchasing application unavailable', sla:index === 0 ? '8 hours' : '2 business days', createdMinutesAgo:32 - index * 4, description:'Purchasing opens, but sign-in ends with a secure connection error.', symptoms:['Same application error','Other websites and file shares work'], logs:['Browser: NET::ERR_CERT_DATE_INVALID','TLS NotAfter: 2026-08-16T23:59:59Z'], systemState:['NS-APP01 online','Application service running'], plausibleCauses:['User account','Browser cache','Application certificate'], correctPath:['Confirm shared symptom','Compare timestamps and error','Link related incidents','Validate certificate evidence','Escalate controlled renewal'], hiddenRootCause:'NS-APP01 service certificate expired.', expectedResolution:'Link to the common incident/problem, renew the certificate through change control, verify all user paths.', escalationCriteria:['Always: shared production application and certificate change'], correlationKey:'APP-CERT-EXPIRY-01' });
   }),
   hdTicket({ id:'HD-2124', requester:'Tara Singh', department:'Sales', category:'Incident', subcategory:'Email / Outlook', priority:'P2', businessImpact:'Sales manager blocked from sending a time-critical client proposal', sla:'8 hours', createdMinutesAgo:51, description:'This is the second time I’ve called about this today. Outlook keeps asking for my password and it just fails. I have a client waiting on this proposal and I cannot keep retyping it every five minutes.', symptoms:['Outlook repeatedly prompts for password mid-session','Send/receive fails after the prompt is dismissed','Teams and the browser M365 apps sign in fine','Second contact today about the same issue'], logs:['Outlook Connection Status: Auth error 0x8004101 on send/receive','Azure AD sign-in log: password changed 09:02 today','Credential Manager: generic credential MicrosoftOffice16_Data:ssp: last modified 3 weeks ago'], systemState:['Domain password changed this morning per policy','Browser and Teams already authenticate with the new password','Outlook profile still failing to authenticate'], plausibleCauses:['Outlook profile corruption','Exchange service outage','Stale cached credential in Credential Manager'], correctPath:['Verify identity and confirm the recent password change','Check other M365 apps to confirm the failure is scoped to Outlook','Open Credential Manager and locate the stale Office/Outlook entry','Remove the stale credential and restart Outlook','Re-authenticate and confirm send/receive succeeds','Set a clear, honest expectation before ending the call'], hiddenRootCause:'Windows Credential Manager retained a stale cached password for Outlook after this morning’s required domain password change.', expectedResolution:'Remove the stale Outlook/Office credential from Credential Manager, restart Outlook, re-authenticate with the new password, and confirm send/receive succeeds before closing.', escalationCriteria:['Credential is cleared but authentication still fails','Multiple users report the same post-password-change Outlook failure'] }),
-  // Module 2 Practice It. Lab 2.5 (coach, HD_COACHED_SETS 'its-10-guided') and
-  // Lab 2.6 (HD_PRACTICE_SETS 'its-10') run on a fixed clock with the queue and
+  // Module 2 Practice It. Lab 2.9 (coach, HD_COACHED_SETS 'its-10-guided') and
+  // Lab 2.10 (HD_PRACTICE_SETS 'its-10') run on a fixed clock with the queue and
   // matrix features (ui/helpdesk.js). The facts a student needs are in the
   // description and the caller's messages only, never on a tool screen. Each
   // ticket starts with no priority (or a seeded one) and a neutral category:
@@ -1954,7 +1954,7 @@ const HD_TICKET_TEMPLATES = [
       comments:true,
       notes:{ parts:['reported', 'tried', 'result'], nextAction:true, jargon:['P1', 'P2', 'SLA', 'Impact', 'Urgency', 'Tier 1', 'Tier 2', 'CI', 'RITM', 'catalog item'] },
     } }),
-  // Module 2 Lab 2.6 practice tickets 2-A to 2-C and the two related badge
+  // Module 2 Lab 2.10 practice tickets 2-A to 2-C and the two related badge
   // printer tickets. Priority is seeded only where the story needs it.
   hdTicket({ id:'HD-2155', ownSet:true, number:'INC0010155', requester:'Omar Haddad', department:'Sales', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-19T12:50:00Z', shortDescription:'Calendar broken for my assistant',
     description:'My new assistant Nina can’t see or book anything on my calendar. Can you fix it? She started Monday.',
