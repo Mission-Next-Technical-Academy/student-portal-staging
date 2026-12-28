@@ -2455,10 +2455,12 @@ function hdConsoleAccountCard(ticket) {
   return `<div class="card hd-account"><div class="card-header" ${HD_CONSOLE_HEADER}><strong>Account · ${hdEsc(user.name)}</strong>${user.locked ? hdBadge('Locked', 'bad') : hdBadge('Unlocked', 'ok')}</div><div class="card-body"><dl class="hd-dl"><dt>Username</dt><dd>${hdEsc(`${HD_ORG.netbios}\\${user.username}`)}</dd><dt>Employee ID</dt><dd>${hdEsc(user.employeeId || '')}</dd><dt>Department</dt><dd>${hdEsc(user.department)}</dd><dt>Directory phone</dt><dd>${hdEsc(user.phone || '')}</dd></dl>${hdConsoleUnlockBlock(user.id) ? '<button type="button" class="btn btn-secondary" disabled aria-describedby="hd-unlock-why" style="opacity:.55;cursor:not-allowed">Unlock Account</button><p id="hd-unlock-why" class="muted">Verify the caller first (KB-0024).</p>' : `<button type="button" class="btn btn-secondary" onclick="hdConsoleUnlock('${ticket.id}')">Unlock Account</button>`}</div></div>`;
 }
 // The first name the comment box greets: the caller's (SEC-2153's caller is
-// "Karen (caller)"), else the requester's.
+// "Karen (caller)"), else the requester's. A doctor keeps the title and
+// last name ("Dr. Kerrigan"), not "Dr.".
 function hdCommentName(ticket) {
   const caller = hdConsole(ticket).caller;
-  return String((caller && caller.name) || ticket.requester || '').split(' ')[0];
+  const words = String((caller && caller.name) || ticket.requester || '').split(' ');
+  return words[0] === 'Dr.' ? `Dr. ${words[words.length - 1]}` : words[0];
 }
 function hdConsoleCommentsCard(ticket) {
   if (!hdConsole(ticket).comments) return '';
@@ -4287,7 +4289,10 @@ function hdFollowUpControl(ticket) {
   // computer's date), so only the time needs changing.
   const value = hdDraft(ticket, 'followUp') || hdFollowUpValue(state.followUp || hdShiftIso(ticket));
   const set = open ? `<label>Follow-up (date and time on the shift clock)<input id="hd-follow-up-input" class="ipt" type="datetime-local" value="${hdEsc(value)}" oninput="hdKeepDraft('${ticket.id}','followUp',this.value)"></label><button type="button" class="btn btn-secondary" onclick="hdFollowUpSet('${ticket.id}')">Set Follow-up</button>` : '';
-  const shown = state.followUp ? `<p class="muted" style="margin:0">Follow-up: ${hdEsc(hdShiftTimeText(state.followUp))} · now ${hdEsc(hdShiftTimeText(hdShiftNow(ticket)))}</p>` : '';
+  // A week or more ahead, the weekday alone reads as already past.
+  const far = state.followUp && hdDayStart(Date.parse(state.followUp)) - hdDayStart(hdShiftNow(ticket).getTime()) >= 7 * 86400000
+    ? ` (${new Date(state.followUp).toLocaleDateString('en-US', { month:'short', day:'numeric', timeZone:'UTC' })})` : '';
+  const shown = state.followUp ? `<p class="muted" style="margin:0">Follow-up: ${hdEsc(hdShiftTimeText(state.followUp) + far)} · now ${hdEsc(hdShiftTimeText(hdShiftNow(ticket)))}</p>` : '';
   const jump = hdFollowUpCanJump(ticket) ? `<button type="button" class="btn btn-secondary" onclick="hdFollowUpGo('${ticket.id}')">Go to Follow-up Time</button>` : '';
   return `<div data-hd-follow-up="${state.followUp ? 'set' : 'none'}" style="display:grid;gap:6px">${set}${shown}${jump}</div>`;
 }
