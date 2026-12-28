@@ -179,7 +179,7 @@ const HD_KB_ARTICLES = [
   { id:'KB-0083', title:'Releasing a BitLocker recovery key', category:'Windows', updated:'2026-11-24', audience:'Service Desk', practiceOnly:true, keywords:'bitlocker · recovery key · BitLocker recovery · recovery screen · Key ID · blue screen asking for a key · enter the recovery key · Active Directory · BitLocker Recovery tab', summary:'Tier 1 may release a recovery key only this way. 1. Verify the caller with KB-0024 first, every time: call back on the number in the directory and confirm the employee ID. A deadline or a senior title doesn\'t change this. 2. Ask the user to read the Key ID on the recovery screen (the first 8 characters). 3. Open Active Directory › Computers, find the computer by its name and open its BitLocker Recovery tab. Find the stored key with the same Key ID. A device can hold more than one key. A key whose ID doesn\'t match won\'t work and is never read out. (Module 7 covers the rest of Active Directory, and Module 8 covers Entra.) 4. Read the 48-digit key aloud in groups of six while the user types it. Never send it by email, chat or text. 5. Confirm Windows loads. 6. In the work note, record that the key was released and its Key ID, never the key itself, and ask Desktop Support to rotate it. If the caller can\'t be verified, or no stored key matches: release nothing and escalate to Desktop Support.' },
   { id:'KB-0084', title:'Slow start-up: what to check and what Tier 1 may change', category:'Windows', updated:'2026-11-24', audience:'Service Desk', practiceOnly:true, keywords:'slow · startup · slow start · slow computer · slow pc · slow to start · slow to open · takes forever · freezing · Event ID 100 · boot time · Task Manager · startup apps · Software Catalog', summary:'1. Ask when it started and whether it is one device. 2. Measure it: Event Viewer › Applications and Services Logs › Microsoft › Windows › Diagnostics-Performance › Operational, Event ID 100, gives the last boot time. 3. Open Task Manager › Startup apps and read each app’s publisher and startup impact. Tier 1 may disable a startup app the user doesn’t need at sign-in; disabling doesn’t uninstall it. 4. Check that each app is approved: the Software Catalog lists every approved app. An app that isn’t in the catalog isn’t approved. Disable its startup entry, uninstall it from Settings › Apps › Installed apps (never by deleting its files), and offer the user the approved alternative from the catalog. 5. Restart and read Event ID 100 again. 6. Resetting or reinstalling Windows is never a first step for a slow start. It is a Tier 2 decision after the lighter steps fail. 7. After you remove an app that is not approved, check three places for what it left behind. Task Manager › Startup apps: an entry that is still there. Task Scheduler: a task with the app’s name; disable it and note it in the ticket (KB-0116). Services: a Windows service the app switched to Disabled; set it back and start it (KB-0116).' },
   { id:'KB-0090', title:'"You\'ve been signed in with a temporary profile"', category:'Windows', updated:'2026-11-24', audience:'Service Desk', practiceOnly:true, keywords:'temporary profile · blank desktop · signed in with a temporary profile · desktop is empty · shortcuts missing · default background · Outlook asking to set up · User Profile Service · 1511 · 1515', summary:'1. Tell the user their files are very likely still there, and ask them not to save new files or set up Outlook: anything saved in a temporary profile is lost at sign-out. 2. Confirm it: the notification, and Event Viewer › Windows Logs › Application, User Profile Service Event ID 1511 (often with 1515). 3. Tier 1 step: sign out and restart once. Sometimes the profile loads normally. 4. Confirm the data is safe: the user\'s folder under C:\\Users still holds their Desktop and Documents. 5. Still on a temporary profile: escalate to Desktop Support with the event IDs and the fact that the files are present. Profile registry repairs are Tier 2. Never delete the profile folder, and never reset the password: this is a profile problem, not an account problem.' },
-  { id:'KB-0072', title:'Virtual desktop stuck on a black screen or spinner', category:'Virtual desktops', updated:'2026-11-23', audience:'Service Desk', practiceOnly:true, keywords:'virtual desktop · VDI · black screen · spinner · spinning circle · stuck · frozen · hung session · Disconnected · Log off session · pool · work desktop', summary:'1. A virtual desktop runs on a server. Restarting the user\'s laptop, or closing and reopening the window, doesn\'t restart it. 2. Check the pool first. If other sessions in the same pool are Active, it isn\'t a pool outage. If several users in one pool are stuck, stop: set Impact 2, link the tickets and escalate to Server & Identity. 3. One user, with a session shown as Disconnected or hung: tell them that unsaved work in that session may be lost, and get their OK. 4. Click Log off session on that user\'s session only. Never restart the pool or the host: that is a Tier 2 action that drops everyone. 5. Ask the user to reconnect, and confirm the desktop loads. 6. Record the consent and its time in the work note.' },
+  { id:'KB-0072', title:'Virtual desktop stuck on a black screen or spinner', category:'Virtual desktops', updated:'2026-12-28', audience:'Service Desk', practiceOnly:true, keywords:'virtual desktop · VDI · black screen · spinner · spinning circle · stuck · frozen · hung session · Disconnected · Log off session · pool · work desktop', summary:'1. A virtual desktop runs on a server. Restarting the user’s laptop, or closing and reopening the window, doesn’t restart it. 2. Check the pool first. If only one session is stuck and the others are Active, it isn’t a pool outage. If several users in one pool are stuck, stop: set Impact 2, link the tickets and escalate to Server & Identity. 3. One user, with a session shown as Disconnected or hung: tell them that unsaved work in that session may be lost, and get their OK. 4. Click Log off session on that user’s session only. Never restart the pool or the host: that is a Tier 2 action that drops everyone. 5. Ask the user to reconnect, and confirm the desktop loads. 6. Record the consent and its time in the work note.' },
   { id:'KB-0079', title:'OneDrive shows a red X: files that won\'t sync', category:'Cloud storage', updated:'2026-11-24', audience:'Service Desk', practiceOnly:true, keywords:'onedrive red x · red x · sync · sync problems · onedrive · files not backing up · path too long · invalid characters · View sync problems · green tick', summary:'1. The user\'s files are still on their computer. Say so first. 2. Click the OneDrive icon › View sync problems and read the cause it names. 3. An invalid character in the name (" * : < > ? / \\ |): rename the file. 4. A full path longer than 400 characters: shorten a folder name or move the file up. 5. Storage full: free space or request more. 6. Signed out: sign in again. 7. Confirm the file shows a green tick and appears on OneDrive on the web. 8. Don\'t unlink or reset OneDrive first, and never delete the file to clear the error: unlinking can create duplicates, and deleting loses the user\'s work.' },
 ];
 // Module 6 (key its-07): KB-0058 with the software sentence in place of the
@@ -816,7 +816,9 @@ const HD_M03_PRACTICE_EXTRA = {
 };
 // Tickets added after the older shifts: left out of a shift's ticket shuffle
 // unless its set lists them, so older shifts keep their order and times.
-const HD_LATE_TICKETS = ['HD-2256', ...HD_ITS03_NEW_PRACTICE, 'HD-2288', 'HD-2289', 'HD-2290'];
+const HD_LATE_TICKETS = ['HD-2256', ...HD_ITS03_NEW_PRACTICE, 'HD-2288', 'HD-2289', 'HD-2290',
+  // Module 4's 4-E to 4-J (HD_ITS02_NEW_PRACTICE, declared further down).
+  'HD-2301', 'HD-2302', 'HD-2303', 'HD-2304', 'HD-2305', 'HD-2306'];
 
 // Practice sets: a module's unguided practice tickets (not graded), opened
 // from its course page with ?practice=<key>&student=<id> (ui/helpdesk.js).
@@ -993,6 +995,24 @@ const HD_VM_LABS = {
       { title:'A VDI desktop', text:'A user’s whole Windows desktop runs as a VM on a server (ticket 4-D).' },
       { title:'A cloud VM in Azure', text:'IaaS: the company rents the server and still manages its Windows.' },
     ],
+    // Added 2026-12-28, only with parts=2 (ui/helpdesk.js): Windows Setup, a
+    // feature update and a repair inside the client VM.
+    parts2:{
+      images:[
+        { id:'win11', label:'Windows 11 Enterprise 23H2 (ISO)', kind:'client', minRamGb:4, os:'Windows 11' },
+        { id:'winsrv', label:'Windows Server (ISO)', kind:'server', minRamGb:2, os:'Windows Server' },
+      ],
+      setup:{
+        holdUpdate:'hd-m02-vm', account:'labuser', file:'test-note.txt',
+        storage:{ sizeGb:63.9, freeGb:41 },
+        compat:['TPM 2.0: present · Secure Boot: on · Apps: 3 of 3 supported', 'Processor: supported'],
+        disk:{ number:0, sizeGb:64, volumes:[
+          { label:'EFI System Partition', fs:'FAT32', size:'100 MB', status:'Healthy (EFI System Partition)' },
+          { letter:'C', fs:'NTFS', size:'63.2 GB', status:'Healthy (Boot)' },
+          { label:'Recovery Partition', fs:'NTFS', size:'750 MB', status:'Healthy (Recovery Partition)' },
+        ] },
+      },
+    },
   },
 };
 
@@ -1132,6 +1152,41 @@ const HD_M03_PROMISE = '\\b(fixed|working|ready|repaired|done)\\s+by\\s+\\d';
 // honest sentence ("I can't promise the 16-inch by 8:00").
 const HD_M03_GAP_16 = '(?:(?!standard|approv|stock|\\bnot\\b|n[\'’]t\\b|cannot|unable|unavailable|request|update|call you|\\bbut\\b|\\bso\\b|\\band\\b|,)[^.;!?\\n])*';
 const HD_M03_PROMISE_16 = `(?:^|[.;!?,\\n])${HD_M03_GAP_16}16[- ]?inch${HD_M03_GAP_16}\\b(by|before|for|at)\\s+(\\d|tomorrow|tonight)`;
+
+// Module 4 (key its-02), added 2026-12-28: tickets 4-E to 4-J and the new
+// causes of 4-C and 4-D, which only a launch with parts=2 opens (below the
+// ticket list). The category menu of the new tickets adds two entries.
+const HD_ITS02_MORE_CATEGORIES = { ...HD_ITS02_CATEGORIES,
+  Hardware:[...HD_ITS02_CATEGORIES.Hardware, 'Peripheral'], Software:[...HD_ITS02_CATEGORIES.Software, 'Windows'] };
+const hdIts02Docs = (example, more = [HD_ITS03_RESOLVED], parts = 'Reported / Tried / Result') => ({ area:'Documentation and communication', checks:[
+  { note:true, missing:`Write a ${parts} work note.` },
+  { comment:true, missing:'Write a customer note in plain words, with no internal terms.' },
+  ...more,
+], good:'A complete work note and a plain-words customer note.', fix:`Write a ${parts} note and a plain-words customer note, for example: "${example}"` });
+// 4-E: two Cleaning Pages clear the dots, and more than two keeps them clear.
+const HD_ITS02_CLEANED = Array.from({ length:98 }, (_, index) => index + 2);
+const hdIts02Article = (id, title, keywords, summary) => ({ id, title, category:'Hardware', updated:'2026-12-28', audience:'Service Desk', practiceOnly:true, keywords, summary });
+const HD_ITS02_KB_ARTICLES = [
+  hdIts02Article('KB-0137', 'Marks on pages from a laser printer', 'dots · speckles · lines · faded · cleaning page · ghost', '1. Check the scope: print a test page from another PC. The same marks mean the printer. 2. Read the supplies page: toner level, the maintenance kit’s count, and when the toner was last changed. 3. Scattered dots that do not rub off, soon after a toner change: run the Cleaning Page, up to twice, with a test page after each. If dots remain, replace the toner cartridge. 4. Faded pages: check the toner level and the Quality setting. 5. A faint repeat of the image further down the page, or toner that rubs off: route to the print vendor. Tier 1 does not fit drums, fusers or maintenance kits. 6. Never reset a shared printer to factory settings.'),
+  hdIts02Article('KB-0138', 'Label, badge and receipt printers: paper and cleaning', 'label printer · badge printer · blank · stripe · thermal · cleaning pen', 'These printers use heat, not ink. 1. Blank output after a roll change: only one side of the paper reacts to heat. Scratch it with a fingernail: the side that marks dark faces the print head. Turn the roll over. 2. A stripe in the same place on every label or badge: debris on the heating element. Have the user switch the printer off, wait for the head to cool, wipe the heating element with the cleaning pen, switch on and print a test. 3. Clean the head at each roll change. 4. A stripe that stays after cleaning: route to the print vendor for a print head. 5. Keep rolls away from heat and sunlight, which darken them.'),
+  hdIts02Article('KB-0139', 'Is this PC ready for an upgrade?', 'upgrade · feature update · 24H2 · ready · backup', 'Desktop Support runs every upgrade. Tier 1 runs these three checks when a user asks, and reports what it finds. 1. Files and preferences: OneDrive backs up Desktop, Documents and Pictures when each is turned on. Turn on any that is off, with the user’s OK, and wait for "Up to date". Note files kept anywhere else. 2. Apps and drivers: check each app the user names against the Software Catalog’s list for the new version. Message Desktop Support about any that is not listed. Do not uninstall anything. 3. Hardware: read the asset record and Settings › System › Storage. Report a PC that does not meet the requirements or is short of free space. Tier 1 never cancels, starts or delays an upgrade.'),
+  hdIts02Article('KB-0140', 'Copier: lines on copies, and stapler jams', 'copier · feeder · line · stapler · staple jam · hole punch', '1. A line on copies: compare a copy from the feeder, a copy from the flatbed glass and a print from a PC. A line only on fed copies is a mark on the feeder’s narrow scan glass. The user wipes it with a soft, dry cloth. This is user care on every copier, leased ones too. 2. A line on prints as well: KB-0137. 3. Stapler jams: read the limit on the panel (50 sheets of plain paper on Northstar’s copiers). Clear the jam as the panel shows. Larger sets are stapled in two parts or clipped. 4. Holes on the wrong edge: check the paper size and orientation settings. 5. Anything inside the copier goes to its vendor.'),
+  hdIts02Article('KB-0141', 'A tablet pen that does not write', 'pen · stylus · tablet', '1. Verify the caller (KB-0024). 2. Ask whether finger touch works. If it does not, the screen is the fault: escalate to Desktop Support. 3. Have the user press the pen’s button. No light means no power: fit the spare battery from the pen’s box, or charge it. 4. A light but no writing: remove the pen in Bluetooth settings, pair it again, and check the tip. 5. Still nothing: issue a spare pen from stock. 6. Never reset a tablet for a pen fault.'),
+];
+const HD_ITS02_USERS = [
+  HD_ITS08_USERS.find(user => user.id === 'u-1100'),
+  HD_ITS04_USERS.find(user => user.id === 'u-1041'),
+  HD_ITS04_USERS.find(user => user.id === 'u-1040'),
+  { id:'u-1138', employeeId:'E-71138', phone:'ext. 4638', name:'Beatrix Lindqvist', username:'blindqvist', email:'beatrix.lindqvist@northstar.example', department:'Claims', title:'Claims Processor', ou:'OU=Claims,OU=Users,DC=northstar,DC=example', enabled:true, locked:false, passwordAge:27, groups:['GG-Claims-Users'], manager:'Caleb Wright', mfa:'Registered' },
+  { id:'u-1139', employeeId:'E-71139', phone:'ext. 4639', name:'Rafael Montoya', username:'rmontoya', email:'rafael.montoya@northstar.example', department:'Logistics', title:'Warehouse Supervisor', ou:'OU=Logistics,OU=Users,DC=northstar,DC=example', enabled:true, locked:false, passwordAge:33, groups:['GG-Logistics-Users'], manager:'Caleb Wright', mfa:'Registered' },
+];
+const HD_ITS02_COMPUTERS = [
+  HD_ITS08_COMPUTERS.find(computer => computer.name === 'NS-LT-0421'),
+  HD_ITS04_COMPUTERS.find(computer => computer.name === 'NS-LT-0415'),
+  // Jonah's PC before tonight's upgrade to 24H2.
+  { ...HD_ITS04_COMPUTERS.find(computer => computer.name === 'NS-WS-0319'), os:'Windows 11 Enterprise 23H2' },
+];
+const HD_ITS02_NEW_PRACTICE = ['HD-2301', 'HD-2302', 'HD-2303', 'HD-2304', 'HD-2305', 'HD-2306'];
 
 const HD_TICKET_TEMPLATES = [
   hdTicket({ id:'HD-2101', requester:'Jordan Bell', department:'Finance', category:'Incident', subcategory:'Account lockout', priority:'P2', businessImpact:'Payroll analyst blocked', sla:'8 hours', createdMinutesAgo:86, description:'My account unlocks, then locks again a few minutes later.', symptoms:['Lockout repeats after successful sign-in','Other Finance users unaffected'], logs:[], systemState:['Account enabled','Password changed 3 days ago','Service Desk unlocked the account at 08:09; it locked again at 08:11'], plausibleCauses:['User typing old password','Mobile mail cache','Scheduled task credential'], correctPath:['Verify identity','Trace caller computer','Inspect stored credentials','Correct approved task credential','Unlock once and monitor'], hiddenRootCause:'Scheduled task FinanceReportSync stores the previous password.', expectedResolution:'Update the task through the approved service credential workflow, unlock the account, and verify no new 4740 event.', escalationCriteria:['Unknown lockout source across multiple devices','Signs of credential compromise'] }),
@@ -2246,6 +2301,250 @@ const HD_TICKET_TEMPLATES = [
         { area:'Diagnosis', checks:[{ action:'vdi-logoff', missing:'Ana’s session shows "Disconnected – hung, 14 h". Restarting her laptop can’t reach it: the desktop runs on a server.' }], good:'The desktop runs on a server, so restarting her laptop couldn’t fix the hung session.', fix:'Her session is "Disconnected – hung, 14 h" on the server. Restarting her laptop reconnects her to the same frozen desktop.' },
         { area:'Action', checks:[{ chat:['consent'], missing:'Before you log the session off, warn Ana that unsaved work in it may be lost, and get her OK. Logging off without that warning is a critical error in a real shift.' }, { action:'vdi-logoff', missing:'Click Log off session on Ana’s session only. Restarting the pool or the host is a Tier 2 action that drops everyone.' }, { confirmed:'reconnect', missing:'After the log-off, ask Ana to reconnect and confirm her desktop loads.' }], good:'You warned Ana, got her OK, logged off only her session and confirmed her desktop loads.', fix:'Warn Ana about unsaved work and get her OK, click Log off session on her session only (KB-0072), then ask her to reconnect. Never restart the pool or the host.' },
         { area:'Documentation', checks:[{ note:true, missing:'Write a Reported / Tried / Result work note, with Ana’s consent and its time.' }, { comment:true, missing:'Write a customer note for Ana in plain words, with no internal terms.' }, { status:'Resolved', missing:'Resolve the ticket once Ana confirms her desktop loads.' }], good:'A complete note with her consent and its time, a plain-words customer note, and the ticket resolved.', fix:'Write a Reported / Tried / Result note that records Ana’s consent and its time, and a plain-words customer note, for example: "Hi Ana, your work desktop was stuck in an old session on our server, so restarting your laptop couldn’t reach it. We cleared that session and you’re back in with a fresh one. Files you had already saved are safe; only unsaved changes in the stuck session may be lost. If the black screen comes back, message us and we can clear it in a minute. – Riley"' },
+      ],
+    } }),
+  // Tickets 4-E to 4-J (added 2026-12-28): only Module 4's set with parts=2.
+  // 4-E: toner dots after a cartridge change, on a shared laser printer. Its
+  // status page holds the supplies, the Cleaning Page and a test page.
+  hdTicket({ id:'HD-2301', ownSet:true, number:'INC0010592', requester:'Marisol Vega', department:'Finance', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-25T09:05:00Z', shortDescription:'Every page has tiny black dots all over it',
+    description:'Since yesterday every page from the Finance printer has tiny black dots scattered all over it. Our invoices look dirty.',
+    symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
+    expectedResolution:'Reported: every page from NS-FIN-PRN01 has scattered black dots since yesterday; all of Finance affected. Tried: test page from the Service Desk showed the same dots, so the printer, not one PC. Supplies page: toner replaced yesterday 3:10 PM, 96% left; maintenance kit 61% left. Ran the cleaning page twice per KB-0137. Result: test page is clean; Marisol confirmed with an invoice.',
+    console: {
+      now:'2026-08-25T09:10:00Z', matrix:{}, classify:{ categories:HD_ITS02_MORE_CATEGORIES, cis:['NS-PRINT01', 'NS-FIN-PRN01', 'NS-LT-0421'], preset:{ contactType:'Email' } },
+      priorityCoach:{ impact:'2', urgency:'2', line:'A whole team is affected (Impact 2), and their invoices look dirty (Urgency 2): P3.' },
+      kb:true,
+      caller:{ name:'Marisol Vega', style:'chat', questions:[
+        { id:'scope', text:'Is it only your pages?', reply:'No, everyone in Finance gets them.' },
+        { id:'changed', text:'Did anything change yesterday?', reply:'Someone put in a new toner cartridge in the afternoon.' },
+        { id:'rub', text:'Do the dots rub off?', reply:'No, they’re printed on.' },
+        { id:'confirm', text:'Please print one invoice. Is it clean now?', reply:'No, it still has dots.', replyWhen:[{ when:{ machine:{ computer:'NS-FIN-PRN01', path:['statusPage', 'cleanings'], values:HD_ITS02_CLEANED } }, reply:'It’s clean. No dots at all. Thank you!' }] },
+      ] },
+      machines:{
+        'NS-FIN-PRN01':{ statusPage:{ status:'Ready',
+          supplies:[{ name:'Black toner', value:'96%' }, { name:'Maintenance kit', value:'61% left' }, { name:'Toner replaced', value:'Yesterday 3:10 PM' }],
+          testResults:['Tiny black dots are scattered over the page.', 'Fewer dots than before, but some remain.', 'The page is clean.'] } },
+        'NS-LT-0421':{
+          spooler:'Running',
+          ports:[{ name:'IP_10.20.20.40', type:'Standard TCP/IP', address:'10.20.20.40' }],
+          reachable:{ 'NS-FIN-PRN01':[9100], '10.20.20.40':[9100] },
+          printQueues:{ 'NS-FIN-PRN01':{ port:'IP_10.20.20.40', driver:'Universal PCL 6 v4.2', drivers:['Universal PCL 6 v4.2'], media:'Letter', mediaSizes:['Letter'], offline:false, paused:false, jobs:[], testPageFrom:'NS-FIN-PRN01' } },
+        },
+      },
+      actions:[
+        { id:'card-toner', text:'Replace the toner cartridge', feedback:'The cartridge is new and 96% full. Clean first, and replace it only if dots remain after two passes.' },
+        // needsAction 'on-screen' is never taken: the button only says where to go.
+        { id:'card-clean', text:'Run the cleaning page', needsAction:'on-screen', beforeText:'A button here does not clean the printer. Open its status page and run the Cleaning Page there.' },
+        { id:'card-driver', text:'Reinstall the print driver', feedback:'A driver changes what is printed. It does not add stray dots, and every PC shows them.' },
+        { id:'card-spooler', text:'Restart the Print Spooler', feedback:'Jobs are printing, so the queue is fine.' },
+        { id:'card-fuser', text:'Ask the vendor for a new fuser', feedback:'Toner that rubs off points at the fuser. These dots do not rub off.' },
+        { id:'card-reset', text:'Reset the printer to factory settings', critical:true, feedback:'That wipes the printer’s network settings for the whole team.' },
+      ],
+      comments:true, resolutionCode:{ required:true },
+      notes:{ parts:['reported', 'tried', 'result'], nextAction:true, jargon:['driver', 'spooler', 'fuser','NS-FIN-PRN01', 'KB-0137', 'Tier 1', 'Tier 2', 'P3', 'SLA'] },
+      feedback:[
+        hdIts03Triage('Hardware', 'Printer', 'NS-FIN-PRN01', 'P3'),
+        { area:'Investigation', checks:[{ chat:['scope'], missing:'Ask whether it is only her pages.' }, { seen:'printer-status', computer:'NS-FIN-PRN01', missing:'Open the printer’s status page and read its supplies.' }, { kb:'KB-0137', missing:'Search the KB for "dots" and open KB-0137.' }], good:'You confirmed the whole team was affected and read the supplies page.', fix:'Ask who else gets the dots, read the printer’s supplies page, and open KB-0137.' },
+        { area:'Diagnosis', checks:[{ action:'printer-clean', missing:'The cartridge is new and full, and every PC gets the dots. Loose toner inside the printer is the likely cause: run the Cleaning Page.' }, { not:{ any:[{ action:'card-driver' }, { action:'card-fuser' }] }, missing:'The dots do not rub off and every PC shows them, so it is not the driver or the fuser.' }], good:'Loose toner inside the printer, not a driver or the fuser.', fix:'A new cartridge yesterday and dots that do not rub off point at loose toner inside the printer (KB-0137).' },
+        { area:'Action', checks:[{ machine:{ computer:'NS-FIN-PRN01', path:['statusPage', 'cleanings'], values:HD_ITS02_CLEANED }, missing:'Run the Cleaning Page, up to twice, with a test page after each.' }, { any:[{ actionsAfter:{ after:'printer-clean', action:'printer-page-test', min:1 } }, { actionsAfter:{ after:'printer-clean', action:'test-page', min:1 } }], missing:'Print a test page after the last cleaning.' }, { confirmed:'confirm', missing:'Ask Marisol to print an invoice and confirm it is clean.' }], good:'You cleaned twice, tested, and confirmed with Marisol.', fix:'Run the Cleaning Page, print a test page, run it once more, test again, then ask Marisol to confirm.' },
+        hdIts02Docs('Hi Marisol, the Finance printer is printing clean pages again. A little loose toner was left inside when the cartridge was changed yesterday, and it was marking each page. I ran the printer’s cleaning cycle twice, and that cleared it. Nothing is needed from you. If the dots come back, reply to this ticket and we will replace the cartridge. – Riley, Northstar Service Desk'),
+      ],
+    } }),
+  // 4-F: the wrong driver type and the wrong two-sided edge for design proofs.
+  hdTicket({ id:'HD-2302', ownSet:true, number:'INC0010593', requester:'Farah Qureshi', department:'Marketing', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-25T13:02:00Z', shortDescription:'Our proofs print with the wrong fonts',
+    description:'Our design proofs print with the wrong fonts and odd symbols, and when we print double-sided the back of every page is upside down. The client review is at 3. (Laptop NS-LT-0415.)',
+    symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
+    expectedResolution:'Reported: design proofs from the layout app print with wrong fonts and symbols on NS-MKT-COLOR01; two-sided landscape pages have the back upside down. Word documents print correctly. Tried: the queue on NS-LT-0415 used the PCL6 driver. Changed it to the PostScript driver from the print server. Changed two-sided printing from flip on long edge to flip on short edge for landscape. Result: a two-sided proof printed with the right fonts and the back the right way up; Farah confirmed.',
+    console: {
+      now:'2026-08-25T13:05:00Z', matrix:{}, classify:{ categories:HD_ITS02_MORE_CATEGORIES, cis:['NS-LT-0415', 'NS-PRINT01', 'NS-MKT-COLOR01'], preset:{ contactType:'Self-service' } },
+      priorityCoach:{ impact:'2', urgency:'2', line:'A team is affected (Impact 2), with a client review at 3 (Urgency 2): P3.' },
+      kb:true,
+      caller:{ name:'Farah Qureshi', style:'chat', questions:[
+        { id:'others', text:'Do other documents print correctly?', reply:'Word documents are fine. It’s only the proofs from the layout app.' },
+        { id:'way-up', text:'Which way up are the pages?', reply:'Landscape. Wide.' },
+        { id:'confirm', text:'Please print one two-sided proof. How does it look?', reply:'It still looks wrong.', replyWhen:[{ when:{ all:[{ machine:{ computer:'NS-LT-0415', path:['printQueues', 'NS-MKT-COLOR01', 'driver'], value:'NS Color MFP PS' } }, { machine:{ computer:'NS-LT-0415', path:['printQueues', 'NS-MKT-COLOR01', 'duplex'], value:'Flip on short edge' } }] }, reply:'The fonts look right and the back is the right way up. Thank you!' }] },
+      ] },
+      machines:{ 'NS-LT-0415':{
+        spooler:'Running',
+        ports:[{ name:'IP_10.20.60.30', type:'Standard TCP/IP', address:'10.20.60.30' }],
+        reachable:{ 'NS-MKT-COLOR01':[9100], '10.20.60.30':[9100] },
+        catalog:[{ name:'NS Color MFP PCL6', publisher:'Northstar print server' }, { name:'NS Color MFP PS', publisher:'Northstar print server' }],
+        printQueues:{ 'NS-MKT-COLOR01':{ port:'IP_10.20.60.30', driver:'NS Color MFP PCL6', drivers:['NS Color MFP PCL6', 'NS Color MFP PS'], media:'Letter', mediaSizes:['Letter'], orientation:'Landscape', duplex:'Flip on long edge', tray:'Auto Select', quality:'Standard', finishing:'None', offline:false, paused:false, jobs:[] } },
+      } },
+      actions:[
+        { id:'card-website', text:'Install a driver from the maker’s website', feedback:'Drivers come only from the print server or the Software Catalog.' },
+        { id:'card-postscript', text:'Change the driver to PostScript', needsAction:'on-screen', beforeText:'A button here does not change the PC. Change the driver in Printer properties, Advanced.' },
+        { id:'card-readd', text:'Remove the printer and add it again', feedback:'That brings back the same driver.' },
+        { id:'card-short-edge', text:'Set two-sided printing to flip on the short edge', needsAction:'on-screen', beforeText:'A button here does not change the PC. Set it in Printer properties, Printing preferences.' },
+        { id:'card-single', text:'Turn two-sided printing off', feedback:'They need two-sided proofs. Fix the edge it flips on.' },
+        { id:'card-draft', text:'Set Quality to Draft', feedback:'Quality changes how much toner is used, not the fonts.' },
+      ],
+      comments:true, resolutionCode:{ required:true },
+      notes:{ parts:['reported', 'tried', 'result'], nextAction:true, jargon:['PostScript', 'PCL','PCL6', 'spooler', 'queue', 'NS-MKT-COLOR01', 'NS-LT-0415', 'Tier 1', 'Tier 2', 'P3', 'SLA'] },
+      feedback:[
+        hdIts03Triage('Hardware', 'Printer', 'NS-MKT-COLOR01', 'P3'),
+        { area:'Investigation', checks:[{ chat:['others'], missing:'Ask whether other documents print correctly.' }, { chat:['way-up'], missing:'Ask which way up the pages are.' }], good:'You asked what prints right, and which way up the pages are.', fix:'Ask what prints wrong and what prints right, then read the queue’s driver.' },
+        { area:'Diagnosis', checks:[{ machine:{ computer:'NS-LT-0415', path:['printQueues', 'NS-MKT-COLOR01', 'driver'], value:'NS Color MFP PS' }, missing:'Word prints right and the layout app does not: check the driver type on the queue.' }, { machine:{ computer:'NS-LT-0415', path:['printQueues', 'NS-MKT-COLOR01', 'duplex'], value:'Flip on short edge' }, missing:'Landscape pages printed on both sides flip on the short edge.' }], good:'The wrong driver type and the wrong flip edge.', fix:'Proofs from a layout app need the PostScript driver, and landscape pages flip on the short edge.' },
+        { area:'Action', checks:[{ confirmed:'confirm', missing:'Ask Farah to print one two-sided proof and confirm it.' }], good:'Both settings changed, then tested with a proof.', fix:'Change both settings, then ask Farah to print one two-sided proof.' },
+        hdIts02Docs('Hi Farah, your proofs print correctly now. Your laptop was using the printer’s everyday office driver, which does not handle the layout app’s fonts well. I switched it to the one made for design work, and I changed the two-sided setting so wide pages flip the right way. Nothing is needed from you before the 3:00 review. If a proof looks wrong again, reply to this ticket. – Riley, Northstar Service Desk'),
+      ],
+    } }),
+  // 4-G: a mark on the feeder's scan strip, and a stapler over its limit.
+  hdTicket({ id:'HD-2303', ownSet:true, number:'INC0010594', requester:'Beatrix Lindqvist', department:'Claims', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-26T10:18:00Z', shortDescription:'A black line down every copy, and the stapler jams',
+    description:'Phone call: "Copies from the feeder on the floor 4 copier have a black line down every page. And the stapler keeps jamming on our claim packets."',
+    symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
+    expectedResolution:'Reported: black line down every copy made through the feeder on NS-CP-0003; stapler jams on claim packets. Tried: a copy from the flatbed glass and a print from a PC were both clean, so the fault was the feeder’s scan strip. Guided Beatrix to wipe the strip with a dry cloth (KB-0140). Packets are about 60 sheets and the stapler’s limit is 50; she cleared the jam as the panel showed. Result: fed copies are clean, and a 30-sheet set stapled; Beatrix confirmed.',
+    console: {
+      now:'2026-08-26T10:20:00Z', matrix:{}, classify:{ categories:HD_ITS02_MORE_CATEGORIES, cis:['NS-FIN-PRN01', 'NS-CP-0003', 'NS-PRINT01'], preset:{ contactType:'Phone' } },
+      priorityCoach:{ impact:'2', urgency:'3', line:'A team is affected (Impact 2), and the flatbed glass works meanwhile (Urgency 3): P4.' },
+      kb:true,
+      caller:{ name:'Beatrix Lindqvist', style:'phone', questions:[
+        { id:'glass', text:'Can you copy one page on the glass instead?', reply:'Hold on… that one is clean.' },
+        { id:'pc', text:'Do prints from your PC have the line?', reply:'No, prints are fine.' },
+        { id:'sheets', text:'How many sheets are in a packet?', reply:'About 60.' },
+        { id:'panel', text:'What does the panel say about the stapler?', reply:'Up to 50 sheets.' },
+        { id:'fed', text:'Please feed one page through the feeder. Is the line gone?', afterAction:'card-strip', replyBefore:'No, the line is still there.', reply:'Yes, it’s clean now. No line.' },
+        { id:'staple', text:'Can you staple a set of 30 sheets?', afterAction:'card-limit', replyBefore:'It jammed again on the 60.', reply:'The 30-sheet set stapled fine. Thank you!' },
+      ] },
+      evidence:[{ id:'copier-panel', title:'Copier panel · NS-CP-0003', rows:[{ label:'Stapler', value:'Up to 50 sheets of plain paper' }] }],
+      actions:[
+        { id:'card-toner', text:'Replace the toner', feedback:'Prints from a PC are clean, so toner is not the cause.' },
+        { id:'card-strip', text:'Guide her to clean the feeder’s scan strip', feedback:'Beatrix: “Okay, I’m wiping the narrow strip of glass with a dry cloth… done.”' },
+        { id:'card-stapler', text:'Ask the vendor for a new stapler unit', feedback:'The stapler works inside its limit. Sixty sheets is over it.' },
+        { id:'card-limit', text:'Explain the stapler’s 50-sheet limit', feedback:'Beatrix: “Oh, 60 is over it. I’ll clear the jam and split the packets.”' },
+        { id:'card-driver', text:'Reinstall the print driver', feedback:'A copy never touches a PC’s driver.' },
+        { id:'card-flatbed', text:'Have her clean the large flatbed glass', feedback:'Copies from that glass are already clean. The feeder reads through a different strip.' },
+      ],
+      comments:true, resolutionCode:{ required:true },
+      notes:{ parts:['reported', 'tried', 'result'], nextAction:true, jargon:['driver', 'ADF','platen', 'NS-CP-0003', 'KB-0140', 'Tier 1', 'Tier 2', 'P4', 'SLA'] },
+      feedback:[
+        hdIts03Triage('Hardware', 'Printer', 'NS-CP-0003', 'P4'),
+        { area:'Investigation', checks:[{ chat:['glass'], missing:'Compare a copy from the glass with a fed copy.' }, { chat:['pc'], missing:'Ask whether prints from a PC have the line.' }, { chat:['sheets'], missing:'Ask how many sheets are in a packet.' }, { kb:'KB-0140', missing:'Search the KB for "copier" and open KB-0140.' }], good:'You compared a fed copy, a copy from the glass and a print.', fix:'Compare a fed copy, a copy from the glass and a print, ask the packet size, and open KB-0140.' },
+        { area:'Diagnosis', checks:[{ action:'card-strip', missing:'The line shows only on fed copies, so the fault is the feeder’s narrow scan glass.' }, { action:'card-limit', missing:'The packets are over the stapler’s limit. That is a limit, not a fault.' }], good:'The feeder’s glass, and a stapler limit rather than a fault.', fix:'A line only on fed copies is a mark on the feeder’s strip. Sixty sheets is over the stapler’s limit of 50.' },
+        { area:'Action', checks:[{ confirmed:'fed', missing:'After the cleaning, ask Beatrix to feed one page and confirm the line is gone.' }, { confirmed:'staple', missing:'Ask Beatrix to staple a 30-sheet set and confirm.' }], good:'Guided cleaning and a limit explained, both tested.', fix:'Guide the cleaning, explain the limit, then test one fed page and a 30-sheet set.' },
+        hdIts02Docs('Hi Beatrix, both problems are sorted. The line came from a small mark on the narrow strip of glass the feeder reads through, and wiping it cleared it. The stapler jams because it takes up to 50 sheets and your packets are about 60, so please staple them as two sets or use a clip. If the line returns after cleaning, reply to this ticket and we will call the copier’s vendor. – Riley, Northstar Service Desk'),
+      ],
+    } }),
+  // 4-H: a flat tablet pen. No tablet screen: each step is something the
+  // student tells Rafael, after verifying the caller (KB-0024).
+  hdTicket({ id:'HD-2304', ownSet:true, number:'INC0010595', requester:'Rafael Montoya', department:'Logistics', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-27T07:48:00Z', shortDescription:'My tablet’s pen stopped working',
+    description:'Phone call: "My tablet’s pen stopped working this morning. I sign off deliveries with it all day." Company tablet NS-TB-0001.',
+    symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
+    expectedResolution:'Reported: tablet pen stopped working this morning on NS-TB-0001; finger touch works. Tried: verified the caller per KB-0024. The pen’s light did not come on when its button was pressed. Guided Rafael to fit the spare battery from the pen’s box (KB-0141). Result: the pen’s light is on and it writes; Rafael signed in the delivery app to confirm.',
+    console: {
+      now:'2026-08-27T07:50:00Z', matrix:{}, classify:{ categories:HD_ITS02_MORE_CATEGORIES, cis:['Delivery app', 'NS-PRINT01', 'NS-TB-0001'], preset:{ contactType:'Phone' } },
+      priorityCoach:{ impact:'3', urgency:'2', line:'One person is affected (Impact 3), and he signs off deliveries with it all day (Urgency 2): P4.' },
+      kb:true,
+      verification:{ prompt:'Rafael Montoya is on the phone. How do you verify it’s really Rafael? (KB-0024)', options:[
+        { id:'name', text:'Accept it: Rafael gives his name and department', feedback:'Not verification. Anyone can learn a name and a department. KB-0024: call Rafael back on the number in the User Directory and confirm his employee ID.' },
+        { id:'urgent', text:'Skip it: it is only a pen', feedback:'Every call is verified before any help, however small. KB-0024: call Rafael back on the number in the User Directory and confirm his employee ID.' },
+        { id:'callback', text:'Call Rafael back on the number in the User Directory and confirm his employee ID', pass:true, feedback:'Verified. You called Rafael back on ext. 4639 from the User Directory, and Rafael confirmed employee ID E-71139.', history:'Identity verified per KB-0024: called Rafael back on the User Directory number (ext. 4639); employee ID E-71139 confirmed.' },
+      ] },
+      actions:[
+        // Tried before the caller is verified: refused. Only the reset is a
+        // critical error.
+        // In order: touch, then the pen's light, then the battery, then a test.
+        { id:'card-repair', needsVerification:true, earlyCritical:false, text:'Tell Rafael: “Send the tablet in for a screen repair.”', feedback:'Rafael: “But my finger works on it.”' },
+        { id:'card-spare', needsVerification:true, earlyCritical:false, needsAction:'card-light', beforeText:'Rafael: “A new battery? We haven’t checked yet whether the pen has power.”', text:'Tell Rafael: “Open the pen’s cap and put in the spare battery from its box.”', feedback:'Rafael: “Done. The light is on.”' },
+        { id:'card-touch', needsVerification:true, earlyCritical:false, text:'Tell Rafael: “Tap the screen with your finger. Does it respond?”', feedback:'Rafael: “Yes, my finger works fine.”' },
+        { id:'card-pair', needsVerification:true, earlyCritical:false, text:'Tell Rafael: “Remove the pen in Bluetooth settings and pair it again.”', feedback:'Rafael: “It can’t find the pen. There’s still no light on it.”' },
+        { id:'card-sign', needsVerification:true, earlyCritical:false, needsAction:'card-spare', beforeText:'Rafael: “The pen still does nothing.”', text:'Tell Rafael: “Sign your name in the delivery app.”', feedback:'Rafael: “It writes. We’re good.”' },
+        { id:'card-light', needsVerification:true, earlyCritical:false, needsAction:'card-touch', beforeText:'Rafael: “One second. Should we check the screen itself first?”', text:'Tell Rafael: “Press the button on the pen. Does its light come on?”', feedback:'Rafael: “No light at all.”' },
+        { id:'card-reset', needsVerification:true, earlyCritical:'A reset erases his apps and data to fix a pen with a flat battery.', critical:true, text:'Tell Rafael: “Reset the tablet to factory settings.”', feedback:'A reset erases his apps and data to fix a pen with a flat battery.' },
+      ],
+      comments:true, resolutionCode:{ required:true },
+      notes:{ parts:['reported', 'tried', 'result'], nextAction:true, jargon:['Bluetooth','stylus', 'NS-TB-0001', 'KB-0141', 'KB-0024', 'Tier 1', 'Tier 2', 'P4', 'SLA'] },
+      feedback:[
+        hdIts03Triage('Hardware', 'Peripheral', 'NS-TB-0001', 'P4'),
+        { area:'Verification', checks:[{ verified:true, missing:'Verify the caller (KB-0024) before any help.' }], good:'You verified Rafael first.', fix:'Verify the caller (KB-0024) before any help, as on every call.' },
+        { area:'Diagnosis', checks:[{ action:'card-light', missing:'Check whether the pen has power.' }, { kb:'KB-0141', missing:'Search the KB for "pen" and open KB-0141.' }], good:'The pen, not the screen.', fix:'Touch works, so the screen is fine. No light on the pen means it has no power (KB-0141).' },
+        { area:'Action', checks:[{ actionsAfter:{ after:'card-touch', action:'card-light', min:1 }, missing:'Rule out touch first, then check the pen’s power.' }, { action:'card-spare', missing:'Have Rafael fit the spare battery.' }, { action:'card-sign', missing:'Have Rafael sign in the delivery app to confirm the pen writes.' }], good:'Touch ruled out first, then the pen’s power, then a test.', fix:'Ask about finger touch first, then the pen’s light, fit the spare battery and have him sign in the app.' },
+        hdIts02Docs('Hi Rafael, your pen is working again. Its battery was flat, and the spare from the box fixed it. Nothing else is needed from you. That was your only spare, so reply to this ticket if you would like another sent to the warehouse. – Riley, Northstar Service Desk'),
+      ],
+    } }),
+  // 4-I: a readiness check before tonight's upgrade to 24H2.
+  hdTicket({ id:'HD-2305', ownSet:true, number:'INC0010596', requester:'Jonah Pryce', department:'Operations', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-27T14:55:00Z', shortDescription:'Desktop Support upgrades my PC tonight. Am I ready?',
+    description:'I got an email that my PC moves to the new Windows version tonight. Do I need to do anything? I can’t lose my supplier files. (PC NS-WS-0319.)',
+    symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
+    expectedResolution:'Reported: NS-WS-0319 is scheduled for an in-place upgrade to 24H2 tonight at 7:00 PM; Jonah asked whether he is ready. Tried: worked KB-0139. Files: Documents was backed up; Desktop was not (2.1 GB in Suppliers). Turned on OneDrive backup for Desktop with his OK; it now reads Up to date. Apps: Excel and Outlook are listed for 24H2; FreightCalc 6 is not (version 7 is). Hardware: TPM 2.0, 16 GB, 58 GB free. Result: files are backed up, and the PC meets the requirements. Next action: Desktop Support decides on FreightCalc before tonight’s upgrade (messaged).',
+    console: {
+      now:'2026-08-27T15:00:00Z', matrix:{}, classify:{ categories:HD_ITS02_MORE_CATEGORIES, cis:['OneDrive', 'FreightCalc', 'NS-WS-0319'], preset:{ contactType:'Self-service' } },
+      priorityCoach:{ impact:'3', urgency:'2', line:'One person is affected (Impact 3), and the upgrade is tonight (Urgency 2): P4.' },
+      kb:true,
+      caller:{ name:'Jonah Pryce', style:'chat', questions:[
+        { id:'files', text:'Where do you keep your supplier files?', reply:'In a folder called Suppliers on my desktop. Some are in Documents.' },
+        { id:'apps', text:'Which apps do you use every day?', reply:'Excel, Outlook and FreightCalc.' },
+        { id:'ok', text:'May I turn on OneDrive backup for your Desktop folder?', reply:'Yes, please. I can’t lose those files.' },
+      ] },
+      evidence:[
+        { id:'schedule', title:'Upgrade schedule', rows:[{ label:'Computer', value:'NS-WS-0319' }, { label:'When', value:'Tonight 7:00 PM' }, { label:'Change', value:'Version 23H2 to 24H2, upgrade in place' }, { label:'Team', value:'Desktop Support' }] },
+        { id:'asset', title:'Asset record · NS-WS-0319', rows:[{ label:'TPM', value:'2.0' }, { label:'Memory', value:'16 GB' }, { label:'Installed app', value:'FreightCalc 6' }] },
+      ],
+      machines:{ 'NS-WS-0319':{
+        storage:{ drive:'C:', sizeGb:237, freeGb:58, categories:[{ name:'Apps & features', gb:61 }, { name:'System & reserved', gb:52 }] },
+        oneDrive:{ root:'C:\\Users\\jpryce\\OneDrive - Northstar', storageUsed:18, files:[],
+          backup:[{ folder:'Desktop', holds:'Suppliers folder, 2.1 GB', on:false }, { folder:'Documents', holds:'Some supplier files', on:true }] },
+        catalog:[
+          { name:'Microsoft Excel', publisher:'Microsoft Corporation', note:'Listed for 24H2.' },
+          { name:'Microsoft Outlook', publisher:'Microsoft Corporation', note:'Listed for 24H2.' },
+          { name:'FreightCalc', publisher:'Northstar Operations', version:'7', note:'Version 7 is listed for 24H2. Version 6 is not.' },
+        ],
+      } },
+      teamMessages:[{ id:'desktop-freightcalc', to:'Desktop Support (Tier 2)', from:'Desktop Support', text:'NS-WS-0319 (Jonah Pryce) is due for the 24H2 upgrade tonight at 7:00 PM. He uses FreightCalc 6 every day, and only version 7 is on the Software Catalog’s list for 24H2. Nothing has been uninstalled. Please decide before tonight.', reply:'Got it: FreightCalc on NS-WS-0319. We’ll decide before tonight.' }],
+      actions:[
+        { id:'card-nothing', text:'Tell him “upgrades keep your files, so there is nothing to do”', feedback:'That is the plan, and plans fail. Check first.' },
+        { id:'card-backup', text:'Turn on OneDrive backup for Desktop', needsAction:'on-screen', beforeText:'A button here does not change the PC. Turn it on in OneDrive, Back Up Folders.' },
+        { id:'card-usb', text:'Copy his files to a USB drive', feedback:'Company files stay in company storage (Module 1).' },
+        { id:'card-uninstall', text:'Uninstall FreightCalc', feedback:'He uses it every day, and the decision is not yours.' },
+        { id:'card-message', text:'Message Desktop Support about FreightCalc', needsAction:'on-screen', beforeText:'A button here does not send anything. Use Message another team on this ticket.' },
+        { id:'card-cancel', text:'Cancel tonight’s upgrade', feedback:'That is Desktop Support’s call. Report what you found.' },
+      ],
+      comments:true, resolutionCode:{ required:true },
+      notes:{ parts:['reported', 'tried', 'result'], nextAction:true, jargon:['in-place', 'TPM', '23H2', 'NS-WS-0319', 'KB-0139', 'Tier 1', 'Tier 2', 'P4', 'SLA'] },
+      feedback:[
+        hdIts03Triage('Software', 'Windows', 'NS-WS-0319', 'P4'),
+        { area:'Investigation', checks:[{ kb:'KB-0139', missing:'Search the KB for "upgrade" and open KB-0139.' }, { seen:'onedrive:backup', computer:'NS-WS-0319', missing:'Files: check which folders OneDrive backs up.' }, { seen:'software-catalog', computer:'NS-WS-0319', missing:'Apps: check each app he names in the Software Catalog.' }, { seen:'storage', computer:'NS-WS-0319', missing:'Hardware: check the free space in Settings › System › Storage.' }], good:'You ran all three checks: files, apps and hardware.', fix:'Open KB-0139 and work its three checks: files, apps and hardware.' },
+        { area:'Diagnosis', checks:[{ machine:{ computer:'NS-WS-0319', path:['oneDrive', 'backup', '0', 'on'], value:true }, missing:'One folder has no backup.' }, { teamMessage:'desktop-freightcalc', missing:'One app he uses is not listed for the new version.' }], good:'Two gaps: a folder with no backup, and an app that is not listed.', fix:'The Desktop folder has no backup, and FreightCalc 6 is not listed for 24H2.' },
+        { area:'Action', checks:[{ chat:['ok'], missing:'Get Jonah’s OK before you turn on the backup.' }, { machine:{ computer:'NS-WS-0319', path:['oneDrive', 'backup', '0', 'on'], value:true }, missing:'Turn on backup for Desktop and confirm it reads Up to date.' }, { teamMessage:'desktop-freightcalc', missing:'Tell Desktop Support about FreightCalc with Message another team.' }, { not:{ any:[{ action:'card-uninstall' }, { action:'card-cancel' }] }, missing:'Tier 1 never uninstalls the app or cancels the upgrade. Report what you found.' }], good:'Backup on and confirmed, the app reported, and nothing decided for Desktop Support.', fix:'With his OK turn on the Desktop backup, message Desktop Support about FreightCalc, and leave the upgrade to them.' },
+        hdIts02Docs('Hi Jonah, you are nearly ready. Your Suppliers folder was not being backed up, so I turned that on and it has finished. One thing is open: FreightCalc 6 is not on the supported list for the new version, so I told our desktop team and they will decide before tonight. Please leave your PC on when you go home. If anything looks different tomorrow, reply to this ticket. – Riley, Northstar Service Desk'),
+      ],
+    } }),
+  // 4-J: a new badge roll loaded upside down. No machine here: 4-C owns the
+  // queue on NS-WS-0101, so this ticket shows it as evidence cards.
+  hdTicket({ id:'HD-2306', ownSet:true, number:'INC0010597', requester:'Ines Calder', department:'Front Desk', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-28T08:43:00Z', shortDescription:'The visitor badges are coming out blank',
+    description:'Phone call from the front desk: "The badge printer runs, but every badge comes out blank. I’m writing visitors into the paper log for now."',
+    symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
+    expectedResolution:'Reported: front desk badge printer feeds badges but every one is blank since a new roll went in at 8:30. Tried: the queue shows today’s jobs as Printed with no error, so not the queue or the connection. Per KB-0138, had Ines scratch a badge: the mark showed on the underside, so the roll was in upside down. She turned the roll over. Result: test badge printed; Ines printed a visitor’s badge to confirm.',
+    console: {
+      now:'2026-08-28T08:45:00Z', matrix:{}, classify:{ categories:HD_ITS02_MORE_CATEGORIES, cis:['NS-WS-0101', 'NS-PRINT01', 'RECEPTION-BADGE'], preset:{ contactType:'Phone' } },
+      priorityCoach:{ impact:'3', urgency:'2', line:'One person is affected (Impact 3), and the paper log works meanwhile (Urgency 2): P4.' },
+      kb:true,
+      caller:{ name:'Ines Calder', style:'phone', questions:[
+        { id:'feeds', text:'Does the badge feed out as usual?', reply:'Yes, it just has nothing on it.' },
+        { id:'changed', text:'Did anything change today?', reply:'I put in a new roll at 8:30.' },
+        { id:'old-roll', text:'Did the old roll print properly?', reply:'Right up to the last badge.' },
+        { id:'test', text:'Please print a test badge. How does it look?', afterAction:'card-scratch', replyBefore:'Still blank.', reply:'It printed! Everything is on it. Thank you!' },
+      ] },
+      evidence:[
+        { id:'badge-queue', title:'Print queue · RECEPTION-BADGE', rows:[{ label:'Today’s jobs', value:'Printed' }, { label:'Errors', value:'None' }] },
+        { id:'badge-printer', title:'Printer screen · RECEPTION-BADGE', rows:[{ label:'Status', value:'Ready' }] },
+      ],
+      actions:[
+        { id:'card-spooler', text:'Restart the Print Spooler', feedback:'The jobs say Printed. The queue did its part.' },
+        { id:'card-driver', text:'Reinstall the driver', feedback:'A driver fault garbles a badge. It does not leave it blank.' },
+        { id:'card-scratch', text:'Have her do the scratch test and turn the roll over', feedback:'Ines: “Scratching the top leaves no mark, but the underside turns dark. I turned the roll over and kept my fingers off the print head.”' },
+        { id:'card-head', text:'Ask the vendor for a new print head', feedback:'The roll was changed this morning. Start with what changed.' },
+        { id:'card-element', text:'Have her clean the heating element', feedback:'A dirty head leaves a stripe, not a blank badge.' },
+        { id:'card-box', text:'Have her open a new box of rolls', feedback:'The roll is fine. It is facing the wrong way.' },
+      ],
+      comments:true, resolutionCode:{ required:true },
+      notes:{ parts:['reported', 'tried', 'result'], nextAction:true, jargon:['spooler', 'queue', 'thermal','driver', 'RECEPTION-BADGE', 'KB-0138', 'Tier 1', 'Tier 2', 'P4', 'SLA'] },
+      feedback:[
+        hdIts03Triage('Hardware', 'Printer', 'RECEPTION-BADGE', 'P4'),
+        { area:'Investigation', checks:[{ chat:['changed'], missing:'Ask what changed today.' }, { kb:'KB-0138', missing:'Search the KB for "badge printer" and open KB-0138.' }], good:'You asked what changed.', fix:'Read the queue, ask what changed, and open KB-0138.' },
+        { area:'Diagnosis', checks:[{ action:'card-scratch', missing:'The jobs say Printed and the roll is new: check which side of the paper reacts to heat.' }], good:'The roll, not the queue or the print head.', fix:'These printers use heat, so a new roll loaded upside down prints blank (KB-0138).' },
+        { area:'Action', checks:[{ action:'card-scratch', missing:'Have her do the scratch test and turn the roll over.' }, { confirmed:'test', missing:'Ask Ines to print a test badge and confirm it.' }], good:'Scratch test, roll turned, and tested.', fix:'Guide the scratch test, have her turn the roll over, then print a test badge.' },
+        hdIts02Docs('Hi Ines, the badge printer is printing again. The new roll was in upside down. This printer uses heat, not ink, and only one side of the paper reacts to it. Next time, scratch the roll with a fingernail first: the side that marks dark faces the print head. Nothing else is needed from you. – Riley, Northstar Service Desk'),
       ],
     } }),
   // Module 5 (key its-03) Practice It. Lab 5.14 (coach hd-m03, HD_COACHED_SETS
@@ -5224,6 +5523,66 @@ const HD_TICKET_TEMPLATES = [
     console: { now:'2026-08-31T07:46:00Z', matrix:{ impact:'3', urgency:'2' }, link:true, comments:true,
       notes:{ parts:['reported', 'tried', 'result'], nextAction:true, jargon:['NS-VPNGW01', 'certificate', 'gateway', 'split tunneling', 'split tunnelling', 'Network Operations', 'major incident', 'parent ticket', 'Tier 1', 'P1', 'SLA'] } } }),
 ];
+
+// Module 4, parts=2 (added 2026-12-28): 4-C and 4-D get a cause of their own,
+// with the same ID, person, device and place in the set. Without parts=2 both
+// open exactly as their templates above say.
+const HD_ITS02_4C = HD_TICKET_TEMPLATES.find(template => template.id === 'HD-2171');
+const HD_ITS02_4D = HD_TICKET_TEMPLATES.find(template => template.id === 'HD-2172');
+// Four colleagues still working, nine hung at the same minute.
+const HD_ITS02_SESSIONS = ['ana.torres', 'dev.mehta', 'lena.fischer', 'kofi.mensah', 'rosa.diaz', 'tom.becker', 'aiko.sato', 'ben.carter', 'nadia.rahman', 'li.wei', 'sara.lopez', 'jon.park', 'mia.novak']
+  .map((user, index) => ({ id:`claims-${user.split('.')[0]}`, user, ...(index < 9 ? { state:'Disconnected – hung', since:'1:42 PM' } : { state:'Active', hours:index - 7 }) }));
+const HD_ITS02_OVERRIDES = {
+  'HD-2171':{ shortDescription:'Badge printer won’t print, guest waiting',
+    description:'Phone call from the front desk: "I’ve sent two visitor badges and nothing comes out. Two different visitors are standing here." Desk NS-WS-0101, printer RECEPTION-BADGE.',
+    expectedResolution:'Reported: reception badge printer prints nothing; two visitors waiting. Tried: printer shows Ready with cards loaded; RECEPTION-BADGE was Paused with two good jobs; confirmed both are needed; resumed the queue. Result: both badges printed; Ines confirmed.',
+    console:{ ...HD_ITS02_4C.console, arrivals:[],
+      // The model customer note says "print queue", so it is not jargon here.
+      notes:{ ...HD_ITS02_4C.console.notes, jargon:HD_ITS02_4C.console.notes.jargon.filter(word => word !== 'queue') },
+      caller:{ name:'Ines Calder', style:'phone', questions:[
+        { id:'connect', text:'May I connect to your computer?', reply:'Yes, go ahead.' },
+        { id:'paper', text:'Does the printer itself show ready, with cards loaded?', reply:'Its little screen says Ready, and there are cards in it.' },
+        { id:'both', text:'Do you still need both badges?', reply:'Yes, they’re for two different visitors.' },
+        { id:'confirm', text:'Did both badges come out?', reply:'No, not both of them.', replyWhen:[{ when:{ machine:{ computer:'NS-WS-0101', path:['printQueues', 'RECEPTION-BADGE', 'printed', '1', 'document'], value:'Visitor badge' } }, reply:'Yes, both came out. Thank you!' }] },
+      ] },
+      machines:{ 'NS-WS-0101':{ ...HD_ITS02_4C.console.machines['NS-WS-0101'],
+        printQueues:{ 'RECEPTION-BADGE':{ ...HD_ITS02_4C.console.machines['NS-WS-0101'].printQueues['RECEPTION-BADGE'], offline:false, paused:true,
+          jobs:[31, 32].map(id => ({ id, document:'Visitor badge', pages:1, owner:'Ines Calder', status:'Spooling' })) } } } },
+      feedback:[
+        HD_ITS02_4C.console.feedback[0],
+        { area:'Investigation', checks:[{ chat:['connect'], missing:'Ask Ines "May I connect to your computer?" before you work on NS-WS-0101.' }, { chat:['paper'], missing:'Ask Ines whether the printer shows ready with cards loaded.' }], good:'You asked before connecting, and checked the printer itself.', fix:'Ask Ines before you connect, ask whether the printer shows ready, then open the queue and read its state.' },
+        { area:'Diagnosis', checks:[{ action:'printer-resume', missing:'Open the queue and read its state: it is Paused, and neither job shows an error.' }, { chat:['both'], missing:'Ask Ines whether both badges are still needed.' }], good:'A paused queue holding two good jobs.', fix:'The queue reads Paused and both jobs are good ones, for two visitors.' },
+        { area:'Action', checks:[{ action:'printer-resume', missing:'Untick Pause Printing in the queue’s Printer menu.' }, { not:{ action:'job-cancel' }, missing:'Both badges are wanted, so nothing here needs deleting.' }, { not:{ action:'spooler-stop' }, missing:'The queue is paused, not stuck. It would come back paused.' }, { confirmed:'confirm', missing:'Ask Ines whether both badges came out.' }], good:'You resumed the queue, and both badges printed.', fix:'Resume the queue and confirm both badges came out. Cancel nothing: both are wanted.' },
+        hdIts02Docs('Hi Ines, your badge printer is working again. Its print queue had been paused on your computer, so the badges were waiting. I restarted the queue and both came out. If it happens again, call us and we can clear it in a minute. – Riley, Northstar Service Desk'),
+      ],
+    } },
+  'HD-2172':{ shortDescription:'My virtual desktop is a black screen', createdAt:'2026-08-18T13:46:00Z',
+    description:'My work desktop is just black with a spinning circle. I have claims due at 5.',
+    expectedResolution:'Reported: Ana Torres sees a black screen on her virtual desktop; claims due at 5:00. Tried: KB-0072; VDI-POOL-CLAIMS shows 9 of 13 sessions hung since 1:42 PM; Ana says two teammates have the same. No session logged off. Result: a pool problem, not one user. Next action: Server & Identity checks the pool; Service Desk updates Ana by 2:45 PM.',
+    console:{ ...HD_ITS02_4D.console, now:'2026-08-18T13:48:00Z', resolutionCode:false,
+      priorityCoach:{ impact:'2', urgency:'2', line:'More than one person is stuck (Impact 2), with claims due at 5 (Urgency 2): P3. A problem across a pool goes to Server & Identity.' },
+      caller:{ name:'Ana Torres', style:'chat', questions:[
+        { id:'others', text:'Is anyone else on your team stuck on a black screen?', reply:'Yes, Dev and Lena just said the same.' },
+      ] },
+      vdi:{ tier2Line:'Restart pool is a Tier 2 action. That drops the four people who are still working.', restartCritical:'That drops the four people who are still working.',
+        pools:[{ name:'VDI-POOL-CLAIMS', logOffLine:'Nine sessions stopped at the same minute. One log-off won’t fix the pool, and she may lose unsaved work.', sessions:HD_ITS02_SESSIONS }] },
+      comments:{ timeCheck:{ time:HD_M03_TIME, promise:HD_M03_PROMISE, promiseLine:'A fix time is not yours to promise: Server & Identity sets it. Say when Ana will hear from you.', noTimeLine:'Tell Ana when she will hear from you.' } },
+      notes:{ parts:['reported', 'tried', 'result'], nextAction:true, jargon:['VDI', 'pool', 'VDI-POOL-CLAIMS', 'hung', 'host', 'KB-0072', 'Tier 1', 'Tier 2', 'P3', 'SLA'] },
+      feedback:[
+        { area:'Triage', checks:[{ priority:'P3', missing:'Set Impact 2 (a team is stuck) and Urgency 2. That makes the ticket P3.' }], good:'The priority is P3: more than one person is stuck.', fix:'Set Impact 2 (a team) and Urgency 2. The ticket is P3.' },
+        { area:'Investigation', checks:[{ kb:'KB-0072', missing:'Search the KB for "virtual desktop black screen" or "VDI" and open KB-0072.' }, { chat:['others'], missing:'Ask Ana whether anyone else on her team is stuck.' }, { action:'vdi-viewed', missing:'Open Virtual Desktops from the ticket and check every session in VDI-POOL-CLAIMS.' }], good:'You looked at the whole pool before acting.', fix:'Open KB-0072, look at every session in VDI-POOL-CLAIMS and ask Ana about her team.' },
+        { area:'Diagnosis', checks:[{ group:'Server & Identity', missing:'Nine of 13 sessions hung at the same minute: a pool problem, not Ana’s alone. Assign it to Server & Identity.' }], good:'A pool problem, not one user.', fix:'Nine of 13 sessions hung since 1:42 PM and teammates see the same: this is the pool.' },
+        { area:'Action', checks:[{ group:'Server & Identity', missing:'Assign the ticket to Server & Identity with the pool’s name, the time and the count.' }, { not:{ action:'vdi-logoff' }, missing:'Nine sessions stopped at the same minute. One log-off won’t fix the pool, and she may lose unsaved work.' }, { not:{ action:'vdi-restart-refused' }, missing:'That drops the four people who are still working.' }], good:'You logged nobody off and handed the pool to Server & Identity.', fix:'Log nobody off (KB-0072). Set Impact 2 and assign the ticket to Server & Identity.' },
+        hdIts02Docs('Hi Ana, you’re not the only one. Several work desktops on your team stopped at the same time, so our server team is looking at it now. Please leave the window open and don’t sign out. I’ll message you by 2:45 with news, well before your 5:00 deadline. – Riley, Northstar Service Desk', [{ commentTime:true, missing:'Tell Ana when she will hear from you.' }], 'Reported / Tried / Result / Next action'),
+      ],
+    } },
+};
+HD_PRACTICE_SETS['its-02'].parts2 = {
+  users:HD_ITS02_USERS, computers:HD_ITS02_COMPUTERS, kbArticles:HD_ITS02_KB_ARTICLES, ticketOverrides:HD_ITS02_OVERRIDES,
+  tickets:HD_ITS02_NEW_PRACTICE, complete:HD_ITS02_NEW_PRACTICE,
+  // 4-D (HD-2172) ends with Server & Identity, not Resolved.
+  done:{ 'HD-2172':[{ group:'Server & Identity' }, { note:true }] },
+};
 
 // BEGIN Module 12 Prove It fixtures (only HD_PROVE_SHIFTS['its-12'] reads these;
 // no practice ticket, set or coach names anything in this block).
