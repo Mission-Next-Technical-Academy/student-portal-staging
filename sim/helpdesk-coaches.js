@@ -37,7 +37,9 @@
     'hd-m01': ['HD-2150'],
     // Module 4 (key its-02) Lab 4.11. Older attempts keep HD-2106 and HD-2112
     // on their sheet (portal/admin-sheets/hdesk.js).
-    'hd-m02': ['HD-2134'],
+    // With parts=2 Part B's HD-2300 is sent too. Parts C and D have no ticket:
+    // they go as work.parts.
+    'hd-m02': typeof HD_PARTS === 'undefined' || !HD_PARTS.on ? ['HD-2134'] : ['HD-2134', 'HD-2300'],
     'hd-m02-server': ['HD-2173'],
     // Module 5 (key its-03) Lab 5.14. Older attempts keep HD-2109 on their
     // sheet (portal/admin-sheets/hdesk.js).
@@ -87,6 +89,8 @@
       ...(investigation ? { investigation } : {}),
       ...(vm ? { vm } : {}),
       ...queue,
+      // Finished parts that have no ticket, one letter each (hdFinishPart).
+      ...(!HD_VM_COACHES.includes(coach && coach.id) && Array.isArray(hdState.labParts) && hdState.labParts.length ? { parts: hdState.labParts.slice(0, 8) } : {}),
       selectedTicketId: hdState.selectedTicketId || '',
       tickets: tickets.map((ticket) => ({
         id: ticket.id,
@@ -389,7 +393,7 @@
     try { if (stale(localStorage.getItem('mnt.coach.resume'))) localStorage.removeItem('mnt.coach.resume'); } catch { /* storage blocked */ }
     try { if (stale(sessionStorage.getItem('mnt.coach.state'))) sessionStorage.removeItem('mnt.coach.state'); } catch { /* storage blocked */ }
   }
-  hd2ForgetStale('hd-m02', 'its-02-guided');
+  hd2ForgetStale('hd-m02', ['its-02-guided', 'its-02-guided-abcd']);
   hd2ForgetStale('hd-m02-server', 'its-02-server');
 
   // Module 4 parts=2 (2026-12-28): Windows Setup in Lab 4.9, a feature update
@@ -672,16 +676,83 @@
 
   /* ------------------------------------------------------- Lab 4.11 ------ */
   const HD2_ID = 'HD-2134';
+  // With parts=2 (HD2_PARTS above): Part B on HD-2300, then Parts C and D on
+  // the Training Bench, spliced in before Finish.
+  const HD2B_ID = 'HD-2300';
+  const hd2bStep = (route, target, title, instruction, why, success, waitLabel, check) => ({ route, target, title: `Part B: ${title}`, instruction, body: `Why: ${why}. Success looks like: ${success}.`, waitLabel: `Next Step: ${waitLabel}`, check });
+  const hd2bRule = (rule) => hd2Rule(HD2B_ID, rule);
+  const HD2B_STEPS = !HD2_PARTS ? [] : [
+    hd2bStep('#/helpdesk/tickets', 'select[data-hd-field="category"], [data-hd-machines]', 'Set the Ticket’s Fields',
+      'Open <strong>Delphine Marchetti’s</strong> ticket. Set <strong>Category</strong> Hardware › Monitor, <strong>CI</strong> NS-MN-0212, <strong>Impact</strong> 3 and <strong>Urgency</strong> 2. Assign it to yourself.',
+      'One user, and she can still work on one screen', 'P4, assigned to you', 'Triaged and Assigned',
+      () => { const t = hd2Ticket(HD2B_ID); return hd2Triaged(HD2B_ID, 'Hardware', 'Monitor', 'NS-MN-0212', 'P4') && Boolean(t) && t.assignedTechnician === 'Riley Morgan'; }),
+    hd2bStep('#/helpdesk/ticket', '.hd-kb-search', 'Read Both Articles',
+      'Open <strong>KB-0130</strong> and <strong>KB-0136</strong>.',
+      'KB-0130 says what a desk visit may include. KB-0136 lists the hazards to look for at a desk', 'both articles opened', 'Articles Opened',
+      () => hd2bRule({ kb: 'KB-0130' }) && hd2bRule({ kb: 'KB-0136' })),
+    hd2bStep('#/helpdesk/assets', '[data-hd-asset-row="NS-MN-0307"], [data-hd-asset-record], .hd-team-messages', 'Assign the Loaner',
+      'Find a loaner monitor in stock and assign <strong>NS-MN-0307</strong> to Delphine. Send the cracked monitor’s replacement to Desktop Support with <strong>Message another team</strong> on the ticket.',
+      'Tier 1 carries and plugs in a loaner. Repairs and replacements are Desktop Support’s (KB-0071)', 'the loaner shows her name. Desktop Support has the task', 'Loaner Assigned, Task Sent',
+      () => hd2bRule({ asset: { id: 'NS-MN-0307', assignedTo: 'Delphine Marchetti' } }) && hd2bRule({ teamMessage: 'replace' })),
+    hd2bStep('#/helpdesk/ticket', '.hd-call', 'Carry the Box',
+      'Read the box label: 14 lb. Choose how to carry it.',
+      'Check the weight before you lift. A light load still goes close to your body, with your knees bent', 'you chose “Both hands, close to my body, knees bent”', 'Box Carried',
+      () => hd2bRule({ stage: 'carry' })),
+    hd2bStep('#/helpdesk/ticket', '.hd-call', 'The Old Printer',
+      'At her desk, Delphine asks: “Can you take that old printer away too?” Its label says 48 lb. Choose your answer.',
+      'A heavy or awkward load is not lifted alone', 'you chose “Not by myself. I’ll ask Facilities to collect it with a cart.”', 'Printer Answered',
+      () => hd2bRule({ stage: 'printer' })),
+    hd2bStep('#/helpdesk/ticket', '.hd-call', 'Under the Desk',
+      'Look under the desk. Two power strips are plugged into each other, and a space heater runs from the second one. Choose what to do.',
+      'Chained power strips are a fire risk, and a heater makes it worse. It is not your desk to rewire, but it is yours to report', 'you asked Delphine to switch the heater off and unplug it, and you reported the strips to Facilities', 'Hazard Reported',
+      () => hd2bRule({ stage: 'strips' })),
+    hd2bStep('#/helpdesk/ticket', '.hd-call', 'The Two-Prong Adapter',
+      'The monitor’s three-prong cord does not reach the wall outlet. Delphine offers a two-prong adapter. Choose.',
+      'The third pin is the ground. An adapter that skips it removes the safe path for a fault', 'you refused the adapter and used the longer grounded cord from the loaner’s box', 'Grounded Cord Used',
+      () => hd2bRule({ stage: 'adapter' })),
+    // From the ticket: the dock screen alone would show the last computer opened.
+    hd2bStep('#/helpdesk/ticket', '[data-hd-cable-connect], [data-hd-projection], [data-hd-displays], [data-hd-machines]', 'Connect the Loaner',
+      'Open <strong>NS-WS-0466</strong> from the ticket, then <strong>Dock &amp; displays</strong>. Connect the video cable. Press <strong>Win + P › Extend</strong>, then click <strong>Detect</strong> in Settings › Display.',
+      'The same order as Lesson 4.3', 'two screens, side by side', 'Two Screens',
+      () => { const m = hd2Machine('NS-WS-0466'); return Boolean(m && m.dock && m.dock.docked) && m.projection === 'Extend' && m.detected === true; }),
+    hd2bStep('#/helpdesk/ticket', '.hd-call', 'Tidy the Cables',
+      'Tie the cables and run them behind the desk.',
+      'A cable across the walkway is a trip hazard', 'no cable crosses the walkway', 'Cables Tied',
+      () => hd2bRule({ stage: 'cables' })),
+    hd2bStep('#/helpdesk/ticket', '.hd-actions', 'Box the Cracked Monitor',
+      'Unplug the cracked monitor, box it, label the box with NS-MN-0212 and the ticket number, and put it on the cart.',
+      'A damaged part is stored and labeled, so nobody plugs it in again and Desktop Support knows what it is', 'the boxed monitor is on the cart for Desktop Support', 'Monitor Boxed',
+      () => hd2bRule({ action: 'box-monitor' })),
+    hd2bStep('#/helpdesk/ticket', '.hd-call', 'Let Delphine Confirm',
+      'Ask Delphine to open her two spreadsheets, one on each screen.',
+      'The user confirms the fix, not you', 'she says both screens work', 'Delphine Confirms',
+      () => hd2bRule({ stage: 'confirm' })),
+    hd2bStep('#/helpdesk/ticket', '#hd-note-input, .hd-comments, #hd-resolution-code', 'Resolve It',
+      'Write the work note and the customer note, set the resolution code to <strong>Solution provided</strong>, then resolve.',
+      'The next technician reads what was done, and what is still open with other teams', 'the checker finds the loaner’s tag, the Facilities report and the Desktop Support task in the note', 'Resolved',
+      () => hd2bRule({ note: true }) && hd2bRule({ notePattern: 'NS-MN-0307' }) && hd2bRule({ notePattern: 'facilities' }) && hd2bRule({ notePattern: 'desktop support' }) && hd2bRule({ notePattern: 'next action' })
+        && hd2bRule({ comment: true }) && hd2bRule({ code: 'Solution provided' }) && hd2bRule({ status: 'Resolved' })),
+  ];
+  // Parts C and D: one coach step per bench step, from the same data.
+  const HD2_BENCH_STEPS = !HD2_PARTS || typeof HD_BENCH === 'undefined' ? [] : HD_BENCH.parts.flatMap((part) => part.steps.map((step) => ({
+    route: '#/helpdesk/training-bench', target: '[data-hd-bench-next], [data-hd-bench-step]',
+    title: `Part ${part.letter}: ${step.title}`,
+    instruction: step.do,
+    body: `Why: ${step.why}. Success looks like: ${step.success}.`,
+    waitLabel: `Next Step: ${step.title}`,
+    check: () => typeof hdBenchStepDone === 'function' && hdBenchStepDone(step.id),
+  })));
   MODULE_COACHES.push({
     id: 'hd-m02', module: 4, name: 'Guided Lab: printers and peripherals', role: 'Tier 1 Help Desk Technician',
     summary: 'Priya Shah in HR can’t print. Check her print queue, clear a stuck job in the right order, put the printer back online and test it. Then add a new label printer by its address, fix a webcam with a driver rollback and set up two monitors on a dock. Feedback only, no score.',
     completionToken: 'hd-m02', home: '#/helpdesk/tickets',
     resetState: () => {
-      if (typeof hdUseTicketSet === 'function') hdUseTicketSet('its-02-guided');
+      if (typeof hdUseTicketSet === 'function') hdUseTicketSet(HD2_PARTS ? 'its-02-guided-abcd' : 'its-02-guided');
       if (typeof hdState !== 'undefined' && hdState) hdState.selectedTicketId = null;
     },
     allow: ['#/helpdesk/dashboard', '#/helpdesk/tickets', '#/helpdesk/ticket', '#/helpdesk/windows', '#/helpdesk/powershell', '#/helpdesk/print-queue', '#/helpdesk/printer-properties',
-      '#/helpdesk/settings-printers', '#/helpdesk/device-manager', '#/helpdesk/camera', '#/helpdesk/dock', '#/helpdesk/settings-network', '#/helpdesk/knowledge-base', '#/helpdesk/event-viewer'],
+      '#/helpdesk/settings-printers', '#/helpdesk/device-manager', '#/helpdesk/camera', '#/helpdesk/dock', '#/helpdesk/settings-network', '#/helpdesk/knowledge-base', '#/helpdesk/event-viewer',
+      ...(HD2_PARTS ? ['#/helpdesk/assets', '#/helpdesk/training-bench'] : [])],
     steps: [
       {
         route: '#/helpdesk/ticket', target: 'select[data-hd-field="category"], select[data-hd-field="impact"], [data-hd-machines]',
@@ -794,6 +865,17 @@
       },
     ],
   });
+  // With parts=2 the lab goes on: Part B, then Parts C and D, before Finish.
+  if (HD2_PARTS) {
+    const coach = MODULE_COACHES.find((item) => item.id === 'hd-m02');
+    const finish = coach.steps.pop();
+    finish.instruction = 'All four parts done. Press <strong>Finish</strong> to send your work to your course page.';
+    finish.body = 'Both tickets and both bench parts count once your course page confirms it saved them. There is no score.';
+    // Two tickets in the queue now: the student picks Priya’s from the list.
+    coach.steps[0].route = '#/helpdesk/tickets';
+    coach.steps = [...coach.steps, ...HD2B_STEPS, ...HD2_BENCH_STEPS, finish];
+    coach.summary += ' Then carry a loaner monitor to a desk, and practice on the Training Bench: a PC and a laptop upgrade, and three printers.';
+  }
 
   /* ---------------------------------------------------------- hd-m03 ---- */
   /* Module 5 (key its-03) Lab 5.14, the slow-computer sequence and system

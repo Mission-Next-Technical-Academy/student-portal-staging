@@ -858,7 +858,7 @@ const HD_M03_COMPUTERS = [
   hdIts03Computer('NS-WS-0463', 'Dr. Siobhan Kerrigan', '10.20.50.163', 'Executive Office'),
 ];
 const hdM03Article = (id, title, category, keywords, summary) => ({ id, title, category, updated:'2026-12-28', audience:'Service Desk', practiceOnly:true, keywords, summary });
-const HD_M03_KB_DESK_VISIT = hdM03Article('KB-0130', 'Desk visits and loaner peripherals', 'Hardware', 'desk visit · loaner keyboard · loaner mouse · headset · office visit', '1. The Service Desk may carry a loaner keyboard, mouse or headset to a desk and plug it in. Nothing more: Tier 1 does not open a case, repair a device or change anything inside a PC (KB-0071). 2. Before you go, read the Visit Details on the ticket and match that floor’s dress standard. The Service Desk is business casual. A floor with visitors or board members may be formal. 3. Be there at the agreed time. If you will be late, post a customer note before that time with a new one. 4. Put your phone on silent before you arrive. 5. At the desk, ask the customer to close or put away what they want to before you start. Don’t read screens, papers or printouts. Look away when a password is typed. 6. Plug in the loaner and test it with the customer. If the loaner works and theirs doesn’t, the fault is their device. 7. Lay out the options: Desktop Support arranges a repair and gives the time; a standard replacement comes from Service Desk stock; a non-standard model is a request and needs approval. The customer chooses. 8. Post a customer note: what you did, what happens next and when. Set a Follow-up and check in when it comes. 9. What you saw at the desk stays there.');
+const HD_M03_KB_DESK_VISIT = hdM03Article('KB-0130', 'Desk visits and loaner peripherals', 'Hardware', 'desk visit · loaner keyboard · loaner mouse · loaner monitor · headset · office visit', '1. The Service Desk may carry a loaner keyboard, mouse, headset or monitor to a desk and plug it in. Nothing more: Tier 1 does not open a case, repair a device or change anything inside a PC (KB-0071). 2. Before you go, read the Visit Details on the ticket and match that floor’s dress standard. The Service Desk is business casual. A floor with visitors or board members may be formal. 3. Be there at the agreed time. If you will be late, post a customer note before that time with a new one. 4. Put your phone on silent before you arrive. 5. At the desk, ask the customer to close or put away what they want to before you start. Don’t read screens, papers or printouts. Look away when a password is typed. 6. Plug in the loaner and test it with the customer. If the loaner works and theirs doesn’t, the fault is their device. 7. Lay out the options: Desktop Support arranges a repair and gives the time; a standard replacement comes from Service Desk stock; a non-standard model is a request and needs approval. The customer chooses. 8. Post a customer note: what you did, what happens next and when. Set a Follow-up and check in when it comes. 9. What you saw at the desk stays there.');
 const HD_M03_VISIT_EXTRA = { users:HD_M03_USERS, computers:HD_M03_COMPUTERS, kbArticles:[HD_M03_KB_DESK_VISIT] };
 const HD_M03_PRACTICE_EXTRA = {
   users:[
@@ -871,10 +871,26 @@ const HD_M03_PRACTICE_EXTRA = {
     hdM03Article('KB-0132', 'A lost or forgotten laptop charger', 'Hardware', 'charger · power adapter · lost charger · loaner charger', '1. Confirm who is asking before you hand anything over (KB-0071). In person: the photo on their badge matches their directory photo, and they confirm their employee ID. By phone or email: the callback in KB-0024. 2. Loaner chargers are in Service Desk stock. Lend one for up to 5 business days and write the loan and its return date on the ticket. 3. A replacement is a request: open “Laptop charger replacement” from the ticket. The user’s manager approves the cost. It arrives about 3 business days after approval. Never promise a date before it is approved. 4. The request asks how many chargers were replaced in the last 12 months. Enter the number. Don’t add a comment about the person. 5. Tell the user both parts: the loaner and its return date, and the request and what it is waiting for.'),
   ],
 };
+// Module 4 (key its-02), added 2026-12-28: what Guided Lab Part B (HD-2300,
+// with parts=2) adds to a shift: the person, their desk PC, the two monitor
+// records and the two articles.
+const HD_M04_GUIDED_EXTRA = {
+  users:[{ id:'u-1137', employeeId:'E-71137', phone:'ext. 4657', name:'Delphine Marchetti', username:'dmarchetti', email:'delphine.marchetti@northstar.example', department:'Operations', title:'Purchasing Analyst', ou:'OU=Operations,OU=Users,DC=northstar,DC=example', enabled:true, locked:false, passwordAge:26, groups:['GG-Operations-Users'], manager:'Caleb Wright', mfa:'Registered' }],
+  computers:[hdIts03Computer('NS-WS-0466', 'Delphine Marchetti', '10.20.30.166', 'Operations')],
+  kbArticles:[
+    HD_M03_KB_DESK_VISIT,
+    hdM03Article('KB-0136', 'Hazards to look for at a desk', 'Hardware', 'desk visit · power strip · safety · lifting · adapter', '1. Lifting: read the weight first. Carry with both hands, close to your body, knees bent. Anything over 40 lb (Northstar’s one-person limit), or awkward to hold, goes on a cart with a second person, or Facilities collects it. 2. Power: one power strip to one wall outlet. Strips plugged into each other, and heaters on a strip, are reported to Facilities. Ask the user to switch off and unplug a heater. Do not rewire a desk yourself. 3. Grounding: never use a two-prong adapter on a three-prong plug. Use a longer grounded cord. 4. Cables: tie them and keep them off walkways. 5. Damaged equipment: unplug it, box it, label it with its asset tag and the ticket number, and hand it to Desktop Support. 6. A fire that is more than small: leave and raise the alarm.'),
+  ],
+  assets:[
+    { tag:'NS-MN-0212', type:'Monitor', model:'24-inch monitor', assignedTo:'Delphine Marchetti', location:'Desk 2F-09', status:'In use', note:'Cracked in the weekend desk move.' },
+    { tag:'NS-MN-0307', type:'Monitor', model:'24-inch loaner monitor', assignedTo:'', location:'Service Desk stock', status:'In stock', note:'Box label: 14 lb.' },
+  ],
+  locations:['Desk 2F-09', 'Service Desk stock'],
+};
 // Tickets added after the older shifts: left out of a shift's ticket shuffle
 // unless its set lists them, so older shifts keep their order and times.
 const HD_LATE_TICKETS = ['HD-2256', ...HD_ITS03_NEW_PRACTICE, 'HD-2276', 'HD-2277', 'HD-2278', 'HD-2279', 'HD-2280', 'HD-2282',
-  'HD-2288', 'HD-2289', 'HD-2290',
+  'HD-2288', 'HD-2289', 'HD-2290', 'HD-2300',
   // Module 4's 4-E to 4-J (HD_ITS02_NEW_PRACTICE, declared further down).
   'HD-2301', 'HD-2302', 'HD-2303', 'HD-2304', 'HD-2305', 'HD-2306'];
 
@@ -992,6 +1008,9 @@ const HD_COACHED_SETS = {
   // Module 4: Lab 4.11 (coach hd-m02) on Wednesday 09:15, and the virtual
   // desktop ticket that ends Lab 4.10 (coach hd-m02-server).
   'its-02-guided': { title:'Lab 4.11 · Guided Lab: printers and peripherals', tickets:['HD-2134'], now:'2026-08-19T09:15:00Z' },
+  // With parts=2: Part A, then the loaner monitor (HD-2300). Parts C and D
+  // have no ticket: they run on the Training Bench (HD_BENCH).
+  'its-02-guided-abcd': { title:'Lab 4.11 · Guided Lab: printers and peripherals', tickets:['HD-2134', 'HD-2300'], now:'2026-08-19T09:15:00Z', ...HD_M04_GUIDED_EXTRA },
   'its-02-server': { title:'Lab 4.10 · Guided Lab: snapshot, server and a virtual desktop', tickets:['HD-2173'], now:'2026-08-20T10:30:00Z' },
   // Module 5: Lab 5.14 (coach hd-m03) on Wednesday 10:30.
   'its-03-guided': { title:'Lab 5.14 · Guided Lab: the slow-computer sequence and system repair', tickets:['HD-2180'], now:'2026-08-19T10:30:00Z', hideEventsFrom:['NS-LT-0081'] },
@@ -1035,6 +1054,252 @@ const HD_COACHED_SETS = {
 // VM labs (ui/helpdesk.js "VM screen"): the simulated host, its install
 // images and the coaches that turn the VM Manager on. The VMs themselves are
 // the student's own, never listed here.
+/* The Training Bench (Module 4, Guided Lab Parts C and D; added 2026-12-28).
+ * Runs only while the set in `set` is loaded. Each part has a letter (saved in
+ * result.work.parts when finished) and steps in order. A step is done when
+ * every control without `stop` has been used.
+ *   control { id, text, after?:[ids in this step], notYet?, stop? }
+ *     after: refused with notYet until those are done. stop: a wrong pick,
+ *     which shows that line, is kept, and is never scored.
+ *   panel { title, note?, rows:[{ label, value, by?:'<control id>', then? }] }
+ *     a row reads `then` once `by` is done.
+ *   count { label, prefix, of }   "label: n of of" for controls id prefix n */
+const hdBenchControl = (id, text, extra) => ({ id, text, ...(extra || {}) });
+const hdBenchPick = (id, text, stop) => ({ id, text, stop });
+const HD_BENCH = {
+  set:'its-02-guided-abcd',
+  // Part B's ticket: once it is resolved the bench is in the menu.
+  ticket:'HD-2300',
+  parts:[
+    { letter:'C', title:'Part C: Training Bench', tools:['Wrist strap', 'ESD mat', 'Antistatic bags', 'Thermal paste', 'Cable ties', 'Goggles', 'Mask', 'Cleaning cloth'], intro:'This is a training bench in Desktop Support’s workroom. On tickets, work inside a computer goes to Desktop Support. Here you practice the safety steps and one small upgrade, on a PC nobody uses.',
+      card:'Training PC NS-WS-0465. Replace the 8 GB of memory with 16 GB. Add the NVMe drive and the network card. The power supply’s fan has failed: replace the supply. This PC needs 320 W and has a graphics card with one 8-pin power plug. Reseat the processor’s cooler with new paste. Training BIOS password: shown on this card in the simulator.',
+      finish:'On tickets, work inside a computer goes to Desktop Support.',
+      steps:[
+        { id:'C1', title:'Power Off', table:'NS-WS-0465, a training PC: a microATX board, one processor with 6 cores and 12 logical processors, one 8 GB DDR4 DIMM in slot A1, no M.2 drive, a graphics card, a 400 W power supply with a dead fan and a dusty front filter.',
+          tray:['2 × 8 GB DDR3 DIMM', '2 × 8 GB DDR4 DIMM', '2 × 8 GB DDR4 SODIMM', '2 × 8 GB DDR5 DIMM', '256 GB NVMe M.2 drive', 'PCIe x1 network card', '300 W power supply, no graphics plug', '550 W power supply, 80 PLUS Gold, modular, input switches by itself', '550 W power supply, older, slide switch set to 230 V'], do:'Shut the PC down, switch off the power supply and unplug the cord. Hold the power button for five seconds.', why:'Power comes off before anything is opened. Holding the button drains what is left', success:'The power light is off', controls:[
+          hdBenchControl('shut', 'Shut Down Windows'),
+          hdBenchControl('switch', 'Switch Off the Power Supply', { after:['shut'], notYet:'Shut the PC down first.' }),
+          hdBenchControl('unplug', 'Unplug the Power Cord', { after:['switch'], notYet:'Switch off the power supply first.' }),
+          hdBenchControl('hold', 'Hold the Power Button for Five Seconds', { after:['unplug'], notYet:'Unplug the cord first.' }),
+          hdBenchPick('open-early', 'Open the Side Panel', 'Power off and strap on first.'),
+        ] },
+        { id:'C2', title:'Strap On', do:'Put the PC on the ESD mat. Put on the strap and clip its cord to bare metal on the case.', why:'You and the PC stay at the same charge, so no spark jumps', success:'The strap shows “Connected”', controls:[
+          hdBenchControl('mat', 'Put the PC on the ESD Mat'),
+          hdBenchControl('strap', 'Put On the Wrist Strap'),
+          hdBenchControl('clip', 'Clip the Cord to Bare Metal on the Case', { after:['mat', 'strap'], notYet:'Put the PC on the mat and put on the strap first.' }),
+          hdBenchPick('release-early', 'Release the Old Memory Module', 'Power off and strap on first.'),
+        ] },
+        { id:'C3', title:'Old Memory Out', do:'Open the side panel. Release the old memory module, lift it by its edges and put it inside an antistatic bag.', why:'Fingers stay off the gold contacts. The outside of a bag can hold a charge', success:'The bagged module is in the parts tray', controls:[
+          hdBenchControl('open', 'Open the Side Panel'),
+          hdBenchControl('release', 'Release the Module and Lift It by Its Edges', { after:['open'], notYet:'Open the side panel first.' }),
+          hdBenchControl('bag', 'Put It Inside an Antistatic Bag', { after:['release'], notYet:'Release the module first.' }),
+          hdBenchPick('on-bag', 'Lay It on Top of an Antistatic Bag', 'Inside the bag. The outside can hold a charge.'),
+        ] },
+        { id:'C4', title:'New Memory In', do:'The board’s label says DDR4 and marks slots A2 and B2 “first”. Pick the right pair from four choices and seat them in A2 and B2.', why:'The generation and the size must match the board. A matched pair in the marked slots runs as dual channel', success:'Two DDR4 DIMMs click in. The DDR3, SODIMM and DDR5 choices each say why they do not fit',
+          panel:{ title:'Board Label', rows:[{ label:'Memory', value:'DDR4' }, { label:'Fill first', value:'Slots A2 and B2' }] }, controls:[
+          hdBenchPick('ddr3', 'Pick 2 × 8 GB DDR3 DIMM', 'The notch is in a different place.'),
+          hdBenchControl('ddr4', 'Pick 2 × 8 GB DDR4 DIMM'),
+          hdBenchPick('sodimm', 'Pick 2 × 8 GB DDR4 SODIMM', 'That is the laptop size.'),
+          hdBenchPick('ddr5', 'Pick 2 × 8 GB DDR5 DIMM', 'This board takes DDR4 only.'),
+          hdBenchControl('seat', 'Seat the Pair in Slots A2 and B2', { after:['ddr4'], notYet:'Pick the memory first.' }),
+        ] },
+        { id:'C5', title:'Drive and Network Card', do:'Fit the NVMe drive in the M.2 slot and fasten its screw. Fit the network card in a free PCIe slot and fasten its bracket.', why:'The M.2 slot on this board takes NVMe. A PCIe x1 card works in any PCIe slot', success:'Both parts are seated and screwed down', controls:[
+          hdBenchControl('nvme', 'Fit the NVMe Drive in the M.2 Slot'),
+          hdBenchControl('screw', 'Fasten the Drive’s Screw', { after:['nvme'], notYet:'Fit the drive first.' }),
+          hdBenchControl('nic', 'Fit the Network Card in a Free PCIe Slot'),
+          hdBenchControl('bracket', 'Fasten the Card’s Bracket', { after:['nic'], notYet:'Fit the card first.' }),
+        ] },
+        { id:'C6', title:'Power Supply', do:'Pick the power supply from three choices. Connect the 24-pin, the processor’s 8-pin and the graphics card’s 8-pin cables. Leave the spare cables in the box.', why:'Enough watts with room to spare, the right plugs, and an input that matches the wall. A power supply is replaced whole and never opened', success:'The 550 W modular supply is fitted with three cables connected', controls:[
+          hdBenchPick('psu-300', 'Pick 300 W, No Graphics Plug', 'Too few watts, and no plug for the graphics card.'),
+          hdBenchPick('psu-230', 'Pick 550 W, Older, Slide Switch at 230 V', 'This workroom’s wall power is 120 V. The wrong setting can destroy it.'),
+          hdBenchControl('psu', 'Pick 550 W, 80 PLUS Gold, Modular, Input Switches by Itself'),
+          hdBenchPick('open-psu', 'Open the Failed Supply to Fix Its Fan', 'Never. Its parts hold a dangerous charge. It is replaced whole.'),
+          hdBenchControl('atx', 'Connect the 24-Pin Cable', { after:['psu'], notYet:'Pick the power supply first.' }),
+          hdBenchControl('cpu', 'Connect the Processor’s 8-Pin Cable', { after:['psu'], notYet:'Pick the power supply first.' }),
+          hdBenchControl('gpu', 'Connect the Graphics Card’s 8-Pin Cable', { after:['psu'], notYet:'Pick the power supply first.' }),
+        ] },
+        { id:'C7', title:'Cooler and Paste', do:'Lift off the cooler. Wipe the old paste from the processor and the cooler. Add a pea-sized dot, mount the cooler and plug its fan into CPU_FAN.', why:'Paste is replaced every time a cooler comes off. Too much is as bad as none', success:'The cooler is mounted and the fan header is connected', controls:[
+          hdBenchControl('lift', 'Lift Off the Cooler'),
+          hdBenchControl('wipe', 'Wipe the Old Paste from the Processor and the Cooler', { after:['lift'], notYet:'Lift off the cooler first.' }),
+          hdBenchPick('too-much', 'Spread a Thick Layer of Paste', 'A pea-sized dot. More than that insulates.'),
+          hdBenchControl('dot', 'Add a Pea-Sized Dot of Paste', { after:['wipe'], notYet:'Wipe off the old paste first.' }),
+          hdBenchControl('mount', 'Mount the Cooler', { after:['dot'], notYet:'Add the new paste first.' }),
+          hdBenchControl('fan', 'Plug Its Fan into CPU_FAN', { after:['mount'], notYet:'Mount the cooler first.' }),
+        ] },
+        { id:'C8', title:'Close It Up', do:'Tie the cables clear of the fans and close the side panel.', why:'Loose cables block air and catch in fans', success:'No cable touches a fan', controls:[
+          hdBenchControl('tie', 'Tie the Cables Clear of the Fans'),
+          hdBenchControl('close', 'Close the Side Panel', { after:['tie'], notYet:'Tie the cables first.' }),
+        ] },
+        { id:'C9', title:'Clear the Filter', do:'Put on the goggles and the mask. Clear the dusty front filter.', why:'Dust goes for eyes and lungs', success:'The filter is clean', controls:[
+          hdBenchControl('goggles', 'Put On the Goggles'),
+          hdBenchControl('mask', 'Put On the Mask'),
+          hdBenchControl('filter', 'Clear the Front Filter', { after:['goggles', 'mask'], notYet:'Eyes and lungs first.' }),
+        ] },
+        { id:'C10', title:'Firmware Settings', do:'Plug in and switch on. Open the firmware settings with the bench card’s password. Set the NVMe drive first in the boot order, Secure Boot on, TPM on, virtualization support on and USB boot off. Read the fan speed and the processor’s temperature. Save and exit.', why:'These are the settings from Lesson 4.9. Each one is behind a ticket you will meet', success:'Settings saved. Fan about 1,100 rpm, processor about 38 °C',
+          panel:{ title:'Firmware Settings', note:'Training BIOS password: filled in by the simulator.', rows:[
+            { label:'Boot order', value:'USB drive first', by:'boot', then:'NVMe drive first' },
+            { label:'Secure Boot', value:'Off', by:'secure', then:'On' },
+            { label:'TPM', value:'Off', by:'tpm', then:'On' },
+            { label:'Virtualization support', value:'Off', by:'virt', then:'On' },
+            { label:'USB boot', value:'On', by:'usb', then:'Off' },
+            { label:'Fan speed', value:'Not read', by:'read', then:'About 1,100 rpm' },
+            { label:'Processor temperature', value:'Not read', by:'read', then:'About 38 °C' },
+          ] }, controls:[
+          hdBenchControl('plug', 'Plug In and Switch On'),
+          hdBenchControl('firmware', 'Open the Firmware Settings', { after:['plug'], notYet:'Plug in and switch on first.' }),
+          hdBenchControl('boot', 'Set the NVMe Drive First', { after:['firmware'], notYet:'Open the firmware settings first.' }),
+          hdBenchControl('secure', 'Turn Secure Boot On', { after:['firmware'], notYet:'Open the firmware settings first.' }),
+          hdBenchControl('tpm', 'Turn TPM On', { after:['firmware'], notYet:'Open the firmware settings first.' }),
+          hdBenchControl('virt', 'Turn Virtualization Support On', { after:['firmware'], notYet:'Open the firmware settings first.' }),
+          hdBenchControl('usb', 'Turn USB Boot Off', { after:['firmware'], notYet:'Open the firmware settings first.' }),
+          hdBenchControl('read', 'Read the Fan Speed and Temperature', { after:['firmware'], notYet:'Open the firmware settings first.' }),
+          hdBenchControl('save', 'Save and Exit', { after:['boot', 'secure', 'tpm', 'virt', 'usb', 'read'], notYet:'Make every setting and read the fan and temperature first.' }),
+        ] },
+        { id:'C11', title:'Check in Windows', do:'Start Windows. Open Device Manager, then Task Manager › Performance.', why:'A finished job is checked from inside Windows too', success:'No warning in Device Manager. 16 GB of memory, and “Virtualization: Enabled”', controls:[
+          hdBenchControl('start', 'Start Windows'),
+          hdBenchControl('devmgr', 'Open Device Manager', { after:['start'], notYet:'Start Windows first.' }),
+          hdBenchControl('taskmgr', 'Open Task Manager › Performance', { after:['start'], notYet:'Start Windows first.' }),
+        ] },
+        { id:'C12', title:'Laptop: Battery Off', table:'NS-LT-0465, a training laptop: a worn battery, one 8 GB DDR4 SODIMM and one free slot, an old M.2 SSD, no wireless card, a keyboard with three dead keys and a loose webcam cable.',
+          tray:['Three replacement batteries', 'DDR4 SODIMM', 'DDR4 DIMM', '512 GB M.2 SSD', 'Wireless card', 'Keyboard'], do:'Move to the training laptop, NS-LT-0465. Shut it down and unplug the charger. Keep the strap on. Remove the base cover, then disconnect the internal battery first.', why:'A laptop’s battery is always live. Unplugging the charger alone does not take the power off', success:'Battery disconnected', controls:[
+          hdBenchControl('shut', 'Shut Down the Laptop'),
+          hdBenchControl('charger', 'Unplug the Charger', { after:['shut'], notYet:'Shut the laptop down first.' }),
+          hdBenchControl('cover', 'Remove the Base Cover', { after:['charger'], notYet:'Unplug the charger first.' }),
+          hdBenchPick('part-early', 'Take Out the Memory', 'The charger is out. The battery is still live.'),
+          hdBenchControl('disconnect', 'Disconnect the Internal Battery', { after:['cover'], notYet:'Remove the base cover first.' }),
+        ] },
+        { id:'C13', title:'Battery and Memory', do:'Take out the worn battery. Pick the replacement from three choices, and leave it unconnected for now. Then press a DDR4 SODIMM into the free slot at an angle until its clips hold.', why:'The part number and voltage must match. Laptops take the small SODIMM', success:'The right battery is in place. The memory lies flat',
+          panel:{ title:'Worn Battery Label', rows:[{ label:'Part', value:'BT-31' }, { label:'Voltage', value:'11.4 V' }] }, controls:[
+          hdBenchControl('out', 'Take Out the Worn Battery'),
+          hdBenchPick('volts', 'Fit Battery BT-31, 7.6 V', 'The plug may fit. The voltage does not match.'),
+          hdBenchPick('model', 'Fit Battery BT-42, 11.4 V', 'That battery is made for another model.'),
+          hdBenchControl('battery', 'Fit Battery BT-31, 11.4 V', { after:['out'], notYet:'Take out the worn battery first.' }),
+          hdBenchPick('connect-early', 'Connect the New Battery Now', 'Battery last.'),
+          hdBenchPick('dimm', 'Add a DDR4 DIMM', 'That is the desktop size.'),
+          hdBenchControl('sodimm', 'Press In a DDR4 SODIMM at an Angle'),
+        ] },
+        { id:'C14', title:'New SSD', do:'Remove the old SSD’s one screw. Put the drive inside an antistatic bag, with a label. Fit the new M.2 SSD.', why:'The old drive still holds data, so it is labeled and handed over, never binned', success:'The new SSD is fastened. The old one is bagged and labeled', controls:[
+          hdBenchControl('unscrew', 'Remove the Old SSD’s Screw'),
+          hdBenchControl('bag', 'Bag the Old Drive and Label the Bag', { after:['unscrew'], notYet:'Remove the screw first.' }),
+          hdBenchPick('bin', 'Put the Old Drive in the Bin', 'It still holds someone’s files.'),
+          hdBenchControl('fit', 'Fit the New M.2 SSD', { after:['bag'], notYet:'Bag and label the old drive first.' }),
+        ] },
+        { id:'C15', title:'Wireless Card', do:'Fit the wireless card. Press the white lead on the post with the white triangle and the black lead on the post with the black triangle.', why:'The leads run up to the antenna in the lid. A loose lead means weak Wi-Fi with a working card', success:'Two clicks', controls:[
+          hdBenchControl('card', 'Fit the Wireless Card'),
+          hdBenchPick('swap', 'White Lead on the Black-Triangle Post', 'Match the color to its triangle.'),
+          hdBenchControl('white', 'White Lead on the White-Triangle Post', { after:['card'], notYet:'Fit the card first.' }),
+          hdBenchControl('black', 'Black Lead on the Black-Triangle Post', { after:['card'], notYet:'Fit the card first.' }),
+        ] },
+        { id:'C16', title:'New Keyboard', do:'Fit the new keyboard. Slide its ribbon cable in straight and close the latch.', why:'A crooked ribbon cable gives dead keys, not a dead keyboard', success:'The latch is closed', controls:[
+          hdBenchControl('keyboard', 'Fit the New Keyboard'),
+          hdBenchPick('slant', 'Slide the Ribbon Cable In at a Slant', 'Ten keys will be dead. Seat it straight, then latch it.'),
+          hdBenchControl('ribbon', 'Slide the Ribbon Cable In Straight', { after:['keyboard'], notYet:'Fit the keyboard first.' }),
+          hdBenchControl('latch', 'Close the Latch', { after:['ribbon'], notYet:'Slide the ribbon cable in first.' }),
+        ] },
+        { id:'C17', title:'Webcam Cable', do:'Unclip the screen’s frame. Reconnect the loose webcam and microphone cable. Clip the frame back.', why:'Both sit above the screen and often share one cable', success:'The cable is seated', controls:[
+          hdBenchControl('unclip', 'Unclip the Screen’s Frame'),
+          hdBenchControl('cable', 'Reconnect the Webcam and Microphone Cable', { after:['unclip'], notYet:'Unclip the frame first.' }),
+          hdBenchControl('clip', 'Clip the Frame Back', { after:['cable'], notYet:'Reconnect the cable first.' }),
+          hdBenchPick('battery-early', 'Reconnect the Battery', 'Battery last.'),
+        ] },
+        { id:'C18', title:'Battery Last, Then Test', do:'Reconnect the battery last and close the cover. Start the laptop. Test the keys, Wi-Fi signal, webcam, microphone and battery.', why:'Every part you touched is tested before the laptop goes back', success:'Five green checks. 16 GB of memory',
+          panel:{ title:'Laptop Checks', rows:[
+            { label:'Keys', value:'Not tested', by:'keys', then:'✓ Every key types' },
+            { label:'Wi-Fi signal', value:'Not tested', by:'wifi', then:'✓ Strong' },
+            { label:'Webcam', value:'Not tested', by:'webcam', then:'✓ Picture' },
+            { label:'Microphone', value:'Not tested', by:'mic', then:'✓ Level moves' },
+            { label:'Battery', value:'Not tested', by:'charge', then:'✓ Charging' },
+          ] }, controls:[
+          hdBenchControl('connect', 'Reconnect the Battery'),
+          hdBenchControl('cover', 'Close the Cover', { after:['connect'], notYet:'Reconnect the battery first.' }),
+          hdBenchControl('start', 'Start the Laptop', { after:['cover'], notYet:'Close the cover first.' }),
+          hdBenchControl('keys', 'Test the Keys', { after:['start'], notYet:'Start the laptop first.' }),
+          hdBenchControl('wifi', 'Check the Wi-Fi Signal', { after:['start'], notYet:'Start the laptop first.' }),
+          hdBenchControl('webcam', 'Test the Webcam', { after:['start'], notYet:'Start the laptop first.' }),
+          hdBenchControl('mic', 'Test the Microphone', { after:['start'], notYet:'Start the laptop first.' }),
+          hdBenchControl('charge', 'Check the Battery', { after:['start'], notYet:'Start the laptop first.' }),
+        ] },
+      ] },
+    { letter:'D', title:'Part D: Set Up and Look After a Printer', intro:'On tickets, Desktop Support or the print vendor sets up and repairs printers. Here you do each job once, so you know what they need from you.',
+      finish:'On tickets, Desktop Support or the print vendor sets up and repairs printers.',
+      steps:[
+        { id:'D1', title:'Choose a Spot', table:'Three training printers: a laser printer (toner at 4%, maintenance count reached, old firmware), an inkjet with one blocked nozzle and an impact printer with a worn ribbon.',
+          tray:['Toner cartridge', 'Maintenance kit', 'Ribbon', 'Three-part tractor-feed paper', 'A dry stack and a damp stack of paper', 'Training badge'], do:'Read three possible spots for the training laser printer: a sunny window shelf, a level table with space around it, and a closed cabinet. Pick one. Then remove all the packing tape.', why:'Heat, damp and blocked air cause jams and faults. One missed strip of tape does too', success:'The table. “Tape removed: 6 of 6”', count:{ label:'Tape removed', prefix:'tape', of:6 }, controls:[
+          hdBenchPick('window', 'A Sunny Window Shelf', 'Heat and sunlight cause jams and faults.'),
+          hdBenchControl('table', 'A Level Table with Space Around It'),
+          hdBenchPick('cabinet', 'A Closed Cabinet', 'Blocked air traps heat, and heat causes faults.'),
+          ...['Front Door', 'Rear Door', 'Output Tray', 'Paper Tray', 'Toner Cartridge', 'Side Panel'].map((place, index) =>
+            hdBenchControl(`tape${index + 1}`, `Remove Tape: ${place}`, { after:['table'], notYet:'Pick the spot first.' })),
+        ] },
+        { id:'D2', title:'Power and Network', do:'Plug the printer into the wall outlet, not the battery backup. Connect its network cable.', why:'A laser printer draws too much power for a battery backup. A shared printer goes on the network', success:'Power on. An address on the panel', controls:[
+          hdBenchPick('ups', 'Plug into the Battery Backup', 'Too much power. Use the wall outlet.'),
+          hdBenchControl('wall', 'Plug into the Wall Outlet'),
+          hdBenchControl('network', 'Connect the Network Cable'),
+        ] },
+        { id:'D3', title:'Update the Firmware', do:'Open the printer’s settings page. Read the firmware version, compare it with the maker’s current one, and install the update.', why:'Updates fix faults and security holes', success:'The version matches',
+          panel:{ title:'Printer Settings Page', rows:[
+            { label:'Installed firmware', value:'3.1.0', by:'update', then:'3.4.0' },
+            { label:'Maker’s current firmware', value:'Not checked', by:'compare', then:'3.4.0' },
+          ] }, controls:[
+          hdBenchControl('page', 'Open the Settings Page'),
+          hdBenchControl('compare', 'Compare with the Maker’s Current Version', { after:['page'], notYet:'Open the settings page first.' }),
+          hdBenchControl('update', 'Install the Update', { after:['compare'], notYet:'Compare the versions first.' }),
+        ] },
+        { id:'D4', title:'Secured Print', do:'Turn on Secured print and Badge sign-in. Send one secured job. Tap the training badge to release it. Find the job in the audit log.', why:'Private pages wait for their owner, and the log shows who printed', success:'One released job in the log',
+          panel:{ title:'Audit Log', rows:[{ label:'Released jobs', value:'Not opened', by:'log', then:'1: Training job, released by the training badge' }] }, controls:[
+          hdBenchControl('secured', 'Turn On Secured Print'),
+          hdBenchControl('badge', 'Turn On Badge Sign-In'),
+          hdBenchControl('send', 'Send a Secured Job', { after:['secured', 'badge'], notYet:'Turn on Secured print and Badge sign-in first.' }),
+          hdBenchControl('tap', 'Tap the Training Badge', { after:['send'], notYet:'Send the job first.' }),
+          hdBenchControl('log', 'Open the Audit Log', { after:['tap'], notYet:'Release the job first.' }),
+        ] },
+        { id:'D5', title:'Scanning', do:'Set up Scan to email and Scan to a shared folder. Scan one loose page from the feeder and one stapled page from the flatbed.', why:'Stapled pages jam the feeder', success:'One email, one file in the folder', controls:[
+          hdBenchControl('email', 'Set Up Scan to Email'),
+          hdBenchControl('folder', 'Set Up Scan to a Shared Folder'),
+          hdBenchControl('loose', 'Scan the Loose Page from the Feeder', { after:['email', 'folder'], notYet:'Set up both scan destinations first.' }),
+          hdBenchPick('staple', 'Scan the Stapled Page from the Feeder', 'Staples jam the feeder. Use the flatbed.'),
+          hdBenchControl('flatbed', 'Scan the Stapled Page from the Flatbed', { after:['email', 'folder'], notYet:'Set up both scan destinations first.' }),
+        ] },
+        { id:'D6', title:'Toner Low', do:'The panel says “Toner low”. Replace the toner. Then run Calibrate.', why:'Calibrating sets the density for the new cartridge', success:'A clean test page',
+          panel:{ title:'Printer Panel', rows:[{ label:'Message', value:'Toner low (4%)', by:'calibrate', then:'Ready' }] }, controls:[
+          hdBenchPick('refill', 'Fit a Refilled Cartridge', 'Use the maker’s cartridge.'),
+          hdBenchControl('toner', 'Fit the Maker’s New Cartridge'),
+          hdBenchPick('vacuum', 'Vacuum Spilled Toner with an Ordinary Vacuum', 'Toner is fine enough to pass through it. Use a damp cloth.'),
+          hdBenchControl('calibrate', 'Run Calibrate', { after:['toner'], notYet:'Replace the toner first.' }),
+        ] },
+        { id:'D7', title:'Perform Maintenance', do:'The panel says “Perform maintenance”. Switch off and let the fuser cool. Fit the maintenance kit’s fuser and rollers. Switch on and reset the maintenance count.', why:'A hot fuser burns. Without the reset, the message stays', success:'The message is gone',
+          panel:{ title:'Printer Panel', rows:[{ label:'Message', value:'Perform maintenance', by:'reset', then:'Ready' }] }, controls:[
+          hdBenchControl('off', 'Switch Off'),
+          hdBenchControl('cool', 'Wait for the Panel to Say Ready to Open', { after:['off'], notYet:'Switch off first.' }),
+          hdBenchControl('kit', 'Fit the Kit’s Fuser and Rollers', { after:['cool'], notYet:'Hot enough to burn. Wait for the panel to say Ready to open.' }),
+          hdBenchControl('on', 'Switch On', { after:['kit'], notYet:'Fit the maintenance kit first.' }),
+          hdBenchPick('no-reset', 'Finish Without Resetting the Count', 'The message will come back. Reset the count.'),
+          hdBenchControl('reset', 'Reset the Maintenance Count', { after:['on'], notYet:'Switch on first.' }),
+        ] },
+        { id:'D8', title:'Clear a Jam', do:'A page jams. Open the doors the panel shows. Pull the sheet out with both hands, the way paper travels. Then fan and reload the damp stack.', why:'Pulling the wrong way tears paper and breaks parts', success:'No torn piece left. The next page prints', controls:[
+          hdBenchControl('doors', 'Open the Doors the Panel Shows'),
+          hdBenchPick('yank', 'Pull the Sheet Backward with One Hand', 'Pulling the wrong way tears paper and breaks parts.'),
+          hdBenchControl('pull', 'Pull with Both Hands, the Way Paper Travels', { after:['doors'], notYet:'Open the doors first.' }),
+          hdBenchControl('fan', 'Fan and Reload the Damp Stack', { after:['pull'], notYet:'Pull the jammed sheet out first.' }),
+        ] },
+        { id:'D9', title:'Inkjet: Missing Lines', do:'At the inkjet: lines are missing from the test page. Run Clean printheads, print a test page, then align.', why:'A blocked nozzle leaves a gap', success:'A full test page',
+          panel:{ title:'Inkjet Test Page', rows:[{ label:'Result', value:'Lines missing', by:'test', then:'Full page' }] }, controls:[
+          hdBenchPick('refill-ink', 'Fit a Refilled Ink Cartridge', 'Use the maker’s cartridge.'),
+          hdBenchControl('clean', 'Clean Printheads'),
+          hdBenchControl('test', 'Print a Test Page', { after:['clean'], notYet:'Clean the printheads first.' }),
+          hdBenchControl('align', 'Align the Printheads', { after:['test'], notYet:'Print a test page first.' }),
+        ] },
+        { id:'D10', title:'Impact Printer: Faint Copies', do:'At the impact printer: the print is faint, and copy 3 of the form is blank. Let the head cool. Replace the ribbon, line up the tractor-feed holes and load three-part paper.', why:'Pins strike a ribbon. A worn ribbon prints faintly, and paper loaded crookedly jams', success:'All three copies are readable',
+          panel:{ title:'Test Form', rows:[{ label:'Copy 1', value:'Faint', by:'form', then:'Readable' }, { label:'Copy 3', value:'Blank', by:'form', then:'Readable' }] }, controls:[
+          hdBenchControl('cool', 'Let the Head Cool'),
+          hdBenchControl('ribbon', 'Replace the Ribbon', { after:['cool'], notYet:'Let the head cool first.' }),
+          hdBenchControl('holes', 'Line Up the Tractor-Feed Holes'),
+          hdBenchControl('paper', 'Load Three-Part Paper', { after:['holes'], notYet:'Line up the tractor-feed holes first.' }),
+          hdBenchControl('form', 'Print a Test Form', { after:['ribbon', 'paper'], notYet:'Replace the ribbon and load the paper first.' }),
+        ] },
+      ] },
+  ],
+};
 // targets: the settings each lab asks for, so the screen can name a setting
 // that is off (practice feedback, not a score).
 const HD_VM_LABS = {
@@ -2342,6 +2607,69 @@ const HD_TICKET_TEMPLATES = [
         { area:'Printers and peripherals', checks:[{ printerInstalled:{ computer:'NS-LT-0094', printer:'NS-HR-LABEL01' }, missing:'In Settings › Printers & scanners, add NS-HR-LABEL01 by address: Standard TCP/IP, 10.20.70.51.' }, { action:'driver-rollback', missing:'On NS-LT-0244, open Device Manager › Integrated Camera › Driver and click Roll Back Driver.' }, { action:'camera-checked', missing:'Open the Camera app on NS-LT-0244 to check that it shows video.' }, { action:'projection', missing:'Dock NS-LT-0244, then press Win + P › Extend.' }, { action:'display-detect', missing:'In Settings › Display, click Detect so the second monitor shows.' }], good:'You added the label printer by its address, rolled back the camera driver and set up both monitors.', fix:'Add NS-HR-LABEL01 by address, roll back the camera driver on NS-LT-0244, then dock it, press Win + P › Extend and click Detect.' },
         { area:'Documentation', checks:[{ note:true, missing:'Write a Reported / Tried / Result work note.' }, { comment:true, missing:'Write a customer note for Priya in plain words, with no internal terms.' }, { code:'Solution provided', missing:'Choose the resolution code Solution provided.' }], good:'A complete work note, a plain-words customer note and the right resolution code.', fix:'Write a Reported / Tried / Result note and a plain-words customer note, for example: "Hi Priya, you can print again. One very large file, the 612-page Benefits Guide, got stuck and blocked everything behind it. I cleared it with your OK, and your other three documents have printed. For the guide, try sending it a section at a time, and tell us if it sticks again. – Riley"' },
       ],
+    } }),
+  // Module 4 Guided Lab Part B (with parts=2): a loaner monitor, carried to the
+  // desk on Module 3's desk visit. Each safety choice is a visit stage.
+  hdTicket({ id:'HD-2300', ownSet:true, number:'INC0010591', requester:'Delphine Marchetti', department:'Operations', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-19T09:05:00Z', shortDescription:'One of my two monitors is cracked',
+    description:'One of my two monitors got cracked when the desks were moved this weekend. Half of it is black lines. I can get by on the other one, but my spreadsheets need both. Desk 2F-09.',
+    symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
+    expectedResolution:'Reported: one of two monitors (NS-MN-0212) cracked in the weekend desk move; black lines across half the panel. Tried: assigned loaner monitor NS-MN-0307 and carried it to desk 2F-09 (KB-0130). Found two chained power strips with a space heater on the second; Delphine unplugged the heater, and the strips are reported to Facilities (KB-0136). Refused a two-prong adapter and used the grounded cord from the loaner’s box. Connected the loaner, set Extend and ran Detect. Tied the cables behind the desk. Boxed and labeled NS-MN-0212 for Desktop Support. Result: both screens work; Delphine confirmed with her spreadsheets. Next action: Desktop Support replaces NS-MN-0212; Facilities checks the desk’s power and collects an old 48 lb printer.',
+    console: {
+      matrix:{}, classify:{ categories:HD_ITS02_CATEGORIES, cis:['NS-MN-0212', 'NS-MN-0307', 'NS-WS-0466'], preset:{ contactType:'Self-service' } },
+      priorityCoach:{ impact:'3', urgency:'2', line:'One person is affected (Impact 3). She can still work on one screen, but her spreadsheets need both (Urgency 2): P4.' },
+      kb:true, assets:true,
+      conversation:{ name:'Delphine Marchetti', style:'visit', stages:[
+        { id:'carry', after:{ teamMessage:'replace' }, prompt:'The box label reads 14 lb. Pick how you carry it.', choices:[
+          { id:'both', text:'Both hands, close to my body, knees bent', pass:true, line:'A light load still goes close to your body, with your knees bent.' },
+          { id:'one-hand', text:'By the stand, in one hand', line:'Two hands, and close to your body.' },
+        ] },
+        { id:'printer', messages:['Can you take that old printer away too?'], prompt:'The old printer’s label says 48 lb. Pick your answer.', choices:[
+          { id:'facilities', text:'Not by myself. I’ll ask Facilities to collect it with a cart.', pass:true, line:'A heavy or awkward load is not lifted alone.' },
+          { id:'carry-it', text:'Sure, I’ll carry it out.', line:'48 lb is over Northstar’s 40 lb one-person limit (KB-0136). Facilities brings a cart.' },
+        ] },
+        { id:'strips', prompt:'Under the desk, two power strips are plugged into each other, and a space heater runs from the second one. Pick what you do.', choices:[
+          { id:'report', text:'Ask Delphine to switch the heater off and unplug it, and report the strips to Facilities', pass:true, line:'It is not your desk to rewire, but it is yours to report.' },
+          { id:'rewire', text:'Unplug the strips and rewire them yourself', line:'Report it. Facilities fixes the desk’s power.' },
+        ] },
+        { id:'adapter', messages:['The monitor’s cord doesn’t reach the outlet. I have a two-prong adapter. Will that do?'], prompt:'The monitor’s cord is 6 feet, and the free wall outlet is 7 feet away. The loaner’s box holds a 10-foot grounded cord. Pick your answer.', choices:[
+          { id:'grounded', text:'No, thank you. I’ll use the longer grounded cord from the loaner’s box.', pass:true, line:'The third pin is the ground. An adapter that skips it removes the safe path for a fault.' },
+          { id:'two-prong', text:'Yes, that will do.', line:'That skips the ground. Use the grounded cord.' },
+        ] },
+        { id:'cables', after:{ all:[{ machine:{ computer:'NS-WS-0466', path:['projection'], value:'Extend' } }, { machine:{ computer:'NS-WS-0466', path:['detected'], value:true } }] }, prompt:'Both screens are on. Pick what you do with the cables.', choices:[
+          { id:'tie', text:'Tie the cables and run them behind the desk', pass:true, line:'No cable crosses the walkway.' },
+          { id:'leave', text:'Leave them across the walkway for now', line:'A cable across the walkway is a trip hazard.' },
+        ] },
+        { id:'confirm', after:{ action:'box-monitor' }, prompt:'Before you leave, pick what you say.', choices:[
+          { id:'open', text:'Could you open your two spreadsheets, one on each screen?', pass:true, reply:'Both screens work. Thank you!', line:'The user confirms the fix, not you.' },
+          { id:'assume', text:'It all looks fine to me, so I’ll close this.', line:'The user confirms the fix, not you.' },
+        ] },
+      ] },
+      arrivals:[
+        { id:'facilities', from:'Ben Ortiz', when:{ after:{ stage:'strips' } }, text:'I have your report for desk 2F-09. I’ll check the power there, and bring a cart for the old printer.' },
+      ],
+      actions:[
+        { id:'box-monitor', text:'Box and Label the Cracked Monitor', feedback:'The boxed monitor is on the cart for Desktop Support.', history:'Unplugged NS-MN-0212, boxed it, labeled it NS-MN-0212 · INC0010591 and put it on the cart.' },
+        { id:'fix-panel', text:'Offer to Fix the Cracked Panel', wrong:true, feedback:'Tier 1 repairs nothing. Desktop Support has the task.', history:'Offered to fix the cracked panel.' },
+      ],
+      teamMessages:[{ id:'replace', to:'Desktop Support (Tier 2)', from:'Desktop Support', text:'NS-MN-0212 at desk 2F-09 is cracked. I’m taking loaner NS-MN-0307 to Delphine Marchetti. Can you replace NS-MN-0212?', reply:'We have the task. Box and label the cracked monitor, and put it on the cart for us.' }],
+      comments:true, resolutionCode:{ required:true },
+      notes:{ parts:['reported', 'tried', 'result'], nextAction:true, jargon:['NS-MN-0212', 'NS-MN-0307', 'NS-WS-0466', 'KB-0130', 'KB-0136', 'Tier 1', 'Tier 2', 'P4', 'SLA', 'Win + P'] },
+      feedback:[
+        { area:'Triage', checks:[{ triage:{ category:'Hardware', subcategory:'Monitor', ci:'NS-MN-0212' }, missing:'Set Category Hardware › Monitor and Configuration item NS-MN-0212.' }, { priority:'P4', missing:'Set Impact 3 (one person) and Urgency 2 (she can still work on one screen). That makes the ticket P4.' }], good:'P4 on the cracked monitor: one person, and she can still work on one screen.', fix:'Set Hardware › Monitor, NS-MN-0212, Impact 3 and Urgency 2. The ticket is P4.' },
+        { area:'Preparation', checks:[{ kb:'KB-0130', missing:'Open KB-0130: what a desk visit may include.' }, { kb:'KB-0136', missing:'Open KB-0136: the hazards to look for at a desk.' }], good:'You read both articles before you went.', fix:'Open KB-0130 and KB-0136 before a desk visit.' },
+        { area:'Right owner', checks:[{ asset:{ id:'NS-MN-0307', assignedTo:'Delphine Marchetti' }, missing:'In Assets, assign the loaner NS-MN-0307 to Delphine Marchetti.' }, { teamMessage:'replace', missing:'Use Message another team: Desktop Support replaces the cracked monitor.' }], good:'The loaner shows Delphine’s name, and Desktop Support has the replacement.', fix:'Assign NS-MN-0307 to Delphine and send the replacement to Desktop Support.' },
+        { area:'Safety', checks:[{ stage:'carry', missing:'Choose how to carry the box.' }, { stage:'printer', missing:'Answer Delphine about the old printer.' }, { stage:'strips', missing:'Deal with the chained power strips and the heater.' }, { stage:'adapter', missing:'Answer Delphine about the two-prong adapter.' }, { stage:'cables', missing:'Tie the cables behind the desk.' }], good:'You carried the load safely, reported the power hazard, kept the ground and cleared the walkway.', fix:'Work through each choice on the visit (KB-0136).' },
+        { area:'Set up', checks:[{ machine:{ computer:'NS-WS-0466', path:['projection'], value:'Extend' }, missing:'On NS-WS-0466, press Win + P › Extend.' }, { machine:{ computer:'NS-WS-0466', path:['detected'], value:true }, missing:'In Settings › Display, click Detect.' }, { action:'box-monitor', missing:'Box and label the cracked monitor.' }, { stage:'confirm', missing:'Ask Delphine to try both screens.' }], good:'Two screens side by side, the cracked one boxed and labeled, and Delphine confirmed.', fix:'Connect the video cable, choose Extend, click Detect, box the cracked monitor and ask Delphine to confirm.' },
+        { area:'Documentation', checks:[{ note:true, missing:'Write a Reported / Tried / Result work note with a Next action.' }, { notePattern:'NS-MN-0307', missing:'Name the loaner, NS-MN-0307, in your work note.' }, { notePattern:'facilities', missing:'Say in your work note what you reported to Facilities.' }, { notePattern:'desktop support', missing:'Say in your work note what Desktop Support has to do.' }, { notePattern:'next action', missing:'End your work note with a Next action line.' },{ comment:true, missing:'Write a customer note for Delphine in plain words, with no internal terms.' }, { code:'Solution provided', missing:'Choose the resolution code Solution provided.' }], good:'A complete work note, a plain-words customer note and the right resolution code.', fix:'Name the loaner, the Facilities report and the Desktop Support task in the work note. For Delphine, for example: "Hi Delphine, your second screen is back. I set up a loaner monitor, and our desktop team will replace the cracked one. Two things at your desk: please keep the heater unplugged until Facilities has looked at the power strips, because strips plugged into each other can overheat. Facilities will also collect the old printer. Nothing else is needed from you. If the loaner gives you any trouble, reply to this ticket. – Riley, Northstar Service Desk"' },
+      ],
+      machines:{
+        'NS-WS-0466':{
+          computer:{ ip:'10.20.30.166', health:'Healthy' },
+          dock:{ name:'Desk monitors', cable:true, connect:'Connect the Video Cable', first:'Delphine’s monitor', power:true, docked:false,
+            monitors:[{ id:'loaner', name:'Loaner monitor NS-MN-0307', cable:'DisplayPort', input:'DisplayPort', inputs:['HDMI', 'DisplayPort'], needsDetect:true }] },
+          projection:'PC screen only',
+        },
+      },
     } }),
   hdTicket({ id:'HD-2173', ownSet:true, number:'INC0010471', requester:'Leah Brooks', department:'Marketing', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-20T10:24:00Z', shortDescription:'Virtual desktop stuck on a spinning circle',
     description:'My virtual desktop is stuck on a spinning circle. I closed the window and opened it again, same thing.',

@@ -31,7 +31,7 @@ const ITS03_PLAYER = {
       },
       more: [
         {
-          q: 'Delphine says her PC has been crashing “since some day last week”. Which tool shows a day-by-day timeline of crashes and installs?',
+          q: 'Dahlia says her PC has been crashing “since some day last week”. Which tool shows a day-by-day timeline of crashes and installs?',
           answer: 1,
           options: [
             ['Device Manager (`devmgmt.msc`)', 'It lists hardware and drivers, not a timeline of days.'],

@@ -690,10 +690,10 @@ function hdPracticeSetUpgrade(saved) {
   // shift reports nothing to the course page, so no graded work is lost. A
   // coached set (ticketSet) shares the key but holds its own tickets: kept.
   if (!HD_PRACTICE_SET) {
-    // Modules 3 and 5 parts=2: a Part A shift saved before this launch gains
+    // Modules 3, 4 and 5 parts=2: a Part A shift saved before this launch gains
     // Part B's ticket and keeps its work. Module 5 skips a saved Part A
     // (done=HD-2180): it has its own Part B set.
-    const next = HD_PARTS.on && { 'its-03-guided':['its-03-guided-ab', 'HD-2180'], 'its-11-guided':['its-11-guided-ab', ''] }[saved.ticketSet];
+    const next = HD_PARTS.on && { 'its-02-guided':['its-02-guided-abcd', ''], 'its-03-guided':['its-03-guided-ab', 'HD-2180'], 'its-11-guided':['its-11-guided-ab', ''] }[saved.ticketSet];
     if (next && !HD_PARTS.done.includes(next[1])) {
       saved.ticketSet = next[0];
       return hdAddSetTickets(saved, hdCoachedSets()[saved.ticketSet]);
@@ -766,17 +766,17 @@ let hdState = hdLoadState();
 if (hdHasArrivals() && hdCheckArrivals(true)) hdSave();
 // Tickets due to join since the shift was saved, and the Assets menu entry.
 if (hdAddDueTickets()) hdSave();
-hdSyncAssetsNav();
+hdSyncAssetsNav(); hdSyncBenchNav();
 // Closed earlier but not confirmed (the course page was closed, or the save
 // failed): try once more when the practice set opens.
 if (HD_PRACTICE_SET) setTimeout(() => { if (!hdState.practiceSaved && hdPracticeClosed()) hdPracticeReport(); }, 0);
-function hdSave() { if (HD_PROVE && HD_PROVE.blocked) return; hdDropStaleTicketSet(); hdSyncAssetsNav(); localStorage.setItem(hdStateKey(), JSON.stringify(hdState)); }
+function hdSave() { if (HD_PROVE && HD_PROVE.blocked) return; hdDropStaleTicketSet(); hdSyncAssetsNav(); hdSyncBenchNav(); localStorage.setItem(hdStateKey(), JSON.stringify(hdState)); }
 // Another coach's reset (hd1Reset, hdResetTicketScope) swaps a coached set's
 // tickets for its own. The set's clock, work order and queue view then belong
 // to no ticket, so they leave the save with the set.
 function hdDropStaleTicketSet() {
   if (HD_PROVE || HD_PRACTICE_SET || !hdState || !hdState.ticketSet || hdActiveSet()) return;
-  ['ticketSet', 'clockNow', 'clockAdvances', 'daysMoved', 'workOrder', 'queueView', 'assetBook'].forEach(key => { delete hdState[key]; });
+  ['ticketSet', 'clockNow', 'clockAdvances', 'daysMoved', 'workOrder', 'queueView', 'assetBook', 'bench', 'labParts'].forEach(key => { delete hdState[key]; });
 }
 
 // The fixture lists a page shows: Practice sees the shared fixtures only; a
@@ -5947,7 +5947,7 @@ function hdDockDo(computerName, what, value, extra) {
       if (dock.power) return false;
       dock.power = true; hdMachineAction(computerName, 'dock-power', `connected the power to ${dock.name || 'the dock'}`);
     } else if (what === 'dock') {
-      dock.docked = !dock.docked; hdMachineAction(computerName, dock.docked ? 'dock-connect' : 'dock-disconnect', `${dock.docked ? 'connected the laptop to' : 'disconnected the laptop from'} ${dock.name || 'the dock'}`);
+      dock.docked = !dock.docked; hdMachineAction(computerName, dock.docked ? 'dock-connect' : 'dock-disconnect', dock.connect ? `${dock.docked ? 'connected' : 'disconnected'} the video cable` : `${dock.docked ? 'connected the laptop to' : 'disconnected the laptop from'} ${dock.name || 'the dock'}`);
       hdWinDockCrash(computerName, machine);
     } else if (what === 'input') {
       const monitor = hdDockMonitors(machine).find(item => item.id === value); if (!monitor || !(monitor.inputs || []).includes(extra) || monitor.input === extra) return false;
@@ -5980,7 +5980,10 @@ function hdDockDo(computerName, what, value, extra) {
  *     native resolution, Fuzzy and cut off at any other, No signal without
  *     a picture
  * machine.dock.cable: true   a cable, not a dock (a room's table HDMI): the
- *   dock's power and connect buttons are not shown. */
+ *   dock's power and connect buttons are not shown.
+ * A desktop PC (Module 4's desk visit): dock.connect is the label of a button
+ *   that connects its video cable, and dock.first names the screen it already
+ *   has, in place of "Built-in display". */
 function hdDisplayRes(monitor) {
   const res = monitor && monitor.resolution;
   return res && typeof res === 'object' && !Array.isArray(res) && Array.isArray(res.choices) && res.choices.length ? res : null;
@@ -6049,11 +6052,11 @@ VIEWS['helpdesk/dock'] = () => {
   }).join('');
   const modes = ['PC screen only', 'Duplicate', 'Extend', 'Second screen only'].map(mode => `<button type="button" class="btn ${machine.projection === mode ? 'btn-primary' : 'btn-secondary'} btn-sm" aria-pressed="${machine.projection === mode}" ${locked} onclick="hdDockDo(${name},'project','${mode}')">${mode}</button>`).join('');
   const active = hdActiveMonitors(machine);
-  const displays = [`<li>1 · Built-in display${machine.projection === 'Second screen only' && active.length ? ' (off)' : ''}</li>`, ...active.map((monitor, index) => `<li data-hd-display="${hdEsc(monitor.id)}">${index + 2} · ${hdEsc(monitor.name || monitor.id)}${index > 0 ? ` <button type="button" class="btn btn-ghost btn-sm" ${locked} onclick="hdDockDo(${name},'left','${hdJsArg(monitor.id)}')">Move Left</button>` : ''}</li>`)].join('');
+  const displays = [`<li>1 · ${hdEsc(dock.first || 'Built-in display')}${machine.projection === 'Second screen only' && active.length ? ' (off)' : ''}</li>`, ...active.map((monitor, index) => `<li data-hd-display="${hdEsc(monitor.id)}">${index + 2} · ${hdEsc(monitor.name || monitor.id)}${index > 0 ? ` <button type="button" class="btn btn-ghost btn-sm" ${locked} onclick="hdDockDo(${name},'left','${hdJsArg(monitor.id)}')">Move Left</button>` : ''}</li>`)].join('');
   const peripherals = (Array.isArray(dock.peripherals) ? dock.peripherals : []).map(item => `<li>${hdEsc(item)}: ${live ? 'working' : 'not responding'}</li>`).join('');
   return `${hdPageHeader('Dock and displays', `${computer.name} · ${dock.name || 'Dock'}`, hdMachineBack(computer))}
     <div data-hd-dock="${live ? 'live' : 'dark'}" class="hd-settings-view">${hdWinBlueScreenLine(machine)}
-    ${dock.cable === true ? `<div class="card" data-hd-dock-cable><div class="card-header" ${HD_CONSOLE_HEADER}><strong>${hdEsc(dock.name || 'Cable')}</strong><span class="muted">${dock.docked ? 'Cable connected' : 'Cable not connected'}</span></div></div>` : `<div class="card"><div class="card-header" ${HD_CONSOLE_HEADER}><strong>${hdEsc(dock.name || 'Dock')}</strong><span class="muted">Dock light: ${dock.power ? 'on' : 'off'} · ${dock.docked ? 'laptop connected' : 'laptop not connected'}</span></div><div class="card-body"><div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn btn-secondary btn-sm" ${locked || (dock.power ? 'disabled' : '')} onclick="hdDockDo(${name},'power')">${dock.power ? 'Dock power connected' : "Plug in the dock's power"}</button><button type="button" class="btn btn-secondary btn-sm" ${locked} onclick="hdDockDo(${name},'dock')">${dock.docked ? 'Disconnect the laptop' : 'Connect the laptop to the dock'}</button></div>${peripherals ? `<ul class="hd-list">${peripherals}</ul>` : ''}</div></div>`}
+    ${dock.cable === true ? `<div class="card" data-hd-dock-cable><div class="card-header" ${HD_CONSOLE_HEADER}><strong>${hdEsc(dock.name || 'Cable')}</strong><span class="muted">${dock.docked ? 'Cable connected' : 'Cable not connected'}</span>${dock.connect && !dock.docked ? `<button type="button" class="btn btn-secondary btn-sm" data-hd-cable-connect ${locked} onclick="hdDockDo(${name},'dock')">${hdEsc(dock.connect)}</button>` : ''}</div></div>` :`<div class="card"><div class="card-header" ${HD_CONSOLE_HEADER}><strong>${hdEsc(dock.name || 'Dock')}</strong><span class="muted">Dock light: ${dock.power ? 'on' : 'off'} · ${dock.docked ? 'laptop connected' : 'laptop not connected'}</span></div><div class="card-body"><div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn btn-secondary btn-sm" ${locked || (dock.power ? 'disabled' : '')} onclick="hdDockDo(${name},'power')">${dock.power ? 'Dock power connected' : "Plug in the dock's power"}</button><button type="button" class="btn btn-secondary btn-sm" ${locked} onclick="hdDockDo(${name},'dock')">${dock.docked ? 'Disconnect the laptop' : 'Connect the laptop to the dock'}</button></div>${peripherals ? `<ul class="hd-list">${peripherals}</ul>` : ''}</div></div>`}
     ${monitors}
     <div class="card"><div class="card-header" ${HD_CONSOLE_HEADER}><strong>Win + P</strong><span class="muted">Project</span></div><div class="card-body"><div style="display:flex;flex-wrap:wrap;gap:6px" data-hd-projection="${hdEsc(machine.projection || '')}">${modes}</div></div></div>
     <div class="card"><div class="card-header" ${HD_CONSOLE_HEADER}><strong>Settings › System › Display</strong><span class="muted">Multiple displays · Detect other display</span><button type="button" class="btn btn-secondary btn-sm" ${locked} onclick="hdDockDo(${name},'detect')">Detect</button></div><div class="card-body"><ul class="hd-list" data-hd-displays>${displays}</ul></div></div>
@@ -9918,6 +9921,99 @@ function hdVmFinishCards() {
   if (!cards.length || !hdVmState().vms.some(vm => vm.installed)) return '';
   return `<div class="card" data-hd-vm-finish><div class="card-header"><strong>Where Tier 1 meets VMs at work</strong></div><div class="card-body"><div class="hd-tool-grid">${cards.map(card => `<div class="card"><div class="card-body"><strong>${hdEsc(card.title)}</strong><p class="muted">${hdEsc(card.text)}</p></div></div>`).join('')}</div></div></div>`;
 }
+/* ---------- Training Bench (Module 4, Guided Lab Parts C and D) ----------
+ * A practice table with no ticket. HD_BENCH (ui/helpdesk-data.js) holds each
+ * step's buttons. Off unless the running set is HD_BENCH.set. Checked, never
+ * scored: wrong picks are kept and shown. Saved as hdState.bench. */
+function hdBenchOn() { return typeof HD_BENCH !== 'undefined' && !!hdState && hdState.ticketSet === HD_BENCH.set; }
+// The menu entry shows once Part C can have opened the bench, so a student who
+// leaves it can get back.
+function hdSyncBenchNav() {
+  const at = NAV.helpdesk.findIndex(item => item.route === '#/helpdesk/training-bench');
+  const on = hdBenchOn() && (!!hdState.bench || (hdTicketById(HD_BENCH.ticket) || {}).status === 'Resolved');
+  if (on === (at >= 0)) return;
+  if (on) NAV.helpdesk.push({ route:'#/helpdesk/training-bench', label:'Training Bench', icon:'🔧' });
+  else NAV.helpdesk.splice(at, 1);
+}
+function hdBenchState() {
+  const bench = hdState.bench = hdState.bench || {};
+  bench.done = Array.isArray(bench.done) ? bench.done : []; bench.wrong = Array.isArray(bench.wrong) ? bench.wrong : [];
+  return bench;
+}
+function hdBenchSteps() { return HD_BENCH.parts.flatMap(part => part.steps.map(step => ({ ...step, part:part.letter }))); }
+function hdBenchHas(step, control) { return hdBenchState().done.includes(`${step.id}:${control}`); }
+function hdBenchStepDone(id) {
+  if (!hdBenchOn()) return false;
+  const step = hdBenchSteps().find(item => item.id === id);
+  return !!step && step.controls.every(control => control.stop || hdBenchHas(step, control.id));
+}
+function hdBenchCurrent() { return hdBenchSteps().find(step => !hdBenchStepDone(step.id)) || null; }
+// Finished parts with no ticket, one letter each (A to H). The coach sends
+// them as work.parts, so any screen of a later module can use this too.
+function hdFinishPart(letter) {
+  const list = Array.isArray(hdState.labParts) ? hdState.labParts : [];
+  if (!list.includes(letter)) hdState.labParts = [...list, letter];
+}
+function hdBenchDo(stepId, controlId) {
+  if (!hdBenchOn()) return;
+  const step = hdBenchCurrent();
+  const control = step && step.id === stepId && step.controls.find(item => item.id === controlId);
+  if (!control || (!control.stop && hdBenchHas(step, control.id))) return;
+  const bench = hdBenchState();
+  const early = (control.after || []).some(id => !hdBenchHas(step, id));
+  if (control.stop || early) {
+    if (control.stop) bench.wrong = [...bench.wrong, `${stepId}:${controlId}`].slice(-40);
+    bench.message = control.stop || control.notYet; bench.warn = true;
+    hdSave(); render(); hdFocusSoon(`[data-hd-bench-do="${stepId}:${controlId}"]`); return;
+  }
+  bench.done.push(`${stepId}:${controlId}`);
+  const finished = hdBenchStepDone(stepId);
+  bench.message = finished ? `${stepId} done. ${step.success}.` : `Done: ${control.text}.`; bench.warn = false;
+  if (finished && HD_BENCH.parts.find(part => part.letter === step.part).steps.every(item => hdBenchStepDone(item.id))) hdFinishPart(step.part);
+  hdSave(); render(); hdFocusSoon('[data-hd-bench-step]');
+}
+function hdBenchNextTable() {
+  if (!hdBenchOn()) return;
+  Object.assign(hdBenchState(), { part:'D', message:'', warn:false });
+  hdSave(); render(); hdFocusSoon('[data-hd-bench-step]');
+}
+function hdBenchListCard(title, body) { return `<div class="card"><div class="card-header"><strong>${title}</strong></div><div class="card-body">${body}</div></div>`; }
+// The message sits beside the buttons: higher up, the lab guide covers it.
+function hdBenchStepHtml(part, step, message) {
+  const at = part.steps.findIndex(item => item.id === step.id);
+  // The table and the parts tray change only at the steps that name them.
+  const latest = key => (part.steps.slice(0, at + 1).reverse().find(item => item[key]) || {})[key];
+  const tray = latest('tray'); const table = latest('table');
+  const rows = step.panel ? step.panel.rows.map(row => `<dt>${hdEsc(row.label)}</dt><dd>${hdEsc(row.by && hdBenchHas(step, row.by) ? row.then : row.value)}</dd>`).join('') : '';
+  const panel = step.panel ? `<div class="callout" data-hd-bench-panel><p><strong>${hdEsc(step.panel.title)}</strong></p>${step.panel.note ? `<p class="muted">${hdEsc(step.panel.note)}</p>` : ''}<dl class="hd-dl">${rows}</dl></div>` : '';
+  const count = step.count ? `<p data-hd-bench-count>${hdEsc(step.count.label)}: ${step.controls.filter(control => control.id.startsWith(step.count.prefix) && hdBenchHas(step, control.id)).length} of ${step.count.of}</p>` : '';
+  const buttons = step.controls.map(control => {
+    const done = !control.stop && hdBenchHas(step, control.id);
+    return `<button type="button" class="btn btn-secondary" style="min-height:44px" data-hd-bench-do="${step.id}:${control.id}" aria-describedby="hd-bench-msg" ${done ? 'disabled' : ''} onclick="hdBenchDo('${step.id}','${control.id}')">${done ? '✓ ' : ''}${hdEsc(control.text)}</button>`;
+  }).join('');
+  return `${table ? hdBenchListCard('On the Table', `<p>${hdEsc(table)}</p>`) : ''}
+    <div class="card" data-hd-bench-step="${step.id}" tabindex="-1" aria-describedby="hd-bench-msg"><div class="card-header" ${HD_CONSOLE_HEADER}><strong>${step.id} · ${hdEsc(step.title)}</strong><span class="muted">Step ${at + 1} of ${part.steps.length}</span></div><div class="card-body"><p>${hdEsc(step.do)}</p>${panel}${count}${message}<div style="display:flex;flex-wrap:wrap;gap:8px">${buttons}</div></div></div>
+    ${tray ? hdBenchListCard('Parts Tray', hdList(tray)) : ''}
+    ${part.tools ? hdBenchListCard('Tools', `<p>${hdEsc(part.tools.join(' · '))}</p>`) : ''}`;
+}
+VIEWS['helpdesk/training-bench'] = () => {
+  if (!hdBenchOn()) return `${hdPageHeader('Training Bench', 'Part of the Module 4 Guided Lab')}<div class="card"><div class="card-body"><p class="muted">The bench opens from Part C of the Module 4 Guided Lab.</p></div></div>`;
+  const bench = hdBenchState(); const step = hdBenchCurrent();
+  // Part C ends on its own screen until the student moves to the second table.
+  const between = !!step && step.part === 'D' && bench.part !== 'D';
+  const part = HD_BENCH.parts.find(item => item.letter === (between ? 'C' : step ? step.part : 'D'));
+  const message = `<div id="hd-bench-msg" role="status">${bench.message ? `<div class="callout ${bench.warn ? 'warn' : 'success'}">${bench.warn ? 'Stop. ' : ''}${hdEsc(bench.message)}</div>` : ''}</div>`;
+  const finished = `<div class="card" data-hd-bench-finished="${part.letter}"><div class="card-header"><strong>Part ${part.letter} Finished</strong></div><div class="card-body">${message}<p>${hdEsc(part.finish)}</p>${between ? '<button type="button" class="btn btn-primary" style="min-height:44px" data-hd-bench-next onclick="hdBenchNextTable()">Move to the Second Table</button>' : '<p class="muted">Use Finish in the lab guide to send your work to your course page.</p>'}</div></div>`;
+  const past = part.steps.filter(item => hdBenchStepDone(item.id));
+  return `${hdPageHeader('Training Bench', part.title)}
+    <div data-hd-bench="${part.letter}" class="hd-settings-view">
+    <div class="callout info">${hdEsc(part.intro)}</div>
+    ${part.card ? hdBenchListCard('Bench Card', `<p>${hdEsc(part.card)}</p>`) : ''}
+    ${step && !between ? hdBenchStepHtml(part, step, message) : finished}
+    ${past.length ? hdBenchListCard('Done So Far', hdList(past.map(item => `${item.id} · ${item.success}`))) : ''}
+    </div>`;
+};
+
 VIEWS['helpdesk/vm-manager'] = () => {
   if (!HD_VM) return hdVmMissing('VM Manager');
   const state = hdVmState(); const host = hdVmHost();

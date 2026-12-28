@@ -723,6 +723,18 @@ function itsCleanMatrixWork(input) {
   return out;
 }
 
+// Part letters A to H, uppercased, each once.
+function itsCleanPartLetters(input) {
+  const letters = (Array.isArray(input) ? input : []).filter((value) => typeof value === 'string' && /^[a-h]$/i.test(value)).map((value) => value.toUpperCase());
+  return [...new Set(letters)].slice(0, 8);
+}
+// The ids a lab saves in result.parts (Module 12's gate reads it): the ticket
+// ids, then part-<letter> for each ticketless part that is finished.
+function itsPartIds(ticketIds, letters, ticketless) {
+  const done = itsCleanPartLetters(letters);
+  return [...ticketIds, ...ticketless.filter((letter) => done.includes(letter)).map((letter) => `part-${letter}`)];
+}
+
 // postMessage data is student-controlled. Store only the small, known work
 // fields needed by the instructor sheet; never persist simulator fixture keys.
 // coachId (optional): a VM lab coach (ITS_VM_COACHES) keeps the student's VM
@@ -784,6 +796,10 @@ function itsCleanCoachWork(input, coachId) {
   }
   const investigation = itsCleanInvestigation(input.investigation);
   if (investigation) work.investigation = investigation;
+  // 2026-12-28: the finished parts of a lab that have no ticket (Module 4's
+  // Training Bench), one letter each, A to H. Kept only when sent.
+  const parts = itsCleanPartLetters(input.parts);
+  if (parts.length) work.parts = parts;
   // Keep attempts comfortably below PostgREST's practical JSON payload limits.
   // The investigation's oldest events go first, then every ticket's history,
   // then every ticket's customer comments, and only then the student's notes.
