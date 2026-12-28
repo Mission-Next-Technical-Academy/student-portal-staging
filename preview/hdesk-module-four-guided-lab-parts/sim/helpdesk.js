@@ -9954,7 +9954,8 @@ function hdBenchNextTable() {
   hdSave(); render(); hdFocusSoon('[data-hd-bench-step]');
 }
 function hdBenchListCard(title, body) { return `<div class="card"><div class="card-header"><strong>${title}</strong></div><div class="card-body">${body}</div></div>`; }
-function hdBenchStepHtml(part, step) {
+// The message sits beside the buttons: higher up, the lab guide covers it.
+function hdBenchStepHtml(part, step, message) {
   const at = part.steps.findIndex(item => item.id === step.id);
   // The table and the parts tray change only at the steps that name them.
   const latest = key => (part.steps.slice(0, at + 1).reverse().find(item => item[key]) || {})[key];
@@ -9967,7 +9968,7 @@ function hdBenchStepHtml(part, step) {
     return `<button type="button" class="btn btn-secondary" style="min-height:44px" data-hd-bench-do="${step.id}:${control.id}" aria-describedby="hd-bench-msg" ${done ? 'disabled' : ''} onclick="hdBenchDo('${step.id}','${control.id}')">${done ? '✓ ' : ''}${hdEsc(control.text)}</button>`;
   }).join('');
   return `${table ? hdBenchListCard('On the Table', `<p>${hdEsc(table)}</p>`) : ''}
-    <div class="card" data-hd-bench-step="${step.id}" tabindex="-1" aria-describedby="hd-bench-msg"><div class="card-header"><strong>${step.id} · ${hdEsc(step.title)}</strong><span class="muted">Step ${at + 1} of ${part.steps.length}</span></div><div class="card-body"><p>${hdEsc(step.do)}</p>${panel}${count}<div style="display:flex;flex-wrap:wrap;gap:8px">${buttons}</div></div></div>
+    <div class="card" data-hd-bench-step="${step.id}" tabindex="-1" aria-describedby="hd-bench-msg"><div class="card-header" ${HD_CONSOLE_HEADER}><strong>${step.id} · ${hdEsc(step.title)}</strong><span class="muted">Step ${at + 1} of ${part.steps.length}</span></div><div class="card-body"><p>${hdEsc(step.do)}</p>${panel}${count}${message}<div style="display:flex;flex-wrap:wrap;gap:8px">${buttons}</div></div></div>
     ${tray ? hdBenchListCard('Parts Tray', hdList(tray)) : ''}
     ${part.tools ? hdBenchListCard('Tools', `<p>${hdEsc(part.tools.join(' · '))}</p>`) : ''}`;
 }
@@ -9978,14 +9979,13 @@ VIEWS['helpdesk/training-bench'] = () => {
   const between = !!step && step.part === 'D' && bench.part !== 'D';
   const part = HD_BENCH.parts.find(item => item.letter === (between ? 'C' : step ? step.part : 'D'));
   const message = `<div id="hd-bench-msg" role="status">${bench.message ? `<div class="callout ${bench.warn ? 'warn' : 'success'}">${bench.warn ? 'Stop. ' : ''}${hdEsc(bench.message)}</div>` : ''}</div>`;
-  const finished = `<div class="card" data-hd-bench-finished="${part.letter}"><div class="card-header"><strong>Part ${part.letter} Finished</strong></div><div class="card-body"><p>${hdEsc(part.finish)}</p>${between ? '<button type="button" class="btn btn-primary" style="min-height:44px" data-hd-bench-next onclick="hdBenchNextTable()">Move to the Second Table</button>' : '<p class="muted">Use Finish in the lab guide to send your work to your course page.</p>'}</div></div>`;
+  const finished = `<div class="card" data-hd-bench-finished="${part.letter}"><div class="card-header"><strong>Part ${part.letter} Finished</strong></div><div class="card-body">${message}<p>${hdEsc(part.finish)}</p>${between ? '<button type="button" class="btn btn-primary" style="min-height:44px" data-hd-bench-next onclick="hdBenchNextTable()">Move to the Second Table</button>' : '<p class="muted">Use Finish in the lab guide to send your work to your course page.</p>'}</div></div>`;
   const past = part.steps.filter(item => hdBenchStepDone(item.id));
   return `${hdPageHeader('Training Bench', part.title)}
     <div data-hd-bench="${part.letter}" class="hd-settings-view">
     <div class="callout info">${hdEsc(part.intro)}</div>
     ${part.card ? hdBenchListCard('Bench Card', `<p>${hdEsc(part.card)}</p>`) : ''}
-    ${message}
-    ${step && !between ? hdBenchStepHtml(part, step) : finished}
+    ${step && !between ? hdBenchStepHtml(part, step, message) : finished}
     ${past.length ? hdBenchListCard('Done So Far', hdList(past.map(item => `${item.id} · ${item.success}`))) : ''}
     </div>`;
 };
