@@ -816,7 +816,7 @@ const HD_PRACTICE_SETS = {
   // a complete work note; the other three when Resolved.
   'its-02': { title:'Module 4 practice tickets', tickets:['HD-2169', 'HD-2170', 'HD-2171', 'HD-2172'], complete:['HD-2169', 'HD-2170', 'HD-2171', 'HD-2172'], queue:true, queueList:'all',
     done:{ 'HD-2170':[{ group:'Desktop Support (Tier 2)' }, { note:true }] } },
-  // Module 5 Lab 5.6: each ticket runs on its own clock (console.now). 5-A
+  // Module 5 Lab 5.15: each ticket runs on its own clock (console.now). 5-A
   // (HD-2181) counts as done when it is with Desktop Support (Tier 2) and has a
   // complete work note; the other three when Resolved. HD-2187 and HD-2188 are
   // the related records 5-B links; they are not worked.
@@ -893,11 +893,11 @@ const HD_COACHED_SETS = {
   // desktop ticket that ends Lab 4.10 (coach hd-m02-server).
   'its-02-guided': { title:'Lab 4.11 · Guided Lab: printers and peripherals', tickets:['HD-2134'], now:'2026-08-19T09:15:00Z' },
   'its-02-server': { title:'Lab 4.10 · Guided Lab: snapshot, server and a virtual desktop', tickets:['HD-2173'], now:'2026-08-20T10:30:00Z' },
-  // Module 5: Lab 5.5 (coach hd-m03) on Wednesday 10:30.
-  'its-03-guided': { title:'Lab 5.5 · Guided Lab: the slow-computer sequence and system repair', tickets:['HD-2180'], now:'2026-08-19T10:30:00Z', hideEventsFrom:['NS-LT-0081'] },
+  // Module 5: Lab 5.14 (coach hd-m03) on Wednesday 10:30.
+  'its-03-guided': { title:'Lab 5.14 · Guided Lab: the slow-computer sequence and system repair', tickets:['HD-2180'], now:'2026-08-19T10:30:00Z', hideEventsFrom:['NS-LT-0081'] },
   // With parts=2 the lab goes on to Part B (HD-2256). -b is Part B alone, for a
   // student whose Part A is already saved (done=HD-2180).
-  'its-03-guided-ab': { title:'Lab 5.5 · Guided Lab: the slow-computer sequence and system repair', tickets:['HD-2180', 'HD-2256'], now:'2026-08-19T10:30:00Z', hideEventsFrom:['NS-LT-0081'], ...HD_ITS03_EXTRA },
+  'its-03-guided-ab': { title:'Lab 5.14 · Guided Lab: the slow-computer sequence and system repair', tickets:['HD-2180', 'HD-2256'], now:'2026-08-19T10:30:00Z', hideEventsFrom:['NS-LT-0081'], ...HD_ITS03_EXTRA },
   'its-03-guided-b': { title:'Guided Lab: Laptop Refresh for a Field Rep', tickets:['HD-2256'], now:'2026-08-19T10:30:00Z', ...HD_ITS03_EXTRA },
   // Module 6: Lab 6.5 (coach hd-m07) on Wednesday 10:30.
   'its-07-guided': { title:'Lab 6.5 · Guided Lab: Endpoint Check', tickets:['HD-2176'], now:'2026-08-19T10:30:00Z', kbArticles:HD_ITS07_KB_ARTICLES },
@@ -2015,15 +2015,15 @@ const HD_TICKET_TEMPLATES = [
         { area:'Documentation', checks:[{ note:true, missing:'Write a Reported / Tried / Result work note, with Ana’s consent and its time.' }, { comment:true, missing:'Write a customer note for Ana in plain words, with no internal terms.' }, { status:'Resolved', missing:'Resolve the ticket once Ana confirms her desktop loads.' }], good:'A complete note with her consent and its time, a plain-words customer note, and the ticket resolved.', fix:'Write a Reported / Tried / Result note that records Ana’s consent and its time, and a plain-words customer note, for example: "Hi Ana, your work desktop was stuck in an old session on our server, so restarting your laptop couldn’t reach it. We cleared that session and you’re back in with a fresh one. Files you had already saved are safe; only unsaved changes in the stuck session may be lost. If the black screen comes back, message us and we can clear it in a minute. – Riley"' },
       ],
     } }),
-  // Module 5 (key its-03) Practice It. Lab 5.5 (coach hd-m03, HD_COACHED_SETS
-  // 'its-03-guided') is HD-2180; Lab 5.6 (HD_PRACTICE_SETS 'its-03') is tickets
+  // Module 5 (key its-03) Practice It. Lab 5.14 (coach hd-m03, HD_COACHED_SETS
+  // 'its-03-guided') is HD-2180; Lab 5.15 (HD_PRACTICE_SETS 'its-03') is tickets
   // 5-A to 5-D (HD-2181, HD-2182, HD-2183, HD-2186), with HD-2187 and HD-2188 as
   // the related records 5-B links. Each ticket's computer is in
   // console.machines (ui/helpdesk.js "Windows client tools").
   // expectedResolution holds the model work note. Practice feedback only,
   // never points: critical errors are feedback here, never a score. The
   // 48-digit keys are invented values and never go in a note or a comment.
-  // Lab 5.5: a slow desk PC (a full drive and a pending restart).
+  // Lab 5.14: a slow desk PC (a full drive and a pending restart).
   hdTicket({ id:'HD-2180', ownSet:true, number:'INC0010480', requester:'Noah Williams', department:'Sales', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-19T10:22:00Z', shortDescription:'PC very slow since Monday',
     description:'My desk PC has been crawling since Monday. Apps take forever to open and it froze twice today. Nothing’s due today, it’s just painful.',
     symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
@@ -2616,9 +2616,9 @@ const HD_TICKET_TEMPLATES = [
     } }),
   // Ticket 5-H: a scheduled task left disabled after maintenance.
   hdTicket({ id:'HD-2261', ownSet:true, number:'INC0010580', requester:'Maya Chen', department:'Operations', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-19T09:25:00Z', shortDescription:'The nightly export didn’t run',
-    description:'Email: "The inventory export that lands in my Reports folder every morning wasn’t there today or yesterday. I didn’t change anything."',
+    description:'Email: "The inventory export that lands in my Reports folder every morning hasn’t been there for the last three mornings. I didn’t change anything."',
     symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
-    expectedResolution:'Reported: the daily inventory export has not arrived for two days. Tried: Task Scheduler showed "Northstar Inventory Export" Disabled; last run three days ago with result 0x0; Desktop Support paused tasks two days ago for maintenance. Enabled the task per KB-0116 and ran it once. Result: Last Run Result 0x0; status Ready; today’s export is in Maya’s Reports folder (dir); Maya confirmed.',
+    expectedResolution:'Reported: the daily inventory export has not arrived for three mornings. Tried: Task Scheduler showed "Northstar Inventory Export" Disabled; last run three days ago with result 0x0; Desktop Support paused tasks two days ago for maintenance. Enabled the task per KB-0116 and ran it once. Result: Last Run Result 0x0; status Ready; today’s export is in Maya’s Reports folder (dir); Maya confirmed.',
     console: {
       now:'2026-08-19T09:30:00Z', matrix:{}, classify:{ categories:HD_ITS03_MORE_CATEGORIES, cis:['NS-WS-0479', 'NS-LT-0042', 'NS-FILE01'], preset:{ contactType:'Email' } },
       kb:true,

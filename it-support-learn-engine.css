@@ -171,6 +171,8 @@ span.hdl-mod[tabindex] { cursor: default; }
 .hdl-path-head.is-practice { grid-column: span var(--hdl-span, 2); border-left: 2px solid var(--mn-steel-gray); }
 .hdl-path-head.is-prove { grid-column: span var(--hdl-span, 1); border-left: 2px solid var(--mn-steel-gray); }
 .hdl-path-head.is-done { color: var(--hdl-green); }
+/* The second row of a long path (2026-12-27). */
+.hdl-nodes + .hdl-path-heads { margin-top: 24px; }
 .hdl-node { padding: 0 4px; text-align: center; }
 .hdl-node.is-first { border-left: 2px solid var(--mn-steel-gray); }
 .hdl-node-link { display: flex; flex-direction: column; align-items: center; border-radius: 12px; }

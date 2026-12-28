@@ -19,8 +19,9 @@
     'lab-its-02-device-manager': ['HD-2134'],
     'lab-its-02-print-spooler': ['HD-2112'],
     'lab-its-02-vm-snapshot-server': ['HD-2173'],
-    // Module 5 (key its-03), from 2026-11-24: Lab 5.5 is HD-2180.
-    'lab-its-03-blank-desktop': ['HD-2180'],
+    // Module 5 (key its-03), from 2026-11-24: Lab 5.14 is HD-2180 and, since
+    // 2026-12-27, HD-2256 (Part B).
+    'lab-its-03-blank-desktop': ['HD-2180', 'HD-2256'],
     // Module 9 (key its-04), from 2026-11-26: Lab 9.8 is HD-2212 (Part A),
     // HD-2213 (Part B) and SR-2222, the request RITM0010164 (Part C).
     'lab-its-04-connectivity': ['HD-2212', 'HD-2213', 'SR-2222'],
@@ -61,8 +62,8 @@
     'lab-its-02-vm-snapshot-server': 'Module 4 · Lab 4.10 · Guided Lab: snapshot, server and a virtual desktop (checked, not graded)',
     'lab-its-02-device-manager': 'Module 4 · Lab 4.11 · Guided Lab: printers and peripherals',
     'lab-its-02-print-spooler': 'Module 4 · Lab 4.12 · Practice tickets (not graded)',
-    'lab-its-03-blank-desktop': 'Module 5 · Lab 5.5 · Guided Lab: the slow-computer sequence and system repair',
-    'lab-its-03-practice-tickets': 'Module 5 · Lab 5.6 · Practice tickets (not graded)',
+    'lab-its-03-blank-desktop': 'Module 5 · Lab 5.14 · Guided Lab: the slow-computer sequence and system repair',
+    'lab-its-03-practice-tickets': 'Module 5 · Lab 5.15 · Practice tickets (not graded)',
     'lab-its-03-prove-it': 'Module 5 · Prove It: Independent Ticket',
     'lab-its-04-connectivity': 'Module 9 · Lab 9.8 · Guided Lab: the connectivity checklist',
     'lab-its-04-practice-tickets': 'Module 9 · Lab 9.9 · Practice tickets (not graded)',
@@ -440,7 +441,7 @@
     ];
   }
 
-  // HD-2180 (Module 5 Lab 5.5, from 2026-11-24) is worked on the computer's
+  // HD-2180 (Module 5 Lab 5.14, from 2026-11-24) is worked on the computer's
   // tool screens with the console: no step checklist and no diagnosis
   // dropdown. The sheet reads its console work instead (articles opened, the
   // questions put to Noah, the customer comment). The actions themselves are
@@ -448,7 +449,10 @@
   // never blocks the save or module progress.
   const LAB_CONSOLE = {
     'HD-2180': { articles: ['KB-0084', 'KB-0083'], questions: ['lumencam', 'recycle', 'restart', 'apps'],
-      prompt: 'Lab 5.5 runs on NS-WS-0277’s tool screens. Look in the ticket history for the order: measure (Task Manager, Storage, Windows Update, Event ID 100), then fix (startup app with Noah’s OK, temporary files with his OK for the Recycle Bin, DISM then sfc, chkdsk, restart), then verify (Event ID 100 again, Noah confirms).' },
+      prompt: 'Lab 5.14 Part A runs on NS-WS-0277’s tool screens. Look in the ticket history for the order: measure (Task Manager, Storage, Windows Update, Event ID 100), then fix (startup app with Noah’s OK, temporary files with his OK for the Recycle Bin, DISM then sfc, chkdsk, restart), then verify (Event ID 100 again, Noah confirms).' },
+    // Lab 5.14 Part B (from 2026-12-27): Elena Brooks's laptop refresh.
+    'HD-2256': { articles: [], questions: ['zipfast', 'confirm'],
+      prompt: 'Lab 5.14 Part B runs on NS-LT-0463. Look in the ticket history for: the PC, user and edition checked by command; power, File Explorer, time, keyboard, text size, sound and printer settings; H: mapped and Old-Laptop copied with robocopy; the empty folder removed; local accounts checked; ZipFast Free uninstalled; and the USB drive formatted as exFAT.' },
     // Module 6 Lab 6.5 (from 2026-11-24), worked the same way on NS-WS-0233.
     // The lab ends with a note and Resolve, no customer comment (comment:false).
     'HD-2176': { articles: ['KB-0080', 'KB-0058'], questions: ['teams'], comment: false,
@@ -594,7 +598,9 @@
     // Another lab in the card counts only when its tickets were saved: a
     // newer Lab 4.12 practice record holds none.
     const savedAny = (list) => list.some((id) => tickets.some((ticket) => ticket.id === id));
-    const ids = Array.from(new Set(Object.keys(TICKETS_BY_LAB).filter((labKey) => cardKeys.has(labKey) && (labKey === key || savedAny(ticketsFor(labKey)))).flatMap(ticketsFor)));
+    const ids = Array.from(new Set(Object.keys(TICKETS_BY_LAB).filter((labKey) => cardKeys.has(labKey) && (labKey === key || savedAny(ticketsFor(labKey)))).flatMap(ticketsFor)))
+      // Module 5 Part B: an attempt saved before 2026-12-27 has no HD-2256 to show.
+      .filter((id) => id !== 'HD-2256' || savedAny([id]));
     return ids.flatMap((id) => {
       const ticket = tickets.find((entry) => entry.id === id) || null;
       const saved = Boolean(ticket);

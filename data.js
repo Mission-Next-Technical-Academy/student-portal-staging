@@ -319,8 +319,9 @@ const PROGRAMS = [
             prove: 'Work the module’s practice tickets with feedback, then the Prove It ticket, reviewed by your instructor.' }),
         ],
         skills: ['Virtualization', 'Cloud Models', 'VM Snapshots', 'Device Manager', 'Driver Troubleshooting', 'Print Spooler'] },
-      // Lesson 5.2 holds Readings 2 and 3 on the page; both share this lesson's
-      // filed minutes (it-support-module-03.js).
+      // Each filed lesson holds several readings on the page, shown as Lessons
+      // 5.1 to 5.10; they share their lesson's filed minutes (2026-12-27,
+      // it-support-module-03.js).
       'its-03': { number: 5, week: 3, title: 'Windows Operating System Support', hours: '3 Hours', durationMinutes: 180, creditMinutes: 180, lessons: 2, labs: 3,
         status: 'authored',
         summary: 'Work a slow computer in the right order with Windows’ own tools, repair system files, and handle a temporary profile, a driver blue screen, a BitLocker recovery screen and an overheating laptop safely.',
@@ -2465,20 +2466,20 @@ const LABS = [
     parentAllocations: [allocation('ITHD-101.4', 20)], objective: 'Independently work a new hardware ticket: find what is wrong, fix it in the right order, verify it with the user, and write for both the next technician and the user.',
     description: 'An independent Prove It on a ticket you have not seen in practice, with no coach, hints or feedback before you submit. Your instructor reviews it.',
     skills: ['Hardware Triage', 'Evidence-Based Diagnosis', 'Documentation'], portalEntry: '#/program/it-support/module/4' }),
-  // Module 5's guided lab. Students see it as Lab 5.5; the key is older than
+  // Module 5's guided lab. Students see it as Lab 5.14; the key is older than
   // that numbering. Since 2026-11-24 Module 5's Prove It gates completion (the
-  // its03 Prove It migration) and Lab 5.5 is Practice It.
-  itsLab({ key: 'lab-its-03-blank-desktop', module: 'its-03', title: 'Lab 5.5 · Guided Lab: the slow-computer sequence and system repair', difficulty: 'Foundational', minutes: 25, phase: 'practice',
-    parentAllocations: [allocation('ITHD-101.4', 25)], objective: 'Work a slow desk PC in the right order with Windows’ tool screens, free space safely, run the system-file repairs, restart to finish an update, and prove the fix with the boot time.',
-    description: 'A coach-guided ticket in the IT Service Desk simulator, each step with a why and what success looks like. Feedback only, no score.',
+  // its03 Prove It migration) and Lab 5.14 is Practice It.
+  itsLab({ key: 'lab-its-03-blank-desktop', module: 'its-03', title: 'Lab 5.14 · Guided Lab: the slow-computer sequence and system repair', difficulty: 'Foundational', minutes: 25, phase: 'practice',
+    parentAllocations: [allocation('ITHD-101.4', 25)], objective: 'Work a slow desk PC in the right order with Windows’ tool screens, free space safely, run the system-file repairs, restart to finish an update, and prove the fix with the boot time. Then set up a field rep’s new laptop.',
+    description: 'Two coach-guided tickets in the IT Service Desk simulator, a slow desk PC and a laptop refresh, each step with a why and what success looks like. Feedback only, no score.',
     skills: ['Windows Performance', 'System Repair', 'Evidence-Based Diagnosis'], portalEntry: '#/program/it-support/module/5' }),
-  // Module 5's four unguided practice tickets: not graded, no score. The
-  // simulator reports when all four are done and the course page saves a
+  // Module 5's twelve unguided practice tickets: not graded, no score. The
+  // simulator reports when all twelve are done and the course page saves a
   // completion record (it-support-module-03.js). No course_module_labs row:
   // it never gates completion.
-  itsLab({ key: 'lab-its-03-practice-tickets', module: 'its-03', title: 'Lab 5.6 · Practice tickets (not graded)', difficulty: 'Foundational', minutes: 15, phase: 'practice',
-    parentAllocations: [allocation('ITHD-101.4', 15)], objective: 'Work four tickets on your own: a temporary profile, a driver blue screen on a dock, a BitLocker recovery screen and a laptop that shuts off from heat.',
-    description: 'Four unguided tickets in the IT Service Desk simulator, with "Check my work" feedback and no score. Finish all four and a completion record is saved to your account.',
+  itsLab({ key: 'lab-its-03-practice-tickets', module: 'its-03', title: 'Lab 5.15 · Practice tickets (not graded)', difficulty: 'Foundational', minutes: 15, phase: 'practice',
+    parentAllocations: [allocation('ITHD-101.4', 15)], objective: 'Work twelve tickets on your own, among them a temporary profile, a driver blue screen on a dock, a BitLocker recovery screen, a laptop that shuts off from heat, a beeping storage box and a missing D: drive.',
+    description: 'Twelve unguided tickets in the IT Service Desk simulator, with "Check my work" feedback and no score. Finish all twelve and a completion record is saved to your account.',
     skills: ['Windows Profiles', 'Driver Troubleshooting', 'BitLocker Recovery', 'Hardware Triage'], portalEntry: '#/program/it-support/module/5' }),
   // Module 5's Prove It: one ticket (?prove=its-03), scored on the server and
   // graded by the instructor. It gates Module 5's completion.

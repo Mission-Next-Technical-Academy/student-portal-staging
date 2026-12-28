@@ -39,7 +39,7 @@
     // on their sheet (portal/admin-sheets/hdesk.js).
     'hd-m02': ['HD-2134'],
     'hd-m02-server': ['HD-2173'],
-    // Module 5 (key its-03) Lab 5.5. Older attempts keep HD-2109 on their
+    // Module 5 (key its-03) Lab 5.14. Older attempts keep HD-2109 on their
     // sheet (portal/admin-sheets/hdesk.js).
     // With parts=2 (HD_PARTS) Part B's HD-2256 is sent too, or alone when
     // Part A is already saved.
@@ -724,7 +724,7 @@
   });
 
   /* ---------------------------------------------------------- hd-m03 ---- */
-  /* Module 5 (key its-03) Lab 5.5, the slow-computer sequence and system
+  /* Module 5 (key its-03) Lab 5.14, the slow-computer sequence and system
    * repair on HD-2180 (coached set its-03-guided). Feedback only, no points.
    * Every check reads saved state (the ticket, the computer, the command log),
    * never a tick box, so a step done early passes when it comes up. The coach
@@ -874,7 +874,7 @@
         && hdbSeen('software-catalog') && hdbSeen('task-manager:startup') && hdbSeen('task-scheduler') && hdbSeen('pc-services')),
     hdbStep(...HDB_PS, 'Format Her USB Drive',
       `Find Elena’s USB drive by its size, 57 GB, and note its letter. Then format it as exFAT.${hdbCommand('diskpart', 'list volume', 'exit', 'format E: /FS:exFAT /Q')}`,
-      'Formatting erases a drive, so find it by size, not by guessing the letter. exFAT lets the trade-show booth’s Mac read and write it, and holds her 6 GB video.', '“Format complete.” Volume E shows exFAT.', 'USB Drive Formatted',
+      'Formatting erases a drive, so find it by size, not by guessing the letter. exFAT lets the trade-show booth’s Mac read and write it, and holds her 6 GB video. In the command, exit leaves DiskPart and /Q means a quick format.', '“Format complete.” Volume E shows exFAT.', 'USB Drive Formatted',
       () => hdbTyped(/^list\s+vol(ume)?$/i) && ((((hdbMachine().disks || [])[1] || {}).volumes || [])[0] || {}).fs === 'exFAT'),
     hdbStep('#/helpdesk/ticket', '#hd-note-input, .hd-comments, #hd-resolution-code, .hd-chat', 'Write It Up and Resolve It',
       'Ask Elena to check her new laptop. Write a <strong>work note</strong> with the lines Reported:, Tried: and Result:. In it, include the robocopy counts, the clock fix and the removed app. Post a <strong>customer note</strong> to Elena in plain words. Set the resolution code to <strong>Solution provided</strong> and resolve the ticket.',

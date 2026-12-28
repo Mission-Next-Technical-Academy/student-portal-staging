@@ -501,23 +501,30 @@ const HdeskLearn = (() => {
       }).join('');
     }
 
+    // More than 13 steps don't fit one row (their labels touch), so the path
+    // takes two rows of equal columns (2026-12-27, Module 5's 16 steps).
     function path(list) {
+      const cols = list.length > 13 ? Math.ceil(list.length / 2) : list.length;
+      return pathRow(list, list.slice(0, cols), cols) + (list.length > cols ? pathRow(list, list.slice(cols), cols) : '');
+    }
+
+    function pathRow(all, row, cols) {
       const heads = sections.map((section) => {
-        const own = list.filter((step) => step.section === section.id);
+        const own = row.filter((step) => step.section === section.id);
         if (!own.length) return '';
-        const done = own.every((step) => step.state === 'done');
+        const done = all.filter((step) => step.section === section.id).every((step) => step.state === 'done');
         return `<span class="hdl-path-head is-${section.id}${done ? ' is-done' : ''}" style="--hdl-span:${own.length}" aria-hidden="true">${section.title}</span>`;
       }).join('');
-      const nodes = list.map((step, i) => {
+      const nodes = row.map((step, i) => {
         const section = sections.find((entry) => entry.id === step.section);
-        const first = i > 0 && list[i - 1].section !== step.section;
+        const first = i > 0 && row[i - 1].section !== step.section;
         // step.circle: an icon class for a step whose number is a word (Start Here).
         // A locked Prove It (it has a lock note) shows a lock, so phones without a tooltip see it too (2026-12-27).
         const note = lockNote(step);
         const inner = `<span class="hdl-circle" aria-hidden="true">${step.state === 'done' ? '<i class="ri-check-line"></i>' : note ? '<i class="ri-lock-line"></i>' : step.circle ? `<i class="${step.circle}"></i>` : step.num}</span><span class="hdl-node-label" aria-hidden="true">${esc(step.short)}</span>`;
         return `<li class="hdl-node is-${step.look}${first ? ' is-first' : ''}"${note ? ` title="${esc(note)}"` : ''}>${stepLink(step, 'hdl-node-link', inner, `Step ${step.num}, ${section.title}: ${step.short}, ${step.label}${note ? `. ${note}` : ''}`)}</li>`;
       }).join('');
-      return `<div class="hdl-path-heads" style="--hdl-cols:${list.length}">${heads}</div><ol class="hdl-nodes" style="--hdl-cols:${list.length}">${nodes}</ol>`;
+      return `<div class="hdl-path-heads" style="--hdl-cols:${cols}">${heads}</div><ol class="hdl-nodes" style="--hdl-cols:${cols}">${nodes}</ol>`;
     }
 
     function upNext(list) {

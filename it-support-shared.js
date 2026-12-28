@@ -510,13 +510,15 @@ function itsUploadedEvidenceHtml(user, labKey) {
 // A repeat Finish while a lab's save still runs (the simulator stops waiting
 // after 8 seconds) gets that save's own answer, never a second attempt.
 const itsWalkthroughSaves = new Map(); // `${userId}|${labKey}` -> the running save
-function itsSubmitWalkthroughLabs(user, moduleKey, labKeys, work = null) {
+// parts (2026-12-27): the ticket ids this finish completed, for labs that have
+// more than one part (Module 12's gate reads result.parts).
+function itsSubmitWalkthroughLabs(user, moduleKey, labKeys, work = null, parts = null) {
   const accepting = labKeys.map((labKey) => itsLabAcceptsAttempt(user, labKey));
   return Promise.all(labKeys.map((labKey) => {
     const key = `${user.userId}|${labKey}`;
     if (itsWalkthroughSaves.has(key)) return itsWalkthroughSaves.get(key);
     const save = itsSubmitLabAttempt(user, moduleKey, labKey, {
-      state: 'complete', result: { source: 'mnt-coach-complete', ...(work ? { work } : {}) },
+      state: 'complete', result: { source: 'mnt-coach-complete', ...(work ? { work } : {}), ...(parts ? { parts } : {}) },
     }).finally(() => itsWalkthroughSaves.delete(key));
     itsWalkthroughSaves.set(key, save);
     return save;
