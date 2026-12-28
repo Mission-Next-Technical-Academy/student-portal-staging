@@ -1,7 +1,6 @@
 /* Mission Next IT Help Desk workload.
  * Loaded after app.js so it can register against the simulator's existing
  * router and chrome without changing the student-portal architecture. */
-// Temporary comment for the staging version-tag check (2026-12-27). Remove it.
 
 PORTALS.push({ id:'helpdesk', name:'IT Service Desk', tag:'Enterprise support · tickets, endpoints, directory, servers', color:'#1F4E79', initial:'IT' });
 CLOUD_NAV.push({ label:'IT Service Desk', icon:'🎧' });
