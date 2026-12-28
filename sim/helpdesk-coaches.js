@@ -895,7 +895,8 @@
     completionToken: 'hd-m03', home: '#/helpdesk/tickets',
     resetState: () => {
       hd3Reset();
-      if (typeof hdState !== 'undefined' && hdState) hdState.selectedTicketId = null;
+      // The set's tickets load in a random order, so open the one step 1 names.
+      if (typeof hdState !== 'undefined' && hdState) { hdState.selectedTicketId = HD3_B_ONLY ? HDB_ID : HD3_ID; hdState.openedTicketId = hdState.selectedTicketId; }
     },
     allow: ['#/helpdesk/dashboard', '#/helpdesk/tickets', '#/helpdesk/ticket', '#/helpdesk/windows', '#/helpdesk/powershell', '#/helpdesk/pc-task-manager', '#/helpdesk/settings-storage',
       '#/helpdesk/settings-update', '#/helpdesk/settings-apps', '#/helpdesk/software-catalog', '#/helpdesk/reliability', '#/helpdesk/settings-recovery', '#/helpdesk/event-viewer',
@@ -903,6 +904,7 @@
     steps: [
       {
         route: '#/helpdesk/ticket', target: 'select[data-hd-field="category"], [data-hd-machines]',
+        scroll: false, // keep the ticket title and the coach heading in view when the lab opens
         title: 'Triage the Ticket and See What Is Busy',
         instruction: 'Open Noah’s ticket. Set <strong>Category</strong> Software › Windows performance, <strong>Configuration item</strong> NS-WS-0277, <strong>Impact</strong> 3 and <strong>Urgency</strong> 2. Assign it to yourself. Then open <strong>NS-WS-0277</strong> from the ticket, open <strong>Task Manager › Processes</strong> and sort by <strong>CPU</strong>, then by <strong>Disk</strong>. The same check in PowerShell (optional): <code>Get-Process | Sort-Object CPU -Descending | Select-Object -First 5 Name, CPU, WorkingSet</code>',
         body: 'Why: this shows what is busy now. Lesson 5.2’s order starts here. Success looks like: the priority is P4, the ticket is yours, and you can name the top process and say that Disk, not CPU, is at 100%.',

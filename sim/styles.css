@@ -5847,6 +5847,8 @@ body.coach-bar-open { padding-bottom: 104px; }
 /* A side panel opens full height on the right edge. Drop the bar under it so
    the panel's own content is not hidden (ui/coach.js sets coach-shift-left). */
 body.coach-shift-left .coach-panel.coach-bar.coach-bar-hd { z-index: 99; }
+/* 26 dots to a row: a longer lab (Module 5 has 36 steps) wraps, so its text keeps its width. */
+.coach-bar-hd .coach-bar-dots { flex-wrap: wrap; max-width: min(384px, 100%); }
 .coach-bar-hd .coach-bar-kicker { font-size: 13px; margin-bottom: 2px; }
 .coach-bar-hd .coach-bar-title { margin: 0 0 4px; color: var(--mn-mission-blue-dark); font-size: 18px; font-weight: 700; line-height: 1.3; }
 .coach-bar-hd .coach-bar-instruction { font-size: 16px; font-weight: 400; line-height: 1.5; }
