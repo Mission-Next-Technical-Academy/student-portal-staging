@@ -344,6 +344,8 @@ span.hdl-mod[tabindex] { cursor: default; }
 /* A command or path in lesson text, tables and checks (`...` in the data). It
    may wrap anywhere, so a long command never makes the page scroll sideways. */
 .hdl-code { padding: 1px 5px; color: var(--mn-theme-text, #172d42); background: var(--mn-theme-surface-raised, #edf3f8); border: 1px solid var(--mn-theme-border, #cfdae5); border-radius: 4px; font-family: var(--mn-font-technical); font-size: .95em; overflow-wrap: anywhere; }
+/* A table's first column names the row, so its names stay whole (2026-12-28). */
+.hdl-shell .its10-table td:first-child .hdl-code { white-space: nowrap; }
 .hdl-explore { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
 .hdl-explore-item { min-height: 44px; padding: 8px 12px; border: 2px solid var(--hdl-rule); border-radius: 8px; background: #fff; color: var(--mn-mission-blue-dark); font-size: 16px; text-align: left; cursor: pointer; }
 .hdl-explore-item span { display: block; color: var(--hdl-muted); font-size: 16px; }

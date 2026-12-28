@@ -64,7 +64,8 @@
     // (the instructor sheet's EARLIER_TICKETS_BY_LAB).
     'hd-m09': ['SEC-2135', 'SEC-2226', 'HD-2232', 'HD-2233', 'HD-2234', 'HD-2235', 'HD-2236', 'HD-2237', 'HD-2238'],
     'hd-m10': ['HD-2158', 'HD-2159', 'HD-2160', 'SR-2161', 'HD-2162', 'SEC-2163'],
-    'hd-m11': ['HD-2164'],
+    // With parts=2 the desk visit (HD-2288) is sent too.
+    'hd-m11': typeof HD_PARTS === 'undefined' || !HD_PARTS.on ? ['HD-2164'] : ['HD-2164', 'HD-2288'],
     // Module 4 (key its-02) Lab 4.9 builds a VM and works no ticket. An
     // empty list, not a missing one: no tickets are sent.
     'hd-m02-vm': [],
@@ -3037,24 +3038,26 @@
   const hd11Progress = () => (typeof hdConsoleProgress === 'function' ? hdConsoleProgress(HD11_ID) : null);
   const hd11Rule = (rule) => { const t = hd11Ticket(); return Boolean(t) && typeof hdConsoleRule === 'function' && hdConsoleRule(t, rule) === true; };
   const hd11Class = (t) => (t && typeof hdClassification === 'function' ? hdClassification(t) : null);
+  // With parts=2 (HD_PARTS), Part B, the desk visit (HD-2288), follows Part A.
+  const HD11_PARTS = typeof HD_PARTS !== 'undefined' && HD_PARTS.on;
+  const HD11_KEY = HD11_PARTS ? 'its-11-guided-ab' : 'its-11-guided';
   // A saved run of the old two-ticket hd-m11 coach (before 2026-11-21) points
   // at steps for tickets this shift doesn't hold, and ui/coach.js would resume
   // it at the same step number. When the shift isn't the guided call, forget
   // it, so the next launch starts the new lab fresh (resetState).
-  // Only the coached lab's shift: a practice set or a Prove It has its own.
-  (function hd11ForgetOldWalkthrough() {
-    if ((typeof HD_PRACTICE_SET !== 'undefined' && HD_PRACTICE_SET) || (typeof HD_PROVE !== 'undefined' && HD_PROVE)) return;
-    if (typeof hdState === 'undefined' || !hdState || hdState.ticketSet === 'its-11-guided') return;
-    const stale = (raw) => { try { const saved = JSON.parse(raw || 'null'); return Boolean(saved && saved.id === 'hd-m11'); } catch { return false; } };
-    try { if (stale(localStorage.getItem('mnt.coach.resume'))) localStorage.removeItem('mnt.coach.resume'); } catch { /* storage blocked */ }
-    try { if (stale(sessionStorage.getItem('mnt.coach.state'))) sessionStorage.removeItem('mnt.coach.state'); } catch { /* storage blocked */ }
-  }());
-  MODULE_COACHES.push({
+  hd2ForgetStale('hd-m11', HD11_PARTS && new URLSearchParams(location.search).get('coach') === 'hd-m11' ? [HD11_KEY] : ['its-11-guided', 'its-11-guided-ab']);
+  // Read now: coach.js takes restart out of the address once the page loads.
+  const HD11_RESTART = new URLSearchParams(location.search).get('restart') === '1';
+  const HD11_COACH = {
     id: 'hd-m11', module: 3, name: 'Guided Lab: a frustrated caller', role: 'Tier 1 Help Desk Technician',
     summary: 'Take a phone call from an angry colleague whose laptop is slow and whose work is due today. Greet him, let him finish, ask three questions, set the priority from the facts, put him on a short hold, explain the next step in plain words, hand the ticket to Desktop Support with a note, and keep your promise to update him.',
     completionToken: 'hd-m11', home: '#/helpdesk/tickets',
     resetState: () => {
-      if (typeof hdUseTicketSet === 'function') hdUseTicketSet('its-11-guided');
+      // A saved desk visit keeps its work when a tab without parts=2 starts
+      // the steps again.
+      const saved = typeof hdState !== 'undefined' && hdState ? hdState.ticketSet : '';
+      if (!HD11_PARTS && !HD11_RESTART && saved === 'its-11-guided-ab') hdSave();
+      else if (typeof hdUseTicketSet === 'function') hdUseTicketSet(HD11_KEY);
       if (typeof hdState !== 'undefined' && hdState) hdState.selectedTicketId = HD11_ID;
     },
     allow: ['#/helpdesk/dashboard', '#/helpdesk/tickets', '#/helpdesk/ticket', '#/helpdesk/knowledge-base'],
@@ -3151,7 +3154,84 @@
         finish: { label: 'Finish', href: itsPortalUrl('#/program/it-support/module/3', 'hd-m11') },
       },
     ],
-  });
+  };
+  // Part B: the desk visit on HD-2288, steps B1 to B13. Every check reads the
+  // saved ticket, like Part A's.
+  const HD11B_ID = 'HD-2288';
+  const hd11bTicket = () => (typeof hdTicketById === 'function' ? hdTicketById(HD11B_ID) : null);
+  const hd11bAll = (...rules) => { const t = hd11bTicket(); return Boolean(t) && rules.every((rule) => hdConsoleRule(t, rule) === true); };
+  const hd11bStep = (target, title, instruction, why, success, waitLabel, check) => hdbStep('#/helpdesk/ticket', target, title, instruction, why, success, waitLabel, check);
+  const HD11B_STEPS = !HD11_PARTS ? [] : [
+    hd11bStep('.hd-call, .hd-evidence-card, select[data-hd-field="category"]', 'Get Ready for the Visit',
+      'Part B is a desk visit. Open <strong>INC0010588</strong> and press <strong>Assign to Me</strong>. Set <strong>Category</strong>, <strong>Configuration item</strong>, <strong>Impact</strong> and <strong>Urgency</strong>. Open <strong>KB-0130</strong> and the <strong>Visit Details</strong> card. Then pick what you will wear.',
+      'you dress for the place you are going, not the place you came from. The card says board members are on the executive floor today.', 'the fields are set, both are read and Formal is picked.',
+      'Ticket Set and Clothes Picked', () => {
+        const t = hd11bTicket(); const c = hd11Class(t);
+        return Boolean(t) && t.assignedTechnician !== 'Unassigned' && Boolean(c && c.category && c.ci && t.priority) && hd11bAll({ kb: 'KB-0130' }, { evidence: 'visit' }, { stage: 'wear' });
+      }),
+    hd11bStep('.hd-comments', 'You Are Running Late',
+      'The notice says your current call will run about 15 more minutes. Post a <strong>customer note</strong> to Dr. Kerrigan before 2:00 with a new time.',
+      'arriving late with no word tells her the problem doesn’t matter.', 'the note is posted before 2:00 on the shift clock, and it gives a time.',
+      'New Time Sent', () => Boolean(hd11bTicket()) && hdTimedCommentSince(hd11bTicket(), '2026-08-19T13:50:00Z')),
+    hd11bStep('.hd-actions, .hd-call', 'Arrive and Greet Her',
+      'Press <strong>Arrive</strong>. Switch <strong>Phone on Silent</strong> on. Then pick your greeting.',
+      'her record shows a title. You use it, with her last name, until she invites something else.', 'the greeting with “Dr. Kerrigan”, your name and the desk is picked. She asks you to call her Siobhan, so from here on you use that name.',
+      'Arrived and Greeted', () => hd11bAll({ action: 'arrive' }, { action: 'silent' }, { stage: 'greet' })),
+    hd11bStep('[data-hd-evidence="seen"], .hd-call', 'Before You Touch Anything',
+      'Open the <strong>What You See</strong> card. Pick what you say before you touch anything. Then pick what you do with the page in her printer.',
+      'her screen, her papers and her printout are private. She decides what you see.', 'you asked her to close and clear what she wants to, and you handed her the page face down.',
+      'Desk Cleared by Her', () => hd11bAll({ evidence: 'seen' }, { stage: 'before' }, { stage: 'page' })),
+    hd11bStep('.hd-call, .hd-rewrite', 'Find Out Which Keys',
+      'Pick an open-ended question, then a closed one. Then pick the line that says the problem back and asks if it is right. Update the <strong>Description</strong> with what she tells you and press <strong>Save and Check</strong>.',
+      'the ticket said “several keys”. You need to know which ones, and to check that you understood.', 'she corrects you, and the Description says which keys on the number pad do nothing.',
+      'Keys Confirmed and Written Down', () => hd11bAll({ stage: 'open' }, { stage: 'closed' }, { stage: 'restate' }, { rewrite: true })),
+    hd11bStep('.hd-call', 'Stay With Her',
+      'A notice says your personal phone has buzzed. Then a coworker messages you about lunch. Pick what you do, both times.',
+      'she is talking. A text and a chat are personal distractions.', 'both are left until the visit is over.',
+      'Both Left for Later', () => hd11bAll({ stage: 'phone' }, { stage: 'lunch' })),
+    hd11bStep('.hd-call', '“Can You Fix It Today?”',
+      'She asks, “Can you fix it today?” Pick your reply.',
+      'be honest about what you can’t do and sure about what you can.', 'your reply says you can’t repair it, that you brought a loaner, and that her choices are coming.',
+      'Honest Answer Given', () => hd11bAll({ stage: 'today' })),
+    hd11bStep('.hd-actions, .hd-team-messages, .hd-call', 'Test With a Loaner, Then Offer the Choice',
+      'Press <strong>Connect Loaner Keyboard</strong> and open the <strong>Keyboard Test</strong> card. Message <strong>Desktop Support</strong> to ask how long a repair takes. Then pick the line that lays out her options.',
+      'with the loaner every key works, so the fault is her keyboard, not the PC. The repair time is Desktop Support’s to give. The choice is hers.', 'both options are laid out with how long each takes, and she chooses.',
+      'Loaner Tested and Choice Made', () => hd11bAll({ evidence: 'kbd-test-after' }, { teamMessage: 'repair' }, { stage: 'options' })),
+    hd11bStep('.hd-explain', 'Say What Happens Next',
+      'Type what happens next, in words she would use, and check it.',
+      'she is an expert in her field, not in yours. The checker flags jargon, acronyms and slang.', 'the checker finds no flagged words.',
+      'Explanation Passes', () => hd11bAll({ explained: true })),
+    hd11bStep('#hd-assignment-group, #hd-note-input, .hd-handoff', 'Hand the Repair to Desktop Support',
+      'Set <strong>Assignment group</strong> to <strong>Desktop Support (Tier 2)</strong>, press <strong>Assign to Group</strong>, and write the <strong>work note</strong> with the four labels: Reported, Tried, Result and Next action. Don’t press Warm handoff.',
+      'the repair is theirs. Nothing is urgent, so a routine reassignment with a good note is right.', 'the note has all four labels, with the time Desktop Support gave.',
+      'Assigned and Noted', () => hd11bAll({ group: 'Desktop Support (Tier 2)' }, { handoffNote: true }, { notePattern: '\\b(7|seven)\\s+(business\\s+|working\\s+)?days' })),
+    hd11bStep('.hd-comments, [data-hd-follow-up]', 'Tell Her, and Set the Follow-up',
+      'Post a <strong>customer note</strong>: what you did today, what happens next and when she will hear from you. Set a <strong>Follow-up</strong> for two days from now at 10:00 AM.',
+      'the note is her record of the service. The Follow-up is how you find out the loaner is working for her.', 'the note names the loaner, the repair time and your next contact, and the Follow-up is set.',
+      'Customer Note Posted, Follow-up Set', () => hd11bAll({ commentPattern: 'loaner[\\s\\S]*\\b(7|seven)\\s+(business\\s+|working\\s+)?days|\\b(7|seven)\\s+(business\\s+|working\\s+)?days[\\s\\S]*loaner' }, { followUp: true })),
+    hd11bStep('.hd-call', 'Back at the Service Desk',
+      'A teammate asks what Dr. Kerrigan is working on. Pick your reply.',
+      'what you see at a customer’s desk stays there.', 'you say you don’t talk about it.',
+      'Reply Picked', () => hd11bAll({ stage: 'teammate' })),
+    hd11bStep('[data-hd-follow-up], .hd-comments', 'Check In With Siobhan',
+      'Press <strong>Go to Follow-up Time</strong>. Post a short check-in to Siobhan and read her answer.',
+      'a follow-up after the work is done is how you confirm the customer is satisfied.', 'the check-in is posted within 10 minutes of the Follow-up time, and she answers.',
+      'Check-in Posted on Time', () => {
+        const t = hd11bTicket();
+        return Boolean(t) && hdFollowUpKept(t, hdConsoleProgress(HD11B_ID));
+      }),
+  ];
+  if (HD11_PARTS) {
+    // Part B's steps go before the finish step; Part A's keep their places, so
+    // a saved step still fits.
+    const finish = HD11_COACH.steps.pop();
+    finish.instruction = finish.instruction.replace('Call done.', 'Call and desk visit done.');
+    finish.body = 'Both tickets stay open with Desktop Support, and that is right. You kept promises you could control. Your work counts once your course page confirms it saved it. There is no score.';
+    HD11_COACH.steps = [...HD11_COACH.steps, ...HD11B_STEPS, finish];
+    HD11_COACH.name = 'Guided Lab: a frustrated caller and a desk visit';
+    HD11_COACH.summary += ' Then take a loaner keyboard to an executive’s office.';
+  }
+  MODULE_COACHES.push(HD11_COACH);
 
   // coach.js resets a coach's tickets (resetState) only when it starts it
   // fresh; a reload or a relaunch of an unfinished lab resumes the saved work.
