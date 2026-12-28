@@ -104,7 +104,7 @@
     // the work note and the reply, then the searches, actions, commands and
     // the laptop's Windows state at submit (simulatorWork).
     'lab-its-03-prove-it': {
-      version: 'hdesk-its-03-prove-v1',
+      version: 'hdesk-its-03-prove-v2',
       moduleKey: 'its-03',
       matrixFields: true,
       panelWriting: [['resolutionNote', 'Work note'], ['userReply', 'Reply to the user']],
