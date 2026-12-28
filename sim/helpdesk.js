@@ -368,7 +368,8 @@ function hdSetTemplates(set) {
 }
 function hdFreshSetState(set) {
   const state = hdFreshState(hdSetTemplates(set), true);
-  state.tickets = state.tickets.filter(ticket => set.tickets.includes(ticket.id));
+  // A ticket in set.joins isn't here yet: it joins when its rule holds.
+  state.tickets = state.tickets.filter(ticket => set.tickets.includes(ticket.id) && !(set.joins || {})[ticket.id]);
   // Module 8: a set may work an older ticket its own way (ticketOverrides:
   // { '<id>': { ...fields, console } }), only in this set. The shared shift
   // and every other set keep the ticket's template exactly as it is.
@@ -699,7 +700,7 @@ function hdPracticeSetUpgrade(saved) {
 function hdAddSetTickets(saved, set) {
   // A ticket another one raises (console.raise, Module 7) joins only when raised.
   const raised = saved.tickets.map(ticket => hdRaiseConfig(ticket)).filter(Boolean).map(config => config.ticket);
-  const missing = set.tickets.filter(id => !raised.includes(id) && !saved.tickets.some(ticket => ticket.id === id));
+  const missing = set.tickets.filter(id => !raised.includes(id) && !(set.joins || {})[id] && !saved.tickets.some(ticket => ticket.id === id));
   if (!missing.length) return saved;
   const fresh = hdFreshState(hdSetTemplates(set), true);
   missing.forEach(id => {
@@ -735,16 +736,19 @@ function hdLoadState() {
 let hdState = hdLoadState();
 // Replies already waiting when the shift opens (arrivals with no condition).
 if (hdHasArrivals() && hdCheckArrivals(true)) hdSave();
+// Tickets due to join since the shift was saved, and the Assets menu entry.
+if (hdAddDueTickets()) hdSave();
+hdSyncAssetsNav();
 // Closed earlier but not confirmed (the course page was closed, or the save
 // failed): try once more when the practice set opens.
 if (HD_PRACTICE_SET) setTimeout(() => { if (!hdState.practiceSaved && hdPracticeClosed()) hdPracticeReport(); }, 0);
-function hdSave() { if (HD_PROVE && HD_PROVE.blocked) return; hdDropStaleTicketSet(); localStorage.setItem(hdStateKey(), JSON.stringify(hdState)); }
+function hdSave() { if (HD_PROVE && HD_PROVE.blocked) return; hdDropStaleTicketSet(); hdSyncAssetsNav(); localStorage.setItem(hdStateKey(), JSON.stringify(hdState)); }
 // Another coach's reset (hd1Reset, hdResetTicketScope) swaps a coached set's
 // tickets for its own. The set's clock, work order and queue view then belong
 // to no ticket, so they leave the save with the set.
 function hdDropStaleTicketSet() {
   if (HD_PROVE || HD_PRACTICE_SET || !hdState || !hdState.ticketSet || hdActiveSet()) return;
-  ['ticketSet', 'clockNow', 'clockAdvances', 'daysMoved', 'workOrder', 'queueView'].forEach(key => { delete hdState[key]; });
+  ['ticketSet', 'clockNow', 'clockAdvances', 'daysMoved', 'workOrder', 'queueView', 'assetBook'].forEach(key => { delete hdState[key]; });
 }
 
 // The fixture lists a page shows: Practice sees the shared fixtures only; a
@@ -867,7 +871,7 @@ function hdProveOpened(source, label) {
   hdProveEvent('evidence_opened', { source, label });
   hdSave();
 }
-function hdRerender() { hdCheckArrivals(); if (hdCapstone()) hdCapstoneArrive(true); hdSave(); render(); hdPracticeReport(); }
+function hdRerender() { hdAddDueTickets(); hdCheckArrivals(); if (hdCapstone()) hdCapstoneArrive(true); hdSave(); render(); hdPracticeReport(); }
 function hdEsc(value) { return escHtml(String(value == null ? '' : value)); }
 // The student's own note text: the on-screen name swap leaves it as written.
 function hdOwnWords(author) { return author === 'Riley Morgan' ? ' data-hd-own-words' : ''; }
@@ -998,8 +1002,8 @@ function hdSelectTicket(id) {
   // the ticket that is already open (for example from a screen's own back button).
   if (hdState.openedTicketId !== id) hdPendingState = {};
   hdState.openedTicketId = id;
-  // A message can wait for a ticket to be opened (arrivals: when.opened).
-  if (hdHasArrivals()) { const ticket = hdTicketById(id); if (ticket) ticket.opened = true; hdCheckArrivals(); }
+  // A message, or a ticket that joins later, can wait for a ticket to be opened.
+  if (hdHasArrivals() || (hdActiveSet() || {}).joins) { const ticket = hdTicketById(id); if (ticket) ticket.opened = true; hdAddDueTickets(); hdCheckArrivals(); }
   hdSave();
   hdTicketOpenAtTop = true;
   navigate('#/helpdesk/ticket');
@@ -1272,6 +1276,7 @@ VIEWS['helpdesk/ticket'] = () => {
   // Module 12: the queue is ranked and confirmed before any ticket opens.
   if (hdCapstone() && hdState.prove && !hdState.prove.ranked) return hdCapstoneQueueView();
   if (HD_PROVE && hdState.prove && ticket.pathPool) return hdProveTicketView(ticket);
+  if (!HD_PROVE && hdConsole(ticket).readOnly) return hdRecordView(ticket);
   const sla = hdSlaState(ticket);
   const related = ticket.correlationKey ? hdState.tickets.filter(t => t.correlationKey === ticket.correlationKey) : [];
   // A ticket with an owner choice closes through it, not the state list. A
@@ -1602,7 +1607,7 @@ function hdDraft(ticket, kind) {
   return drafts && typeof drafts[kind] === 'string' ? drafts[kind] : '';
 }
 function hdKeepDraft(id, kind, value) {
-  const ticket = hdTicketById(id); if (!ticket || !['note', 'comment', 'resolution', 'rewriteShort', 'rewriteDesc', 'kbTitle', 'kbText', 'caller', 'callback', 'explain', 'followUp', 'problem', 'say'].includes(kind)) return;
+  const ticket = hdTicketById(id); if (!ticket || !(String(kind).startsWith('tool:') || ['note', 'comment', 'resolution', 'rewriteShort', 'rewriteDesc', 'kbTitle', 'kbText', 'caller', 'callback', 'explain', 'followUp', 'problem', 'say'].includes(kind))) return;
   const text = String(value || '').slice(0, HD_DRAFT_MAX);
   ticket.drafts = { ...(ticket.drafts || {}) };
   if (!text || hdPasswordInText(text)) delete ticket.drafts[kind]; else ticket.drafts[kind] = text;
@@ -2178,6 +2183,9 @@ function hdConsoleRule(ticket, rule) {
     return !!oneDrive && oneDrive.linked !== false && !hdWinOneDriveProblems(oneDrive).length
       && (!!config.undoOneDrive || !state.actions.some(entry => entry.id === 'onedrive-file-deleted' && entry.computer === rule.synced));
   }
+  // Module 2 work: assets, the checklist, requests, the vendor case, the report.
+  const tool = hdToolRule(ticket, rule);
+  if (tool !== undefined) return tool;
   // Module 3 work: the call, hold, handoff, follow-up and team messages.
   const comms = hdCommsRule(ticket, rule);
   if (comms !== undefined) return comms;
@@ -2301,6 +2309,7 @@ function hdConsoleProgress(id) {
     critical:state.critical.map(entry => entry.id), owner:state.owner.choice, ownerTries:state.owner.tries.slice(),
     ...(config.choice ? { choiceTries:hdChoiceState(ticket).tries.slice(), choiceDone:hdChoiceState(ticket).done } : {}),
     ...hdMatrixProgress(ticket),
+    ...hdToolsProgress(ticket),
     ...hdCommsProgress(ticket),
   };
 }
@@ -2610,6 +2619,10 @@ function hdMatrixPriority(impact, urgency) { return (HD_PRIORITY_MATRIX[String(i
 // Reads the ticket's own console block, so it works while the file loads.
 function hdMatrixStart(ticket) {
   const config = ticket.console || {};
+  // A ticket that starts as a request (console.request), and the seeded
+  // history of a record to read (console.history).
+  if (config.request && !ticket.request) ticket.request = { fields:[], approval:'Approved', approvedAt:'', ...config.request, state:'Open', seeded:true };
+  if (config.history) ticket.troubleshootingHistory = config.history.map(row => ({ time:row.time, action:row.action }));
   const matrix = config.matrix; if (!matrix) return;
   const iso = value => (value ? new Date(value).toISOString() : '');
   ticket.impact = matrix.impact ? String(matrix.impact) : '';
@@ -2641,6 +2654,7 @@ function hdMatrixPaused(ticket) { return ticket.status === 'On Hold' && ticket.h
 function hdMatrixSla(ticket) {
   if (ticket.status === 'Canceled') return { label:ticket.cancelReason === 'Converted' ? 'Converted' : 'Canceled', cls:'ok', stopped:true };
   if (['Resolved', 'Closed'].includes(ticket.status)) return { label:'Met / stopped', cls:'ok', stopped:true };
+  if (ticket.request && ticket.request.seeded) return { label:'No SLA', cls:'', stopped:true, none:true }; // a request has no SLA bar
   const targets = HD_SN_SLA[ticket.priority];
   if (!targets) return { label:'Not set', cls:'', notSet:true };
   const responded = !!hdSlaClock(ticket).respondedAt;
@@ -2675,12 +2689,14 @@ function hdSlaBadge(ticket) {
   const sla = hdSlaState(ticket);
   if (!hdIsMatrix(ticket)) return hdBadge(sla.label, sla.cls);
   if (sla.notSet) return '<span class="muted" data-sla="not-set">Not set</span>';
+  if (sla.none) return '<span class="muted" data-sla="none">No SLA</span>';
   // Paused: a plain grey badge (the base .hd-badge style).
   const text = hdSlaBadgeText(sla);
   const named = text !== sla.label;
   return `<span data-sla="${sla.paused ? 'paused' : sla.stopped ? 'stopped' : hdEsc(sla.cls)}">${sla.phase && !named ? `<small class="muted">${sla.phase} </small>` : ''}${sla.paused ? hdBadge('Paused', 'paused') : hdBadge(text, sla.cls)}</span>`;
 }
 function hdMatrixTargetText(ticket) {
+  if (ticket.request && ticket.request.seeded) return 'None: a request has no SLA bar here';
   const targets = HD_SN_SLA[ticket.priority]; if (!targets) return 'Not set (set Impact and Urgency)';
   const text = minutes => hdSlaWords(minutes, targets.business);
   return `Respond ${text(targets.respond)} · resolve ${text(targets.resolve)}`;
@@ -2702,6 +2718,7 @@ function hdMatrixRespond(ticket) {
 // Awaiting Caller.
 function hdMatrixSetStatus(ticket, status, reason, at) {
   delete hdPendingState[ticket.id];
+  if (ticket.consoleState) delete ticket.consoleState.refused;
   const clock = hdSlaClock(ticket); const now = at || hdShiftIso(ticket);
   clock.stops.forEach(stop => { if (!stop.to) stop.to = now; });
   ticket.status = status;
@@ -2735,6 +2752,8 @@ function hdMatrixAssignGroup(id, group) {
   const ticket = hdTicketById(id); if (!ticket || !hdIsMatrix(ticket) || !HD_ASSIGNMENT_GROUPS.includes(group)) return;
   if (['Resolved', 'Closed', 'Canceled'].includes(ticket.status)) { toast('This ticket is closed. Reopen it before you change its assignment group.'); return; }
   if (group === HD_SERVICE_DESK) { hdMatrixAssignToMe(ticket); hdRerender(); return; }
+  const stop = ((hdConsole(ticket).refuse || {}).group || {})[group];
+  if (stop) { hdRefuse(ticket, stop, `group:${group}`); return; }
   ticket.assignmentGroup = group;
   ticket.assignedTechnician = group;
   hdMatrixRespond(ticket);
@@ -2759,12 +2778,16 @@ function hdMatrixTransition(id, status) {
     const input = document.getElementById('hd-hold-reason');
     const reason = input ? input.value : '';
     if (!HD_HOLD_REASONS.includes(reason)) { toast('Choose an On Hold reason first.'); hdRerender(); return; }
+    const stop = ((hdConsole(ticket).refuse || {}).hold || {})[reason];
+    if (stop) { hdRefuse(ticket, stop, `hold:${reason}`); return; }
     hdMatrixSetStatus(ticket, 'On Hold', reason);
     hdHistory(ticket, `State changed to On Hold – ${reason}.`);
     hdRerender(); return;
   }
   if (status === 'Resolved') {
     const state = hdConsoleState(ticket);
+    const stop = (hdConsole(ticket).refuse || {}).resolve;
+    if (stop) { hdRefuse(ticket, stop, 'resolve'); return; }
     const input = document.getElementById('hd-resolution-notes');
     const notes = String(input ? input.value : hdDraft(ticket, 'resolution')).trim().slice(0, 4000);
     if (!state.resolutionCode) { toast('Choose a resolution code before you resolve this ticket.'); hdRerender(); return; }
@@ -2814,7 +2837,7 @@ function hdClassifyOptions(ticket, field) {
   const config = hdConsole(ticket).classify || {};
   if (field === 'category') return Object.keys(config.categories || {});
   if (field === 'subcategory') return ((config.categories || {})[hdClassification(ticket).category]) || [];
-  if (field === 'ci') return Array.isArray(config.cis) && config.cis.length ? config.cis : hdComputers().map(computer => computer.name);
+  if (field === 'ci') return hdCiSearchOn(ticket) ? hdAssetSearch('').map(row => row.id) : Array.isArray(config.cis) && config.cis.length ? config.cis : hdComputers().map(computer => computer.name);
   if (field === 'contactType') return Array.isArray(config.contactTypes) && config.contactTypes.length ? config.contactTypes : HD_CONTACT_TYPES;
   return [];
 }
@@ -3526,17 +3549,19 @@ function hdClassifyControls(ticket) {
   const c = hdClassification(ticket);
   const closed = ['Resolved', 'Closed', 'Canceled'].includes(ticket.status);
   return Object.keys(HD_CLASSIFY_LABELS).map(field => {
+    if (field === 'ci' && hdCiSearchOn(ticket)) return hdCiSearchField(ticket, closed);
     const options = hdClassifyOptions(ticket, field);
     return `<label>${HD_CLASSIFY_LABELS[field]}<select class="select" data-hd-field="${field}" ${closed || !options.length ? 'disabled' : ''} onchange="hdSetClassification('${ticket.id}','${field}',this.value)"><option value="">Choose…</option>${options.map(value => `<option ${c[field] === value ? 'selected' : ''}>${hdEsc(value)}</option>`).join('')}</select></label>`;
   }).join('');
 }
 function hdConvertCard(ticket) {
-  const config = hdConsole(ticket).convert; if (!config) return '';
-  const request = ticket.request;
+  const config = hdConsole(ticket).convert; const request = ticket.request;
+  // A ticket seeded as a request (console.request) shows its card too.
+  if (!config && !(request && request.seeded)) return '';
   if (request) {
     const fields = request.fields.map(field => `<dt>${hdEsc(field.label)}</dt><dd>${hdEsc(field.value)}</dd>`).join('');
     // A Prove It: the request waits for its approver; nothing closes it here.
-    const close = HD_PROVE ? '' : request.state === 'Open' ?`<button type="button" class="btn btn-secondary" ${hdApprovalCleared(request.approval) ? '' : 'disabled style="opacity:.55;cursor:not-allowed"'} onclick="hdRequestClose('${ticket.id}')">Close the Request (Closed Complete)</button>` : '';
+    const close = HD_PROVE || request.seeded ? '' : request.state === 'Open' ?`<button type="button" class="btn btn-secondary" ${hdApprovalCleared(request.approval) ? '' : 'disabled style="opacity:.55;cursor:not-allowed"'} onclick="hdRequestClose('${ticket.id}')">Close the Request (Closed Complete)</button>` : '';
     return `<div class="card hd-request-item" data-hd-request="${hdEsc(request.number)}"><div class="card-header" ${HD_CONSOLE_HEADER}><strong>Requested item ${hdEsc(request.number)}</strong>${hdBadge(`Approval: ${request.approval}`, hdApprovalCleared(request.approval) ? 'ok' : 'warn')}${hdBadge(request.state, request.state === 'Open' ? 'in-progress' : 'closed')}</div><div class="card-body"><dl class="hd-dl"><dt>Catalog item</dt><dd>${hdEsc(request.item)}</dd><dt>Requested for</dt><dd>${hdEsc(request.requestedFor)}</dd>${fields}${request.approver ? `<dt>Approver</dt><dd>${hdEsc(request.approver)}</dd>` : ''}<dt>SLA</dt><dd class="muted">None: requests have no SLA bar here</dd></dl>${close}</div></div>`;
   }
   // A Prove ticket's close is part of the form (a returned attempt comes back
@@ -3554,7 +3579,7 @@ function hdLinkCard(ticket) {
   if (!hdConsole(ticket).link) return '';
   const parent = ticket.parentId ? hdTicketById(ticket.parentId) : null;
   const children = hdChildTickets(ticket);
-  const options = hdState.tickets.filter(item => item.id !== ticket.id && !hdIsAncestorOf(ticket.id, item));
+  const options = hdState.tickets.filter(item => item.id !== ticket.id && !hdIsAncestorOf(ticket.id, item) && !hdConsole(item).readOnly);
   const body = parent
     ? `<p data-hd-parent="${hdEsc(parent.id)}">Child of <strong>${hdEsc(hdTicketLabel(parent))}</strong> · ${hdEsc(hdShortDescription(parent) || parent.description)}</p><button type="button" class="btn btn-ghost btn-sm" onclick="hdUnlinkParent('${ticket.id}')">Remove Link</button>`
     : `<label>Link as related: child of<select id="hd-link-parent" class="select"><option value="">Choose a ticket…</option>${options.map(item => `<option value="${hdEsc(item.id)}">${hdEsc(hdTicketLabel(item))} · ${hdEsc(item.requester)} · ${hdEsc(String(hdShortDescription(item) || item.description).slice(0, 60))}</option>`).join('')}</select></label> <button type="button" class="btn btn-secondary" onclick="hdLinkParent('${ticket.id}',(document.getElementById('hd-link-parent')||{}).value)">Link</button>`;
@@ -3611,7 +3636,7 @@ function hdPriorityCoachCard(ticket) {
   return `<div class="callout ${match ? 'success' : 'warn'} hd-priority-coach" role="status" data-hd-priority-coach="${match ? 'match' : 'differs'}"><p style="margin:0 0 4px">${head}</p><p style="margin:0">${hdEsc(coach.line || '')}</p></div>`;
 }
 function hdMatrixCards(ticket) {
-  return `${hdPriorityCoachCard(ticket)}${hdArrivalsCard(ticket)}${hdRaiseCard(ticket)}${hdConvertCard(ticket)}${hdLinkCard(ticket)}${hdMajorCard(ticket)}${hdRewriteCard(ticket)}${hdContactCard(ticket)}${hdKnowledgeCard(ticket)}`;
+  return `${hdPriorityCoachCard(ticket)}${hdArrivalsCard(ticket)}${hdRaiseCard(ticket)}${hdConvertCard(ticket)}${hdRequestToolCards(ticket)}${hdLinkCard(ticket)}${hdMajorCard(ticket)}${hdRewriteCard(ticket)}${hdContactCard(ticket)}${hdKnowledgeCard(ticket)}`;
 }
 // What a coach reads about the new features on one ticket (added to
 // hdConsoleProgress only for a ticket that turns one on).
@@ -3622,7 +3647,7 @@ function hdMatrixProgress(ticket) {
     out.matrix = { impact:ticket.impact || '', urgency:ticket.urgency || '', priority:ticket.priority || '', status:hdStatusText(ticket), holdReason:ticket.holdReason || '', assignmentGroup:ticket.assignmentGroup || '', responded:!!hdSlaClock(ticket).respondedAt, sla:sla.label, slaPhase:sla.phase || '' };
   }
   if (config.classify) out.classification = { ...hdClassification(ticket) };
-  if (config.convert) out.request = ticket.request ? { item:ticket.request.item, requestedFor:ticket.request.requestedFor, approval:ticket.request.approval, state:ticket.request.state, fields:ticket.request.fields.map(field => ({ ...field })) } : null;
+  if (config.convert || config.request) out.request = ticket.request ?{ item:ticket.request.item, requestedFor:ticket.request.requestedFor, approval:ticket.request.approval, state:ticket.request.state, fields:ticket.request.fields.map(field => ({ ...field })) } : null;
   if (config.link) out.parent = ticket.parentId || '';
   if (hdMajorConfig(ticket)) {
     const major = hdMajorState(ticket);
@@ -3639,6 +3664,602 @@ function hdMatrixProgress(ticket) {
   }
   return out;
 }
+
+/* ---------- Assets and request tools (Module 2 on), each off unless data turns it on ----------
+ * A ticket set or a Prove shift (never one ticket, so the menu entry doesn't
+ * flicker between tickets) may add:
+ *   assets:[{ tag?, name?, type, model?, serial?, assignedTo?, location?,
+ *             status?, purchased?, warrantyEnds?, ownership?, vendor?,
+ *             contract?, note?, refuse?:{ assign?:stop, checkIn?:stop } }]
+ *     a record's id is its tag, else its name
+ *   relationships:[{ from, type, to }]   "<type>: <to>" on from, reversed on to
+ *   locations:[text]                     adds to the Location list
+ *   stock:[{ item, count, reorder?, shelf?, emptyText?, refuse?:{ issue?, checkIn? } }]
+ *   licenses:[{ name, owned, assigned, renewal?, note?, holders?:[name], emptyText?, refuse?:{ assign?, release? } }]
+ * A ticket's console may add:
+ *   assets:true        its progress carries the set's asset changes
+ *   ciSearch:true|{ feedback:{ '<record id>':text } }   Configuration item searches Assets
+ *   request:{ number, item, requestedFor, approver?, approval? }   a request from the start
+ *   checklist:{ title, rows:[{ id, text, owner, state, refuse?:stop }] }
+ *   purchase:{ number, items?:[name], refuse?:stop }
+ *   tasks:{ fields?:[{ id, label }] }
+ *   vendorCase:{ vendor, number, visit }
+ *   report:{ title?, number?, history?:'<ticket id>', parts:[{ id, label, locked? }],
+ *            checks?:[{ part?:'<id>'|'*', avoid?:pattern, times?:n, everyTime?:true, text }] }
+ *   refuse:{ resolve?:stop, group?:{ '<group>':stop }, hold?:{ '<reason>':stop } }   matrix tickets only
+ *   readOnly:true, history:[{ time, action }]   a resolved record to read
+ * A stop is text, or { text, critical:true }: the move is refused and the
+ * reason shows; a critical one is listed by "Check my work".
+ * A set's joins:{ '<ticket id>':{ nextDay?:n, ...hdArrivalMet keys with ticket } }
+ * adds that ticket once they hold. The id stays in the set's tickets. */
+const HD_EDITABLE_STATUSES = ['In stock', 'In use'];
+const HD_PURCHASE_CATALOG = ['Hardware purchase', 'Software license purchase'];
+// The procurement life cycle (Module 2, Lesson 2.5).
+const HD_PROCUREMENT = ['Identify the need', 'Get quotes', 'Approve the budget', 'Buy', 'Receive and tag', 'Deploy and support', 'Retire'];
+function hdAssetData() {
+  const source = HD_PROVE ? HD_PROVE.shift : hdActiveSetSafe();
+  const list = key => (source && Array.isArray(source[key]) ? source[key] : []);
+  const data = { assets:list('assets'), stock:list('stock'), licenses:list('licenses'), relationships:list('relationships'), locations:list('locations') };
+  return data.assets.length || data.stock.length || data.licenses.length ? data : null;
+}
+// The Assets menu entry shows only while the running set or shift has assets.
+function hdSyncAssetsNav() {
+  const at = NAV.helpdesk.findIndex(item => item.route === '#/helpdesk/assets');
+  const on = !!hdAssetData();
+  if (on === (at >= 0)) return;
+  if (on) NAV.helpdesk.splice(NAV.helpdesk.findIndex(item => item.route === '#/helpdesk/knowledge-base'), 0, { route:'#/helpdesk/assets', label:'Assets', icon:'🏷' });
+  else NAV.helpdesk.splice(at, 1);
+}
+// The student's changes. Saved with the shift; the data itself never changes.
+function hdAssetBook() {
+  const book = hdState.assetBook = hdState.assetBook || {};
+  book.records = book.records || {}; book.stock = book.stock || {}; book.licenses = book.licenses || {};
+  book.filter = book.filter || {}; book.opened = Array.isArray(book.opened) ? book.opened : [];
+  return book;
+}
+function hdAssetId(asset) { return asset.tag || asset.name || ''; }
+function hdAssetRecords() {
+  const data = hdAssetData(); if (!data) return [];
+  const changed = (hdState.assetBook || {}).records || {};
+  return data.assets.map(asset => ({ ...asset, ...(changed[hdAssetId(asset)] || {}) }));
+}
+function hdStockRows() {
+  const data = hdAssetData(); if (!data) return [];
+  const changed = (hdState.assetBook || {}).stock || {};
+  return data.stock.map(row => ({ ...row, count:changed[row.item] === undefined ? Number(row.count) || 0 : changed[row.item] }));
+}
+function hdLicenseRows() {
+  const data = hdAssetData(); if (!data) return [];
+  const changed = (hdState.assetBook || {}).licenses || {};
+  return data.licenses.map(row => ({ ...row, holders:row.holders || [], ...(changed[row.name] || {}) }));
+}
+// Assets by tag, name, model, serial or user: devices, services and licenses.
+// The Records search and the Configuration item search both use it.
+function hdAssetSearch(query) {
+  const words = String(query || '').toLowerCase().split(/\s+/).filter(Boolean);
+  const rows = [
+    ...hdAssetRecords().map(asset => ({ id:hdAssetId(asset), label:[asset.tag, asset.name || asset.model].filter(Boolean).join(' · '), detail:[asset.type, asset.assignedTo, asset.location].filter(Boolean).join(' · '), text:[asset.tag, asset.name, asset.type, asset.model, asset.serial, asset.assignedTo].join(' ') })),
+    ...hdLicenseRows().map(row => ({ id:row.name, label:row.name, detail:'Software license', text:`${row.name} software license ${row.holders.join(' ')}` })),
+  ];
+  return rows.filter(row => words.every(word => row.text.toLowerCase().includes(word))).map(({ id, label, detail }) => ({ id, label, detail }));
+}
+function hdPeople() { return [...new Set(hdShiftUsers().map(user => user.name))].sort((a, b) => a.localeCompare(b)); }
+function hdOptions(list, chosen, empty) {
+  return `<option value="">${hdEsc(empty)}</option>${list.map(value => `<option value="${hdEsc(value)}" ${value === chosen ? 'selected' : ''}>${hdEsc(value)}</option>`).join('')}`;
+}
+function hdTicketDone(ticket) { return ['Resolved', 'Closed', 'Canceled'].includes(ticket.status); }
+// Refuses a move and says why. A critical one is kept for "Check my work".
+function hdRefuse(ticket, stop, where) {
+  const spec = typeof stop === 'string' ? { text:stop } : stop;
+  const note = { text:String(spec.text || ''), critical:spec.critical === true };
+  if (ticket) {
+    const state = hdConsoleState(ticket);
+    delete hdPendingState[ticket.id];
+    state.refused = note;
+    const id = `refused:${where}`;
+    if (note.critical && !state.critical.some(entry => entry.id === id)) state.critical.push({ id, text:note.text });
+    hdPracticeEvent('refused', { ticket:ticket.id, where });
+  }
+  toast(note.text);
+  hdRerender();
+}
+function hdRefusedHtml(note) {
+  return note ? `<div class="callout ${note.critical ? 'bad' : 'warn'}" role="alert" data-hd-refused>${hdEsc(note.text)}</div>` : '';
+}
+
+// A change on the Assets screen belongs to the ticket the student has open.
+// With none open, or a record to read open, it goes to the set's first asset
+// ticket still being worked, so a refusal is never lost.
+function hdOpenedTicket() {
+  const opened = hdState.openedTicketId && hdTicketById(hdState.openedTicketId);
+  if (opened && !hdConsole(opened).readOnly) return opened;
+  const set = hdActiveSet();
+  return (set ? set.tickets.map(hdTicketById) : []).find(ticket => ticket && hdConsole(ticket).assets && !hdTicketDone(ticket)) || null;
+}
+function hdAssetChanged(text, type, detail) {
+  const ticket = hdOpenedTicket();
+  delete hdAssetBook().refused;
+  if (ticket) { hdHistory(ticket, text); delete hdConsoleState(ticket).refused; }
+  hdPracticeEvent(type, { ...(ticket ? { ticket:ticket.id } : {}), ...detail });
+  toast(text);
+  hdRerender();
+}
+function hdAssetRefuse(stop, where) {
+  const ticket = hdOpenedTicket();
+  hdAssetBook().refused = typeof stop === 'string' ? { text:stop, critical:false } : { text:String(stop.text || ''), critical:stop.critical === true };
+  hdRefuse(ticket, stop, where);
+}
+function hdAssetTab(tab) {
+  if (!hdAssetData() || !['records', 'stock', 'licenses'].includes(tab)) return;
+  const book = hdAssetBook(); book.tab = tab; delete book.open; delete book.refused;
+  if (tab !== 'records') hdProveOpened(`assets:${tab}`, `Assets › ${tab === 'stock' ? 'Stock' : 'Software Licenses'}`);
+  hdRerender();
+}
+function hdAssetOpen(id) {
+  if (!hdAssetData()) return;
+  const book = hdAssetBook(); delete book.refused;
+  const asset = hdAssetRecords().find(item => hdAssetId(item) === id);
+  book.open = asset ? id : ''; book.tab = 'records';
+  if (asset) {
+    if (!book.opened.includes(id)) book.opened.push(id);
+    hdProveOpened(`assets:${id}`, `Assets › ${id}`);
+  }
+  hdRerender();
+}
+function hdAssetFilter(key, value) {
+  if (!hdAssetData() || !['type', 'status', 'query'].includes(key)) return;
+  hdAssetBook().filter[key] = String(value || '').slice(0, 80);
+  hdRerender();
+}
+function hdAssetQuery(event) {
+  if (event) event.preventDefault();
+  const input = document.getElementById('hd-asset-query');
+  hdAssetFilter('query', input ? input.value.trim() : '');
+}
+function hdAssetLocations() {
+  const data = hdAssetData(); if (!data) return [];
+  return [...new Set([...data.locations, ...data.assets.map(asset => asset.location), ...hdAssetRecords().map(asset => asset.location)].filter(Boolean))];
+}
+// Assigned To, Location, and Status between In stock and In use.
+function hdAssetSave(id) {
+  if (HD_PROVE) return;
+  const record = hdAssetRecords().find(item => hdAssetId(item) === id); if (!record || !record.status) return;
+  const read = (element, fallback) => { const input = document.getElementById(element); return input ? String(input.value) : fallback; };
+  const before = { assignedTo:record.assignedTo || '', status:record.status, location:record.location || '' };
+  const next = { assignedTo:read('hd-asset-user', before.assignedTo), status:read('hd-asset-status', before.status), location:read('hd-asset-location', before.location) };
+  if (next.assignedTo !== before.assignedTo && next.assignedTo && !hdPeople().includes(next.assignedTo)) return;
+  if (!HD_EDITABLE_STATUSES.includes(before.status) || !HD_EDITABLE_STATUSES.includes(next.status)) next.status = before.status;
+  if (next.location !== before.location && !hdAssetLocations().includes(next.location)) next.location = before.location;
+  const changed = [['assignedTo', 'Assigned To'], ['status', 'Status'], ['location', 'Location']].filter(([key]) => next[key] !== before[key]);
+  if (!changed.length) { toast('Nothing changed.'); return; }
+  const refuse = record.refuse || {};
+  if (refuse.assign && next.assignedTo && next.assignedTo !== before.assignedTo) { hdAssetRefuse(refuse.assign, `assign:${id}`); return; }
+  const checkedIn = (before.assignedTo && !next.assignedTo) || (before.status !== 'In stock' && next.status === 'In stock');
+  if (refuse.checkIn && checkedIn) { hdAssetRefuse(refuse.checkIn, `check-in:${id}`); return; }
+  hdAssetBook().records[id] = next;
+  hdAssetChanged(`Asset ${id} saved: ${changed.map(([key, label]) => `${label} ${next[key] || 'cleared'}`).join(', ')}.`, 'asset_changed', { asset:id });
+}
+function hdStockMove(item, step) {
+  if (HD_PROVE) return;
+  const row = hdStockRows().find(entry => entry.item === item); if (!row || ![1, -1].includes(step)) return;
+  const stop = (row.refuse || {})[step < 0 ? 'issue' : 'checkIn'] || (step < 0 && row.count <= 0 ? row.emptyText || 'Stock shows 0. Nothing can be issued.' : '');
+  if (stop) { hdAssetRefuse(stop, `stock:${item}`); return; }
+  hdAssetBook().stock[item] = row.count + step;
+  hdAssetChanged(`Stock: ${step < 0 ? 'issued' : 'checked in'} one ${item} (${row.count} to ${row.count + step}).`, 'stock_changed', { item });
+}
+function hdLicenseMove(index, action) {
+  if (HD_PROVE) return;
+  const row = hdLicenseRows()[index]; if (!row || !['assign', 'release'].includes(action)) return;
+  const input = document.getElementById(`hd-license-user-${index}`);
+  const person = input ? String(input.value) : '';
+  if (!hdPeople().includes(person)) { toast('Choose who the license is for first.'); return; }
+  const has = row.holders.includes(person);
+  if (action === 'assign' && has) { toast(`${person} already has a ${row.name} license.`); return; }
+  if (action === 'release' && !has) { toast(`${person} has no ${row.name} license.`); return; }
+  const stop = (row.refuse || {})[action] || (action === 'assign' && row.assigned >= row.owned ? row.emptyText || 'No license is free. Raise a purchase request.' : '');
+  if (stop) { hdAssetRefuse(stop, `license:${row.name}`); return; }
+  const assigned = row.assigned + (action === 'assign' ? 1 : -1);
+  hdAssetBook().licenses[row.name] = { assigned, holders:action === 'assign' ? [...row.holders, person] : row.holders.filter(name => name !== person) };
+  hdAssetChanged(`${row.name}: license ${action === 'assign' ? 'assigned to' : 'released from'} ${person} (${assigned} of ${row.owned} assigned).`, 'license_changed', { license:row.name });
+}
+
+function hdAssetRecordHtml(data, record) {
+  const id = hdAssetId(record);
+  const owned = record.ownership === 'Leased' ? `Leased${record.vendor ? ` from ${record.vendor}` : ''}${record.contract ? `, contract ${record.contract}` : ''}` : record.ownership || '';
+  const fields = [['Asset tag', record.tag], ['Name', record.name], ['Type', record.type], ['Model', record.model], ['Serial number', record.serial], ['Assigned to', record.assignedTo], ['Location', record.location], ['Status', record.status], ['Purchased', record.purchased], ['Warranty ends', record.warrantyEnds], ['Ownership', owned], ['Note', record.note]]
+    .filter(([, value]) => value).map(([label, value]) => `<dt>${label}</dt><dd>${hdEsc(value)}</dd>`).join('');
+  const other = target => (data.assets.some(asset => hdAssetId(asset) === target) ? `<button type="button" class="btn btn-ghost btn-sm" onclick="hdAssetOpen('${hdJsArg(target)}')">${hdEsc(target)}</button>` : hdEsc(target));
+  const reverse = type => ({ 'Depends on':'Used by', 'Used by':'Depends on' })[type] || type;
+  const related = data.relationships.filter(row => row.from === id || row.to === id)
+    .map(row => `<li>${hdEsc(row.from === id ? row.type : reverse(row.type))}: ${other(row.from === id ? row.to : row.from)}</li>`).join('');
+  const select = (element, label, options) => `<label>${label} <select id="${element}" class="select">${options}</select></label>`;
+  const status = HD_EDITABLE_STATUSES.includes(record.status)
+    ? select('hd-asset-status', 'Status', HD_EDITABLE_STATUSES.map(value => `<option ${value === record.status ? 'selected' : ''}>${value}</option>`).join('')) : '';
+  const form = HD_PROVE || !record.status ? '' : `<div class="card"><div class="card-header"><strong>Update the Record</strong></div><div class="card-body" style="display:grid;gap:8px;max-width:420px">${select('hd-asset-user', 'Assigned to', hdOptions([...new Set([...hdPeople(), record.assignedTo].filter(Boolean))], record.assignedTo, 'Not assigned'))}${status}${select('hd-asset-location', 'Location', hdOptions(hdAssetLocations(), record.location, 'Not set'))}<div><button type="button" class="btn btn-primary" onclick="hdAssetSave('${hdJsArg(id)}')">Save Record</button></div></div></div>`;
+  return `<div class="card" data-hd-asset-record="${hdEsc(id)}"><div class="card-header" ${HD_CONSOLE_HEADER}><strong>${hdEsc(id)}</strong><button type="button" class="btn btn-ghost btn-sm" onclick="hdAssetOpen('')">← All Records</button></div><div class="card-body"><dl class="hd-dl">${fields}</dl></div></div>
+    <div class="card" data-hd-related-items><div class="card-header"><strong>Related Items</strong></div><div class="card-body">${related ? `<ul class="hd-list">${related}</ul>` : '<p class="muted">No related items.</p>'}</div></div>${form}`;
+}
+function hdAssetRecordsHtml(data, book) {
+  const records = hdAssetRecords();
+  const open = book.open && records.find(item => hdAssetId(item) === book.open);
+  if (open) return hdAssetRecordHtml(data, open);
+  const { type = '', status = '', query = '' } = book.filter;
+  const found = query ? new Set(hdAssetSearch(query).map(row => row.id)) : null;
+  const shown = records.filter(item => (!type || item.type === type) && (!status || item.status === status) && (!found || found.has(hdAssetId(item))));
+  const filter = (key, label, chosen, values) => `<label>${label} <select class="select" data-hd-asset-filter="${key}" onchange="hdAssetFilter('${key}',this.value)">${hdOptions(values, chosen, 'All')}</select></label>`;
+  const rows = shown.map(item => `<tr data-hd-asset-row="${hdEsc(hdAssetId(item))}"><td><strong>${hdEsc(hdAssetId(item))}</strong></td><td>${hdEsc(item.type || '')}</td><td>${hdEsc(item.model || '')}</td><td>${hdEsc(item.assignedTo || '')}</td><td>${hdEsc(item.status || '')}</td><td>${hdEsc(item.warrantyEnds || '')}</td><td><button type="button" class="btn btn-secondary btn-sm" aria-label="Open ${hdEsc(hdAssetId(item))}" onclick="hdAssetOpen('${hdJsArg(hdAssetId(item))}')">Open</button></td></tr>`).join('');
+  return `<div class="filterbar" style="flex-wrap:wrap;gap:10px">${filter('type', 'Type', type, [...new Set(records.map(item => item.type).filter(Boolean))])}${filter('status', 'Status', status, [...new Set(records.map(item => item.status).filter(Boolean))])}<form onsubmit="hdAssetQuery(event)" style="display:flex;gap:6px"><input id="hd-asset-query" class="ipt" maxlength="80" value="${hdEsc(query)}" aria-label="Search records by tag, name or user" placeholder="Tag, name or user"><button type="submit" class="btn btn-secondary btn-sm">Search</button></form><span class="muted">${shown.length} shown</span></div>
+    <div class="card"><div class="table-wrap"><table><thead><tr><th>Asset Tag</th><th>Type</th><th>Model</th><th>Assigned To</th><th>Status</th><th>Warranty Ends</th><th></th></tr></thead><tbody>${rows || '<tr><td colspan="7" class="muted">No records match.</td></tr>'}</tbody></table></div></div>`;
+}
+function hdAssetStockHtml() {
+  const move = (item, step, label) => `<button type="button" class="btn btn-secondary btn-sm" onclick="hdStockMove('${hdJsArg(item)}',${step})">${label}</button>`;
+  const rows = hdStockRows().map(row => `<tr data-hd-stock-row="${hdEsc(row.item)}"><td><strong>${hdEsc(row.item)}</strong></td><td data-hd-stock-count>${hdEsc(row.count)}</td><td>${hdEsc(row.reorder === undefined ? '' : row.reorder)}</td><td>${hdEsc(row.shelf || '')}</td><td>${HD_PROVE ? '' : `<div style="display:flex;flex-wrap:wrap;gap:6px">${move(row.item, -1, 'Issue One')}${move(row.item, 1, 'Check In One')}</div>`}</td></tr>`).join('');
+  return `<div class="card"><div class="table-wrap"><table><thead><tr><th>Item</th><th>Count</th><th>Reorder Point</th><th>Shelf</th><th></th></tr></thead><tbody>${rows || '<tr><td colspan="5" class="muted">No stock listed.</td></tr>'}</tbody></table></div></div>`;
+}
+function hdAssetLicensesHtml() {
+  const move = (index, action, label) => `<button type="button" class="btn btn-secondary btn-sm" onclick="hdLicenseMove(${index},'${action}')">${label}</button>`;
+  const rows = hdLicenseRows().map((row, index) => `<tr data-hd-license-row="${hdEsc(row.name)}"><td><strong>${hdEsc(row.name)}</strong>${row.note ? `<small>${hdEsc(row.note)}</small>` : ''}</td><td>${hdEsc(row.owned)}</td><td data-hd-license-assigned>${hdEsc(row.assigned)}</td><td>${hdEsc(Math.max(0, row.owned - row.assigned))}</td><td>${hdEsc(row.renewal || '')}</td><td>${HD_PROVE ? '' : `<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><select id="hd-license-user-${index}" class="select" aria-label="Who the ${hdEsc(row.name)} license is for">${hdOptions(hdPeople(), '', 'Choose a person')}</select>${move(index, 'assign', 'Assign One')}${move(index, 'release', 'Release One')}</div>`}</td></tr>`).join('');
+  return `<div class="card"><div class="table-wrap"><table><thead><tr><th>Application</th><th>Owned</th><th>Assigned</th><th>Free</th><th>Renewal Date</th><th></th></tr></thead><tbody>${rows || '<tr><td colspan="6" class="muted">No licenses listed.</td></tr>'}</tbody></table></div></div>`;
+}
+VIEWS['helpdesk/assets'] = () => {
+  const back = `<button class="btn btn-secondary" onclick="navigate('#/helpdesk/tickets')">← Queue</button>`;
+  const data = hdAssetData();
+  if (!data) return `${hdPageHeader('Assets', 'Not available in this shift.', back)}<div class="card" data-hd-assets-missing><div class="card-body"><p class="muted">Open a lab that uses Assets from your course page.</p></div></div>`;
+  const book = hdState.assetBook || { filter:{} };
+  const tab = book.tab || 'records';
+  const body = tab === 'stock' ? hdAssetStockHtml() : tab === 'licenses' ? hdAssetLicensesHtml() : hdAssetRecordsHtml(data, { ...book, filter:book.filter || {} });
+  return `${hdPageHeader('Assets', 'Records, stock and software licenses.', back)}${hdProveBlockedNotice()}<div data-hd-assets="${tab}">${hdRefusedHtml(book.refused)}${hdCloudTabs([['records', 'Records'], ['stock', 'Stock'], ['licenses', 'Software Licenses']], tab, 'hdAssetTab')}${body}</div>`;
+};
+
+// Configuration item as a search of Assets (console.ciSearch) in place of the list.
+function hdCiSearchOn(ticket) { const config = hdConsole(ticket); return !!(config.ciSearch && config.classify && hdAssetData()); }
+function hdCiSearchField(ticket, closed) {
+  const value = hdClassification(ticket).ci;
+  const chosen = hdAssetSearch('').find(row => row.id === value);
+  const config = hdConsole(ticket).ciSearch;
+  const feedback = value && config.feedback && config.feedback[value];
+  const query = closed ? '' : hdConsoleState(ticket).ciQuery || '';
+  const results = query ? hdAssetSearch(query) : [];
+  const form = closed ? '' : `<form onsubmit="hdCiSearch(event,'${ticket.id}')" style="display:flex;gap:6px"><input id="hd-ci-query" class="ipt" maxlength="80" value="${hdEsc(query)}" aria-label="Search Assets by tag, name or user" placeholder="Tag, name or user" style="min-width:0;flex:1"><button type="submit" class="btn btn-secondary btn-sm">Search</button></form>`;
+  const list = !query ? '' : results.length
+    ? `<div style="display:grid;gap:6px">${results.map(row => `<button type="button" class="btn btn-secondary" ${HD_CONSOLE_CHOICE} data-hd-ci-result="${hdEsc(row.id)}" onclick="hdCiPick('${ticket.id}','${hdJsArg(row.id)}')">${hdEsc(row.label)}<small class="muted"> ${hdEsc(row.detail)}</small></button>`).join('')}</div>`
+    : '<small class="muted">No asset matches. Try the tag, the name or the user.</small>';
+  return `<div data-hd-field="ci" style="display:grid;gap:6px"><span>Configuration item</span><strong data-hd-ci="${hdEsc(value)}">${chosen ? hdEsc(chosen.label) : 'Not set'}</strong>${form}${list}${feedback ? `<div class="callout warn" role="status" data-hd-ci-feedback>${hdEsc(feedback)}</div>` : ''}</div>`;
+}
+function hdCiSearch(event, id) {
+  if (event) event.preventDefault();
+  const ticket = hdTicketById(id); if (!ticket || !hdCiSearchOn(ticket)) return;
+  const input = document.getElementById('hd-ci-query');
+  hdConsoleState(ticket).ciQuery = String(input ? input.value : '').trim().slice(0, 80);
+  hdRerender();
+}
+function hdCiPick(id, value) {
+  const ticket = hdTicketById(id); if (!ticket || !hdCiSearchOn(ticket) || hdTicketDone(ticket)) return;
+  hdConsoleState(ticket).ciQuery = '';
+  if (hdClassification(ticket).ci === value) hdRerender(); else hdSetClassification(id, 'ci', value);
+}
+
+// The request tools on a ticket. Typed text is a draft (kind 'tool:<key>'),
+// so a redraw keeps it. The field on screen is read first: a password is never
+// kept as a draft, so only the field can show one was typed.
+function hdToolDraft(ticket, key) {
+  const input = document.getElementById(`hd-tool-${key}`);
+  return String(input ? input.value : hdDraft(ticket, `tool:${key}`)).trim();
+}
+function hdToolInput(ticket, key, label, extra = '') {
+  return `<label>${hdEsc(label)}<input id="hd-tool-${hdEsc(key)}" class="ipt" data-hd-tool="${hdEsc(key)}" maxlength="200" value="${hdEsc(hdDraft(ticket, `tool:${key}`))}" oninput="hdKeepDraft('${ticket.id}','tool:${hdJsArg(key)}',this.value)" ${extra}></label>`;
+}
+function hdToolSelect(ticket, key, label, values) {
+  return `<label>${hdEsc(label)} <select id="hd-tool-${hdEsc(key)}" class="select" data-hd-tool="${hdEsc(key)}" onchange="hdKeepDraft('${ticket.id}','tool:${hdJsArg(key)}',this.value)">${hdOptions(values, hdDraft(ticket, `tool:${key}`), 'Choose…')}</select></label>`;
+}
+// A password never goes into a ticket field.
+function hdToolPassword(ticket, texts, field) {
+  if (!texts.some(hdPasswordInText)) return false;
+  toast(hdRefusePasswordText(ticket, field));
+  return true;
+}
+// Saves a tool's work: the drafts it used go, and so does any refusal.
+function hdToolSaved(ticket, keys, history, type) {
+  keys.forEach(key => hdClearDraft(ticket, `tool:${key}`));
+  delete hdConsoleState(ticket).refused;
+  hdHistory(ticket, history);
+  hdPracticeEvent(type, { ticket:ticket.id });
+  hdRerender();
+}
+
+function hdChecklistState(ticket) {
+  const state = hdConsoleState(ticket);
+  return (state.checklist = state.checklist || { opened:false, shown:false, ticked:[], notes:{} });
+}
+function hdChecklistRow(ticket, rowId) {
+  const config = ticket && hdConsole(ticket).checklist;
+  return (config && (config.rows || []).find(row => row.id === rowId)) || null;
+}
+function hdChecklistToggle(id) {
+  const ticket = hdTicketById(id); if (!ticket || !hdConsole(ticket).checklist) return;
+  const list = hdChecklistState(ticket);
+  list.shown = !list.shown; list.opened = true;
+  hdRerender();
+}
+// Only the Service Desk's rows, and only the ones with everything done.
+function hdChecklistTick(id, rowId) {
+  const ticket = hdTicketById(id); const row = hdChecklistRow(ticket, rowId);
+  if (!row || row.state === 'Done' || hdTicketDone(ticket)) return;
+  const list = hdChecklistState(ticket);
+  if (list.ticked.includes(rowId)) {
+    list.ticked = list.ticked.filter(item => item !== rowId);
+    hdToolSaved(ticket, [], `Checklist: “${row.text}” unticked.`, 'checklist_unticked');
+    return;
+  }
+  const stop = row.refuse || (row.owner && !/^Service Desk/.test(row.owner) ? 'That row belongs to another team. Tick only what you did.' : '');
+  if (stop) { hdRefuse(ticket, stop, `checklist:${rowId}`); return; }
+  list.ticked.push(rowId);
+  hdToolSaved(ticket, [], `Checklist: “${row.text}” ticked.`, 'checklist_ticked');
+}
+function hdChecklistNote(id, rowId) {
+  const ticket = hdTicketById(id); const row = hdChecklistRow(ticket, rowId); if (!row || hdTicketDone(ticket)) return;
+  const text = hdToolDraft(ticket, `row.${rowId}`);
+  if (!text) { toast('Write the note first.'); return; }
+  if (hdToolPassword(ticket, [text], 'checklist note')) return;
+  hdChecklistState(ticket).notes[rowId] = text;
+  hdToolSaved(ticket, [`row.${rowId}`], `Checklist: note added to “${row.text}”.`, 'checklist_note');
+}
+function hdChecklistCard(ticket) {
+  const config = hdConsole(ticket).checklist; if (!config) return '';
+  const list = hdChecklistState(ticket);
+  const closed = hdTicketDone(ticket);
+  const rows = (config.rows || []).map(row => {
+    const ticked = list.ticked.includes(row.id);
+    const tick = closed || row.state === 'Done' ? '' : `<button type="button" class="btn btn-secondary btn-sm" aria-pressed="${ticked}" onclick="hdChecklistTick('${ticket.id}','${hdJsArg(row.id)}')">${ticked ? 'Untick' : 'Tick'}</button>`;
+    const note = list.notes[row.id] ? `<p data-hd-check-note${hdOwnWords('Riley Morgan')}>Note: ${hdEsc(list.notes[row.id])}</p>` : '';
+    const add = closed || row.state === 'Done' ? '' : `${hdToolInput(ticket, `row.${row.id}`, `Note on row “${row.text}”`)}<button type="button" class="btn btn-ghost btn-sm" onclick="hdChecklistNote('${ticket.id}','${hdJsArg(row.id)}')">Save Note</button>`;
+    return `<li data-hd-check-row="${hdEsc(row.id)}" data-hd-check-done="${ticked || row.state === 'Done' ? 'yes' : 'no'}" style="margin-bottom:12px"><strong>${hdEsc(row.text)}</strong><p class="muted" style="margin:2px 0 6px">Owner: ${hdEsc(row.owner || '')} · Status: ${hdEsc(ticked ? 'Done (ticked by you)' : row.state || 'Open')}</p>${note}<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:end">${tick}${add}</div></li>`;
+  }).join('');
+  return `<div class="card" data-hd-checklist="${list.shown ? 'open' : 'closed'}"><div class="card-header" ${HD_CONSOLE_HEADER}><strong>${hdEsc(config.title || 'Checklist')}</strong><button type="button" class="btn btn-secondary btn-sm" aria-expanded="${list.shown}" onclick="hdChecklistToggle('${ticket.id}')">${list.shown ? 'Close Checklist' : 'Open Checklist'}</button></div>${list.shown ? `<div class="card-body"><ol style="margin:0;padding-left:20px">${rows}</ol></div>` : ''}</div>`;
+}
+
+function hdTaskAdd(id) {
+  const ticket = hdTicketById(id); const config = ticket && hdConsole(ticket).tasks; if (!config || hdTicketDone(ticket)) return;
+  const fields = config.fields || [];
+  const group = hdToolDraft(ticket, 'task.group');
+  if (!HD_ASSIGNMENT_GROUPS.includes(group)) { toast('Choose the assignment group first.'); return; }
+  const task = { group, text:hdToolDraft(ticket, 'task.text'), kb:hdToolDraft(ticket, 'task.kb'), fields:Object.fromEntries(fields.map(field => [field.id, hdToolDraft(ticket, `task.field.${field.id}`)])) };
+  if (hdToolPassword(ticket, [task.text, ...Object.values(task.fields)], 'task')) return;
+  const state = hdConsoleState(ticket);
+  state.tasks = [...(state.tasks || []), task];
+  hdToolSaved(ticket, ['task.group', 'task.text', 'task.kb', ...fields.map(field => `task.field.${field.id}`)], `Task added for ${group}.`, 'task_added');
+}
+function hdTaskRemove(id, index) {
+  const ticket = hdTicketById(id); const state = ticket && hdConsole(ticket).tasks && hdConsoleState(ticket);
+  if (!state || !(state.tasks || [])[index] || hdTicketDone(ticket)) return;
+  const [task] = state.tasks.splice(index, 1);
+  hdToolSaved(ticket, [], `Task for ${task.group} removed.`, 'task_removed');
+}
+function hdTaskCard(ticket) {
+  const config = hdConsole(ticket).tasks; if (!config) return '';
+  const closed = hdTicketDone(ticket);
+  const fields = config.fields || [];
+  const articles = hdKbArticles();
+  const list = (hdConsoleState(ticket).tasks || []).map((task, index) => {
+    const article = articles.find(item => item.id === task.kb);
+    const values = fields.filter(field => task.fields[field.id]).map(field => `<dt>${hdEsc(field.label)}</dt><dd>${hdEsc(task.fields[field.id])}</dd>`).join('');
+    return `<div data-hd-task="${index}"><strong>Task for ${hdEsc(task.group)}</strong><dl class="hd-dl">${task.text ? `<dt>Description</dt><dd>${hdEsc(task.text)}</dd>` : ''}${article ? `<dt>Knowledge</dt><dd>${hdEsc(article.id)} · ${hdEsc(article.title)}</dd>` : ''}${values}</dl>${closed ? '' : `<button type="button" class="btn btn-ghost btn-sm" onclick="hdTaskRemove('${ticket.id}',${index})">Remove Task</button>`}</div>`;
+  }).join('');
+  const kb = `<label>Attached knowledge <select id="hd-tool-task.kb" class="select" data-hd-tool="task.kb" onchange="hdKeepDraft('${ticket.id}','tool:task.kb',this.value)"><option value="">None</option>${articles.map(article => `<option value="${hdEsc(article.id)}" ${hdDraft(ticket, 'tool:task.kb') === article.id ? 'selected' : ''}>${hdEsc(article.id)} · ${hdEsc(article.title)}</option>`).join('')}</select></label>`;
+  const form = closed ? '' : `<div style="display:grid;gap:8px">${hdToolSelect(ticket, 'task.group', 'Assignment group', HD_ASSIGNMENT_GROUPS)}${hdToolInput(ticket, 'task.text', 'Description')}${kb}${fields.map(field => hdToolInput(ticket, `task.field.${field.id}`, field.label)).join('')}<div><button type="button" class="btn btn-secondary" onclick="hdTaskAdd('${ticket.id}')">Add Task</button></div></div>`;
+  return `<div class="card" data-hd-tasks><div class="card-header" ${HD_CONSOLE_HEADER}><strong>Tasks</strong><span class="muted">Work another team does for this request</span></div><div class="card-body">${list}${form}</div></div>`;
+}
+
+function hdPurchaseRaise(id) {
+  const ticket = hdTicketById(id); const config = ticket && hdConsole(ticket).purchase;
+  const state = config && hdConsoleState(ticket);
+  if (!state || state.purchase || hdTicketDone(ticket)) return;
+  if (config.refuse) { hdRefuse(ticket, config.refuse, 'purchase'); return; }
+  const catalog = hdToolDraft(ticket, 'purchase.catalog'); const item = hdToolDraft(ticket, 'purchase.item');
+  const quantity = Number(hdToolDraft(ticket, 'purchase.quantity')); const reason = hdToolDraft(ticket, 'purchase.reason');
+  const approver = hdToolDraft(ticket, 'purchase.approver');
+  if (!(config.items || HD_PURCHASE_CATALOG).includes(catalog)) { toast('Choose the catalog item first.'); return; }
+  if (!item || !Number.isInteger(quantity) || quantity < 1 || !reason || !hdPeople().includes(approver)) { toast('Fill in Item, Quantity, Reason and Approver first.'); return; }
+  if (hdToolPassword(ticket, [item, reason], 'purchase request')) return;
+  state.purchase = { number:String(config.number || 'RITM'), catalog, item, quantity, reason, approver, approval:'Requested' };
+  hdToolSaved(ticket, ['purchase.catalog', 'purchase.item', 'purchase.quantity', 'purchase.reason', 'purchase.approver'], `Purchase request ${state.purchase.number} raised (${catalog}: ${item}); approver ${approver}.`, 'purchase_raised');
+}
+function hdPurchaseCancel(id) {
+  const ticket = hdTicketById(id); const state = ticket && hdConsole(ticket).purchase && hdConsoleState(ticket);
+  if (!state || !state.purchase || hdTicketDone(ticket)) return;
+  const number = state.purchase.number; delete state.purchase;
+  hdToolSaved(ticket, [], `Purchase request ${number} canceled.`, 'purchase_canceled');
+}
+function hdPurchaseCard(ticket) {
+  const config = hdConsole(ticket).purchase; if (!config) return '';
+  const purchase = hdConsoleState(ticket).purchase;
+  const closed = hdTicketDone(ticket);
+  if (purchase) {
+    const stages = HD_PROCUREMENT.map((name, index) => {
+      const mark = index === 0 ? 'Done' : index === 2 ? 'Next' : '';
+      return `<li data-hd-stage="${mark.toLowerCase()}"${mark === 'Next' ? ' aria-current="step"' : ''}>${mark ? `<strong>${hdEsc(name)} · ${mark}</strong>` : `<span class="muted">${hdEsc(name)}</span>`}</li>`;
+    }).join('');
+    return `<div class="card" data-hd-purchase="${hdEsc(purchase.number)}"><div class="card-header" ${HD_CONSOLE_HEADER}><strong>Purchase request ${hdEsc(purchase.number)}</strong>${hdBadge(`Approval: ${purchase.approval}`, 'warn')}</div><div class="card-body"><dl class="hd-dl"><dt>Catalog item</dt><dd>${hdEsc(purchase.catalog)}</dd><dt>Item</dt><dd>${hdEsc(purchase.item)}</dd><dt>Quantity</dt><dd>${hdEsc(purchase.quantity)}</dd><dt>Reason</dt><dd>${hdEsc(purchase.reason)}</dd><dt>Approver</dt><dd>${hdEsc(purchase.approver)}</dd></dl><strong>Procurement life cycle</strong><ol style="margin:6px 0 10px;padding-left:20px">${stages}</ol>${closed ? '' : `<button type="button" class="btn btn-ghost btn-sm" onclick="hdPurchaseCancel('${ticket.id}')">Cancel This Request</button>`}</div></div>`;
+  }
+  if (closed) return '';
+  return `<div class="card" data-hd-purchase=""><div class="card-header" ${HD_CONSOLE_HEADER}><strong>Raise a purchase request</strong><span class="muted">For something that isn’t in stock</span></div><div class="card-body" style="display:grid;gap:8px">${hdToolSelect(ticket, 'purchase.catalog', 'Catalog item', config.items || HD_PURCHASE_CATALOG)}${hdToolInput(ticket, 'purchase.item', 'Item')}${hdToolInput(ticket, 'purchase.quantity', 'Quantity', 'type="number" min="1" step="1"')}${hdToolInput(ticket, 'purchase.reason', 'Reason')}${hdToolSelect(ticket, 'purchase.approver', 'Approver', hdPeople())}<div><button type="button" class="btn btn-primary" onclick="hdPurchaseRaise('${ticket.id}')">Raise Purchase Request</button></div></div></div>`;
+}
+
+function hdVendorCaseOpen(id) {
+  const ticket = hdTicketById(id); const config = ticket && hdConsole(ticket).vendorCase;
+  const state = config && hdConsoleState(ticket);
+  if (!state || state.vendorCase || hdTicketDone(ticket)) return;
+  const serial = hdToolDraft(ticket, 'vendor.serial'); const code = hdToolDraft(ticket, 'vendor.code');
+  if (!serial || !code) { toast('Enter the serial number and the service code first.'); return; }
+  if (hdToolPassword(ticket, [serial, code], 'vendor case')) return;
+  state.vendorCase = { number:String(config.number || ''), serial, code };
+  hdToolSaved(ticket, ['vendor.serial', 'vendor.code'], `Vendor case ${config.number} opened with ${config.vendor}: ${config.visit}.`, 'vendor_case_opened');
+}
+function hdVendorCaseCard(ticket) {
+  const config = hdConsole(ticket).vendorCase; if (!config) return '';
+  const opened = hdConsoleState(ticket).vendorCase;
+  if (!opened && hdTicketDone(ticket)) return '';
+  const body = opened
+    ? `<dl class="hd-dl"><dt>Vendor</dt><dd>${hdEsc(config.vendor)}</dd><dt>Case number</dt><dd>${hdEsc(opened.number)}</dd><dt>Serial number</dt><dd>${hdEsc(opened.serial)}</dd><dt>Service code</dt><dd>${hdEsc(opened.code)}</dd><dt>Visit</dt><dd>${hdEsc(config.visit)}</dd></dl>`
+    : `<div style="display:grid;gap:8px">${hdToolInput(ticket, 'vendor.serial', 'Serial number')}${hdToolInput(ticket, 'vendor.code', 'Service code')}<div><button type="button" class="btn btn-secondary" onclick="hdVendorCaseOpen('${ticket.id}')">Open Vendor Case</button></div></div>`;
+  return `<div class="card" data-hd-vendor-case="${opened ? 'open' : 'none'}"><div class="card-header" ${HD_CONSOLE_HEADER}><strong>Vendor case</strong><span class="muted">${hdEsc(config.vendor)}</span></div><div class="card-body">${body}</div></div>`;
+}
+
+// The report's own lines that still need work (checks from data).
+function hdReportIssues(config, parts) {
+  const times = text => (text.match(/\b\d{1,2}:\d{2}\b/g) || []).length;
+  const found = (pattern, text) => { try { return new RegExp(pattern, 'i').test(text); } catch { return false; } };
+  return (config.checks || []).filter(check => (check.part && check.part !== '*' ? [parts[check.part] || ''] : Object.values(parts)).some(text => {
+    if (check.avoid) return found(check.avoid, text);
+    if (check.times) return times(text) < check.times;
+    return !!check.everyTime && text.split(/(?<=[.!?])\s+|\n+/).some(line => line.trim() && !times(line));
+  })).map(check => check.text);
+}
+function hdReportParts(ticket, config) {
+  return Object.fromEntries((config.parts || []).filter(part => !part.locked).map(part => [part.id, hdToolDraft(ticket, `report.${part.id}`)]));
+}
+function hdReportCheck(id, send) {
+  const ticket = hdTicketById(id); const config = ticket && hdConsole(ticket).report; if (!config || hdTicketDone(ticket)) return;
+  const parts = hdReportParts(ticket, config);
+  if (hdToolPassword(ticket, Object.values(parts), 'report')) return;
+  const empty = (config.parts || []).find(part => !part.locked && !parts[part.id]);
+  if (send && empty) { toast(`Fill in “${empty.label}” first.`); return; }
+  if (!Object.values(parts).some(Boolean)) { toast('Write the report first.'); return; }
+  const state = hdConsoleState(ticket);
+  const report = state.report = state.report || {};
+  report.checked = hdReportIssues(config, parts);
+  if (send) report.sent = { time:hdConsoleTime(ticket), parts, issues:report.checked.slice() };
+  // The drafts stay, so the report can be edited and sent again.
+  hdToolSaved(ticket, [], send ? 'Incident report sent to the Service Desk lead.' : 'Incident report checked.', send ? 'report_sent' : 'report_checked');
+}
+function hdReportCard(ticket) {
+  const config = hdConsole(ticket).report; if (!config) return '';
+  const report = hdConsoleState(ticket).report || {};
+  const closed = hdTicketDone(ticket);
+  const history = config.history && hdTicketById(config.history);
+  const parts = (config.parts || []).map(part => `<label>${hdEsc(part.label)}${part.locked
+    ? `<textarea class="ipt" rows="1" disabled>${hdEsc(part.locked)}</textarea>`
+    : `<textarea id="hd-tool-report.${hdEsc(part.id)}" class="ipt" rows="4" maxlength="4000" data-hd-report="${hdEsc(part.id)}" ${closed ? 'disabled' : ''} oninput="hdKeepDraft('${ticket.id}','tool:report.${hdJsArg(part.id)}',this.value)">${hdEsc(hdDraft(ticket, `tool:report.${part.id}`))}</textarea>`}</label>`).join('');
+  const checked = !report.checked ? '' : report.checked.length
+    ? `<div class="callout warn" role="status" data-hd-report-check="issues"><ul class="hd-list">${report.checked.map(text => `<li>${hdEsc(text)}</li>`).join('')}</ul></div>`
+    : '<div class="callout success" role="status" data-hd-report-check="ok">Nothing to change.</div>';
+  const sent = report.sent ? `<p data-hd-report-sent>Sent to the Service Desk lead at ${hdEsc(report.sent.time)}.</p>` : '';
+  const buttons = closed ? '' : `<div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn btn-secondary" onclick="hdReportCheck('${ticket.id}')">Check My Work</button><button type="button" class="btn btn-primary" onclick="hdReportCheck('${ticket.id}',true)">Send to Lead</button></div>`;
+  return `<div class="card" data-hd-report-form><div class="card-header" ${HD_CONSOLE_HEADER}><strong>${hdEsc(config.title || 'Incident report')}</strong>${config.number ? `<span class="muted">${hdEsc(config.number)}</span>` : ''}${history ? `<button type="button" class="btn btn-ghost btn-sm" onclick="hdSelectTicket('${hdJsArg(history.id)}')">Open the Ticket’s History</button>` : ''}</div><div class="card-body" style="display:grid;gap:8px">${parts}${checked}${buttons}${sent}</div></div>`;
+}
+function hdRequestToolCards(ticket) {
+  if (HD_PROVE) return '';
+  return `${hdRefusedHtml(ticket.consoleState && ticket.consoleState.refused)}${hdChecklistCard(ticket)}${hdPurchaseCard(ticket)}${hdTaskCard(ticket)}${hdVendorCaseCard(ticket)}${hdReportCard(ticket)}`;
+}
+// A resolved record to read (console.readOnly): no controls.
+function hdRecordView(ticket) {
+  const notes = (ticket.notes || []).map(note => `<div><strong>${hdEsc(note.author)} · ${hdEsc(note.time)}</strong><p>${hdEsc(note.text)}</p></div>`).join('');
+  return `${hdPageHeader(hdTicketLabel(ticket), `${hdStatusText(ticket)} · read only`, `<button class="btn btn-secondary" onclick="navigate('#/helpdesk/tickets')">← Queue</button>`)}
+    <div data-hd-record="${hdEsc(ticket.id)}"><div class="card"><div class="card-header"><strong>Requester statement</strong>${hdStatusBadge(ticket)}</div><div class="card-body"><blockquote class="hd-request">${hdEsc(ticket.description)}</blockquote><div class="hd-field-grid"><div><span>Caller</span><strong>${hdEsc(ticket.requester)}</strong></div><div><span>Contact type</span><strong>${hdEsc(ticket.contactType || '')}</strong></div><div><span>Created</span><strong>${hdEsc(hdShiftTimeText(ticket.createdTimestamp))}</strong></div><div><span>Assignment group</span><strong>${hdEsc(ticket.assignmentGroup || HD_SERVICE_DESK)}</strong></div></div></div></div>
+    <div class="card"><div class="card-header"><strong>History</strong></div><div class="card-body hd-history">${ticket.troubleshootingHistory.map(row => `<div><time>${hdEsc(row.time)}</time><p>${hdEsc(row.action)}</p></div>`).join('')}</div></div>
+    ${notes ? `<div class="card"><div class="card-header"><strong>Work notes</strong></div><div class="card-body"><div class="hd-note-list">${notes}</div></div></div>` : ''}
+    ${ticket.resolution ? `<div class="card"><div class="card-header"><strong>Resolution</strong>${ticket.closureCode ? hdBadge(ticket.closureCode, 'ok') : ''}</div><div class="card-body"><p>${hdEsc(ticket.resolution)}</p></div></div>` : ''}</div>`;
+}
+
+// What the set's asset data looks like now against how it started.
+function hdAssetChanges() {
+  const data = hdAssetData(); const book = hdState.assetBook || {};
+  return {
+    opened:(book.opened || []).slice(),
+    records:hdAssetRecords().filter(item => (book.records || {})[hdAssetId(item)]).map(item => ({ id:hdAssetId(item), assignedTo:item.assignedTo || '', status:item.status || '', location:item.location || '' })),
+    stock:hdStockRows().map((row, index) => ({ item:row.item, from:Number(data.stock[index].count) || 0, to:row.count })).filter(row => row.from !== row.to),
+    licenses:hdLicenseRows().map((row, index) => {
+      const before = data.licenses[index].holders || [];
+      return { name:row.name, assigned:row.holders.filter(name => !before.includes(name)), released:before.filter(name => !row.holders.includes(name)) };
+    }).filter(row => row.assigned.length || row.released.length),
+  };
+}
+// What a coach reads about these tools, and what the work snapshot carries.
+// {} for a ticket without them.
+function hdToolsProgress(ticket) {
+  const config = hdConsole(ticket);
+  if (!['assets', 'ciSearch', 'checklist', 'purchase', 'tasks', 'vendorCase', 'report'].some(key => config[key])) return {};
+  const state = hdConsoleState(ticket); const out = {};
+  if (hdAssetData()) out.assets = hdAssetChanges();
+  if (config.checklist) { const list = hdChecklistState(ticket); out.checklist = { opened:list.opened, ticked:list.ticked.slice(), notes:{ ...list.notes } }; }
+  if (config.purchase) out.purchase = state.purchase ? { ...state.purchase } : null;
+  if (config.tasks) out.tasks = (state.tasks || []).map(task => ({ ...task, fields:{ ...task.fields } }));
+  if (config.vendorCase) out.vendorCase = state.vendorCase ? { ...state.vendorCase } : null;
+  if (config.report) out.report = state.report && state.report.sent ? { ...state.report.sent, parts:{ ...state.report.sent.parts } } : null;
+  return out;
+}
+// Rules for these tools ("Check my work" and a set's done rules). undefined
+// for a rule that isn't one of these.
+function hdToolRule(ticket, rule) {
+  const loose = value => String(value == null ? '' : value).replace(/[\u2010-\u2015]/g, '-').replace(/\s+/g, ' ').trim().toLowerCase();
+  const same = (a, b) => loose(a) === loose(b);
+  const test = (pattern, text) => { try { return new RegExp(pattern, 'i').test(String(text || '')); } catch { return false; } };
+  const state = hdConsoleState(ticket);
+  if (rule.asset) {
+    const record = hdAssetRecords().find(item => hdAssetId(item) === rule.asset.id);
+    return !!record && ['assignedTo', 'status', 'location'].every(key => rule.asset[key] === undefined || same(record[key], rule.asset[key]));
+  }
+  if (rule.assetOpened) return ((hdState.assetBook || {}).opened || []).includes(rule.assetOpened);
+  // stock: { item, change }   the count moved by exactly this much
+  if (rule.stock) {
+    const change = (hdAssetData() ? hdAssetChanges().stock : []).find(row => row.item === rule.stock.item);
+    return (change ? change.to - change.from : 0) === rule.stock.change;
+  }
+  // license: { name, assignedTo? | releasedFrom? }
+  if (rule.license) {
+    const change = (hdAssetData() ? hdAssetChanges().licenses : []).find(row => row.name === rule.license.name);
+    return !!change && (!rule.license.assignedTo || change.assigned.includes(rule.license.assignedTo)) && (!rule.license.releasedFrom || change.released.includes(rule.license.releasedFrom));
+  }
+  // purchase: { catalog?, itemPattern?, quantity?, approver? }
+  if (rule.purchase) {
+    const purchase = state.purchase;
+    return !!purchase && ['catalog', 'quantity', 'approver'].every(key => rule.purchase[key] === undefined || same(purchase[key], rule.purchase[key]))
+      && (!rule.purchase.itemPattern || test(rule.purchase.itemPattern, purchase.item));
+  }
+  // task: { group, kb?, fields?:{ id:value } }
+  if (rule.task) return (state.tasks || []).some(task => same(task.group, rule.task.group) && (!rule.task.kb || task.kb === rule.task.kb)
+    && Object.entries(rule.task.fields || {}).every(([key, value]) => same(task.fields[key], value)));
+  const list = state.checklist || { opened:false, ticked:[], notes:{} };
+  if (rule.checklistOpened) return list.opened;
+  if (rule.checklistTicked) return list.ticked.includes(rule.checklistTicked);
+  // checklistNote: '<row id>' | { row, pattern }
+  if (rule.checklistNote) {
+    const spec = typeof rule.checklistNote === 'string' ? { row:rule.checklistNote } : rule.checklistNote;
+    const note = list.notes[spec.row] || '';
+    return !!note && (!spec.pattern || test(spec.pattern, note));
+  }
+  // vendorCase: true | { serial?, code? }
+  if (rule.vendorCase) return !!state.vendorCase && ['serial', 'code'].every(key => rule.vendorCase[key] === undefined || same(state.vendorCase[key], rule.vendorCase[key]));
+  if (rule.reportSent) return !!(state.report && state.report.sent);
+  if (rule.reportClean) return !!(state.report && state.report.sent && !state.report.sent.issues.length);
+  return undefined;
+}
+
+// Tickets that join later (a set's joins): added once their rule holds, on
+// every change and at load, so a shift saved earlier gets them too.
+function hdJoinMet(when) {
+  if (!when || typeof when !== 'object') return false;
+  const { nextDay, ...rule } = when;
+  if (nextDay && (hdState.daysMoved || 0) < nextDay) return false;
+  return !Object.keys(rule).length || hdArrivalMet(null, rule);
+}
+function hdAddDueTickets() {
+  const set = hdActiveSet(); if (!set || !set.joins) return false;
+  const due = set.tickets.filter(id => set.joins[id] && !hdTicketById(id) && hdJoinMet(set.joins[id]));
+  if (!due.length) return false;
+  hdAddSetTickets(hdState, { ...set, tickets:due, joins:null });
+  // The set's own version of a joining ticket, as in a fresh set.
+  due.forEach(id => {
+    const ticket = hdTicketById(id); const over = ticket && hdSetTicketOverride(set, id); if (!over) return;
+    Object.assign(ticket, hdClone(over));
+    if (over.console) ticket.consoleFromSet = true;
+    hdMatrixStart(ticket);
+  });
+  return true;
+}
+window.hdAssetTab = hdAssetTab; window.hdAssetOpen = hdAssetOpen; window.hdAssetFilter = hdAssetFilter; window.hdAssetQuery = hdAssetQuery; window.hdAssetSave = hdAssetSave; window.hdStockMove = hdStockMove; window.hdLicenseMove = hdLicenseMove;
+window.hdCiSearch = hdCiSearch; window.hdCiPick = hdCiPick; window.hdChecklistToggle = hdChecklistToggle; window.hdChecklistTick = hdChecklistTick; window.hdChecklistNote = hdChecklistNote;
+window.hdTaskAdd = hdTaskAdd; window.hdTaskRemove = hdTaskRemove; window.hdPurchaseRaise = hdPurchaseRaise; window.hdPurchaseCancel = hdPurchaseCancel; window.hdVendorCaseOpen = hdVendorCaseOpen; window.hdReportCheck = hdReportCheck;
 
 /* ---------- Communication features (Module 3 on), switched on per ticket ----------
  * More `console` keys, each off unless a ticket's template sets it. Older
@@ -15508,6 +16129,7 @@ if (HD_PROVE) {
   if (HD_PROVE.shift.servers) Object.assign(HD_PROVE_EVIDENCE_ROUTES, { 'helpdesk/server-services':'Services', 'helpdesk/server-events':'Server event logs' });
   if (Array.isArray(HD_PROVE.shift.changes) && HD_PROVE.shift.changes.length) HD_PROVE_EVIDENCE_ROUTES['helpdesk/change-log'] = 'Change log';
   if (hdMonitoringShift()) HD_PROVE_EVIDENCE_ROUTES['helpdesk/monitoring'] = 'Monitoring';
+  if (hdAssetData()) HD_PROVE_EVIDENCE_ROUTES['helpdesk/assets'] = 'Assets';
   // On a returned or held attempt, the screen the page loads on is not an
   // opening, nor are its redraws (the status check's answer redraws it), or a
   // reload alone would count as new work. Every other screen is, and so is
