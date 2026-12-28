@@ -5339,11 +5339,14 @@ const HD_PROVE_SHIFTS = {
    * app's status, the installed apps, the restarts and the boot time
    * (ui/helpdesk.js hdProveWindowsSummary). The fast boot after a Restart
    * waits for the startup app named in bootSecondsAfterFixNeeds to be off.
+   * Version 2 (2026-12-28) adds Services, Task Scheduler, Settings › Time &
+   * language, typed commands and the user's answers in chat; the summary
+   * carries the services, tasks and clock too.
    * Only what the student sees lives here: no expected values. */
   'its-03': {
     title: 'Prove It: Independent Ticket',
     labKey: 'lab-its-03-prove-it',
-    rubricVersion: 'hdesk-its-03-prove-v1',
+    rubricVersion: 'hdesk-its-03-prove-v2',
     now: '2026-08-24T09:05:00Z',
     timeBoxMinutes: 20,
     selectedComputer: 'NS-LT-0102',
@@ -5356,24 +5359,32 @@ const HD_PROVE_SHIFTS = {
       requester: 'Grace Kim', requesterTitle: 'Recruiting Coordinator', department: 'Human Resources',
       device: 'NS-LT-0102', cc: '', contactType: 'Self-service', createdAt: '2026-08-24T08:58:00Z',
       status: 'New', assignedTechnician: 'Unassigned',
-      description: 'Since last Tuesday my laptop takes about 10 minutes to start. Once it’s up it’s mostly fine. I have interviews all afternoon.',
+      description: 'Since last Tuesday my laptop takes about 10 minutes to start. The clock has been running slow since then too, and I was late to an interview this morning. I have interviews all afternoon.',
       conversation: [],
       matrix: true,
       categoryOptions: ['Account / access', 'Hardware', 'Network', 'Printer', 'Software'],
       // The four note parts the Module 2 standard names, for every ticket.
       labels: { resolutionHint: 'Reported / Tried / Result / Next action' },
-      // The knowledge base search (the only console feature this ticket turns on).
-      console: { kb: true },
+      // The knowledge base search and the chat with the user. Every question
+      // gets a reply; none costs anything.
+      console: {
+        kb: true,
+        caller: { name: 'Grace Kim', style: 'chat', questions: [
+          { id: 'q1', text: 'When did the slow start begin?', reply: 'It started last Tuesday.' },
+          { id: 'q2', text: 'Is any other laptop in HR slow?', reply: 'No other HR laptop is slow.' },
+          { id: 'q3', text: 'Have you installed anything new?', reply: 'I did install a free PDF tool last week, to sign a form.' },
+        ] },
+      },
       // Read-only evidence cards. Each opens on its own and is recorded.
       evidence: [
         { id: 'windows-security', title: 'Windows Security on NS-LT-0102', lines: ['Last quick scan: today 08:52', 'Current threats: none found', 'Virus & threat protection: on'] },
         { id: 'hr-laptops', title: 'Endpoint report: Human Resources laptops', lines: ['Start-up time this week, 6 other HR laptops: 41 to 55 seconds', 'NS-LT-0102: about 10 minutes since last Tuesday'] },
       ],
-      diagnosisOptions: ['Failing hard drive', 'Pending Windows Update', 'Unapproved startup application', 'Malware infection'],
+      diagnosisOptions: ['Failing hard drive', 'Pending Windows Update', 'Unapproved startup application', 'Malware infection', 'Failing motherboard battery'],
       // Ids are this ticket's own, so no other Prove It's steps land on them.
       pathPool: [
-        // Action-level wording with no names or values, and wrong-direction
-        // steps beside the checks, so the list isn't a plan of the fix.
+        // Action-level wording with no names or values, and other-direction
+        // steps mixed in, so the list isn't a plan of the fix.
         { id: 'p1', text: 'Ask Grace when it started and whether other laptops are affected' },
         { id: 'p2', text: 'Review the startup apps in Task Manager' },
         { id: 'p3', text: 'Check Event Viewer for errors' },
@@ -5387,6 +5398,14 @@ const HD_PROVE_SHIFTS = {
         { id: 'p11', text: 'Run a full malware scan' },
         { id: 'p12', text: 'Install the latest Windows updates' },
         { id: 'p13', text: 'Update the laptop’s drivers' },
+        { id: 'p14', text: 'Confirm the computer’s name and the signed-in user' },
+        { id: 'p15', text: 'Check the Windows services' },
+        { id: 'p16', text: 'Sync the clock in Settings' },
+        { id: 'p17', text: 'Check Task Scheduler' },
+        { id: 'p18', text: 'Change a service’s Startup type' },
+        { id: 'p19', text: 'Disable a scheduled task' },
+        { id: 'p20', text: 'Ask Desktop Support to replace the motherboard battery' },
+        { id: 'p21', text: 'Turn off fast startup' },
       ],
     }],
     computers: [
@@ -5417,6 +5436,24 @@ const HD_PROVE_SHIFTS = {
         updates: { lastInstalledDaysAgo:12, restartRequired:false, pending:null,
           history:[{ kb:'KB5099101', name:'2026-08 Cumulative Update for Windows 11', date:'8/12/2026', status:'Successfully installed', description:'Security Update' }, { kb:'KB5098807', name:'2026-07 Cumulative Update for Windows 11', date:'7/15/2026', status:'Successfully installed', description:'Security Update' }] },
         uptimeDays:0, bootSeconds:612, bootTime:'Today 08:41', bootSecondsAfterFix:51, bootSecondsAfterFixNeeds:{ startupOff:['QuickPDF Updater'] },
+        commandLine: true,
+        serviceControl: true,
+        services: [
+          { name:'Audiosrv', displayName:'Windows Audio', status:'Running', startup:'Automatic' },
+          { name:'Dnscache', displayName:'DNS Client', status:'Running', startup:'Automatic', triggerStart:true },
+          { name:'Spooler', displayName:'Print Spooler', status:'Running', startup:'Automatic' },
+          { name:'W32Time', displayName:'Windows Time', status:'Stopped', startup:'Disabled', triggerStart:true },
+          { name:'WinDefend', displayName:'Microsoft Defender Antivirus Service', status:'Running', startup:'Automatic' },
+          { name:'WSearch', displayName:'Windows Search', status:'Running', startup:'Automatic (Delayed Start)' },
+          { name:'wuauserv', displayName:'Windows Update', status:'Running', startup:'Manual', triggerStart:true },
+        ],
+        taskScheduler: true,
+        scheduledTasks: [
+          { name:'OneDrive Standalone Update Task', path:'\\', state:'Ready', runAs:'NORTHSTAR\\gkim', trigger:'Daily at 10:00 AM', lastRun:'8/21/2026 10:00 AM', lastResult:'0x0' },
+          { name:'QuickPDF Update Check', path:'\\', state:'Ready', runAs:'NORTHSTAR\\gkim', trigger:'At log on', lastRun:'8/24/2026 8:41 AM', lastResult:'0x0' },
+        ],
+        timeLanguage: { setAutomatically:true, timeZone:'(UTC-05:00) Eastern Time (US & Canada)', keyboards:['English (United States)'] },
+        clock: { offsetMinutes:-9, lastSyncMinutesAgo:8460 },
         installedApps: [
           { name:'Microsoft Teams', publisher:'Microsoft Corporation', version:'24295.605', installed:'1/13/2026', startup:'Microsoft Teams' },
           { name:'Microsoft OneDrive', publisher:'Microsoft Corporation', version:'25.150.0', installed:'1/13/2026', startup:'Microsoft OneDrive' },
@@ -5426,7 +5463,7 @@ const HD_PROVE_SHIFTS = {
           { name:'Microsoft Word', publisher:'Microsoft Corporation', version:'16.0.18025', installed:'1/13/2026' },
           { name:'Microsoft Excel', publisher:'Microsoft Corporation', version:'16.0.18025', installed:'1/13/2026' },
           { name:'Northstar Recruiting', publisher:'Northstar IT', version:'5.1.2', installed:'1/13/2026' },
-          { name:'QuickPDF', publisher:'QuickPDF Software', version:'2.4', installed:'8/18/2026 (this user only)', sizeMb:212, startup:'QuickPDF Updater' },
+          { name:'QuickPDF 2.4 (includes QuickPDF Speed Booster)', publisher:'QuickPDF Software', version:'2.4', installed:'8/18/2026 (this user only)', sizeMb:212, startup:'QuickPDF Updater' },
         ],
         catalog: true,
         events: {
@@ -5434,6 +5471,7 @@ const HD_PROVE_SHIFTS = {
             { level:'Information', time:'Today 08:41', source:'Kernel-General', id:'12', message:'The operating system started.' },
             { level:'Information', time:'Fri 8/21 17:32', source:'Kernel-General', id:'13', message:'The operating system is shutting down.' },
             { level:'Information', time:'Fri 8/21 08:20', source:'Kernel-General', id:'12', message:'The operating system started.' },
+            { level:'Information', time:'Tue 8/18 12:52', source:'Service Control Manager', id:'7040', message:'The start type of the Windows Time service was changed from demand start to disabled.' },
           ],
           application: [
             { level:'Error', time:'Today 08:47', source:'Application Error', id:'1000', message:'Faulting application name: QPUpdater.exe, version: 2.4.0.112. Faulting module name: QPUpdater.exe. Exception code: 0xc0000005.' },

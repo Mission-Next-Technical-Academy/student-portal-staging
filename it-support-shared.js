@@ -1004,7 +1004,8 @@ function itsCleanProveWork(input, moduleKey, labKey) {
     if (input[field].length > max) return tooLarge;
   }
   if (!filled(input.diagnosis, 300) || !['Resolve', 'Escalate'].includes(input.decision)) return invalid;
-  if (!Array.isArray(input.steps) || !Array.isArray(input.stepTexts) || input.steps.length > 20 || input.steps.length !== input.stepTexts.length) return invalid;
+  // 30: a path pool can offer more than 20 steps (Module 5 has 21, 2026-12-28).
+  if (!Array.isArray(input.steps) || !Array.isArray(input.stepTexts) || input.steps.length > 30 || input.steps.length !== input.stepTexts.length) return invalid;
   if (!input.steps.every((id) => /^[a-z0-9_-]{1,16}$/i.test(String(id))) || !input.stepTexts.every((text) => isText(text, 300))) return invalid;
   if (typeof input.resolutionNote !== 'string' || !input.resolutionNote.trim() || typeof input.userReply !== 'string' || !input.userReply.trim()) return invalid;
   if (!Array.isArray(input.workNotes) || !input.workNotes.every((note) => typeof note === 'string')) return invalid;
@@ -1636,6 +1637,14 @@ function itsProveWindowsLines(work) {
   const restarts = Number(machine.restarts) || 0;
   lines.push(`Restarted: ${restarts ? `yes (${restarts} time${restarts === 1 ? '' : 's'})` : 'no'}`);
   if (typeof machine.bootSeconds === 'number' && Number.isFinite(machine.bootSeconds)) lines.push(`Last boot time (Event ID 100): ${Number(machine.bootSeconds)} s`);
+  // Module 5: services, scheduled tasks and the clock at submit.
+  const map = (value) => (value && typeof value === 'object' && !Array.isArray(value) ? Object.entries(value) : null);
+  const services = map(machine.serviceState);
+  if (services) lines.push(`Services: ${services.map(([name, item]) => `${name} (${(item && item.status) || '?'}, ${(item && item.startup) || '?'})`).join(', ') || '(none)'}`);
+  const tasks = map(machine.taskState);
+  if (tasks) lines.push(`Scheduled tasks: ${tasks.map(([name, state]) => `${name} (${state})`).join(', ') || '(none)'}`);
+  const offset = machine.clockState && machine.clockState.offsetMinutes;
+  if (Number.isFinite(offset)) lines.push(`Clock: ${offset ? `${Math.abs(offset)} minutes ${offset < 0 ? 'slow' : 'fast'}` : 'correct'}`);
   if (extensions) lines.push(`Browser extensions: ${extensions.join(', ') || '(none)'}`);
   const removedExtensions = names(machine.removedExtensions);
   if (removedExtensions) lines.push(`Extensions removed: ${removedExtensions.join(', ') || '(none)'}`);
