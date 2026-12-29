@@ -8612,6 +8612,7 @@ function hdBrowserSignOut(computerName) {
     hdMachineAction(computerName, 'browser-signed-out', `signed ${account.email || 'the account'} out of the browser`);
     if (drop) hdBrowserDropData(computerName, browser);
   });
+  if (drop) hdFocusCurrentTab();
 }
 function hdBrowserRemoveData(computerName) {
   hdSettingChange(computerName, 'browser', browser => { if (!browser.leftData) return false; hdBrowserDropData(computerName, browser); });
@@ -8642,11 +8643,15 @@ function hdBrowserPopups(computerName, to) {
 // A site's permission to send notifications. The label names the site: a
 // Prove It record keeps the label and the action id.
 function hdBrowserRemoveSite(computerName, site) {
+  let none = false;
   hdSettingChange(computerName, 'browser', browser => {
     const item = hdBrowserNotifySites(browser).find(entry => entry.site === site); if (!item) return false;
     browser.siteNotifications = browser.siteNotifications.filter(entry => entry !== item);
     hdMachineAction(computerName, 'site-notification-removed', `removed the notification permission for ${site}`, { site });
+    none = !hdBrowserNotifySites(browser).length;
   });
+  // After hdSettingChange, so it wins over that function's own refocus.
+  if (none) hdFocusCurrentTab();
 }
 function hdBrowserSearch(computerName) {
   const to = hdFormValue('hd-search-engine');
