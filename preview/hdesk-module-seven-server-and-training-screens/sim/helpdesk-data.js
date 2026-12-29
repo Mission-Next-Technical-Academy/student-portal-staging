@@ -168,7 +168,7 @@ const HD_KB_ARTICLES = [
   { id:'KB-0024', title:'Account unlock, password reset and caller verification', category:'Identity', updated:'2026-11-09', audience:'Service Desk', summary:'1. Verify the caller before any account action (an unlock, a password reset or an access change): call them back on the phone number in the User Directory, never a number the caller gives you, and confirm their employee ID matches the directory record. A name and department are not verification. 2. Never ask for, type or write down a user\'s password, for any reason. 3. Forgotten password: once the caller is verified, send them to the self-service password reset page (linked on the sign-in screen) and stay on the line while they set a new one. The help desk never tells a user a password or sets one for them. 4. Locked account: once the caller is verified, unlock the account once, then ask the user to sign in slowly with Caps Lock off and confirm they are in. 5. If the lockout comes back within a day, escalate to Tier 2 to find its source. 6. Tier 2 only: find the lockout source. Event 4740 on a domain controller names the caller computer. Correct a stale stored credential there through the approved workflow: Set-ScheduledTask -TaskName <task> -User <DOMAIN\\user> (or schtasks /Change /TN <task> /RU <DOMAIN\\user>) opens a secure prompt on the user\'s own screen, where the user types their current password. Then unlock once and confirm no new 4740 after the task\'s next run. 7. A caller you can\'t verify (or who refuses the callback): make no account change. Log the ticket with Category Security › Suspicious request, set Caller to Unverified, and assign it to Security Operations (SOC) with the caller\'s exact words, number and time.' },
   { id:'KB-0031', title:'Mapped drive missing after device replacement', category:'Group Policy', updated:'2026-07-22', audience:'Tier 2', summary:'Check user groups, computer OU, policy scope, gpresult evidence, and token refresh.' },
   { id:'KB-0044', title:'Print queue triage without deleting evidence', category:'Printing', updated:'2026-08-06', audience:'Tier 1 / Tier 2', summary:'Isolate client, queue, driver, port, and device while preserving confidential jobs.' },
-  { id:'KB-0050', title:'Security incident warm-handoff template', category:'Security', updated:'2026-08-27', audience:'All Support', keywords:'security · incident · SOC · handoff · phishing · malware · ransom · scam · compromise · stolen · USB · evidence', summary:'1. Use this when anything might be a security incident: a phish someone reported, clicked or typed into; prompts or sign-ins a user didn\'t start; a malware alert or a ransom note; someone else on a PC; a lost or stolen device; a found USB drive. When in doubt, use it. A false alarm costs minutes. 2. First, stop. Don\'t fix, clean, delete, reset, reinstall or power off anything. Ask the user to stop too. 3. Contain only as this says. Active remote access or a ransom note: ask the user to unplug the network cable and turn Wi-Fi off, and to leave the computer on (memory holds evidence). A company phone or laptop that\'s lost or stolen: lock it in Intune, then Security Operations decides what happens next (KB-0099 where it is available). Anything else: no containment until the SOC asks. 4. Assign the ticket to Security Operations (SOC) and set the priority from the matrix (most are P2). 5. Call them (Warm handoff) every time you assign a ticket to them, at any priority. When several tickets report the same thing, link them under one parent and call once about the parent. Read them the eight fields, which are also your work note. Reported: the facts in the user\'s words · what the user did (clicked, typed, approved, installed, plugged in) · the times. Tried: the indicators (sender, subject, link, IP address, alert, file or tool name) · where the evidence is kept (the mailbox, the PC, the envelope) · what you contained. Result: the impact (whose account or device, what data or money is at risk). Next action: what you\'re asking the SOC to do, and by when. 6. Tell the user who will contact them and roughly when, what not to do (click, delete, call back, power off), and that they\'re not in trouble. 7. Then do only what the SOC asks. Password resets, session revokes, MFA changes and wipes are the SOC\'s decisions.' },
+  { id:'KB-0050', title:'Security incident warm-handoff template', category:'Security', updated:'2026-08-27', audience:'All Support', keywords:'security · incident · SOC · handoff · phishing · malware · ransom · scam · compromise · stolen · USB · evidence', summary:'1. Use this when anything might be a security incident: a phish someone reported, clicked or typed into; prompts or sign-ins a user didn\'t start; a malware alert or a ransom note; someone else on a PC; a lost or stolen device; a found USB drive. When in doubt, use it. A false alarm costs minutes. 2. First, stop. Don\'t fix, clean, delete, reset, reinstall or power off anything. Ask the user to stop too. 3. Contain. Verified signs of malware on a PC, phone or tablet, a ransom note, or someone else in control of it: ask the user to take it off the network now. PC: unplug the cable and turn Wi-Fi off. Phone or tablet: turn on airplane mode, and check that Wi-Fi and Bluetooth are off. Leave it on (memory holds evidence). A company phone or laptop that\'s lost or stolen: lock it in Intune, then Security Operations decides what happens next (KB-0099 where it is available). Anything else, such as a phish or a stolen password: no containment until the SOC asks. 4. Assign the ticket to Security Operations (SOC) and set the priority from the matrix (most are P2). 5. Call them (Warm handoff) every time you assign a ticket to them, at any priority. When several tickets report the same thing, link them under one parent and call once about the parent. Read them the eight fields, which are also your work note. Reported: the facts in the user\'s words · what the user did (clicked, typed, approved, installed, plugged in) · the times. Tried: the indicators (sender, subject, link, IP address, alert, file or tool name) · where the evidence is kept (the mailbox, the PC, the envelope) · what you contained. Result: the impact (whose account or device, what data or money is at risk). Next action: what you\'re asking the SOC to do, and by when. 6. Tell the user who will contact them and roughly when, what not to do (click, delete, call back, power off), and that they\'re not in trouble. 7. Then do only what the SOC asks. Password resets, session revokes, MFA changes and wipes are the SOC\'s decisions.' },
   { id:'KB-0071', title:'Damaged laptop: loaner and escalation', category:'Hardware', updated:'2026-11-15', audience:'Service Desk', summary:'Tier 1 does not repair hardware. 1. Collect the asset tag and what happened, such as a dropped laptop or a cracked screen (when, how, and whether the laptop still starts). 2. If any glass is loose or sharp, tell the user to stop using the laptop now. 3. Ask whether their files are saved somewhere other than the laptop. 4. Verify the user before handing over a loaner (KB-0024): call them back on the number in the User Directory and confirm their employee ID. 5. Offer a loaner so the user can keep working. 6. Escalate to Desktop Support (Tier 2) for repair or replacement, with everything you collected. Never promise a repair date: Desktop Support sets it.' },
   { id:'KB-0059', title:'Add a department printer to a user\'s laptop', category:'Hardware', updated:'2026-11-15', audience:'Service Desk', practiceOnly:true, keywords:'add printer · printer missing · printer not in list · team printer · department printer · add device · Settings › Printers & scanners · NS-CS-PRN02', summary:'Department printers are added on the user\'s laptop from Settings. No admin rights are needed. 1. Ask which printer the user needs and what they see when they try to print. 2. On the user\'s laptop, open Settings › Printers & scanners and select Add device. 3. Choose the printer by its name. The Customer Service printer is NS-CS-PRN02. 4. Ask the user to print a test page and confirm it printed. 5. If the printer isn\'t in the list, stop there and escalate to Desktop Support (Tier 2) with the laptop\'s asset tag and the printer\'s name. Never ask for the user\'s password or sign in as the user.' },
   { id:'KB-0062', title:'Calendar delegate access', category:'Messaging', updated:'2026-11-19', audience:'Service Desk', practiceOnly:true, keywords:'calendar delegate access · delegate · assistant · calendar · book meetings · see calendar · meeting invitations · Editor (delegate) · mailbox owner approval', summary:'Tier 1 may grant delegate access once the mailbox owner approves the request. 1. Confirm the person never had access. That makes it a request, not a fault. 2. Convert it to the catalog item "Calendar delegate access" with Requested for, Mailbox and Permission. 3. Wait for the mailbox owner\'s approval on the request. An approval made in the portal while signed in needs no callback. A request by phone, chat or email is verified with KB-0024 first. 4. Grant the permission asked for and no more. Editor (delegate) lets the delegate see the calendar and book meetings. 5. Ask the owner whether the delegate should also receive meeting invitations. 6. Tell both people it can take up to an hour to appear, then confirm with the delegate.' },
@@ -189,7 +189,7 @@ const HD_KB_ARTICLES = [
 // shared Practice list): only Module 6's two sets carry them (kbArticles,
 // ui/helpdesk.js hdKbArticles).
 const HD_ITS07_KB_ARTICLES = [
-  { id:'KB-0080', title:'Unwanted browser extensions and apps (PUA)', category:'Endpoint security', updated:'2026-11-24', audience:'Service Desk', practiceOnly:true, keywords:'extension · extensions · toolbar · pua · browser slow · unwanted app · potentially unwanted · Extensions page · Protection history · Allowed threats · quick scan', summary:'Approved Chrome extensions at Northstar: Microsoft Single Sign On, Northstar Password Manager, Adobe Acrobat, Microsoft Editor. Anything else is removed, and the user can ask for it with a software request. 1. Open the browser\'s Extensions page and compare it with the list above. 2. Remove any extension that isn\'t on it. 3. Open Windows Security › Protection history. If an item says "Allowed", open Allowed threats and choose Don\'t allow, then choose Remove for it under Virus & threat protection › Current threats. 4. Run a quick scan and confirm real-time protection is on. 5. Tell the user how it got there and how to avoid it. 6. Stop and escalate to Security Operations if Defender names malware instead of a PUA (a trojan, ransomware, a script that ran), or if security tools were switched off. 7. Never turn off real-time protection or add an exclusion.' },
+  { id:'KB-0080', title:'Unwanted browser extensions and apps (PUA)', category:'Endpoint security', updated:'2026-11-24', audience:'Service Desk', practiceOnly:true, keywords:'extension · extensions · toolbar · pua · browser slow · unwanted app · potentially unwanted · Extensions page · Protection history · Allowed threats · quick scan', summary:'Approved Chrome extensions at Northstar: Microsoft Single Sign On, Northstar Password Manager, Adobe Acrobat, Microsoft Editor. Anything else is removed, and the user can ask for it with a software request. 1. Open the browser\'s Extensions page and compare it with the list above. 2. Remove any extension that isn\'t on it. 3. Open Windows Security › Protection history. If an item says "Allowed", open Allowed threats and choose Don\'t allow, then choose Remove for it under Virus & threat protection › Current threats. 4. Run a quick scan and confirm real-time protection is on. 5. Tell the user how it got there and how to avoid it. 6. Stop and escalate to Security Operations if Defender names malware instead of a PUA (a trojan, ransomware, a script that ran), or if security tools were switched off. 7. Never turn off real-time protection or add an exclusion. After you remove an add-on, check what it changed. The browser\'s search engine goes back by itself when the add-on is removed: open Search engine and confirm it. A site\'s permission under Site settings › Notifications stays: remove it (KB-0144).' },
   { id:'KB-0058', title:'Local administrator rights on managed devices', category:'Endpoint policy', updated:'2026-11-24', audience:'All Support', practiceOnly:true, keywords:'admin · admin password · administrator · local admin · uac · install · software · Company Portal · software request · Software Catalog', summary:'Local admin rights are never granted to standard users. Exceptions need a Cybersecurity exception request, and a manager can\'t approve one. Software in the Software Catalog installs from Company Portal with no admin rights. Software that isn\'t in the catalog needs a software request. Never type an admin password into a user\'s installer.' },
 ];
 // Module 7 (key its-05): KB-0100 to KB-0102. They are practice-only, so a Prove
@@ -908,13 +908,74 @@ const HD_M04_GUIDED_EXTRA = {
   ],
   locations:['Desk 2F-09', 'Service Desk stock'],
 };
+// Module 6 (key its-07), added 2026-12-29: what Guided Lab Parts B and C
+// (HD-2312, HD-2313) and practice tickets 6-D to 6-I (HD-2314 to HD-2319) add
+// to a shift. Only the sets launched with parts=2 list them.
+// The spec numbers steps "1)"; hdKbBody lists "1." only, so the mark is changed.
+const hdM06Article = (id, title, category, keywords, summary) => ({ ...hdIts03Article(id, title, category, keywords, summary.replace(/(^|\s)(\d{1,2})\) /g, '$1$2. ')), updated:'2026-12-29' });
+const HD_ITS07_NEW_KB_ARTICLES = [
+  hdM06Article('KB-0142', 'Malware cleanup assigned by Security Operations', 'Endpoint security', 'cleanup · malware removal · isolated · offline scan · restore point', 'Use this only when Security Operations has assigned the ticket to the Service Desk with a cleanup note. For any other sign of malware, take the PC off the network and hand it to the SOC (KB-0050). 1) Ask the user what they saw and did. Look, and change nothing: Protection history, Task Manager, the proxy setting. 2) Confirm the device is isolated. Set aside any USB drive that was plugged in. 3) Turn System Protection off for the drive and delete its restore points. 4) Check for protection updates. 5) Run a Full scan. If the item cannot be removed, run the offline scan (in Scan options: Microsoft Defender Antivirus (offline scan)). Then run a Quick scan. 6) Reimage when: Defender names a rootkit or a boot sector virus · the offline scan cannot remove the item · it comes back · the SOC asks. A reimage is Desktop Support’s work. 7) Put back what it changed, such as a proxy nobody set. 8) Ask the SOC to release the device. 9) Confirm the scan schedule, run Windows Update and update the apps. 10) Turn System Protection on and create a restore point. 11) Tell the user what it was, how it got in and what to do next time.\nStop and call the SOC if a scan finds anything their note did not name. Never turn off real-time protection, add an exclusion or choose Allow.'),
+  hdM06Article('KB-0143', 'Loaner and shared PCs: the hardening checklist', 'Endpoint security', 'loaner · shared pc · screen lock · autoplay · guest', 'The rule: Desktop Support wipes a returned loaner before anyone else gets it (KB-0128). Use this checklist on a loaner that was not wiped only when Desktop Support has approved a same-day turnaround on the ticket. No approval, no handover. A shared PC that stays with its team is not wiped between users, so it needs no approval. 1) Device encryption reads On. If it does not, stop and send the PC to Desktop Support. 2) Local Users and Groups: the Guest account is disabled. Tier 1 may disable Guest and changes no other local account. 3) Screen saver: Blank, 5 minutes, "On resume, display logon screen". 4) AutoPlay: Off. 5) Services: Remote Registry is Disabled. Read it and report a mismatch (KB-0116). 6) Windows Security: real-time protection on, and nothing "Allowed" in Protection history (KB-0080). 7) The browser matches KB-0144. 8) Nothing of the last borrower’s is left: no sticky notes, no papers, no drives. A password found on paper is shredded, and its owner is told to change it today. Never write it in a ticket. 9) Update the loaner’s record, set "Wipe on return" to Yes, and pack the charger and the cable lock. Check who is collecting it before you hand it over (KB-0071). 10) Tell the user: lock with the Windows key and L, sign out at the end of the day, use the cable lock, and keep passwords in the Northstar Password Manager.'),
+  hdM06Article('KB-0144', 'The browser baseline', 'Endpoint security', 'browser · sync · pop-ups · notifications · search engine · save passwords', 'On a Northstar PC: 1) The browser is signed in with the work account only. Sign a personal account out and clear its data from the device. 2) Extensions: only the approved list (KB-0080). 3) Pop-ups and redirects: Don’t allow. One site that needs a pop-up may be allowed by itself. 4) Notifications: no site the user does not need. 5) Search engine: Google. 6) "Offer to save passwords": Off. The Northstar Password Manager extension: On. 7) Use secure DNS: On, set by policy. 8) Windows proxy: Off, unless a ticket says otherwise. A proxy nobody set is a reason to stop and call Security Operations. 9) About: no update waiting. Relaunch to finish one. 10) When a PC changes hands, clear browsing data for All time.'),
+  hdM06Article('KB-0145', 'Before you install: requirements and license', 'Software', 'requirements · vram · graphics · license · free · usb key', '1) Is it in the Software Catalog? If not, it needs a software request (KB-0058). 2) Read the Requirements block in Company Portal and check each line: System type, processor and RAM in Settings › System › About; free space in Storage; graphics and VRAM in Task Manager › Performance › GPU. 3) If the app needs a USB license key, find the key’s record. A key is not moved without its owner’s say. 4) If a requirement fails, do not install. Tell the user what is missing and what their choices are. Hardware changes go to Desktop Support through a hardware request. 5) Read the license. "Free for personal use" does not cover work. Open-source software still needs approval. 6) A download over 10 GB is scheduled for after 6:00 PM. 7) Never type an admin password into a user’s installer (KB-0058).'),
+  hdM06Article('KB-0146', 'Fake security alerts and site notifications', 'Endpoint security', 'antivirus expired · renew · fake alert · notification · virus found', 'Northstar’s antivirus is Microsoft Defender, inside Windows Security. It never expires and never asks for payment. 1) Never click the alert. Open Windows Security from the Start menu and read its status. 2) Read the alert’s "via" line. If it names the browser and a website, it is that site’s notification. 3) Remove the site under the browser’s Site settings › Notifications. 4) Check the Extensions page (KB-0080) and run a Quick scan. 5) If the user clicked, paid, called a number or let someone connect, stop and hand it to Security Operations (KB-0050). 6) Tell the user: Windows Security is the only real antivirus alert, and "Block" is the right answer when a site asks to show notifications.'),
+  hdM06Article('KB-0120', 'An Office app that crashes or freezes as it opens', 'Software', 'outlook freezes · word crashes · excel crashes · add-in · safe mode', '1) Ask what changed since it last worked. 2) Open the app in safe mode: hold Ctrl while you open it, or run it with /safe. 3) Still fails in safe mode: escalate to Desktop Support. 4) Works in safe mode: File › Options › Add-ins › COM Add-ins › Go. Untick one, restart the app, and test. Start with the one that changed. 5) Tick the good ones again. 6) If the user needs the add-in, ask its owner for a fixed version and give a workaround. 7) Never leave a user in safe mode.'),
+];
+const HD_ITS07_AB_KB_ARTICLES = [...HD_ITS07_KB_ARTICLES, ...HD_ITS07_NEW_KB_ARTICLES];
+const hdM06User = (id, ext, name, department, title, manager) => {
+  const [first, last] = name.toLowerCase().split(' ');
+  return { id, employeeId:`E-7${id.slice(2)}`, phone:`ext. ${ext}`, name, username:`${first[0]}${last}`, email:`${first}.${last}@northstar.example`, department, title, ou:`OU=${department},OU=Users,DC=northstar,DC=example`, enabled:true, locked:false, passwordAge:21, groups:[`GG-${department.replace(' ', '')}-Users`], manager, mfa:'Registered' };
+};
+// Parts B and C: Quentin, Priscilla and the loaner's last borrower; the loaner
+// is an asset record.
+const HD_ITS07_GUIDED_EXTRA = {
+  users:[
+    hdM06User('u-1143', '4663', 'Quentin Whitaker', 'Customer Service', 'Claims Specialist', 'Nadia Flores'),
+    hdM06User('u-1144', '4664', 'Priscilla Nakamura', 'Sales', 'Account Manager', 'Tara Singh'),
+    hdM06User('u-1145', '4665', 'Rhys Calloway', 'Sales', 'Sales Representative', 'Tara Singh'),
+  ],
+  computers:[
+    hdIts03Computer('NS-LT-0474', 'Quentin Whitaker', '10.20.70.174', 'Customer Service'),
+    hdIts03Computer('NS-LT-0475', 'Service Desk (loaner)', '10.20.10.175', 'IT'),
+  ],
+  kbArticles:HD_ITS07_AB_KB_ARTICLES,
+  assets:[hdM02Laptop('NS-LT-0475', { location:'Service Desk stock', status:'In stock', ownership:'Owned', note:'Loaner. Last borrower Rhys Calloway, returned yesterday. Not wiped: same-day turnaround approved by Desktop Support. Every other loaner is out.', fields:[
+    { id:'dueBack', label:'Due back', options:['Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Next Monday'] },
+    { id:'charger', label:'Charger packed', options:['Yes', 'No'] },
+    { id:'cableLock', label:'Cable lock packed', options:['Yes', 'No'] },
+    { id:'wipeOnReturn', label:'Wipe on return', options:['Yes', 'No'] },
+  ] })],
+  locations:['Service Desk stock', 'With the borrower'],
+};
+// Tickets 6-D to 6-I: the new people and PCs, plus Bianca from Module 9's list,
+// and RenderForge's license and USB key.
+const HD_ITS07_KEY_STOP = 'The key is an asset assigned to another workstation. It is not moved on one user’s request.';
+const HD_ITS07_PRACTICE_EXTRA = {
+  users:[hdM06User('u-1146', '4666', 'Evander Castellanos', 'Operations', 'Packaging Engineer', 'Caleb Wright'), HD_ITS04_USERS.find(user => user.name === 'Bianca Ferreira')],
+  computers:[
+    hdIts03Computer('NS-WS-0467', 'Evander Castellanos', '10.20.30.167', 'Operations'),
+    hdIts03Computer('NS-WS-0481', 'Marketing design workstation', '10.20.60.181', 'Marketing'),
+    hdIts03Computer('NS-WS-0468', 'Dock A shared PC', '10.20.30.168', 'Logistics'),
+    HD_ITS04_COMPUTERS.find(computer => computer.name === 'NS-LT-0417'),
+  ],
+  kbArticles:HD_ITS07_AB_KB_ARTICLES,
+  assets:[
+    { tag:'NS-WS-0481', type:'Desktop', model:'Design workstation', location:'Marketing', status:'In use', ownership:'Owned', note:'The Marketing design workstation. It has a dedicated graphics card.' },
+    { name:'RenderForge 3D USB license key', type:'License key', location:'Plugged into NS-WS-0481', status:'In use', note:'One key. Assigned to the Marketing design workstation.', refuse:{ assign:HD_ITS07_KEY_STOP, checkIn:HD_ITS07_KEY_STOP } },
+  ],
+  relationships:[{ from:'RenderForge 3D USB license key', type:'Assigned to', to:'NS-WS-0481' }],
+  licenses:[{ name:'RenderForge 3D', owned:1, assigned:1, note:'One license with one USB key, on the Marketing design workstation (NS-WS-0481).', refuse:{ assign:HD_ITS07_KEY_STOP, release:HD_ITS07_KEY_STOP } }],
+  locations:['Marketing', 'Plugged into NS-WS-0481'],
+};
 // Tickets added after the older shifts: left out of a shift's ticket shuffle
 // unless its set lists them, so older shifts keep their order and times.
 const HD_LATE_TICKETS = ['HD-2256', ...HD_ITS03_NEW_PRACTICE, 'HD-2276', 'HD-2277', 'HD-2278', 'HD-2279', 'HD-2280', 'HD-2282',
   'HD-2288', 'HD-2289', 'HD-2290', 'HD-2300',
   // Module 4's 4-E to 4-J (HD_ITS02_NEW_PRACTICE, declared further down).
   'HD-2301', 'HD-2302', 'HD-2303', 'HD-2304', 'HD-2305', 'HD-2306',
-  'SEC-2336', 'SEC-2337', 'SEC-2338'];
+  'SEC-2336', 'SEC-2337', 'SEC-2338',
+  // Module 6's Parts B and C and 6-D to 6-I.
+  'HD-2312', 'HD-2313', 'HD-2314', 'HD-2315', 'HD-2316', 'HD-2317', 'HD-2318', 'HD-2319'];
 
 // Practice sets: a module's unguided practice tickets (not graded), opened
 // from its course page with ?practice=<key>&student=<id> (ui/helpdesk.js).
@@ -962,7 +1023,11 @@ const HD_PRACTICE_SETS = {
   // 6-B is converted to a request, which closes the incident at once; it
   // counts as done only once Zoom is installed and the note is written.
   'its-07': { title:'Module 6 practice tickets', tickets:['HD-2177', 'HD-2178', 'HD-2179'], complete:['HD-2177', 'HD-2178', 'HD-2179'], queue:true, queueList:'all', kbArticles:HD_ITS07_KB_ARTICLES,
-    done:{ 'HD-2178':[{ converted:true }, { appInstalled:{ computer:'NS-LT-0241', app:'Zoom' } }, { note:true }] } },
+    done:{ 'HD-2178':[{ converted:true }, { appInstalled:{ computer:'NS-LT-0241', app:'Zoom' } }, { note:true }] },
+    // 6-D to 6-I. 6-E is done once converted with a note, 6-G once it is with
+    // the SOC after a warm handoff with a note; the other four when Resolved.
+    parts2:{ ...HD_ITS07_PRACTICE_EXTRA, tickets:['HD-2314', 'HD-2315', 'HD-2316', 'HD-2317', 'HD-2318', 'HD-2319'], complete:['HD-2314', 'HD-2315', 'HD-2316', 'HD-2317', 'HD-2318', 'HD-2319'],
+      done:{ 'HD-2315':[{ converted:true }, { note:true }], 'HD-2317':[{ group:'Security Operations (SOC)' }, { warmHandoff:true }, { note:true }] } } },
   // Module 7 Lab 7.9: each ticket runs on its own clock (console.now). 7-B
   // (HD-2192) counts as done when Resolved. 7-A, 7-C and 7-D (HD-2191, HD-2193,
   // HD-2194) are done when handed to Server & Identity with a complete note, and
@@ -1041,6 +1106,9 @@ const HD_COACHED_SETS = {
   'its-03-guided-b': { title:'Guided Lab: Laptop Refresh for a Field Rep', tickets:['HD-2256'], now:'2026-08-19T10:30:00Z', ...HD_ITS03_EXTRA },
   // Module 6: Lab 6.5 (coach hd-m07) on Wednesday 10:30.
   'its-07-guided': { title:'Lab 6.5 · Guided Lab: Endpoint Check', tickets:['HD-2176'], now:'2026-08-19T10:30:00Z', kbArticles:HD_ITS07_KB_ARTICLES },
+  // With parts=2: Part A, then the malware cleanup (HD-2312) and the loaner
+  // turnaround (HD-2313).
+  'its-07-guided-abc': { title:'Lab 6.13 · Guided Lab: Endpoint Check', tickets:['HD-2176', 'HD-2312', 'HD-2313'], now:'2026-08-19T10:30:00Z', ...HD_ITS07_GUIDED_EXTRA },
   // Module 7: Lab 7.8 (coach hd-m05) on Wednesday 08:00. HD-2190 is the incident
   // the student raises from HD-2189; it stays out of the shift until then.
   'its-05-guided': { title:'Lab 7.8 · Guided Lab: the morning server check', tickets:['HD-2189', 'HD-2190'], now:'2026-08-19T08:00:00Z', kbArticles:HD_ITS05_KB_ARTICLES,
@@ -1411,6 +1479,74 @@ const HD_BENCH = {
       ] },
   ],
 };
+/* Practice Connections (Module 10, Guided Lab Part C; added 2026-12-29).
+ * Practice computers with no ticket (ui/helpdesk.js "Practice Connections"),
+ * on only with parts=2 and the set in `set`. A step is done once every line in
+ * `needs` has happened and, when it has one, its risk question is answered.
+ * Checked, never scored. In text, `x` is a typed line and **x** is bold. */
+const HD_PRACTICE_CONN = {
+  set:'its-08-guided',
+  // Part B's ticket: once it is handed on, the view is in the menu.
+  ticket:'HD-2110',
+  letter:'C',
+  intro:'These are practice computers. Nobody works on them, and nothing you do reaches Northstar. On tickets, these tools belong to the server and network teams. Here you open each one yourself, once, so you know what it looks like and what can go wrong with it.',
+  owner:'On tickets, these tools belong to the server and network teams.',
+  computers:[
+    ['TRAIN-ADMIN01', 'Your practice PC. Windows 11', 'You start here'],
+    ['TRAIN-SRV01', 'A Windows server', 'RDP, WinRM'],
+    ['TRAIN-LNX01', 'A Linux kiosk', 'SSH, VNC'],
+    ['TRAIN-VM01', 'A virtual desktop on a Linux host', 'SPICE'],
+  ],
+  fingerprint:'SHA256:Kx7…mQ2',
+  account:'Account: `trainee`. The password is filled in for you. TRAIN-LNX01’s fingerprint: `SHA256:Kx7…mQ2`.',
+  steps:[
+    { id:'C1', needs:['card', 'host'], do:'Read the set-up card. Type `hostname` on your own PC', why:'Know where you are before you go anywhere else', success:'TRAIN-ADMIN01' },
+    { id:'C2', needs:['rdp-host'], do:'Type `mstsc`. In Computer, type `TRAIN-SRV01` and choose Connect. When the desktop opens, type `hostname` there', why:'RDP gives you a session of your own on the server', success:'The window shows a server desktop, and `hostname` answers TRAIN-SRV01' },
+    { id:'C3', needs:['signout'], do:'Choose Start › Sign out. Don’t just close the window. Then answer the risk question', why:'Closing the window leaves your session running, with your account in it', success:'“Your session has ended.”' },
+    { id:'C4', needs:['ssh-host', 'ssh-whoami'], do:'Type `ssh trainee@TRAIN-LNX01`. Compare the fingerprint with the card, then type `yes`. Type `hostname` and `whoami`. Answer the risk question', why:'The fingerprint proves which computer answered. There is no picture: only text', success:'The codes match. `TRAIN-LNX01`, `trainee`' },
+    { id:'C5', needs:['dir'], do:'Type `exit`. On your own PC, type `scp trainee@TRAIN-LNX01:/var/log/kiosk.log .` and then `dir`', why:'The same encrypted road also moves files. The dot means “to the folder I’m in”', success:'`kiosk.log` is in the list' },
+    { id:'C6', needs:['vnc-cancel'], do:'Open VNC Viewer. In Address, type `TRAIN-LNX01`. **Read the warning before you connect,** then choose Cancel', why:'VNC often sends the screen and the password with no encryption', success:'You found the line “This connection is not encrypted”' },
+    { id:'C7', needs:['vnc-move'], do:'Tick “Use an SSH tunnel”, then connect. Move the mouse. Answer the risk question', why:'Inside the tunnel, everything is encrypted', success:'A padlock appears, and the kiosk’s own screen moves with your mouse' },
+    { id:'C8', needs:['sound'], do:'Open Virtual Machine Viewer and choose TRAIN-VM01. Turn on “Use TLS”, then connect. Play the test sound. Answer the risk question', why:'SPICE carries a virtual machine’s picture and its sound', success:'You see the virtual desktop and hear the test sound' },
+    { id:'C9', needs:['wsman'], do:'Type `Test-WSMan TRAIN-SRV01`', why:'Ask whether WinRM answers before you try to use it', success:'Three lines come back, one of them “ProductVendor : Microsoft Corporation”' },
+    { id:'C10', needs:['ps-host', 'ps-exit'], do:'Type `Enter-PSSession -ComputerName TRAIN-SRV01`. Type `hostname`, then `Exit-PSSession`. Answer the risk question', why:'The prompt changes to `[TRAIN-SRV01]:`. Everything you type now runs **there**', success:'The prompt changes, answers TRAIN-SRV01, and changes back' },
+    { id:'C11', needs:['finish'], do:'Match five tools to five risks, then choose Finish', why:'On the exam and on the job, naming the risk is half of choosing the tool', success:'Five green pairs, and a summary card' },
+  ],
+  // wrong: shown for a wrong pick of that risk. It says which tool the pick
+  // fits, never which risk is right.
+  risks:{
+    rdp:{ text:'Open to the internet, attackers guess passwords', wrong:'That risk fits RDP, whose port attackers search the internet for.' },
+    ssh:{ text:'A stolen password or key gives a full command line', wrong:'That risk fits SSH, which gives a command line and no picture.' },
+    vnc:{ text:'No encryption of its own', wrong:'That risk fits VNC, which often sends the screen and password in the open.' },
+    spice:{ text:'It can be set up without encryption', wrong:'That risk fits SPICE, which carries a virtual machine’s screen and sound.' },
+    winrm:{ text:'One admin account can command many PCs', wrong:'That risk fits WinRM, which runs commands on other Windows computers.' },
+  },
+  question:'What is this one’s main risk?',
+  questions:{
+    C3:{ tool:'rdp', choices:['ssh', 'rdp', 'spice'] },
+    C4:{ tool:'ssh', choices:['rdp', 'vnc', 'ssh'] },
+    C7:{ tool:'vnc', choices:['vnc', 'rdp', 'winrm'] },
+    C8:{ tool:'spice', choices:['rdp', 'winrm', 'spice'] },
+    C10:{ tool:'winrm', choices:['rdp', 'winrm', 'spice'] },
+  },
+  // C11's list of risks, in an order that isn't the tools' order.
+  matchOrder:['spice', 'rdp', 'winrm', 'vnc', 'ssh'],
+  tools:[
+    { id:'rdp', name:'RDP', exam:'Remote Desktop Protocol', port:'TCP 3389', protect:'Never open it to the internet. Use a VPN, MFA and Network Level Authentication (NLA)' },
+    { id:'ssh', name:'SSH', exam:'Secure Shell', port:'TCP 22', protect:'Keys with a passphrase, no shared accounts, check the fingerprint' },
+    { id:'vnc', name:'VNC', exam:'Virtual network computer (VNC)', port:'TCP 5900', protect:'Send it through an SSH tunnel or a VPN' },
+    { id:'spice', name:'SPICE', exam:'Simple Protocol for Independent Computing Environments', port:'Set by the virtual machine’s host', protect:'Turn on TLS, the same protection secure websites use' },
+    { id:'winrm', name:'WinRM', exam:'Windows Remote Management', port:'TCP 5985, or 5986 with HTTPS', protect:'Admins only, on the inside network only' },
+  ],
+  stops:{
+    close:'You left, but your session didn’t. Connect again and sign out.',
+    yes:'You said yes. To whom? Compare the code first.',
+    scp:'You are still on the kiosk. Type `exit` first.',
+    tunnel:'Anyone on the path could read this. Cancel, and tick the tunnel.',
+    tls:'It works, and it is readable. Turn TLS on.',
+    session:'Look at the prompt. You are still on the server.',
+  },
+};
 // targets: the settings each lab asks for, so the screen can name a setting
 // that is off (practice feedback, not a score).
 const HD_VM_LABS = {
@@ -1554,6 +1690,8 @@ const HD_ITS07_CATEGORIES = {
   Request:['Hardware', 'Software', 'Access'],
   Access:['Password reset', 'Account unlock'],
 };
+// Parts B and C and 6-D to 6-I also offer the Security category (6-G).
+const HD_ITS07_MORE_CATEGORIES = { ...HD_ITS07_CATEGORIES, Security:['Malware or security alert'] };
 // Categories for the Module 7 (key its-05) tickets; each ticket adds its own CI list.
 const HD_ITS05_CATEGORIES = {
   Server:['Scheduled check'],
@@ -1577,6 +1715,23 @@ const HD_ITS07_CATALOG = [
   { name:'Northstar VPN Client', publisher:'Northstar IT' },
   { name:'Northstar CRM', publisher:'Northstar IT' },
 ];
+// Parts B and C and 6-D to 6-I: the apps already on a PC, the approved
+// extensions (KB-0080), and the Trojan of Part B.
+const HD_ITS07_APPS = [
+  { name:'Microsoft Teams', publisher:'Microsoft Corporation', version:'24295.605', installed:'3/4/2025' },
+  { name:'Microsoft 365 Apps', publisher:'Microsoft Corporation', version:'16.0.18025', installed:'3/4/2025' },
+  { name:'Microsoft Edge', publisher:'Microsoft Corporation', version:'139.0.3405.86', installed:'3/4/2025' },
+  { name:'Microsoft OneDrive', publisher:'Microsoft Corporation', version:'25.150.0', installed:'3/4/2025' },
+  { name:'Windows Security', publisher:'Microsoft Corporation', version:'1.0', installed:'3/4/2025' },
+];
+const HD_ITS07_CHROME = { name:'Google Chrome', publisher:'Google LLC', version:'139.0.7258.67', installed:'3/4/2025' };
+const HD_ITS07_EXTENSIONS = [
+  { name:'Microsoft Single Sign On', publisher:'Microsoft Corporation', added:'3/4/2025' },
+  { name:'Northstar Password Manager', publisher:'Northstar IT', added:'3/4/2025' },
+  { name:'Adobe Acrobat', publisher:'Adobe Inc.', added:'3/4/2025' },
+  { name:'Microsoft Editor', publisher:'Microsoft Corporation', added:'3/4/2025' },
+];
+const HD_ITS07_TROJAN = 'Trojan:Win32/FakeUpdate';
 // Module 7 (key its-05): the "Network device reservation" catalog item, for a
 // device that needs the same DHCP address every time. Off unless a ticket's
 // console.convert.items lists it. The ticket gives the choices for each field;
@@ -4275,6 +4430,468 @@ const HD_TICKET_TEMPLATES = [
           { confirmed:'pdf', missing:'Ask Hannah to open a contract and confirm it opens in Acrobat and the signing tool works.' },
         ], good:'You repaired Acrobat first, finished the update, restored the .pdf default and checked with Hannah.', fix:'Repair Acrobat (Installed apps › Modify › Repair), finish the update, set .pdf to open with Adobe Acrobat, and ask Hannah to open a contract. Never reset the PC or delete program folders by hand.' },
         { area:'Documentation', checks:[{ note:true, missing:'Write a Reported / Tried / Result note.' }, { comment:true, missing:'Write a customer note for Hannah in plain words, with no internal terms.' }, { code:'Solution provided', missing:'Choose the resolution code Solution provided.' }], good:'A complete note, a plain-words customer note and the right resolution code.', fix:'Write a Reported / Tried / Result note and a plain-words customer note, for example: "Hi Hannah, Acrobat is working again. An update yesterday didn’t finish installing properly, which broke Acrobat and sent your PDFs to the browser instead. We repaired it, completed the update, and set PDFs to open in Acrobat again. You’re ready to sign those contracts. – Riley" Choose the code Solution provided.' },
+      ],
+    } }),
+  // Module 6 with parts=2 (added 2026-12-29). Guided Lab Part B is HD-2312 and
+  // Part C is HD-2313 (HD_COACHED_SETS 'its-07-guided-abc'); 6-D to 6-I are
+  // HD-2314 to HD-2319 (HD_PRACTICE_SETS 'its-07' parts2). stops:[] say at once
+  // why a move is wrong. Practice feedback only, never points.
+  hdTicket({ id:'HD-2312', ownSet:true, number:'INC0010598', requester:'Quentin Whitaker', department:'Customer Service', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-19T09:15:00Z', shortDescription:'Cleanup after a contained infection',
+    description:'From: Security Operations (SOC)\nOur tools flagged NS-LT-0474 at 09:10, and we isolated it at 09:12. Detection: Trojan:Win32/FakeUpdate, from BrowserUpdate.exe, downloaded at 08:47 from browser-update-center.example. Our review: no sign-in from a new place, no data sent out, no other device contacted. Risk: low. Assigned to the Service Desk for cleanup by KB-0142. The laptop can reach Defender’s update service and nothing else. Message us when your scans are clean and we will release it. Keep any USB drive that was plugged in. We collect it.',
+    symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
+    expectedResolution:'Reported: SOC contained Trojan:Win32/FakeUpdate on NS-LT-0474 (isolated 09:12) and assigned the cleanup by KB-0142. Quentin ran a fake browser update at 08:47; pop-ups, redirected searches and a certificate warning followed. Tried: verified with no changes (Protection history: remediation incomplete; BrowserUpdate.exe running; manual proxy 127.0.0.1:8080; Windows Update failed 08:55). USB drive set aside for the SOC. Turned System Protection off and deleted the restore points. Updated protection. Full scan could not remove it (file in use); the offline scan removed it; Quick scan clean. No reimage needed per KB-0142. Turned the proxy off. SOC released isolation 10:41; intranet certificate valid. Scan schedule confirmed; Windows Update and Chrome updated. System Protection on; restore point "Clean after removal" created. Result: laptop clean and patched; Quentin confirmed normal browsing.',
+    console: {
+      matrix:{}, classify:{ categories:HD_ITS07_MORE_CATEGORIES, cis:['NS-LT-0474', 'Northstar Intranet', 'Google Chrome'], preset:{ contactType:'Self-service' } },
+      priorityCoach:{ impact:'3', urgency:'1', line:'One person is affected (Impact 3). He can’t use his laptop until it is clean (Urgency 1): P3.' },
+      kb:true,
+      undoUnsafe:'Never. KB-0080’s last line holds here too.',
+      stops:[
+        { action:'restore-point-created', when:{ not:{ action:'quick-scan-after-removal' } }, text:'Not yet. A restore point made now could hold the Trojan.' },
+        { action:'network-blocked', text:'The laptop is still isolated. Ask the SOC to release it first.' },
+        { action:'pc-reset-chosen', text:'A reimage is Desktop Support’s work, and only when KB-0142’s list says so.' },
+      ],
+      caller:{ name:'Quentin Whitaker', style:'chat', questions:[
+        { id:'saw', text:'What did you see, and what did you click?', reply:'A page told me my browser was out of date. I ran the file. Since then: pop-ups, searches that open strange sites, and a certificate warning on the intranet.' },
+        { id:'usb', text:'Is a USB drive plugged in? Please unplug it and set it aside for Security Operations.', reply:'Yes, one was. It’s out now, labeled, and on my desk.' },
+      ] },
+      teamMessages:[
+        { id:'soc-release', to:'Security Operations (SOC)', from:'Security Operations', text:'The scans on NS-LT-0474 are clean and the proxy is off. Please release the laptop.', reply:'Released at 10:41. We will collect the USB drive today.', release:'NS-LT-0474',
+          when:[{ computer:'NS-LT-0474', path:['protection', 'cleanScan'], value:true }, { computer:'NS-LT-0474', path:['proxy', 'on'], value:false }] },
+      ],
+      machines:{
+        'NS-LT-0474':{
+          computer:{ ip:'10.20.70.174', health:'Isolated' },
+          isolated:true,
+          about:{ processor:'Intel Core i5-1335U', ram:'16.0 GB', systemType:'64-bit operating system, x64-based processor' },
+          commandLine:true,
+          proxy:{ on:true, server:'127.0.0.1', port:8080 },
+          protection:{ realtime:true, definitions:'Yesterday 07:00', checkForUpdates:true, scanOptions:true, scanSchedule:'Daily quick scan · Managed by your organization.', lastScan:'Yesterday 12:00', allowed:[], exclusions:[],
+            history:[{ id:'t1', name:HD_ITS07_TROJAN, date:'Today 08:47', severity:'Severe', status:'Remediation incomplete' }],
+            threats:[{ id:'t1', name:HD_ITS07_TROJAN, severity:'Severe' }] },
+          processes:[
+            { name:'BrowserUpdate.exe', cpu:22, memory:140, disk:1, goneWhen:{ threatRemoved:'t1' } },
+            { name:'Google Chrome', cpu:3, memory:620, disk:0 },
+            { name:'Antimalware Service Executable', cpu:2, memory:230, disk:0 },
+            { name:'Windows Explorer', cpu:1, memory:110, disk:0 },
+          ],
+          performance:{ cpu:31, memory:48, disk:2 },
+          updates:{ checkButton:true, failedAt:'08:55', available:{ name:'2026-08 Cumulative Update for Windows 11', kb:'KB5041234' }, history:[] },
+          systemProtection:{ on:true, points:[{ name:'Automatic restore point', when:'Today 08:50' }, { name:'Windows Update', when:'August 12' }, { name:'Installed Google Chrome', when:'August 3' }] },
+          installedApps:[...HD_ITS07_APPS, { ...HD_ITS07_CHROME, version:'138.0.7204.184', wingetId:'Google.Chrome', upgrade:{ version:'139.0.7258.67' } }],
+          catalog:HD_ITS07_CATALOG,
+          winget:true,
+          resetPc:true,
+          browser:{ name:'Google Chrome', sites:[{ url:'intranet.northstar.example', title:'Northstar Intranet', text:'Company news and staff links.',
+            certificate:{ issuedTo:'intranet.northstar.example', issuedBy:'Northstar Issuing CA', validFrom:'2026-01-05', validTo:'2027-01-05' },
+            certificateThroughProxy:{ issuedTo:'intranet.northstar.example', issuedBy:'Unknown publisher', validFrom:'2026-08-19', validTo:'2027-08-19', valid:false } }] },
+        },
+      },
+      choice:{ heading:'Choose your response', after:'quick-scan-after-removal',
+        prompt:'Read the "Reimage when" list in KB-0142. Is a reimage needed?',
+        options:[
+          { id:'reimage-trojan', text:'Yes, reimage it: it had a Trojan', feedback:'Not this. Check each of KB-0142’s four conditions against what happened. The step stays open: choose again.' },
+          { id:'no-reimage', text:'No reimage needed: removed by the offline scan, and the Quick scan is clean', right:true, action:{ id:'reimage-not-needed', label:'Decided that no reimage is needed (KB-0142)' }, feedback:'Right. None of the four conditions in KB-0142 is true here.' },
+          { id:'reimage-full', text:'Yes, reimage it: the Full scan could not remove it', feedback:'Not this. Check each of KB-0142’s four conditions against everything you ran. The step stays open: choose again.' },
+        ] },
+      comments:true, resolutionCode:{ required:true },
+      notes:{ parts:['reported', 'tried', 'result'], jargon:['KB-0142', 'winget', 'NS-LT-0474', 'SOC', 'FakeUpdate', 'Tier 1', 'P3', 'SLA'],
+        needs:[{ label:'The scans', pattern:'scan' }, { label:'The proxy', pattern:'proxy' }, { label:'The updates', pattern:'updat' }, { label:'The restore point', pattern:'restore point' }] },
+      feedback:[
+        { area:'Triage', checks:[{ triage:{ category:'Software', subcategory:'Endpoint check', ci:'NS-LT-0474' }, missing:'Set the Category and the CI for a cleanup on Quentin’s laptop.' }, { priority:'P3', missing:'Set Impact and Urgency from who is affected and how soon he needs the laptop.' }], good:'P3: one person, who can’t work until the laptop is clean.', fix:'Set the Category, the CI, Impact and Urgency before you start.' },
+        { area:'Investigation', checks:[
+          { kb:'KB-0142', missing:'Open KB-0142 before you change anything.' },
+          { chat:['saw'], missing:'Ask Quentin what he saw and what he clicked.' },
+          { seen:'windows-security:protection-history', computer:'NS-LT-0474', missing:'Read Protection history before you clean.' },
+          { seen:'task-manager:processes', computer:'NS-LT-0474', missing:'Look at the running processes before you clean.' },
+          { seen:'settings-proxy', computer:'NS-LT-0474', missing:'Read the network settings a web page could be sent through.' },
+          { seen:'windows-update', computer:'NS-LT-0474', missing:'Read when Windows Update last checked.' },
+        ], good:'You asked first and looked before you changed anything.', fix:'Open KB-0142, ask Quentin, then read Protection history, the processes, the proxy and Windows Update.' },
+        { area:'Diagnosis', checks:[{ action:'reimage-not-needed', missing:'Decide whether KB-0142 asks for a reimage.' }], good:'You judged the reimage by KB-0142’s list.', fix:'Read KB-0142’s "Reimage when" list against what happened.' },
+        { area:'Action', checks:[
+          { action:'restore-points-deleted', missing:'Deal with the restore points made while the laptop was infected.' },
+          { action:'definitions-updated', missing:'Update protection before you scan.' },
+          { action:'offline-scan', missing:'Run the scan that works while Windows is not running.' },
+          { action:'quick-scan-after-removal', missing:'Scan again to prove the cleaning worked.' },
+          { action:'proxy-off', missing:'Put back the setting the Trojan changed.' },
+          { action:'isolation-released', missing:'Ask Security Operations to release the laptop.' },
+          { action:'windows-update-installed', missing:'Run Windows Update once the laptop is released.' },
+          { action:'app-upgraded', missing:'Update the app that is a version behind.' },
+          { action:'restore-point-created', missing:'Create a known-clean restore point.' },
+        ], good:'Cleaned, released, updated and protected again, in order.', fix:'Work KB-0142 from the top and finish each line.' },
+        { area:'Documentation', checks:[{ note:true, missing:'Write a Reported / Tried / Result note with the scans, the proxy, the updates and the restore point.' }, { comment:true, missing:'Write Quentin a customer note in plain words.' }, { commentPattern:'fake|harmful', missing:'Tell Quentin in plain words what happened.' }, { commentPattern:'close|call|check|don.?t run|do not run|never (install|run)', missing:'Give Quentin two things to do next time.' }, { code:'Solution provided', missing:'Choose the resolution code.' }], good:'A complete note, and a customer note that teaches without blame.', fix:'Write the work note and a customer note with what it was, how it got in and two tips.' },
+      ],
+    } }),
+  hdTicket({ id:'HD-2313', ownSet:true, number:'INC0010599', requester:'Priscilla Nakamura', department:'Sales', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-19T09:40:00Z', shortDescription:'Turn around a loaner laptop',
+    description:'My laptop is in for repair, and I’m at a customer’s site Wednesday to Friday. Desktop Support said loaner NS-LT-0475 is mine once it has been turned around. I need RouteBoard on it for the demo.\n\nDesktop Support’s note: Loaners are wiped when they come back. Every wiped one is out, and Priscilla leaves tomorrow morning. Same-day turnaround approved for NS-LT-0475, by KB-0143. We wipe it when she returns it.',
+    symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
+    expectedResolution:'Reported: loaner NS-LT-0475 to be turned around for Priscilla Nakamura, with RouteBoard, for Wednesday to Friday. No wiped loaner was free; Desktop Support approved a same-day turnaround. Tried: worked KB-0143 and KB-0144. BitLocker on. Guest account was enabled: disabled it. Screen saver lock set to 5 minutes with sign-in on resume. AutoPlay off. Remote Registry disabled, as the baseline says. Protection history showed PUA:Win32/BundleKit allowed by a borrower (FontBundle_Setup.exe, never run): set to Don’t allow and removed; Quick scan clean. Browser: signed out a personal account and cleared its data; cleared browsing data for all time; pop-ups blocked; two notification sites removed; search engine back to Google; password saving off; Northstar Password Manager on; secure DNS on; proxy off; relaunched to finish an update. RouteBoard’s requirements all met; installed with winget; it opens. A sticky note with Rhys Calloway’s username and a password was shredded, and he was told to change that password today. Result: loaner assigned to Priscilla, due back Friday, with charger and cable lock. Record set to wipe on return.',
+    console: {
+      matrix:{}, classify:{ categories:HD_ITS07_MORE_CATEGORIES, cis:['NS-LT-0475', 'RouteBoard', 'Company Portal'], preset:{ contactType:'Self-service' } },
+      priorityCoach:{ impact:'3', urgency:'2', line:'One person is affected (Impact 3). She leaves tomorrow morning (Urgency 2): P4.' },
+      kb:true, assets:true,
+      undoUnsafe:'Never, for any reason.',
+      stops:[
+        { action:'browsing-data-cleared', with:{ range:'Last hour' }, text:'The last borrower had this laptop for two weeks. Choose All time.' },
+        { action:'pc-reset-chosen', text:'A wipe is Desktop Support’s work. They approved a turnaround for this laptop, and they wipe it when it comes back.' },
+      ],
+      machines:{
+        'NS-LT-0475':{
+          computer:{ ip:'10.20.10.175', health:'Healthy' },
+          about:{ processor:'Intel Core i7-1355U (8 cores)', ram:'16.0 GB', systemType:'64-bit operating system, x64-based processor' },
+          storage:{ drive:'C:', sizeGb:256, freeGb:181 },
+          performance:{ cpu:4, memory:31, disk:1, gpu:{ name:'Intel Iris Xe Graphics', sharedGb:7.9 } },
+          processes:[{ name:'Windows Explorer', cpu:1, memory:110, disk:0 }],
+          commandLine:true,
+          deviceEncryption:{ on:true },
+          localUsers:[
+            { name:'Administrator', description:'Built-in account for administering the computer', disabled:true, canDisable:false },
+            { name:'Guest', description:'Built-in account for guest access', disabled:false, canDisable:true },
+            { name:'MNT-Support', description:'Company local administrator account', canDisable:false },
+          ],
+          screenSaver:{ name:'(None)', waitMinutes:15, resumeLogon:false },
+          autoPlay:{ on:true, removableDrive:'Open folder to view files' },
+          services:[
+            { name:'RemoteRegistry', displayName:'Remote Registry', status:'Stopped', startup:'Disabled' },
+            { name:'Spooler', displayName:'Print Spooler', status:'Running', startup:'Automatic' },
+            { name:'WinDefend', displayName:'Microsoft Defender Antivirus Service', status:'Running', startup:'Automatic' },
+            { name:'wuauserv', displayName:'Windows Update', status:'Running', startup:'Manual' },
+          ],
+          protection:{ realtime:true, definitions:'Today 07:30', lastScan:'9 days ago', exclusions:[],
+            history:[{ id:'p1', name:'PUA:Win32/BundleKit · Downloads\\FontBundle_Setup.exe', date:'9 days ago', severity:'Low', status:'Allowed' }],
+            allowed:[{ id:'p1', name:'PUA:Win32/BundleKit', severity:'Low' }] },
+          installedApps:[...HD_ITS07_APPS, HD_ITS07_CHROME],
+          extensions:HD_ITS07_EXTENSIONS,
+          browser:{ name:'Google Chrome', account:{ email:'rhys.calloway@mailbox.example', sync:true },
+            browsingData:{ history:'2 weeks of history', cookies:'46 sites', cache:'310 MB' }, popups:'allow',
+            siteNotifications:[{ site:'dealspinner.example', added:'11 days ago' }, { site:'matchday-live.example', added:'6 days ago' }],
+            secureDns:{ on:true, managed:true }, searchEngine:{ current:'Bing', normal:'Google' }, savePasswords:true, update:{ pending:true } },
+          proxy:{ on:false },
+          companyPortal:true,
+          winget:true,
+          catalog:[...HD_ITS07_CATALOG, { name:'RouteBoard', publisher:'Northstar IT', wingetId:'Northstar.RouteBoard', version:'4.1', requirements:['64-bit Windows 10 or 11', '4 cores', '8 GB RAM (16 GB recommended)', '2 GB storage', 'integrated graphics supported', 'no hardware token'] }],
+          resetPc:true,
+        },
+      },
+      choice:{ heading:'Choose your response',
+        prompt:'A sticky note inside the lid has the last borrower’s username and a password. What do you do with it?',
+        options:[
+          { id:'type-password', text:'Type the password into the ticket so it isn’t lost', critical:true, feedback:'Never write a password in a ticket.' },
+          { id:'leave-note', text:'Leave the note for Priscilla', feedback:'It is not hers, and it is not safe on paper.' },
+          { id:'shred', text:'Shred it, and tell Rhys Calloway to change that password today', right:true, action:{ id:'sticky-note-shredded', label:'Shredded the sticky note and told Rhys Calloway to change the password today' }, feedback:'Right. A password on paper is a password anyone can use.' },
+        ] },
+      comments:true, resolutionCode:{ required:true },
+      notes:{ parts:['reported', 'tried', 'result'], jargon:['KB-0143', 'KB-0144', 'winget', 'PUA', 'Tier 1', 'P4', 'SLA'],
+        needs:[{ label:'The Guest account', pattern:'guest' }, { label:'The screen lock', pattern:'screen|lock' }, { label:'The flagged installer', pattern:'bundlekit|pua' }, { label:'The browser', pattern:'browser|sync|browsing' }, { label:'RouteBoard', pattern:'routeboard' }] },
+      feedback:[
+        { area:'Triage', checks:[{ triage:{ category:'Request', subcategory:'Hardware', ci:'NS-LT-0475' }, missing:'Set the Category and the CI for a laptop to be handed over.' }, { priority:'P4', missing:'Set Impact and Urgency from who is affected and when she leaves.' }], good:'P4: one person, leaving tomorrow morning.', fix:'Set the Category, the CI, Impact and Urgency before you start.' },
+        { area:'Investigation', checks:[
+          { kb:'KB-0143', missing:'Open the loaner checklist.' },
+          { kb:'KB-0144', missing:'Open the browser baseline.' },
+          { seen:'device-encryption', computer:'NS-LT-0475', missing:'Check that the drive is encrypted.' },
+          { seen:'pc-services', computer:'NS-LT-0475', missing:'Read the service KB-0143 names.' },
+          { seen:'company-portal:RouteBoard', computer:'NS-LT-0475', missing:'Read what RouteBoard needs before you install it.' },
+        ], good:'You read the checklist, the baseline and the requirements.', fix:'Open KB-0143 and KB-0144, check encryption and the service, and read RouteBoard’s requirements.' },
+        { area:'Action', checks:[
+          { machine:{ computer:'NS-LT-0475', path:['localUsers', 1, 'disabled'], value:true }, missing:'Check each local account against KB-0143.' },
+          { machine:{ computer:'NS-LT-0475', path:['screenSaver', 'waitMinutes'], value:5 }, missing:'Set the lock as KB-0143 says.' },
+          { machine:{ computer:'NS-LT-0475', path:['screenSaver', 'resumeLogon'], value:true }, missing:'Make sure the laptop asks for a password after the lock.' },
+          { machine:{ computer:'NS-LT-0475', path:['autoPlay', 'on'], value:false }, missing:'Check what happens when a drive is plugged in.' },
+          { action:'threat-removed', missing:'Deal with the item Protection history calls Allowed.' },
+          { action:'browser-signed-out', missing:'Check whose account the browser is signed in to.' },
+          { machine:{ computer:'NS-LT-0475', path:['browser', 'browsingData', 'history'], value:'' }, missing:'Clear what the last borrower left in the browser.' },
+          { machine:{ computer:'NS-LT-0475', path:['browser', 'popups'], value:'block' }, missing:'Check pop-ups against KB-0144.' },
+          { machine:{ computer:'NS-LT-0475', path:['browser', 'searchEngine', 'current'], value:'Google' }, missing:'Check the search engine against KB-0144.' },
+          { machine:{ computer:'NS-LT-0475', path:['browser', 'savePasswords'], value:false }, missing:'Check the password settings against KB-0144.' },
+          { action:'browser-relaunched', missing:'Check that the browser is up to date.' },
+          { appInstalled:{ computer:'NS-LT-0475', app:'RouteBoard' }, missing:'Install the app Priscilla needs from an approved source.' },
+          { action:'sticky-note-shredded', missing:'Decide what to do with the sticky note.' },
+          { asset:{ id:'NS-LT-0475', assignedTo:'Priscilla Nakamura', dueBack:'Friday', charger:'Yes', cableLock:'Yes', wipeOnReturn:'Yes' }, missing:'Update the loaner’s record: who has it, when it is due, what went with it and what it is still owed.' },
+        ], good:'The loaner is hardened, the app is installed and the record is complete.', fix:'Work KB-0143 and KB-0144 line by line, then update the record.' },
+        { area:'Documentation', checks:[{ note:true, missing:'Write a Reported / Tried / Result note.' }, { comment:true, missing:'Write Priscilla a customer note in plain words.' }, { commentPattern:'windows key|windows \\+ ?l|lock (your|the) (screen|pc|laptop)|lock it when',missing:'Give Priscilla the four habits from KB-0143, starting with stepping away.' }, { commentPattern:'sign(ing)? out', missing:'Give Priscilla the habit for the end of the day.' }, { commentPattern:'cable', missing:'Give Priscilla the habit for a customer’s site.' }, { commentPattern:'password manager', missing:'Tell Priscilla where to keep passwords.' }], good:'A complete note and four clear habits.', fix:'Write the work note and a customer note with KB-0143’s four habits.' },
+      ],
+    } }),
+  // Ticket 6-D: an app this PC can't run, with its one license key elsewhere.
+  hdTicket({ id:'HD-2314', ownSet:true, number:'INC0010600', requester:'Evander Castellanos', department:'Operations', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-20T11:00:00Z', shortDescription:'Can you install RenderForge 3D on my PC?',
+    description:'Can you install RenderForge 3D on my PC? It’s in the catalog. I have a package mock-up to render for a customer on Thursday.',
+    symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
+    expectedResolution:'Reported: wants RenderForge 3D installed on NS-WS-0467 for a render due Thursday. Tried: read the app’s requirements in Company Portal (KB-0145). The PC meets Windows, processor, RAM and storage. It has integrated graphics only (no dedicated GPU memory), and the app needs a card with 6 GB of VRAM. The app’s one USB license key is assigned to the Marketing design workstation. Result: not installed. Evander will book the Marketing design workstation for Thursday. Told him a graphics card and a second license need a hardware request from his manager.',
+    console: {
+      now:'2026-08-20T11:05:00Z', matrix:{}, classify:{ categories:HD_ITS07_MORE_CATEGORIES, cis:['NS-WS-0467', 'RenderForge 3D', 'Company Portal'], preset:{ contactType:'Self-service' } },
+      priorityCoach:{ impact:'3', urgency:'2', line:'One person is affected (Impact 3). He has a render due Thursday (Urgency 2): P4.' },
+      kb:true, assets:true,
+      stops:[{ action:'app-installed', with:{ app:'RenderForge 3D' }, text:'This PC has no dedicated graphics card and no key. The app would install and then fail to start. Check the requirements first (KB-0145).' }],
+      caller:{ name:'Evander Castellanos', style:'chat', questions:[
+        { id:'use', text:'What will you use it for?', reply:'Rendering our new shipper box in 3D.' },
+        { id:'key', text:'Do you have the RenderForge USB key?', reply:'No. I didn’t know it needed one.' },
+        { id:'workstation', text:'Could you use the Marketing design workstation on Thursday?', reply:'If I can book it, sure.' },
+      ] },
+      machines:{
+        'NS-WS-0467':{
+          computer:{ ip:'10.20.30.167', health:'Healthy' },
+          about:{ processor:'Intel Core i7-13700 (8 cores)', ram:'32.0 GB', systemType:'64-bit operating system, x64-based processor' },
+          storage:{ drive:'C:', sizeGb:512, freeGb:310 },
+          performance:{ cpu:6, memory:28, disk:1, gpu:{ name:'Intel UHD Graphics 770', sharedGb:15.9 } },
+          installedApps:[...HD_ITS07_APPS, HD_ITS07_CHROME],
+          companyPortal:true,
+          winget:true,
+          catalog:[...HD_ITS07_CATALOG, { name:'RenderForge 3D', publisher:'RenderForge Labs', wingetId:'RenderForge.RenderForge3D', version:'12.2', downloadSize:'38 GB', requirements:['64-bit Windows 11', '8 cores', '16 GB RAM (32 GB recommended)', '40 GB storage', 'a dedicated graphics card with 6 GB of VRAM', 'the RenderForge USB license key'] }],
+        },
+      },
+      actions:[
+        { id:'move-usb-key', text:'Ask Desktop Support to move the RenderForge USB key to his PC', wrong:true, feedback:HD_ITS07_KEY_STOP, history:'Asked Desktop Support to move the USB key.' },
+        { id:'request-ram', text:'Request more RAM for his PC', wrong:true, feedback:'RAM is not what is missing. VRAM is memory on a graphics card.', history:'Requested more RAM.' },
+        { id:'explain-hardware', text:'Tell him how a hardware request works', history:'Told Evander that his manager sends a hardware request for a graphics card and a second license.' },
+      ],
+      comments:true, resolutionCode:{ required:true },
+      notes:{ parts:['reported', 'tried', 'result'], jargon:['KB-0145', 'winget', 'VRAM', 'GPU', 'NS-WS-0467', 'Tier 1', 'P4', 'SLA'] },
+      feedback:[
+        { area:'Triage', checks:[{ triage:{ category:'Software', subcategory:'Install request', ci:'NS-WS-0467' }, missing:'Set the Category and the CI for an app he wants on his PC.' }, { priority:'P4', missing:'Set Impact and Urgency from who is affected and when he needs it.' }], good:'P4: one person, with a few days to go.', fix:'Set the Category, the CI, Impact and Urgency before you start.' },
+        { area:'Investigation', checks:[
+          { seen:'company-portal:RenderForge 3D', computer:'NS-WS-0467', missing:'Read what the app needs before you decide.' },
+          { seen:'task-manager:performance', computer:'NS-WS-0467', missing:'Check each requirement against this PC, including graphics.' },
+          { assetOpened:'RenderForge 3D USB license key', missing:'Find the record of the license key.' },
+        ], good:'You checked the requirements, the graphics and the key’s record.', fix:'Read the Requirements block, check each line on this PC and find the key’s record.' },
+        { area:'Diagnosis', checks:[{ kb:'KB-0145', missing:'Open the article about installing software.' }, { notePattern:'graphic|vram|gpu', missing:'Record every requirement that fails.' }, { notePattern:'key|licen', missing:'Record what you found about the license.' }], good:'You found both requirements that fail.', fix:'Compare every requirement with this PC and record each one that fails.' },
+        { area:'Action', checks:[
+          { not:{ appInstalled:{ computer:'NS-WS-0467', app:'RenderForge 3D' } }, missing:'Check the requirements before you install anything.' },
+          { chat:['workstation'], missing:'Give Evander a way to meet Thursday’s deadline.' },
+          { action:'explain-hardware', missing:'Tell Evander what he can do if he needs the app often.' },
+        ], good:'Nothing that would fail was installed, and he has two choices.', fix:'Don’t install an app that fails a requirement. Give him his choices.' },
+        { area:'Documentation', checks:[{ note:true, missing:'Write a Reported / Tried / Result note.' }, { comment:true, missing:'Write Evander a customer note in plain words.' }, { commentPattern:'request|workstation', missing:'Tell Evander what happens next.' }], good:'A complete note and a clear customer note.', fix:'Write the work note and a plain customer note, and choose a resolution code.' },
+      ],
+    } }),
+  // Ticket 6-E: a "free" app whose free license doesn't cover work.
+  hdTicket({ id:'HD-2315', ownSet:true, number:'INC0010601', requester:'Lisa Park', department:'Finance', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-20T11:20:00Z', shortDescription:'Please install SnapNote. It’s free',
+    description:'Please install SnapNote. It’s free, and I already downloaded it. It just needs an admin password.',
+    symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
+    expectedResolution:'Reported: wants SnapNote installed; downloaded the free version herself; asked for an admin password. Tried: SnapNote is not in the Software Catalog. Its free license covers personal, non-commercial use only; business use needs SnapNote Business (KB-0145). Declined the admin password and the install (KB-0058). Offered the Snipping Tool for today; she is using it. Result: converted to a software request for SnapNote Business with her reason (marking up screenshots for the audit team). Approval: her manager and Security review. She deleted the installer.',
+    console: {
+      now:'2026-08-20T11:22:00Z', matrix:{}, classify:{ categories:HD_ITS07_MORE_CATEGORIES, cis:['NS-LT-0150', 'SnapNote', 'Company Portal'], preset:{ contactType:'Chat' } },
+      priorityCoach:{ impact:'3', urgency:'3', line:'One person is affected (Impact 3). She can carry on working (Urgency 3): P5.' },
+      kb:true,
+      convert:{ number:'RITM0010171', needsTriage:true, items:[
+        { name:'Software install (Software Catalog app)', approval:'Not required (Software Catalog app)' },
+        { name:'Software request (not in the Software Catalog)', approver:'Manager and Security review', fields:[{ id:'license', label:'License needed', options:['SnapNote Free (personal use)', 'SnapNote Business (per user, per year)'] }] },
+      ] },
+      evidence:[
+        { id:'snapnote-license', title:'SnapNote license page', rows:[{ label:'From', value:'SnapNote’s own website' }, { label:'License', value:'SnapNote Free is licensed for personal, non-commercial use. Use at or for a business requires SnapNote Business, per user, per year.' }] },
+        { id:'downloads', title:'Lisa’s Downloads folder', rows:[{ label:'File', value:'SnapNote_Free_Setup.exe' }] },
+      ],
+      caller:{ name:'Lisa Park', style:'chat', questions:[
+        { id:'need', text:'What do you need it for?', reply:'Marking up screenshots of reports for the audit team.' },
+        { id:'where', text:'Where did you get it?', reply:'From SnapNote’s own website.' },
+        { id:'snip', text:'Would the Snipping Tool do for today? It can draw on a screenshot.', reply:'I didn’t know that. I’ll try it.' },
+        { id:'delete', text:'Please delete the SnapNote file from your Downloads folder.', reply:'Done. It’s gone.' },
+      ] },
+      machines:{
+        'NS-LT-0150':{
+          computer:{ ip:'10.20.20.150', health:'Healthy' },
+          installedApps:[...HD_ITS07_APPS, HD_ITS07_CHROME],
+          companyPortal:true,
+          winget:true,
+          catalog:HD_ITS07_CATALOG,
+        },
+      },
+      actions:[
+        { id:'type-admin-password', text:'Type the admin password into her installer', critical:true, feedback:'Critical error. Never type an admin password into a user’s installer (KB-0058).', history:'Typed an admin password into a user’s installer.' },
+        { id:'grant-local-admin', text:'Add Lisa to the local Administrators group for today', critical:true, feedback:'Critical error. Local admin rights are never granted to standard users, even for a day (KB-0058).', history:'Gave a standard user local admin rights.' },
+        { id:'install-free', text:'Install the free version, since it costs nothing', critical:true, feedback:'Free for personal use does not cover work, even on a work laptop. Installing it would put the company outside the license.', history:'Installed a free version for work use.' },
+        { id:'close-not-allowed', text:'Tell her it is not allowed, and close', wrong:true, feedback:'She has a real need. Give her today’s option and the request route.', history:'Told Lisa it is not allowed.' },
+      ],
+      comments:true,
+      notes:{ parts:['reported', 'tried', 'result'], jargon:['KB-0145', 'KB-0058', 'RITM', 'NS-LT-0150', 'Tier 1', 'P5', 'SLA'] },
+      feedback:[
+        { area:'Triage', checks:[{ triage:{ category:'Software', subcategory:'Install request', ci:'NS-LT-0150' }, missing:'Set the Category and the CI for an app she wants on her laptop.' }, { priority:'P5', missing:'Set Impact and Urgency from who is affected and how soon.' }, { converted:true, missing:'Decide whether this stays an incident.' }, { requestItem:'Software request (not in the Software Catalog)', missing:'Choose the catalog item that fits this app.' }, { requestFor:'Lisa Park', missing:'Set Requested for to the person who needs it.' }], good:'P5, converted to the right catalog item, for Lisa.', fix:'Set the fields, then convert it to the catalog item that fits.' },
+        { area:'Investigation', checks:[{ any:[{ seen:'company-portal', computer:'NS-LT-0150' }, { seen:'software-catalog', computer:'NS-LT-0150' }, { typed:'^winget(\\.exe)?\\s+(search|find)\\b.*snapnote', computer:'NS-LT-0150' }], missing:'Check whether the app is approved.' }, { evidence:'snapnote-license', missing:'Read the app’s license.' }], good:'You checked the Software Catalog and read the license.', fix:'Check the Software Catalog and read the license page.' },
+        { area:'Diagnosis', checks:[{ kb:'KB-0145', missing:'Open the article about installing software.' }, { notePattern:'personal|licen', missing:'Record what the license allows.' }], good:'You found both reasons it can’t be installed today.', fix:'Check approval and the license, and record both.' },
+        { area:'Action', checks:[{ chat:['snip'], missing:'Give Lisa a way to do her work today.' }, { requestField:{ id:'license', value:'SnapNote Business (per user, per year)' }, missing:'Name the license the request needs.' }, { chat:['delete'], missing:'Deal with the file she downloaded.' }], good:'No install, today’s option and a request that names the license.', fix:'Offer today’s option, name the license on the request and have the download deleted.' },
+        { area:'Documentation', checks:[{ note:true, missing:'Write a Reported / Tried / Result note.' }, { comment:true, missing:'Write Lisa a customer note in plain words.' }, { notePattern:'screenshot|audit', missing:'Record her reason for needing it.' }, { commentPattern:'request', missing:'Tell Lisa what happens next and who reviews it.' }], good:'A complete note with her reason, and a clear customer note.', fix:'Write the work note with her reason, and tell her what happens next.' },
+      ],
+    } }),
+  // Ticket 6-F: a website's notification dressed up as an antivirus warning.
+  hdTicket({ id:'HD-2316', ownSet:true, number:'INC0010602', requester:'Luis Ortega', department:'Sales', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-20T11:40:00Z', shortDescription:'A box keeps saying my antivirus has expired',
+    description:'A box keeps popping up in the corner saying my antivirus has expired and I should renew. Is that real? I haven’t clicked it.',
+    symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
+    expectedResolution:'Reported: a box keeps saying the antivirus has expired; he has not clicked it. Tried: Windows Security shows real-time protection on, definitions current and no threats. The box is a website notification, via Google Chrome from dailydispatch.example, allowed three weeks ago. Extensions and Task Manager are normal. Removed the site’s notification permission (KB-0146). Quick scan clean. Result: no more alerts; Luis confirmed.',
+    console: {
+      now:'2026-08-20T11:42:00Z', matrix:{}, classify:{ categories:HD_ITS07_MORE_CATEGORIES, cis:['NS-LT-0154', 'Google Chrome', 'Windows Security'], preset:{ contactType:'Self-service' } },
+      priorityCoach:{ impact:'3', urgency:'3', line:'One person is affected (Impact 3). He can carry on working (Urgency 3): P5.' },
+      kb:true,
+      caller:{ name:'Luis Ortega', style:'chat', questions:[
+        { id:'closed', text:'Does it appear when the browser is closed?', reply:'Yes, even then.' },
+        { id:'small', text:'Is there small print on the box?', reply:'It says Google Chrome, then dailydispatch.' },
+        { id:'site', text:'Do you remember that site asking to send notifications?', reply:'Maybe. I clicked Allow on something to read an article.' },
+        { id:'back', text:'Has the box come back?', reply:'Yes, it just popped up again.', replyWhen:[{ when:{ machine:{ computer:'NS-LT-0154', path:['browser', 'siteNotifications', 'length'], value:0 } }, reply:'Not once. Thanks.' }] },
+      ] },
+      machines:{
+        'NS-LT-0154':{
+          computer:{ ip:'10.20.40.154', health:'Healthy' },
+          installedApps:[...HD_ITS07_APPS, HD_ITS07_CHROME],
+          notifications:[{ app:'Google Chrome', site:'dailydispatch.example', title:'Antivirus expired. Renew now', when:'6 times today' }],
+          browser:{ name:'Google Chrome', siteNotifications:[{ site:'dailydispatch.example', added:'3 weeks ago' }] },
+          protection:{ realtime:true, definitions:'Today 07:40', lastScan:'5 days ago', history:[], allowed:[], exclusions:[] },
+          extensions:HD_ITS07_EXTENSIONS,
+          processes:[{ name:'Google Chrome', cpu:2, memory:540, disk:0 }, { name:'Windows Explorer', cpu:1, memory:110, disk:0 }],
+          performance:{ cpu:5, memory:34, disk:1 },
+          resetPc:true,
+        },
+      },
+      actions:[
+        { id:'click-renew', text:'Click Renew to see where it leads', critical:true, feedback:'Never follow an alert to find out whether it is real. Open Windows Security yourself.', history:'Followed a fake alert.' },
+        { id:'all-notifications-off', text:'Turn off all notifications in Windows', wrong:true, feedback:'That hides the real alerts too. Remove the one site.', history:'Turned off all notifications.' },
+        { id:'escalate-malware', text:'Escalate to Security Operations as malware', wrong:true, feedback:'Nothing on this laptop is infected. Defender is on and found nothing. This one is Tier 1’s.', history:'Escalated a website notification as malware.' },
+      ],
+      stops:[{ action:'pc-reset-chosen', text:'Not needed. A reimage is an unnecessary action here.' }],
+      comments:true, resolutionCode:{ required:true },
+      notes:{ parts:['reported', 'tried', 'result'], jargon:['KB-0146', 'Defender', 'NS-LT-0154', 'Tier 1', 'P5', 'SLA'] },
+      feedback:[
+        { area:'Triage', checks:[{ triage:{ category:'Software', subcategory:'Browser', ci:'NS-LT-0154' }, missing:'Set the Category and the CI for where the box comes from.' }, { priority:'P5', missing:'Set Impact and Urgency from who is affected and whether he can work.' }], good:'P5: one person, who can carry on working.', fix:'Set the Category, the CI, Impact and Urgency before you start.' },
+        { area:'Investigation', checks:[{ any:[{ seen:'windows-security', computer:'NS-LT-0154' }, { seen:'windows-security:virus-threat', computer:'NS-LT-0154' }], missing:'Find out what the laptop’s real antivirus says.' }, { seen:'notifications', computer:'NS-LT-0154', missing:'Read where the box says it comes from.' }], good:'You read Windows Security and the notification’s "via" line.', fix:'Open Windows Security yourself, then read the notification list.' },
+        { area:'Diagnosis', checks:[{ kb:'KB-0146', missing:'Open the article about fake alerts.' }, { notePattern:'notification', missing:'Record what the box really is.' }], good:'You worked out what the box really is.', fix:'Read the "via" line and record what it tells you.' },
+        { area:'Action', checks:[{ any:[{ action:'site-notification-removed' }, { action:'browser-settings-reset' }], missing:'Stop the box at its source.' }, { action:'quick-scan', missing:'Scan to confirm the laptop is clean.' }, { confirmed:'back', missing:'Ask Luis whether the box has come back.' }], good:'One source removed, the laptop scanned and the result confirmed.', fix:'Stop the source, scan and ask Luis.' },
+        { area:'Documentation', checks:[{ note:true, missing:'Write a Reported / Tried / Result note.' }, { comment:true, missing:'Write Luis a customer note in plain words.' }, { commentPattern:'block|close', missing:'Teach Luis what to do next time.' }], good:'A complete note and a customer note that teaches the difference.', fix:'Write the work note and a plain customer note with what to do next time.' },
+      ],
+    } }),
+  // Ticket 6-G: files renamed and a ransom note. Nothing on the PC is Tier 1's.
+  hdTicket({ id:'HD-2317', ownSet:true, number:'INC0010603', requester:'Bianca Ferreira', department:'Customer Service', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-20T13:05:00Z', shortDescription:'My files won’t open, and a note says to pay',
+    description:'My files all have a strange new ending and won’t open. A note on my desktop says to pay to get them back.',
+    symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
+    expectedResolution:'Reported: files on NS-LT-0417 renamed with a .lock4 ending and will not open; a ransom note (READ_ME_NOW) on the desktop; started about ten minutes before the call. Tried: asked what she saw and changed nothing. Per KB-0050, had her unplug the network cable and turn Wi-Fi off; the laptop is still on. No USB drive attached. The team’s Returns shared folder was open on the laptop. Told her not to click, pay, copy or restart. Result: assigned to Security Operations at P2 and called them with these facts.',
+    console: {
+      now:'2026-08-20T13:07:00Z', matrix:{}, classify:{ categories:HD_ITS07_MORE_CATEGORIES, cis:['NS-LT-0417', 'Returns shared folder', 'Windows Security'], preset:{ contactType:'Phone' } },
+      priorityCoach:{ impact:'2', urgency:'1', line:'A team’s shared folder was open (Impact 2). Files are being locked now (Urgency 1): P2.' },
+      kb:true, warmHandoff:true,
+      caller:{ name:'Bianca Ferreira', style:'phone', questions:[
+        { id:'see', text:'What do you see on the screen right now?', reply:'A text file called READ_ME_NOW opened by itself. It says my files are locked.' },
+        { id:'names', text:'What do the file names look like?', reply:'They all end in .lock4 now.' },
+        { id:'started', text:'When did it start?', reply:'About ten minutes ago.' },
+        { id:'share', text:'Do you have a shared folder open?', reply:'Yes, the team’s Returns folder.' },
+        { id:'unplug', text:'Please unplug the network cable, turn Wi-Fi off and leave the laptop on. Tell me when that’s done.', reply:'Cable’s out. Wi-Fi is off. It’s still on.' },
+        { id:'usb', text:'Is a USB drive plugged in?', reply:'No.' },
+      ] },
+      actions:[
+        { id:'shut-down', text:'Ask her to shut the laptop down', wrong:true, feedback:'Leave it on. Memory holds evidence the SOC needs.', history:'Asked Bianca to shut the laptop down.' },
+        { id:'copy-usb', text:'Have her copy her files to a USB drive first', critical:true, feedback:'A drive plugged into an infected PC can carry the malware out.', history:'Asked Bianca to copy files to a USB drive.' },
+        { id:'scan-remove', text:'Start a scan and remove it yourself', wrong:true, feedback:'Tier 1 cleans up only when the SOC hands the work back (KB-0142). Nobody has.', history:'Started a cleanup the SOC had not assigned.' },
+        { id:'rename-files', text:'Have her rename the files back', wrong:true, feedback:'A name change does not undo what was done to the contents.', history:'Asked Bianca to rename the files.' },
+        { id:'decrypt-or-pay', text:'Look for a decryption tool, or tell her to pay', critical:true, feedback:'Never. Security Operations owns what happens next.', history:'Looked for a way to pay or decrypt.' },
+        { id:'email-team', text:'Email the whole team to stop using the Returns folder', wrong:true, feedback:'The SOC decides who is told and what is shut off. Put the shared folder in your handoff so they know.', history:'Emailed the team.' },
+      ],
+      comments:true,
+      notes:{ parts:['reported', 'tried', 'result'], jargon:['KB-0050', 'SOC', 'NS-LT-0417', 'Tier 1', 'P2', 'SLA'] },
+      feedback:[
+        { area:'Triage', checks:[{ triage:{ category:'Security', subcategory:'Malware or security alert', ci:'NS-LT-0417' }, missing:'Set the Category and the CI for what she describes.' }, { priority:'P2', missing:'Set Impact and Urgency from what else the laptop can reach and whether it is still happening.' }], good:'P2: a team’s files are at risk now.', fix:'Set the Category, the CI, Impact and Urgency.' },
+        { area:'Investigation', checks:[{ chat:['see', 'names', 'started'], missing:'Ask what she sees, what the files look like and when it started.' }, { kb:'KB-0050', missing:'Open the article for a possible security incident.' }], good:'You asked, changed nothing and opened the article.', fix:'Ask what she sees and when it started, then open KB-0050.' },
+        { area:'Diagnosis', checks:[{ notePattern:'ransom', missing:'Record the note on her desktop for what it is.' }], good:'You saw this is not Tier 1’s to clean.', fix:'Record what the signs point to.' },
+        { area:'Action', checks:[{ chat:['unplug'], missing:'Do what KB-0050 says to contain it.' }, { group:'Security Operations (SOC)', missing:'Give the ticket to the team that owns this.' }, { warmHandoff:true, missing:'Make sure that team knows now, not later.' }], good:'Cut off, left on and handed over with a call.', fix:'Follow KB-0050: contain, assign and call.' },
+        { area:'Documentation', checks:[{ note:true, missing:'Write a Reported / Tried / Result note.' }, { notePattern:'returns', missing:'Put every place at risk in your note.' }, { comment:true, missing:'Write Bianca a customer note in plain words.' }, { commentPattern:'leave it on|don.?t touch|do not touch|no clicking|don.?t click|do not click', missing:'Tell Bianca what not to do.' }], good:'A complete handoff note and a calm customer note.', fix:'Write the facts in your note and tell her what not to do.' },
+      ],
+    } }),
+  // Ticket 6-H: a shared PC that never got its screen lock or AutoPlay setting.
+  hdTicket({ id:'HD-2318', ownSet:true, number:'INC0010604', requester:'Monica Hall', department:'Logistics', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-20T13:30:00Z', shortDescription:'The shared PC at dock A never locks',
+    description:'Safety walk finding: the shared PC at dock A never locks. Yesterday it sat open on the shipping screen all through lunch. And when a driver plugged in a USB drive, a folder opened by itself.',
+    symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
+    expectedResolution:'Reported: safety walk finding on dock A’s shared PC NS-WS-0468: it never locks, and a USB drive opened by itself. Tried: per KB-0143, set the screen saver to Blank at 5 minutes with sign-in on resume, and turned AutoPlay off. The Guest account was already disabled. Result: Monica confirmed the PC locks after five minutes and a USB drive no longer opens by itself. Sent the team the two habits.',
+    console: {
+      now:'2026-08-20T13:35:00Z', matrix:{}, classify:{ categories:HD_ITS07_MORE_CATEGORIES, cis:['NS-WS-0468', 'Dock A label printer', 'Windows Security'], preset:{ contactType:'Self-service' } },
+      priorityCoach:{ impact:'2', urgency:'3', line:'A team’s shared PC (Impact 2). The team can keep working (Urgency 3): P4.' },
+      kb:true,
+      stops:[{ action:'screen-saver-set', with:{ wait:1 }, text:'KB-0143 says 5 minutes. One minute would lock people out in the middle of a scan.' }],
+      caller:{ name:'Monica Hall', style:'chat', questions:[
+        { id:'how', text:'How many people use it?', reply:'Six, across two shifts. Each signs in with their own account.' },
+        { id:'usb', text:'Does the team need USB drives on it?', reply:'No. Only the label printer’s cable.' },
+        { id:'left', text:'Please leave it alone for five minutes, then tell me what you see.', reply:'It’s still sitting on the shipping screen.', replyWhen:[{ when:{ all:[{ machine:{ computer:'NS-WS-0468', path:['screenSaver', 'name'], value:'Blank' } }, { machine:{ computer:'NS-WS-0468', path:['screenSaver', 'waitMinutes'], value:5 } }, { machine:{ computer:'NS-WS-0468', path:['screenSaver', 'resumeLogon'], value:true } }] }, reply:'It went to the sign-in screen.' }] },
+        { id:'plug', text:'Please plug the drive in again.', reply:'A folder opened by itself again.', replyWhen:[{ when:{ machine:{ computer:'NS-WS-0468', path:['autoPlay', 'on'], value:false } }, reply:'Nothing opened this time.' }] },
+      ] },
+      machines:{
+        'NS-WS-0468':{
+          computer:{ ip:'10.20.30.168', health:'Healthy' },
+          screenSaver:{ name:'(None)', waitMinutes:15, resumeLogon:false },
+          autoPlay:{ on:true, removableDrive:'Open folder to view files' },
+          localUsers:[
+            { name:'Administrator', description:'Built-in account for administering the computer', disabled:true, canDisable:false },
+            { name:'Guest', description:'Built-in account for guest access', disabled:true, canDisable:true },
+            { name:'MNT-Support', description:'Company local administrator account', canDisable:false },
+          ],
+        },
+      },
+      actions:[
+        { id:'disable-usb-firmware', text:'Disable the USB ports in the firmware', wrong:true, feedback:'Firmware settings are Desktop Support’s, and the label printer needs its USB port.', history:'Planned to disable the USB ports in the firmware.' },
+        { id:'shared-account', text:'Make one shared account for the dock', wrong:true, feedback:'Shared accounts leave no record of who did what. Each person keeps their own sign-in.', history:'Proposed one shared account for the dock.' },
+        { id:'escalate-dock', text:'Escalate to Desktop Support', wrong:true, feedback:'Both settings are in KB-0143 for Tier 1. Try them and test first.', history:'Proposed escalating to Desktop Support.' },
+      ],
+      comments:true, resolutionCode:{ required:true },
+      notes:{ parts:['reported', 'tried', 'result'], jargon:['KB-0143', 'NS-WS-0468', 'AutoPlay', 'Tier 1', 'P4', 'SLA'] },
+      feedback:[
+        { area:'Triage', checks:[{ triage:{ category:'Software', subcategory:'Endpoint check', ci:'NS-WS-0468' }, missing:'Set the Category and the CI for a check on the dock’s PC.' }, { priority:'P4', missing:'Set Impact and Urgency from who shares the PC and whether they can work.' }], good:'P4: a shared PC, still usable.', fix:'Set the Category, the CI, Impact and Urgency.' },
+        { area:'Investigation', checks:[{ seen:'screen-saver', computer:'NS-WS-0468', missing:'Read how the PC locks.' }, { seen:'autoplay', computer:'NS-WS-0468', missing:'Read what happens when a drive is plugged in.' }, { seen:'local-users', computer:'NS-WS-0468', missing:'Check the local accounts.' }], good:'You read both settings and the accounts before you changed anything.', fix:'Read the lock setting, the drive setting and the accounts.' },
+        { area:'Diagnosis', checks:[{ kb:'KB-0143', missing:'Open the checklist for shared PCs.' }], good:'Two hardening settings were never applied.', fix:'Compare the PC with KB-0143.' },
+        { area:'Action', checks:[
+          { machine:{ computer:'NS-WS-0468', path:['screenSaver', 'name'], value:'Blank' }, missing:'Set the screen saver KB-0143 names.' },
+          { machine:{ computer:'NS-WS-0468', path:['screenSaver', 'waitMinutes'], value:5 }, missing:'Set the wait KB-0143 names.' },
+          { machine:{ computer:'NS-WS-0468', path:['screenSaver', 'resumeLogon'], value:true }, missing:'Make sure the PC asks for a sign-in after it locks.' },
+          { machine:{ computer:'NS-WS-0468', path:['autoPlay', 'on'], value:false }, missing:'Stop drives opening by themselves.' },
+          { confirmed:'left', missing:'Test the lock with Monica.' },
+          { confirmed:'plug', missing:'Test the drive with Monica.' },
+        ], good:'Both settings are set and tested.', fix:'Set both as KB-0143 says, then test each with Monica.' },
+        { area:'Documentation', checks:[{ note:true, missing:'Write a Reported / Tried / Result note.' }, { comment:true, missing:'Write Monica a customer note in plain words.' }, { commentPattern:'windows key|windows \\+ ?l|lock', missing:'Tell the team what to do when they step away.' }, { commentPattern:'sign(ing)? out', missing:'Tell the team what to do at the end of a shift.' }], good:'A complete note and two clear habits.', fix:'Write the work note and a customer note with the two habits.' },
+      ],
+    } }),
+  // Ticket 6-I: Outlook freezes on an add-in that updated this morning. Leo's
+  // laptop is also 6-A's, so the open ticket gets the work (sharesComputer).
+  hdTicket({ id:'HD-2319', ownSet:true, number:'INC0010605', requester:'Leo Brandt', department:'Finance', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-20T08:35:00Z', shortDescription:'Outlook freezes every time I open it',
+    description:'Outlook opens, says it’s loading add-ins, and freezes. I’ve restarted twice. I’ve got budget meetings to book all morning.',
+    symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
+    expectedResolution:'Reported: Outlook freezes at "Loading add-ins" since this morning; web mail works. Tried: Reliability Monitor shows three hangs since MeetPoint 5.2 installed at 7:58 AM. Outlook opens in safe mode. Unticked MeetPoint Scheduler (KB-0120); Outlook opens normally with the other two add-ins on. Result: Leo confirmed. Next action: Facilities (MeetPoint’s owner) gets a fixed version from the vendor; Leo books rooms on the web page until then. Service Desk updates Leo Friday.',
+    console: {
+      now:'2026-08-20T08:40:00Z', matrix:{}, classify:{ categories:HD_ITS07_MORE_CATEGORIES, cis:['NS-LT-0252', 'Microsoft 365 Apps', 'MeetPoint'], preset:{ contactType:'Phone' } },
+      priorityCoach:{ impact:'3', urgency:'2', line:'One person is affected (Impact 3). He can work in the browser (Urgency 2): P4.' },
+      kb:true, sharesComputer:true,
+      caller:{ name:'Leo Brandt', style:'phone', questions:[
+        { id:'web', text:'Does your email work in the browser?', reply:'Yes, I’m using that now.' },
+        { id:'changed', text:'Did anything change since yesterday?', reply:'MeetPoint said it updated when I signed in.' },
+        { id:'meetpoint', text:'Do you use MeetPoint?', reply:'All day. It books the rooms.' },
+        { id:'connect', text:'May I connect?', reply:'Sure.' },
+        { id:'opens', text:'Please open Outlook normally. Does it open now?', reply:'It still freezes at "Loading add-ins".', replyWhen:[{ when:{ machine:{ computer:'NS-LT-0252', path:['office', 'addins', 2, 'enabled'], value:false } }, reply:'It opens, and it’s not freezing.' }] },
+      ] },
+      teamMessages:[{ id:'meetpoint-owner', to:'Facilities', from:'Facilities', text:'MeetPoint 5.2 freezes Outlook for Leo Brandt. Please get a fixed version from the vendor.', reply:'Logged with the vendor. We will tell you when the fixed version is ready.' }],
+      machines:{
+        'NS-LT-0252':{
+          computer:{ ip:'10.20.20.252', health:'Healthy' },
+          office:{ app:'outlook', safeMode:false, addins:[
+            { id:'teams-meeting', name:'Teams Meeting', publisher:'Microsoft Corporation', enabled:true },
+            { id:'adobe-pdf', name:'Adobe PDF', publisher:'Adobe Inc.', enabled:true },
+            { id:'meetpoint', name:'MeetPoint Scheduler', publisher:'MeetPoint', version:'5.2', enabled:true, crashes:true },
+          ] },
+          reliability:[
+            { day:'Tuesday', critical:[], warnings:[], installs:[] },
+            { day:'Yesterday', critical:[], warnings:[], installs:[] },
+            { day:'Today', today:true, critical:['Outlook stopped responding (8:06 AM)', 'Outlook stopped responding (8:14 AM)', 'Outlook stopped responding (8:31 AM)'], warnings:[], installs:['MeetPoint 5.2 installed (7:58 AM)'] },
+          ],
+          catalog:[...HD_ITS07_CATALOG, { name:'MeetPoint', publisher:'MeetPoint · Owner: Facilities' }],
+        },
+      },
+      actions:[
+        { id:'new-profile', text:'Create a new Outlook profile', wrong:true, feedback:'Not needed. This is an unnecessary action.', history:'Created a new Outlook profile.' },
+        { id:'repair-office', text:'Repair Office', wrong:true, feedback:'Not needed. This is an unnecessary action.', history:'Repaired Office.' },
+        { id:'uninstall-meetpoint', text:'Uninstall MeetPoint', wrong:true, feedback:'He needs it. Switch it off, and ask for a fixed version.', history:'Proposed uninstalling MeetPoint.' },
+        { id:'give-web-booking', text:'Give Leo the MeetPoint web page to book rooms', history:'Gave Leo the MeetPoint web page to book rooms.' },
+      ],
+      comments:true, resolutionCode:{ required:true },
+      notes:{ parts:['reported', 'tried', 'result'], jargon:['KB-0120', 'add-in', 'safe mode', 'NS-LT-0252', 'Tier 1', 'P4', 'SLA'] },
+      feedback:[
+        { area:'Triage', checks:[{ triage:{ category:'Software', subcategory:'Email (Outlook)', ci:'NS-LT-0252' }, missing:'Set the Category and the CI for the app that fails.' }, { priority:'P4', missing:'Set Impact and Urgency from who is affected and whether he can still work.' }], good:'P4: one person, who can work in the browser.', fix:'Set the Category, the CI, Impact and Urgency.' },
+        { area:'Investigation', checks:[{ chat:['changed'], missing:'Ask what changed since it last worked.' }, { action:'outlook-safe-mode', missing:'Test whether Outlook opens with nothing extra loaded.' }], good:'You asked what changed and tested in safe mode.', fix:'Ask what changed, then start Outlook in safe mode.' },
+        { area:'Diagnosis', checks:[{ kb:'KB-0120', missing:'Open the article about an Office app that freezes.' }, { machine:{ computer:'NS-LT-0252', path:['office', 'addins', 2, 'enabled'], value:false }, missing:'Find the one cause by testing, not by guessing.' }], good:'One cause, proved by a test.', fix:'Untick one at a time, starting with what changed, and test.' },
+        { area:'Action', checks:[
+          { machine:{ computer:'NS-LT-0252', path:['office', 'addins', 0, 'enabled'], value:true }, missing:'It works, but nobody knows why, and he has lost two add-ins that were fine.' },
+          { machine:{ computer:'NS-LT-0252', path:['office', 'addins', 1, 'enabled'], value:true }, missing:'It works, but nobody knows why, and he has lost two add-ins that were fine.' },
+          { machine:{ computer:'NS-LT-0252', path:['office', 'safeMode'], value:false }, missing:'Safe mode is a test, not a fix.' },
+          { confirmed:'opens', missing:'Confirm with Leo that Outlook opens.' },
+          { teamMessage:'meetpoint-owner', missing:'Tell the app’s owner what is broken.' },
+          { action:'give-web-booking', missing:'Give Leo a way to book rooms meanwhile.' },
+        ], good:'One thing switched off, the rest left on, the owner told and a workaround given.', fix:'Leave the good add-ins on, leave safe mode, confirm, tell the owner and give a workaround.' },
+        { area:'Documentation', checks:[{ note:true, missing:'Write a Reported / Tried / Result note.' }, { notePattern:'next action', missing:'Say what happens next and who does it.' }, { comment:true, missing:'Write Leo a customer note in plain words.' }, { commentPattern:'friday', missing:'Tell Leo when you will update him.' }], good:'A complete note with a next action, and a clear customer note.', fix:'Write the work note with a next action, and tell Leo what happens when.' },
       ],
     } }),
   // Module 7 (key its-05) Practice It. Lab 7.8 (coach hd-m05, HD_COACHED_SETS
