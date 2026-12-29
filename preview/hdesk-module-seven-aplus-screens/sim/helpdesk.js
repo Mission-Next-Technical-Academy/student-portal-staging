@@ -6908,6 +6908,8 @@ function hdCmdMachine(computer) {
 function hdCmdHome(computer, machine) {
   const config = hdWinObject(machine, 'commandLine');
   if (config && config.home) return String(config.home);
+  // Module 7: a local sign-in has its own profile folder.
+  if (machine && machine.localAccount) return `C:\\Users\\${machine.localAccount}`;
   const user = hdSessionUser(computer);
   return `C:\\Users\\${user ? user.username : 'Public'}`;
 }
@@ -7514,7 +7516,7 @@ function hdMachineValueSet(change) {
  *     Updates button) [definitions-updated], realtimeNote (who turned
  *     real-time protection off), tamperProtection:true.
  *   localAccount:'<name>'   The computer is signed in with a local account:
- *     whoami and the desktop show it.
+ *     whoami, the command prompt folder and the desktop show it.
  *   localGroups:['Power Users']   Local Users and Groups also lists these
  *     groups when nobody is in them.
  * A ticket action can change any of these: machine:[{ computer, path:[keys],
@@ -8763,8 +8765,9 @@ const HD_UAC_PROGRAMS = { bitlocker:'BitLocker Drive Encryption', firewall:'Wind
 // True when the computer asks for an administrator first and now shows the prompt.
 function hdUacAsk(computerName, request) {
   const machine = hdFeatureMachine(computerName);
-  // A view-only remote session can't answer a prompt, so none is shown.
-  if (!hdWinObject(machine, 'uac') || hdMachineView().elevated === request.what || hdRemoteViewOnly(computerName, machine)) return false;
+  if (!hdWinObject(machine, 'uac') || hdMachineView().elevated === request.what) return false;
+  // A view-only remote session can't answer a prompt: say so, and stop there.
+  if (hdRemoteViewOnly(computerName, machine)) { hdMachineChange(computerName, () => false); return true; }
   hdState.machineView = { ...hdMachineView(), computer:computerName, uac:request };
   hdSave(); render(); hdFocusSoon('[data-hd-uac-no]');
   return true;
