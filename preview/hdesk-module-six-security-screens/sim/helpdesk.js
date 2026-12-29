@@ -4781,7 +4781,7 @@ function hdTeamMessage(id, messageId) {
     hdHistory(ticket, `Internal message to ${message.to} (not customer-visible).`);
     hdRerender(); return;
   }
-  delete state.teamWaiting;
+  if (state.teamWaiting && state.teamWaiting.id === message.id) delete state.teamWaiting;
   state.teamMessages.push({ id:message.id, time:HD_PROVE && HD_PROVE.shift.now ? hdShiftTimeText(hdShiftNow()) : hdConsoleTime(ticket) });
   hdHistory(ticket, `Internal message to ${message.to} (not customer-visible).`);
   // Module 8's Prove It: an action on the ticket (value: the team).
