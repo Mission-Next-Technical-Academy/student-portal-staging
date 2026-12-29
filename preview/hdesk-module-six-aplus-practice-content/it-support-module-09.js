@@ -211,7 +211,7 @@ const ITS09_LESSONS = [
           ['11-B’s related reports, nobody clicked', '3 (one person each)', '1', 'P3'],
           ['11-C, a scammer on the PC', '2 (a finance workstation)', '1 (happening now)', 'P2'],
           ['11-D, outside email bouncing', '1 (the whole company)', '1', 'P1'],
-          ['11-E, the VPN down for remote staff', '1 (about 140 people)', '1', 'P1'],
+          ['The VPN down for all remote staff', '1 (about 140 people)', '1', 'P1'],
         ],
       } },
       {
@@ -824,10 +824,10 @@ function its09Lab1() {
   </section>`;
 }
 
-// Lab 11.9, the module's five unguided tickets, not graded: the simulator
+// Lab 11.9, the module's four unguided tickets, not graded: the simulator
 // opens just these tickets in their own saved shift (?practice=its-09,
 // ui/helpdesk.js), with feedback but no score. Opened with an opener, so once
-// all five are done the simulator can report it (its09ReceivePracticeCompletion).
+// all four are done the simulator can report it (its09ReceivePracticeCompletion).
 function its09PracticeTicketsHref(user) {
   const student = typeof LabRuntime !== 'undefined' ? LabRuntime.anonymousStudentId(user) : '';
   return `${SIM_ORIGIN}?practice=its-09&student=${encodeURIComponent(student)}#/helpdesk/tickets`;
@@ -836,12 +836,12 @@ function its09PracticeTickets() {
   const user = its09Learn.user;
   return `<section class="its01-section its01-lab-section" id="its09-lab-11-2" aria-labelledby="its09-lab-11-2-title">
     <div class="its01-section-heading"><span>2</span><div><p class="its01-kicker">Practice It · on your own</p><h2 id="its09-lab-11-2-title">${esc(itsLabTitle(ITS09_PRACTICE_KEY))}</h2></div></div>
-    <p class="its01-instruction">Five tickets on your own in the IT Service Desk simulator, in one queue: 11-A, a USB drive found in the parking lot; 11-B, someone clicked a payroll phish and typed her password; 11-C, a tech-support scam with someone on a PC; 11-D, outside email bouncing company-wide (with its linked tickets); 11-E, the VPN failing for remote staff (with its linked tickets). Work each to its handoff, with “Check my work” feedback and no score.</p>
-    <p class="its01-instruction">Practice: not graded. Your answers aren’t sent. Finish all five tickets: work each one to its handoff and give it your work note. Check my work shows what is still missing. The simulator then tells this page, and your account records that you completed Lab 11.9.</p>
+    <p class="its01-instruction">Four tickets on your own in the IT Service Desk simulator, in one queue: 11-A, a USB drive found in the parking lot; 11-B, someone clicked a payroll phish and typed her password; 11-C, a tech-support scam with someone on a PC; 11-D, outside email bouncing company-wide (with its linked tickets). Work each to its handoff, with “Check my work” feedback and no score.</p>
+    <p class="its01-instruction">Practice: not graded. Your answers aren’t sent. Finish all four tickets: work each one to its handoff and give it your work note. Check my work shows what is still missing. The simulator then tells this page, and your account records that you completed Lab 11.9.</p>
     <a class="itsw-evidence-button" data-its09-practice-launch href="${esc(its09PracticeTicketsHref(user))}" target="_blank" rel="opener">
       <i class="ri-play-list-line" aria-hidden="true"></i> Open the practice tickets
     </a>
-    ${itsLabStatusHtml(user, ITS09_PRACTICE_KEY, { label: 'Lab 11.9', prefix: 'its01', pendingText: 'Finish all five tickets: work each to its handoff and give it your work note.' })}
+    ${itsLabStatusHtml(user, ITS09_PRACTICE_KEY, { label: 'Lab 11.9', prefix: 'its01', pendingText: 'Finish all four tickets: work each to its handoff and give it your work note.' })}
   </section>`;
 }
 
@@ -954,12 +954,12 @@ async function its09ReceiveCoachCompletion(event) {
   if (section) section.scrollIntoView({ block: 'start' });
 }
 
-// Lab 11.9's completion: the simulator's practice set says its five parent
+// Lab 11.9's completion: the simulator's practice set says its four parent
 // tickets are done (ui/helpdesk.js hdPracticeReport; the set's `complete` and
 // `done` rules in ui/helpdesk-data.js). Saved once, as a lab attempt with no
 // score and no answers: completion, its time and the ticket ids. Every
 // message gets an answer, so the simulator can say whether it was saved.
-const ITS09_PRACTICE_TICKETS = ['SEC-2227', 'SEC-2228', 'SEC-2231', 'HD-2239', 'HD-2245'];
+const ITS09_PRACTICE_TICKETS = ['SEC-2227', 'SEC-2228', 'SEC-2231', 'HD-2239'];
 const ITS09_PRACTICE_LOCK_MS = 15000;
 function its09StorageGet(key) { try { return localStorage.getItem(key); } catch (_) { return null; } }
 function its09StorageSet(key, value) { try { localStorage.setItem(key, value); } catch (_) { /* storage blocked: no lock */ } }
