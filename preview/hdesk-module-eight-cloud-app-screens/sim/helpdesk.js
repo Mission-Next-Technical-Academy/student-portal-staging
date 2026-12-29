@@ -15946,7 +15946,10 @@ function hdAppRefuse(computerName, what, index) {
   });
 }
 const HD_APP_REFUSED = { 'outlook-password':'type the user’s password in Outlook', 'onedrive-password':'type the user’s password in OneDrive', 'onedrive-folder-delete':'delete a folder', 'shared-copy':'send a copy of the file' };
-const hdAppButton = (hook, label, onclick, locked, cls = 'btn-secondary') => `<button type="button" class="btn ${cls} btn-sm" ${locked} data-hd-app-do="${hook}" onclick="${onclick}">${hdEsc(label)}</button>`;
+const hdAppButton = (hook, label, onclick, locked, cls = 'btn-secondary') => `<button type="button" class="btn ${cls} btn-sm" ${locked} data-hd-app-do="${hook}" onclick="${onclick};hdAppFocus('${hook}')">${hdEsc(label)}</button>`;
+// A press redraws the screen: keyboard focus stays on that button, else goes to
+// the next one on the screen, else to the page's back button.
+function hdAppFocus(hook) { hdFocusSoon([`[data-hd-app-do="${hook}"]:not([disabled])`, '[data-hd-app-do]:not([disabled])', '.page-header .page-actions button']); }
 
 function hdOutlookAdd(name) {
   hdMachineChange(name, machine => {
@@ -16055,6 +16058,7 @@ function hdSharedTick(name, id, index, on) {
     file.ticked = [...ticked];
     return ['shared-line-ticked', `${on ? 'ticked' : 'unticked'} a line in ${file.name}`, { line:String(file.lines[index]).slice(0, 80), ticked:!!on }];
   });
+  hdFocusSoon(`[data-hd-shared-line="${Number(index)}"]`);
 }
 function hdSharedAsk(name, id) {
   hdSharedChange(name, id, file => {
@@ -16167,6 +16171,7 @@ function hdOneDriveFolder(name, index, on) {
     folder.sync = !!on;
     hdMachineAction(name, on ? 'onedrive-folder-synced' : 'onedrive-folder-unsynced', `${on ? 'ticked' : 'unticked'} ${folder.name} in Choose folders`, { folder:String(folder.name) });
   });
+  hdFocusSoon(`[data-hd-od-folder]:nth-child(${Number(index) + 1}) input`);
 }
 function hdOneDriveAccountsHtml(n, drive, locked) {
   const status = hdWinOneDriveWaiting(drive) ? '' : 'Up to date'; // not while sign-in waits
