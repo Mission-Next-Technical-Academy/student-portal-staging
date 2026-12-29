@@ -3818,7 +3818,7 @@ function hdChangeFormCard(ticket) {
   const accepted = change.accepted ? `<dt>End-user acceptance</dt><dd data-hd-change-acceptance>${hdEsc((form.acceptance || {}).answer || '')}</dd>` : '';
   const review = change.review ? `<dt>Peer review</dt><dd data-hd-change-review>${change.review === 'passed' ? 'Passed' : 'Returned'}</dd>` : '';
   const message = change.message ? `<div class="callout ${change.warn ? 'warn' : 'success'}">${change.warn ? 'Stop. ' : ''}${hdEsc(change.message)}</div>` : '';
-  const calendar = hdServerObject(hdConsole(ticket).changeCalendar) && !done ? `<div><button type="button" class="btn btn-secondary btn-sm" data-hd-change-calendar-open onclick="hdState.calendarOpen=true;navigate('#/helpdesk/change-log');hdFocusSoon('[data-hd-calendar-toggle]')">Open the Change Calendar</button></div>` : '';
+  const calendar = hdServerObject(hdConsole(ticket).changeCalendar) && !done ? `<div><button type="button" class="btn btn-secondary btn-sm" data-hd-change-calendar-open onclick="hdCalendarOpen()">Open the Change Calendar</button></div>` : '';
   return `<div class="card hd-request-item" data-hd-request="${hdEsc(request.number)}" data-hd-change-form="${hdEsc(form.number)}" data-hd-change-state="${hdEsc(change.state)}"><div class="card-header" ${HD_CONSOLE_HEADER}><strong>${hdEsc(form.number)} · ${hdEsc(request.item)}</strong>${hdBadge(`Approval: ${request.approval}`, hdApprovalCleared(request.approval) ? 'ok' : 'warn')}${hdBadge(change.state, change.state === 'Closed' ? 'closed' : 'in-progress')}</div><div class="card-body" style="display:grid;gap:8px"><dl class="hd-dl"><dt>Requested item</dt><dd>${hdEsc(request.number)}</dd><dt>Requested for</dt><dd>${hdEsc(request.requestedFor)}</dd>${review}${record}${accepted}</dl>${calendar}${rows}<div id="hd-change-message" data-hd-change-message role="status" tabindex="-1">${message}</div><div style="display:flex;flex-wrap:wrap;gap:8px">${next}</div></div></div>`;
 }
 
@@ -13089,6 +13089,12 @@ function hdChangeCalendar() {
 }
 function hdCalendarToggle() { hdState.calendarOpen = !hdState.calendarOpen; hdSave(); render(); hdFocusSoon('[data-hd-calendar-toggle]'); }
 window.hdCalendarToggle = hdCalendarToggle;
+function hdCalendarOpen() {
+  hdState.calendarOpen = true; hdSave(); navigate('#/helpdesk/change-log');
+  // The new screen is drawn after the address changes, so focus waits for it.
+  if (typeof setTimeout === 'function') setTimeout(() => hdFocusSoon('[data-hd-calendar-toggle]'), 50);
+}
+window.hdCalendarOpen = hdCalendarOpen;
 function hdCalendarCard(calendar) {
   if (!calendar) return '';
   const toggle = `<button type="button" class="btn btn-secondary" data-hd-calendar-toggle aria-expanded="${!!hdState.calendarOpen}" onclick="hdCalendarToggle()">Change Calendar</button>`;
