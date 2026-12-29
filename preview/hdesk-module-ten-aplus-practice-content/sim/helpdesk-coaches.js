@@ -58,7 +58,8 @@
     'hd-m06': ['HD-2196', 'HD-2197', 'SR-2207'],
     // Module 6 (key its-07) Lab 6.5. Older attempts keep HD-2119 on their
     // sheet (portal/admin-sheets/hdesk.js).
-    'hd-m07': ['HD-2176'],
+    // With parts=2 Part B's HD-2312 and Part C's HD-2313 are sent too.
+    'hd-m07': typeof HD_PARTS === 'undefined' || !HD_PARTS.on ? ['HD-2176'] : ['HD-2176', 'HD-2312', 'HD-2313'],
     // Module 10 (key its-08) Lab 10.6. Older attempts keep HD-2110 and HD-2111
     // (the instructor sheet's EARLIER_TICKETS_BY_LAB).
     'hd-m08': ['HD-2255', 'HD-2110'],
@@ -1294,24 +1295,158 @@
   };
   // Step 11: one complete note also holds every item its "Your note needs"
   // list asks for (the ticket's notes.needs).
-  const hd7NoteHasEvidence = () => {
-    const t = hd2Ticket(HD7_ID);
+  const hd7NoteHasEvidence = (id = HD7_ID) => {
+    const t = hd2Ticket(id);
     const needs = t && typeof hdConsole === 'function' && hdConsole(t).notes && Array.isArray(hdConsole(t).notes.needs) ? hdConsole(t).notes.needs : [];
     const note = t && typeof hdConsoleCompleteNote === 'function' ? hdConsoleCompleteNote(t) : null;
     return Boolean(note) && needs.every((item) => { try { return new RegExp(item.pattern, 'i').test(note.text); } catch { return false; } });
   };
-  hd2ForgetStale('hd-m07', 'its-07-guided');
+  hd2ForgetStale('hd-m07', ['its-07-guided', 'its-07-guided-abc']);
+
+  /* Parts B and C (2026-12-29), with parts=2: the malware cleanup Security
+   * Operations hands back (HD-2312) and the loaner turnaround (HD-2313). They
+   * come after Part A's steps, so a saved Part A resumes on the same step. */
+  const HD7_PARTS = typeof HD_PARTS !== 'undefined' && HD_PARTS.on;
+  const HD7_B = 'HD-2312';
+  const HD7_C = 'HD-2313';
+  const HD7_B_PC = 'NS-LT-0474';
+  const HD7_C_PC = 'NS-LT-0475';
+  const hd7Assigned = (id) => Boolean(hd2Ticket(id)) && hd2Ticket(id).assignedTechnician === 'Riley Morgan';
+  const hd7Kb = (id, ...articles) => articles.every((kb) => hd2Rule(id, { kb }));
+  const hd7Opened = (id, computer, ...keys) => keys.every((seen) => hd2Rule(id, { seen, computer }));
+  const hd7Is = (computer, path, value) => hd2Rule(HD7_C, { machine: { computer, path, value } }) || hd2Rule(HD7_B, { machine: { computer, path, value } });
+  const hd7Comment = (id, ...patterns) => hd2Rule(id, { comment: true }) && patterns.every((commentPattern) => hd2Rule(id, { commentPattern }));
+  const hd7Browser = () => { const m = hd2Machine(HD7_C_PC); return m && m.browser ? m.browser : null; };
+  const HD7_TICKET = '#/helpdesk/ticket';
+  const HD7_FIELDS = 'select[data-hd-field="category"], [data-hd-machines]';
+  const HD7_NOTE = '#hd-note-input, #hd-resolution-code';
+  const HD7_B_STEPS = [
+    hdbStep(HD7_TICKET, HD7_FIELDS, 'Part B: Read the SOC’s Note', 'Open Quentin Whitaker’s ticket. Set <strong>Category</strong> Software › Endpoint check, <strong>Configuration item</strong> NS-LT-0474, <strong>Impact</strong> 3 and <strong>Urgency</strong> 1, and assign it to yourself. Read the SOC’s note and open <strong>KB-0142</strong>.',
+      'Tier 1 cleans up malware only when the SOC assigns it. Their note is your permission, and your limits.', 'P3, assigned to you, KB-0142 opened.', 'Triaged, and KB-0142 Read',
+      () => hd2Triaged(HD7_B, 'Software', 'Endpoint check', HD7_B_PC, 'P3') && hd7Assigned(HD7_B) && hd7Kb(HD7_B, 'KB-0142')),
+    hdbStep(HD7_TICKET, '.hd-chat', 'Line 1: Ask Quentin', 'Ask Quentin what he saw and what he clicked.',
+      'What the user did tells you how it got in, and what to teach at the end.', 'He says a page told him his browser was out of date. He ran the file. Since then: pop-ups, searches that open strange sites, and a certificate warning on the intranet.', 'Quentin Asked',
+      () => hd2Rule(HD7_B, { chat: ['saw'] })),
+    hdbStep(HDB_DESK, '[data-hd-tools="windows-security"], [data-hd-windows-security]', 'Line 1: Look, and Change Nothing', 'Open NS-LT-0474 from the ticket. Read <strong>Windows Security › Protection history</strong>, <strong>Task Manager › Processes</strong>, <strong>Settings › Network &amp; internet › Proxy</strong> and <strong>Windows Update</strong>.',
+      'Verify the symptoms before you act. Each one matches something he told you.', 'Four findings: the Trojan with "Remediation incomplete", BrowserUpdate.exe running, a manual proxy at 127.0.0.1:8080, and Windows Update’s last check failed at 08:55.', 'Four Screens Read',
+      () => hd7Opened(HD7_B, HD7_B_PC, 'windows-security:protection-history', 'task-manager:processes', 'settings-proxy', 'windows-update')),
+    hdbStep(HD7_TICKET, '.hd-chat', 'Line 2: Contain What Left the PC', 'Read the notice in Windows Security: "This device is isolated by your organization." Ask Quentin to unplug his USB drive and set it aside for the SOC.',
+      'The SOC has already quarantined the laptop. A drive that was in an infected PC can carry the malware out.', 'Notice read. Quentin confirms the drive is out and labeled.', 'USB Drive Set Aside',
+      () => hd2Rule(HD7_B, { chat: ['usb'] })),
+    hdbStep(HDB_DESK, hdbTool('system-protection'), 'Line 3: Remove the Old Restore Points', 'Open <strong>Control Panel › System › System protection › Configure</strong>. Choose <strong>Disable system protection</strong> and <strong>Apply</strong>, then <strong>Delete</strong>.',
+      'A restore point made while the laptop was infected can hold the Trojan.', 'Protection for (C:) reads Off, and no restore points are left.', 'Restore Points Deleted',
+      () => hd2Did(HD7_B, 'system-protection-off') && hd2Did(HD7_B, 'restore-points-deleted')),
+    hdbStep(HDB_DESK, '[data-hd-tools="windows-security"], [data-hd-windows-security]', 'Lines 4 and 5: Update Before You Scan', 'Open <strong>Windows Security › Virus &amp; threat protection › Protection updates</strong> and choose <strong>Check for updates</strong>.',
+      'An out-of-date tool can miss newer malware. Update before you scan.', '"Last update: today" with the current time.', 'Protection Updated',
+      () => hd2Did(HD7_B, 'definitions-updated')),
+    hdbStep(HDB_DESK, '[data-hd-tools="windows-security"], [data-hd-windows-security]', 'Line 6: Run a Full Scan', 'Open <strong>Scan options</strong> and run a <strong>Full scan</strong>.',
+      'Start on the lowest rung of the ladder.', 'The scan finds the Trojan and reports "Remediation incomplete. The file is in use."', 'Full Scan Run',
+      () => hd2Did(HD7_B, 'full-scan')),
+    hdbStep(HDB_DESK, '[data-hd-tools="windows-security"], [data-hd-windows-security]', 'Line 6: Run the Offline Scan', 'In <strong>Scan options</strong>, choose <strong>Microsoft Defender Antivirus (offline scan)</strong>, then <strong>Scan now</strong>.',
+      'The Trojan protects itself while Windows runs. The offline scan restarts into a preinstallation environment, where it is not running.', 'The laptop restarts. Protection history now reads "Trojan:Win32/FakeUpdate: Removed".', 'Offline Scan Run',
+      () => hd2Did(HD7_B, 'offline-scan')),
+    hdbStep(HDB_DESK, '[data-hd-tools="pc-task-manager"], [data-hd-processes]', 'Prove the Cleaning Worked', 'Run a <strong>Quick scan</strong>. Open <strong>Task Manager › Processes</strong>.',
+      'Prove the cleaning worked before you go on.', '"No current threats." BrowserUpdate.exe is gone.', 'Checked Again',
+      () => hd2Did(HD7_B, 'quick-scan-after-removal') && hd2Rule(HD7_B, { seen: 'task-manager:processes', computer: HD7_B_PC, after: 'offline-scan' })),
+    hdbStep(HD7_TICKET, '[data-hd-choice-card], .hd-chat', 'Line 7: Is a Reimage Needed?', 'Read KB-0142’s "Reimage when" list and answer under <strong>Choose your response</strong>: is a reimage needed?',
+      'A reimage is the answer when cleaning cannot be trusted.', 'Your answer matches the list, with its reason.', 'Reimage Decided',
+      () => hd2Did(HD7_B, 'reimage-not-needed')),
+    hdbStep(HDB_DESK, hdbTool('settings-proxy'), 'Turn the Proxy Off', 'Open <strong>Settings › Network &amp; internet › Proxy</strong> and turn "Use a proxy server" Off.',
+      'The Trojan set this proxy to read his web traffic. Removing the Trojan did not remove the setting.', 'Manual proxy: Off.', 'Proxy Off',
+      () => hd2Did(HD7_B, 'proxy-off')),
+    hdbStep(HD7_TICKET, '[data-hd-team-messages], [data-hd-machines]', 'Ask the SOC to Release the Laptop', 'Use <strong>Message another team</strong> to tell Security Operations (SOC) the scans are clean and the proxy is off, and ask them to release the laptop. Then open the intranet in the browser and read its certificate.',
+      'Only the SOC releases an isolated PC. The certificate proves nothing is reading his traffic now.', 'The SOC answers "Released at 10:41." The certificate is valid and issued to intranet.northstar.example.', 'Released, and Certificate Read',
+      () => hd2Rule(HD7_B, { seen: 'certificate:intranet.northstar.example', computer: HD7_B_PC, after: 'isolation-released' })),
+    hdbStep(...HDB_PS, 'Line 8: Close the Hole It Used', `Read the scan schedule in Windows Security. Run Windows Update. List the apps with a newer version with winget, then update Google Chrome by its Id.${hdbCommand('winget upgrade', 'winget upgrade --id Google.Chrome -e')}`,
+      'The weakness the Trojan used may still be open. Northstar sets the scan schedule by policy, so you confirm it.', '"Daily quick scan · Managed by your organization." Windows is up to date. Chrome is upgraded.', 'Updated',
+      () => hd2Did(HD7_B, 'windows-update-installed') && hd2Typed(HD7_B_PC, /^winget(\.exe)?\s+upgrade$/i) && hd2Did(HD7_B, 'app-upgraded', (a) => a.app === 'Google Chrome')),
+    hdbStep(HDB_DESK, hdbTool('system-protection'), 'Line 9: Make a Known-Clean Restore Point', 'Open <strong>System protection › Configure</strong>. Turn protection on and choose <strong>Apply</strong>. Then choose <strong>Create</strong>, and name the restore point "Clean after removal".',
+      'The old restore points are gone. This is the first known-clean one.', 'The restore point is listed with today’s date.', 'Restore Point Created',
+      // A point made while the Trojan was still active does not count.
+      () => { const m = hd2Machine(HD7_B_PC); const sp = m && m.systemProtection; return Boolean(sp && sp.on && (sp.points || []).some((p) => /clean after removal/i.test(p.name))) && hd2Did(HD7_B, 'restore-point-created', (a) => !a.threatActive && /clean after removal/i.test(a.name)) && hd2Did(HD7_B, 'quick-scan-after-removal'); }),
+    hdbStep(HD7_TICKET, '[data-hd-field="comment"], .hd-chat', 'Line 10: Tell Quentin', 'Write the <strong>customer note</strong>: what it was, how it got in, and two things to do next time.',
+      'Most malware gets in through a person. Your note is the training.', 'The checker finds a plain cause, no blame and two tips.', 'Customer Note Posted',
+      () => hd7Comment(HD7_B, 'fake|harmful', 'close|call|check|don.?t run|do not run|never (install|run)')),
+    hdbStep(HD7_TICKET, HD7_NOTE, 'Write the Note and Resolve It', 'Write the <strong>work note</strong>, then resolve with Resolution code <strong>Solution provided</strong>.',
+      'The SOC reads this note to close its own record.', 'The checker finds the scans, the proxy, the updates and the restore point in the note.', 'Noted and Resolved',
+      () => hd2Rule(HD7_B, { note: true }) && hd7NoteHasEvidence(HD7_B) && hd2Rule(HD7_B, { code: 'Solution provided' }) && hd2Rule(HD7_B, { status: 'Resolved' })),
+  ];
+  const HD7_C_STEPS = [
+    hdbStep(HD7_TICKET, HD7_FIELDS, 'Part C: A Loaner to Turn Around', 'Open Priscilla Nakamura’s ticket. Set <strong>Category</strong> Request › Hardware, <strong>Configuration item</strong> NS-LT-0475, <strong>Impact</strong> 3 and <strong>Urgency</strong> 2, and assign it to yourself. Read Desktop Support’s note. Open <strong>KB-0143</strong> and <strong>KB-0144</strong>. Confirm the PC in Settings › System › About.',
+      'A returned loaner is normally wiped. This one was not, so it still carries its last borrower’s leftovers. Desktop Support’s approval is what lets you use the checklist instead.', 'NS-LT-0475, Windows 11 Enterprise, "64-bit operating system, x64-based processor", 16 GB RAM.', 'Triaged, and the Checklists Read',
+      () => hd2Triaged(HD7_C, 'Request', 'Hardware', HD7_C_PC, 'P4') && hd7Assigned(HD7_C) && hd7Kb(HD7_C, 'KB-0143', 'KB-0144')),
+    hdbStep(HDB_DESK, hdbTool('device-encryption'), 'Check Encryption', 'Open NS-LT-0475 from the ticket. Open <strong>Settings › Privacy &amp; security › Device encryption</strong>.',
+      'A loaner travels. If it is lost, encryption keeps its drive unreadable.', '"BitLocker: On".', 'Encryption Read',
+      () => hd7Opened(HD7_C, HD7_C_PC, 'device-encryption')),
+    hdbStep(HDB_DESK, hdbTool('local-users'), 'Disable the Guest Account', 'Open <strong>Local Users and Groups › Users</strong>. Open <strong>Guest</strong> and tick "Account is disabled". Read the Administrator account. Change nothing else.',
+      'Someone turned Guest on. A Guest sign-in leaves no record of who it was.', 'Guest shows the disabled mark. Administrator is disabled already.', 'Guest Disabled',
+      () => hd2Did(HD7_C, 'local-user-disabled', (a) => a.user === 'Guest')),
+    hdbStep(HDB_DESK, hdbTool('screen-saver'), 'Lock the Screen', 'Open <strong>Screen Saver Settings</strong>. Choose <strong>Blank</strong>, set <strong>Wait</strong> to 5 minutes and tick "On resume, display logon screen".',
+      'A laptop left open at a customer’s site must lock itself.', 'Preview locks the screen.', 'Screen Lock Set',
+      () => hd7Is(HD7_C_PC, ['screenSaver', 'name'], 'Blank') && hd7Is(HD7_C_PC, ['screenSaver', 'waitMinutes'], 5) && hd7Is(HD7_C_PC, ['screenSaver', 'resumeLogon'], true)),
+    hdbStep(HDB_DESK, hdbTool('autoplay'), 'Turn AutoPlay Off', 'Open <strong>Settings › Bluetooth &amp; devices › AutoPlay</strong> and turn it Off.',
+      'Nothing should open by itself when a drive is plugged in.', 'AutoPlay: Off.', 'AutoPlay Off',
+      () => hd7Is(HD7_C_PC, ['autoPlay', 'on'], false)),
+    hdbStep(HDB_DESK, hdbTool('pc-services'), 'Read Remote Registry', 'Open <strong>Services</strong> and read <strong>Remote Registry</strong>. Change nothing.',
+      'KB-0143 names the service that must be off. Tier 1 reads the baseline and reports a mismatch.', 'Startup type: Disabled.', 'Service Read',
+      () => hd7Opened(HD7_C, HD7_C_PC, 'pc-services')),
+    hdbStep(HDB_DESK, '[data-hd-tools="windows-security"], [data-hd-windows-security]', 'Remove What a Borrower Allowed', 'Open <strong>Windows Security › Protection history</strong>. One item reads "Allowed". Open <strong>Allowed threats</strong> and choose <strong>Don’t allow</strong>. Under <strong>Current threats</strong>, choose <strong>Remove</strong>. Run a <strong>Quick scan</strong>.',
+      'A borrower let a flagged installer through. It never ran, but "Allowed" means it could.', 'PUA:Win32/BundleKit: Removed. "No current threats."', 'Removed and Scanned',
+      () => hd2Did(HD7_C, 'threat-removed') && hd2Did(HD7_C, 'quick-scan-after-removal')),
+    hdbStep(HDB_DESK, '[data-hd-tools="browser-settings"]', 'Sign the Personal Account Out', 'Open the browser’s <strong>You and Google</strong> page. Turn sync off, sign the personal account out, and tick the box that clears its data from this device.',
+      'Sync follows the account. His bookmarks, history and passwords are on this laptop, and her work would sync to him.', 'No account is signed in to the browser.', 'Signed Out',
+      () => { const b = hd7Browser(); return Boolean(b) && !b.account && !b.leftData; }),
+    hdbStep(HDB_DESK, '[data-hd-tools="browser-settings"]', 'Clear the Browsing Data', 'Open <strong>Privacy and security › Clear browsing data</strong>. Choose <strong>All time</strong>. Tick history, cookies and cached files, then clear.',
+      'Clearing data is for a PC that changes hands. All time, because he had it for two weeks.', 'History is empty.', 'Data Cleared',
+      () => hd2Did(HD7_C, 'browsing-data-cleared', (a) => a.range === 'All time' && a.history && a.cookies && a.cache)),
+    hdbStep(HDB_DESK, '[data-hd-tools="browser-settings"]', 'Put the Browser Back to Baseline', 'Open <strong>Site settings</strong>. Set <strong>Pop-ups and redirects</strong> to "Don’t allow". Remove both sites under <strong>Notifications</strong>. Set the search engine back to Google.',
+      'KB-0144 is the baseline. Three settings were changed from it.', 'All three match KB-0144.', 'Three Settings Fixed',
+      () => { const b = hd7Browser(); return Boolean(b) && b.popups === 'block' && !(b.siteNotifications || []).length && Boolean(b.searchEngine) && b.searchEngine.current === 'Google'; }),
+    hdbStep(HDB_DESK, '[data-hd-tools="browser-settings"]', 'Passwords', 'Open the password settings and turn "Offer to save passwords" Off. Confirm the <strong>Northstar Password Manager</strong> extension is On.',
+      'Passwords go in the company’s password manager, never in a shared laptop’s browser.', 'The offer is Off. The extension is On.', 'Passwords Set',
+      () => hd7Is(HD7_C_PC, ['browser', 'savePasswords'], false) && hd7Opened(HD7_C, HD7_C_PC, 'browser-extensions')),
+    hdbStep(HDB_DESK, '[data-hd-tools="browser-settings"]', 'Read Two Settings', 'Read <strong>Use secure DNS</strong> in the browser, and <strong>Proxy</strong> in Windows Settings.',
+      'Two settings you only read: one is set by policy, and the other should be off.', 'Secure DNS: On, "Managed by your organization". Proxy: Off.', 'Both Read',
+      () => hd7Opened(HD7_C, HD7_C_PC, 'browser-settings:secure-dns', 'settings-proxy')),
+    hdbStep(HDB_DESK, '[data-hd-tools="browser-settings"]', 'Finish the Browser’s Update', 'Open <strong>About</strong> in the browser’s settings. An update is waiting. Choose <strong>Relaunch</strong>.',
+      'A browser is patched only after it restarts.', '"Chrome is up to date".', 'Relaunched',
+      () => hd2Did(HD7_C, 'browser-relaunched')),
+    hdbStep(HDB_DESK, '[data-hd-tools="company-portal"], [data-hd-company-portal]', 'Check Before You Install', 'Open RouteBoard in <strong>Company Portal</strong> and read <strong>Requirements</strong>. Check each one in About, Storage and Task Manager › Performance › GPU.',
+      'Check before you install. "It installed, but it crashes" is a ticket you can prevent.', 'Six of six met: 64-bit Windows 11, the processor, 16 GB RAM, 181 GB free, integrated graphics supported, no hardware token.', 'Requirements Checked',
+      () => hd7Opened(HD7_C, HD7_C_PC, 'company-portal:RouteBoard', 'storage', 'task-manager:performance')),
+    hdbStep(HDB_DESK, '[data-hd-tools="company-portal"], [data-hd-company-portal]', 'Install RouteBoard', `Install RouteBoard from Company Portal, or with winget.${hdbCommand('winget install --id Northstar.RouteBoard -e')}`,
+      'Both are approved sources. The command earns the same credit.', 'RouteBoard is in Installed apps.', 'RouteBoard Installed',
+      () => hd2Rule(HD7_C, { appInstalled: { computer: HD7_C_PC, app: 'RouteBoard' } })),
+    hdbStep(HD7_TICKET, '[data-hd-choice-card], .hd-chat', 'The Sticky Note', 'A sticky note inside the lid has the last borrower’s username and a password. Choose what to do, under <strong>Choose your response</strong>.',
+      'A password on paper is a password anyone can use.', 'The paper is gone, and its owner knows to change the password.', 'Note Dealt With',
+      () => hd2Did(HD7_C, 'sticky-note-shredded')),
+    hdbStep('#/helpdesk/assets', '[data-hd-asset-record], [data-hd-asset-row="NS-LT-0475"]', 'Update the Loaner’s Record', 'Open <strong>Assets › Records › NS-LT-0475</strong>. Set <strong>Assigned to</strong> Priscilla Nakamura, due back Friday, with the charger and the cable lock. Set "Wipe on return" to Yes, and save.',
+      'The record is how the desk knows who has it, when it returns, and that its wipe is still owed.', 'The record shows her name, the date, both accessories and "Wipe on return: Yes".', 'Record Updated',
+      () => hd2Rule(HD7_C, { asset: { id: HD7_C_PC, assignedTo: 'Priscilla Nakamura', dueBack: 'Friday', charger: 'Yes', cableLock: 'Yes', wipeOnReturn: 'Yes' } })),
+    hdbStep(HD7_TICKET, HD7_NOTE, 'Hand It Over and Resolve', 'Write the <strong>work note</strong> and the <strong>customer note</strong>, with the four habits that protect a laptop on the road, then resolve the ticket.',
+      'The customer note carries the four habits that protect a laptop on the road.', 'The checker finds the four habits in the note.', 'Noted and Resolved',
+      () => hd7Comment(HD7_C, 'windows key|windows \\+ ?l|lock (your|the) (screen|pc|laptop)|lock it when','sign(ing)? out', 'cable', 'password manager') && hd2Rule(HD7_C, { note: true }) && hd7NoteHasEvidence(HD7_C) && hd2Rule(HD7_C, { status: 'Resolved' })),
+  ];
 
   MODULE_COACHES.push({
     id: 'hd-m07', module: 6, name: 'Guided Lab: endpoint check', role: 'Tier 1 Help Desk Technician',
-    summary: 'Leah Brooks in Marketing sends three things: she needs Notepad++ today, Teams keeps freezing, and a OneDrive file has a red X. Work all three, then run the standard endpoint check: protection, a quick scan and browser extensions. Feedback only, no score.',
+    summary: HD7_PARTS
+      ? 'Three tickets. Leah Brooks in Marketing needs Notepad++, a Teams repair, a OneDrive fix and an endpoint check. Then clean up a laptop Security Operations has contained, and turn around a loaner laptop. Feedback only, no score.'
+      : 'Leah Brooks in Marketing sends three things: she needs Notepad++ today, Teams keeps freezing, and a OneDrive file has a red X. Work all three, then run the standard endpoint check: protection, a quick scan and browser extensions. Feedback only, no score.',
     completionToken: 'hd-m07', home: '#/helpdesk/tickets',
     resetState: () => {
-      if (typeof hdUseTicketSet === 'function') hdUseTicketSet('its-07-guided');
-      if (typeof hdState !== 'undefined' && hdState) hdState.selectedTicketId = null;
+      if (typeof hdUseTicketSet === 'function') hdUseTicketSet(HD7_PARTS ? 'its-07-guided-abc' : 'its-07-guided');
+      if (typeof hdState !== 'undefined' && hdState) {
+        // Three tickets load in a random order, so open the one step 1 names.
+        // Saved here, as a reload reads the save.
+        hdState.selectedTicketId = HD7_PARTS ? HD7_ID : null;
+        if (HD7_PARTS && typeof hdSave === 'function') hdSave();
+      }
     },
     allow: ['#/helpdesk/dashboard', '#/helpdesk/tickets', '#/helpdesk/ticket', '#/helpdesk/windows', '#/helpdesk/powershell', '#/helpdesk/settings-apps',
-      '#/helpdesk/software-catalog', '#/helpdesk/windows-security', '#/helpdesk/browser-extensions', '#/helpdesk/onedrive', '#/helpdesk/knowledge-base'],
+      '#/helpdesk/software-catalog', '#/helpdesk/windows-security', '#/helpdesk/browser-extensions', '#/helpdesk/onedrive', '#/helpdesk/knowledge-base',
+      ...(HD7_PARTS ? ['assets', 'settings-recovery', 'settings-about','settings-proxy', 'settings-update', 'settings-storage', 'system-protection', 'screen-saver', 'autoplay', 'device-encryption',
+        'local-users', 'pc-services', 'pc-task-manager', 'company-portal', 'browser-settings', 'browser-page', 'notifications'].map((name) => `#/helpdesk/${name}`) : [])],
     steps: [
       {
         route: '#/helpdesk/ticket', target: 'select[data-hd-field="category"], [data-hd-machines]',
@@ -1432,9 +1567,10 @@
         check: () => hd2Rule(HD7_ID, { note: true }) && hd7NoteHasEvidence()
           && hd2Rule(HD7_ID, { code: 'Solution provided' }) && hd2Rule(HD7_ID, { status: 'Resolved' }),
       },
+      ...(HD7_PARTS ? [...HD7_B_STEPS, ...HD7_C_STEPS] : []),
       {
         title: 'Finish the Lab',
-        instruction: 'Ticket worked. Press <strong>Finish</strong> to send your work to your course page.',
+        instruction: `${HD7_PARTS ? 'All three tickets' : 'Ticket'} worked. Press <strong>Finish</strong> to send your work to your course page.`,
         body: 'Your triage, commands, screens and note count once your course page confirms it saved them. There is no score.',
         finish: { label: 'Finish', href: itsPortalUrl('#/program/it-support/module/6', 'hd-m07') },
       },
@@ -2066,21 +2202,24 @@
     const t = hd2Ticket(HD4_R);
     return Boolean(t) && Boolean(t.request) && /^closed/i.test(String(t.request.state || ''));
   };
-  hd2ForgetStale('hd-m04', 'its-04-guided');
+  // With parts=2 (HD_PARTS; 2026-12-28) Part E, the Training Router, follows
+  // Part C on its own set. Without it the lab is as before.
+  const HD4_PARTS = typeof HD_PARTS !== 'undefined' && HD_PARTS.on;
+  hd2ForgetStale('hd-m04', ['its-04-guided', 'its-04-guided-de']);
 
   MODULE_COACHES.push({
     id: 'hd-m04', module: 9, name: 'Guided Lab: the connectivity checklist', role: 'Tier 1 Help Desk Technician',
     summary: 'Work through the connectivity checklist on two calls and a request. A new starter has no internet at his desk: find out whether it is one person or many, check the link, then the address, the path and the services. A docked laptop can’t open the intranet: find out why. Then join a new starter’s laptop to the domain, in the right place. Feedback only, no score.',
     completionToken: 'hd-m04', home: '#/helpdesk/tickets',
     resetState: () => {
-      if (typeof hdUseTicketSet === 'function') hdUseTicketSet('its-04-guided');
+      if (typeof hdUseTicketSet === 'function') hdUseTicketSet(HD4_PARTS ? 'its-04-guided-de' : 'its-04-guided');
       // HD-2212 starts open: the ticket view shows a ticket before one is
       // opened, and lookups count only for an opened ticket.
       if (typeof hdState !== 'undefined' && hdState) { hdState.selectedTicketId = HD4_A; hdState.openedTicketId = HD4_A; }
     },
     allow: ['#/helpdesk/dashboard', '#/helpdesk/tickets', '#/helpdesk/ticket', '#/helpdesk/windows', '#/helpdesk/powershell', '#/helpdesk/settings-network',
       '#/helpdesk/network-closet', '#/helpdesk/change-log', '#/helpdesk/dns', '#/helpdesk/active-directory', '#/helpdesk/settings-about',
-      '#/helpdesk/knowledge-base', '#/helpdesk/directory'],
+      '#/helpdesk/knowledge-base', '#/helpdesk/directory', ...(HD4_PARTS ? ['#/helpdesk/training-router'] : [])],
     steps: [
       /* ---- Part A: HD-2212, Jonah Pryce, "No internet at my new desk" ---- */
       {
@@ -2293,6 +2432,24 @@
       },
     ],
   });
+  // Part E: one coach step per router step, from the same data, before Finish.
+  // They follow today's steps, so a saved run keeps its place.
+  if (HD4_PARTS && typeof HD_ROUTER !== 'undefined') {
+    const coach = MODULE_COACHES.find((item) => item.id === 'hd-m04');
+    const finish = coach.steps.pop();
+    finish.instruction = 'All parts done. Press <strong>Finish</strong> to send your work to your course page.';
+    finish.body = 'The three records and the practice router count once your course page confirms it saved them. There is no score.';
+    coach.steps = [...coach.steps, ...HD_ROUTER.steps.map((step) => ({
+      route: '#/helpdesk/training-router', target: '[data-hd-router-start], [data-hd-router-step]',
+      scroll: false, // the router's controls sit below the step card
+      title: `Part E: ${step.title}`,
+      instruction: `${step.id === 'E1' ? 'Press <strong>Start the Practice Router</strong>. ' : ''}${hdRouterSentence(step.do)}`,
+      body: `Why: ${hdRouterText(step.why)}. Success looks like: ${hdRouterText(step.success)}. Then press <strong>Check My Work</strong>.`,
+      waitLabel: `Next Step: ${step.title}`,
+      check: () => typeof hdRouterStepDone === 'function' && hdRouterStepDone(step.id),
+    })), finish];
+    coach.summary += ' Then set up a practice small-office router.';
+  }
 
   /* ---------------------------------------------------------- hd-m08 ---- */
   /* Module 10 (key its-08) Lab 10.6, two remote sessions (coached set
