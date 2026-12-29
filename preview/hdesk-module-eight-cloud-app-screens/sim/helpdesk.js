@@ -16162,7 +16162,7 @@ function hdOneDriveSignIn(name) {
 }
 function hdOneDriveFoldersHtml(n, drive, locked) {
   const free = Number(drive.freeGb) > 0 ? `<p data-hd-od-free>Free space on this PC: ${hdEsc(Number(drive.freeGb))} GB</p>` : '';
-  const items = hdWinList(drive, 'folders').map((folder, i) => `<li data-hd-od-folder="${hdEsc(folder.name)}"><label ${HD_TICK_ROW.replace('display:flex', 'display:inline-flex')}><input type="checkbox" ${HD_TICK_BOX} ${folder.sync !== false ? 'checked' : ''} ${locked} onchange="hdOneDriveFolder(${n},${i},this.checked)"> ${hdEsc(folder.name)}</label> <span class="muted">${folder.gb ? `${hdEsc(folder.gb)} GB · ` : ''}${folder.sync !== false ? 'Synced to this PC' : 'Online only'}</span> ${folder.deleteText ? hdAppButton('onedrive-folder-delete', 'Delete Folder', `hdAppRefuse(${n},'onedrive-folder-delete',${i})`, locked, 'btn-ghost') : ''}</li>`).join('');
+  const items = hdWinList(drive, 'folders').map((folder, i) => `<li data-hd-od-folder="${hdEsc(folder.name)}"><label ${HD_TICK_ROW.replace('display:flex', 'display:inline-flex')}><input type="checkbox" ${HD_TICK_BOX} ${folder.sync !== false ? 'checked' : ''} ${locked} onchange="hdOneDriveFolder(${n},${i},this.checked)"> ${hdEsc(folder.name)}</label> <span class="muted">${folder.gb ? `${hdEsc(folder.gb)} GB · ` : ''}${folder.sync !== false ? 'Synced to this PC' : 'Online only'}</span> ${folder.deleteText ? hdAppButton(`onedrive-folder-delete-${i}`, 'Delete Folder',`hdAppRefuse(${n},'onedrive-folder-delete',${i})`, locked, 'btn-ghost') : ''}</li>`).join('');
   return `<p class="muted">Ticked folders sync to this PC. The others stay online.</p>${free}<ul class="hd-list" style="list-style:none;padding:0">${items}</ul>`;
 }
 function hdOneDriveFolder(name, index, on) {
@@ -16175,7 +16175,7 @@ function hdOneDriveFolder(name, index, on) {
 }
 function hdOneDriveAccountsHtml(n, drive, locked) {
   const status = hdWinOneDriveWaiting(drive) ? '' : 'Up to date'; // not while sign-in waits
-  const items = hdWinList(drive, 'accounts').filter(account => account.unlinked !== true).map(account => `<li data-hd-od-account="${hdEsc(account.id)}"><strong>${hdEsc(account.name)}</strong> ${hdEsc(account.address || '')}<div>${[account.path ? `<code>${hdEsc(account.path)}</code>` : '', status].filter(Boolean).join(' · ')}</div>${hdAppButton('onedrive-account-unlink', `Unlink ${account.name}`, `hdOneDriveUnlinkAccount(${n},'${hdJsArg(account.id)}')`, locked)}</li>`).join('');
+  const items = hdWinList(drive, 'accounts').map((account, i) => account.unlinked === true ? '' : `<li data-hd-od-account="${hdEsc(account.id)}"><strong>${hdEsc(account.name)}</strong> ${hdEsc(account.address || '')}<div>${[account.path ? `<code>${hdEsc(account.path)}</code>` : '', status].filter(Boolean).join(' · ')}</div>${hdAppButton(`onedrive-account-unlink-${i}`, `Unlink ${account.name}`,`hdOneDriveUnlinkAccount(${n},'${hdJsArg(account.id)}')`, locked)}</li>`).join('');
   return `<p><strong>Settings › Account</strong></p><ul class="hd-list" style="list-style:none;padding:0">${items || '<li class="muted">No account is signed in.</li>'}</ul>`;
 }
 // Unlinks one account, only where the fixture allows it. Files stay online.
