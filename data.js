@@ -290,8 +290,8 @@ const PROGRAMS = [
         ],
         skills: ['Service Desk Operations', 'Ticket Triage', 'Troubleshooting Mindset', 'Professional Conduct'] },
       // Module 4's page (it-support-module-02.js) shows the four filed lessons
-      // as Lessons 4.1 to 4.4, and five labs: two VM labs and Lab 4.11 (coached),
-      // Lab 4.12 (practice tickets) and the Prove It. The VMs are built in the
+      // as Lessons 4.1 to 4.12, and five labs: two VM labs and Lab 4.20 (coached),
+      // Lab 4.21 (practice tickets) and the Prove It. The VMs are built in the
       // simulator; nothing is installed on the student's computer.
       'its-02': { number: 4, week: 2, title: 'Building Your Lab Environment & Supporting Hardware, Devices & Peripherals', hours: '11 Hours', durationMinutes: 660, creditMinutes: 660, lessons: 4, labs: 5,
         status: 'authored',
@@ -310,12 +310,12 @@ const PROGRAMS = [
           itsItem({ key: 'its-02-lesson-03', title: 'Windows Device & Storage Management', durationMinutes: 60, parentAllocations: [allocation('ITHD-101.4', 60)],
             objective: 'Triage a dead dock, a monitor with no signal, a failing webcam and a swollen battery in the right order.',
             learn: 'Dock power first, monitor input and Win + P, Device Manager status codes and Roll Back Driver, Bluetooth pairing, and battery safety.',
-            practice: 'Roll back a camera driver in Device Manager and set up two monitors on a dock in the simulator (Lab 4.11).',
+            practice: 'Roll back a camera driver in Device Manager and set up two monitors on a dock in the simulator (Lab 4.20).',
             prove: 'Work the module’s practice tickets with feedback, then the Prove It ticket, reviewed by your instructor.' }),
           itsItem({ key: 'its-02-lesson-04', title: 'Printer & Peripheral Triage', durationMinutes: 60, parentAllocations: [allocation('ITHD-101.4', 60)],
             objective: 'Clear a stuck print queue and an offline printer in the right order, add a printer by its address, and verify the fix.',
             learn: 'Print servers and Standard TCP/IP ports, drivers, the Print Spooler, the Use Printer Offline flag and the fix order.',
-            practice: 'Clear a stuck 612-page job, put the printer back online and add a label printer by address in the simulator (Lab 4.11).',
+            practice: 'Clear a stuck 612-page job, put the printer back online and add a label printer by address in the simulator (Lab 4.20).',
             prove: 'Work the module’s practice tickets with feedback, then the Prove It ticket, reviewed by your instructor.' }),
         ],
         skills: ['Virtualization', 'Cloud Models', 'VM Snapshots', 'Device Manager', 'Driver Troubleshooting', 'Print Spooler'] },
@@ -2440,25 +2440,25 @@ const LABS = [
     parentAllocations: [allocation('ITHD-101.1', 20)], objective: 'Independently work a new service desk ticket end to end: decide and act within policy, document the work, and explain the outcome to the user.',
     description: 'An independent Prove It on a ticket you have not seen in practice, with no coach, hints or feedback before you submit. Your instructor reviews it.',
     skills: ['Ticket Triage', 'Policy Judgment', 'Documentation'], portalEntry: '#/program/it-support/module/1' }),
-  // Module 4's labs. Students see them as Labs 4.9 to 4.12 and the Prove It
+  // Module 4's labs. Students see them as Labs 4.18 to 4.21 and the Prove It
   // (it-support-module-02.js). The keys and the two VM labs' filed titles are
   // older than that numbering. Since 2026-11-23 Module 4's Prove It gates
   // completion (the its02 Prove It migration) and these four are Practice It.
   itsLab({ key: 'lab-its-02-vm-build', module: 'its-02', title: 'Build Your Windows Client VM', difficulty: 'Foundational', minutes: 90, phase: 'practice',
-    parentAllocations: [allocation('ITHD-101.3', 90)], objective: 'Build a Windows 11 client VM in the simulator with 4 GB of memory, 2 CPU cores, a 64 GB dynamically allocated disk and NAT, and start it.',
+    parentAllocations: [allocation('ITHD-101.3', 90)], objective: 'Build a Windows 11 client VM in the simulator with 4 GB of memory, 2 CPU cores, a 64 GB dynamically allocated disk and NAT, then work through Windows Setup.',
     description: 'A coach-guided build on the simulator’s VM screen. The VM is simulated: nothing is installed on your computer. Checked, not graded: a completion record is saved when the build is right.',
     skills: ['Virtualization', 'VM Resource Allocation', 'VM Networking'], portalEntry: '#/program/it-support/module/4' }),
   itsLab({ key: 'lab-its-02-vm-snapshot-server', module: 'its-02', title: 'Snapshot, Recover & Connect Client to Server', difficulty: 'Foundational', minutes: 90, phase: 'practice',
     parentAllocations: [allocation('ITHD-101.3', 90)], objective: 'Snapshot and restore the client VM, build a server VM, ping both ways on an Internal network, and log off a user’s hung virtual desktop session with consent.',
     description: 'A coach-guided lab on the simulator’s VM screen, then one virtual desktop ticket. Checked, not graded: a completion record is saved when every step is done.',
     skills: ['VM Snapshots', 'Windows Server', 'VM Networking', 'Virtual Desktops'], portalEntry: '#/program/it-support/module/4' }),
-  itsLab({ key: 'lab-its-02-device-manager', module: 'its-02', title: 'Lab 4.11 · Guided Lab: printers and peripherals', difficulty: 'Foundational', minutes: 25, phase: 'practice',
-    parentAllocations: [allocation('ITHD-101.4', 25)], objective: 'Clear a stuck print queue and an offline printer in the right order, add a printer by its address, roll back a camera driver and set up two monitors on a dock.',
+  itsLab({ key: 'lab-its-02-device-manager', module: 'its-02', title: 'Lab 4.20 · Guided Lab: printers and peripherals', difficulty: 'Foundational', minutes: 25, phase: 'practice',
+    parentAllocations: [allocation('ITHD-101.4', 25)], objective: 'Clear a stuck print queue and an offline printer in the right order, add a printer by its address, roll back a camera driver and set up two monitors on a dock. Then swap a cracked monitor on a desk visit and work at the Training Bench.',
     description: 'A coach-guided printer and peripherals ticket in the IT Service Desk simulator, each step with a why and what success looks like. Feedback only, no score.',
     skills: ['Print Spooler', 'Driver Troubleshooting', 'Docks and Displays'], portalEntry: '#/program/it-support/module/4' }),
-  itsLab({ key: 'lab-its-02-print-spooler', module: 'its-02', title: 'Lab 4.12 · Practice tickets (not graded)', difficulty: 'Foundational', minutes: 15, phase: 'practice',
-    parentAllocations: [allocation('ITHD-101.4', 15)], objective: 'Work four tickets on your own: dead monitors on a dock, a battery that may be swelling, a badge printer with a guest waiting and a virtual desktop stuck on a black screen.',
-    description: 'Four unguided tickets in the IT Service Desk simulator, with "Check my work" feedback and no score. Finish all four and a completion record is saved to your account.',
+  itsLab({ key: 'lab-its-02-print-spooler', module: 'its-02', title: 'Lab 4.21 · Practice tickets (not graded)', difficulty: 'Foundational', minutes: 15, phase: 'practice',
+    parentAllocations: [allocation('ITHD-101.4', 15)], objective: 'Work ten tickets on your own: docks, a swollen battery, printers and copiers, a virtual desktop, a tablet pen and an upgrade question.',
+    description: 'Ten unguided tickets in the IT Service Desk simulator, with "Check my work" feedback and no score. Finish all ten and a completion record is saved to your account.',
     skills: ['Peripheral Triage', 'Battery Safety', 'Print Queue Triage', 'Virtual Desktops'], portalEntry: '#/program/it-support/module/4' }),
   // Module 4's Prove It: one ticket (?prove=its-02), scored on the server and
   // graded by the instructor. It gates Module 4's completion.

@@ -1158,6 +1158,17 @@ const HdeskLearn = (() => {
       }).join('')}</div>`;
     }
 
+    // Lines the student answers one at a time, each with its own choices; a pick
+    // says Right or Not quite, and why when there is a reason.
+    // lines: [text, [choice, ...], the right choice, why].
+    function pickLines(key, heading, lines) {
+      return `<div class="hdl-part"><p class="hdl-part-label">${text(heading)}</p>${lines.map(([line, choices, answer, why], i) => {
+        const picked = ui(`${key}${i}`);
+        return `<div class="hdl-sortline"><p>${text(line)}</p><div class="hdl-switch" role="group">${choices.map((choice) => partButton('set', `${key}${i}`, choice, picked === choice, 'hdl-switch-option', text(choice))).join('')}</div>
+      <p class="hdl-verdict" data-live="${key}${i}" aria-live="polite">${picked === undefined ? '' : `<strong>${picked === answer ? 'Right.' : 'Not quite.'}</strong>${why ? ` ${text(why)}` : ''}`}</p></div>`;
+      }).join('')}</div>`;
+    }
+
     // Steps worked one at a time; the next shows once this one is right. A
     // step answered right stays answered. done: the ticket rows shown at the end.
     function walk(key, heading, list, done) {
@@ -1222,7 +1233,7 @@ const HdeskLearn = (() => {
     const ticked = (key) => seen(key).length;
 
     // What a module's own parts draw with.
-    const kit = { ui, seen, button: partButton, toggle, cards, explorer, finder, rowFinder, ticket, sorter, walk, pipeline, verifyFlow, hub, checklist, ticked, text, table, blocks };
+    const kit = { ui, seen, button: partButton, toggle, cards, explorer, finder, rowFinder, ticket, sorter, pickLines, walk, pipeline, verifyFlow, hub, checklist, ticked, text, table, blocks };
 
     /* ------------------------------------------------------ Lesson page */
 

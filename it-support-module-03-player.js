@@ -1084,17 +1084,8 @@ const ITS03_SIGNS = [['Blue screen', [13]], ['No boot device found', [14]], ['A 
 
 /* Lessons 5.4 to 5.10 (2026-12-27). */
 
-// Lines the student answers one at a time, each with its own buttons; a pick
-// says Right or Not quite, and why when there is a reason. Sorters and "Pick
-// the Command". lines: [text, [choice, ...], the right choice, why].
-function its03Lines(key, heading, lines) {
-  const k = its03Kit();
-  return `<div class="hdl-part"><p class="hdl-part-label">${k.text(heading)}</p>${lines.map(([line, choices, answer, why], i) => {
-    const picked = k.ui(`${key}${i}`);
-    return `<div class="hdl-sortline"><p>${k.text(line)}</p><div class="hdl-switch" role="group">${choices.map((choice) => k.button('set', `${key}${i}`, choice, picked === choice, 'hdl-switch-option', k.text(choice))).join('')}</div>
-      <p class="hdl-verdict" data-live="${key}${i}" aria-live="polite">${picked === undefined ? '' : `<strong>${picked === answer ? 'Right.' : 'Not quite.'}</strong>${why ? ` ${k.text(why)}` : ''}`}</p></div>`;
-  }).join('')}</div>`;
-}
+// Sorters and "Pick the Command". lines: [text, [choice, ...], the right choice, why].
+const its03Lines = (key, heading, lines) => its03Kit().pickLines(key, heading, lines);
 // One sorter: every line has the same two choices. lines: [text, right choice, why].
 const its03Sort = (key, heading, choices, lines) => its03Lines(key, heading, lines.map(([line, answer, why]) => [line, choices, answer, why]));
 

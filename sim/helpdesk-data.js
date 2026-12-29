@@ -92,7 +92,7 @@ const HD_COMPUTERS = [
   { name:'NS-LT-0236', user:'Wes Turner', os:'Windows 11 Enterprise 24H2', ip:'10.20.70.236', ou:'OU=Marketing,OU=Workstations', trust:'Healthy', bitlocker:'Protected', lastSeen:'7 minutes ago', health:'Disk warning' },
   { name:'NS-LT-0291', user:'Priya Nair', os:'Windows 11 Enterprise 24H2', ip:'10.20.40.191', ou:'OU=Sales,OU=Workstations', trust:'Healthy', bitlocker:'Protected', lastSeen:'2 minutes ago', health:'Healthy' },
   // Module 4 (key its-02) practice computers. NS-LT-0244 is a Service Desk
-  // test laptop with no user, for Lab 4.11's peripheral steps.
+  // test laptop with no user, for Lab 4.20's peripheral steps.
   { name:'NS-LT-0205', user:'Grace Kim', os:'Windows 11 Enterprise 24H2', ip:'10.20.70.105', ou:'OU=Human Resources,OU=Workstations', trust:'Healthy', bitlocker:'Protected', lastSeen:'3 minutes ago', health:'Healthy' },
   { name:'NS-LT-0183', user:'Omar Haddad', os:'Windows 11 Enterprise 24H2', ip:'10.20.40.183', ou:'OU=Sales,OU=Workstations', trust:'Healthy', bitlocker:'Protected', lastSeen:'6 minutes ago', health:'Healthy' },
   { name:'NS-WS-0101', user:'Ines Calder', os:'Windows 11 Enterprise 24H2', ip:'10.20.10.101', ou:'OU=Front Desk,OU=Workstations', trust:'Healthy', bitlocker:'Protected', lastSeen:'1 minute ago', health:'Healthy' },
@@ -921,7 +921,7 @@ const HD_PRACTICE_SETS = {
     // With parts=2 (HD_PARTS): 3-D (a badge and a door) and 3-E (a charger).
     parts2:{ tickets:['HD-2289', 'HD-2290'], complete:['HD-2289', 'HD-2290'], ...HD_M03_PRACTICE_EXTRA,
       done:{ 'HD-2289':[{ group:'Facilities' }, { followUpUpdated:true }], 'HD-2290':[{ requestOpen:true }, { followUp:true }] } } },
-  // Module 4 Lab 4.12: each ticket runs on its own clock (console.now). 4-B
+  // Module 4 Lab 4.21: each ticket runs on its own clock (console.now). 4-B
   // (HD-2170) counts as done when it is with Desktop Support (Tier 2) and has
   // a complete work note; the other three when Resolved.
   'its-02': { title:'Module 4 practice tickets', tickets:['HD-2169', 'HD-2170', 'HD-2171', 'HD-2172'], complete:['HD-2169', 'HD-2170', 'HD-2171', 'HD-2172'], queue:true, queueList:'all',
@@ -1005,13 +1005,13 @@ const HD_COACHED_SETS = {
   // With parts=2 (HD_PARTS, ui/helpdesk.js): Part A, then the desk visit
   // (HD-2288, on its own clock, console.now).
   'its-11-guided-ab': { title:'Lab 3.8 · Guided Lab: a frustrated caller and a desk visit', tickets:['HD-2164', 'HD-2288'], now:'2026-08-19T10:10:00Z', ...HD_M03_VISIT_EXTRA },
-  // Module 4: Lab 4.11 (coach hd-m02) on Wednesday 09:15, and the virtual
-  // desktop ticket that ends Lab 4.10 (coach hd-m02-server).
-  'its-02-guided': { title:'Lab 4.11 · Guided Lab: printers and peripherals', tickets:['HD-2134'], now:'2026-08-19T09:15:00Z' },
+  // Module 4: Lab 4.20 (coach hd-m02) on Wednesday 09:15, and the virtual
+  // desktop ticket that ends Lab 4.19 (coach hd-m02-server).
+  'its-02-guided': { title:'Lab 4.20 · Guided Lab: printers and peripherals', tickets:['HD-2134'], now:'2026-08-19T09:15:00Z' },
   // With parts=2: Part A, then the loaner monitor (HD-2300). Parts C and D
   // have no ticket: they run on the Training Bench (HD_BENCH).
-  'its-02-guided-abcd': { title:'Lab 4.11 · Guided Lab: printers and peripherals', tickets:['HD-2134', 'HD-2300'], now:'2026-08-19T09:15:00Z', ...HD_M04_GUIDED_EXTRA },
-  'its-02-server': { title:'Lab 4.10 · Guided Lab: snapshot, server and a virtual desktop', tickets:['HD-2173'], now:'2026-08-20T10:30:00Z' },
+  'its-02-guided-abcd': { title:'Lab 4.20 · Guided Lab: printers and peripherals', tickets:['HD-2134', 'HD-2300'], now:'2026-08-19T09:15:00Z', ...HD_M04_GUIDED_EXTRA },
+  'its-02-server': { title:'Lab 4.19 · Guided Lab: snapshot, server and a virtual desktop', tickets:['HD-2173'], now:'2026-08-20T10:30:00Z' },
   // Module 5: Lab 5.14 (coach hd-m03) on Wednesday 10:30.
   'its-03-guided': { title:'Lab 5.14 · Guided Lab: the slow-computer sequence and system repair', tickets:['HD-2180'], now:'2026-08-19T10:30:00Z', hideEventsFrom:['NS-LT-0081'] },
   // With parts=2 the lab goes on to Part B (HD-2256). -b is Part B alone, for a
@@ -1304,7 +1304,7 @@ const HD_BENCH = {
 // targets: the settings each lab asks for, so the screen can name a setting
 // that is off (practice feedback, not a score).
 const HD_VM_LABS = {
-  // Module 4 (key its-02) Labs 4.9 and 4.10.
+  // Module 4 (key its-02) Labs 4.18 and 4.19.
   'its-02': {
     coaches:['hd-m02-vm', 'hd-m02-server'],
     host:{ name:'NS-SD-TRAIN01', ramGb:16, cores:8, cpu:'8-core training processor', virtualization:'Enabled' },
@@ -2541,9 +2541,9 @@ const HD_TICKET_TEMPLATES = [
         { area:'Documentation', checks:[{ note:true, missing:'Write a Reported / Tried / Result note with a Next action.' }, { notePattern:'next action', missing:'End your work note with a Next action: the ticket stays open.' }, { comment:true, missing:'Write a customer note for Wendell in plain words.' }], good:'A complete work note and a plain-words customer note.', fix:'Write a Reported / Tried / Result note with a Next action, and a customer note in plain words.' },
       ],
     } }),
-  // Module 4 (key its-02) Practice It. Lab 4.11 (coach hd-m02, HD_COACHED_SETS
-  // 'its-02-guided') is HD-2134; Lab 4.10 ends with HD-2173 ('its-02-server');
-  // Lab 4.12 (HD_PRACTICE_SETS 'its-02') is tickets 4-A to 4-D. Each ticket's
+  // Module 4 (key its-02) Practice It. Lab 4.20 (coach hd-m02, HD_COACHED_SETS
+  // 'its-02-guided') is HD-2134; Lab 4.19 ends with HD-2173 ('its-02-server');
+  // Lab 4.21 (HD_PRACTICE_SETS 'its-02') is tickets 4-A to 4-J. Each ticket's
   // computers are in console.machines and its virtual desktops in
   // console.vdi (ui/helpdesk.js "Machine-state console features").
   // expectedResolution holds the model work note. Practice feedback only,

@@ -2749,7 +2749,7 @@ function itsReadingNumberOf(block) {
 // Students see each reading as "Lesson N.M": its place among the module's
 // lessons. The saved keys and the data's "Reading N" headings don't change.
 // Module 1 has no entry: Start Here is not a numbered lesson, so Reading N is Lesson 1.N.
-const ITS_LESSON_ORDER = { 4: { 1: 1, '1b': 2, 2: 3, '2b': 4, 3: 5 } };
+const ITS_LESSON_ORDER = { 4: { 1: 1, '1b': 2, 2: 3, '2b': 4, 3: 5, 4: 6, 5: 7, 6: 8, 7: 9, 8: 10, 9: 11, 10: 12 } };
 function itsLessonNumber(moduleNumber, reading) {
   return `${moduleNumber}.${(ITS_LESSON_ORDER[moduleNumber] || {})[reading] || reading}`;
 }

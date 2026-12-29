@@ -35,7 +35,7 @@
   // deliberately excluded; this is only the student's recorded work.
   const HD_COACH_TICKET_IDS = {
     'hd-m01': ['HD-2150'],
-    // Module 4 (key its-02) Lab 4.11. Older attempts keep HD-2106 and HD-2112
+    // Module 4 (key its-02) Lab 4.20. Older attempts keep HD-2106 and HD-2112
     // on their sheet (portal/admin-sheets/hdesk.js).
     // With parts=2 Part B's HD-2300 is sent too. Parts C and D have no ticket:
     // they go as work.parts.
@@ -68,7 +68,7 @@
     'hd-m10': ['HD-2158', 'HD-2159', 'HD-2160', 'SR-2161', 'HD-2162', 'SEC-2163', 'HD-2276'],
     // With parts=2 the desk visit (HD-2288) is sent too.
     'hd-m11': typeof HD_PARTS === 'undefined' || !HD_PARTS.on ? ['HD-2164'] : ['HD-2164', 'HD-2288'],
-    // Module 4 (key its-02) Lab 4.9 builds a VM and works no ticket. An
+    // Module 4 (key its-02) Lab 4.18 builds a VM and works no ticket. An
     // empty list, not a missing one: no tickets are sent.
     'hd-m02-vm': [],
   };
@@ -346,10 +346,10 @@
 
   /* ---------------------------------------------------------- hd-m02 ---- */
   /* Module 4 (key its-02). Three coached labs, feedback only, no points:
-   *   hd-m02-vm      Lab 4.9, build a Windows 11 client VM (the VM screen).
-   *   hd-m02-server  Lab 4.10, snapshot, a server VM, ping both ways, then the
+   *   hd-m02-vm      Lab 4.18, build a Windows 11 client VM (the VM screen).
+   *   hd-m02-server  Lab 4.19, snapshot, a server VM, ping both ways, then the
    *                  virtual desktop ticket HD-2173 (coached set its-02-server).
-   *   hd-m02         Lab 4.11, printers and peripherals on HD-2134 (coached
+   *   hd-m02         Lab 4.20, printers and peripherals on HD-2134 (coached
    *                  set its-02-guided). Its old two-ticket steps (HD-2106 and
    *                  HD-2112) were replaced on 2026-11-23; both tickets stay in
    *                  the data for Module 12 and older attempts.
@@ -396,9 +396,26 @@
   hd2ForgetStale('hd-m02', ['its-02-guided', 'its-02-guided-abcd']);
   hd2ForgetStale('hd-m02-server', 'its-02-server');
 
-  // Module 4 parts=2 (2026-12-28): Windows Setup in Lab 4.9, a feature update
-  // and a repair in Lab 4.10. Without it both labs are as before.
+  // Module 4 parts=2 (2026-12-28): Windows Setup in Lab 4.18, a feature update
+  // and a repair in Lab 4.19. Without it both labs are as before.
   const HD2_PARTS = typeof HD_PARTS !== 'undefined' && HD_PARTS.on;
+  // A run saved before those steps came in keeps its work and lands on a step
+  // that still makes sense (2026-12-28): the build lab's old Finish (8th step)
+  // becomes Version and Updates; the server lab's later steps go back to the
+  // upgrade, and the ones already done complete themselves. Once per browser,
+  // before any run in the new order is saved.
+  (function hd2RemapOldSteps() {
+    if (!HD2_PARTS) return;
+    const move = { 'hd-m02-vm': (step) => (step === 7 ? 12 : step), 'hd-m02-server': (step) => Math.min(step, 2) };
+    try {
+      if (localStorage.getItem('mnt.coach.hd-m02-parts2')) return;
+      [[localStorage, 'mnt.coach.resume'], [sessionStorage, 'mnt.coach.state']].forEach(([storage, key]) => {
+        const saved = JSON.parse(storage.getItem(key) || 'null');
+        if (saved && move[saved.id]) storage.setItem(key, JSON.stringify({ ...saved, step: move[saved.id](saved.step) }));
+      });
+      localStorage.setItem('mnt.coach.hd-m02-parts2', '1');
+    } catch { /* storage blocked or unreadable: the coach starts as it would */ }
+  }());
   // The screen Setup has reached; an installed VM is past all of them.
   const HD2_SETUP = ['boot', 'language', 'edition', 'license', 'type', 'where', 'parts', 'installing', 'region'];
   const hd2Past = (vm, stage) => Boolean(vm) && (vm.installed || HD2_SETUP.indexOf(vm.setupStage) >= HD2_SETUP.indexOf(stage)
@@ -406,12 +423,12 @@
   const hd2Seen = (vm, ...keys) => Boolean(vm) && keys.every((key) => (vm.seen || []).includes(key));
   const hd2Desktop = (vm) => Boolean(vm && vm.installed) && vm.state === 'Running' && !vm.setupStage;
   const hd2W11 = () => hd2Vm('NS-TEST-W11');
-  // The settings Lab 4.9 asks for.
+  // The settings Lab 4.18 asks for.
   const hd2Settings = (vm) => Boolean(vm) && vm.image === 'win11' && vm.memoryGb === 4 && vm.cores === 2 && vm.diskGb === 64 && vm.diskType === 'dynamic' && vm.network === 'NAT';
   const hd2VmStep = (title, instruction, why, success, waitLabel, check) => ({ route: '#/helpdesk/vm-manager', target: '[data-hd-vm-screen]', title, instruction, body: `Why: ${why} Success looks like: ${success}`, waitLabel: `Next Step: ${waitLabel}`, check });
   const HD2_SETUP_STEPS = !HD2_PARTS ? [] : [
     hd2VmStep('Boot: Network, Then the ISO',
-      'Click <strong>Start</strong> on NS-TEST-W11. In the boot menu, pick <strong>Network (PXE)</strong>. Read the message. Then pick <strong>Virtual DVD (ISO)</strong>.',
+      'In the boot menu, pick <strong>Network (PXE)</strong>. Read the message. Then pick <strong>Virtual DVD (ISO)</strong>.',
       'A PC must boot from something that holds the installer. Network boot needs a deployment server, and this lab has none.',
       '“No boot server answered”, then the Windows Setup screen.', 'Windows Setup Open',
       () => { const vm = hd2W11(); return Boolean(vm) && (vm.installed || (vm.pxeTried === true && hd2Past(vm, 'language'))); }),
@@ -453,7 +470,7 @@
       'About reads 24H2. <code>test-note.txt</code> and the desktop shortcut are still there.', 'On Version 24H2',
       () => { const vm = hd2W11(); return hd2Desktop(vm) && vm.version === '24H2' && hd2Seen(vm, 'about', 'files'); }),
     hd2VmStep('Reset and Repair',
-      'Open <strong>Settings › System › Recovery</strong>. Click <strong>Reset this PC</strong>, read both pairs of choices, and click Cancel. Then click <strong>Reinstall now</strong> under “Fix problems using Windows Update”.',
+      'Open <strong>Settings › System › Recovery</strong>. Click <strong>Reset this PC</strong>, read both pairs of choices, and click Cancel. Then click <strong>Reinstall now</strong> under “Fix problems using Windows Update”. Then open <code>Documents</code>.',
       'Reset this PC can erase everything, and it is a Tier 2 decision. Reinstall now is a repair installation: the same version over itself, keeping apps, files and settings.',
       'You saw Keep my files, Remove everything, Cloud download and Local reinstall. After the repair, <code>test-note.txt</code> is still there and About still reads 24H2.', 'Repaired, Documents Opened',
       () => { const vm = hd2W11(); return hd2Desktop(vm) && vm.repairInstalled === true && hd2Seen(vm, 'reset', 'files'); }),
@@ -464,12 +481,12 @@
       () => hd2Seen(hd2W11(), 'diskmgmt')),
   ];
 
-  /* ------------------------------------------------------- Lab 4.9 ------ */
+  /* ------------------------------------------------------- Lab 4.18 ----- */
   MODULE_COACHES.push({
     id: 'hd-m02-vm', module: 4, name: 'Guided Lab: build a Windows client VM', role: 'Tier 1 Help Desk Technician',
     summary: 'Build a Windows 11 client VM on a simulated host: check the host’s CPU, then choose the name, install image, memory, CPU cores, disk and network mode, and start it. Nothing is installed on your computer. The lab checks your settings; there is no score.',
     completionToken: 'hd-m02-vm', home: '#/helpdesk/vm-manager',
-    // Your VMs are kept: Lab 4.10 uses this one. A redo shows what you built.
+    // Your VMs are kept: Lab 4.19 uses this one. A redo shows what you built.
     resetState: () => {},
     allow: HD2_VM_ROUTES,
     steps: [
@@ -542,26 +559,26 @@
         route: '#/helpdesk/vm-manager', target: '[data-hd-vm-finish]',
         title: 'Finish the Lab',
         instruction: 'VM built. Read the four cards on where Tier 1 meets VMs at work, then press <strong>Finish</strong> to send your work to your course page.',
-        body: 'Your VM settings count once your course page confirms it saved them. There is no score. Keep NS-TEST-W11: Lab 4.10 uses it.',
+        body: 'Your VM settings count once your course page confirms it saved them. There is no score. Keep NS-TEST-W11: Lab 4.19 uses it.',
         finish: { label: 'Finish', href: itsPortalUrl('#/program/it-support/module/4', 'hd-m02-vm') },
       },
     ],
   });
 
-  /* ------------------------------------------------------- Lab 4.10 ------ */
+  /* ------------------------------------------------------- Lab 4.19 ----- */
   const HD2_SERVER_TICKET = 'HD-2173';
   MODULE_COACHES.push({
     id: 'hd-m02-server', module: 4, name: 'Guided Lab: snapshot, server and a virtual desktop', role: 'Tier 1 Help Desk Technician',
     summary: 'Take a snapshot of NS-TEST-W11 and undo a change with it, build a server VM, put both VMs on an Internal network and ping both ways, then help a user whose virtual desktop is stuck. Checked, not graded.',
     completionToken: 'hd-m02-server', home: '#/helpdesk/vm-manager',
-    // The ticket set is fresh; the VMs from Lab 4.9 are kept.
+    // The ticket set is fresh; the VMs from Lab 4.18 are kept.
     resetState: () => { if (typeof hdUseTicketSet === 'function') hdUseTicketSet('its-02-server'); },
     allow: [...HD2_VM_ROUTES, '#/helpdesk/tickets', '#/helpdesk/ticket', '#/helpdesk/virtual-desktops', '#/helpdesk/knowledge-base'],
     steps: [
       {
         route: '#/helpdesk/vm-manager', target: '#hd-vm-snapshot-name, [data-hd-vm-snapshot]',
         title: 'Take a Snapshot',
-        instruction: 'Select <strong>NS-TEST-W11</strong>. Click <strong>Take Snapshot</strong> and name it <code>Before-change</code>. (No NS-TEST-W11 in the list? Build it as in Lab 4.9 first.)',
+        instruction: 'Select <strong>NS-TEST-W11</strong>. Click <strong>Take Snapshot</strong> and name it <code>Before-change</code>. (No NS-TEST-W11 in the list? Build it as in Lab 4.18 first.)',
         body: 'Why: a snapshot is a checkpoint before a risky change, not a backup: it lives on the same disk. Success looks like: the snapshot is listed.',
         waitLabel: 'Next Step: Snapshot Taken',
         check: () => { const vm = hd2Vm('NS-TEST-W11'); return Boolean(vm && vm.installed) && vm.snapshots.some((s) => s.name.toLowerCase() === 'before-change'); },
@@ -674,7 +691,7 @@
     ],
   });
 
-  /* ------------------------------------------------------- Lab 4.11 ------ */
+  /* ------------------------------------------------------- Lab 4.20 ----- */
   const HD2_ID = 'HD-2134';
   // With parts=2 (HD2_PARTS above): Part B on HD-2300, then Parts C and D on
   // the Training Bench, spliced in before Finish.

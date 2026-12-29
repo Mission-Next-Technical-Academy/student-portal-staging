@@ -13,7 +13,10 @@
  *     its-02-reading-2b).
  *   - Lesson 4.5: Reading 3 (printers, in the right order, with a printer
  *     care section).
- *   - Knowledge Checks 4.6 (virtual machines), 4.7 (hardware) and 4.8 (A+),
+ *   - Lessons 4.6 to 4.12: Readings 4 to 10, the A+ lessons. Reading 4 is filed
+ *     in its-02-lesson-01, 5 in lesson-02, 6 to 9 in lesson-03 and 10 in
+ *     lesson-04, so readings 1 to 3 keep their keys.
+ *   - Checks 4.13 to 4.17 (virtual machines, hardware and three A+ Checks),
  *     each a screen of its own, with a 70% pass mark.
  *   - The labs' state and cards, drawn further down this file.
  *
@@ -35,7 +38,7 @@ const ITS02_SOURCES = [
   { title: 'CompTIA A+ Certification', org: 'CompTIA', url: 'https://www.comptia.org/certifications/a', note: 'A public reference for the certification this course’s content lines up with. No certification exam is required to finish the program.' },
 ];
 
-const ITS02_OBJECTIVE = 'By the end of this module you can explain what virtualization and the cloud are, why companies use them, and what resources a virtual machine needs. You can support users on virtual desktops and cloud apps. You can triage docks, monitors, webcams, headsets, and Bluetooth devices, and handle battery hazards safely. You can add a network printer, clear a stuck queue, and fix offline printers in the right order. A+ Core 1 (220-1201): 1.1, 1.2, 3.1, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 4.1, 4.2, 5.4, 5.6';
+const ITS02_OBJECTIVE = 'By the end of this module you can explain what virtualization and the cloud are, why companies use them, and what resources a virtual machine needs. You can support users on virtual desktops and cloud apps. You can triage docks, monitors, webcams, headsets, and Bluetooth devices, and handle battery hazards safely. You can add a network printer, clear a stuck queue, and fix offline printers in the right order. A+ Core 1 (220-1201): 1.1, 1.2, 3.1, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 4.1, 4.2, 5.4, 5.6. A+ Core 2 (220-1202): 1.2, 4.4';
 
 const ITS02_LESSONS = [
   {
@@ -47,7 +50,7 @@ const ITS02_LESSONS = [
       'Tell SaaS, IaaS and PaaS apart, and know who fixes what in each',
     ],
     blocks: [
-      { h: 'Reading 1 · Virtualization and the Cloud: What, Why and What It Takes' },
+      { h: 'Reading 1 · Virtualization and the Cloud: What, Why and What It Takes', comingUp: 'Build NS-TEST-W11, a Windows client VM, step by step in the simulator (Lab 4.18).' },
       { p: 'A **virtual machine (VM)** is a complete computer made of software, running inside a real one. The real computer is the **host**. The VM is the **guest**.' },
       { p: 'The **hypervisor** is the software that shares the host’s CPU, memory (RAM), disk and network among its guests. There are two kinds:' },
       { ul: [
@@ -81,8 +84,39 @@ const ITS02_LESSONS = [
       { p: 'Exam words to know: shared resources, **rapid elasticity** (grows and shrinks with demand), **metered utilization** (pay for what you use), high availability, and **file synchronization** (OneDrive).' },
       { p: 'For support, SaaS means the vendor fixes the service. So your first job is telling a vendor outage from a problem on the user’s own computer.' },
       { cardsort: true },
+      { h: 'Reading 4 · Virtual Machines and the Cloud in the Exam’s Words', learn: [
+        'Name the exam’s purposes for a virtual machine',
+        'List the three things every VM needs',
+        'Match seven cloud characteristics to what they mean for a customer',
+      ] },
+      { p: 'Lesson 4.1 gave you the reasons companies use VMs. The exam has its own names for those reasons. When a user asks “why can’t I just have the old program on my new PC?”, one of these names is the answer.' },
+      { table: { caption: 'Purposes of virtual machines', head: ['On the exam', 'What it means', 'At Northstar'], rows: [
+        ['Sandbox', 'A VM cut off from everything else, where a risky file or change can do no harm', 'Security Operations opens a suspicious attachment in one'],
+        ['Test development', 'Building and testing software or updates in VMs before real users get them', 'Updates are tried on test VMs first'],
+        ['Application virtualization', 'An app runs on a server, or in its own sealed package, and only shows on the user’s screen. Nothing is installed on the PC', 'One app opens from a portal on any company PC'],
+        ['Legacy software/OS', 'Old software that needs an old operating system runs in a VM of that system, on a modern PC', 'An old label-design program that needs an old Windows'],
+        ['Cross-platform virtualization', 'Running an operating system or app on a platform it was not made for', 'A Windows VM on a Mac'],
+      ] } },
+      { table: { caption: 'What Every VM Needs', head: ['Requirement', 'What it means', 'The ticket it explains'], rows: [
+        ['Security', 'A VM needs updates and antivirus like a real PC, and the hypervisor needs updates too. A flaw in the hypervisor could let one VM reach another', '“Why does my test VM need patches?”'],
+        ['Network', 'Each VM has a virtual network card and a network mode (Lesson 4.2)', '“My VM can’t reach the internet”'],
+        ['Storage', 'A VM’s disk and its snapshots are files on the host. They need space, and a fast drive', '“The host’s drive is full and no VM will start”'],
+      ] } },
+      { p: '**Why You Will See Two Names.** The exam sometimes uses a different name from the one on your screen or in an earlier lesson, as Lesson 1.4 explained. When the names differ, this module shows the everyday name first and the exam’s name in an **On the Exam** line. Learn both.' },
+      { note: { title: 'On the Exam', text: 'CompTIA writes “sandbox”. Lesson 4.1 calls the same idea “sandboxing”. A virtual desktop (VDI, Lesson 4.1) is on the exam as “desktop virtualization”.' } },
+      { p: 'Lesson 4.1 named four cloud words. The exam lists seven. Each one answers a question a customer asks before moving to the cloud.' },
+      { table: { caption: 'Cloud characteristics', head: ['On the exam', 'What it means', 'The question it answers'], rows: [
+        ['Shared resources vs. dedicated resources', 'Shared: many customers use the same pool of hardware, which costs less. Dedicated: hardware set aside for one customer, which costs more', '“Is anyone else on our server?”'],
+        ['Multitenancy', 'Many customers, called tenants, use one copy of a service. Each sees only its own data', '“Can another company see our mail?”'],
+        ['Metered utilization', 'You pay for what you use, like an electric bill', '“Why did the bill go up this month?”'],
+        ['Ingress/egress', 'Ingress is data moving into the cloud. Egress is data moving out. Many providers charge for egress and not for ingress', '“Why does it cost money to download our own backups?”'],
+        ['Elasticity', 'Capacity grows and shrinks with demand', '“What happens on our busiest day?”'],
+        ['Availability', 'The service stays up when a part fails', '“What if their server dies?”'],
+        ['File synchronization', 'Files are kept the same on every device (OneDrive)', '“Will my files be on my new laptop?”'],
+      ] } },
+      { p: 'Northstar’s Microsoft 365 is one tenant among millions. That is multitenancy on shared resources.' },
+      { note: { title: 'On the Exam', text: 'Lesson 4.1 says “rapid elasticity” and “high availability”. The version 15 list says “Elasticity” and “Availability”.' } },
     ],
-    comingUp: 'Build NS-TEST-W11, a Windows client VM, step by step in the simulator (Lab 4.9).',
   },
   {
     id: 'its-02-lesson-02', number: '4.2', icon: 'ri-history-line',
@@ -93,7 +127,7 @@ const ITS02_LESSONS = [
       'Say what a server does, and run your first six commands safely',
     ],
     blocks: [
-      { h: 'Before You Build: Network Modes, Snapshots and Servers' },
+      { h: 'Before You Build: Network Modes, Snapshots and Servers', comingUp: 'Snapshot your client VM, build a server VM, ping both ways and help a user on a virtual desktop (Lab 4.19).' },
       { h5: 'Network Modes' },
       { p: 'Each VM gets a network mode. It decides who the VM can talk to.' },
       { ul: [
@@ -114,7 +148,7 @@ const ITS02_LESSONS = [
         'A parameter starts with a dash and narrows the command: `-Name`, `-PrinterName`, `-Port`.',
         'The pipe `|` hands one command’s result to the next: `Get-Printer -Name NS-HR-LABEL01 | Format-List Name, PortName, DriverName` gets one printer, then lists three facts about it.',
         'Read the output for the one line that answers your question, and copy that line into your work note as evidence.',
-        'Your first command is `ping` followed by an address, typed in a VM’s console in Lab 4.10: it asks another machine to answer.',
+        'Your first command is `ping` followed by an address, typed in a VM’s console in Lab 4.19: it asks another machine to answer.',
         'In the simulator, PowerShell opens from the ticket, already connected to the user’s computer. It is a training shell: if it doesn’t know a command it says so and lists the ones it supports.',
       ] },
       { table: {
@@ -130,17 +164,86 @@ const ITS02_LESSONS = [
         ],
       } },
       { p: 'Three words in the table come back in Lesson 4.5. The **Print Spooler** is the Windows service every print job passes through. A **port** is the address and channel the computer uses to reach the printer. The **driver** translates documents for that printer.' },
-      { p: 'Commands are a job skill, and a head start on A+ Core 2. Core 1 tests what they reveal (ports, drivers, connectivity), not the commands themselves.' },
+      { p: 'Commands are a job skill, and A+ Core 2 tests them. You type its Windows commands in Module 5. Core 1 tests what commands reveal (ports, drivers, connectivity), not the commands themselves.' },
       { p: 'In this module the coach shows each command in full, so you can type it exactly.' },
       { check: 'build' },
+      { h: 'Reading 5 · Installing and Upgrading Windows', learn: [
+        'Pick the boot method that fits an install',
+        'Tell the types of installations apart, for one PC and for many',
+        'Read a drive’s partitions, and say what formatting does',
+        'Check three things before an upgrade, and say what a feature update is',
+      ] },
+      { p: 'To install an operating system, the computer must start from something that holds the installer. Starting is called **booting**. You choose what to boot from in the firmware’s boot menu. In the lab, your VM boots from an **ISO**: one file that is a copy of an installer disc.' },
+      { h5: 'Boot methods' },
+      { table: { caption: 'Plugged In', head: ['Boot method', 'What it is', 'Know this'], rows: [
+        ['USB', 'The installer is on a USB flash drive', 'The usual way to install one PC. Microsoft’s Media Creation Tool makes one, on a drive of 8 GB or more'],
+        ['Solid-state/flash drives', 'The installer is on flash storage of any kind, such as an SD card or an SSD', 'Flash has no moving parts, so it is fast and sturdy'],
+        ['External/hot-swappable drive', 'An outside drive that can be plugged in while the PC is on', 'It can hold installers or whole images'],
+      ] } },
+      { table: { caption: 'Over a Wire', head: ['Boot method', 'What it is', 'Know this'], rows: [
+        ['Network (PXE)', 'The PC’s network card asks a deployment server for the installer', 'Needs a wired connection and a server set up for it. Used to install many PCs'],
+        ['Internet-based', 'The PC downloads the installer from the maker', 'A Mac’s Internet Recovery. In Windows, the “Cloud download” choice in Reset this PC'],
+      ] } },
+      { table: { caption: 'Already Inside', head: ['Boot method', 'What it is', 'Know this'], rows: [
+        ['Internal hard drive (partition)', 'A hidden section of the PC’s own drive holds what is needed to reinstall', 'That section is the recovery partition (page 2)'],
+        ['Multiboot', 'Two or more operating systems on one PC, each in its own partition or on its own drive. A menu at start-up asks which to run', 'Mostly replaced by VMs'],
+      ] } },
+      { note: { title: 'On the Exam', text: 'CompTIA writes “Network” for this boot method. The technology is PXE, said “pixie”: Preboot Execution Environment.' } },
+      { p: 'At Northstar, Desktop Support installs and reimages PCs. Your part is to know which type a ticket is about, protect the user’s files first, and hand off with the facts.' },
+      { h5: 'Types of installations' },
+      { table: { caption: 'One PC', head: ['Type', 'What it does', 'Use it when'], rows: [
+        ['Clean install', 'Erases the drive and installs fresh. Files come back from a backup', 'The PC is being reassigned or is badly broken'],
+        ['Upgrade (also called an in-place upgrade)', 'Installs the new version over the old one. Keeps apps, files and settings', 'The PC is healthy and meets the requirements'],
+        ['Repair installation', 'Installs the same version over itself. Fixes damaged Windows files and keeps apps, files and settings', 'The lighter repairs you learn in Module 5 have not worked'],
+        ['Recovery partition', 'A hidden partition holding the tools to repair or reinstall Windows. Reset this PC uses it', 'No install media is at hand'],
+      ] } },
+      { table: { caption: 'Many PCs', head: ['Type', 'What it does', 'Use it when'], rows: [
+        ['Image deployment', 'A ready-made copy of Windows, with the company’s apps and settings, is copied to each PC', 'Every PC must be the same, quickly'],
+        ['Remote network installation', 'Windows is installed over the network from a deployment server. Nobody carries media', 'PCs are in other rooms or other buildings'],
+        ['Zero-touch deployment', 'The PC sets itself up. The user signs in, and the company’s apps and settings arrive by themselves', 'New laptops ship straight to users. Windows Autopilot is Microsoft’s tool'],
+      ] } },
+      { table: { caption: 'During Setup', head: ['Type', 'What it does', 'Use it when'], rows: [
+        ['Third-party drivers', 'A driver from the hardware’s maker that Windows Setup does not have', 'Setup shows no drive to install to: **Load driver** supplies the storage driver'],
+      ] } },
+      { p: 'Reset this PC is a Tier 2 decision (Module 5). You look at it in the lab so you can describe it to a user.' },
+      { p: 'A **partition** is a section of a drive that the operating system treats as its own area. The **partition style** is the map of those sections. There are two styles.' },
+      { table: { caption: 'MBR and GPT', head: ['', 'MBR', 'GPT'], rows: [
+        ['Stands for', 'Master boot record', 'GUID Partition Table'],
+        ['Works with', 'The older BIOS firmware', 'UEFI firmware'],
+        ['Largest drive', '2 TB', 'Far larger than any drive sold today'],
+        ['Partitions', '4 primary', '128 in Windows'],
+        ['If the map is damaged', 'One copy, at the start of the drive', 'A backup copy at the end of the drive'],
+      ] } },
+      { p: 'Windows 11 needs UEFI, so its drive uses **GPT**.' },
+      { h5: 'What Setup Makes on a New Drive' },
+      { ol: [
+        '**EFI System** partition: the small partition the firmware starts Windows from.',
+        '**Microsoft Reserved** partition: a small space Windows keeps for itself.',
+        '**Primary** partition: drive `C:`, where Windows and your files live.',
+        '**Recovery** partition: the repair tools from page 2.',
+      ] },
+      { p: '**Drive format.** Formatting puts a file system on a partition and **erases what was there**. Windows installs on **NTFS**. A **quick format** only writes the new file system. A **full format** also checks the whole partition for bad spots, so it takes much longer. The full list of file systems is in Lesson 5.4.' },
+      { note: { title: 'On the Exam', text: 'CompTIA spells GPT out as “GUID [globally unique identifier] Partition Table”.' } },
+      { p: 'An upgrade keeps apps, files and settings. That is the plan. Three checks come first, because plans fail.' },
+      { table: { caption: 'Upgrade considerations', head: ['Check', 'What to confirm', 'Tier 1 move'], rows: [
+        ['Backup files and user preferences', 'The user’s files are backed up, and the backup opens. Preferences are the small things: browser favorites, email signatures, mapped drives, printers', 'Check that OneDrive shows the Desktop and Documents folders as synced. Note anything saved elsewhere'],
+        ['Application and driver support/backward compatibility', 'Each app and each device’s driver works on the new version', 'Check each app against the Software Catalog. Note any that are not listed for the new version'],
+        ['Hardware compatibility', 'The PC meets the new version’s requirements and has free space for the upgrade', 'Read the asset record and Settings › System › Storage. Windows 11’s requirements are in Lesson 5.4'],
+      ] } },
+      { h5: 'Feature Updates and the Product Life Cycle' },
+      { ul: [
+        'A **quality update** arrives every month with security fixes.',
+        'A **feature update** is a new version of Windows, once a year. Its name is the year and the half: **24H2** is the second half of 2024. It installs like an upgrade.',
+        '**Product life cycle:** each version gets fixes for a set time, then stops. For Windows 11, that is 24 months for Home and Pro and 36 months for Enterprise and Education. A PC left on an old version stops getting security fixes, even though Windows 11 itself is still supported.',
+      ] },
+      { p: 'To see a PC’s version, open Settings › System › About.' },
     ],
-    comingUp: 'Snapshot your client VM, build a server VM, ping both ways and help a user on a virtual desktop (Lab 4.10).',
   },
   {
     id: 'its-02-lesson-03', number: '4.3', icon: 'ri-hard-drive-2-line',
     title: 'Windows Device & Storage Management', minutes: 90,
-    // This filed lesson holds Readings 2 (Lesson 4.3) and 2b (Lesson 4.4): each
-    // reading's What You'll Learn lines sit on its heading block.
+    // This filed lesson holds Readings 2 (Lesson 4.3), 2b (Lesson 4.4) and 6 to 9
+    // (Lessons 4.8 to 4.11): each reading's What You'll Learn lines sit on its heading block.
     blocks: [
       { h: 'Reading 2 · Docks, Monitors, Peripherals and Battery Safety', learn: [
         'Work out why everything on a dock is dead, starting where the power comes in',
@@ -176,7 +279,7 @@ const ITS02_LESSONS = [
       { p: '**ESD:** static can kill parts, so anyone opening a device wears a wrist strap. Desk-side work like this is Tier 2, or follows a KB article.' },
       { h: 'Reading 2b · Inside the Computer: Parts a Tier 1 Technician Names and Checks', learn: [
         'Name the parts inside a computer and say what a laptop or phone symptom points to',
-      ] },
+      ], comingUp: 'In Lab 4.20, fix camera, monitor and printer problems. Then work ten more tickets in Lab 4.21.' },
       { p: 'You won’t open many cases at Northstar: work inside a computer goes to Desktop Support. But you’ll name parts on every hardware ticket, read their specs in the asset record, and tell a user what’s happening. This lesson gives you the words.' },
       { p: '**The board and the brain.**' },
       { ul: [
@@ -248,9 +351,176 @@ const ITS02_LESSONS = [
           ['Poor or no connectivity', 'Airplane mode, Wi-Fi or Bluetooth off, out of range', 'Check the settings first (Module 8 for phones)'],
         ],
       } },
+      { h: 'Reading 6 · Safety Before You Touch a Part', learn: [
+        'Protect a part from static, and yourself from electricity',
+        'Store and carry a part the right way',
+        'Lift, route cables and handle a fire risk safely',
+        'Say why safety rules are more than company habit',
+      ] },
+      { p: 'Lesson 4.3 said static can kill parts. That spark is **electrostatic discharge (ESD)**. A charge too small for you to feel can damage a chip. At Northstar, work inside a case belongs to Desktop Support (KB-0071). You use this page when you receive, store or hand over a part, and on the training bench.' },
+      { table: { caption: 'Static and power', head: ['On the exam', 'What it is', 'How to use it'], rows: [
+        ['ESD strap', 'A wrist strap with a cord', 'Clip the cord to bare metal on the case. You and the PC stay at the same charge, so no spark jumps. Take it off before you plug the PC in. Never wear one inside a power supply'],
+        ['ESD mat', 'A mat that drains static away', 'The PC and loose parts sit on it. The strap can clip to it'],
+        ['Antistatic bags', 'The silver or pink bag a part ships in', 'Store and carry a part **inside** the bag. Never rest a part on top of one: the outside can hold a charge'],
+        ['Equipment grounding', 'The third, round pin on a power plug is the ground. It carries a fault’s electricity away safely', 'Never break it off, and never use an adapter that skips it'],
+        ['Disconnect power before repairing PC', 'Shut down, switch off and unplug. Then hold the power button a few seconds to drain what is left', 'On a laptop, the internal battery is disconnected too'],
+        ['Proper component handling and storage', 'Hold cards and memory by their edges. Never touch the gold contacts or the chips', 'Don’t stack bare parts. Store them bagged, in a cool, dry place, off the carpet'],
+      ] } },
+      { p: 'Dry air makes static worse. That is why winter is hard on parts.' },
+      { p: 'Most Tier 1 injuries are not from electricity. They are backs, eyes and trips.' },
+      { table: { caption: 'Personal safety and the workplace', head: ['On the exam', 'The rule', 'At the desk'], rows: [
+        ['Lifting techniques', 'Check the weight first. Bend your knees, keep your back straight and the load close, and lift with your legs. Don’t twist', 'Use a cart with a second person for anything heavy or awkward, or have Facilities collect it. Follow the limit your workplace sets'],
+        ['Cable management', 'Route cables away from where people walk. Tie them, and don’t bend them sharply', 'A cable across a walkway is a trip hazard. Inside a case, loose cables block air'],
+        ['Fire safety', 'An electrical fire needs a **Class C** extinguisher (carbon dioxide or dry chemical). Never water. Know the exits', 'Power strips plugged into each other are a fire risk. If a fire is more than small, leave and raise the alarm'],
+        ['Safety goggles', 'Protect your eyes from dust, toner and flying pieces', 'Wear them when blowing out dust or cutting cable ties'],
+        ['Air filter mask', 'Keeps dust and toner out of your lungs', 'Wear one when cleaning inside a dusty PC or a printer'],
+        ['Compliance with government regulations', 'Safety and disposal are covered by law. In the United States, OSHA sets workplace safety rules, and local codes cover fire and wiring', 'The company’s safety procedures exist to meet those laws. Follow them, and report hazards'],
+      ] } },
+      { note: { title: 'On the Exam', text: 'The list says “air filter mask”. You may also see “air filtration mask”. Disposal of batteries and toner is its own objective, taught in Module 10.' } },
+      { h: 'Reading 7 · Boards, Processors and Cooling', learn: [
+        'Name a board’s connectors and say what plugs into each',
+        'Match a processor to its socket, and tell x64 from ARM',
+        'Find the firmware setting behind a ticket',
+        'Choose an expansion card, and say how a processor is kept cool',
+      ] },
+      { p: 'Lesson 4.4 named the motherboard’s three sizes. A part request or an asset record names its connectors too. Desktop Support fits the parts. You read the record and say what will fit.' },
+      { p: 'The three sizes, largest first: **ATX** (12 × 9.6 inches), **microATX** (9.6 × 9.6) and **mini-ITX** (6.7 × 6.7). A smaller board fits a bigger case. A bigger board does not fit a smaller case.' },
+      { h5: 'Motherboard connectors' },
+      { table: { caption: 'Cards', head: ['Connector', 'What plugs in', 'Know this'], rows: [
+        ['PCI', 'Older expansion cards', 'The slot before PCIe. Slower, and rare on new boards'],
+        ['PCIe', 'Today’s expansion cards', 'Comes in lengths: x1, x4, x8 and x16. A graphics card uses x16. A short card works in a longer slot'],
+      ] } },
+      { table: { caption: 'Drives', head: ['Connector', 'What plugs in', 'Know this'], rows: [
+        ['SATA', '2.5-inch and 3.5-inch drives, and optical drives', 'A thin data cable with an L-shaped plug'],
+        ['eSATA', 'An outside drive, at SATA speed', 'The outside version of SATA. USB has mostly replaced it'],
+        ['M.2', 'A small SSD that lies flat on the board, held by one screw', 'The slot can carry SATA or NVMe. The drive must match what the slot supports'],
+      ] } },
+      { table: { caption: 'Power and Pins', head: ['Connector', 'What plugs in', 'Know this'], rows: [
+        ['Power connectors', 'Cables from the power supply', 'The large main connector, and a separate one for the processor (Lesson 4.10)'],
+        ['Headers', 'Rows of bare pins', 'The case’s power button and lights, front USB ports, audio and fans plug into them. Each is labeled, such as `CPU_FAN`'],
+      ] } },
+      { note: { title: 'On the Exam', text: 'CompTIA writes “microATX” and “ITX”. Lesson 4.4 writes “micro-ATX” and “mini-ITX”.' } },
+      { p: 'A processor fits only the socket made for it. That is the first check on any processor or board request.' },
+      { table: { caption: 'Sockets and architecture', head: ['On the exam', 'What it means', 'Know this'], rows: [
+        ['CPU socket types: AMD and Intel', 'The two main makers. Each uses its own sockets', 'An Intel processor does not fit an AMD board. Within one maker, the socket changes every few generations'],
+        ['Multisocket', 'A board with two or more processor sockets', 'Servers and high-end workstations'],
+        ['x86', 'The 32-bit design', 'Can use only about 4 GB of memory'],
+        ['x64', 'The 64-bit design in today’s PCs', 'Runs 64-bit and 32-bit apps'],
+        ['ARM', 'A different design that uses less power and makes less heat', 'Phones, tablets, Apple’s newer Macs and some Windows laptops. Software must be made for ARM or translated'],
+        ['Core configurations', 'Single-core: one processor in the chip. Multicore: several. Multithreading: each core handles two jobs at once', 'Task Manager shows them as “Cores” and “Logical processors”'],
+        ['Virtualization support', 'The processor’s feature that lets it run VMs', 'Intel calls it VT-x. AMD calls it AMD-V. It is switched on in the firmware'],
+      ] } },
+      { p: 'In Lab 4.18 you check for “Virtualization: Enabled” before you build a VM. Now you know what turns it on.' },
+      { note: { title: 'On the Exam', text: 'The list says “x86/x64”, “Advanced RISC Machine (ARM)” and “core configurations”.' } },
+      { p: 'The firmware (BIOS or UEFI, Lesson 4.4) has a settings screen, opened with a key at start-up. Tier 1 reads these settings on the training bench and in tickets. Changing them on a user’s PC follows a KB article or goes to Desktop Support.' },
+      { h5: 'BIOS/UEFI settings' },
+      { table: { caption: 'Starting Up', head: ['Setting', 'What it does', 'The ticket it explains'], rows: [
+        ['Boot options', 'The order of devices the PC tries to start from', '“It tries to start from a USB drive first”'],
+        ['Secure Boot', 'Lets only trusted start-up software load', '“Windows 11 setup says this PC isn’t supported”'],
+        ['Boot password', 'Asked every time the PC starts, before Windows loads', '“It asks for a password before the logo”'],
+        ['BIOS password', 'Asked only when someone opens the firmware settings', '“I can’t change the boot order”'],
+      ] } },
+      { table: { caption: 'Hardware Controls', head: ['Setting', 'What it does', 'The ticket it explains'], rows: [
+        ['USB permissions', 'Turns USB ports on or off, or blocks starting from USB', '“The USB ports on the kiosk don’t work.” That can be on purpose'],
+        ['Fan considerations', 'Sets how fast the fans spin as heat rises, and warns if one stops', '“The fan is loud all the time”'],
+        ['Temperature monitoring', 'Shows the processor’s and board’s temperature. It can warn or shut down the PC', '“It turns itself off under load”'],
+        ['Virtualization support', 'Switches on the processor’s VM feature', '“No VM will start”'],
+      ] } },
+      { table: { caption: 'Encryption', head: ['Setting', 'What it does', 'The ticket it explains'], rows: [
+        ['TPM security features', 'Turns the TPM on, and can clear it. The TPM holds encryption keys, such as BitLocker’s', 'Clearing a TPM loses its keys. The recovery key comes first'],
+        ['Hardware security module (HSM)', 'A separate, hardened device that makes and guards keys for servers and whole organizations', 'A TPM protects one PC. An HSM serves many systems'],
+      ] } },
+      { p: 'A forgotten firmware password is never guessed. It goes to Desktop Support.' },
+      { table: { caption: 'Expansion cards', head: ['Card', 'What it adds', 'Know this'], rows: [
+        ['Sound card', 'Better audio, or more audio ports', 'Most boards have basic audio built in'],
+        ['Video card', 'Drives the monitors and does graphics work', 'Uses a PCIe x16 slot, and often needs its own power cable'],
+        ['Capture card', 'Brings video in from a camera or another device', 'Used to record or stream training'],
+        ['Network interface card (NIC)', 'A network port: a faster one, a second one, or Wi-Fi', 'A PCIe x1 card is typical'],
+      ] } },
+      { p: 'After Desktop Support fits a card, its driver comes from the Software Catalog, and Device Manager should show no warning.' },
+      { table: { caption: 'Cooling', head: ['Method', 'How it works', 'Know this'], rows: [
+        ['Fans', 'Move cool air in at the front and hot air out at the back', 'A blocked vent or a dead fan leads to shutdowns under load'],
+        ['Heat sink', 'Metal fins that pull heat off the processor', 'Passive: no fan. Active: with a fan on top'],
+        ['Thermal paste/pads', 'Fills the tiny gaps between the processor and the heat sink', 'A pea-sized dot. It is replaced whenever the heat sink comes off'],
+        ['Liquid', 'A pump moves liquid from a block on the processor to a radiator with fans', 'Cooler and quieter for hot processors. A leak is the risk'],
+      ] } },
+      { p: 'A PC that shuts down under load a week after a processor was reseated often has no thermal paste.' },
+      { h: 'Reading 8 · Power, Memory and Storage', learn: [
+        'Choose a power supply by input, output, connectors and wattage',
+        'Tell the DDR generations and channel configurations apart',
+        'Name the storage interfaces and form factors the exam adds',
+      ] },
+      { p: 'Lesson 4.4 said the power supply (PSU) must have enough wattage and the right connectors. The exam asks you to choose one. A power supply is never opened: its parts hold a dangerous charge even when it is unplugged. It is replaced whole.' },
+      { table: { caption: 'Power supply features', head: ['On the exam', 'What it means', 'Choosing'], rows: [
+        ['Input 110–120 VAC vs. 220–240 VAC', 'Wall power is alternating current (AC). North America uses 110 to 120 volts. Most other countries use 220 to 240', 'Most supplies switch by themselves. An older one has a small slide switch. Set to 115 V on 230 V power, it can destroy the supply. Set to 230 V on 120 V power, the PC just won’t start.'],
+        ['Output 3.3V vs. 5V vs. 12V', 'The supply turns AC into direct current (DC) at three voltages', '12 V runs the processor, graphics card, drive motors and fans. 5 V and 3.3 V run chips, USB ports and drive electronics'],
+        ['20+4 pin motherboard connector', 'The main board connector: 24 pins, with 4 that split off for older 20-pin boards', 'Lesson 4.4 calls it the 24-pin connector'],
+        ['Redundant power supply', 'Two supplies in one server. Either can run it alone', 'One can be swapped while the server stays on'],
+        ['Modular power supply', 'The cables detach, so only the needed ones are connected', 'Less clutter and better airflow. Keep the spare cables: they fit only that maker’s supply'],
+        ['Wattage rating', 'The most power the supply can deliver', 'Add up the parts, then leave room to spare. The processor and the graphics card use the most'],
+        ['Energy efficiency', 'How much wall power becomes usable power, not heat', 'An 80 PLUS label means at least 80% efficient. Bronze, Silver, Gold, Platinum and Titanium are each better'],
+      ] } },
+      { table: { caption: 'DDR generations', head: ['Generation', 'Desktop module (DIMM)', 'Laptop module (SODIMM)', 'Voltage'], rows: [
+        ['DDR3', '240 pins', '204 pins', '1.5 V'],
+        ['DDR4', '288 pins', '260 pins', '1.2 V'],
+        ['DDR5', '288 pins, with the notch in a different place', '262 pins', '1.1 V'],
+      ] } },
+      { p: 'Each generation is faster and uses less power than the one before. They do not mix: the notch stops the wrong module from going in. A board takes one generation only.' },
+      { p: '**Channel configurations.** Single channel is one module. Dual channel is a matched pair, which Lesson 4.4 taught. **Triple channel** uses three matched modules and **quad channel** uses four, on workstations and servers. The board’s manual says which slots to fill first.' },
+      { table: { caption: 'Storage the exam adds', head: ['On the exam', 'What it is', 'Know this'], rows: [
+        ['Spindle speeds', 'How fast a hard drive spins: 5,400, 7,200, 10,000 or 15,000 rpm', 'Faster is quicker, hotter and louder. 10,000 and 15,000 are server speeds'],
+        ['NVMe', 'The fast language SSDs speak over PCIe', 'Several times faster than SATA'],
+        ['PCIe', 'The connection NVMe drives use, in an M.2 slot or on a card', 'The same PCIe as the expansion slots'],
+        ['SAS', 'Serial Attached SCSI: the drive connection in servers', 'A SAS controller also accepts SATA drives. A SATA port does not accept SAS drives'],
+        ['mSATA', 'An older small SSD card for laptops, at SATA speed', 'M.2 replaced it. The two do not fit each other’s slots'],
+        ['Memory cards', 'SD and microSD cards', 'Cameras, phones and some laptops'],
+        ['Optical drives', 'CD (about 700 MB), DVD (4.7 GB) and Blu-ray (25 GB)', 'Rare in new PCs. Old software and archives still come on them'],
+      ] } },
+      { note: { title: 'On the Exam', text: 'The list says “DDR iterations” and “communications interfaces”. They mean the generations and the connections above.' } },
+      { h: 'Reading 9 · Screens, Accessories and Mobile Symptoms', learn: [
+        'Match a connection to the device that uses it',
+        'Name the accessories on the exam’s list, and two display words',
+        'Read the rest of the mobile symptom list and pick the first move',
+      ] },
+      { p: 'Lesson 4.3 covered docks, USB-C, headsets, webcams and Bluetooth. These finish the exam’s list.' },
+      { h5: 'Connection methods' },
+      { table: { caption: 'Wired', head: ['Connection', 'What it looks like or does', 'Where you meet it'], rows: [
+        ['USB-C', 'Small, oval, goes in either way up', 'New phones, tablets and laptops'],
+        ['microUSB', 'Small and flat, goes in one way only', 'Older Android phones and many accessories'],
+        ['miniUSB', 'Older and thicker than microUSB', 'Old cameras and GPS units'],
+        ['Lightning', 'Apple’s small plug, either way up', 'iPhones before the iPhone 15, and older Apple accessories'],
+      ] } },
+      { table: { caption: 'Wireless', head: ['Connection', 'What it looks like or does', 'Where you meet it'], rows: [
+        ['NFC', 'Works at a tap, within about an inch and a half', 'Door badges and tap-to-pay'],
+        ['Bluetooth', 'Works across a room, after pairing', 'Headsets, mice and pens'],
+        ['Tethering/hotspot', 'A phone shares its cellular data with a laptop: by cable (tethering) or as a small Wi-Fi network (hotspot)', 'Working where there is no Wi-Fi. It uses the phone’s data plan (Module 8)'],
+      ] } },
+      { p: '**Accessories on the exam’s list:** stylus (an active pen has a battery and pairs by Bluetooth), headsets, speakers, webcam, docking station, port replicator, and trackpad, drawing pad or track point. A **track point** is the small pointing stick in the middle of some laptop keyboards. It moves the pointer.' },
+      { p: '**Not on this exam’s list, but you will meet it at work:** a **serial** connection sends one bit at a time, often through a 9-pin plug. It is how network gear is set up, through a USB adapter.' },
+      { table: { caption: 'Three Words About Laptop Screens', head: ['Word', 'What it means', 'The ticket it explains'], rows: [
+        ['Inverter', 'In older LCD screens, a small board that powers the fluorescent backlight. LED-lit screens have none', 'A dim picture you can just see with a flashlight, on an old laptop'],
+        ['Pixel density', 'Pixels per inch. The same resolution on a smaller screen is sharper', '“Why is text tiny on my new high-resolution laptop?”'],
+        ['Wi-Fi antenna', 'Thin wires that run from the wireless card up around the screen', 'Weak Wi-Fi right after a screen or hinge repair'],
+      ] } },
+      { p: 'Lesson 4.4’s table covered battery drain, swelling, charging, touch, cracked screens, liquid and connectivity. These are the exam’s remaining symptoms, with the exam’s names.' },
+      { h5: 'More mobile symptoms' },
+      { table: { caption: 'Heat and Speed', head: ['Symptom', 'Likely cause', 'Tier 1 first move'], rows: [
+        ['Overheating', 'Direct sun or a hot car, one runaway app, heavy use while charging, a case that traps heat', 'Move it out of the heat, close apps, take the case off and let it cool. If it returns, escalate: it may be the battery'],
+        ['Degraded performance', 'Storage nearly full, too many apps open, an old system version, a worn battery', 'Free storage, restart, update'],
+        ['Poor battery health', 'The battery holds much less than when new', 'Read battery health in Settings. Well below 80% of its original capacity means replacement'],
+      ] } },
+      { table: { caption: 'Touch and Pen', head: ['Symptom', 'Likely cause', 'Tier 1 first move'], rows: [
+        ['Cursor drift/touch calibration', 'A dirty or wet screen, a bad screen protector. On a laptop, a trackpad pushed up by a swollen battery', 'Clean and dry the screen, remove the protector, restart, recalibrate. Check for a bulge (Lesson 4.3)'],
+        ['Stylus does not work', 'A flat pen battery, lost pairing, a worn tip, or the wrong pen for that screen', 'Charge or replace the battery, pair again, try a spare pen'],
+        ['Digitizer issues', 'The touch layer is damaged', 'Lesson 4.4: escalate for repair'],
+      ] } },
+      { table: { caption: 'Ports and Apps', head: ['Symptom', 'Likely cause', 'Tier 1 first move'], rows: [
+        ['Physically damaged ports', 'Bent pins, a loose port, packed lint', 'Look with a light. Never dig with metal. Escalate for repair'],
+        ['Improper charging', 'The wrong or a weak charger, a worn cable, a dirty port', 'Use the charger made for that device, and a known-good cable'],
+        ['Unable to install new applications', 'Storage full, a system version too old for the app, or a company restriction', 'Check storage and the version. A restriction is policy, not a fault (Module 8)'],
+        ['Malware', 'Pop-ups, apps the user did not install, heat and fast battery drain', 'Turn off its network connections and report it to Security Operations (Module 11)'],
+      ] } },
     ],
-    // Reading 2b ends this filed lesson, so this line shows on Lesson 4.4's Done card only (comingUpOnLast).
-    comingUp: 'In Lab 4.11, fix camera, monitor and printer problems. Then work four more tickets in Lab 4.12.',
   },
   {
     id: 'its-02-lesson-04', number: '4.4', icon: 'ri-printer-line',
@@ -295,8 +565,75 @@ const ITS02_LESSONS = [
       ] },
       { h5: 'Print Quality' },
       { p: 'Smears, streaks, faded or blank pages are usually a supply or a part. The printer’s **supplies page** shows what’s low. Hardware repairs go to the print vendor.' },
+      { h: 'Reading 10 · Printers: Setup, Care and Symptoms', learn: [
+        'List what is decided when a printer or multifunction device is set up',
+        'Say how each kind of printer is kept working, part by part',
+        'Match a bad page, a paper problem or a stuck queue to its likely cause',
+      ] },
+      { p: 'Lesson 4.5 covered shares, ports, drivers and secure print. The exam’s setup list is longer. Tier 1 adds printers for users (KB-0059). Desktop Support and the print vendor place and configure the device itself.' },
+      { h5: 'Deploying a device' },
+      { table: { caption: 'Before It Prints', head: ['On the exam', 'What is decided', 'Know this'], rows: [
+        ['Unbox and set-up location', 'Remove every piece of tape and packing. Place it on a level surface with room for air, near power and the network', 'Keep it out of sun, dust and damp, and where people can reach it. A laser printer goes on a wall outlet, not on a battery backup'],
+        ['Drivers: PCL vs. PostScript', 'The driver must match the operating system. **PCL** is fast and suits everyday office pages. **PostScript** prints the same on any device and suits design work', 'The wrong one gives wrong fonts or pages of symbols'],
+        ['Firmware', 'The device’s own built-in software', 'Updates fix faults and security holes. The vendor applies them'],
+        ['Device connectivity', 'USB for one PC. Ethernet for a network. Wireless where no cable can reach', 'Ethernet is the steady choice for a shared device'],
+      ] } },
+      { table: { caption: 'Sharing and Settings', head: ['On the exam', 'What is decided', 'Know this'], rows: [
+        ['Printer share vs. print server', 'A share: one PC shares its own printer, which works only while that PC is on. A print server: a server holds the queues and drivers for everyone', 'Northstar uses a print server, NS-PRINT01'],
+        ['Duplex', 'Both sides of the page, flipped on the long edge or the short edge', 'The wrong edge prints the back upside down. Landscape pages printed on two sides flip on the short edge.'],
+        ['Orientation', 'Portrait (tall) or landscape (wide)', ''],
+        ['Tray settings', 'Which tray, and the paper size and type in it', 'A mismatch stops jobs at “Load paper”'],
+        ['Quality', 'Draft, normal or best', 'Higher quality is slower and uses more toner or ink'],
+      ] } },
+      { table: { caption: 'Security', head: ['On the exam', 'What is decided', 'Know this'], rows: [
+        ['User authentication', 'Signing in at the device with a PIN or an account', ''],
+        ['Badging', 'Tapping an ID badge to sign in', ''],
+        ['Audit logs', 'A record of who printed, copied or scanned, and when', ''],
+        ['Secured prints', 'A job is held until its owner releases it at the device', 'Lesson 4.5 calls it secure print'],
+      ] } },
+      { table: { caption: 'Scanning', head: ['On the exam', 'What is decided', 'Know this'], rows: [
+        ['Scan to email', 'The device mails the scan through the company’s mail server', ''],
+        ['Scan to SMB', 'The device saves the scan to a shared folder', 'SMB is the Windows file-sharing protocol'],
+        ['Scan to cloud services', 'The device saves the scan to a cloud drive such as OneDrive', ''],
+        ['ADF or flatbed', 'The automatic document feeder (ADF) takes a stack of loose pages. The flatbed glass takes one page, a book, or anything stapled or fragile', ''],
+      ] } },
+      { note: { title: 'On the Exam', text: 'CompTIA writes “multifunction devices/printers”, “secured prints” and “automatic document feeder (ADF)/flatbed scanner”.' } },
+      { p: 'Lesson 4.5 said who does what: Tier 1 replaces supplies when a KB article says so, and Desktop Support or the vendor fits parts. This is the exam’s list, by printer type.' },
+      { table: { caption: 'Printer maintenance', head: ['Type', 'Its parts on the exam', 'Its maintenance on the exam', 'Know this'], rows: [
+        ['Laser', '(Lesson 4.5: the seven steps and the fuser)', 'Replace toner, apply the maintenance kit, calibrate, clean', 'Switch off, unplug the cord and let the fuser cool first: it is hot enough to burn. The printer’s cleaning page clears loose toner. Toner is a fine powder: an ordinary vacuum spreads it (Module 10)'],
+        ['Inkjet', 'Ink cartridge, printhead, roller, feeder', 'Clean the printheads, replace cartridges, calibrate, clear jams', 'The roller and feeder pull each sheet in. Calibrating lines the colors up after a new cartridge or head'],
+        ['Thermal', 'Feed assembly, special thermal paper', 'Replace the paper, clean the heating element, remove debris', 'The feed assembly pulls the roll past the heating element. **Only one side of thermal paper reacts to heat**, and a fingernail scratch leaves a dark mark on that side. Label glue builds up as debris. Clean with the power off and the head cool'],
+        ['Impact', 'Multipart paper', 'Replace the ribbon, the printhead and the paper', 'Pins strike a ribbon hard enough to mark every copy of a multipart form. The printhead gets hot'],
+      ] } },
+      { p: 'Lesson 4.5 gave the fix order for a stuck queue, and what smears and faded pages point at. This is the exam’s whole list. Hardware repairs still go to Desktop Support or the print vendor. Your job is to name the symptom the exam’s way and take the right first move.' },
+      { h5: 'Printer symptoms' },
+      { table: { caption: 'On the Page', head: ['Symptom', 'Likely cause', 'Tier 1 first move'], rows: [
+        ['Lines down the printed pages', 'Laser: a scratched or dirty drum. Inkjet: a blocked nozzle. On copies only: a mark on the feeder’s scan glass', 'Run the cleaning page or head cleaning. Compare a print with a copy'],
+        ['Faded prints', 'Low toner or ink, or a draft or toner-saving setting', 'Read the supplies page. Check the Quality setting'],
+        ['Speckling on printed pages', 'Loose toner inside, or a leaking cartridge', 'Run the cleaning page. Replace the cartridge if a KB article says so'],
+        ['Double/echo images on the print', 'A faint repeat of the image further down the page: the drum or the fuser is worn', 'Read the maintenance kit’s count on the supplies page. Route to the vendor'],
+        ['Garbled print', 'The wrong driver, or a damaged job', 'Cancel the job and check the driver (Lesson 4.5)'],
+      ] } },
+      { table: { caption: 'Paper Path', head: ['Symptom', 'Likely cause', 'Tier 1 first move'], rows: [
+        ['Paper jams', 'Worn rollers, damp or wrong paper, an overfilled tray', 'Open the doors the panel shows. Pull the sheet the way paper travels, with both hands, and leave no torn piece behind'],
+        ['Paper not feeding', 'A worn pickup roller, an empty or badly seated tray, guides set too tight', 'Reseat the tray and reset the guides'],
+        ['Multipage misfeed', 'Several sheets pulled at once: damp or stuck paper, or a worn separation pad', 'Fan the stack and reload. Use fresh paper'],
+        ['Grinding noise', 'Worn gears, or something caught inside', 'Stop printing. Escalate'],
+        ['Tray not recognized', 'The tray is not pushed fully in, or its guides don’t match the size set', 'Reseat it. Match the guides and the size setting'],
+      ] } },
+      { table: { caption: 'Queue and Connection', head: ['Symptom', 'Likely cause', 'Tier 1 first move'], rows: [
+        ['Multiple prints pending in queue', 'The first job is stuck, or the printer is offline or paused', 'The fix order from Lesson 4.5'],
+        ['Frozen print queue', 'The Print Spooler is stuck', 'Stop the spooler, clear the job, start the spooler'],
+        ['Connectivity issues', 'A cable, the Wi-Fi, or a changed address', '`Test-NetConnection` to the printer on port 9100'],
+      ] } },
+      { table: { caption: 'Finishing and Layout', head: ['Symptom', 'Likely cause', 'Tier 1 first move'], rows: [
+        ['Staple jams', 'Too many sheets or thick paper, or a misloaded staple cartridge', 'Clear it as the panel shows. Stay under the sheet limit'],
+        ['Hole punch', 'A full waste box, or holes on the wrong edge', 'Empty the box. Check the paper size and orientation settings'],
+        ['Incorrect page orientation', 'Portrait and landscape mixed up in the app or the driver, or paper loaded the other way round', 'Fix the setting, then the tray'],
+      ] } },
+      { note: { title: 'On the Exam', text: '“finishing issues” means the stapler and the hole punch. A faint repeated image is “double/echo images”; technicians often say “ghosting”.' } },
     ],
-    comingUp: 'Take the three Knowledge Checks. Then, in Lab 4.11, fix a stuck queue and an offline printer, and add a printer by its address.',
+    comingUp: 'Take the five checks. Then, in Lab 4.20, fix a stuck queue and an offline printer, and add a printer by its address.',
   },
 ];
 
@@ -326,9 +663,9 @@ const ITS02_CARD_SORT = {
   ],
 };
 
-/* Steps 4.6, 4.7 and 4.8: three Knowledge Checks, each a screen of its own
- * (drawn by the engine; its h1 adds the step number). Each passes at 70% and
- * saves to its own completed and completed-at fields. The student answers every
+/* Steps 4.13 to 4.17: two Knowledge Checks and three A+ Checks, each a screen
+ * of its own (drawn by the engine; its h1 adds the step number). Each passes at
+ * 70% and saves to its own completed and completed-at fields. The student answers every
  * question with no feedback, submits, then sees every result at once: a right
  * answer shows its why line, a wrong answer its ifWrong line, which never names
  * or hints at the right answer. ifWrong has null on the right answer. The
@@ -395,9 +732,117 @@ const ITS02_CHECKS = {
         ifWrong: ['Nothing points at the hardware.', null, 'A reset wipes everything before anyone knows the cause.', 'Wi-Fi isn’t the cause, and the user needs it.'] },
     ],
   },
-  // Seven questions in the style of the A+ Core 1 exam, on Lessons 4.1 to 4.5.
+  // Lessons 4.7 and 4.8, plus two VM and cloud questions (Lesson 4.6).
+  aplusSetup: {
+    title: 'A+ Check: Operating System Setup and Safety',
+    questions: [
+      { q: 'Sixty new PCs in a training room each start from their network card and pull an installer from a deployment server. Which boot method is in use?',
+        choices: ['USB', 'Network', 'Internal hard drive (partition)', 'Multiboot'], answer: 1,
+        why: 'Each PC fetches the installer over the wire.',
+        ifWrong: ['Nobody is plugging a drive into each PC.', null, 'That starts from the PC’s own drive.', 'That is two systems on one PC.'] },
+      { q: 'A company wants every new PC to get the same ready-made copy of Windows, with its apps and settings already in it. Which type of installation is that?',
+        choices: ['Image deployment', 'Repair installation', 'Multiboot', 'Upgrade'], answer: 0,
+        why: 'One prepared copy goes onto every PC.',
+        ifWrong: [null, 'That fixes one damaged PC.', 'That adds a second system to one PC.', 'That moves one PC to a newer version.'] },
+      { q: 'A laptop’s Windows is damaged and no install media is at hand. The technician reinstalls from tools kept in a hidden section of the laptop’s own drive. What is that section?',
+        choices: ['The EFI System partition', 'A mapped network drive', 'A snapshot', 'The recovery partition'], answer: 3,
+        why: 'It holds the tools to repair or reinstall.',
+        ifWrong: ['The firmware starts Windows from it. It holds no installer.', 'That is a folder on a server.', 'That belongs to a VM.', null] },
+      { q: 'A new PC uses UEFI firmware and a 3 TB drive that Windows must start from. Which partition style does the drive need?',
+        choices: ['MBR', 'NTFS', 'GPT', 'exFAT'], answer: 2,
+        why: 'It works with UEFI and with large drives.',
+        ifWrong: ['It cannot use more than 2 TB.', 'That is a file system, not a partition style.', null, 'That is a file system for flash drives.'] },
+      { q: 'Before an upgrade, a technician confirms that the warehouse’s label printer has a driver for the new Windows version. Which upgrade consideration is that?',
+        choices: ['Application and driver support', 'Backup files and user preferences', 'Hardware compatibility', 'Product life cycle'], answer: 0,
+        why: 'Each device’s driver must work on the new version.',
+        ifWrong: [null, 'That is about the user’s data.', 'That is about the PC meeting the requirements.', 'That is how long a version gets fixes.'] },
+      { q: 'Which tool keeps a technician and the PC at the same electrical charge while parts are handled?',
+        choices: ['An antistatic bag', 'A cable tie', 'An ESD strap', 'Safety goggles'], answer: 2,
+        why: 'Its cord joins the technician to the case.',
+        ifWrong: ['That protects a part while it is stored or carried.', 'That tidies cables.', null, 'Those protect eyes.'] },
+      { q: 'An electrician joins a new server rack’s metal frame to the building’s ground. What does that protect against?',
+        choices: ['A fault’s electricity reaching a person', 'Dust in the servers', 'Slow network speeds', 'Paper jams'], answer: 0,
+        why: 'Ground gives it a safe path.',
+        ifWrong: [null, 'Grounding does not filter air.', 'Grounding is not a network setting.', 'Racks hold no paper.'] },
+      { q: 'A technician will blow years of dust out of a desktop PC. What should be worn?',
+        choices: ['An ESD strap only', 'Nothing: dust is harmless', 'Rubber gloves only', 'Safety goggles and an air filter mask'], answer: 3,
+        why: 'They keep dust out of the eyes and lungs.',
+        ifWrong: ['That protects the parts, not the technician’s eyes and lungs.', 'Dust gets into eyes and lungs.', 'Gloves do not protect eyes or lungs.', null] },
+      { q: 'Network cables lie across a walkway to reach a temporary desk. Which safety practice fixes this?',
+        choices: ['Equipment grounding', 'Cable management', 'Lifting technique', 'An ESD mat'], answer: 1,
+        why: 'Cables are routed and tied away from where people walk.',
+        ifWrong: ['That is about electrical faults.', null, 'Nothing is being lifted.', 'That is for parts on a bench.'] },
+      { q: 'A company’s 15-year-old order system needs an operating system that is no longer sold. It runs inside a VM on a new server. Which purpose of a VM is this?',
+        choices: ['Sandbox', 'Test development', 'Containers', 'Legacy software/OS'], answer: 3,
+        why: 'The old system keeps running on new hardware.',
+        ifWrong: ['That is for risky files.', 'That is for trying software before users get it.', 'Those package one app and share the host’s system.', null] },
+      { q: 'Thousands of companies use one copy of a cloud mail service, and each sees only its own mailboxes. What is that called?',
+        choices: ['Elasticity', 'Multitenancy', 'Egress', 'Dedicated resources'], answer: 1,
+        why: 'Many customers share one service, each with its own data.',
+        ifWrong: ['That is capacity changing with demand.', null, 'That is data leaving the cloud.', 'That is hardware for one customer only.'] },
+      { q: 'A start-up picks the cheaper cloud servers, which run on hardware that other customers use too. What has it chosen?',
+        choices: ['Shared resources', 'Dedicated resources', 'File synchronization', 'Availability'], answer: 0,
+        why: 'Many customers use the same pool of hardware.',
+        ifWrong: [null, 'Those are set aside for one customer and cost more.', 'That keeps files the same across devices.', 'That is staying up when a part fails.'] },
+    ],
+  },
+  // Lessons 4.9 to 4.12.
+  aplusHardware: {
+    title: 'A+ Check: Hardware and Printers',
+    questions: [
+      { q: 'An older laptop has a small SSD card that runs at SATA speed and does not fit an M.2 slot. Which form factor is it?',
+        choices: ['M.2', '3.5-inch', 'mSATA', 'SODIMM'], answer: 2,
+        why: 'The older small SSD card, replaced by M.2.',
+        ifWrong: ['The card does not fit that slot.', 'That is a desktop hard drive size.', null, 'That is laptop memory, not storage.'] },
+      { q: 'A library’s public PCs must never start from a visitor’s USB drive. Which firmware setting does that?',
+        choices: ['USB permissions', 'Fan considerations', 'Temperature monitoring', 'Virtualization support'], answer: 0,
+        why: 'It can block starting from USB.',
+        ifWrong: [null, 'Those set fan speeds.', 'That watches heat.', 'That switches on the processor’s VM feature.'] },
+      { q: 'On a train with no Wi-Fi, a sales rep runs a USB cable from her phone to her laptop. The laptop gets online through the phone’s data plan. Which connection method is this?',
+        choices: ['Lightning', 'NFC', 'Bluetooth pairing', 'Tethering'], answer: 3,
+        why: 'The phone shares its cellular data with the laptop.',
+        ifWrong: ['That is a plug on older iPhones, not a way to share data.', 'That moves a tiny amount of data at a tap.', 'Nothing was paired. A cable joins the two.', null] },
+      { q: 'A hot, fast processor is cooled by a pump, a block on the chip and a radiator with fans. Which cooling method is this?',
+        choices: ['A passive heat sink', 'Liquid', 'Thermal pads only', 'Case fans only'], answer: 1,
+        why: 'A pump moves liquid from the chip to a radiator.',
+        ifWrong: ['That has fins and no moving parts.', null, 'Those fill gaps. They move no heat away by themselves.', 'Those move air through the case.'] },
+      { q: 'The parts in a graphics workstation add up to 520 watts. Which power supply is the best choice?',
+        choices: ['A 520 W supply', 'A 500 W supply with the highest efficiency label', 'A 750 W supply', 'A 450 W modular supply'], answer: 2,
+        why: 'It covers the parts with room to spare.',
+        ifWrong: ['That leaves no room to spare.', 'Efficiency does not add watts.', null, 'Detachable cables do not add watts.'] },
+      { q: 'What does a PC’s power supply do with the electricity from the wall?',
+        choices: ['Turns AC into DC at 3.3, 5 and 12 volts', 'Turns DC into AC at 110 volts', 'Stores it like a battery', 'Raises it to 240 volts'], answer: 0,
+        why: 'Those are the voltages the parts use.',
+        ifWrong: [null, 'Wall power is already AC.', 'A power supply is not a battery. It can’t run the PC with the cord out.', 'Parts need far lower voltages.'] },
+      { q: 'An older laptop takes memory modules with 204 pins that run at 1.5 volts. Which generation is that?',
+        choices: ['DDR5', 'DDR4', 'mSATA', 'DDR3'], answer: 3,
+        why: 'Its laptop module has 204 pins and runs at 1.5 volts.',
+        ifWrong: ['Its laptop module has 262 pins.', 'Its laptop module has 260 pins.', 'That is a storage card, not memory.', null] },
+      { q: 'Two laptops both show 1920 × 1080. One has a 13-inch screen and the other a 17-inch screen. Which statement is true?',
+        choices: ['The 17-inch screen has the higher pixel density', 'The 13-inch screen has the higher pixel density', 'Both have the same pixel density', 'The 17-inch screen needs an inverter'], answer: 1,
+        why: 'The same pixels are packed into less space.',
+        ifWrong: ['The same pixels are spread over more space.', null, 'Density depends on screen size too.', 'Screen size does not decide that.'] },
+      { q: 'A phone left on a car’s dashboard in summer shows a temperature warning and turns itself off. What is the first move?',
+        choices: ['Put it in a freezer', 'Plug it in to charge', 'Factory reset it', 'Move it out of the heat and let it cool'], answer: 3,
+        why: 'Then see whether the warning returns.',
+        ifWrong: ['Fast cooling can damage it.', 'Charging adds heat.', 'Nothing points at its software.', null] },
+      { q: 'One printer is plugged into the receptionist’s PC by USB and shared with five coworkers. When her PC is off, nobody can print. What is this setup?',
+        choices: ['A printer share', 'A print server', 'Scan to SMB', 'Badging'], answer: 0,
+        why: 'It works only while the sharing PC is on.',
+        ifWrong: [null, 'A server would keep the queue up when her PC is off.', 'That saves scans to a shared folder.', 'That is signing in at a device with an ID badge.'] },
+      { q: 'A laser printer’s maintenance kit has just been fitted. What is done next?',
+        choices: ['Replace the ribbon', 'Clean the heating element with a cleaning pen', 'Calibrate the printer', 'Run a nozzle check'], answer: 2,
+        why: 'It is calibrated after a kit is fitted.',
+        ifWrong: ['Laser printers have no ribbon.', 'That is thermal printer care.', null, 'That is inkjet care.'] },
+      { q: 'A copier’s finisher punches its holes along the wrong edge of every page. What do you check first?',
+        choices: ['The toner level', 'The Print Spooler', 'The fuser', 'The paper size and orientation settings'], answer: 3,
+        why: 'The punch follows how the page is set up.',
+        ifWrong: ['Toner does not move the holes.', 'The queue does not decide where holes go.', 'That melts toner onto the page.', null] },
+    ],
+  },
+  // Twelve questions in the style of the A+ Core 1 exam, on Lessons 4.1 to 4.5.
   aplus: {
-    title: 'Knowledge Check: A+',
+    title: 'A+ Check: Core 1 Review',
     questions: [
       { q: 'A company wants to run many servers directly on bare-metal hardware with the best performance. Which should it use?',
         choices: ['Type 2 hypervisor', 'Type 1 hypervisor', 'Container runtime', 'Emulator'], answer: 1,
@@ -427,6 +872,26 @@ const ITS02_CHECKS = {
         choices: ['Failed GPU', 'Failed backlight', 'Dead pixels', 'Wrong resolution'], answer: 1,
         why: 'The picture is still being drawn but the light behind it has failed: the backlight (Lesson 4.3).',
         ifWrong: ['A failed graphics chip gives no picture or a scrambled one.', null, 'Dead pixels are single dots that stay dark or lit.', 'The wrong resolution makes the picture blurry or the wrong size, not dim.'] },
+      { q: 'Before Windows loads, a technician wants to see how hot a PC’s processor is and how fast its fans are turning. Where does she look?',
+        choices: ['Device Manager', 'Task Scheduler', 'The firmware settings', 'Printer properties'], answer: 2,
+        why: 'Temperature monitoring and the fan settings are there.',
+        ifWrong: ['That opens only after Windows has loaded.', 'That runs jobs on a timetable.', null, 'Those belong to a printer.'] },
+      { q: 'A database server needs two processors on one board. Which kind of board is that?',
+        choices: ['Mini-ITX', 'Single-core', 'eSATA', 'Multisocket'], answer: 3,
+        why: 'It has two or more processor sockets.',
+        ifWrong: ['That is a small board with one socket.', 'That describes a processor, not a board.', 'That is a drive connection.', null] },
+      { q: 'A power supply’s label reads “80 PLUS Gold”. What does that tell you?',
+        choices: ['It turns more wall power into usable power than a basic supply', 'Its connectors are gold-plated', 'It holds two supplies in one case', 'It works only on 240 volts'], answer: 0,
+        why: 'Less is lost as heat.',
+        ifWrong: [null, 'The label is about efficiency.', 'That is a redundant power supply.', 'The label says nothing about input voltage.'] },
+      { q: 'An illustrator wants to draw fine, pressure-sensitive lines straight onto her tablet’s screen. Which accessory does she need?',
+        choices: ['A port replicator', 'An active stylus', 'A webcam', 'Speakers'], answer: 1,
+        why: 'It has a battery and pairs with the tablet.',
+        ifWrong: ['That adds ports to a laptop.', null, 'That captures video.', 'Those play sound.'] },
+      { q: 'Which connection lets an NVMe drive run several times faster than a SATA drive?',
+        choices: ['eSATA', 'A serial interface', 'PCIe', 'SAS'], answer: 2,
+        why: 'NVMe drives use it.',
+        ifWrong: ['That is SATA for outside drives, at SATA speed.', 'That is an old, slow connection.', null, 'That is the server drive connection, not what NVMe uses.'] },
     ],
   },
 };
@@ -441,33 +906,41 @@ const ITS02_LAB24_KEY = 'lab-its-02-print-spooler';
 // submitted), its name, prompt, and the Resubmit label used when faculty
 // return it.
 const ITS02_EVIDENCE_LABS = {
-  [ITS02_LAB21_KEY]: { fields: ['evDesktop', 'evVmSettings'], label: 'Lab 4.9', pendingText: 'Finish Lab 4.9 in the simulator to complete this lab.', resubmitLabel: 'Resubmit Lab 4.9' },
-  [ITS02_LAB22_KEY]: { fields: ['evSnapshot', 'evPing1', 'evPing2'], label: 'Lab 4.10', pendingText: 'Finish Lab 4.10 in the simulator to complete this lab.', resubmitLabel: 'Resubmit Lab 4.10' },
+  [ITS02_LAB21_KEY]: { fields: ['evDesktop', 'evVmSettings'], label: 'Lab 4.18', pendingText: 'Finish Lab 4.18 in the simulator to complete this lab.', resubmitLabel: 'Resubmit Lab 4.18' },
+  [ITS02_LAB22_KEY]: { fields: ['evSnapshot', 'evPing1', 'evPing2'], label: 'Lab 4.19', pendingText: 'Finish Lab 4.19 in the simulator to complete this lab.', resubmitLabel: 'Resubmit Lab 4.19' },
 };
 const ITS02_EVIDENCE_FIELD_BY_INPUT = {
   'its02-ev-desktop': 'evDesktop', 'its02-ev-vmsettings': 'evVmSettings',
   'its02-ev-snapshot': 'evSnapshot', 'its02-ev-ping1': 'evPing1', 'its02-ev-ping2': 'evPing2',
 };
-// Students see the labs as Labs 4.9 to 4.12 (their step numbers on Module Home;
-// the keys and the section ids its02-lab-2-1 to 2-4 are older). Each coached lab runs its own coach in the simulator, and Lab 4.12 is the
+// Students see the labs as Labs 4.18 to 4.21 (their step numbers on Module Home;
+// the keys and the section ids its02-lab-2-1 to 2-4 are older). Each coached lab runs its own coach in the simulator, and Lab 4.21 is the
 // practice set ?practice=its-02. The VM labs are checked, not graded.
 const ITS02_COACH_LABS = {
-  'hd-m02-vm': { labKey: ITS02_LAB21_KEY, label: 'Lab 4.9', start: 'Start Lab 4.9 in the simulator', section: 'its02-lab-2-1' },
-  'hd-m02-server': { labKey: ITS02_LAB22_KEY, label: 'Lab 4.10', start: 'Start Lab 4.10 in the simulator', section: 'its02-lab-2-2' },
-  'hd-m02': { labKey: ITS02_LAB23_KEY, label: 'Lab 4.11', start: 'Start Lab 4.11 walkthrough', section: 'its02-lab-2-3' },
+  'hd-m02-vm': { labKey: ITS02_LAB21_KEY, label: 'Lab 4.18', start: 'Start Lab 4.18 in the simulator', section: 'its02-lab-2-1' },
+  'hd-m02-server': { labKey: ITS02_LAB22_KEY, label: 'Lab 4.19', start: 'Start Lab 4.19 in the simulator', section: 'its02-lab-2-2' },
+  'hd-m02': { labKey: ITS02_LAB23_KEY, label: 'Lab 4.20', start: 'Start Lab 4.20 walkthrough', section: 'its02-lab-2-3' },
 };
-const ITS02_COACH_INCOMPLETE = 'Your lab wasn’t saved: it isn’t finished yet. Your work is still in the simulator. Finish every step there, then press Finish again.';
+const ITS02_COACH_INCOMPLETE = 'Your lab wasn’t saved: it isn’t finished yet. Your work is still in the simulator. Finish every step there, then press Finish again. If a step is missing there, close that tab and open the lab from this page.';
 // The student's practice VMs, saved beside this page's own state (ui/helpdesk.js VM screen).
 const ITS02_VM_STATE_ID = 'its02-vm-state-v1';
-const ITS02_PRACTICE_TICKETS = ['HD-2169', 'HD-2170', 'HD-2171', 'HD-2172'];
+// Tickets 4-A to 4-J. 4-C and 4-D got new causes (2026-12-27), so result.parts
+// names them -v2 (Module 12's gate reads it).
+const ITS02_OLD_PRACTICE_TICKETS = ['HD-2169', 'HD-2170', 'HD-2171', 'HD-2172'];
+const ITS02_PRACTICE_TICKETS = [...ITS02_OLD_PRACTICE_TICKETS, 'HD-2301', 'HD-2302', 'HD-2303', 'HD-2304', 'HD-2305', 'HD-2306'];
+const ITS02_PRACTICE_PARTS = ITS02_PRACTICE_TICKETS.map((id) => (id === 'HD-2171' || id === 'HD-2172' ? `${id}-v2` : id));
+// The simulator's Windows Setup, upgrade, Parts B to D and new tickets open
+// only for links with parts=2 (ui/helpdesk.js HD_PARTS).
+const its02PartsHref = (href) => href.replace('#', '&parts=2#');
 const ITS02_WALKTHROUGH_LAB_KEYS = [ITS02_LAB23_KEY];
 // Module 4's Prove It (?prove=its-02). It gates Module 4's completion.
 const ITS02_PROVE_KEY = 'lab-its-02-prove-it';
 const ITS02_WALKTHROUGH_START = ITS02_COACH_LABS['hd-m02'].start;
 
 // Saved to the account with the labs' state: the earlier evidence files'
-// names, whether a coach was started, and when the card sort and the three
-// Knowledge Checks were passed. Never answers or a score.
+// names, whether a coach was started, and when the card sort and the five
+// checks were passed. The two newest A+ Checks also save the picks for their
+// review screen. Never a score.
 const ITS02_DEFAULT_STATE = {
   evDesktop: null, evVmSettings: null,
   evSnapshot: null, evPing1: null, evPing2: null,
@@ -476,6 +949,8 @@ const ITS02_DEFAULT_STATE = {
   buildCheckCompleted: false, buildCheckCompletedAt: null,
   aplusCheckCompleted: false, aplusCheckCompletedAt: null,
   hardwareCheckCompleted: false, hardwareCheckCompletedAt: null,
+  aplusSetupCheckCompleted: false, aplusSetupCheckCompletedAt: null, aplusSetupCheckPicks: null,
+  aplusHardwareCheckCompleted: false, aplusHardwareCheckCompletedAt: null, aplusHardwareCheckPicks: null,
 };
 
 let its02State = null;
@@ -885,13 +1360,13 @@ function its02SortRetry() {
   its02Learn.draw('sort-status');
 }
 
-/* ---------- Labs 4.9 to 4.11: a coach in the simulator ---------- */
+/* ---------- Labs 4.18 to 4.20: a coach in the simulator ---------- */
 
 // The coach's Start button, its notice and the lab's status line.
 function its02CoachLaunch(coachId) {
   const lab = ITS02_COACH_LABS[coachId];
   const button = itsWalkthroughButton(its02User, [lab.labKey]);
-  return `<a class="itsw-evidence-button" data-its02-console-launch="${esc(coachId)}" href="${esc(itsCoachLaunchHref(coachId, its02User))}" target="_blank" rel="opener">
+  return `<a class="itsw-evidence-button" data-its02-console-launch="${esc(coachId)}" href="${esc(its02PartsHref(itsCoachLaunchHref(coachId, its02User)))}" target="_blank" rel="opener">
       <i class="${button.icon}" aria-hidden="true"></i> ${{ redo: 'Redo the walkthrough', review: 'Review the walkthrough', start: esc(lab.start) }[button.mode]}
     </a>
     ${itsWalkthroughNoticeHtml(its02User, coachId, [lab.labKey], lab.start, ITS02_COACH_INCOMPLETE)}`;
@@ -911,8 +1386,8 @@ function its02OlderEvidence(labKey, tiles) {
 
 function its02Lab21() {
   return `<section class="its01-section its01-lab-section" id="its02-lab-2-1" aria-labelledby="its02-lab-2-1-title">
-    <div class="its01-section-heading"><span>1</span><div><p class="its01-kicker">Practice It · coached</p><h2 id="its02-lab-2-1-title">Lab 4.9 · Guided Lab: build a Windows client VM (checked, not graded)</h2></div></div>
-    <p class="its01-instruction">In the simulator, build a Windows 11 client VM on a simulated host: 4 GB of memory, 2 CPU cores, a 64 GB dynamically allocated disk, and NAT networking, then start it. The VM is simulated: nothing is installed on your computer, and it isn’t a real Windows installation. Your VMs are saved to your account.</p>
+    <div class="its01-section-heading"><span>1</span><div><p class="its01-kicker">Practice It · coached</p><h2 id="its02-lab-2-1-title">Lab 4.18 · Guided Lab: build a Windows client VM (checked, not graded)</h2></div></div>
+    <p class="its01-instruction">In the simulator, build a Windows 11 client VM on a simulated host: 4 GB of memory, 2 CPU cores, a 64 GB dynamically allocated disk, and NAT networking. Then work through Windows Setup and read the version and updates. The VM is simulated: nothing is installed on your computer, and it isn’t a real Windows installation. Your VMs are saved to your account.</p>
     ${its02CoachLaunch('hd-m02-vm')}
     ${itsLabSubmitted(its02User, ITS02_LAB21_KEY) ? '' : its02OlderEvidence(ITS02_LAB21_KEY, `<div class="its02-evidence-grid" id="its02-lab21-grid">
       ${itswEvidenceTile({ id: 'its02-ev-desktop', user: its02User, field: 'evDesktop', hint: 'A screenshot of the completed Windows desktop.', file: its02State.evDesktop })}
@@ -925,8 +1400,8 @@ function its02Lab21() {
 
 function its02Lab22() {
   return `<section class="its01-section its01-lab-section" id="its02-lab-2-2" aria-labelledby="its02-lab-2-2-title">
-    <div class="its01-section-heading"><span>2</span><div><p class="its01-kicker">Practice It · coached</p><h2 id="its02-lab-2-2-title">Lab 4.10 · Guided Lab: snapshot, server and a virtual desktop (checked, not graded)</h2></div></div>
-    <p class="its01-instruction">In the simulator, snapshot the client VM you built in Lab 4.9, undo a change with it, build a Windows Server VM, put both on an Internal network, and ping both ways. Then help a user whose virtual desktop is stuck.</p>
+    <div class="its01-section-heading"><span>2</span><div><p class="its01-kicker">Practice It · coached</p><h2 id="its02-lab-2-2-title">Lab 4.19 · Guided Lab: snapshot, server and a virtual desktop (checked, not graded)</h2></div></div>
+    <p class="its01-instruction">In the simulator, snapshot the client VM you built in Lab 4.18, undo a change with it, install a feature update and run a repair installation. Then build a Windows Server VM, put both on an Internal network, ping both ways, and help a user whose virtual desktop is stuck.</p>
     ${its02CoachLaunch('hd-m02-server')}
     ${itsLabSubmitted(its02User, ITS02_LAB22_KEY) ? '' : its02OlderEvidence(ITS02_LAB22_KEY, `<div class="its02-evidence-grid its02-evidence-grid-3" id="its02-lab22-grid">
       ${itswEvidenceTile({ id: 'its02-ev-snapshot', user: its02User, field: 'evSnapshot', hint: 'A screenshot of the snapshot list showing "Clean Install."', file: its02State.evSnapshot })}
@@ -1003,22 +1478,22 @@ function its02ResubmitLab(labKey) {
   });
 }
 
-/* ---------- Lab 4.11 (coach hd-m02) and Lab 4.12 (practice tickets) ---------- */
+/* ---------- Lab 4.20 (coach hd-m02) and Lab 4.21 (practice tickets) ---------- */
 
 function its02Lab34() {
   return `<section class="its01-section its01-lab-section" id="its02-lab-2-3" aria-labelledby="its02-lab-2-3-title">
     <div class="its01-section-heading"><span>3</span><div><p class="its01-kicker">Practice It · coached</p><h2 id="its02-lab-2-3-title">${esc(itsLabTitle(ITS02_LAB23_KEY))}</h2></div></div>
-    <p class="its01-instruction">Work one printer ticket end to end in the IT Service Desk simulator: check the queue, clear a stuck job in the right order, put the printer back online, and test it. Then add a label printer by its address, fix a webcam with a driver rollback, and set up two monitors on a dock. A coach spotlights each step for you. Practice: not graded. Feedback only, no score.</p>
+    <p class="its01-instruction">Work one printer ticket end to end in the IT Service Desk simulator: check the queue, clear a stuck job in the right order, put the printer back online, and test it. Then add a label printer by its address, fix a webcam with a driver rollback, and set up two monitors on a dock. Part B is a desk visit for a cracked monitor. Parts C and D are hands-on work at the Training Bench. A coach spotlights each step for you. Practice: not graded. Feedback only, no score.</p>
     ${its02CoachLaunch('hd-m02')}
-    ${itsLabStatusHtml(its02User, ITS02_LAB23_KEY, { label: 'Lab 4.11', prefix: 'its01', pendingText: 'Complete the guided walkthrough in the simulator to finish this lab.' })}
+    ${itsLabStatusHtml(its02User, ITS02_LAB23_KEY, { label: 'Lab 4.20', prefix: 'its01', pendingText: 'Complete the guided walkthrough in the simulator to finish this lab.' })}
     ${itsRedoNoticeHtml(its02User, [{ key: ITS02_LAB23_KEY, action: 'Run the walkthrough again to resubmit this lab.' }])}
   </section>
   <section class="its01-section its01-lab-section" id="its02-lab-2-4" aria-labelledby="its02-lab-2-4-title">
     <div class="its01-section-heading"><span>4</span><div><p class="its01-kicker">Practice It · on your own</p><h2 id="its02-lab-2-4-title">${esc(itsLabTitle(ITS02_LAB24_KEY))}</h2></div></div>
-    <p class="its01-instruction">Work four tickets on your own: dead monitors on a dock, a laptop battery that may be swelling, a badge printer with a guest waiting, and a virtual desktop stuck on a black screen. Set each ticket’s fields, search the knowledge base, and press Check my work on a ticket for feedback.</p>
-    <p class="its01-instruction">Practice: not graded. Your answers aren’t sent. Finish all four tickets; the simulator then tells this page, and your account records that you completed Lab 4.12.</p>
+    <p class="its01-instruction">Work ten tickets on your own: docks, a swollen battery, printers and copiers, a virtual desktop, a tablet pen and an upgrade question. Set each ticket’s fields, search the knowledge base, and press Check my work on a ticket for feedback.</p>
+    <p class="its01-instruction">Practice: not graded. Your answers aren’t sent. Finish all ten tickets; the simulator then tells this page, and your account records that you completed Lab 4.21.</p>
     <a class="itsw-evidence-button" data-its02-practice-launch href="${esc(its02PracticeHref(its02User))}" target="_blank" rel="opener"><i class="ri-play-list-line" aria-hidden="true"></i> Open the practice tickets</a>
-    ${itsLabStatusHtml(its02User, ITS02_LAB24_KEY, { label: 'Lab 4.12', prefix: 'its01', pendingText: 'Finish all four tickets in the simulator to complete this lab.' })}
+    ${itsLabStatusHtml(its02User, ITS02_LAB24_KEY, { label: 'Lab 4.21', prefix: 'its01', pendingText: 'Finish all ten tickets in the simulator to complete this lab.' })}
   </section>`;
 }
 
@@ -1030,13 +1505,15 @@ function its02ProveChanged() {
 // the anonymous student id, never the email.
 function its02PracticeHref(user) {
   const student = typeof LabRuntime !== 'undefined' ? LabRuntime.anonymousStudentId(user) : '';
-  return `${SIM_ORIGIN}?practice=its-02&student=${encodeURIComponent(student)}#/helpdesk/tickets`;
+  // done=: a student who already has the completion keeps 4-C and 4-D as worked.
+  const done = itsLabSubmitted(user, ITS02_LAB24_KEY) ? `&done=${ITS02_OLD_PRACTICE_TICKETS.join(',')}` : '';
+  return its02PartsHref(`${SIM_ORIGIN}?practice=its-02&student=${encodeURIComponent(student)}${done}#/helpdesk/tickets`);
 }
 
 /* Module Home's rows, in order (the engine draws the header card, path,
- * progress card and step groups). Students see five lessons, 4.1 to 4.5: the
- * filed lesson its-02-lesson-03 holds Readings 2 and 2b, shown as 4.3 and 4.4.
- * Then three Knowledge Checks, then the labs numbered on from the last check:
+ * progress card and step groups). Students see twelve lessons, 4.1 to 4.12:
+ * the filed lesson its-02-lesson-03 holds six readings (2, 2b and 6 to 9).
+ * Then five checks, then the labs numbered on from the last check:
  * their number here is the number students see in each lab's title. No row
  * shows minutes (no "about"): the filed minutes stay in the lessons and
  * portal/data.js. */
@@ -1046,14 +1523,23 @@ const ITS02_STEPS = [
   { num: '4.3', section: 'learn', icon: 'ri-hard-drive-2-line', reading: 2, target: 'its02-reading-2', short: 'Docks and Peripherals', title: 'Docks, Monitors, Peripherals, and Battery Safety' },
   { num: '4.4', section: 'learn', icon: 'ri-computer-line', reading: '2b', target: 'its02-reading-2b', short: 'Inside the Computer', title: 'Inside the Computer: Parts a Tier 1 Technician Names and Checks' },
   { num: '4.5', section: 'learn', icon: 'ri-printer-line', reading: 3, target: 'its02-reading-3', short: 'Printers', title: 'Printers: Deploy, Queue, Offline, in the Right Order' },
-  { num: '4.6', section: 'learn', icon: 'ri-question-line', check: 'build', target: 'its02-check-build', short: 'Knowledge Check', title: 'Knowledge Check: Virtual Machines' },
-  { num: '4.7', section: 'learn', icon: 'ri-question-line', check: 'hardware', target: 'its02-check-hardware', short: 'Knowledge Check', title: 'Knowledge Check: Hardware' },
-  { num: '4.8', section: 'learn', icon: 'ri-question-line', check: 'aplus', target: 'its02-check-aplus', short: 'A+ Check', title: 'Knowledge Check: A+' },
-  { num: '4.9', section: 'practice', icon: 'ri-tools-line', labKey: ITS02_LAB21_KEY, target: 'its02-lab-2-1', short: 'Build the VM', title: 'Guided Lab: Build a Windows Client VM' },
-  { num: '4.10', section: 'practice', icon: 'ri-tools-line', labKey: ITS02_LAB22_KEY, target: 'its02-lab-2-2', short: 'Snapshot and Server', title: 'Guided Lab: Snapshot, Server, and a Virtual Desktop' },
-  { num: '4.11', section: 'practice', icon: 'ri-tools-line', labKey: ITS02_LAB23_KEY, target: 'its02-lab-2-3', short: 'Printers Lab', title: 'Guided Lab: Printers and Peripherals' },
-  { num: '4.12', section: 'practice', icon: 'ri-tools-line', labKey: ITS02_LAB24_KEY, target: 'its02-lab-2-4', short: 'Practice Tickets', title: 'Practice Tickets' },
-  { num: '4.13', section: 'prove', icon: 'ri-award-line', labKey: ITS02_PROVE_KEY, target: 'its02-prove-it', short: 'Assessment Lab', title: 'Assessment Lab' },
+  { num: '4.6', section: 'learn', icon: 'ri-cloud-line', reading: 4, target: 'its02-reading-4', short: 'VMs and Cloud', title: 'Virtual Machines and the Cloud in the Exam’s Words' },
+  { num: '4.7', section: 'learn', icon: 'ri-install-line', reading: 5, target: 'its02-reading-5', short: 'Install and Upgrade', title: 'Installing and Upgrading Windows' },
+  { num: '4.8', section: 'learn', icon: 'ri-shield-check-line', reading: 6, target: 'its02-reading-6', short: 'Safety', title: 'Safety Before You Touch a Part' },
+  { num: '4.9', section: 'learn', icon: 'ri-cpu-line', reading: 7, target: 'its02-reading-7', short: 'Boards and Cooling', title: 'Boards, Processors and Cooling' },
+  { num: '4.10', section: 'learn', icon: 'ri-flashlight-line', reading: 8, target: 'its02-reading-8', short: 'Power and Memory', title: 'Power, Memory and Storage' },
+  { num: '4.11', section: 'learn', icon: 'ri-smartphone-line', reading: 9, target: 'its02-reading-9', short: 'Screens and Mobile', title: 'Screens, Accessories and Mobile Symptoms' },
+  { num: '4.12', section: 'learn', icon: 'ri-printer-line', reading: 10, target: 'its02-reading-10', short: 'Printer Care', title: 'Printers: Setup, Care and Symptoms' },
+  { num: '4.13', section: 'learn', icon: 'ri-question-line', check: 'build', target: 'its02-check-build', short: 'Knowledge Check', title: 'Knowledge Check: Virtual Machines' },
+  { num: '4.14', section: 'learn', icon: 'ri-question-line', check: 'hardware', target: 'its02-check-hardware', short: 'Knowledge Check', title: 'Knowledge Check: Hardware' },
+  { num: '4.15', section: 'learn', icon: 'ri-question-line', check: 'aplus', target: 'its02-check-aplus', short: 'A+ Check', title: 'A+ Check: Core 1 Review' },
+  { num: '4.16', section: 'learn', icon: 'ri-question-line', check: 'aplusSetup', target: 'its02-check-aplus-setup', short: 'A+ Check', title: 'A+ Check: Operating System Setup and Safety' },
+  { num: '4.17', section: 'learn', icon: 'ri-question-line', check: 'aplusHardware', target: 'its02-check-aplus-hardware', short: 'A+ Check', title: 'A+ Check: Hardware and Printers' },
+  { num: '4.18', section: 'practice', icon: 'ri-tools-line', labKey: ITS02_LAB21_KEY, target: 'its02-lab-2-1', short: 'Build the VM', title: 'Guided Lab: Build a Windows Client VM' },
+  { num: '4.19', section: 'practice', icon: 'ri-tools-line', labKey: ITS02_LAB22_KEY, target: 'its02-lab-2-2', short: 'Snapshot and Server', title: 'Guided Lab: Snapshot, Server, and a Virtual Desktop' },
+  { num: '4.20', section: 'practice', icon: 'ri-tools-line', labKey: ITS02_LAB23_KEY, target: 'its02-lab-2-3', short: 'Printers Lab', title: 'Guided Lab: Printers and Peripherals' },
+  { num: '4.21', section: 'practice', icon: 'ri-tools-line', labKey: ITS02_LAB24_KEY, target: 'its02-lab-2-4', short: 'Practice Tickets', title: 'Practice Tickets' },
+  { num: '4.22', section: 'prove', icon: 'ri-award-line', labKey: ITS02_PROVE_KEY, target: 'its02-prove-it', short: 'Assessment Lab', title: 'Assessment Lab' },
 ];
 // The Prove It card's sentences before this page moved to the engine, word for word.
 const ITS02_PROVE_SUMMARY = 'Work a new ticket on your own in the IT Service Desk simulator: no coach, no hints, and no feedback before you submit. Set the ticket fields, check what you need on the user’s computer, fix what you can, decide what happens next, and write a work note and a reply to the user. Plan on about 20 minutes. Your instructor reviews your work.';
@@ -1065,6 +1551,8 @@ function viewItsModuleTwo(user, program) {
     after: () => `${its02Lab21()}
       ${its02Lab22()}
       ${its02Lab34()}
+
+      ${its02Learn.flashcards()}
 
       <section class="its01-section" id="its02-sources" aria-labelledby="its02-sources-title"><div class="its01-section-heading"><span><i class="ri-book-open-line" aria-hidden="true"></i></span><div><p class="its01-kicker">Reference — not a graded step</p><h2 id="its02-sources-title">Sources &amp; Further Reading</h2></div></div>${moduleSourcesBlock(ITS02_SOURCES)}</section>`,
   });
@@ -1125,19 +1613,31 @@ const ITS02_VM_TARGET = { image: 'win11', memoryGb: 4, cores: 2, diskGb: 64, dis
 function its02VmIn(work, name) { return work && work.vm && Array.isArray(work.vm.vms) ? work.vm.vms.find((vm) => vm.name.toLowerCase() === name.toLowerCase()) || null : null; }
 function its02TicketIn(work, id) { return work && Array.isArray(work.tickets) ? work.tickets.find((entry) => entry.id === id) || null : null; }
 const ITS02_LAB_DONE = {
+  // Windows Setup's screens aren't required again for a VM built before them:
+  // the edition, the version, the partition style and About are.
   'hd-m02-vm': (work) => {
     const vm = its02VmIn(work, 'NS-TEST-W11');
-    return Boolean(vm) && vm.installed && Object.keys(ITS02_VM_TARGET).every((key) => vm[key] === ITS02_VM_TARGET[key]);
+    return Boolean(vm) && vm.installed && Object.keys(ITS02_VM_TARGET).every((key) => vm[key] === ITS02_VM_TARGET[key])
+      && vm.edition === 'Enterprise' && Boolean(vm.version) && vm.partitionStyle === 'GPT' && its02Seen(vm, 'about', 'update');
   },
   'hd-m02-server': (work) => {
     const client = its02VmIn(work, 'NS-TEST-W11'); const server = its02VmIn(work, 'NS-TEST-SRV'); const ticket = its02TicketIn(work, 'HD-2173');
     return Boolean(client && server && ticket) && client.snapshots.length > 0 && client.restored > 0 && server.installed && server.image === 'winsrv'
-      && client.pings.some((p) => p.ok && p.to === '10.0.5.10') && server.pings.some((p) => p.ok && p.to === '10.0.5.20') && ticket.status === 'Resolved';
+      && client.pings.some((p) => p.ok && p.to === '10.0.5.10') && server.pings.some((p) => p.ok && p.to === '10.0.5.20') && ticket.status === 'Resolved'
+      && client.version === '24H2' && client.repairInstalled === true && its02Seen(client, 'diskmgmt');
   },
   // The coach checks the printer, camera and dock steps in order before
   // Finish; the saved work keeps no action list, so the page checks the end.
-  'hd-m02': (work) => { const ticket = its02TicketIn(work, 'HD-2134'); return Boolean(ticket) && ticket.status === 'Resolved'; },
+  // Part B is HD-2300; Parts C and D (the Training Bench) have no ticket.
+  'hd-m02': (work) => ['HD-2134', 'HD-2300'].every((id) => { const ticket = its02TicketIn(work, id); return Boolean(ticket) && ticket.status === 'Resolved'; })
+    && ['C', 'D'].every((letter) => itsCleanPartLetters(work.parts).includes(letter)),
 };
+function its02Seen(vm, ...keys) { return keys.every((key) => (vm.seen || []).includes(key)); }
+// result.parts for a coach's finished lab.
+function its02LabParts(coachId, work) {
+  if (coachId === 'hd-m02') return itsPartIds(['HD-2134', 'HD-2300'], work.parts, ['C', 'D']);
+  return coachId === 'hd-m02-vm' ? ['vm-setup'] : ['vm-upgrade'];
+}
 
 async function its02ReceiveCoachCompletion(event) {
   if (!event.data || event.data.type !== 'mnt-coach-complete' || !ITS02_COACH_LABS[event.data.id]) return;
@@ -1161,7 +1661,7 @@ async function its02ReceiveCoachCompletion(event) {
 
   // Submit first: the lab counts as complete only once the portal has its
   // attempt (saved now, or already waiting or approved).
-  const received = await itsSubmitWalkthroughLabs(user, 'its-02', [lab.labKey], work);
+  const received = await itsSubmitWalkthroughLabs(user, 'its-02', [lab.labKey], work, its02LabParts(coachId, work));
   its02User = user;
   if (received) {
     const saved = LabRuntime.load(ITS02_LAB_ID, user, ITS02_DEFAULT_STATE);
@@ -1181,7 +1681,7 @@ async function its02ReceiveCoachCompletion(event) {
   if (section) section.scrollIntoView({ block: 'start' });
 }
 
-// Lab 4.12's completion: the practice set says its four tickets are done
+// Lab 4.21's completion: the practice set says its ten tickets are done
 // (ui/helpdesk.js hdPracticeReport). Saved once, as a lab attempt with no
 // score and no answers, the way Module 3's Lab 3.9 is.
 const ITS02_PRACTICE_LOCK_MS = 15000;
@@ -1201,10 +1701,11 @@ async function its02ReceivePracticeCompletion(event) {
   const wrongStudent = itsCoachStudentMismatch(event, user);
   if (wrongStudent) { reply(false, wrongStudent); return; }
   const tickets = Array.isArray(data.tickets) ? data.tickets : [];
-  if (tickets.length !== ITS02_PRACTICE_TICKETS.length || !ITS02_PRACTICE_TICKETS.every((id) => tickets.includes(id))) { reply(false, 'incomplete'); return; }
+  // Already saved: confirm, whatever the set sends (done= leaves some out).
   if (itsLabSubmitted(user, ITS02_LAB24_KEY)) { reply(true); return; }
+  if (tickets.length !== ITS02_PRACTICE_TICKETS.length || !ITS02_PRACTICE_TICKETS.every((id) => tickets.includes(id))) { reply(false, 'incomplete'); return; }
   if (itsLabSubmitting(user, ITS02_LAB24_KEY)) { reply(false, 'busy'); return; }
-  // The database allows one waiting attempt on Lab 4.12's key (it keeps its
+  // The database allows one waiting attempt on Lab 4.21's key (it keeps its
   // course_module_labs row after the its02 Prove It migration moved the
   // gate); another tab in this browser may be saving right now (the lock).
   const lock = `mnt.practice-save.${user.userId}.${ITS02_LAB24_KEY}`;
@@ -1214,7 +1715,7 @@ async function its02ReceivePracticeCompletion(event) {
   let saved = false;
   try {
     saved = await itsSubmitLabAttempt(user, 'its-02', ITS02_LAB24_KEY, {
-      state: 'complete', result: { source: 'mnt-practice-complete', practiceSet: 'its-02', tickets: ITS02_PRACTICE_TICKETS.slice() },
+      state: 'complete', result: { source: 'mnt-practice-complete', practiceSet: 'its-02', tickets: ITS02_PRACTICE_TICKETS.slice(), parts: ITS02_PRACTICE_PARTS.slice() },
     });
   } finally {
     its02StorageRemove(lock);
@@ -1248,14 +1749,17 @@ const its02Learn = HdeskLearn.register({
   // 1b): this heading starts its reading 1b.
   headingReadings: { '1b': 'Before You Build: Network Modes, Snapshots and Servers' },
   comingUpOnLast: true,
+  flashcards: ITS02_CARDS,
   onPart: its02SortChanged,
   checks: {
     build: { data: ITS02_CHECKS.build, saved: ['buildCheckCompleted', 'buildCheckCompletedAt'], passTenths: ITS02_CHECK_PASS_TENTHS },
     hardware: { data: ITS02_CHECKS.hardware, saved: ['hardwareCheckCompleted', 'hardwareCheckCompletedAt'], passTenths: ITS02_CHECK_PASS_TENTHS },
     aplus: { data: ITS02_CHECKS.aplus, saved: ['aplusCheckCompleted', 'aplusCheckCompletedAt'], passTenths: ITS02_CHECK_PASS_TENTHS },
+    aplusSetup: { data: ITS02_CHECKS.aplusSetup, saved: ['aplusSetupCheckCompleted', 'aplusSetupCheckCompletedAt', 'aplusSetupCheckPicks'], passTenths: ITS02_CHECK_PASS_TENTHS },
+    aplusHardware: { data: ITS02_CHECKS.aplusHardware, saved: ['aplusHardwareCheckCompleted', 'aplusHardwareCheckCompletedAt', 'aplusHardwareCheckPicks'], passTenths: ITS02_CHECK_PASS_TENTHS },
   },
   // The engine locks the Prove It until every Practice It lab is done or submitted (2026-12-26).
-  prove: { labKey: ITS02_PROVE_KEY, prepLabKey: ITS02_LAB23_KEY, prepLabName: 'Lab 4.11', summary: ITS02_PROVE_SUMMARY, nextModule: 5, pendingText: 'Press Submit in the simulator when you finish the ticket.' },
+  prove: { labKey: ITS02_PROVE_KEY, prepLabKey: ITS02_LAB23_KEY, prepLabName: 'Lab 4.20', summary: ITS02_PROVE_SUMMARY, nextModule: 5, pendingText: 'Press Submit in the simulator when you finish the ticket.' },
   state: { id: ITS02_LAB_ID, load: its02Load, save: its02Save, get: () => its02State },
 });
 // A saved "done" from elsewhere (itsReadingSet) redraws Module Home.

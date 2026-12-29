@@ -12,11 +12,11 @@
   // show as ungraded context.
   const TICKETS_BY_LAB = {
     'lab-its-01-ticket-triage': ['HD-2150'],
-    // Module 4 (key its-02), from 2026-11-23: Lab 4.11 is HD-2134 and Lab 4.10
-    // ends with HD-2173. Lab 4.12 is a practice-set completion now; its
-    // walkthrough attempts from before then hold HD-2112 (see the
-    // registrations at the end of this file).
-    'lab-its-02-device-manager': ['HD-2134'],
+    // Module 4 (key its-02), from 2026-11-23: Lab 4.20 is HD-2134 (and, since
+    // 2026-12-28, HD-2300, Part B) and Lab 4.19 ends with HD-2173. Lab 4.21 is a
+    // practice-set completion now; its walkthrough attempts from before then
+    // hold HD-2112 (see the registrations at the end of this file).
+    'lab-its-02-device-manager': ['HD-2134', 'HD-2300'],
     'lab-its-02-print-spooler': ['HD-2112'],
     'lab-its-02-vm-snapshot-server': ['HD-2173'],
     // Module 5 (key its-03), from 2026-11-24: Lab 5.14 is HD-2180 and, since
@@ -46,7 +46,7 @@
   };
   // Lab 1.5 used HD-2101 until 2026-11-09: an attempt saved before then holds
   // HD-2101 and no HD-2150, and keeps the sheet it was worked against.
-  // Lab 4.11 walked HD-2106 until 2026-11-23, and Module 5's lab walked HD-2109
+  // Lab 4.20 walked HD-2106 until 2026-11-23, and Module 5's lab walked HD-2109
   // and Module 6's lab HD-2119 until 2026-11-24, the same way. Module 7's lab
   // walked HD-2108 and HD-2117 until 2026-11-25, Module 8's lab SR-2107
   // and HD-2118 until 2026-11-26, and Module 9's lab HD-2104 and HD-2105 until
@@ -58,10 +58,10 @@
     'lab-its-01-lms-validation': 'Module 1 · LMS & Environment Validation',
     'lab-its-01-ticket-triage': 'Module 1 · Guided Ticket Triage',
     'lab-its-01-practice-tickets': 'Module 1 · Lab 1.9 · Practice tickets',
-    'lab-its-02-vm-build': 'Module 4 · Lab 4.9 · Guided Lab: build a Windows client VM (checked, not graded)',
-    'lab-its-02-vm-snapshot-server': 'Module 4 · Lab 4.10 · Guided Lab: snapshot, server and a virtual desktop (checked, not graded)',
-    'lab-its-02-device-manager': 'Module 4 · Lab 4.11 · Guided Lab: printers and peripherals',
-    'lab-its-02-print-spooler': 'Module 4 · Lab 4.12 · Practice tickets (not graded)',
+    'lab-its-02-vm-build': 'Module 4 · Lab 4.18 · Guided Lab: build a Windows client VM (checked, not graded)',
+    'lab-its-02-vm-snapshot-server': 'Module 4 · Lab 4.19 · Guided Lab: snapshot, server and a virtual desktop (checked, not graded)',
+    'lab-its-02-device-manager': 'Module 4 · Lab 4.20 · Guided Lab: printers and peripherals',
+    'lab-its-02-print-spooler': 'Module 4 · Lab 4.21 · Practice tickets (not graded)',
     'lab-its-03-blank-desktop': 'Module 5 · Lab 5.14 · Guided Lab: the slow-computer sequence and system repair',
     'lab-its-03-practice-tickets': 'Module 5 · Lab 5.15 · Practice tickets (not graded)',
     'lab-its-03-prove-it': 'Module 5 · Prove It: Independent Ticket',
@@ -550,6 +550,9 @@
     'HD-2232': { articles: [], questions: ['icon', 'wifi', 'printer', 'retry'],
       prompt: 'Lab 11.8 Part C, the parent. Look in the ticket history for: Impact 1 and Urgency 1 (P1), Propose major incident, the call to the Service Desk lead, the five floor 4 tickets added as children (the password reset left alone), Celia’s three answers, Monitoring read, the ticket assigned to Network Operations with a note, the message to Facilities, an update at 10:10 with a workaround and a next-update time, the clock moved on and a second update at 10:40, the clock moved on again before Celia was asked to retry, the parent resolved with its children, and the problem raised.' },
     'HD-2288': { articles: ['KB-0130'], questions: [], prompt: 'Lab 3.8 Part B, the desk visit. Read the articles opened and the customer note.' },
+    // Module 4 Lab 4.20 Part B (2026-12-28): a desk visit too, so no diagnosis
+    // or step checklist is read off it.
+    'HD-2300': { articles: ['KB-0130', 'KB-0136'], questions: [], prompt: 'Lab 4.20 Part B, the desk visit. Read the articles opened and the customer note.' },
     'HD-2233': { articles: [], questions: [], comment: false, notes: false, prompt: 'Lab 11.8 Part C, a child. It should be linked to the parent, take the parent’s priority, show the parent’s updates and close with the parent.' },
     'HD-2234': { articles: [], questions: [], comment: false, notes: false, prompt: 'Lab 11.8 Part C, a child. It should be linked to the parent, take the parent’s priority, show the parent’s updates and close with the parent.' },
     'HD-2235': { articles: [], questions: [], comment: false, notes: false, prompt: 'Lab 11.8 Part C, a child. It should be linked to the parent, take the parent’s priority, show the parent’s updates and close with the parent.' },
@@ -628,7 +631,7 @@
       const visit = workTickets(result).find((ticket) => ticket.id === VISIT_ID);
       if (call) return callSections(call).concat(visit ? visitSections(visit) : []);
     }
-    // A card holding Lab 4.11 and Lab 4.12 grades both labs' tickets, in course order.
+    // A card holding Lab 4.20 and Lab 4.21 grades both labs' tickets, in course order.
     const cardKeys = new Set([key].concat(ctx.rows.map((row) => row && row.lab_key)));
     // Tickets shown from a lab's earlier list. Module 10 keeps HD-2110 in both
     // its lists, so only the tickets new to the lab decide which list an
@@ -644,11 +647,12 @@
       return current;
     };
     // Another lab in the card counts only when its tickets were saved: a
-    // newer Lab 4.12 practice record holds none.
+    // newer Lab 4.21 practice record holds none.
     const savedAny = (list) => list.some((id) => tickets.some((ticket) => ticket.id === id));
     const ids = Array.from(new Set(Object.keys(TICKETS_BY_LAB).filter((labKey) => cardKeys.has(labKey) && (labKey === key || savedAny(ticketsFor(labKey)))).flatMap(ticketsFor)))
-      // Module 5 Part B: an attempt saved before 2026-12-27 has no HD-2256 to show.
-      .filter((id) => id !== 'HD-2256' || savedAny([id]));
+      // Module 5 Part B and Module 4 Part B: an attempt saved before it has no
+      // HD-2256 or HD-2300 to show.
+      .filter((id) => !['HD-2256', 'HD-2300'].includes(id) || savedAny([id]));
     return ids.flatMap((id) => {
       const ticket = tickets.find((entry) => entry.id === id) || null;
       const saved = Boolean(ticket);
@@ -725,7 +729,19 @@
           checks: [{ label: 'Ticket outcome matches the scenario', expected: saved ? expectedStatus : null, test: () => !saved || !expectedStatus ? null : endState === expectedStatus, given: () => saved ? (requestState ? endState : ticket.resolution || ticket.status) : null, fix: help.disposition }],
         },
       ];
-    }).concat(tickets.filter((ticket) => !ids.includes(ticket.id)).map(contextSection));
+    }).concat(tickets.filter((ticket) => !ids.includes(ticket.id)).map(contextSection), partsSections(key, result));
+  }
+
+  // Module 4's Guided Lab (from 2026-12-28): Parts C and D run on the Training
+  // Bench and have no ticket, so result.parts is their record.
+  function partsSections(key, result) {
+    if (key !== 'lab-its-02-device-manager' || !Array.isArray(result.parts)) return [];
+    return [{
+      id: 'bench-parts', title: 'Parts finished', required: false,
+      instructorPrompt: 'Parts C and D are hands-on work on the Training Bench. They have no ticket.',
+      answer: [['Parts', result.parts.filter((part) => typeof part === 'string').join(', ')]],
+      checks: [],
+    }];
   }
 
   function evidenceSections(result, ctx) {
@@ -831,7 +847,7 @@
     const describe = (vm) => `${VM_IMAGES[vm.image] || vm.image || 'no image'} · ${vm.memoryGb} GB · ${vm.cores} cores · ${vm.diskGb} GB ${vm.diskType === 'fixed' ? 'fixed' : 'dynamic'} disk · ${vm.network} · ${vm.installed ? 'installed' : 'not installed'}`;
     const pings = (vm) => (Array.isArray(vm.pings) ? vm.pings : []).map((p) => `${p.to} on ${p.mode || '?'}: ${p.ok ? 'replies' : 'timed out'}`);
     const client = find('NS-TEST-W11');
-    // Lab 4.10 moves the client to Internal on purpose, so its network isn't checked there.
+    // Lab 4.19 moves the client to Internal on purpose, so its network isn't checked there.
     const fields = Object.keys(VM_TARGET).filter((field) => ctx.row.lab_key === 'lab-its-02-vm-build' || field !== 'network');
     const checks = fields.map((field) => ({
       label: `NS-TEST-W11 ${field}`, expected: String(VM_TARGET[field]),
@@ -864,7 +880,7 @@
       sections: practiceCompletionSections,
     });
   });
-  // Module 4's Lab 4.12 (from 2026-11-23): a practice-set completion; an
+  // Module 4's Lab 4.21 (from 2026-11-23): a practice-set completion; an
   // earlier walkthrough attempt keeps its HD-2112 sheet.
   AdminSubmissionSheet.register('lab-its-02-print-spooler', {
     title: TITLES['lab-its-02-print-spooler'],
