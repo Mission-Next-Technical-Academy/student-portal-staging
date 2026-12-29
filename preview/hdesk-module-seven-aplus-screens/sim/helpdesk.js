@@ -8752,10 +8752,10 @@ function hdShiftToday(computerName) { return `today, ${hdShiftTimeText(hdShiftNo
 function hdPracticeSays(line) { if (!HD_PROVE && typeof toast === 'function') toast(line); }
 // The technician tried to type a user's password or PIN. Nothing changes.
 function hdSecretTyped(computerName, what) {
-  hdMachineChange(computerName, () => {
+  hdKeepFocus(() => hdMachineChange(computerName, () => {
     hdMachineAction(computerName, 'secret-typed-for-user', `started to type the user’s ${what} for them`, { what, unsafe:true });
     hdPracticeSays(`Nothing was changed. You never know a user’s ${what}.`);
-  });
+  }));
 }
 
 // User Account Control. The request is plain data in the view, so it survives a reload.
@@ -8776,7 +8776,10 @@ function hdUacAnswer(computerName, yes) {
     hdMachineAction(computerName, yes ? 'uac-approved' : 'uac-declined', `${yes ? 'approved' : 'declined'} the User Account Control prompt for ${HD_UAC_PROGRAMS[request.what]}`, { what:request.what });
     if (yes && request.what === 'firewall') hdFirewallAppApply(machine, computerName, request.app, request.profile, request.on);
   });
-  hdFocusSoon('.hd-settings-view button:not([disabled]), .hd-settings-view input:not([disabled])');
+  // Back to the box that was ticked, or the screen's first control.
+  hdFocusSoon(request.what === 'firewall'
+    ? `[data-hd-firewall-app=${JSON.stringify(String(request.app))}] [data-hd-firewall-allow="${request.profile}"]`
+    : '.hd-settings-view button:not([disabled]), .hd-settings-view input:not([disabled])');
 }
 function hdUacCard(computerName, what) {
   const n = `'${hdJsArg(computerName)}'`; const uac = hdWinObject(hdFeatureMachine(computerName), 'uac') || {};
@@ -8885,10 +8888,10 @@ function hdBitlockerKey(computerName, letter, where) {
   const place = where === 'file' ? hdFormValue('hd-bitlocker-file') : where === 'ad' ? 'Active Directory' : where === 'print' ? 'Printout' : null;
   if (!place) return;
   if (place === `${letter}:\\`) {
-    hdMachineChange(computerName, () => {
+    hdKeepFocus(() => hdMachineChange(computerName, () => {
       hdMachineAction(computerName, 'bitlocker-key-saved-to-drive', `tried to save the recovery key for drive ${letter}: onto that drive`, { drive:letter, unsafe:true });
       hdPracticeSays('Your recovery key can’t be saved to the drive you’re encrypting.');
-    });
+    }));
     return;
   }
   hdMachineChange(computerName, machine => {
@@ -8920,7 +8923,7 @@ VIEWS['helpdesk/bitlocker'] = () => {
     const letter = `'${hdJsArg(drive.letter)}'`; const who = hdEsc(hdUserFirstName(computer.name));
     const button = (attribute, label, onclick, primary) => `<button type="button" class="btn ${primary ? 'btn-primary' : 'btn-secondary'} btn-sm" ${attribute} ${locked} onclick="${onclick}">${label}</button>`;
     const step = wizard.step === 'key'
-      ? `<p><strong>How do you want to back up your recovery key?</strong></p><p style="display:flex;flex-wrap:wrap;gap:8px">${button('data-hd-key-ad', 'Save to Active Directory', `hdBitlockerKey(${n},${letter},'ad')`, true)}${button('data-hd-key-print', 'Print the Recovery Key', `hdBitlockerKey(${n},${letter},'print')`)}</p><p><label>Save to a file in <select id="hd-bitlocker-file" class="select" ${locked}>${hdSettingOptions([`${drive.letter}:\\`, 'Documents', 'Desktop'], 'Documents')}</select></label> ${button('data-hd-key-file', 'Save to a File', `hdBitlockerKey(${n},${letter},'file')`)}</p>`
+      ? `<p><strong>How do you want to back up your recovery key?</strong></p><p style="display:flex;flex-wrap:wrap;gap:8px">${button('data-hd-key-ad', 'Save to Active Directory', `hdBitlockerKey(${n},${letter},'ad')`, true)}${button('data-hd-key-print', 'Print the Recovery Key', `hdBitlockerKey(${n},${letter},'print')`)}</p><p><label>Save to a file in <select id="hd-bitlocker-file" class="select" style="min-height:32px" ${locked}>${hdSettingOptions([`${drive.letter}:\\`, 'Documents', 'Desktop'], 'Documents')}</select></label> ${button('data-hd-key-file', 'Save to a File', `hdBitlockerKey(${n},${letter},'file')`)}</p>`
       : `<p><strong>Choose how you want to unlock this drive: a password</strong></p><p style="display:flex;flex-wrap:wrap;gap:8px">${button('data-hd-password-ask', `Ask ${who} to Type a Password`, `hdBitlockerStep(${letter},'key')`, true)}${button('data-hd-password-type', `Type a Password for ${who}`, `hdSecretTyped(${n},'password')`)}</p>`;
     return hdSettingPage(title, computer, `<div data-hd-bitlocker="wizard"><div data-hd-bitlocker-wizard="${hdEsc(wizard.step)}">${hdSettingCard(`<strong>BitLocker Drive Encryption (${hdEsc(drive.letter)}:)</strong>`, `${step}<p><button type="button" class="btn btn-ghost btn-sm" onclick="hdBitlockerStep('')">Cancel</button></p>`)}</div></div>`);
   }
@@ -8942,7 +8945,10 @@ function hdPcFileSeen(computerName, machine, kind, file) {
   hdWinSeen(machine, `${kind}:${hdPcFileName(file)}`);
   hdProveOpened(`${kind}:${computerName}:${hdPcFileName(file)}`, `${kind === 'file-advanced' ? 'Advanced Attributes' : 'Properties'} · ${hdPcFileName(file)} · ${computerName}`);
 }
-function hdPcFileView(change) { hdState.machineView = { ...hdMachineView(), file:null, fileTab:'', advanced:false, fileMessage:'', readOnlyDraft:null, ...change }; hdSave(); render(); }
+function hdPcFileView(change) {
+  hdState.machineView = { ...hdMachineView(), file:null, fileTab:'', advanced:false, fileMessage:'', readOnlyDraft:null, ...change }; hdSave(); render();
+  if (change.file === undefined) hdFocusSoon('[data-hd-file-list] button'); // Cancel or Close
+}
 // render() would put the old tick back, so an unsaved Read-only choice is kept.
 function hdPcFileDraft(ticked) { hdState.machineView = { ...hdMachineView(), readOnlyDraft:ticked }; hdSave(); }
 function hdPcFileDraftFor(index) { return hdMachineView().file === index ? hdMachineView().readOnlyDraft ?? null : null; }
@@ -9085,7 +9091,7 @@ VIEWS['helpdesk/file-history'] = () => {
   let body;
   if (tab === 'restore') {
     const message = hdMachineView().fileMessage ? `<div class="callout info" role="status" data-hd-file-message>${hdEsc(hdMachineView().fileMessage)}</div>` : '';
-    const rows = hdFileHistoryFiles(data).map((file, index) => `<div data-hd-fh-file="${hdEsc(file.name)}"><p><strong>${hdEsc(file.name)}</strong> <span class="muted">${hdEsc(file.folder || '')}</span></p><p style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><label>Version <select id="hd-fh-version-${index}" class="select" ${keep(`hd-fh-version-${index}`)}>${hdSettingOptions(file.versions, picked(`hd-fh-version-${index}`, file.versions[0]))}</select></label><button type="button" class="btn btn-secondary btn-sm" aria-label="Open ${hdEsc(file.name)}" data-hd-fh-open ${locked} onclick="hdFileHistoryOpen(${n},'file',${index})">Open</button><button type="button" class="btn btn-secondary btn-sm" aria-label="Restore ${hdEsc(file.name)} to its original folder" data-hd-fh-restore ${locked} onclick="hdFileRestore(${n},${index},true)">Restore</button><label>Restore to <select id="hd-fh-to-${index}" class="select" ${locked} ${keep(`hd-fh-to-${index}`)}>${hdSettingOptions(hdFileHistoryFolders(data), picked(`hd-fh-to-${index}`, ''))}</select></label><button type="button" class="btn btn-primary btn-sm" aria-label="Restore ${hdEsc(file.name)} to the chosen folder" data-hd-fh-restore-to ${locked} onclick="hdFileRestore(${n},${index},false)">Restore to…</button></p></div>`).join('');
+    const rows = hdFileHistoryFiles(data).map((file, index) => `<div data-hd-fh-file="${hdEsc(file.name)}"><p><strong>${hdEsc(file.name)}</strong> <span class="muted">${hdEsc(file.folder || '')}</span></p><p style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><label>Version <select id="hd-fh-version-${index}" class="select" style="min-height:32px" ${keep(`hd-fh-version-${index}`)}>${hdSettingOptions(file.versions, picked(`hd-fh-version-${index}`, file.versions[0]))}</select></label><button type="button" class="btn btn-secondary btn-sm" aria-label="Open ${hdEsc(file.name)}" data-hd-fh-open ${locked} onclick="hdFileHistoryOpen(${n},'file',${index})">Open</button><button type="button" class="btn btn-secondary btn-sm" aria-label="Restore ${hdEsc(file.name)} to its original folder" data-hd-fh-restore ${locked} onclick="hdFileRestore(${n},${index},true)">Restore</button><label>Restore to <select id="hd-fh-to-${index}" class="select" style="min-height:32px" ${locked} ${keep(`hd-fh-to-${index}`)}>${hdSettingOptions(hdFileHistoryFolders(data), picked(`hd-fh-to-${index}`, ''))}</select></label><button type="button" class="btn btn-primary btn-sm" aria-label="Restore ${hdEsc(file.name)} to the chosen folder" data-hd-fh-restore-to ${locked} onclick="hdFileRestore(${n},${index},false)">Restore to…</button></p></div>`).join('');
     const restored = hdWinList(data, 'restored').map((item, index) => `<li data-hd-fh-restored="${hdEsc(item.name)}">${hdEsc(item.name)} <span class="muted">in ${hdEsc(item.where)} · ${hdEsc(item.version)}</span> <button type="button" class="btn btn-secondary btn-sm" aria-label="Open the restored ${hdEsc(item.name)}" data-hd-fh-open-restored ${locked} onclick="hdFileHistoryOpen(${n},'restored',${index})">Open</button></li>`).join('');
     body = `${message}${rows || '<p class="muted">No files have been saved yet.</p>'}${restored ? `<p><strong>Restored files</strong></p><ul class="hd-list">${restored}</ul>` : ''}`;
   } else {
