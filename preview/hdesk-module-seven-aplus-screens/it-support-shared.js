@@ -1702,8 +1702,16 @@ function itsProveReviewPanel(row) {
 const ITS_PROVE_MATRIX_WRITING = [['keyFinding', 'Key finding'], ['resolutionNote', 'Handoff note'], ['userReply', 'Customer update'], ['kbDraft', 'KB draft']];
 function itsProvePrinterLines(work) {
   const queues = work.machine && work.machine.printQueues && typeof work.machine.printQueues === 'object' ? work.machine.printQueues : {};
-  return Object.entries(queues).filter(([, queue]) => queue && typeof queue === 'object')
+  const lines = Object.entries(queues).filter(([, queue]) => queue && typeof queue === 'object')
     .map(([name, queue]) => `${name}: port ${queue.port || '(none)'}, driver ${queue.driver || '(none)'}, paper ${queue.media || '(none)'}, ${Number(queue.queued) || 0} queued, ${Number(queue.printed) || 0} printed (${Number(queue.testPages) || 0} test pages)`);
+  // Module 4 (2026-12-28): the label printer itself at submit. Older work has
+  // none, so it shows no line.
+  const printer = work.machine && work.machine.labelPrinter;
+  if (printer && typeof printer === 'object') {
+    const yes = (value) => (value === true ? 'yes' : 'no');
+    lines.push(`The printer itself: power ${printer.power === 'Off' ? 'off' : 'on'}; head wiped: ${yes(printer.wiped)}; wiped while on or warm: ${yes(printer.wipedHot)}; debris left: ${yes(printer.debris)}; clean full-size label printed: ${yes(printer.cleanLabel)}`);
+  }
+  return lines;
 }
 // Module 5 (machine.startup, machine.installed): the laptop's Windows state
 // at submit: each startup app's status, the installed apps, the restarts and
