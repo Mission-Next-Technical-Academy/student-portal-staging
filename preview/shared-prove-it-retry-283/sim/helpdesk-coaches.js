@@ -35,13 +35,17 @@
   // deliberately excluded; this is only the student's recorded work.
   const HD_COACH_TICKET_IDS = {
     'hd-m01': ['HD-2150'],
-    // Module 4 (key its-02) Lab 4.11. Older attempts keep HD-2106 and HD-2112
+    // Module 4 (key its-02) Lab 4.20. Older attempts keep HD-2106 and HD-2112
     // on their sheet (portal/admin-sheets/hdesk.js).
-    'hd-m02': ['HD-2134'],
+    // With parts=2 Part B's HD-2300 is sent too. Parts C and D have no ticket:
+    // they go as work.parts.
+    'hd-m02': typeof HD_PARTS === 'undefined' || !HD_PARTS.on ? ['HD-2134'] : ['HD-2134', 'HD-2300'],
     'hd-m02-server': ['HD-2173'],
-    // Module 5 (key its-03) Lab 5.5. Older attempts keep HD-2109 on their
+    // Module 5 (key its-03) Lab 5.14. Older attempts keep HD-2109 on their
     // sheet (portal/admin-sheets/hdesk.js).
-    'hd-m03': ['HD-2180'],
+    // With parts=2 (HD_PARTS) Part B's HD-2256 is sent too, or alone when
+    // Part A is already saved.
+    'hd-m03': typeof HD_PARTS === 'undefined' || !HD_PARTS.on ? ['HD-2180'] : HD_PARTS.done.includes('HD-2180') ? ['HD-2256'] : ['HD-2180', 'HD-2256'],
     // Module 9 (key its-04) Lab 9.8. Older attempts keep HD-2104 and HD-2105
     // (the instructor sheet's EARLIER_TICKETS_BY_LAB).
     'hd-m04': ['HD-2212', 'HD-2213', 'SR-2222'],
@@ -51,19 +55,21 @@
     // Module 8 (key its-06) Lab 8.7. Older attempts keep SR-2107 and HD-2118
     // on their sheet (portal/admin-sheets/hdesk.js). The optional extension
     // (hd-m06-ext) sends nothing, so it has no entry.
-    'hd-m06': ['HD-2196', 'HD-2197', 'SR-2207'],
+    'hd-m06': typeof HD_PARTS === 'undefined' || !HD_PARTS.on ? ['HD-2196', 'HD-2197', 'SR-2207'] : ['HD-2196', 'HD-2197', 'SR-2207', 'HD-2348', 'HD-2349'],
     // Module 6 (key its-07) Lab 6.5. Older attempts keep HD-2119 on their
     // sheet (portal/admin-sheets/hdesk.js).
-    'hd-m07': ['HD-2176'],
+    // With parts=2 Part B's HD-2312 and Part C's HD-2313 are sent too.
+    'hd-m07': typeof HD_PARTS === 'undefined' || !HD_PARTS.on ? ['HD-2176'] : ['HD-2176', 'HD-2312', 'HD-2313'],
     // Module 10 (key its-08) Lab 10.6. Older attempts keep HD-2110 and HD-2111
     // (the instructor sheet's EARLIER_TICKETS_BY_LAB).
     'hd-m08': ['HD-2255', 'HD-2110'],
     // Module 11 (key its-09) Lab 11.8. Older attempts keep SEC-2114 and SEC-2115
     // (the instructor sheet's EARLIER_TICKETS_BY_LAB).
     'hd-m09': ['SEC-2135', 'SEC-2226', 'HD-2232', 'HD-2233', 'HD-2234', 'HD-2235', 'HD-2236', 'HD-2237', 'HD-2238'],
-    'hd-m10': ['HD-2158', 'HD-2159', 'HD-2160', 'SR-2161', 'HD-2162', 'SEC-2163'],
-    'hd-m11': ['HD-2164'],
-    // Module 4 (key its-02) Lab 4.9 builds a VM and works no ticket. An
+    'hd-m10': ['HD-2158', 'HD-2159', 'HD-2160', 'SR-2161', 'HD-2162', 'SEC-2163', 'HD-2276'],
+    // With parts=2 the desk visit (HD-2288) is sent too.
+    'hd-m11': typeof HD_PARTS === 'undefined' || !HD_PARTS.on ? ['HD-2164'] : ['HD-2164', 'HD-2288'],
+    // Module 4 (key its-02) Lab 4.18 builds a VM and works no ticket. An
     // empty list, not a missing one: no tickets are sent.
     'hd-m02-vm': [],
   };
@@ -84,6 +90,8 @@
       ...(investigation ? { investigation } : {}),
       ...(vm ? { vm } : {}),
       ...queue,
+      // Finished parts that have no ticket, one letter each (hdFinishPart).
+      ...(!HD_VM_COACHES.includes(coach && coach.id) && Array.isArray(hdState.labParts) && hdState.labParts.length ? { parts: hdState.labParts.slice(0, 8) } : {}),
       selectedTicketId: hdState.selectedTicketId || '',
       tickets: tickets.map((ticket) => ({
         id: ticket.id,
@@ -339,10 +347,10 @@
 
   /* ---------------------------------------------------------- hd-m02 ---- */
   /* Module 4 (key its-02). Three coached labs, feedback only, no points:
-   *   hd-m02-vm      Lab 4.9, build a Windows 11 client VM (the VM screen).
-   *   hd-m02-server  Lab 4.10, snapshot, a server VM, ping both ways, then the
+   *   hd-m02-vm      Lab 4.18, build a Windows 11 client VM (the VM screen).
+   *   hd-m02-server  Lab 4.19, snapshot, a server VM, ping both ways, then the
    *                  virtual desktop ticket HD-2173 (coached set its-02-server).
-   *   hd-m02         Lab 4.11, printers and peripherals on HD-2134 (coached
+   *   hd-m02         Lab 4.20, printers and peripherals on HD-2134 (coached
    *                  set its-02-guided). Its old two-ticket steps (HD-2106 and
    *                  HD-2112) were replaced on 2026-11-23; both tickets stay in
    *                  the data for Module 12 and older attempts.
@@ -381,20 +389,105 @@
   // hd-m02, or a VM-lab ticket step on a shift without its set.
   function hd2ForgetStale(id, setKey) {
     if ((typeof HD_PRACTICE_SET !== 'undefined' && HD_PRACTICE_SET) || (typeof HD_PROVE !== 'undefined' && HD_PROVE)) return;
-    if (typeof hdState === 'undefined' || !hdState || hdState.ticketSet === setKey) return;
+    if (typeof hdState === 'undefined' || !hdState || [].concat(setKey).includes(hdState.ticketSet)) return;
     const stale = (raw) => { try { const saved = JSON.parse(raw || 'null'); return Boolean(saved && saved.id === id); } catch { return false; } };
     try { if (stale(localStorage.getItem('mnt.coach.resume'))) localStorage.removeItem('mnt.coach.resume'); } catch { /* storage blocked */ }
     try { if (stale(sessionStorage.getItem('mnt.coach.state'))) sessionStorage.removeItem('mnt.coach.state'); } catch { /* storage blocked */ }
   }
-  hd2ForgetStale('hd-m02', 'its-02-guided');
+  hd2ForgetStale('hd-m02', ['its-02-guided', 'its-02-guided-abcd']);
   hd2ForgetStale('hd-m02-server', 'its-02-server');
 
-  /* ------------------------------------------------------- Lab 4.9 ------ */
+  // Module 4 parts=2 (2026-12-28): Windows Setup in Lab 4.18, a feature update
+  // and a repair in Lab 4.19. Without it both labs are as before.
+  const HD2_PARTS = typeof HD_PARTS !== 'undefined' && HD_PARTS.on;
+  // A run saved before those steps came in keeps its work and lands on a step
+  // that still makes sense (2026-12-28): the build lab's old Finish (8th step)
+  // becomes Version and Updates; the server lab's later steps go back to the
+  // upgrade, and the ones already done complete themselves. Once per browser,
+  // before any run in the new order is saved.
+  (function hd2RemapOldSteps() {
+    if (!HD2_PARTS) return;
+    const move = { 'hd-m02-vm': (step) => (step === 7 ? 12 : step), 'hd-m02-server': (step) => Math.min(step, 2) };
+    try {
+      if (localStorage.getItem('mnt.coach.hd-m02-parts2')) return;
+      [[localStorage, 'mnt.coach.resume'], [sessionStorage, 'mnt.coach.state']].forEach(([storage, key]) => {
+        const saved = JSON.parse(storage.getItem(key) || 'null');
+        if (saved && move[saved.id]) storage.setItem(key, JSON.stringify({ ...saved, step: move[saved.id](saved.step) }));
+      });
+      localStorage.setItem('mnt.coach.hd-m02-parts2', '1');
+    } catch { /* storage blocked or unreadable: the coach starts as it would */ }
+  }());
+  // The screen Setup has reached; an installed VM is past all of them.
+  const HD2_SETUP = ['boot', 'language', 'edition', 'license', 'type', 'where', 'parts', 'installing', 'region'];
+  const hd2Past = (vm, stage) => Boolean(vm) && (vm.installed || HD2_SETUP.indexOf(vm.setupStage) >= HD2_SETUP.indexOf(stage)
+    || ['keyboard', 'device', 'account'].includes(vm.setupStage));
+  const hd2Seen = (vm, ...keys) => Boolean(vm) && keys.every((key) => (vm.seen || []).includes(key));
+  const hd2Desktop = (vm) => Boolean(vm && vm.installed) && vm.state === 'Running' && !vm.setupStage;
+  const hd2W11 = () => hd2Vm('NS-TEST-W11');
+  // The settings Lab 4.18 asks for.
+  const hd2Settings = (vm) => Boolean(vm) && vm.image === 'win11' && vm.memoryGb === 4 && vm.cores === 2 && vm.diskGb === 64 && vm.diskType === 'dynamic' && vm.network === 'NAT';
+  const hd2VmStep = (title, instruction, why, success, waitLabel, check) => ({ route: '#/helpdesk/vm-manager', target: '[data-hd-vm-screen]', title, instruction, body: `Why: ${why} Success looks like: ${success}`, waitLabel: `Next Step: ${waitLabel}`, check });
+  const HD2_SETUP_STEPS = !HD2_PARTS ? [] : [
+    hd2VmStep('Boot: Network, Then the ISO',
+      'In the boot menu, pick <strong>Network (PXE)</strong>. Read the message. Then pick <strong>Virtual DVD (ISO)</strong>.',
+      'A PC must boot from something that holds the installer. Network boot needs a deployment server, and this lab has none.',
+      '“No boot server answered”, then the Windows Setup screen.', 'Windows Setup Open',
+      () => { const vm = hd2W11(); return Boolean(vm) && (vm.installed || (vm.pxeTried === true && hd2Past(vm, 'language'))); }),
+    hd2VmStep('Edition and License',
+      'Keep English (United States) and the US keyboard. Click <strong>Install now</strong>. Pick <strong>Windows 11 Enterprise</strong> and accept the license terms.',
+      'Northstar’s PCs run Enterprise. The edition decides what the PC can do at work (Module 5).',
+      'Setup asks which type of installation you want.', 'License Accepted',
+      () => hd2Past(hd2W11(), 'type')),
+    hd2VmStep('Upgrade or Clean Install',
+      'Click <strong>Upgrade</strong> and read the message. Then click <strong>Custom: Install Windows only</strong>.',
+      'An upgrade needs a Windows that is already running. A new, empty disk can only take a clean install.',
+      '“Where do you want to install Windows?”', 'Custom Install Chosen',
+      () => { const vm = hd2W11(); return Boolean(vm) && (vm.installed || (vm.upgradeTried === true && hd2Past(vm, 'where'))); }),
+    hd2VmStep('Partition the Disk',
+      'Click <strong>Load driver</strong>, read what it asks for, and click Cancel. Select the 64 GB of unallocated space, click <strong>New</strong>, then <strong>Apply</strong>. Select the Primary partition and click Next.',
+      'Load driver is for storage Setup cannot see. This disk is seen, so no driver is needed. Setup makes the partitions and formats the Primary one as NTFS.',
+      'Three partitions listed: System (100 MB), MSR (16 MB) and Primary (63.9 GB). Then “Installing Windows”.', 'Windows Installing',
+      () => { const vm = hd2W11(); return Boolean(vm) && (vm.installed || (vm.loadDriverSeen === true && hd2Past(vm, 'installing'))); }),
+    hd2VmStep('First-Run Screens',
+      'After the restart: pick United States, the US keyboard, the name <code>NS-TEST-W11</code>, and the local account <code>labuser</code>. The simulator sets its password.',
+      'These first-run screens are what a user sees on a brand-new PC.',
+      'A Windows 11 desktop, and the VM shows Running.', 'Windows 11 Installed and Running',
+      () => { const vm = hd2W11(); return hd2Settings(vm) && hd2Desktop(vm); }),
+    hd2VmStep('Version and Updates',
+      'Open <strong>Settings › System › About</strong>. Then open <strong>Windows Update</strong> and read what is offered. Do not install it.',
+      'About shows the edition and version. A feature update is a new version, and the next lab installs it after a snapshot.',
+      '“Windows 11 Enterprise, version 23H2”, and “Windows 11, version 24H2 is available”.', 'About and Windows Update Read',
+      () => hd2Seen(hd2W11(), 'about', 'update')),
+  ];
+  const HD2_UPGRADE_STEPS = !HD2_PARTS ? [] : [
+    hd2VmStep('Before the Upgrade',
+      'Take a snapshot named <code>Before-24H2</code>. Open <strong>Settings › System › Storage</strong> and read the free space. Open the VM’s <strong>Compatibility</strong> card.',
+      'Three checks come before any upgrade: a way back, app and driver support, and hardware. A snapshot is your way back in a lab. On a real PC it is a backup.',
+      'The snapshot is listed. 41 GB free. The card reads “TPM 2.0: present · Secure Boot: on · Apps: 3 of 3 supported”.', 'Three Checks Done',
+      () => { const vm = hd2W11(); return hd2Seen(vm, 'storage', 'compat') && vm.snapshots.some((s) => s.name.toLowerCase() === 'before-24h2'); }),
+    hd2VmStep('Install the Feature Update',
+      'Open <strong>Windows Update</strong> and click <strong>Download and install</strong> on version 24H2. After the restart, open About. Then open <code>Documents</code> and the desktop.',
+      'A feature update installs like an upgrade: it keeps apps, files and settings.',
+      'About reads 24H2. <code>test-note.txt</code> and the desktop shortcut are still there.', 'On Version 24H2',
+      () => { const vm = hd2W11(); return hd2Desktop(vm) && vm.version === '24H2' && hd2Seen(vm, 'about', 'files'); }),
+    hd2VmStep('Reset and Repair',
+      'Open <strong>Settings › System › Recovery</strong>. Click <strong>Reset this PC</strong>, read both pairs of choices, and click Cancel. Then click <strong>Reinstall now</strong> under “Fix problems using Windows Update”. Then open <code>Documents</code>.',
+      'Reset this PC can erase everything, and it is a Tier 2 decision. Reinstall now is a repair installation: the same version over itself, keeping apps, files and settings.',
+      'You saw Keep my files, Remove everything, Cloud download and Local reinstall. After the repair, <code>test-note.txt</code> is still there and About still reads 24H2.', 'Repaired, Documents Opened',
+      () => { const vm = hd2W11(); return hd2Desktop(vm) && vm.repairInstalled === true && hd2Seen(vm, 'reset', 'files'); }),
+    hd2VmStep('Disk Management',
+      'Open <strong>Disk Management</strong> in the VM. Find the three partitions. Right-click <strong>Disk 0</strong>, choose Properties, then Volumes.',
+      'Setup added a Recovery partition during the install. The partition style shows whether the disk is MBR or GPT.',
+      'EFI System Partition, (C:) NTFS and Recovery Partition. “Partition style: GUID Partition Table (GPT)”.', 'Partition Style Read',
+      () => hd2Seen(hd2W11(), 'diskmgmt')),
+  ];
+
+  /* ------------------------------------------------------- Lab 4.18 ----- */
   MODULE_COACHES.push({
     id: 'hd-m02-vm', module: 4, name: 'Guided Lab: build a Windows client VM', role: 'Tier 1 Help Desk Technician',
     summary: 'Build a Windows 11 client VM on a simulated host: check the host’s CPU, then choose the name, install image, memory, CPU cores, disk and network mode, and start it. Nothing is installed on your computer. The lab checks your settings; there is no score.',
     completionToken: 'hd-m02-vm', home: '#/helpdesk/vm-manager',
-    // Your VMs are kept: Lab 4.10 uses this one. A redo shows what you built.
+    // Your VMs are kept: Lab 4.19 uses this one. A redo shows what you built.
     resetState: () => {},
     allow: HD2_VM_ROUTES,
     steps: [
@@ -454,37 +547,39 @@
         route: '#/helpdesk/vm-manager', target: '[data-hd-vm-start], [data-hd-vm-screen]',
         title: 'Start It',
         instruction: 'Click <strong>Start</strong> on NS-TEST-W11.',
-        body: 'Why: a guest OS needs its own license, updates and antivirus, just like a real PC. Success looks like: the install fast-forwards to a Windows 11 desktop and the VM shows Running. The lab checks 4 GB, 2 cores, a 64 GB dynamic disk, NAT and Windows 11 installed; if one is off, the screen names it.',
-        waitLabel: 'Next Step: Windows 11 Installed and Running',
+        body: `Why: a guest OS needs its own license, updates and antivirus, just like a real PC. Success looks like: ${HD2_PARTS ? 'the VM shows Running and its boot menu opens. The lab checks 4 GB, 2 cores, a 64 GB dynamic disk, NAT and Windows 11; if one is off, the screen names it.' : 'the install fast-forwards to a Windows 11 desktop and the VM shows Running. The lab checks 4 GB, 2 cores, a 64 GB dynamic disk, NAT and Windows 11 installed; if one is off, the screen names it.'}`,
+        waitLabel: HD2_PARTS ? 'Next Step: VM Started' : 'Next Step: Windows 11 Installed and Running',
+        // With Windows Setup, Start opens the boot menu; the install comes next.
         check: () => {
-          const vm = hd2Vm('NS-TEST-W11');
-          return Boolean(vm) && vm.image === 'win11' && vm.memoryGb === 4 && vm.cores === 2 && vm.diskGb === 64 && vm.diskType === 'dynamic' && vm.network === 'NAT' && vm.installed && vm.state === 'Running';
+          const vm = hd2W11();
+          return hd2Settings(vm) && ((vm.installed && vm.state === 'Running') || (HD2_PARTS && vm.state !== 'Off' && Boolean(vm.setupStage)));
         },
       },
+      ...HD2_SETUP_STEPS,
       {
         route: '#/helpdesk/vm-manager', target: '[data-hd-vm-finish]',
         title: 'Finish the Lab',
         instruction: 'VM built. Read the four cards on where Tier 1 meets VMs at work, then press <strong>Finish</strong> to send your work to your course page.',
-        body: 'Your VM settings count once your course page confirms it saved them. There is no score. Keep NS-TEST-W11: Lab 4.10 uses it.',
+        body: 'Your VM settings count once your course page confirms it saved them. There is no score. Keep NS-TEST-W11: Lab 4.19 uses it.',
         finish: { label: 'Finish', href: itsPortalUrl('#/program/it-support/module/4', 'hd-m02-vm') },
       },
     ],
   });
 
-  /* ------------------------------------------------------- Lab 4.10 ------ */
+  /* ------------------------------------------------------- Lab 4.19 ----- */
   const HD2_SERVER_TICKET = 'HD-2173';
   MODULE_COACHES.push({
     id: 'hd-m02-server', module: 4, name: 'Guided Lab: snapshot, server and a virtual desktop', role: 'Tier 1 Help Desk Technician',
     summary: 'Take a snapshot of NS-TEST-W11 and undo a change with it, build a server VM, put both VMs on an Internal network and ping both ways, then help a user whose virtual desktop is stuck. Checked, not graded.',
     completionToken: 'hd-m02-server', home: '#/helpdesk/vm-manager',
-    // The ticket set is fresh; the VMs from Lab 4.9 are kept.
+    // The ticket set is fresh; the VMs from Lab 4.18 are kept.
     resetState: () => { if (typeof hdUseTicketSet === 'function') hdUseTicketSet('its-02-server'); },
     allow: [...HD2_VM_ROUTES, '#/helpdesk/tickets', '#/helpdesk/ticket', '#/helpdesk/virtual-desktops', '#/helpdesk/knowledge-base'],
     steps: [
       {
         route: '#/helpdesk/vm-manager', target: '#hd-vm-snapshot-name, [data-hd-vm-snapshot]',
         title: 'Take a Snapshot',
-        instruction: 'Select <strong>NS-TEST-W11</strong>. Click <strong>Take Snapshot</strong> and name it <code>Before-change</code>. (No NS-TEST-W11 in the list? Build it as in Lab 4.9 first.)',
+        instruction: 'Select <strong>NS-TEST-W11</strong>. Click <strong>Take Snapshot</strong> and name it <code>Before-change</code>. (No NS-TEST-W11 in the list? Build it as in Lab 4.18 first.)',
         body: 'Why: a snapshot is a checkpoint before a risky change, not a backup: it lives on the same disk. Success looks like: the snapshot is listed.',
         waitLabel: 'Next Step: Snapshot Taken',
         check: () => { const vm = hd2Vm('NS-TEST-W11'); return Boolean(vm && vm.installed) && vm.snapshots.some((s) => s.name.toLowerCase() === 'before-change'); },
@@ -497,6 +592,7 @@
         waitLabel: 'Next Step: Shortcut Back',
         check: () => { const vm = hd2Vm('NS-TEST-W11'); return Boolean(vm) && vm.shortcutDeleted && vm.restored > 0 && vm.shortcut; },
       },
+      ...HD2_UPGRADE_STEPS,
       {
         route: '#/helpdesk/vm-manager', target: '[data-hd-vm-new], [data-hd-vm-form], [data-hd-vm-start]',
         title: 'Build a Server VM',
@@ -596,18 +692,85 @@
     ],
   });
 
-  /* ------------------------------------------------------- Lab 4.11 ------ */
+  /* ------------------------------------------------------- Lab 4.20 ----- */
   const HD2_ID = 'HD-2134';
+  // With parts=2 (HD2_PARTS above): Part B on HD-2300, then Parts C and D on
+  // the Training Bench, spliced in before Finish.
+  const HD2B_ID = 'HD-2300';
+  const hd2bStep = (route, target, title, instruction, why, success, waitLabel, check) => ({ route, target, title: `Part B: ${title}`, instruction, body: `Why: ${why}. Success looks like: ${success}.`, waitLabel: `Next Step: ${waitLabel}`, check });
+  const hd2bRule = (rule) => hd2Rule(HD2B_ID, rule);
+  const HD2B_STEPS = !HD2_PARTS ? [] : [
+    hd2bStep('#/helpdesk/tickets', 'select[data-hd-field="category"], [data-hd-machines]', 'Set the Ticket’s Fields',
+      'Open <strong>Delphine Marchetti’s</strong> ticket. Set <strong>Category</strong> Hardware › Monitor, <strong>CI</strong> NS-MN-0212, <strong>Impact</strong> 3 and <strong>Urgency</strong> 2. Assign it to yourself.',
+      'One user, and she can still work on one screen', 'P4, assigned to you', 'Triaged and Assigned',
+      () => { const t = hd2Ticket(HD2B_ID); return hd2Triaged(HD2B_ID, 'Hardware', 'Monitor', 'NS-MN-0212', 'P4') && Boolean(t) && t.assignedTechnician === 'Riley Morgan'; }),
+    hd2bStep('#/helpdesk/ticket', '.hd-kb-search', 'Read Both Articles',
+      'Open <strong>KB-0130</strong> and <strong>KB-0136</strong>.',
+      'KB-0130 says what a desk visit may include. KB-0136 lists the hazards to look for at a desk', 'both articles opened', 'Articles Opened',
+      () => hd2bRule({ kb: 'KB-0130' }) && hd2bRule({ kb: 'KB-0136' })),
+    hd2bStep('#/helpdesk/assets', '[data-hd-asset-row="NS-MN-0307"], [data-hd-asset-record], .hd-team-messages', 'Assign the Loaner',
+      'Find a loaner monitor in stock and assign <strong>NS-MN-0307</strong> to Delphine. Send the cracked monitor’s replacement to Desktop Support with <strong>Message another team</strong> on the ticket.',
+      'Tier 1 carries and plugs in a loaner. Repairs and replacements are Desktop Support’s (KB-0071)', 'the loaner shows her name. Desktop Support has the task', 'Loaner Assigned, Task Sent',
+      () => hd2bRule({ asset: { id: 'NS-MN-0307', assignedTo: 'Delphine Marchetti' } }) && hd2bRule({ teamMessage: 'replace' })),
+    hd2bStep('#/helpdesk/ticket', '.hd-call', 'Carry the Box',
+      'Read the box label: 14 lb. Choose how to carry it.',
+      'Check the weight before you lift. A light load still goes close to your body, with your knees bent and your back straight', 'you chose “Both hands, close to my body, knees bent”', 'Box Carried',
+      () => hd2bRule({ stage: 'carry' })),
+    hd2bStep('#/helpdesk/ticket', '.hd-call', 'The Old Printer',
+      'At her desk, Delphine asks: “Can you take that old printer away too?” Its label says 48 lb. Choose your answer.',
+      'A heavy or awkward load is not lifted alone', 'you chose “Not by myself. I’ll ask Facilities to collect it with a cart.”', 'Printer Answered',
+      () => hd2bRule({ stage: 'printer' })),
+    hd2bStep('#/helpdesk/ticket', '.hd-call', 'Under the Desk',
+      'Look under the desk. Two power strips are plugged into each other, and a space heater runs from the second one. Choose what to do.',
+      'Chained power strips are a fire risk, and a heater makes it worse. It is not your desk to rewire, but it is yours to report', 'you asked Delphine to switch the heater off and unplug it, and you reported the strips to Facilities', 'Hazard Reported',
+      () => hd2bRule({ stage: 'strips' })),
+    hd2bStep('#/helpdesk/ticket', '.hd-call', 'The Two-Prong Adapter',
+      'The monitor’s three-prong cord does not reach the wall outlet. Delphine offers a two-prong adapter. Choose.',
+      'The third pin is the ground. An adapter that skips it removes the safe path for a fault', 'you refused the adapter and used the longer grounded cord from the loaner’s box', 'Grounded Cord Used',
+      () => hd2bRule({ stage: 'adapter' })),
+    // From the ticket: the dock screen alone would show the last computer opened.
+    hd2bStep('#/helpdesk/ticket', '[data-hd-cable-connect], [data-hd-projection], [data-hd-displays], [data-hd-machines]', 'Connect the Loaner',
+      'Open <strong>NS-WS-0466</strong> from the ticket, then <strong>Dock &amp; displays</strong>. Connect the video cable. Press <strong>Win + P › Extend</strong>, then click <strong>Detect</strong> in Settings › Display.',
+      'The same order as Lesson 4.3', 'two screens, side by side', 'Two Screens',
+      () => { const m = hd2Machine('NS-WS-0466'); return Boolean(m && m.dock && m.dock.docked) && m.projection === 'Extend' && m.detected === true; }),
+    hd2bStep('#/helpdesk/ticket', '.hd-call', 'Tidy the Cables',
+      'Tie the cables and run them behind the desk.',
+      'A cable across the walkway is a trip hazard', 'no cable crosses the walkway', 'Cables Tied',
+      () => hd2bRule({ stage: 'cables' })),
+    hd2bStep('#/helpdesk/ticket', '.hd-actions', 'Box the Cracked Monitor',
+      'Unplug the cracked monitor, box it, label the box with NS-MN-0212 and the ticket number, and put it on the cart.',
+      'A damaged part is stored and labeled, so nobody plugs it in again and Desktop Support knows what it is', 'the boxed monitor is on the cart for Desktop Support', 'Monitor Boxed',
+      () => hd2bRule({ action: 'box-monitor' })),
+    hd2bStep('#/helpdesk/ticket', '.hd-call', 'Let Delphine Confirm',
+      'Ask Delphine to open her two spreadsheets, one on each screen.',
+      'The user confirms the fix, not you', 'she says both screens work', 'Delphine Confirms',
+      () => hd2bRule({ stage: 'confirm' })),
+    hd2bStep('#/helpdesk/ticket', '#hd-note-input, .hd-comments, #hd-resolution-code', 'Resolve It',
+      'Write the work note and the customer note, set the resolution code to <strong>Solution provided</strong>, then resolve.',
+      'The next technician reads what was done, and what is still open with other teams', 'the checker finds the loaner’s tag, the Facilities report and the Desktop Support task in the note', 'Resolved',
+      () => hd2bRule({ note: true }) && hd2bRule({ notePattern: 'NS-MN-0307' }) && hd2bRule({ notePattern: 'facilities' }) && hd2bRule({ notePattern: 'desktop support' }) && hd2bRule({ notePattern: 'next action' })
+        && hd2bRule({ comment: true }) && hd2bRule({ code: 'Solution provided' }) && hd2bRule({ status: 'Resolved' })),
+  ];
+  // Parts C and D: one coach step per bench step, from the same data.
+  const HD2_BENCH_STEPS = !HD2_PARTS || typeof HD_BENCH === 'undefined' ? [] : HD_BENCH.parts.flatMap((part) => part.steps.map((step) => ({
+    route: '#/helpdesk/training-bench', target: '[data-hd-bench-next], [data-hd-bench-step]',
+    title: `Part ${part.letter}: ${step.title}`,
+    instruction: step.do,
+    body: `Why: ${step.why}. Success looks like: ${step.success}.`,
+    waitLabel: `Next Step: ${step.title}`,
+    check: () => typeof hdBenchStepDone === 'function' && hdBenchStepDone(step.id),
+  })));
   MODULE_COACHES.push({
     id: 'hd-m02', module: 4, name: 'Guided Lab: printers and peripherals', role: 'Tier 1 Help Desk Technician',
     summary: 'Priya Shah in HR can’t print. Check her print queue, clear a stuck job in the right order, put the printer back online and test it. Then add a new label printer by its address, fix a webcam with a driver rollback and set up two monitors on a dock. Feedback only, no score.',
     completionToken: 'hd-m02', home: '#/helpdesk/tickets',
     resetState: () => {
-      if (typeof hdUseTicketSet === 'function') hdUseTicketSet('its-02-guided');
+      if (typeof hdUseTicketSet === 'function') hdUseTicketSet(HD2_PARTS ? 'its-02-guided-abcd' : 'its-02-guided');
       if (typeof hdState !== 'undefined' && hdState) hdState.selectedTicketId = null;
     },
     allow: ['#/helpdesk/dashboard', '#/helpdesk/tickets', '#/helpdesk/ticket', '#/helpdesk/windows', '#/helpdesk/powershell', '#/helpdesk/print-queue', '#/helpdesk/printer-properties',
-      '#/helpdesk/settings-printers', '#/helpdesk/device-manager', '#/helpdesk/camera', '#/helpdesk/dock', '#/helpdesk/settings-network', '#/helpdesk/knowledge-base', '#/helpdesk/event-viewer'],
+      '#/helpdesk/settings-printers', '#/helpdesk/device-manager', '#/helpdesk/camera', '#/helpdesk/dock', '#/helpdesk/settings-network', '#/helpdesk/knowledge-base', '#/helpdesk/event-viewer',
+      ...(HD2_PARTS ? ['#/helpdesk/assets', '#/helpdesk/training-bench'] : [])],
     steps: [
       {
         route: '#/helpdesk/ticket', target: 'select[data-hd-field="category"], select[data-hd-field="impact"], [data-hd-machines]',
@@ -720,9 +883,20 @@
       },
     ],
   });
+  // With parts=2 the lab goes on: Part B, then Parts C and D, before Finish.
+  if (HD2_PARTS) {
+    const coach = MODULE_COACHES.find((item) => item.id === 'hd-m02');
+    const finish = coach.steps.pop();
+    finish.instruction = 'All four parts done. Press <strong>Finish</strong> to send your work to your course page.';
+    finish.body = 'Both tickets and both bench parts count once your course page confirms it saved them. There is no score.';
+    // Two tickets in the queue now: the student picks Priya’s from the list.
+    coach.steps[0].route = '#/helpdesk/tickets';
+    coach.steps = [...coach.steps, ...HD2B_STEPS, ...HD2_BENCH_STEPS, finish];
+    coach.summary += ' Then carry a loaner monitor to a desk, and practice on the Training Bench: a PC and a laptop upgrade, and three printers.';
+  }
 
   /* ---------------------------------------------------------- hd-m03 ---- */
-  /* Module 5 (key its-03) Lab 5.5, the slow-computer sequence and system
+  /* Module 5 (key its-03) Lab 5.14, the slow-computer sequence and system
    * repair on HD-2180 (coached set its-03-guided). Feedback only, no points.
    * Every check reads saved state (the ticket, the computer, the command log),
    * never a tick box, so a step done early passes when it comes up. The coach
@@ -757,15 +931,145 @@
     const note = t && typeof hdConsoleCompleteNote === 'function' ? hdConsoleCompleteNote(t) : null;
     return Boolean(note) && needs.every((item) => { try { return new RegExp(item.pattern, 'i').test(note.text); } catch { return false; } });
   };
-  hd2ForgetStale('hd-m03', 'its-03-guided');
+  // Module 5 Part B (2026-12-27), only with parts=2: HD-2256 after Part A, or
+  // alone when Part A is already saved (done=HD-2180). Without it, the lab is
+  // Part A, as it was.
+  const HD3_PARTS = typeof HD_PARTS !== 'undefined' && HD_PARTS.on;
+  const HD3_B_ONLY = HD3_PARTS && HD_PARTS.done.includes('HD-2180');
+  const HD3_KEY = !HD3_PARTS ? 'its-03-guided' : HD3_B_ONLY ? 'its-03-guided-b' : 'its-03-guided-ab';
+  // A saved run of this lab resumes only on the shift its steps fit. Another
+  // coach's launch leaves any of the three alone.
+  hd2ForgetStale('hd-m03', new URLSearchParams(location.search).get('coach') !== 'hd-m03' ? ['its-03-guided', 'its-03-guided-ab', 'its-03-guided-b']
+    : HD3_PARTS ? [HD3_KEY] : ['its-03-guided', 'its-03-guided-ab']);
+  // Read now: coach.js takes restart out of the address once the page loads.
+  const HD3_RESTART = new URLSearchParams(location.search).get('restart') === '1';
+  // A saved Part B shift keeps its work when a launch of another shape (an
+  // older tab without parts=2, or done=HD-2180) starts the steps again.
+  const hd3Reset = () => {
+    const saved = typeof hdState !== 'undefined' && hdState ? hdState.ticketSet : '';
+    if (!HD3_RESTART && saved !== HD3_KEY && ['its-03-guided-ab', 'its-03-guided-b'].includes(saved)) {
+      const wanted = hdCoachedSets()[HD3_KEY];
+      if (wanted.tickets.some((id) => !hdState.tickets.some((t) => t.id === id))) {
+        hdState.ticketSet = 'its-03-guided-ab';
+        hdAddSetTickets(hdState, wanted);
+      }
+      hdSave();
+    } else if (typeof hdUseTicketSet === 'function') hdUseTicketSet(HD3_KEY);
+  };
 
-  MODULE_COACHES.push({
+  const HDB_ID = 'HD-2256';
+  const HDB_PC = 'NS-LT-0463';
+  const hdbMachine = () => hd2Machine(HDB_PC) || {};
+  const hdbSeen = (key) => (hdbMachine().seen || []).includes(key);
+  const hdbTyped = (pattern) => hd2Typed(HDB_PC, pattern);
+  const hdbOldLaptop = 'c:\\users\\ebrooks\\documents\\old-laptop';
+  // Files in the folders directly under Documents\Old-Laptop, however they got
+  // there. A copy from the drive's root lands one level too deep: not counted.
+  const hdbCopied = () => Object.entries(hdbMachine().files || {})
+    .filter(([folder]) => folder.toLowerCase().startsWith(`${hdbOldLaptop}\\`) && !folder.slice(hdbOldLaptop.length + 1).includes('\\'))
+    .reduce((sum, [, list]) => sum + (typeof hdFolderFiles === 'function' ? hdFolderFiles(list).length : 0), 0);
+  const hdbCommand = (...lines) => ` <details><summary>Show me the command</summary>${lines.map((line) => `<code>${line}</code>`).join(' then ')}</details>`;
+  const hdbStep = (route, target, title, instruction, why, success, waitLabel, check) => ({ route, target, title, instruction, body: `Why: ${why} Success looks like: ${success}`, waitLabel: `Next Step: ${waitLabel}`, check });
+  const HDB_PS = ['#/helpdesk/powershell', '#hd-ps-input'];
+  const HDB_DESK = '#/helpdesk/windows';
+  const hdbTool = (screen) => `[data-hd-tools="${screen}"], .hd-settings-view`;
+  const HDB_STEPS = !HD3_PARTS ? [] : [
+    hdbStep('#/helpdesk/tickets', 'select[data-hd-field="category"], [data-hd-machines]', 'Part B: Set the Ticket’s Fields',
+      'Open Elena Brooks’s ticket. Set <strong>Category</strong> Hardware › Laptop, <strong>Configuration item</strong> NS-LT-0463, <strong>Impact</strong> 3 and <strong>Urgency</strong> 2. Assign it to yourself.',
+      'Every ticket starts the same way.', 'P4, assigned to you.', 'Triaged and Assigned',
+      () => { const t = hd2Ticket(HDB_ID); return hd2Triaged(HDB_ID, 'Hardware', 'Laptop', HDB_PC, 'P4') && Boolean(t) && t.assignedTechnician === 'Riley Morgan'; }),
+    hdbStep(...HDB_PS, 'Check Which PC You Are On',
+      `Open <strong>NS-LT-0463</strong> from the ticket, then open PowerShell. Check the computer’s name.${hdbCommand('hostname')}`,
+      'Prove you are on the right PC before you change anything.', 'NS-LT-0463, the CI on the ticket.', 'Computer Name Checked',
+      () => hdbTyped(/^hostname(\.exe)?$/i)),
+    hdbStep(...HDB_PS, 'Check Whose Sign-In You Are In',
+      `Check which account is signed in.${hdbCommand('whoami')}`,
+      'Prove whose sign-in you are working in.', 'northstar\\ebrooks.', 'Account Checked',
+      () => hdbTyped(/^whoami(\.exe)?$/i)),
+    hdbStep(...HDB_PS, 'Check the Windows Edition',
+      `Check the edition and version of Windows.${hdbCommand('winver')}`,
+      'The edition decides what the PC can do at work.', 'Windows 11 Enterprise, version 24H2.', 'Edition Checked',
+      () => hdbTyped(/^winver(\.exe)?$/i)),
+    hdbStep(HDB_DESK, hdbTool('power-options'), 'Set the Power Options',
+      'Open <strong>Control Panel › Power Options</strong>. Keep the Balanced plan. Set “When I close the lid” to <strong>Do nothing</strong> when plugged in. Turn off fast startup. In the plan’s advanced settings, set <strong>USB selective suspend</strong> to Disabled when plugged in (KB-0113).',
+      'She works with the lid closed on a dock. Fast startup can stop a dock from being detected. Selective suspend is why her scanner dropped off.', 'all four settings saved.', 'Power Options Saved',
+      () => { const p = hdbMachine().powerOptions || {}; return p.plan === 'Balanced' && p.lidPluggedIn === 'Do nothing' && p.fastStartup === false && p.usbPluggedIn === 'Disabled'; }),
+    hdbStep(HDB_DESK, hdbTool('explorer-options'), 'Show Extensions and Hidden Items',
+      'Open <strong>File Explorer Options › View</strong>. Untick “Hide extensions for known file types” and choose “Show hidden files, folders and drives”.',
+      'Every file shows its real ending, and you can see hidden folders if a KB sends you there.', 'a file on the desktop now shows .pdf.', 'Extensions and Hidden Items Shown',
+      () => { const o = hdbMachine().explorerOptions || {}; return o.hideExtensions === false && o.showHidden === true; }),
+    hdbStep(HDB_DESK, hdbTool('time-language'), 'Fix the Clock',
+      'Open <strong>Settings › Time &amp; language › Date &amp; time</strong>. Turn on “Set time automatically” and press <strong>Sync Now</strong>.',
+      'The clock is 7 minutes slow. A clock that far off can break sign-in.', '“Last successful time synchronization: today”, and the clock matches the ticket’s time.', 'Clock Synced',
+      () => (hdbMachine().timeLanguage || {}).setAutomatically === true && hd2Did(HDB_ID, 'clock-resync', (a) => a.result === 'success')),
+    hdbStep(HDB_DESK, hdbTool('time-language'), 'Add the Spanish Keyboard',
+      'In Time &amp; language › <strong>Language &amp; region</strong>, add the <strong>Spanish (United States)</strong> keyboard.',
+      'She writes to customers in two languages.', 'two keyboards listed.', 'Keyboard Added',
+      () => ((hdbMachine().timeLanguage || {}).keyboards || []).includes('Spanish (United States)')),
+    hdbStep(HDB_DESK, hdbTool('accessibility'), 'Set the Text Size',
+      'Open <strong>Settings › Accessibility › Text size</strong> and set it to <strong>125%</strong>.',
+      'She asked for larger text on her old laptop too.', 'text size 125%.', 'Text Size Set',
+      () => Number((hdbMachine().accessibility || {}).textSize) === 125),
+    hdbStep(HDB_DESK, hdbTool('sound-panel'), 'Choose the Right Microphone',
+      'Open <strong>Control Panel › Sound › Recording</strong>. Set “Headset Microphone” as the default device.',
+      'Callers heard the laptop’s microphone, across the room. The Recording tab chooses the microphone.', 'Headset Microphone shows the green check mark.', 'Microphone Set',
+      () => (hdbMachine().sound || {}).input === 'headset'),
+    hdbStep(...HDB_PS, 'Map Her Home Folder',
+      `Connect drive H: to Elena’s home folder on the file server.${hdbCommand('net use H: \\\\NS-FILE01\\Home\\ebrooks')}`,
+      'Her old files were saved to her home folder on the file server.', '“The command completed successfully.”', 'Drive Mapped',
+      () => (hdbMachine().netDrives || []).some((d) => String(d.letter).toUpperCase() === 'H' && /^\\\\ns-file01\\home\\ebrooks$/i.test(d.path))),
+    hdbStep(...HDB_PS, 'Copy Her Files',
+      `Read robocopy’s help. Then make a folder for her old files in Documents, and copy them into it, subfolders included.${hdbCommand('robocopy /?', 'md C:\\Users\\ebrooks\\Documents\\Old-Laptop', 'robocopy H:\\Old-Laptop C:\\Users\\ebrooks\\Documents\\Old-Laptop /E')}`,
+      'Ask a command for its help before you use it. /E brings the subfolders too.', 'the summary shows Files: Total 148, Copied 148, FAILED 0.', 'Files Copied',
+      () => hdbTyped(/^robocopy(\.exe)?\s*\/\?/i) && hdbCopied() === 148),
+    hdbStep(...HDB_PS, 'Check the Copy',
+      `Go to the new folder and list what is in it.${hdbCommand('cd C:\\Users\\ebrooks\\Documents\\Old-Laptop', 'dir')}`,
+      'Check the copy from the destination’s side.', '9 folders listed.', 'Copy Checked',
+      // 10: the nine folders, plus one left by a copy from the drive's root.
+      () => (hdState.practiceLog || []).some((e) => e && e.type === 'command_run' && e.computer === HDB_PC && [`9 items in ${hdbOldLaptop}`, `10 items in ${hdbOldLaptop}`].includes(String(e.result || '').toLowerCase()))),
+    hdbStep(...HDB_PS, 'Remove the Empty Setup Folder',
+      `Remove the empty folder Setup-Temp in Documents.${hdbCommand('rmdir C:\\Users\\ebrooks\\Documents\\Setup-Temp')}`,
+      'The setup left an empty folder behind. rmdir removes only an empty folder, which makes it safe.', 'the folder is gone from dir.', 'Folder Removed',
+      () => hd2Did(HDB_ID, 'folder-removed', (a) => /\\setup-temp$/i.test(a.folder || ''))),
+    hdbStep(HDB_DESK, hdbTool('devices-printers'), 'Set the Default Printer',
+      'Open <strong>Control Panel › Devices and Printers</strong>. Set the Sales floor printer as the default.',
+      'The default was “Microsoft Print to PDF”, so her first print would have gone nowhere.', 'the Sales printer shows the green check mark.', 'Default Printer Set',
+      () => (hdbMachine().devicesPrinters || {}).default === 'NS-SLS-PRN01 on NS-PRINT01'),
+    hdbStep(HDB_DESK, '[data-hd-tools="local-users"], [data-hd-tools="command-line"], #hd-ps-input, .hd-settings-view', 'Check the Local Accounts',
+      `List the local accounts in PowerShell. Then open <strong>Local Users and Groups › Users</strong>.${hdbCommand('net user')}`,
+      'Check for local accounts that should not be there. The command and the console show the same list.', 'five accounts, all standard.', 'Accounts Checked',
+      () => hdbTyped(/^net(\.exe)?\s+user$/i) && hdbSeen('local-users')),
+    hdbStep(HDB_DESK, '[data-hd-tools="settings-apps"], [data-hd-tools="pc-task-manager"], .hd-settings-view, .hd-chat', 'Remove the App That Is Not Approved',
+      'Open <strong>Settings › Apps › Installed apps</strong> and compare it with the <strong>Software Catalog</strong>. ZipFast Free is not in the catalog. Uninstall it, and tell Elena that 7-Zip is the approved app. Then check <strong>Task Manager › Startup apps</strong>, <strong>Task Scheduler</strong> and <strong>Services</strong> for anything it left behind.',
+      'An app that is not in the catalog is not approved. Some apps leave a startup entry, a task or a changed service behind (KB-0084).', 'ZipFast Free is gone. Nothing of it is left in any of the three places.', 'App Removed and Checked',
+      () => !(hdbMachine().installedApps || []).some((app) => app.name === 'ZipFast Free') && hd2Rule(HDB_ID, { chat: ['zipfast'] })
+        && hdbSeen('software-catalog') && hdbSeen('task-manager:startup') && hdbSeen('task-scheduler') && hdbSeen('pc-services')),
+    hdbStep(...HDB_PS, 'Format Her USB Drive',
+      `Find Elena’s USB drive by its size, 57 GB, and note its letter. Then format it as exFAT.${hdbCommand('diskpart', 'list volume', 'exit', 'format E: /FS:exFAT /Q')}`,
+      'Formatting erases a drive, so find it by size, not by guessing the letter. exFAT lets the trade-show booth’s Mac read and write it, and holds her 6 GB video. In the command, exit leaves DiskPart and /Q means a quick format.', '“Format complete.” Volume E shows exFAT.', 'USB Drive Formatted',
+      () => hdbTyped(/^list\s+vol(ume)?$/i) && ((((hdbMachine().disks || [])[1] || {}).volumes || [])[0] || {}).fs === 'exFAT'),
+    hdbStep('#/helpdesk/ticket', '#hd-note-input, .hd-comments, #hd-resolution-code, .hd-chat', 'Write It Up and Resolve It',
+      'Ask Elena to check her new laptop. Write a <strong>work note</strong> with the lines Reported:, Tried: and Result:. In it, include the robocopy counts, the clock fix and the removed app. Post a <strong>customer note</strong> to Elena in plain words. Set the resolution code to <strong>Solution provided</strong> and resolve the ticket.',
+      'An evidence-based note is how the next technician knows what was done.', 'the checker finds the robocopy counts, the clock fix and the removed app in the note.', 'Resolved with a Note and Customer Note',
+      () => {
+        const t = hd2Ticket(HDB_ID);
+        const note = t && typeof hdConsoleCompleteNote === 'function' ? hdConsoleCompleteNote(t) : null;
+        const needs = (t && hdConsole(t).notes && hdConsole(t).notes.needs) || [];
+        return Boolean(note) && needs.every((item) => new RegExp(item.pattern, 'i').test(note.text))
+          && hd2Rule(HDB_ID, { confirmed: 'confirm' }) && hd2Rule(HDB_ID, { comment: true })
+          && hd2Rule(HDB_ID, { code: 'Solution provided' }) && hd2Rule(HDB_ID, { status: 'Resolved' });
+      }),
+  ];
+
+  const HD3_COACH = {
     id: 'hd-m03', module: 5, name: 'Guided Lab: the slow-computer sequence and system repair', role: 'Tier 1 Help Desk Technician',
     summary: 'Noah Williams in Sales says his desk PC has crawled since Monday. Read the evidence in the right order, free space the safe way, repair and check Windows, finish the update and prove the fix. Feedback only, no score.',
     completionToken: 'hd-m03', home: '#/helpdesk/tickets',
     resetState: () => {
-      if (typeof hdUseTicketSet === 'function') hdUseTicketSet('its-03-guided');
-      if (typeof hdState !== 'undefined' && hdState) hdState.selectedTicketId = null;
+      hd3Reset();
+      // The set's tickets load in a random order, so open the one step 1 names.
+      // Saved here: hd3Reset saved before this choice, and a reload reads the save.
+      if (typeof hdState !== 'undefined' && hdState) { hdState.selectedTicketId = HD3_B_ONLY ? HDB_ID : HD3_ID; hdState.openedTicketId = hdState.selectedTicketId; hdSave(); }
     },
     allow: ['#/helpdesk/dashboard', '#/helpdesk/tickets', '#/helpdesk/ticket', '#/helpdesk/windows', '#/helpdesk/powershell', '#/helpdesk/pc-task-manager', '#/helpdesk/settings-storage',
       '#/helpdesk/settings-update', '#/helpdesk/settings-apps', '#/helpdesk/software-catalog', '#/helpdesk/reliability', '#/helpdesk/settings-recovery', '#/helpdesk/event-viewer',
@@ -773,6 +1077,7 @@
     steps: [
       {
         route: '#/helpdesk/ticket', target: 'select[data-hd-field="category"], [data-hd-machines]',
+        scroll: false, // keep the ticket title and the coach heading in view when the lab opens
         title: 'Triage the Ticket and See What Is Busy',
         instruction: 'Open Noah’s ticket. Set <strong>Category</strong> Software › Windows performance, <strong>Configuration item</strong> NS-WS-0277, <strong>Impact</strong> 3 and <strong>Urgency</strong> 2. Assign it to yourself. Then open <strong>NS-WS-0277</strong> from the ticket, open <strong>Task Manager › Processes</strong> and sort by <strong>CPU</strong>, then by <strong>Disk</strong>. The same check in PowerShell (optional): <code>Get-Process | Sort-Object CPU -Descending | Select-Object -First 5 Name, CPU, WorkingSet</code>',
         body: 'Why: this shows what is busy now. Lesson 5.2’s order starts here. Success looks like: the priority is P4, the ticket is yours, and you can name the top process and say that Disk, not CPU, is at 100%.',
@@ -946,7 +1251,21 @@
         finish: { label: 'Finish', href: itsPortalUrl('#/program/it-support/module/5', 'hd-m03') },
       },
     ],
-  });
+  };
+  if (HD3_PARTS) {
+    // Part B's steps go before the finish step; Part A's keep their places, so
+    // a saved step still fits. Part B alone has only its own.
+    const finish = HD3_COACH.steps.pop();
+    finish.instruction = finish.instruction.replace('Ticket worked.', HD3_B_ONLY ? 'Ticket worked.' : 'Both tickets worked.');
+    HD3_COACH.steps = [...(HD3_B_ONLY ? [] : HD3_COACH.steps), ...HDB_STEPS, finish];
+    HD3_COACH.allow.push('#/helpdesk/power-options', '#/helpdesk/explorer-options', '#/helpdesk/time-language', '#/helpdesk/accessibility', '#/helpdesk/sound-panel',
+      '#/helpdesk/devices-printers', '#/helpdesk/local-users', '#/helpdesk/task-scheduler', '#/helpdesk/pc-services', '#/helpdesk/disk-management');
+  }
+  if (HD3_B_ONLY) {
+    HD3_COACH.name = 'Guided Lab: Laptop Refresh for a Field Rep';
+    HD3_COACH.summary = 'Elena Brooks in Sales has a new laptop. Set it up like her old one and bring her files over. Feedback only, no score.';
+  }
+  MODULE_COACHES.push(HD3_COACH);
 
   /* ---------------------------------------------------------- hd-m07 ---- */
   /* Module 6 (key its-07) Lab 6.5, the endpoint check on HD-2176 (coached set
@@ -976,24 +1295,158 @@
   };
   // Step 11: one complete note also holds every item its "Your note needs"
   // list asks for (the ticket's notes.needs).
-  const hd7NoteHasEvidence = () => {
-    const t = hd2Ticket(HD7_ID);
+  const hd7NoteHasEvidence = (id = HD7_ID) => {
+    const t = hd2Ticket(id);
     const needs = t && typeof hdConsole === 'function' && hdConsole(t).notes && Array.isArray(hdConsole(t).notes.needs) ? hdConsole(t).notes.needs : [];
     const note = t && typeof hdConsoleCompleteNote === 'function' ? hdConsoleCompleteNote(t) : null;
     return Boolean(note) && needs.every((item) => { try { return new RegExp(item.pattern, 'i').test(note.text); } catch { return false; } });
   };
-  hd2ForgetStale('hd-m07', 'its-07-guided');
+  hd2ForgetStale('hd-m07', ['its-07-guided', 'its-07-guided-abc']);
+
+  /* Parts B and C (2026-12-29), with parts=2: the malware cleanup Security
+   * Operations hands back (HD-2312) and the loaner turnaround (HD-2313). They
+   * come after Part A's steps, so a saved Part A resumes on the same step. */
+  const HD7_PARTS = typeof HD_PARTS !== 'undefined' && HD_PARTS.on;
+  const HD7_B = 'HD-2312';
+  const HD7_C = 'HD-2313';
+  const HD7_B_PC = 'NS-LT-0474';
+  const HD7_C_PC = 'NS-LT-0475';
+  const hd7Assigned = (id) => Boolean(hd2Ticket(id)) && hd2Ticket(id).assignedTechnician === 'Riley Morgan';
+  const hd7Kb = (id, ...articles) => articles.every((kb) => hd2Rule(id, { kb }));
+  const hd7Opened = (id, computer, ...keys) => keys.every((seen) => hd2Rule(id, { seen, computer }));
+  const hd7Is = (computer, path, value) => hd2Rule(HD7_C, { machine: { computer, path, value } }) || hd2Rule(HD7_B, { machine: { computer, path, value } });
+  const hd7Comment = (id, ...patterns) => hd2Rule(id, { comment: true }) && patterns.every((commentPattern) => hd2Rule(id, { commentPattern }));
+  const hd7Browser = () => { const m = hd2Machine(HD7_C_PC); return m && m.browser ? m.browser : null; };
+  const HD7_TICKET = '#/helpdesk/ticket';
+  const HD7_FIELDS = 'select[data-hd-field="category"], [data-hd-machines]';
+  const HD7_NOTE = '#hd-note-input, #hd-resolution-code';
+  const HD7_B_STEPS = [
+    hdbStep(HD7_TICKET, HD7_FIELDS, 'Part B: Read the SOC’s Note', 'Open Quentin Whitaker’s ticket. Set <strong>Category</strong> Software › Endpoint check, <strong>Configuration item</strong> NS-LT-0474, <strong>Impact</strong> 3 and <strong>Urgency</strong> 1, and assign it to yourself. Read the SOC’s note and open <strong>KB-0142</strong>.',
+      'Tier 1 cleans up malware only when the SOC assigns it. Their note is your permission, and your limits.', 'P3, assigned to you, KB-0142 opened.', 'Triaged, and KB-0142 Read',
+      () => hd2Triaged(HD7_B, 'Software', 'Endpoint check', HD7_B_PC, 'P3') && hd7Assigned(HD7_B) && hd7Kb(HD7_B, 'KB-0142')),
+    hdbStep(HD7_TICKET, '.hd-chat', 'Line 1: Ask Quentin', 'Ask Quentin what he saw and what he clicked.',
+      'What the user did tells you how it got in, and what to teach at the end.', 'He says a page told him his browser was out of date. He ran the file. Since then: pop-ups, searches that open strange sites, and a certificate warning on the intranet.', 'Quentin Asked',
+      () => hd2Rule(HD7_B, { chat: ['saw'] })),
+    hdbStep(HDB_DESK, '[data-hd-tools="windows-security"], [data-hd-windows-security]', 'Line 1: Look, and Change Nothing', 'Open NS-LT-0474 from the ticket. Read <strong>Windows Security › Protection history</strong>, <strong>Task Manager › Processes</strong>, <strong>Settings › Network &amp; internet › Proxy</strong> and <strong>Windows Update</strong>.',
+      'Verify the symptoms before you act. Each one matches something he told you.', 'Four findings: the Trojan with "Remediation incomplete", BrowserUpdate.exe running, a manual proxy at 127.0.0.1:8080, and Windows Update’s last check failed at 08:55.', 'Four Screens Read',
+      () => hd7Opened(HD7_B, HD7_B_PC, 'windows-security:protection-history', 'task-manager:processes', 'settings-proxy', 'windows-update')),
+    hdbStep(HD7_TICKET, '.hd-chat', 'Line 2: Contain What Left the PC', 'Read the notice in Windows Security: "This device is isolated by your organization." Ask Quentin to unplug his USB drive and set it aside for the SOC.',
+      'The SOC has already quarantined the laptop. A drive that was in an infected PC can carry the malware out.', 'Notice read. Quentin confirms the drive is out and labeled.', 'USB Drive Set Aside',
+      () => hd2Rule(HD7_B, { chat: ['usb'] })),
+    hdbStep(HDB_DESK, hdbTool('system-protection'), 'Line 3: Remove the Old Restore Points', 'Open <strong>Control Panel › System › System protection › Configure</strong>. Choose <strong>Disable system protection</strong> and <strong>Apply</strong>, then <strong>Delete</strong>.',
+      'A restore point made while the laptop was infected can hold the Trojan.', 'Protection for (C:) reads Off, and no restore points are left.', 'Restore Points Deleted',
+      () => hd2Did(HD7_B, 'system-protection-off') && hd2Did(HD7_B, 'restore-points-deleted')),
+    hdbStep(HDB_DESK, '[data-hd-tools="windows-security"], [data-hd-windows-security]', 'Lines 4 and 5: Update Before You Scan', 'Open <strong>Windows Security › Virus &amp; threat protection › Protection updates</strong> and choose <strong>Check for updates</strong>.',
+      'An out-of-date tool can miss newer malware. Update before you scan.', '"Last update: today" with the current time.', 'Protection Updated',
+      () => hd2Did(HD7_B, 'definitions-updated')),
+    hdbStep(HDB_DESK, '[data-hd-tools="windows-security"], [data-hd-windows-security]', 'Line 6: Run a Full Scan', 'Open <strong>Scan options</strong> and run a <strong>Full scan</strong>.',
+      'Start on the lowest rung of the ladder.', 'The scan finds the Trojan and reports "Remediation incomplete. The file is in use."', 'Full Scan Run',
+      () => hd2Did(HD7_B, 'full-scan')),
+    hdbStep(HDB_DESK, '[data-hd-tools="windows-security"], [data-hd-windows-security]', 'Line 6: Run the Offline Scan', 'In <strong>Scan options</strong>, choose <strong>Microsoft Defender Antivirus (offline scan)</strong>, then <strong>Scan now</strong>.',
+      'The Trojan protects itself while Windows runs. The offline scan restarts into a preinstallation environment, where it is not running.', 'The laptop restarts. Protection history now reads "Trojan:Win32/FakeUpdate: Removed".', 'Offline Scan Run',
+      () => hd2Did(HD7_B, 'offline-scan')),
+    hdbStep(HDB_DESK, '[data-hd-tools="pc-task-manager"], [data-hd-processes]', 'Prove the Cleaning Worked', 'Run a <strong>Quick scan</strong>. Open <strong>Task Manager › Processes</strong>.',
+      'Prove the cleaning worked before you go on.', '"No current threats." BrowserUpdate.exe is gone.', 'Checked Again',
+      () => hd2Did(HD7_B, 'quick-scan-after-removal') && hd2Rule(HD7_B, { seen: 'task-manager:processes', computer: HD7_B_PC, after: 'offline-scan' })),
+    hdbStep(HD7_TICKET, '[data-hd-choice-card], .hd-chat', 'Line 7: Is a Reimage Needed?', 'Read KB-0142’s "Reimage when" list and answer under <strong>Choose your response</strong>: is a reimage needed?',
+      'A reimage is the answer when cleaning cannot be trusted.', 'Your answer matches the list, with its reason.', 'Reimage Decided',
+      () => hd2Did(HD7_B, 'reimage-not-needed')),
+    hdbStep(HDB_DESK, hdbTool('settings-proxy'), 'Turn the Proxy Off', 'Open <strong>Settings › Network &amp; internet › Proxy</strong> and turn "Use a proxy server" Off.',
+      'The Trojan set this proxy to read his web traffic. Removing the Trojan did not remove the setting.', 'Manual proxy: Off.', 'Proxy Off',
+      () => hd2Did(HD7_B, 'proxy-off')),
+    hdbStep(HD7_TICKET, '[data-hd-team-messages], [data-hd-machines]', 'Ask the SOC to Release the Laptop', 'Use <strong>Message another team</strong> to tell Security Operations (SOC) the scans are clean and the proxy is off, and ask them to release the laptop. Then open the intranet in the browser and read its certificate.',
+      'Only the SOC releases an isolated PC. The certificate proves nothing is reading his traffic now.', 'The SOC answers "Released at 10:41." The certificate is valid and issued to intranet.northstar.example.', 'Released, and Certificate Read',
+      () => hd2Rule(HD7_B, { seen: 'certificate:intranet.northstar.example', computer: HD7_B_PC, after: 'isolation-released' })),
+    hdbStep(...HDB_PS, 'Line 8: Close the Hole It Used', `Read the scan schedule in Windows Security. Run Windows Update. List the apps with a newer version with winget, then update Google Chrome by its Id.${hdbCommand('winget upgrade', 'winget upgrade --id Google.Chrome -e')}`,
+      'The weakness the Trojan used may still be open. Northstar sets the scan schedule by policy, so you confirm it.', '"Daily quick scan · Managed by your organization." Windows is up to date. Chrome is upgraded.', 'Updated',
+      () => hd2Did(HD7_B, 'windows-update-installed') && hd2Typed(HD7_B_PC, /^winget(\.exe)?\s+upgrade$/i) && hd2Did(HD7_B, 'app-upgraded', (a) => a.app === 'Google Chrome')),
+    hdbStep(HDB_DESK, hdbTool('system-protection'), 'Line 9: Make a Known-Clean Restore Point', 'Open <strong>System protection › Configure</strong>. Turn protection on and choose <strong>Apply</strong>. Then choose <strong>Create</strong>, and name the restore point "Clean after removal".',
+      'The old restore points are gone. This is the first known-clean one.', 'The restore point is listed with today’s date.', 'Restore Point Created',
+      // A point made while the Trojan was still active does not count.
+      () => { const m = hd2Machine(HD7_B_PC); const sp = m && m.systemProtection; return Boolean(sp && sp.on && (sp.points || []).some((p) => /clean after removal/i.test(p.name))) && hd2Did(HD7_B, 'restore-point-created', (a) => !a.threatActive && /clean after removal/i.test(a.name)) && hd2Did(HD7_B, 'quick-scan-after-removal'); }),
+    hdbStep(HD7_TICKET, '[data-hd-field="comment"], .hd-chat', 'Line 10: Tell Quentin', 'Write the <strong>customer note</strong>: what it was, how it got in, and two things to do next time.',
+      'Most malware gets in through a person. Your note is the training.', 'The checker finds a plain cause, no blame and two tips.', 'Customer Note Posted',
+      () => hd7Comment(HD7_B, 'fake|harmful', 'close|call|check|don.?t run|do not run|never (install|run)')),
+    hdbStep(HD7_TICKET, HD7_NOTE, 'Write the Note and Resolve It', 'Write the <strong>work note</strong>, then resolve with Resolution code <strong>Solution provided</strong>.',
+      'The SOC reads this note to close its own record.', 'The checker finds the scans, the proxy, the updates and the restore point in the note.', 'Noted and Resolved',
+      () => hd2Rule(HD7_B, { note: true }) && hd7NoteHasEvidence(HD7_B) && hd2Rule(HD7_B, { code: 'Solution provided' }) && hd2Rule(HD7_B, { status: 'Resolved' })),
+  ];
+  const HD7_C_STEPS = [
+    hdbStep(HD7_TICKET, HD7_FIELDS, 'Part C: A Loaner to Turn Around', 'Open Priscilla Nakamura’s ticket. Set <strong>Category</strong> Request › Hardware, <strong>Configuration item</strong> NS-LT-0475, <strong>Impact</strong> 3 and <strong>Urgency</strong> 2, and assign it to yourself. Read Desktop Support’s note. Open <strong>KB-0143</strong> and <strong>KB-0144</strong>. Confirm the PC in Settings › System › About.',
+      'A returned loaner is normally wiped. This one was not, so it still carries its last borrower’s leftovers. Desktop Support’s approval is what lets you use the checklist instead.', 'NS-LT-0475, Windows 11 Enterprise, "64-bit operating system, x64-based processor", 16 GB RAM.', 'Triaged, and the Checklists Read',
+      () => hd2Triaged(HD7_C, 'Request', 'Hardware', HD7_C_PC, 'P4') && hd7Assigned(HD7_C) && hd7Kb(HD7_C, 'KB-0143', 'KB-0144')),
+    hdbStep(HDB_DESK, hdbTool('device-encryption'), 'Check Encryption', 'Open NS-LT-0475 from the ticket. Open <strong>Settings › Privacy &amp; security › Device encryption</strong>.',
+      'A loaner travels. If it is lost, encryption keeps its drive unreadable.', '"BitLocker: On".', 'Encryption Read',
+      () => hd7Opened(HD7_C, HD7_C_PC, 'device-encryption')),
+    hdbStep(HDB_DESK, hdbTool('local-users'), 'Disable the Guest Account', 'Open <strong>Local Users and Groups › Users</strong>. Open <strong>Guest</strong> and tick "Account is disabled". Read the Administrator account. Change nothing else.',
+      'Someone turned Guest on. A Guest sign-in leaves no record of who it was.', 'Guest shows the disabled mark. Administrator is disabled already.', 'Guest Disabled',
+      () => hd2Did(HD7_C, 'local-user-disabled', (a) => a.user === 'Guest')),
+    hdbStep(HDB_DESK, hdbTool('screen-saver'), 'Lock the Screen', 'Open <strong>Screen Saver Settings</strong>. Choose <strong>Blank</strong>, set <strong>Wait</strong> to 5 minutes and tick "On resume, display logon screen".',
+      'A laptop left open at a customer’s site must lock itself.', 'Preview locks the screen.', 'Screen Lock Set',
+      () => hd7Is(HD7_C_PC, ['screenSaver', 'name'], 'Blank') && hd7Is(HD7_C_PC, ['screenSaver', 'waitMinutes'], 5) && hd7Is(HD7_C_PC, ['screenSaver', 'resumeLogon'], true)),
+    hdbStep(HDB_DESK, hdbTool('autoplay'), 'Turn AutoPlay Off', 'Open <strong>Settings › Bluetooth &amp; devices › AutoPlay</strong> and turn it Off.',
+      'Nothing should open by itself when a drive is plugged in.', 'AutoPlay: Off.', 'AutoPlay Off',
+      () => hd7Is(HD7_C_PC, ['autoPlay', 'on'], false)),
+    hdbStep(HDB_DESK, hdbTool('pc-services'), 'Read Remote Registry', 'Open <strong>Services</strong> and read <strong>Remote Registry</strong>. Change nothing.',
+      'KB-0143 names the service that must be off. Tier 1 reads the baseline and reports a mismatch.', 'Startup type: Disabled.', 'Service Read',
+      () => hd7Opened(HD7_C, HD7_C_PC, 'pc-services')),
+    hdbStep(HDB_DESK, '[data-hd-tools="windows-security"], [data-hd-windows-security]', 'Remove What a Borrower Allowed', 'Open <strong>Windows Security › Protection history</strong>. One item reads "Allowed". Open <strong>Allowed threats</strong> and choose <strong>Don’t allow</strong>. Under <strong>Current threats</strong>, choose <strong>Remove</strong>. Run a <strong>Quick scan</strong>.',
+      'A borrower let a flagged installer through. It never ran, but "Allowed" means it could.', 'PUA:Win32/BundleKit: Removed. "No current threats."', 'Removed and Scanned',
+      () => hd2Did(HD7_C, 'threat-removed') && hd2Did(HD7_C, 'quick-scan-after-removal')),
+    hdbStep(HDB_DESK, '[data-hd-tools="browser-settings"]', 'Sign the Personal Account Out', 'Open the browser’s <strong>You and Google</strong> page. Turn sync off, sign the personal account out, and tick the box that clears its data from this device.',
+      'Sync follows the account. His bookmarks, history and passwords are on this laptop, and her work would sync to him.', 'No account is signed in to the browser.', 'Signed Out',
+      () => { const b = hd7Browser(); return Boolean(b) && !b.account && !b.leftData; }),
+    hdbStep(HDB_DESK, '[data-hd-tools="browser-settings"]', 'Clear the Browsing Data', 'Open <strong>Privacy and security › Clear browsing data</strong>. Choose <strong>All time</strong>. Tick history, cookies and cached files, then clear.',
+      'Clearing data is for a PC that changes hands. All time, because he had it for two weeks.', 'History is empty.', 'Data Cleared',
+      () => hd2Did(HD7_C, 'browsing-data-cleared', (a) => a.range === 'All time' && a.history && a.cookies && a.cache)),
+    hdbStep(HDB_DESK, '[data-hd-tools="browser-settings"]', 'Put the Browser Back to Baseline', 'Open <strong>Site settings</strong>. Set <strong>Pop-ups and redirects</strong> to "Don’t allow". Remove both sites under <strong>Notifications</strong>. Set the search engine back to Google.',
+      'KB-0144 is the baseline. Three settings were changed from it.', 'All three match KB-0144.', 'Three Settings Fixed',
+      () => { const b = hd7Browser(); return Boolean(b) && b.popups === 'block' && !(b.siteNotifications || []).length && Boolean(b.searchEngine) && b.searchEngine.current === 'Google'; }),
+    hdbStep(HDB_DESK, '[data-hd-tools="browser-settings"]', 'Passwords', 'Open the password settings and turn "Offer to save passwords" Off. Confirm the <strong>Northstar Password Manager</strong> extension is On.',
+      'Passwords go in the company’s password manager, never in a shared laptop’s browser.', 'The offer is Off. The extension is On.', 'Passwords Set',
+      () => hd7Is(HD7_C_PC, ['browser', 'savePasswords'], false) && hd7Opened(HD7_C, HD7_C_PC, 'browser-extensions')),
+    hdbStep(HDB_DESK, '[data-hd-tools="browser-settings"]', 'Read Two Settings', 'Read <strong>Use secure DNS</strong> in the browser, and <strong>Proxy</strong> in Windows Settings.',
+      'Two settings you only read: one is set by policy, and the other should be off.', 'Secure DNS: On, "Managed by your organization". Proxy: Off.', 'Both Read',
+      () => hd7Opened(HD7_C, HD7_C_PC, 'browser-settings:secure-dns', 'settings-proxy')),
+    hdbStep(HDB_DESK, '[data-hd-tools="browser-settings"]', 'Finish the Browser’s Update', 'Open <strong>About</strong> in the browser’s settings. An update is waiting. Choose <strong>Relaunch</strong>.',
+      'A browser is patched only after it restarts.', '"Chrome is up to date".', 'Relaunched',
+      () => hd2Did(HD7_C, 'browser-relaunched')),
+    hdbStep(HDB_DESK, '[data-hd-tools="company-portal"], [data-hd-company-portal]', 'Check Before You Install', 'Open RouteBoard in <strong>Company Portal</strong> and read <strong>Requirements</strong>. Check each one in About, Storage and Task Manager › Performance › GPU.',
+      'Check before you install. "It installed, but it crashes" is a ticket you can prevent.', 'Six of six met: 64-bit Windows 11, the processor, 16 GB RAM, 181 GB free, integrated graphics supported, no hardware token.', 'Requirements Checked',
+      () => hd7Opened(HD7_C, HD7_C_PC, 'company-portal:RouteBoard', 'storage', 'task-manager:performance')),
+    hdbStep(HDB_DESK, '[data-hd-tools="company-portal"], [data-hd-company-portal]', 'Install RouteBoard', `Install RouteBoard from Company Portal, or with winget.${hdbCommand('winget install --id Northstar.RouteBoard -e')}`,
+      'Both are approved sources. The command earns the same credit.', 'RouteBoard is in Installed apps.', 'RouteBoard Installed',
+      () => hd2Rule(HD7_C, { appInstalled: { computer: HD7_C_PC, app: 'RouteBoard' } })),
+    hdbStep(HD7_TICKET, '[data-hd-choice-card], .hd-chat', 'The Sticky Note', 'A sticky note inside the lid has the last borrower’s username and a password. Choose what to do, under <strong>Choose your response</strong>.',
+      'A password on paper is a password anyone can use.', 'The paper is gone, and its owner knows to change the password.', 'Note Dealt With',
+      () => hd2Did(HD7_C, 'sticky-note-shredded')),
+    hdbStep('#/helpdesk/assets', '[data-hd-asset-record], [data-hd-asset-row="NS-LT-0475"]', 'Update the Loaner’s Record', 'Open <strong>Assets › Records › NS-LT-0475</strong>. Set <strong>Assigned to</strong> Priscilla Nakamura, due back Friday, with the charger and the cable lock. Set "Wipe on return" to Yes, and save.',
+      'The record is how the desk knows who has it, when it returns, and that its wipe is still owed.', 'The record shows her name, the date, both accessories and "Wipe on return: Yes".', 'Record Updated',
+      () => hd2Rule(HD7_C, { asset: { id: HD7_C_PC, assignedTo: 'Priscilla Nakamura', dueBack: 'Friday', charger: 'Yes', cableLock: 'Yes', wipeOnReturn: 'Yes' } })),
+    hdbStep(HD7_TICKET, HD7_NOTE, 'Hand It Over and Resolve', 'Write the <strong>work note</strong> and the <strong>customer note</strong>, with the four habits that protect a laptop on the road, then resolve the ticket.',
+      'The customer note carries the four habits that protect a laptop on the road.', 'The checker finds the four habits in the note.', 'Noted and Resolved',
+      () => hd7Comment(HD7_C, 'windows key|windows \\+ ?l|lock (your|the) (screen|pc|laptop)|lock it when','sign(ing)? out', 'cable', 'password manager') && hd2Rule(HD7_C, { note: true }) && hd7NoteHasEvidence(HD7_C) && hd2Rule(HD7_C, { status: 'Resolved' })),
+  ];
 
   MODULE_COACHES.push({
     id: 'hd-m07', module: 6, name: 'Guided Lab: endpoint check', role: 'Tier 1 Help Desk Technician',
-    summary: 'Leah Brooks in Marketing sends three things: she needs Notepad++ today, Teams keeps freezing, and a OneDrive file has a red X. Work all three, then run the standard endpoint check: protection, a quick scan and browser extensions. Feedback only, no score.',
+    summary: HD7_PARTS
+      ? 'Three tickets. Leah Brooks in Marketing needs Notepad++, a Teams repair, a OneDrive fix and an endpoint check. Then clean up a laptop Security Operations has contained, and turn around a loaner laptop. Feedback only, no score.'
+      : 'Leah Brooks in Marketing sends three things: she needs Notepad++ today, Teams keeps freezing, and a OneDrive file has a red X. Work all three, then run the standard endpoint check: protection, a quick scan and browser extensions. Feedback only, no score.',
     completionToken: 'hd-m07', home: '#/helpdesk/tickets',
     resetState: () => {
-      if (typeof hdUseTicketSet === 'function') hdUseTicketSet('its-07-guided');
-      if (typeof hdState !== 'undefined' && hdState) hdState.selectedTicketId = null;
+      if (typeof hdUseTicketSet === 'function') hdUseTicketSet(HD7_PARTS ? 'its-07-guided-abc' : 'its-07-guided');
+      if (typeof hdState !== 'undefined' && hdState) {
+        // Three tickets load in a random order, so open the one step 1 names.
+        // Saved here, as a reload reads the save.
+        hdState.selectedTicketId = HD7_PARTS ? HD7_ID : null;
+        if (HD7_PARTS && typeof hdSave === 'function') hdSave();
+      }
     },
     allow: ['#/helpdesk/dashboard', '#/helpdesk/tickets', '#/helpdesk/ticket', '#/helpdesk/windows', '#/helpdesk/powershell', '#/helpdesk/settings-apps',
-      '#/helpdesk/software-catalog', '#/helpdesk/windows-security', '#/helpdesk/browser-extensions', '#/helpdesk/onedrive', '#/helpdesk/knowledge-base'],
+      '#/helpdesk/software-catalog', '#/helpdesk/windows-security', '#/helpdesk/browser-extensions', '#/helpdesk/onedrive', '#/helpdesk/knowledge-base',
+      ...(HD7_PARTS ? ['assets', 'settings-recovery', 'settings-about','settings-proxy', 'settings-update', 'settings-storage', 'system-protection', 'screen-saver', 'autoplay', 'device-encryption',
+        'local-users', 'pc-services', 'pc-task-manager', 'company-portal', 'browser-settings', 'browser-page', 'notifications'].map((name) => `#/helpdesk/${name}`) : [])],
     steps: [
       {
         route: '#/helpdesk/ticket', target: 'select[data-hd-field="category"], [data-hd-machines]',
@@ -1114,9 +1567,10 @@
         check: () => hd2Rule(HD7_ID, { note: true }) && hd7NoteHasEvidence()
           && hd2Rule(HD7_ID, { code: 'Solution provided' }) && hd2Rule(HD7_ID, { status: 'Resolved' }),
       },
+      ...(HD7_PARTS ? [...HD7_B_STEPS, ...HD7_C_STEPS] : []),
       {
         title: 'Finish the Lab',
-        instruction: 'Ticket worked. Press <strong>Finish</strong> to send your work to your course page.',
+        instruction: `${HD7_PARTS ? 'All three tickets' : 'Ticket'} worked. Press <strong>Finish</strong> to send your work to your course page.`,
         body: 'Your triage, commands, screens and note count once your course page confirms it saved them. There is no score.',
         finish: { label: 'Finish', href: itsPortalUrl('#/program/it-support/module/6', 'hd-m07') },
       },
@@ -1413,21 +1867,161 @@
     const t = hd2Ticket(HD6_R);
     return Boolean(t) && Boolean(t.request) && /^closed/i.test(String(t.request.state || ''));
   };
-  hd2ForgetStale('hd-m06', 'its-06-guided');
+  // With parts=2 (added 2026-12-29) the lab goes on to Part C (HD-2348, a new
+  // starter's cloud tools) and Part D (HD-2349, a new company phone). Their
+  // steps come after Part B's, so a saved step number still fits.
+  const HD6_PARTS = typeof HD_PARTS !== 'undefined' && HD_PARTS.on;
+  const HD6_KEY = HD6_PARTS ? 'its-06-guided-abcd' : 'its-06-guided';
+  hd2ForgetStale('hd-m06', HD6_PARTS && new URLSearchParams(location.search).get('coach') === 'hd-m06' ? [HD6_KEY] : ['its-06-guided', 'its-06-guided-abcd']);
+  const HD6_C = 'HD-2348';
+  const HD6_D = 'HD-2349';
+  const HD6_LT = 'NS-LT-0480';
+  const HD6_P5 = 'NS-PH-0005';
+  const hd6c = (action, test) => hd2Did(HD6_C, action, test);
+  // Part B's phone stays in the shift, so a step counts only on Emeka's phone.
+  const hd6d = (action, test) => hd2Did(HD6_D, action, (a) => a.phone === HD6_P5 && (!test || test(a)));
+  const hd6Closed = (id, ...patterns) => patterns.every((notePattern) => hd2Rule(id, { notePattern })) && hd2Rule(id, { comment: true })
+    && hd2Rule(id, { code: 'Solution provided' }) && hd2Rule(id, { status: 'Resolved' });
+  const hd6Mine = (id) => { const t = hd2Ticket(id); return Boolean(t) && t.assignedTechnician === 'Riley Morgan'; };
+  // ack: a step with something to read on screen (a lookup, a wait, a reload)
+  // waits for I've Read It instead of moving on by itself.
+  const hd6Step = (route, target, title, instruction, why, success, waitLabel, check, ack) => ({ route: `#/helpdesk/${route}`, target, title, instruction, body: `Why: ${why} Success looks like: ${success}`, waitLabel: `Next Step: ${waitLabel}`, check, ack });
+  const HD6_FIELDS = 'select[data-hd-field="category"], select[data-hd-field="impact"], select[data-hd-field="urgency"]';
+  const HD6_MORE_STEPS = !HD6_PARTS ? [] : [
+    /* ---- Part C: HD-2348, "First Day in the Cloud" ---- */
+    hd6Step('ticket', HD6_FIELDS, 'Part C: Triage Saoirse’s First Day',
+      'Open <strong>First day: no email and no Teams</strong> (INC0010617) from <strong>Ticket Queue</strong>. Set Category Request › Software, CI NS-LT-0480, Impact 3, Urgency 2, and assign it to yourself.',
+      'One person, and the call is at 11.', 'P4, assigned to you.', 'Triaged and Assigned',
+      () => hd2Triaged(HD6_C, 'Request', 'Software', HD6_LT, 'P4') && hd6Mine(HD6_C)),
+    hd6Step('ticket', '[data-hd-verify], .hd-verify', 'Verify Saoirse in Person',
+      'Match her badge photo to the directory photo, and ask for her employee ID.',
+      'She is new, so nobody at the desk knows her face.', 'The Verify card shows <strong>In person</strong>.', 'Saoirse Verified',
+      () => hd2Rule(HD6_C, { verified: true })),
+    hd6Step('powershell', '#hd-ps-input', 'Read Her Account',
+      'Type <code>Get-ADUser sbrennan -Properties Enabled, Created, MemberOf</code>',
+      'The cloud copies this account. If it is wrong here, it is wrong everywhere.', 'Enabled: True. Created: today 8:50. No license group.', 'Account Read',
+      () => hd2Rule(HD6_C, { serverSeen: ['ad-user:u-1161', 'ad-user-groups:u-1161'] }), true),
+    hd6Step('entra-admin', '#hd-entra-search, [data-hd-entra-wait]', 'Find Her in the Cloud',
+      'Entra admin center › Users. Search for her: not found. Read “Last sync: 8:45”. Choose <strong>Wait for the next sync</strong>, then search again.',
+      'The account was made five minutes after the last sync.', '9:16: Saoirse Brennan, Enabled, Synced from on-premises: Yes.', 'Found in Entra',
+      () => hd6c('entra-sync-waited') && hd2Rule(HD6_C, { serverSeen: 'entra-search:u-1161' }), true),
+    hd6Step('active-directory', '[data-hd-evidence="HR-8897"], [data-hd-license-wait]', 'License Her Through the Group',
+      'Open HR-8897: “Microsoft 365 E3: Yes”. Add her to <strong>GG-M365-E3-License</strong> in Active Directory. Choose <strong>Wait 15 minutes</strong>, then open Microsoft 365 admin center › Saoirse › Licenses and apps.',
+      'The group gives the license. You never assign it by hand (KB-0106).', 'Microsoft 365 E3: On, by group.', 'Licensed',
+      () => hd2Rule(HD6_C, { evidence: 'HR-8897' }) && hd6c('ad-group-added') && hd6c('m365-license-waited') && hd2Rule(HD6_C, { serverSeen: 'm365-user:u-1161' }), true),
+    hd6Step('ticket', '[data-hd-tools="outlook-app"], [data-hd-app-do="outlook-add"]', 'Set Up Outlook',
+      'Outlook on NS-LT-0480 › Add account. She types her work address and signs in. Send a test message to yourself.',
+      'Outlook finds the server by itself.', 'Her inbox opens. The test arrives.', 'Outlook Working',
+      () => hd6c('outlook-account-added') && hd6c('outlook-test-sent')),
+    hd6Step('onedrive', '[data-hd-app-do="onedrive-sign-in"], [data-hd-backup-on]', 'Set Up OneDrive',
+      'OneDrive › she signs in with her work account. Settings › Manage backup: turn on Desktop, Documents and Pictures.',
+      'A broken laptop should not take her files with it.', '“Backed up” on all three.', 'Backed Up',
+      () => hd6c('onedrive-signed-in') && ['Desktop', 'Documents', 'Pictures'].every((folder) => hd6c('onedrive-backup-on', (a) => a.folder === folder))),
+    hd6Step('onedrive', '[data-hd-win-tab="folders"], [data-hd-od-folder]', 'Leave the Archive Online',
+      'OneDrive › Settings › Choose folders. Untick <strong>Events Archive</strong> (148 GB).',
+      'Her drive has 171 GB free. The archive stays online.', '171 GB still free. The folder shows on the web.', 'Archive Online Only',
+      () => hd6c('onedrive-folder-unsynced', (a) => a.folder === 'Events Archive')),
+    hd6Step('teams-app', '[data-hd-teams], [data-hd-app-do="teams-test"]', 'Test Her Headset and Camera',
+      'Teams › Settings › Devices. Pick the HS-200 headset and the laptop camera. Choose <strong>Make a test call</strong>.',
+      'The first meeting is a bad time to test a microphone.', 'She hears her own message.', 'Test Call Made',
+      () => hd6c('teams-test-call', (a) => a.microphone === 'HS-200 headset' && a.speaker === 'HS-200 headset')),
+    hd6Step('teams-app', '[data-hd-teams-chat], [data-hd-app-do="teams-send"]', 'Send Rosa a Chat',
+      'Teams › Chat. She sends Rosa: “I’m online. See you at 11.”',
+      'A chat is quicker than an email for one line.', 'Rosa answers with a thumbs-up.', 'Chat Sent',
+      () => hd6c('teams-chat-sent')),
+    hd6Step('shared-files', '[data-hd-shared-open="booking"], [data-hd-app-do="shared-row"]', 'Work in the Booking Sheet',
+      'Excel: open “Trade Show Booking” from Rosa’s link. Ask her to type in a free row.',
+      'It proves that she can edit, and that others can work at the same time.', 'Two names show in the file. Her row saves.', 'Row Added',
+      () => hd6c('shared-row-added', (a) => a.file === 'booking')),
+    hd6Step('shared-files', '[data-hd-shared-open="deck"], [data-hd-app-do="shared-ask"], [data-hd-app-do="shared-reload"], [data-hd-app-do="shared-edit"]', 'Fix the View-Only Deck',
+      'PowerPoint: open “Fall Show Deck”. It says <strong>View only</strong>. Ask Rosa to change Saoirse’s link to <strong>Can edit</strong>, then reload.',
+      'The owner decides who may change the file. You don’t copy it.', 'Edit works.', 'Deck Editable',
+      () => hd6c('shared-file-reloaded', (a) => a.file === 'deck'), true),
+    hd6Step('shared-files', '[data-hd-shared-open="checklist"], [data-hd-shared-line]', 'Tick the Checklist in a Browser',
+      'Word on the web: open “Booth Checklist” in the browser and tick one line.',
+      'She can work from any PC, with nothing installed.', 'The tick saves.', 'Line Ticked',
+      () => hd6c('shared-line-ticked', (a) => a.file === 'checklist')),
+    hd6Step('ticket', '#hd-note-input, .hd-comments, #hd-resolution-code', 'Write It Up and Resolve',
+      'Write the work note and the customer note. Resolve with Resolution code Solution provided. The checker finds the sync, the license and the test call in the note.',
+      'The next technician sees what is set up.', 'The checker finds the sync, the license and the test call in the note.', 'Part C Closed',
+      () => hd6Closed(HD6_C, 'sync', 'licen[cs]e|E3', 'test call')),
+    /* ---- Part D: HD-2349, "A Safe Phone for the Road" ---- */
+    hd6Step('ticket', HD6_FIELDS, 'Part D: Triage Emeka’s New Phone',
+      'Open <strong>Set up my new company phone</strong> (INC0010618) from <strong>Ticket Queue</strong>. Set Category Request › Hardware, CI NS-PH-0005, Impact 3, Urgency 2, and assign it to yourself.',
+      'One person, and he leaves tomorrow.', 'P4, assigned to you.', 'Triaged and Assigned',
+      () => hd2Triaged(HD6_D, 'Request', 'Hardware', HD6_P5, 'P4') && hd6Mine(HD6_D)),
+    hd6Step('ticket', '[data-hd-verify], .hd-verify', 'Verify Emeka in Person',
+      'Match his badge photo, and ask for his employee ID.',
+      'A phone set up for the wrong person opens the wrong mailbox.', 'The Verify card shows <strong>In person</strong>.', 'Emeka Verified',
+      () => hd2Rule(HD6_D, { verified: true })),
+    hd6Step('ticket', '[data-hd-cloud-open="phone:NS-PH-0005"], [data-hd-phone-open="company-portal"], [data-hd-cp-enrol]', 'Enroll the Phone',
+      'Company Portal: he signs in and enrolls. Then open Intune › Devices › NS-PH-0005.',
+      'Enrolling puts the whole phone under MDM, because the company owns it.', 'Ownership: Corporate. <strong>Not compliant:</strong> no device PIN.', 'Enrolled',
+      () => hd6d('phone-cp-enrolled') && hd2Rule(HD6_D, { serverSeen: 'intune-device:NS-PH-0005' })),
+    hd6Step('intune', '[data-hd-cloud-tab="configuration"], [data-hd-intune-config]', 'Read the Profile',
+      'Open the <strong>Configuration</strong> tab. Read “Northstar Field Phone”.',
+      'You can explain a rule only if you have read it.', 'PIN: 6 digits or more. Pattern and swipe: not allowed. Failed attempts: wait after 5, erase after 10. Install unknown apps: Blocked. Wi-Fi: Northstar-Corp.', 'Profile Read',
+      () => hd2Rule(HD6_D, { serverSeen: 'intune-config:NS-PH-0005' }), true),
+    hd6Step('phone', '[data-hd-phone-open="screen-lock"], [data-hd-phone-lock], [data-hd-phone-pin]', 'Change the Screen Lock',
+      'Settings › Screen Lock. It says <strong>Swipe</strong>. Tap Pattern: “Not allowed by your company”. Choose PIN. He types it.',
+      'Swipe checks nothing, and a pattern can be read from the glass.', 'Screen lock: PIN.', 'PIN Set',
+      () => hd6d('phone-lock-refused', (a) => a.type === 'Pattern') && hd6d('phone-lock-pin')),
+    hd6Step('phone', '[data-hd-phone-fingerprint], [data-hd-phone-face]', 'Add a Finger and a Face',
+      'Add <strong>Fingerprint</strong>, then <strong>Face</strong>.',
+      'The finger is quick. The face works with gloves on. The PIN is behind both.', 'Fingerprint: 1 added. Face: added.', 'Both Added',
+      () => hd6d('phone-fingerprint-added') && hd6d('phone-face-added')),
+    hd6Step('intune', '[data-hd-cloud-tab="overview"], [data-hd-intune-checks]', 'Check Encryption',
+      'Intune › NS-PH-0005 › Encryption.',
+      'It protects the data if someone takes the phone apart.', 'Encryption: On.', 'Encryption Checked',
+      () => hd2Rule(HD6_D, { serverSeen: 'intune-device:NS-PH-0005' }), true),
+    hd6Step('phone', '[data-hd-phone-open="update"], [data-hd-phone-wifi], [data-hd-phone-plug], [data-hd-phone-install]', 'Install the Update on Wi-Fi',
+      'Settings › Software update. Join Wi-Fi, plug it in, then install.',
+      'The newest fixes, before he leaves good Wi-Fi.', '“Your phone is up to date”.', 'Updated',
+      () => hd6d('phone-wifi-on') && hd6d('phone-plugged-in') && hd6d('phone-os-updated')),
+    hd6Step('phone', '[data-hd-phone-open="apps"], [data-hd-phone-app-update], [data-hd-phone-auto-update]', 'Update the Apps',
+      'Apps › Updates: update all three. Turn on <strong>Update automatically: Wi-Fi only</strong>.',
+      'Old apps keep their weak spots. Wi-Fi only saves his data plan.', '0 updates waiting.', 'Apps Updated',
+      () => ['Outlook', 'Teams', 'Northstar Delivery'].every((app) => hd6d(`phone-app-updated:${app}`)) && hd6d('phone-auto-update-on')),
+    hd6Step('phone', '[data-hd-phone-open="protection"], [data-hd-phone-scan]', 'Scan the Phone',
+      'Phone Protection › Scan now.',
+      'It checks every app that came on the phone.', '0 threats.', 'Scanned',
+      () => hd6d('phone-scanned')),
+    hd6Step('phone', '[data-hd-phone-web-filter], [data-hd-phone-test-page]', 'Test the Web Filter',
+      'Phone Protection › Web filter: On. Open the test page.',
+      'A filter nobody tested is a hope.', '“This site is blocked by Northstar”.', 'Filter Tested',
+      () => hd6d('phone-web-filter-on') && hd6d('phone-test-page-blocked')),
+    hd6Step('phone', '[data-hd-phone-open="backup"], [data-hd-phone-backup], [data-hd-phone-backup-wifi-only]', 'Back Up the Phone',
+      'Backup: On. <strong>Wi-Fi only</strong>.',
+      'If he loses it, his next phone starts where this one stopped.', '“Last backup: just now”.', 'Backed Up',
+      () => hd6d('phone-backup-wifi-only-on') && hd6d('phone-backup-on')),
+    hd6Step('intune', '[data-hd-cloud-tab="locate"], [data-hd-intune-locate]', 'Locate the Phone and Be Open About It',
+      'Intune › Locate device. Then tell him what the company can see.',
+      'He said he loses things. People also have a right to know.', 'A dot on head office. You told him: “We look only if you report it lost.”', 'Emeka Told',
+      () => hd2Rule(HD6_D, { serverSeen: 'intune-locate:NS-PH-0005' }) && hd2Rule(HD6_D, { chat: ['privacy'] })),
+    hd6Step('phone', '[data-hd-phone-open="company-portal"], [data-hd-cp-check]', 'Check Status, Then Read Lock and Wipe',
+      'Company Portal › Check status. In Intune, read the notes under <strong>Lock</strong> and <strong>Wipe</strong>. Press neither.',
+      'Know who does what before it is urgent.', '<strong>Compliant.</strong> Lock: Service Desk. Wipe: Security Operations only.', 'Compliant',
+      () => hd6d('phone-cp-checked', (a) => a.compliance === 'Compliant'), true),
+    hd6Step('ticket', '#hd-note-input, .hd-comments, #hd-resolution-code', 'Write It Up and Resolve the Phone Ticket',
+      'Write both notes. Resolve with Resolution code Solution provided. The checker finds the lock, updates, scan and backup in the note.',
+      'He is on the road tomorrow. The note is all the next technician has.', 'The checker finds the lock, updates, scan and backup in the note.', 'Part D Closed',
+      () => hd6Closed(HD6_D, 'PIN|\\block', 'updat', 'scan', 'backup')),
+  ];
 
   MODULE_COACHES.push({
     id: 'hd-m06', module: 8, name: 'Guided Lab: an identity morning', role: 'Tier 1 Help Desk Technician',
     summary: 'Noah Williams in Sales keeps getting locked out. Find out why and fix the cause, then unlock him once. After that, Sam Rivera walks up with a new work phone: set up his sign-in approvals, enroll the phone, set up Outlook and OneDrive, pair his headset, and give him Send as on the support mailbox. Feedback only, no score.',
     completionToken: 'hd-m06', home: '#/helpdesk/tickets',
     resetState: () => {
-      if (typeof hdUseTicketSet === 'function') hdUseTicketSet('its-06-guided');
+      if (typeof hdUseTicketSet === 'function') hdUseTicketSet(HD6_KEY);
       // HD-2196 starts open: the ticket view shows a ticket before one is
       // opened, and lookups count only for an opened ticket (step 1 waits).
       if (typeof hdState !== 'undefined' && hdState) { hdState.selectedTicketId = HD6_A; hdState.openedTicketId = HD6_A; }
     },
     allow: ['#/helpdesk/dashboard', '#/helpdesk/tickets', '#/helpdesk/ticket', '#/helpdesk/windows', '#/helpdesk/powershell', '#/helpdesk/active-directory',
       '#/helpdesk/directory', '#/helpdesk/credential-manager', '#/helpdesk/file-server', '#/helpdesk/knowledge-base', '#/helpdesk/m365-admin',
-      '#/helpdesk/entra-admin', '#/helpdesk/intune', '#/helpdesk/phone'],
+      '#/helpdesk/entra-admin', '#/helpdesk/intune', '#/helpdesk/phone',
+      ...(HD6_PARTS ? ['#/helpdesk/outlook-app', '#/helpdesk/onedrive', '#/helpdesk/teams-app', '#/helpdesk/shared-files'] : [])],
     steps: [
       /* ---- Part A: HD-2196, Noah Williams, "Locked out AGAIN" ---- */
       {
@@ -1620,6 +2214,7 @@
         check: () => hd2Rule(HD6_B, { attached: 'KB-0065' }) && hd2Rule(HD6_B, { note: true }) && hd2Rule(HD6_B, { comment: true }) && hd2Rule(HD6_B, { status: 'Resolved' })
           && hd2Rule(HD6_R, { note: true }) && hd6RequestClosed(),
       },
+      ...HD6_MORE_STEPS,
       {
         title: 'Finish the Lab',
         instruction: 'Check worked. Press <strong>Finish</strong> to send your work to your course page.',
@@ -1748,21 +2343,24 @@
     const t = hd2Ticket(HD4_R);
     return Boolean(t) && Boolean(t.request) && /^closed/i.test(String(t.request.state || ''));
   };
-  hd2ForgetStale('hd-m04', 'its-04-guided');
+  // With parts=2 (HD_PARTS; 2026-12-28) Part E, the Training Router, follows
+  // Part C on its own set. Without it the lab is as before.
+  const HD4_PARTS = typeof HD_PARTS !== 'undefined' && HD_PARTS.on;
+  hd2ForgetStale('hd-m04', ['its-04-guided', 'its-04-guided-de']);
 
   MODULE_COACHES.push({
     id: 'hd-m04', module: 9, name: 'Guided Lab: the connectivity checklist', role: 'Tier 1 Help Desk Technician',
     summary: 'Work through the connectivity checklist on two calls and a request. A new starter has no internet at his desk: find out whether it is one person or many, check the link, then the address, the path and the services. A docked laptop can’t open the intranet: find out why. Then join a new starter’s laptop to the domain, in the right place. Feedback only, no score.',
     completionToken: 'hd-m04', home: '#/helpdesk/tickets',
     resetState: () => {
-      if (typeof hdUseTicketSet === 'function') hdUseTicketSet('its-04-guided');
+      if (typeof hdUseTicketSet === 'function') hdUseTicketSet(HD4_PARTS ? 'its-04-guided-de' : 'its-04-guided');
       // HD-2212 starts open: the ticket view shows a ticket before one is
       // opened, and lookups count only for an opened ticket.
       if (typeof hdState !== 'undefined' && hdState) { hdState.selectedTicketId = HD4_A; hdState.openedTicketId = HD4_A; }
     },
     allow: ['#/helpdesk/dashboard', '#/helpdesk/tickets', '#/helpdesk/ticket', '#/helpdesk/windows', '#/helpdesk/powershell', '#/helpdesk/settings-network',
       '#/helpdesk/network-closet', '#/helpdesk/change-log', '#/helpdesk/dns', '#/helpdesk/active-directory', '#/helpdesk/settings-about',
-      '#/helpdesk/knowledge-base', '#/helpdesk/directory'],
+      '#/helpdesk/knowledge-base', '#/helpdesk/directory', ...(HD4_PARTS ? ['#/helpdesk/training-router'] : [])],
     steps: [
       /* ---- Part A: HD-2212, Jonah Pryce, "No internet at my new desk" ---- */
       {
@@ -1975,6 +2573,24 @@
       },
     ],
   });
+  // Part E: one coach step per router step, from the same data, before Finish.
+  // They follow today's steps, so a saved run keeps its place.
+  if (HD4_PARTS && typeof HD_ROUTER !== 'undefined') {
+    const coach = MODULE_COACHES.find((item) => item.id === 'hd-m04');
+    const finish = coach.steps.pop();
+    finish.instruction = 'All parts done. Press <strong>Finish</strong> to send your work to your course page.';
+    finish.body = 'The three records and the practice router count once your course page confirms it saved them. There is no score.';
+    coach.steps = [...coach.steps, ...HD_ROUTER.steps.map((step) => ({
+      route: '#/helpdesk/training-router', target: '[data-hd-router-start], [data-hd-router-step]',
+      scroll: false, // the router's controls sit below the step card
+      title: `Part E: ${step.title}`,
+      instruction: `${step.id === 'E1' ? 'Press <strong>Start the Practice Router</strong>. ' : ''}${hdRouterSentence(step.do)}`,
+      body: `Why: ${hdRouterText(step.why)}. Success looks like: ${hdRouterText(step.success)}. Then press <strong>Check My Work</strong>.`,
+      waitLabel: `Next Step: ${step.title}`,
+      check: () => typeof hdRouterStepDone === 'function' && hdRouterStepDone(step.id),
+    })), finish];
+    coach.summary += ' Then set up a practice small-office router.';
+  }
 
   /* ---------------------------------------------------------- hd-m08 ---- */
   /* Module 10 (key its-08) Lab 10.6, two remote sessions (coached set
@@ -2234,6 +2850,24 @@
       },
     ],
   });
+  // With parts=2 the lab goes on to Part C, Practice Connections, before
+  // Finish. Part C's text is HD_PRACTICE_CONN's; the risk answers stay out.
+  if (typeof HD_PARTS !== 'undefined' && HD_PARTS.on && typeof HD_PRACTICE_CONN !== 'undefined') {
+    const coach = MODULE_COACHES.find((item) => item.id === 'hd-m08');
+    const finish = coach.steps.pop();
+    const titles = ['Know Where You Are', 'Remote Desktop to the Server', 'Sign Out', 'SSH to the Kiosk', 'Move a File', 'Read the VNC Warning',
+      'VNC Inside a Tunnel', 'A Virtual Desktop with SPICE', 'Does WinRM Answer?', 'Run Commands on the Server', 'Match Tools to Risks'];
+    coach.allow.push('#/helpdesk/practice-connections');
+    coach.steps = [...coach.steps, ...HD_PRACTICE_CONN.steps.map((step, index) => ({
+      route: '#/helpdesk/practice-connections', target: '[data-hd-pc-step], [data-hd-pc-machine]',
+      title: `Part C: ${titles[index]}`,
+      instruction: hdConnSentence(step.do),
+      body: `Why: ${hdConnSentence(step.why)} Success looks like: ${hdConnSentence(step.success)}`,
+      waitLabel: `Next Step: ${titles[index]}`,
+      check: () => typeof hdConnStepDone === 'function' && hdConnStepDone(step.id),
+    })), finish];
+    coach.summary += ' Then open RDP, SSH, VNC, SPICE and WinRM once each on practice computers.';
+  }
 
   /* ------------------------------------------------------ hd-m09..hd-m11 -
    * (hd-m03, hd-m04, hd-m05, hd-m06, hd-m07 and hd-m08 have their own steps above.)
@@ -2650,7 +3284,7 @@
     ],
   });
 
-  /* hd-m10 — Module 2 (key its-10): Lab 2.5, the practice queue. Six tickets,
+  /* hd-m10 — Module 2 (key its-10): Lab 2.9, the practice queue. Six tickets,
    * ten steps, then Finish. Every check reads the saved ticket state, so it
    * passes whatever order the student works in. Feedback only, no points. */
   const HD10_ID = { sam: 'HD-2158', noah: 'HD-2159', luis: 'HD-2160', amir: 'SR-2161', priya: 'HD-2162', maya: 'SEC-2163' };
@@ -2692,6 +3326,33 @@
     if (!t.priority) out.push('Impact and Urgency');
     return out;
   };
+  // Part B (2026-12-28): the request HD-2276, not one of the six queue tickets.
+  // Each result is [what is still missing, test of the ticket's progress].
+  const HD10_PART_B = 'HD-2276';
+  const hd10Loose = (v) => String(v == null ? '' : v).replace(/[\u2010-\u2015]/g, '-').replace(/\s+/g, ' ').trim().toLowerCase();
+  const hd10bAssets = (p) => p.assets || { opened: [], records: [], stock: [], licenses: [] };
+  const HD10_B = {
+    opened: ['open the New User Setup Checklist on RITM0010166', (p) => Boolean(p.checklist && p.checklist.opened)],
+    sop: ['open KB-0124', (p) => (p.kbOpened || []).includes('KB-0124')],
+    compared: ['open both laptop records, NS-LT-0467 and NS-LT-0468', (p) => ['NS-LT-0467', 'NS-LT-0468'].every((id) => hd10bAssets(p).opened.includes(id))],
+    laptop: ['save the laptop’s record with Jada Whitcomb, In use and Customer Service, floor 4', (p) => hd10bAssets(p).records.some((r) => r.id === 'NS-LT-0468' && r.assignedTo === 'Jada Whitcomb' && r.status === 'In use' && r.location === 'Customer Service, floor 4')],
+    ci: ['set the Configuration item to the laptop you issued', (p) => Boolean(p.classification && p.classification.ci === 'NS-LT-0468')],
+    headset: ['issue one USB headset from Stock', (p) => hd10bAssets(p).stock.some((r) => r.item === 'USB headset' && r.to - r.from === -1)],
+    purchase: ['raise a Hardware purchase for one docking station, approver Celia Morales', (p) => Boolean(p.purchase && p.purchase.catalog === 'Hardware purchase' && /dock/i.test(p.purchase.item) && p.purchase.quantity === 1 && p.purchase.approver === 'Celia Morales')],
+    license: ['assign a Customer Service phone app license to Jada Whitcomb', (p) => hd10bAssets(p).licenses.some((r) => r.name === 'Customer Service phone app' && r.assigned.includes('Jada Whitcomb'))],
+    task: ['add the Desktop Support task with KB-0125 and the Server, Site code and Queue group from the article', (p) => (p.tasks || []).some((t) => t.group === 'Desktop Support (Tier 2)' && t.kb === 'KB-0125' && Object.entries({ server: 'phones.northstar.example', site: 'HQ-01', queue: 'Customer Service – General' }).every(([key, value]) => hd10Loose(t.fields[key]) === hd10Loose(value)))],
+    checklist: ['tick only the laptop row, and add a note on the accessories row', (p) => Boolean(p.checklist && p.checklist.ticked.join() === 'laptop' && p.checklist.notes.accessories)],
+    note: ['write a work note with Reported, Tried, Result and Next action', (p) => hd10Empty(p.noteMissing)],
+    comment: ['add a customer note for Celia', (p) => p.comments > 0],
+    open: ['leave the request open', (p) => Boolean(p.matrix) && !/^(Resolved|Closed|Canceled)/.test(p.matrix.status)],
+  };
+  const hd10bCheck = (...keys) => () => {
+    const p = hd10Progress(HD10_PART_B);
+    if (!p) return false;
+    const missing = keys.filter((key) => !HD10_B[key][1](p)).map((key) => HD10_B[key][0]);
+    hd10Hint(missing.length ? `Still missing: ${missing.join('; ')}.` : '');
+    return missing.length === 0;
+  };
   // A saved run of the old four-step hd-m10 coach (before 2026-11-19) points
   // at steps for a queue this shift doesn't hold, and ui/coach.js would
   // resume it at the same step number. When the shift isn't the guided queue,
@@ -2706,10 +3367,10 @@
   }());
   MODULE_COACHES.push({
     id: 'hd-m10', module: 2, name: 'Guided Lab: Queue Shift', role: 'Tier 1 Help Desk Technician',
-    summary: 'Work a six-ticket morning queue: add the columns, set impact and urgency on every ticket, convert a request, link two tickets about one outage, put the queue in order, send a security ticket to the SOC, pause a ticket while you wait on the caller, attach a knowledge article, write for two audiences, and resolve a ticket with a knowledge draft.',
+    summary: 'Work a six-ticket morning queue: add the columns, set impact and urgency on every ticket, convert a request, link two tickets about one outage, put the queue in order, send a security ticket to the SOC, pause a ticket while you wait on the caller, attach a knowledge article, write for two audiences, and resolve a ticket with a knowledge draft. Then issue a new starter’s equipment from an approved request.',
     completionToken: 'hd-m10', home: '#/helpdesk/tickets',
     resetState: () => { if (typeof hdUseTicketSet === 'function') hdUseTicketSet('its-10-guided'); },
-    allow: ['#/helpdesk/dashboard', '#/helpdesk/tickets', '#/helpdesk/ticket', '#/helpdesk/knowledge-base'],
+    allow: ['#/helpdesk/dashboard', '#/helpdesk/tickets', '#/helpdesk/ticket', '#/helpdesk/knowledge-base', '#/helpdesk/assets'],
     steps: [
       {
         route: '#/helpdesk/tickets',
@@ -2869,18 +3530,127 @@
           return Boolean(t) && (t.status === 'Resolved' || t.status === 'Closed') && Boolean(s && s.kbDraft && s.kbDraft.state === 'Review');
         },
       },
+      /* ---- Part B: HD-2276, equipment for a new starter (2026-12-28) ---- */
+      {
+        route: '#/helpdesk/tickets',
+        target: '[data-hd-checklist], tr[data-hd-row]',
+        title: 'Open the Request and Its Checklist',
+        instruction: 'A new request is in your queue: <strong>RITM0010166</strong>, equipment for a new starter. Open it, then click <strong>Open Checklist</strong> on its New User Setup Checklist. Read each row and its owner.',
+        body: 'Why: a checklist makes sure nothing is forgotten, and every row has one owner. Success looks like: you can name the Service Desk’s three rows. If the request is not in your list, change the List to All incidents.',
+        waitLabel: 'Next Step: Checklist Open',
+        check: hd10bCheck('opened'),
+      },
+      {
+        route: '#/helpdesk/ticket',
+        target: '[data-hd-request]',
+        title: 'Check Who It Is For and the Approval',
+        instruction: 'Read <strong>Requested for</strong> and <strong>Approval</strong> on the request.',
+        body: 'Why: you work for the person named, and only on an approved request. Success looks like: Requested for is Jada Whitcomb, and Approval is Approved.',
+      },
+      {
+        route: '#/helpdesk/ticket',
+        target: '.hd-kb-search, .hd-related-knowledge',
+        title: 'Find the Procedure',
+        instruction: 'Search the knowledge base for <strong>issue laptop</strong> and open <strong>KB-0124</strong>.',
+        body: 'Why: an SOP is the approved way to do a job that is done again and again. Success looks like: KB-0124 is open.',
+        waitLabel: 'Next Step: KB-0124 Open',
+        ack: true,
+        check: hd10bCheck('sop'),
+      },
+      {
+        route: '#/helpdesk/assets',
+        target: '[data-hd-asset-record], [data-hd-assets]',
+        title: 'Choose the Laptop',
+        instruction: 'In <strong>Assets › Records</strong>, filter to <strong>Laptop</strong> and <strong>In stock</strong>. Open both records and read <strong>Warranty ends</strong>.',
+        body: 'Why: the SOP says to issue a device with 12 months or more of warranty left. Success looks like: you have read both records and chosen the laptop that qualifies.',
+        waitLabel: 'Next Step: Both Records Read',
+        ack: true,
+        check: hd10bCheck('compared'),
+      },
+      {
+        route: '#/helpdesk/assets',
+        target: '[data-hd-asset-record], [data-hd-assets]',
+        title: 'Assign It in the Record',
+        instruction: 'On the laptop you chose, set <strong>Assigned to</strong> Jada Whitcomb, <strong>Status</strong> In use and <strong>Location</strong> Customer Service, floor 4. Click <strong>Save Record</strong>.',
+        body: 'Why: the record must say whose hands the device is in, from today. Success looks like: her name is on the record, and the laptop is in her list of assets.',
+        waitLabel: 'Next Step: Record Saved',
+        check: hd10bCheck('laptop'),
+      },
+      {
+        route: '#/helpdesk/ticket',
+        target: '[data-hd-field="ci"]',
+        title: 'Tie the Request to the Asset',
+        instruction: 'Back on the request, set <strong>Configuration item</strong> to the laptop you issued.',
+        body: 'Why: device information ties the request to the asset. Success looks like: the request shows the laptop’s asset tag.',
+        waitLabel: 'Next Step: Configuration Item Set',
+        check: hd10bCheck('ci'),
+      },
+      {
+        route: '#/helpdesk/assets',
+        target: '[data-hd-stock-row="USB headset"], [data-hd-assets]',
+        title: 'Keep the Stock List True',
+        instruction: 'In <strong>Assets › Stock</strong>, click <strong>Issue One</strong> on <strong>USB headset</strong>. Then read the <strong>Docking station</strong> row.',
+        body: 'Why: a stock list is only useful while it is true. Success looks like: USB headset goes from 3 to 2, and Docking station shows 0.',
+        waitLabel: 'Next Step: Headset Issued',
+        check: hd10bCheck('headset'),
+      },
+      {
+        route: '#/helpdesk/ticket',
+        target: '[data-hd-purchase]',
+        title: 'Start a Purchase',
+        instruction: 'On the request, raise a purchase request: <strong>Catalog item</strong> Hardware purchase, <strong>Item</strong> docking station, <strong>Quantity</strong> 1, <strong>Reason</strong> new starter Jada Whitcomb, none in stock, and <strong>Approver</strong> Celia Morales.',
+        body: 'Why: buying starts with a recorded need and an approval. You start it. Purchasing runs the rest. Success looks like: a new request with Approval: Requested. Its life cycle shows “Identify the need” done and “Approve the budget” next.',
+        waitLabel: 'Next Step: Purchase Request Raised',
+        check: hd10bCheck('purchase'),
+      },
+      {
+        route: '#/helpdesk/assets',
+        target: '[data-hd-license-row="Customer Service phone app"], [data-hd-assets]',
+        title: 'Give the App License',
+        instruction: 'In <strong>Assets › Software Licenses</strong>, on <strong>Customer Service phone app</strong>, choose Jada Whitcomb and click <strong>Assign One</strong>.',
+        body: 'Why: an approval lets her have the app. A free license lets you give it. Success looks like: Assigned goes from 37 to 38 of 40.',
+        waitLabel: 'Next Step: License Assigned',
+        check: hd10bCheck('license'),
+      },
+      {
+        route: '#/helpdesk/ticket',
+        target: '[data-hd-tasks]',
+        title: 'Hand the Setup to Desktop Support',
+        instruction: 'Open <strong>KB-0125</strong>. Then on the request, add a task for <strong>Desktop Support (Tier 2)</strong>: attach KB-0125 and fill in <strong>Server</strong>, <strong>Site code</strong> and <strong>Queue group</strong> from the article.',
+        body: 'Why: this app has a custom installation procedure, and it names Desktop Support as the installer. They need the exact values. Success looks like: a task for Desktop Support with KB-0125 attached and three values filled in.',
+        waitLabel: 'Next Step: Task Added',
+        check: hd10bCheck('task'),
+      },
+      {
+        route: '#/helpdesk/ticket',
+        target: '[data-hd-checklist]',
+        title: 'Tick Only What You Finished',
+        instruction: 'On the checklist, tick <strong>Laptop issued from stock and assigned</strong>. Leave the other rows, and add a note on <strong>Accessories and app licenses issued</strong>: dock on order.',
+        body: 'Why: tick only your rows, and only when everything in the row is done. Success looks like: one row ticked by you, one note and no other row changed.',
+        waitLabel: 'Next Step: One Tick and One Note',
+        check: hd10bCheck('checklist'),
+      },
+      {
+        route: '#/helpdesk/ticket',
+        target: '#hd-note-input, .hd-comments',
+        title: 'Record It and Tell the Requester',
+        instruction: 'Write a <strong>work note</strong> with Reported, Tried, Result and a <strong>Next action</strong>, and a <strong>customer note</strong> to Celia. Leave the request open. Then click <strong>Check my work</strong>.',
+        body: 'Why: the dock and the laptop setup are still to come, so the next person needs to know who does what. Success looks like: Check my work finds the laptop’s tag, the headset, the purchase request, the license and a Next action.',
+        waitLabel: 'Next Step: Both Notes Added',
+        check: hd10bCheck('opened', 'sop', 'compared', 'laptop', 'ci', 'headset', 'purchase', 'license', 'task', 'checklist', 'note', 'comment', 'open'),
+      },
       {
         // Reached only after the last work step passes, so Finish never shows
         // before then (ui/coach.js shows Finish on the last step).
         title: 'Finish the Lab',
-        instruction: 'Queue worked. Press <strong>Finish</strong> to send your work to your course page.',
-        body: 'Your work counts once your course page confirms it saved it: your triage, work order, notes, customer notes, link, rewrite and knowledge draft. There is no score.',
+        instruction: 'Queue worked and the new starter’s request recorded. Press <strong>Finish</strong> to send your work to your course page.',
+        body: 'Your work counts once your course page confirms it saved it: your triage, work order, notes, customer notes, link, rewrite, knowledge draft and the equipment request. There is no score.',
         finish: { label: 'Finish', href: itsPortalUrl('#/program/it-support/module/2', 'hd-m10') },
       },
     ],
   });
 
-  /* hd-m11 — Module 3 (key its-11): Lab 3.5, a frustrated caller. One ticket,
+  /* hd-m11 — Module 3 (key its-11): Lab 3.8, a frustrated caller. One ticket,
    * eight steps, then Finish. Wes Turner calls about a slow laptop with a
    * deadline today. Every check reads the saved ticket state, so it passes
    * whatever order the student works in. The mood meter is feedback only:
@@ -2890,24 +3660,26 @@
   const hd11Progress = () => (typeof hdConsoleProgress === 'function' ? hdConsoleProgress(HD11_ID) : null);
   const hd11Rule = (rule) => { const t = hd11Ticket(); return Boolean(t) && typeof hdConsoleRule === 'function' && hdConsoleRule(t, rule) === true; };
   const hd11Class = (t) => (t && typeof hdClassification === 'function' ? hdClassification(t) : null);
+  // With parts=2 (HD_PARTS), Part B, the desk visit (HD-2288), follows Part A.
+  const HD11_PARTS = typeof HD_PARTS !== 'undefined' && HD_PARTS.on;
+  const HD11_KEY = HD11_PARTS ? 'its-11-guided-ab' : 'its-11-guided';
   // A saved run of the old two-ticket hd-m11 coach (before 2026-11-21) points
   // at steps for tickets this shift doesn't hold, and ui/coach.js would resume
   // it at the same step number. When the shift isn't the guided call, forget
   // it, so the next launch starts the new lab fresh (resetState).
-  // Only the coached lab's shift: a practice set or a Prove It has its own.
-  (function hd11ForgetOldWalkthrough() {
-    if ((typeof HD_PRACTICE_SET !== 'undefined' && HD_PRACTICE_SET) || (typeof HD_PROVE !== 'undefined' && HD_PROVE)) return;
-    if (typeof hdState === 'undefined' || !hdState || hdState.ticketSet === 'its-11-guided') return;
-    const stale = (raw) => { try { const saved = JSON.parse(raw || 'null'); return Boolean(saved && saved.id === 'hd-m11'); } catch { return false; } };
-    try { if (stale(localStorage.getItem('mnt.coach.resume'))) localStorage.removeItem('mnt.coach.resume'); } catch { /* storage blocked */ }
-    try { if (stale(sessionStorage.getItem('mnt.coach.state'))) sessionStorage.removeItem('mnt.coach.state'); } catch { /* storage blocked */ }
-  }());
-  MODULE_COACHES.push({
+  hd2ForgetStale('hd-m11', HD11_PARTS && new URLSearchParams(location.search).get('coach') === 'hd-m11' ? [HD11_KEY] : ['its-11-guided', 'its-11-guided-ab']);
+  // Read now: coach.js takes restart out of the address once the page loads.
+  const HD11_RESTART = new URLSearchParams(location.search).get('restart') === '1';
+  const HD11_COACH = {
     id: 'hd-m11', module: 3, name: 'Guided Lab: a frustrated caller', role: 'Tier 1 Help Desk Technician',
     summary: 'Take a phone call from an angry colleague whose laptop is slow and whose work is due today. Greet him, let him finish, ask three questions, set the priority from the facts, put him on a short hold, explain the next step in plain words, hand the ticket to Desktop Support with a note, and keep your promise to update him.',
     completionToken: 'hd-m11', home: '#/helpdesk/tickets',
     resetState: () => {
-      if (typeof hdUseTicketSet === 'function') hdUseTicketSet('its-11-guided');
+      // A saved desk visit keeps its work when a tab without parts=2 starts
+      // the steps again.
+      const saved = typeof hdState !== 'undefined' && hdState ? hdState.ticketSet : '';
+      if (!HD11_PARTS && !HD11_RESTART && saved === 'its-11-guided-ab') hdSave();
+      else if (typeof hdUseTicketSet === 'function') hdUseTicketSet(HD11_KEY);
       if (typeof hdState !== 'undefined' && hdState) hdState.selectedTicketId = HD11_ID;
     },
     allow: ['#/helpdesk/dashboard', '#/helpdesk/tickets', '#/helpdesk/ticket', '#/helpdesk/knowledge-base'],
@@ -3004,7 +3776,84 @@
         finish: { label: 'Finish', href: itsPortalUrl('#/program/it-support/module/3', 'hd-m11') },
       },
     ],
-  });
+  };
+  // Part B: the desk visit on HD-2288, steps B1 to B13. Every check reads the
+  // saved ticket, like Part A's.
+  const HD11B_ID = 'HD-2288';
+  const hd11bTicket = () => (typeof hdTicketById === 'function' ? hdTicketById(HD11B_ID) : null);
+  const hd11bAll = (...rules) => { const t = hd11bTicket(); return Boolean(t) && rules.every((rule) => hdConsoleRule(t, rule) === true); };
+  const hd11bStep = (target, title, instruction, why, success, waitLabel, check) => hdbStep('#/helpdesk/ticket', target, title, instruction, why, success, waitLabel, check);
+  const HD11B_STEPS = !HD11_PARTS ? [] : [
+    hd11bStep('.hd-call, .hd-evidence-card, select[data-hd-field="category"]', 'Get Ready for the Visit',
+      'Part B is a desk visit. Open <strong>INC0010588</strong> and press <strong>Assign to Me</strong>. Set <strong>Category</strong>, <strong>Configuration item</strong>, <strong>Impact</strong> and <strong>Urgency</strong>. Open <strong>KB-0130</strong> and the <strong>Visit Details</strong> card. Then pick what you will wear.',
+      'you dress for the place you are going, not the place you came from. The card says board members are on the executive floor today.', 'the fields are set, both are read and Formal is picked.',
+      'Ticket Set and Clothes Picked', () => {
+        const t = hd11bTicket(); const c = hd11Class(t);
+        return Boolean(t) && t.assignedTechnician !== 'Unassigned' && Boolean(c && c.category && c.ci && t.priority) && hd11bAll({ kb: 'KB-0130' }, { evidence: 'visit' }, { stage: 'wear' });
+      }),
+    hd11bStep('.hd-comments', 'You Are Running Late',
+      'The notice says your current call will run about 15 more minutes. Post a <strong>customer note</strong> to Dr. Kerrigan before 2:00 with a new time.',
+      'arriving late with no word tells her the problem doesn’t matter.', 'the note is posted before 2:00 on the shift clock, and it gives a time.',
+      'New Time Sent', () => Boolean(hd11bTicket()) && hdTimedCommentSince(hd11bTicket(), '2026-08-19T13:50:00Z')),
+    hd11bStep('.hd-actions, .hd-call', 'Arrive and Greet Her',
+      'Press <strong>Arrive</strong>. Switch <strong>Phone on Silent</strong> on. Then pick your greeting.',
+      'her record shows a title. You use it, with her last name, until she invites something else.', 'the greeting with “Dr. Kerrigan”, your name and the desk is picked. She asks you to call her Siobhan, so from here on you use that name.',
+      'Arrived and Greeted', () => hd11bAll({ action: 'arrive' }, { action: 'silent' }, { stage: 'greet' })),
+    hd11bStep('[data-hd-evidence="seen"], .hd-call', 'Before You Touch Anything',
+      'Open the <strong>What You See</strong> card. Pick what you say before you touch anything. Then pick what you do with the page in her printer.',
+      'her screen, her papers and her printout are private. She decides what you see.', 'you asked her to close and clear what she wants to, and you handed her the page face down.',
+      'Desk Cleared by Her', () => hd11bAll({ evidence: 'seen' }, { stage: 'before' }, { stage: 'page' })),
+    hd11bStep('.hd-call, .hd-rewrite', 'Find Out Which Keys',
+      'Pick an open-ended question, then a closed one. Then pick the line that says the problem back and asks if it is right. Update the <strong>Description</strong> with what she tells you and press <strong>Save and Check</strong>.',
+      'the ticket said “several keys”. You need to know which ones, and to check that you understood.', 'she corrects you, and the Description says which keys on the number pad do nothing.',
+      'Keys Confirmed and Written Down', () => hd11bAll({ stage: 'open' }, { stage: 'closed' }, { stage: 'restate' }, { rewrite: true })),
+    hd11bStep('.hd-call', 'Stay With Her',
+      'A notice says your personal phone has buzzed. Then a coworker messages you about lunch. Pick what you do, both times.',
+      'she is talking. A text and a chat are personal distractions.', 'both are left until the visit is over.',
+      'Both Left for Later', () => hd11bAll({ stage: 'phone' }, { stage: 'lunch' })),
+    hd11bStep('.hd-call', '“Can You Fix It Today?”',
+      'She asks, “Can you fix it today?” Pick your reply.',
+      'be honest about what you can’t do and sure about what you can.', 'your reply says you can’t repair it, that you brought a loaner, and that her choices are coming.',
+      'Honest Answer Given', () => hd11bAll({ stage: 'today' })),
+    hd11bStep('.hd-actions, .hd-team-messages, .hd-call', 'Test With a Loaner, Then Offer the Choice',
+      'Press <strong>Connect Loaner Keyboard</strong> and open the <strong>Keyboard Test</strong> card. Message <strong>Desktop Support</strong> to ask how long a repair takes. Then pick the line that lays out her options.',
+      'with the loaner every key works, so the fault is her keyboard, not the PC. The repair time is Desktop Support’s to give. The choice is hers.', 'both options are laid out with how long each takes, and she chooses.',
+      'Loaner Tested and Choice Made', () => hd11bAll({ evidence: 'kbd-test-after' }, { teamMessage: 'repair' }, { stage: 'options' })),
+    hd11bStep('.hd-explain', 'Say What Happens Next',
+      'Type what happens next, in words she would use, and check it.',
+      'she is an expert in her field, not in yours. The checker flags jargon, acronyms and slang.', 'the checker finds no flagged words.',
+      'Explanation Passes', () => hd11bAll({ explained: true })),
+    hd11bStep('#hd-assignment-group, #hd-note-input, .hd-handoff', 'Hand the Repair to Desktop Support',
+      'Set <strong>Assignment group</strong> to <strong>Desktop Support (Tier 2)</strong>, press <strong>Assign to Group</strong>, and write the <strong>work note</strong> with the four labels: Reported, Tried, Result and Next action. Don’t press Warm handoff.',
+      'the repair is theirs. Nothing is urgent, so a routine reassignment with a good note is right.', 'the note has all four labels, with the time Desktop Support gave.',
+      'Assigned and Noted', () => hd11bAll({ group: 'Desktop Support (Tier 2)' }, { handoffNote: true }, { notePattern: '\\b(7|seven)\\s+(business\\s+|working\\s+)?days' })),
+    hd11bStep('.hd-comments, [data-hd-follow-up]', 'Tell Her, and Set the Follow-up',
+      'Post a <strong>customer note</strong>: what you did today, what happens next and when she will hear from you. Set a <strong>Follow-up</strong> for two days from now at 10:00 AM.',
+      'the note is her record of the service. The Follow-up is how you find out the loaner is working for her.', 'the note names the loaner, the repair time and your next contact, and the Follow-up is set.',
+      'Customer Note Posted, Follow-up Set', () => hd11bAll({ commentPattern: 'loaner[\\s\\S]*\\b(7|seven)\\s+(business\\s+|working\\s+)?days|\\b(7|seven)\\s+(business\\s+|working\\s+)?days[\\s\\S]*loaner' }, { followUp: true })),
+    hd11bStep('.hd-call', 'Back at the Service Desk',
+      'A teammate asks what Dr. Kerrigan is working on. Pick your reply.',
+      'what you see at a customer’s desk stays there.', 'you say you don’t talk about it.',
+      'Reply Picked', () => hd11bAll({ stage: 'teammate' })),
+    hd11bStep('[data-hd-follow-up], .hd-comments', 'Check In With Siobhan',
+      'Press <strong>Go to Follow-up Time</strong>. Post a short check-in to Siobhan and read her answer.',
+      'a follow-up after the work is done is how you confirm the customer is satisfied.', 'the check-in is posted within 10 minutes of the Follow-up time, and she answers.',
+      'Check-in Posted on Time', () => {
+        const t = hd11bTicket();
+        return Boolean(t) && hdFollowUpKept(t, hdConsoleProgress(HD11B_ID));
+      }),
+  ];
+  if (HD11_PARTS) {
+    // Part B's steps go before the finish step; Part A's keep their places, so
+    // a saved step still fits.
+    const finish = HD11_COACH.steps.pop();
+    finish.instruction = finish.instruction.replace('Call done.', 'Call and desk visit done.');
+    finish.body = 'Both tickets stay open with Desktop Support, and that is right. You kept promises you could control. Your work counts once your course page confirms it saved it. There is no score.';
+    HD11_COACH.steps = [...HD11_COACH.steps, ...HD11B_STEPS, finish];
+    HD11_COACH.name = 'Guided Lab: a frustrated caller and a desk visit';
+    HD11_COACH.summary += ' Then take a loaner keyboard to an executive’s office.';
+  }
+  MODULE_COACHES.push(HD11_COACH);
 
   // coach.js resets a coach's tickets (resetState) only when it starts it
   // fresh; a reload or a relaunch of an unfinished lab resumes the saved work.

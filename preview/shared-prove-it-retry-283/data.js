@@ -159,8 +159,9 @@ const PROGRAMS = [
     category: 'Information Technology',
     icon: 'ri-customer-service-2-line',
     eyebrow: 'Mission Next',
-    cardTitle: 'IT Help Desk & Career Accelerator',
-    title: 'IT Help Desk & Career Accelerator',
+    cardTitle: 'Mission Next: IT Help Desk & Career Accelerator',
+    title: 'Mission Next: IT Help Desk & Career Accelerator',
+    tagline: 'Learn to Support. Troubleshoot. Resolve.',
     description:
       'Enterprise Windows Server networks, Active Directory management, and enterprise ticket lifecycle training for real-world IT environments.',
     badge: 'Launch into IT Support in 6 weeks',
@@ -182,7 +183,7 @@ const PROGRAMS = [
     },
     compliance: {
       revision: ITS_CURRICULUM_REVISION,
-      programName: 'IT Help Desk & Career Accelerator',
+      programName: 'Mission Next: IT Help Desk & Career Accelerator',
       credential: 'Diploma',
       delivery: 'Online / approved distance education',
       weeks: 6,
@@ -282,15 +283,15 @@ const PROGRAMS = [
             practice: 'Find it in the LMS (not graded), then take the orientation check.',
             prove: 'Acknowledge the Acceptable Use Policy and complete the orientation check.' }),
           itsItem({ key: 'its-01-lesson-02', title: 'The Help Desk Role: Workflow & the Troubleshooting Mindset', durationMinutes: 60, parentAllocations: [allocation('ITHD-101.1', 60)],
-            objective: 'Three lessons: what a Tier 1 technician does, the troubleshooting method, and verifying callers with KB-0024 and searching the knowledge base.',
-            learn: 'The Tier 1 role and the support tiers; the troubleshooting method; verifying a caller with KB-0024 and searching the knowledge base; writing Reported / Tried / Result notes.',
-            practice: 'The Learn It and A+ checks, then Lab 1.5 · Guided Lab and Lab 1.6 · Practice tickets.',
+            objective: 'Five lessons: what a Tier 1 technician does, the troubleshooting method, verifying callers with KB-0024 and searching the knowledge base, the policies, licenses and regulated data you work under, and AI at the help desk.',
+            learn: 'The Tier 1 role and the support tiers; the troubleshooting method; verifying a caller with KB-0024 and searching the knowledge base; writing Reported / Tried / Result notes; workplace policies, software licenses and regulated data; AI at the help desk.',
+            practice: 'The Knowledge Check and the A+ Check, then Lab 1.8 · Guided Lab and Lab 1.9 · Practice tickets.',
             prove: 'Work a new ticket on your own in the Prove It, reviewed by your instructor.' }),
         ],
         skills: ['Service Desk Operations', 'Ticket Triage', 'Troubleshooting Mindset', 'Professional Conduct'] },
       // Module 4's page (it-support-module-02.js) shows the four filed lessons
-      // as Lessons 4.1 to 4.4, and five labs: two VM labs and Lab 4.11 (coached),
-      // Lab 4.12 (practice tickets) and the Prove It. The VMs are built in the
+      // as Lessons 4.1 to 4.12, and five labs: two VM labs and Lab 4.20 (coached),
+      // Lab 4.21 (practice tickets) and the Prove It. The VMs are built in the
       // simulator; nothing is installed on the student's computer.
       'its-02': { number: 4, week: 2, title: 'Building Your Lab Environment & Supporting Hardware, Devices & Peripherals', hours: '11 Hours', durationMinutes: 660, creditMinutes: 660, lessons: 4, labs: 5,
         status: 'authored',
@@ -309,17 +310,18 @@ const PROGRAMS = [
           itsItem({ key: 'its-02-lesson-03', title: 'Windows Device & Storage Management', durationMinutes: 60, parentAllocations: [allocation('ITHD-101.4', 60)],
             objective: 'Triage a dead dock, a monitor with no signal, a failing webcam and a swollen battery in the right order.',
             learn: 'Dock power first, monitor input and Win + P, Device Manager status codes and Roll Back Driver, Bluetooth pairing, and battery safety.',
-            practice: 'Roll back a camera driver in Device Manager and set up two monitors on a dock in the simulator (Lab 4.11).',
+            practice: 'Roll back a camera driver in Device Manager and set up two monitors on a dock in the simulator (Lab 4.20).',
             prove: 'Work the module’s practice tickets with feedback, then the Prove It ticket, reviewed by your instructor.' }),
           itsItem({ key: 'its-02-lesson-04', title: 'Printer & Peripheral Triage', durationMinutes: 60, parentAllocations: [allocation('ITHD-101.4', 60)],
             objective: 'Clear a stuck print queue and an offline printer in the right order, add a printer by its address, and verify the fix.',
             learn: 'Print servers and Standard TCP/IP ports, drivers, the Print Spooler, the Use Printer Offline flag and the fix order.',
-            practice: 'Clear a stuck 612-page job, put the printer back online and add a label printer by address in the simulator (Lab 4.11).',
+            practice: 'Clear a stuck 612-page job, put the printer back online and add a label printer by address in the simulator (Lab 4.20).',
             prove: 'Work the module’s practice tickets with feedback, then the Prove It ticket, reviewed by your instructor.' }),
         ],
         skills: ['Virtualization', 'Cloud Models', 'VM Snapshots', 'Device Manager', 'Driver Troubleshooting', 'Print Spooler'] },
-      // Lesson 5.2 holds Readings 2 and 3 on the page; both share this lesson's
-      // filed minutes (it-support-module-03.js).
+      // Each filed lesson holds several readings on the page, shown as Lessons
+      // 5.1 to 5.10; they share their lesson's filed minutes (2026-12-27,
+      // it-support-module-03.js).
       'its-03': { number: 5, week: 3, title: 'Windows Operating System Support', hours: '3 Hours', durationMinutes: 180, creditMinutes: 180, lessons: 2, labs: 3,
         status: 'authored',
         summary: 'Work a slow computer in the right order with Windows’ own tools, repair system files, and handle a temporary profile, a driver blue screen, a BitLocker recovery screen and an overheating laptop safely.',
@@ -2419,7 +2421,7 @@ const LABS = [
     parentAllocations: [], objective: 'Confirm LMS and lab-environment access, submit a test file through the evidence workflow, and acknowledge the Acceptable Use Policy.',
     description: 'Log into both the LMS and the separate lab-sandbox environment, upload a test file as evidence, and formally acknowledge the Acceptable Use Policy.',
     skills: ['LMS Navigation', 'Credential Discipline', 'Policy Acknowledgment'], portalEntry: '#/program/it-support/module/1' }),
-  itsLab({ key: 'lab-its-01-ticket-triage', module: 'its-01', title: 'Lab 1.5 · Guided Lab: A Day in the Life of an L1 Technician', difficulty: 'Foundational', minutes: 25, phase: 'practice',
+  itsLab({ key: 'lab-its-01-ticket-triage', module: 'its-01', title: 'Lab 1.8 · Guided Lab: A Day in the Life of an L1 Technician', difficulty: 'Foundational', minutes: 25, phase: 'practice',
     parentAllocations: [allocation('ITHD-101.1', 25)], objective: 'Work a first account-lockout ticket end to end: verify the caller with KB-0024, unlock the account, confirm the user can sign in, tell them what to do if it happens again, and document it.',
     description: 'A coach-guided first ticket in the IT Service Desk simulator: Sam Rivera is locked out. Verify the caller with KB-0024, unlock the account, confirm with Sam that it works, then write the work note and the customer note.',
     skills: ['Ticket Triage', 'Troubleshooting Mindset', 'Resolve/Escalate Judgment'], portalEntry: '#/program/it-support/module/1' }),
@@ -2427,7 +2429,7 @@ const LABS = [
   // not graded, no score. The simulator reports when all four are finished and the
   // course page saves a completion record (it-support-module-01.js). No
   // course_module_labs row: it never gates completion.
-  itsLab({ key: 'lab-its-01-practice-tickets', module: 'its-01', title: 'Lab 1.6 · Practice tickets', difficulty: 'Foundational', minutes: 15, phase: 'practice',
+  itsLab({ key: 'lab-its-01-practice-tickets', module: 'its-01', title: 'Lab 1.9 · Practice tickets', difficulty: 'Foundational', minutes: 15, phase: 'practice',
     parentAllocations: [allocation('ITHD-101.1', 15)], objective: 'Work four tickets on your own: a forgotten password, a cracked laptop screen, a caller who can\'t be verified and a new printer to add. Verify callers with KB-0024, choose who owns each ticket and document it.',
     description: 'Four unguided tickets in the IT Service Desk simulator, with "Check my work" feedback and no score. Finish all four (resolve, escalate or route each one) and a completion record is saved to your account.',
     skills: ['Identity Verification', 'Resolve/Escalate Judgment', 'Documentation'], portalEntry: '#/program/it-support/module/1' }),
@@ -2438,25 +2440,25 @@ const LABS = [
     parentAllocations: [allocation('ITHD-101.1', 20)], objective: 'Independently work a new service desk ticket end to end: decide and act within policy, document the work, and explain the outcome to the user.',
     description: 'An independent Prove It on a ticket you have not seen in practice, with no coach, hints or feedback before you submit. Your instructor reviews it.',
     skills: ['Ticket Triage', 'Policy Judgment', 'Documentation'], portalEntry: '#/program/it-support/module/1' }),
-  // Module 4's labs. Students see them as Labs 4.9 to 4.12 and the Prove It
+  // Module 4's labs. Students see them as Labs 4.18 to 4.21 and the Prove It
   // (it-support-module-02.js). The keys and the two VM labs' filed titles are
   // older than that numbering. Since 2026-11-23 Module 4's Prove It gates
   // completion (the its02 Prove It migration) and these four are Practice It.
   itsLab({ key: 'lab-its-02-vm-build', module: 'its-02', title: 'Build Your Windows Client VM', difficulty: 'Foundational', minutes: 90, phase: 'practice',
-    parentAllocations: [allocation('ITHD-101.3', 90)], objective: 'Build a Windows 11 client VM in the simulator with 4 GB of memory, 2 CPU cores, a 64 GB dynamically allocated disk and NAT, and start it.',
+    parentAllocations: [allocation('ITHD-101.3', 90)], objective: 'Build a Windows 11 client VM in the simulator with 4 GB of memory, 2 CPU cores, a 64 GB dynamically allocated disk and NAT, then work through Windows Setup.',
     description: 'A coach-guided build on the simulator’s VM screen. The VM is simulated: nothing is installed on your computer. Checked, not graded: a completion record is saved when the build is right.',
     skills: ['Virtualization', 'VM Resource Allocation', 'VM Networking'], portalEntry: '#/program/it-support/module/4' }),
   itsLab({ key: 'lab-its-02-vm-snapshot-server', module: 'its-02', title: 'Snapshot, Recover & Connect Client to Server', difficulty: 'Foundational', minutes: 90, phase: 'practice',
     parentAllocations: [allocation('ITHD-101.3', 90)], objective: 'Snapshot and restore the client VM, build a server VM, ping both ways on an Internal network, and log off a user’s hung virtual desktop session with consent.',
     description: 'A coach-guided lab on the simulator’s VM screen, then one virtual desktop ticket. Checked, not graded: a completion record is saved when every step is done.',
     skills: ['VM Snapshots', 'Windows Server', 'VM Networking', 'Virtual Desktops'], portalEntry: '#/program/it-support/module/4' }),
-  itsLab({ key: 'lab-its-02-device-manager', module: 'its-02', title: 'Lab 4.11 · Guided Lab: printers and peripherals', difficulty: 'Foundational', minutes: 25, phase: 'practice',
-    parentAllocations: [allocation('ITHD-101.4', 25)], objective: 'Clear a stuck print queue and an offline printer in the right order, add a printer by its address, roll back a camera driver and set up two monitors on a dock.',
+  itsLab({ key: 'lab-its-02-device-manager', module: 'its-02', title: 'Lab 4.20 · Guided Lab: printers and peripherals', difficulty: 'Foundational', minutes: 25, phase: 'practice',
+    parentAllocations: [allocation('ITHD-101.4', 25)], objective: 'Clear a stuck print queue and an offline printer in the right order, add a printer by its address, roll back a camera driver and set up two monitors on a dock. Then swap a cracked monitor on a desk visit and work at the Training Bench.',
     description: 'A coach-guided printer and peripherals ticket in the IT Service Desk simulator, each step with a why and what success looks like. Feedback only, no score.',
     skills: ['Print Spooler', 'Driver Troubleshooting', 'Docks and Displays'], portalEntry: '#/program/it-support/module/4' }),
-  itsLab({ key: 'lab-its-02-print-spooler', module: 'its-02', title: 'Lab 4.12 · Practice tickets (not graded)', difficulty: 'Foundational', minutes: 15, phase: 'practice',
-    parentAllocations: [allocation('ITHD-101.4', 15)], objective: 'Work four tickets on your own: dead monitors on a dock, a battery that may be swelling, a badge printer with a guest waiting and a virtual desktop stuck on a black screen.',
-    description: 'Four unguided tickets in the IT Service Desk simulator, with "Check my work" feedback and no score. Finish all four and a completion record is saved to your account.',
+  itsLab({ key: 'lab-its-02-print-spooler', module: 'its-02', title: 'Lab 4.21 · Practice tickets (not graded)', difficulty: 'Foundational', minutes: 15, phase: 'practice',
+    parentAllocations: [allocation('ITHD-101.4', 15)], objective: 'Work ten tickets on your own: docks, a swollen battery, printers and copiers, a virtual desktop, a tablet pen and an upgrade question.',
+    description: 'Ten unguided tickets in the IT Service Desk simulator, with "Check my work" feedback and no score. Finish all ten and a completion record is saved to your account.',
     skills: ['Peripheral Triage', 'Battery Safety', 'Print Queue Triage', 'Virtual Desktops'], portalEntry: '#/program/it-support/module/4' }),
   // Module 4's Prove It: one ticket (?prove=its-02), scored on the server and
   // graded by the instructor. It gates Module 4's completion.
@@ -2464,20 +2466,20 @@ const LABS = [
     parentAllocations: [allocation('ITHD-101.4', 20)], objective: 'Independently work a new hardware ticket: find what is wrong, fix it in the right order, verify it with the user, and write for both the next technician and the user.',
     description: 'An independent Prove It on a ticket you have not seen in practice, with no coach, hints or feedback before you submit. Your instructor reviews it.',
     skills: ['Hardware Triage', 'Evidence-Based Diagnosis', 'Documentation'], portalEntry: '#/program/it-support/module/4' }),
-  // Module 5's guided lab. Students see it as Lab 5.5; the key is older than
+  // Module 5's guided lab. Students see it as Lab 5.14; the key is older than
   // that numbering. Since 2026-11-24 Module 5's Prove It gates completion (the
-  // its03 Prove It migration) and Lab 5.5 is Practice It.
-  itsLab({ key: 'lab-its-03-blank-desktop', module: 'its-03', title: 'Lab 5.5 · Guided Lab: the slow-computer sequence and system repair', difficulty: 'Foundational', minutes: 25, phase: 'practice',
-    parentAllocations: [allocation('ITHD-101.4', 25)], objective: 'Work a slow desk PC in the right order with Windows’ tool screens, free space safely, run the system-file repairs, restart to finish an update, and prove the fix with the boot time.',
-    description: 'A coach-guided ticket in the IT Service Desk simulator, each step with a why and what success looks like. Feedback only, no score.',
+  // its03 Prove It migration) and Lab 5.14 is Practice It.
+  itsLab({ key: 'lab-its-03-blank-desktop', module: 'its-03', title: 'Lab 5.14 · Guided Lab: the slow-computer sequence and system repair', difficulty: 'Foundational', minutes: 25, phase: 'practice',
+    parentAllocations: [allocation('ITHD-101.4', 25)], objective: 'Work a slow desk PC in the right order with Windows’ tool screens, free space safely, run the system-file repairs, restart to finish an update, and prove the fix with the boot time. Then set up a field rep’s new laptop.',
+    description: 'Two coach-guided tickets in the IT Service Desk simulator, a slow desk PC and a laptop refresh, each step with a why and what success looks like. Feedback only, no score.',
     skills: ['Windows Performance', 'System Repair', 'Evidence-Based Diagnosis'], portalEntry: '#/program/it-support/module/5' }),
-  // Module 5's four unguided practice tickets: not graded, no score. The
-  // simulator reports when all four are done and the course page saves a
+  // Module 5's twelve unguided practice tickets: not graded, no score. The
+  // simulator reports when all twelve are done and the course page saves a
   // completion record (it-support-module-03.js). No course_module_labs row:
   // it never gates completion.
-  itsLab({ key: 'lab-its-03-practice-tickets', module: 'its-03', title: 'Lab 5.6 · Practice tickets (not graded)', difficulty: 'Foundational', minutes: 15, phase: 'practice',
-    parentAllocations: [allocation('ITHD-101.4', 15)], objective: 'Work four tickets on your own: a temporary profile, a driver blue screen on a dock, a BitLocker recovery screen and a laptop that shuts off from heat.',
-    description: 'Four unguided tickets in the IT Service Desk simulator, with "Check my work" feedback and no score. Finish all four and a completion record is saved to your account.',
+  itsLab({ key: 'lab-its-03-practice-tickets', module: 'its-03', title: 'Lab 5.15 · Practice tickets (not graded)', difficulty: 'Foundational', minutes: 15, phase: 'practice',
+    parentAllocations: [allocation('ITHD-101.4', 15)], objective: 'Work twelve tickets on your own, among them a temporary profile, a driver blue screen on a dock, a BitLocker recovery screen, a laptop that shuts off from heat, a beeping storage box and a missing D: drive.',
+    description: 'Twelve unguided tickets in the IT Service Desk simulator, with "Check my work" feedback and no score. Finish all twelve and a completion record is saved to your account.',
     skills: ['Windows Profiles', 'Driver Troubleshooting', 'BitLocker Recovery', 'Hardware Triage'], portalEntry: '#/program/it-support/module/5' }),
   // Module 5's Prove It: one ticket (?prove=its-03), scored on the server and
   // graded by the instructor. It gates Module 5's completion.
@@ -2610,13 +2612,13 @@ const LABS = [
     parentAllocations: [allocation('ITHD-101.8', 12)], objective: 'Report a phishing email and hand it to Security Operations, lock a stolen company phone and leave the wipe to Security Operations, and run the Service Desk side of a major incident on one floor.',
     description: 'Three coach-guided tickets in the IT Service Desk simulator, each step with a why and what success looks like: a reported phish, a stolen company phone, and a floor with no network. Feedback only, no score.',
     skills: ['Security Awareness', 'Phishing Recognition', 'Incident Escalation'], portalEntry: '#/program/it-support/module/11' }),
-  // Module 11's five unguided practice tickets: not graded, no score. The
-  // simulator reports when all five are done and the course page saves a
+  // Module 11's four unguided practice tickets: not graded, no score. The
+  // simulator reports when all four are done and the course page saves a
   // completion record (it-support-module-09.js). No course_module_labs row:
   // it never gates completion.
   itsLab({ key: 'lab-its-09-practice-tickets', module: 'its-09', title: 'Lab 11.9 · Practice tickets (not graded)', difficulty: 'Foundational', minutes: 8, phase: 'practice',
-    parentAllocations: [allocation('ITHD-101.8', 8)], objective: 'Work five tickets on your own: a found USB drive, a payroll phish that someone clicked, a tech-support scam, company email bouncing, and the VPN failing for remote staff.',
-    description: 'Five unguided tickets in the IT Service Desk simulator, with "Check my work" feedback and no score. Finish all five and a completion record is saved to your account.',
+    parentAllocations: [allocation('ITHD-101.8', 8)], objective: 'Work four tickets on your own: a found USB drive, a payroll phish that someone clicked, a tech-support scam, and company email bouncing.',
+    description: 'Four unguided tickets in the IT Service Desk simulator, with "Check my work" feedback and no score. Finish all four and a completion record is saved to your account.',
     skills: ['Security Awareness', 'Incident Escalation', 'Major Incident Handling'], portalEntry: '#/program/it-support/module/11' }),
   // Module 11's Prove It: one ticket (?prove=its-09), scored on the server and
   // graded by the instructor. It gates Module 11's completion (the its09
@@ -2625,10 +2627,10 @@ const LABS = [
     parentAllocations: [allocation('ITHD-101.8', 10)], objective: 'Independently work a new security ticket: read the evidence, take the safe first steps, change nothing that belongs to Security Operations, and hand it off with a complete work note.',
     description: 'An independent Prove It on a ticket you have not seen in practice, with no coach, hints or feedback before you submit. Your instructor reviews it.',
     skills: ['Security Awareness', 'Evidence-Based Diagnosis', 'Documentation'], portalEntry: '#/program/it-support/module/11' }),
-  // Module 2's guided lab. Students see it as Lab 2.5; the key is older than
+  // Module 2's guided lab. Students see it as Lab 2.9; the key is older than
   // that numbering. Since 2026-11-20 Module 2's Prove It gates completion
   // (20261120213000_hdesk_its10_prove_queue.sql) and this lab is Practice It.
-  itsLab({ key: 'lab-its-10-priority-queue', module: 'its-10', title: 'Lab 2.5 · Guided Lab: Queue Shift', difficulty: 'Foundational', minutes: 35, phase: 'practice',
+  itsLab({ key: 'lab-its-10-priority-queue', module: 'its-10', title: 'Lab 2.9 · Guided Lab: Queue Shift', difficulty: 'Foundational', minutes: 35, phase: 'practice',
     parentAllocations: [allocation('ITHD-101.2', 35)], objective: 'Work a six-ticket morning queue: set Impact and Urgency on every ticket, convert a request, link two tickets about one outage, order the queue, route a security ticket, pause a ticket while waiting on the caller, and write for two audiences.',
     description: 'A coach-guided queue shift in the IT Service Desk simulator: six practice tickets, each step with a why and what success looks like. Feedback only, no score.',
     skills: ['Ticket Management', 'Prioritization', 'SLAs'], portalEntry: '#/program/it-support/module/2' }),
@@ -2636,30 +2638,30 @@ const LABS = [
   // The simulator reports when all three are closed and the course page saves
   // a completion record (it-support-module-10.js). No course_module_labs row:
   // it never gates completion.
-  itsLab({ key: 'lab-its-10-practice-tickets', module: 'its-10', title: 'Lab 2.6 · Practice Tickets', difficulty: 'Foundational', minutes: 20, phase: 'practice',
+  itsLab({ key: 'lab-its-10-practice-tickets', module: 'its-10', title: 'Lab 2.10 · Practice Tickets', difficulty: 'Foundational', minutes: 20, phase: 'practice',
     parentAllocations: [allocation('ITHD-101.2', 20)], objective: 'Work three tickets on your own: convert a request and wait for the owner’s approval, reopen a ticket and link the related ones, and follow the three-attempt contact policy before closing.',
     description: 'Three unguided tickets in the IT Service Desk simulator, with "Check my work" feedback and no score. Finish all three and a completion record is saved to your account.',
     skills: ['Incident vs Request', 'Ticket States', 'Documentation'], portalEntry: '#/program/it-support/module/2' }),
   // Module 2's Prove It: the queue shift (?prove=its-10), scored on the
   // server and graded by the instructor. It gates Module 2's completion.
-  itsLab({ key: 'lab-its-10-prove-it', module: 'its-10', title: 'Prove It: Queue Shift', difficulty: 'Foundational', minutes: 20,
+  itsLab({ key: 'lab-its-10-prove-it', module: 'its-10', title: 'Assessment Lab', difficulty: 'Foundational', minutes: 20,
     parentAllocations: [allocation('ITHD-101.2', 20)], objective: 'Independently work a new ticket queue: classify and prioritize every ticket, link tickets about one outage, order the queue by priority and SLA time left, and document the work.',
     description: 'An independent Prove It on a queue you have not seen in practice, with no coach, hints or feedback before you submit. Your instructor reviews it.',
     skills: ['Ticket Triage', 'Prioritization', 'Documentation'], portalEntry: '#/program/it-support/module/2' }),
-  // Module 3's guided lab. Students see it as Lab 3.5; the key is older than
+  // Module 3's guided lab. Students see it as Lab 3.8; the key is older than
   // that numbering. Since 2026-11-22 Module 3's Prove It gates completion
   // (the its11 Prove It migration) and this lab is Practice It.
-  itsLab({ key: 'lab-its-11-handoff-documentation', module: 'its-11', title: 'Lab 3.5 · Guided Lab: a frustrated caller', difficulty: 'Foundational', minutes: 25, phase: 'practice',
-    parentAllocations: [allocation('ITHD-101.2', 25)], objective: 'Take a call from a frustrated user: let him finish, ask the questions that set the priority, explain the next step in plain words, hand the ticket to the right team with a note they can act on, and keep the update time you promised.',
-    description: 'A coach-guided phone call in the IT Service Desk simulator, each step with a why and what success looks like. Feedback only, no score.',
+  itsLab({ key: 'lab-its-11-handoff-documentation', module: 'its-11', title: 'Lab 3.8 · Guided Lab: a frustrated caller and a desk visit', difficulty: 'Foundational', minutes: 25, phase: 'practice',
+    parentAllocations: [allocation('ITHD-101.2', 25)], objective: 'Take a call from a frustrated user and make a desk visit to another: listen, ask the questions that find the problem, explain the next step in plain words, respect the person and their privacy, hand work to the right team with a note they can act on, and keep the update times you promised.',
+    description: 'A coach-guided phone call and desk visit in the IT Service Desk simulator, each step with a why and what success looks like. Feedback only, no score.',
     skills: ['Documentation', 'Escalation', 'Customer Communication'], portalEntry: '#/program/it-support/module/3' }),
-  // Module 3's three unguided practice tickets: not graded, no score. The
-  // simulator reports when all three are done and the course page saves a
+  // Module 3's five unguided practice tickets: not graded, no score. The
+  // simulator reports when all five are done and the course page saves a
   // completion record (it-support-module-11.js). No course_module_labs row:
   // it never gates completion.
-  itsLab({ key: 'lab-its-11-practice-tickets', module: 'its-11', title: 'Lab 3.6 · Practice tickets', difficulty: 'Foundational', minutes: 20, phase: 'practice',
-    parentAllocations: [allocation('ITHD-101.2', 20)], objective: 'Work three tickets on your own: settle an upset caller and fix the problem, set an honest expectation on a VIP request that needs approval, and chase a stalled ticket with the team that owns it.',
-    description: 'Three unguided tickets in the IT Service Desk simulator, with "Check my work" feedback and no score. Finish all three and a completion record is saved to your account.',
+  itsLab({ key: 'lab-its-11-practice-tickets', module: 'its-11', title: 'Lab 3.9 · Practice tickets', difficulty: 'Foundational', minutes: 20, phase: 'practice',
+    parentAllocations: [allocation('ITHD-101.2', 20)], objective: 'Work five tickets on your own: settle an upset caller and fix the problem, set an honest expectation on a VIP request that needs approval, chase a stalled ticket with the team that owns it, help someone whose first language is not English, and help someone without judging their mistake.',
+    description: 'Five unguided tickets in the IT Service Desk simulator, with "Check my work" feedback and no score. Finish all five and a completion record is saved to your account.',
     skills: ['Customer Communication', 'Escalation', 'Expectation Setting'], portalEntry: '#/program/it-support/module/3' }),
   // Module 3's Prove It: one ticket (?prove=its-11), scored on the server and
   // graded by the instructor. It gates Module 3's completion.

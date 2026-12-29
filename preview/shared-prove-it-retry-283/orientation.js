@@ -164,39 +164,40 @@ const AcademyOrientation = (() => {
         cta: 'Begin Orientation',
         eyebrow: ctx.user && ctx.user.firstName ? `Welcome, ${escapeHtml(ctx.user.firstName)}, to the` : 'Welcome to the',
         title: 'Mission Next Technical Academy',
-        body: `Your training starts here. We'll give you a quick tour of the Academy, show you how your program is organized, and take you to your first module so you know exactly where to begin.`,
+        body: `Your training starts here. We’ll give you a quick tour of the Academy, show you how your program is organized, and take you to your first module so you know exactly where to begin.`,
       },
       {
         id: 'academy-nav', route: /^#\/portal$/, hash: '#/portal', advance: 'button',
         selectors: ['header nav'],
-        title: 'Getting around the Academy',
+        title: 'Getting Around the Academy',
         // Under 1,024 px My Programs sits inside the header Menu.
         body: () => (isVisible(document.querySelector('header [data-menu-toggle]'))
-          ? `This bar is always here. Your logo takes you home, and "My Programs" in the Menu always brings you back to this dashboard from anywhere in the site.`
-          : `This bar is always here. Your logo takes you home, and "My Programs" always brings you back to this dashboard from anywhere in the site.`),
+          ? `This bar is always here. Your logo takes you home, and “My Programs” in the account menu always brings you back to this dashboard from anywhere in the site.`
+          : `This bar is always here. Your logo takes you home, and “My Programs” always brings you back to this dashboard from anywhere in the site.`),
       },
       {
         id: 'academy-programs', route: /^#\/portal$/, hash: '#/portal', advance: 'button',
         selectors: ['#mnt-my-programs'],
-        title: 'Where your coursework lives',
-        body: `Every program you're enrolled in shows up here as a card, with your overall progress. This is always your starting point.`,
+        title: 'Where Your Coursework Lives',
+        body: `Every program you’re enrolled in shows up here as a card, with your overall progress. This is always your starting point.`,
       },
       {
         id: 'academy-help', route: /^#\/portal$/, hash: '#/portal', advance: 'button',
         // The wide header row and the Menu each hold a Message Instructor button; the first visible
         // one is the target. On a phone neither is visible until the Menu opens, so the Menu button is.
         selectors: ['header [data-message-instructor]', 'header [data-menu-toggle]'],
-        title: 'Getting help',
-        body: (target) => (target && target.hasAttribute('data-menu-toggle')
-          ? `Open the Menu at the top of any page, then choose Message Instructor. Replies come back to you here.`
-          : `Use Message Instructor at the top of any page. Replies come back to you here.`),
+        title: 'Getting Help',
+        // 2026-12-20: replies are listed only in studentMessagesPanel, which m360-entry.js puts at the foot of this dashboard.
+        body: (target) => `${target && target.hasAttribute('data-menu-toggle')
+          ? 'Open the account menu at the top of any page, then click Message Instructor to send your instructor a question.'
+          : 'Click Message Instructor in the account menu at the top of any page to send your instructor a question.'} Your instructor’s replies appear in “Your Conversations” at the bottom of this dashboard.`,
       },
       {
         id: 'program-discovery', route: /^#\/portal$/, hash: '#/portal', advance: 'click',
         nextRoute: new RegExp(`^${escapeRe(ctx.programRoute)}(/module/\\d+)?$`),
         selectors: [`[data-open="${cssEscape(ctx.program.slug)}"]`],
-        title: 'This is your program',
-        body: `Select it to view your coursework, progress, and modules.`,
+        title: 'This Is Your Program',
+        body: `Click it to view your coursework, progress, and modules.`,
       },
       // From here on the student has actually navigated into their program: the page stays legible
       // and interactive (dim: false); the ring and card still call out the right control.
@@ -207,18 +208,18 @@ const AcademyOrientation = (() => {
         selectors: ['#sec-curriculum-summary', '#sec-curriculum'],
         title: ctx.programName,
         body: ctx.weeks && ctx.moduleCount
-          ? `Your ${ctx.programName} program contains ${ctx.moduleCount} modules completed over ${ctx.weeks} week${ctx.weeks === 1 ? '' : 's'}${ctx.modulesPerWeek ? `, generally ${ctx.modulesPerWeek} each week` : ''}. Coursework is completed in sequence — complete the required work in each module before progressing to the next.`
-          : `Coursework is completed in sequence — complete the required work in each module before progressing to the next.`,
+          ? `Your program has ${ctx.moduleCount} modules over ${ctx.weeks} week${ctx.weeks === 1 ? '' : 's'}${ctx.modulesPerWeek ? `, about ${ctx.modulesPerWeek} each week` : ''}. Work through them in order: finish each module’s required work before you move on to the next.`
+          : `Work through your modules in order: finish each module’s required work before you move on to the next.`,
       },
       {
         id: 'module-one', route: programRoute, hash: ctx.programRoute, advance: 'click', dim: false,
         nextRoute: moduleRoute,
         // The module's real button (Start, Continue or Review Module); the card if it is not there.
         selectors: ['#sec-curriculum [data-module-card] [data-module-primary-action]', '#sec-curriculum [data-module-card]'],
-        title: 'Your training begins here',
+        title: 'Your Training Begins Here',
         body: (target) => {
           const label = target && target.hasAttribute('data-module-primary-action') ? String(target.textContent || '').replace(/\s+/g, ' ').trim() : '';
-          return label ? `Press ${escapeHtml(label)} to open ${escapeHtml(ctx.firstModule.title)}.` : `Select ${escapeHtml(ctx.firstModule.title)} to get started.`;
+          return label ? `Click ${escapeHtml(label)} to open ${escapeHtml(ctx.firstModule.title)}.` : `Click ${escapeHtml(ctx.firstModule.title)} to get started.`;
         },
       },
       ...learnPracticeProveSteps,
@@ -229,14 +230,14 @@ const AcademyOrientation = (() => {
         id: 'review-gate', route: moduleRoute, hash: ctx.firstModuleRoute, advance: 'button', dim: false,
         selectors: hasPhaseRail ? [PHASE_ROW_SELECTOR('prove')] : undefined,
         pick: hasPhaseRail ? phasePick('prove') : undefined,
-        title: 'Graded work gets reviewed',
-        body: `Submitting a lab isn't the finish line — a module isn't marked complete until your instructor has reviewed the work. If something needs another pass, you'll see a "Redo Requested" note on the module telling you what to fix, and you resubmit. Your program's capstone works the same way, just at a larger scale.`,
+        title: 'Graded Work Gets Reviewed',
+        body: `Submitting a lab isn’t the finish line — a module isn’t marked complete until your instructor has reviewed the work. If something needs another pass, you’ll see a “Redo Requested” note on the module telling you what to fix, and you resubmit. Your program’s capstone works the same way, just at a larger scale.`,
       },
       {
         id: 'done', route: moduleRoute, hash: ctx.firstModuleRoute, advance: 'button', dim: false,
         cta: 'Start Module 1',
-        title: "You're ready.",
-        body: `You know how to navigate your program, how your coursework is structured, and how it's graded.\nLearn It &rarr; Practice It &rarr; Prove It`,
+        title: 'You’re Ready',
+        body: `You know how to navigate your program, how your coursework is structured, and how it’s graded.\nLearn It &rarr; Practice It &rarr; Prove It`,
         final: true,
       },
     ];
@@ -337,7 +338,7 @@ const AcademyOrientation = (() => {
       ${step.eyebrow ? `<p class="mnt-orient-eyebrow">${step.eyebrow}</p>` : ''}
       <h2 class="mnt-orient-title" id="mnt-orient-title">${step.title}</h2>
       <p class="mnt-orient-body">${bodyHtml}</p>
-      ${step.advance === 'click' ? `<p class="mnt-orient-hint"><i class="ri-cursor-line" aria-hidden="true"></i> Click the highlighted control to continue</p>` : ''}
+      ${step.advance === 'click' ? `<p class="mnt-orient-hint"><i class="ri-cursor-line" aria-hidden="true"></i> Click the highlighted button to continue.</p>` : ''}
       <div class="mnt-orient-actions">
         <div class="mnt-orient-actions-main">
           ${step.advance === 'click'
@@ -345,7 +346,7 @@ const AcademyOrientation = (() => {
             : `<button type="button" class="mnt-orient-next" data-mnt-orient-next>${step.cta || 'Next'}</button>`}
           ${index > 0 ? `<button type="button" class="mnt-orient-back" data-mnt-orient-back>Back</button>` : ''}
         </div>
-        ${!step.final ? `<button type="button" class="mnt-orient-skip" data-mnt-orient-skip>Skip orientation</button>` : ''}
+        ${!step.final ? `<button type="button" class="mnt-orient-skip" data-mnt-orient-skip>Skip Orientation</button>` : ''}
       </div>`;
     root.appendChild(card);
 
@@ -363,7 +364,7 @@ const AcademyOrientation = (() => {
       // On a live page Escape may be meant for something else (focus is in the page): leave it.
       const active = document.activeElement;
       if (!modal && active && active !== document.body && !card.contains(active)) return;
-      if (window.confirm("Skip the orientation tour? You won't be able to restart it.")) skipTour(ctx);
+      if (window.confirm('Skip the orientation tour? You won’t be able to restart it.')) skipTour(ctx);
       else (nextButton || card).focus({ preventScroll: true });
     };
     if (typeof MntModal !== 'undefined') {

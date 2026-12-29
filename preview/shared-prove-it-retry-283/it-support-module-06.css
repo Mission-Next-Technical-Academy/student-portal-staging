@@ -13,7 +13,7 @@
    dashed outline, so it never relies on colour alone. */
 .its01-dg-box.its06-dg-gone { fill: #fef2f2; stroke: #dc2626; stroke-width: 2; stroke-dasharray: 6 4; }
 /* The person on the joiner, mover, leaver diagram. */
-.its06-dg-icon { fill: #f8fafc; stroke: #475569; stroke-width: 1.75; }
+.its06-dg-icon { fill: #f8fafc; stroke: var(--mn-steel-gray); stroke-width: 1.75; }
 /* The marker word under a group's name: added, removed or stays. Its size is
    the engine's text size (it also carries its01-dg-text). */
 .its06-dg-tag { font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
@@ -26,7 +26,7 @@
 /* The phones: the shaded zone that Intune or app protection covers, the phone's outline and an
    app tile inside the small zone. */
 .its06-dg-zone { fill: var(--its-accent-wash); stroke: var(--its-accent); stroke-width: 2; stroke-dasharray: 6 4; }
-.its06-dg-phone { fill: #fff; stroke: #475569; stroke-width: 2; }
+.its06-dg-phone { fill: #fff; stroke: var(--mn-steel-gray); stroke-width: 2; }
 .its06-dg-app { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.5; }
 
 /* The card sort: each account's fields as small lines, label then value. */

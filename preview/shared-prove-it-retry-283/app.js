@@ -370,7 +370,7 @@ async function fetchUserDetails(userId, trackCode) {
     // in the same table, so one query drives the student's full inbox.
     mntSupabase
       .from('student_messages')
-      .select('id, thread_id, subject, body, sender_role, sender_identity, context, created_at, read_at')
+      .select('id, thread_id, subject, body, sender_role, sender_identity, track_code, context, created_at, read_at')
       .eq('student_id', userId)
       .eq('track_code', trackCode)
       .order('created_at', { ascending: true }),
@@ -806,21 +806,22 @@ function capstoneGateLine(item) {
 function capstoneGateListHtml(items, { links = true } = {}) {
   const rows = (items || []).slice().sort((a, b) => (a.sort - b.sort));
   return `<p class="text-[var(--mn-mission-blue-dark)] font-semibold text-sm mt-3 mb-1" data-capstone-gate-count>What's left (${rows.length})</p>
-    <ul class="text-sm space-y-1" data-capstone-gate-list>
+    <ul class="text-base space-y-1" data-capstone-gate-list>
       ${rows.map((item, index) => {
         const first = index === 0 || rows[index - 1].module_number !== item.module_number;
         const line = esc(capstoneGateLine(item));
         const body = links && /^#\/program\/[a-z0-9-]+\/module\/\d+$/.test(String(item.link || ''))
           ? `<a href="${esc(item.link)}" class="text-[var(--mn-mission-blue-dark)] underline hover:text-[var(--mn-mission-blue)]">${line}</a>`
           : line;
-        return `<li class="${first && index > 0 ? 'pt-2 ' : ''}text-gray-600" data-capstone-gate-item="${esc(item.item_key)}">${body}</li>`;
+        return `<li class="${first && index > 0 ? 'pt-2 ' : ''}text-[var(--mn-muted)]" data-capstone-gate-item="${esc(item.item_key)}">${body}</li>`;
       }).join('')}
     </ul>`;
 }
 
 /* Help Desk unlock rule (owner decision 2026-12-13): submitting a module's
- * Prove It opens the next module; a returned one locks every other module until
- * it is resubmitted. The capstone keeps its own gate. Completion is unchanged. */
+ * Prove It opens the next module. A returned one locks only the modules after
+ * it until it is resubmitted (Megan, 2026-12-17). The capstone keeps its own
+ * gate. Completion is unchanged. */
 function helpDeskProveStates(program, moduleKey, user) {
   return moduleRequiredLabKeys(program, moduleKey, user).map((labKey) => {
     const attempt = (user.latestLabAttemptByKey || {})[labKey];
@@ -850,8 +851,15 @@ function helpDeskFailedModules(program, user) {
     .sort((a, b) => a.number - b.number);
 }
 
-function helpDeskResubmitText(failed) {
-  return `Resubmit your Module ${failed.map((module) => module.number).join(' and ')} work to open your other modules.`;
+// The returned module that locks this one: the lowest-numbered returned module,
+// when this module comes after it (display numbers, never keys). Otherwise null.
+function helpDeskLockingModule(program, user, module) {
+  const lowest = helpDeskFailedModules(program, user)[0];
+  return lowest && module && module.number > lowest.number ? lowest : null;
+}
+
+function helpDeskResubmitText(locking) {
+  return `Resubmit your Module ${locking.number} Prove It to continue. The modules after it stay locked until you do.`;
 }
 
 function hasModuleAccess(user, slug, moduleKey) {
@@ -861,8 +869,7 @@ function hasModuleAccess(user, slug, moduleKey) {
   if (!program || !program.modules) return true;
   const module = program.modules[moduleKey];
   if (!module) return true;
-  const failed = helpDeskFailedModules(program, user);
-  if (failed.length) return failed.some((item) => item.key === moduleKey);
+  if (helpDeskLockingModule(program, user, module)) return false;
   if (module.number <= 1) return true;
   // Help Desk capstone: the server's list decides (it covers every earlier
   // module and counts an admin override as met).
@@ -1382,7 +1389,7 @@ function adminLabAttemptsGuidance(rows) {
   const official = rows.find((row) => labTakesOfficialGrade(row.lab_key));
   const helpDesk = rows.length > 0 && rows.every((row) => row.track_code === 'HDESK');
   const effect = helpDesk
-    ? "returning an attempt locks the student’s other modules until they resubmit"
+    ? 'returning an attempt locks only the modules after it until the student resubmits'
     : 'your approval is what unlocks the next module';
   if (!official) return `The score is the system's pregrade; ${effect}.`;
   const mark = Number(official.pass_threshold);
@@ -1401,11 +1408,11 @@ function adminLabAttemptsPanel({ pendingRows = [], gradedRows = [], supersededRo
       <div class="w-10 h-1 bg-[#f97316] rounded-full mb-3"></div>
       <p class="text-gray-600 text-sm">${pendingCount ? `<strong class="text-[var(--mn-mission-blue-dark)]">${pendingCount} awaiting your review.</strong> ` : 'Nothing awaiting review. '}Each pill is a module phase's latest attempt — click one to open it. ${adminLabAttemptsGuidance([...pendingRows, ...gradedRows, ...supersededRows, ...autogradedRows])}</p>
       <div class="mt-3 flex flex-wrap gap-3 text-xs text-gray-600" aria-label="Status key">
-        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>Under review</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>Under Review</span>
         <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-green-500"></span>Passed</span>
         <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[var(--mn-mission-blue)]"></span>Completed (Practice, No Score)</span>
-        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>Returned / failed</span>
-        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-gray-300"></span>Not reviewed (replaced)</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>Returned / Failed</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-gray-300"></span>Not Reviewed (Replaced)</span>
       </div>
     </div>`;
   if (!groups.length) {
@@ -1415,9 +1422,9 @@ function adminLabAttemptsPanel({ pendingRows = [], gradedRows = [], supersededRo
   const status = (row) => {
     const hasScore = row.score !== null && row.score !== undefined;
     const passing = hasScore && Number(row.score) >= Number(row.pass_threshold ?? 70);
-    if (pending.has(row.id)) return { label: 'Under review', tone: 'bg-amber-50 text-amber-800 border-amber-300', dot: 'bg-amber-400' };
+    if (pending.has(row.id)) return { label: 'Under Review', tone: 'bg-amber-50 text-amber-800 border-amber-300', dot: 'bg-amber-400' };
     if (legacy.has(row.id)) return { label: 'Legacy', tone: 'bg-gray-50 text-gray-600 border-gray-200', dot: 'bg-gray-300' };
-    if (superseded.has(row.id)) return { label: 'Not reviewed', tone: 'bg-gray-50 text-gray-600 border-gray-200', dot: 'bg-gray-300' };
+    if (superseded.has(row.id)) return { label: 'Not Reviewed', tone: 'bg-gray-50 text-gray-600 border-gray-200', dot: 'bg-gray-300' };
     // A faculty send-back is "Returned" (the student is redoing it), not a fail.
     if (!autograded.has(row.id) && row.redo_requested) return { label: 'Returned', tone: 'bg-red-50 text-red-700 border-red-200', dot: 'bg-red-500' };
     if (!autograded.has(row.id) && hasScore && !passing) return { label: 'Approved below pass', tone: 'bg-amber-50 text-amber-800 border-amber-300', dot: 'bg-amber-400' };
@@ -4265,15 +4272,20 @@ function isMissingTestAccountSchema(error) {
 // Adds is_test_account to each roster row (admin roster only).
 async function mergeTestAccountFlags(rows) {
   if (!rows || !rows.length || TEST_ACCOUNTS.available === false) return;
-  const { data, error } = await mntSupabase.from('students').select('student_id, is_test_account');
+  const { data, error } = await mntSupabase.from('students').select('student_id, is_test_account, is_admin, is_instructor');
   if (error) {
     if (isMissingTestAccountSchema(error)) TEST_ACCOUNTS.available = false;
     else console.error('Could not load test-account flags', error);
     return;
   }
   TEST_ACCOUNTS.available = true;
-  const flags = new Map((data || []).map((r) => [r.student_id, r.is_test_account === true]));
-  rows.forEach((row) => { row.is_test_account = flags.get(row.student_id) === true; });
+  const byId = new Map((data || []).map((r) => [r.student_id, r]));
+  rows.forEach((row) => {
+    const account = byId.get(row.student_id);
+    row.is_test_account = !!account && account.is_test_account === true;
+    // The database refuses the test flag on admin and instructor accounts.
+    row.is_staff_account = !!account && (account.is_admin === true || account.is_instructor === true);
+  });
 }
 
 /* Help Desk only. A student whose view row reads "completed" but whose capstone
@@ -4459,9 +4471,12 @@ function testResetSummaryText(result) {
 // test account. Keep display utilities (inline-flex, block, …) off the
 // button: in the bundled Tailwind they override the `hidden` attribute and
 // the button would show on real students. Nothing renders on the instructor
-// dashboard or against a database without the migration.
+// dashboard, against a database without the migration, or on a staff row
+// (the database refuses the flag there; the staff track codes back up the flags).
+const STAFF_TRACK_CODES = ['ADMIN', 'SOCANINST', 'HDINST'];
 function testAccountRosterControlsHtml(row, instructorDashboard) {
   if (instructorDashboard || !TEST_ACCOUNTS.available) return '';
+  if (row.is_staff_account || STAFF_TRACK_CODES.includes(row.track_code)) return '';
   const id = esc(row.student_id);
   return `
                              <div class="mt-2 flex items-center gap-3 font-sans">
@@ -5018,6 +5033,9 @@ function markModuleLabComplete(user, programSlug, moduleKey, labKey, completed =
 // insert is still in flight; proveItLatchIsStale() reads this so it never
 // reopens a case whose attempt is on its way or already landed.
 const labAttemptSaves = new Map();
+// `${userId}:${labKey}` -> the database's own words for the one refusal a student
+// can act on, Help Desk's Prove It lock (20261227182503).
+const labAttemptRefusals = new Map();
 
 // Prove It retry marker (#283, 2026-12-20). A module saves its "submitted"
 // latch before the new attempt reaches the server. If the tab closes before
@@ -5044,10 +5062,10 @@ function recalledProveItRetry(user, labKey) {
   try { return store.getItem(proveItRetryKey(user, labKey)) || null; } catch (e) { return null; }
 }
 
-// The database rule for a new submit over the latest active attempt
-// (guard_lab_attempt_single_pending, 20261121230614): allowed only after a
-// review that returned it or left it below pass. Pending review and a passing
-// approval refuse. A superseded row is not the latest active attempt.
+// Recovery intentionally uses only returned or below-pass reviews. The SQL
+// guard (20261121230614) can also allow retries for incomplete state or
+// critical errors. Sign-in omits state and result, so those signals alone
+// cannot reopen a draft here. The server decides whether to accept a write.
 function proveItRetryAllowedOver(attempt) {
   return !!attempt && !!attempt.id && !!attempt.reviewedAt && !attempt.supersededAt
     && (attempt.redoRequested === true || attempt.belowPass === true);
@@ -5101,8 +5119,10 @@ function recordLabAttempt(user, labKey, {
   if (labAttemptSaves.get(saveKey) !== 'saved') labAttemptSaves.set(saveKey, 'pending');
   const notifySaveFailure = (error) => {
     if (labAttemptSaves.get(saveKey) === 'pending') labAttemptSaves.delete(saveKey);
+    const refusal = error && error.hint === 'prove_labs_left' ? error.message : '';
+    if (refusal) labAttemptRefusals.set(saveKey, refusal);
     window.dispatchEvent(new CustomEvent('mnt:lab-attempt-save-failed', {
-      detail: { labKey, code: error && error.code || '', message: error && error.message || '', ...(error && error.statusUnknown ? { statusUnknown: true } : {}) },
+      detail: { labKey, code: error && error.code || '', message: error && error.message || '', ...(error && error.statusUnknown ? { statusUnknown: true } : {}), ...(refusal ? { refusal } : {}) },
     }));
   };
   return Promise.resolve()
@@ -5231,7 +5251,7 @@ function proveItLatchIsStale(user, labKeys) {
       if (!latest) return true;
       // An older attempt exists. Reopen only when the successful sign-in read
       // still shows the exact attempt this student was retrying over and the
-      // database would accept a retry over it. Unmarked records keep their
+      // review indicates a return or a below-pass score. Unmarked records keep their
       // server status (e.g. "contact your instructor" after a below-pass review).
       const prior = recalledProveItRetry(user, key);
       if (!prior) return false;
@@ -5449,24 +5469,24 @@ function truthfulLabStatusPanel(card, { capstone = false } = {}) {
       ? { box: 'border-[#bfdbfe] bg-[#eff6ff]', text: 'text-[#1d4ed8]', icon: 'ri-time-line' }
       : card.state === 'complete'
         ? { box: 'border-green-200 bg-green-50', text: 'text-green-800', icon: 'ri-checkbox-circle-line' }
-        : { box: 'border-gray-200 bg-gray-50', text: 'text-gray-700', icon: 'ri-flask-line' };
+        : { box: 'border-[var(--mn-light-slate)] bg-[var(--mn-mist)]', text: 'text-[var(--mn-ink)]', icon: 'ri-flask-line' };
   const footer = card.state === 'needs_redo'
-    ? 'See your marked lab for your instructor’s notes on each section, then open the module to resubmit. Your other modules stay locked until you do.'
+    ? `See your marked lab for your instructor’s notes on each section, then open the module to resubmit.${capstone ? '' : ' The modules after it stay locked until you do.'}`
     : card.submitted < card.required
       ? 'The next module unlocks once every required lab is submitted.'
       : card.waiting
-        ? (capstone ? 'Your instructor is reviewing your work.' : 'You can keep going while your instructor reviews. The capstone opens after every module is approved.')
+        ? (capstone ? 'Your instructor is reviewing your work.' : 'You can keep going while your instructor reviews.')
         : card.state === 'complete'
           ? 'You passed this module. Open it to review your work.'
           : 'Every required lab is approved. Open the module to finish its remaining steps.';
   return `<div class="mb-3 rounded-lg border ${tone.box} px-3 py-2.5" data-module-lab-status>
-          <p class="text-xs font-semibold ${tone.text} flex items-center gap-1.5"><i class="${tone.icon}" aria-hidden="true"></i>${card.submitted} of ${card.required} required lab${card.required === 1 ? '' : 's'} submitted</p>
-          <ul class="mt-1.5 space-y-1 text-xs ${tone.text}">
+          <p class="text-sm font-semibold ${tone.text} flex items-center gap-1.5"><i class="${tone.icon}" aria-hidden="true"></i>${card.submitted} of ${card.required} required lab${card.required === 1 ? '' : 's'} submitted</p>
+          <ul class="mt-1.5 space-y-1 text-base ${tone.text}">
             ${card.labs.map((lab) => `<li data-lab-status="${lab.status}">${truthfulLabLine(lab)}${lab.feedback.length
               ? ` <span class="opacity-90">(${lab.feedback.length} note${lab.feedback.length === 1 ? '' : 's'} from your instructor)</span>`
               : ''}</li>`).join('')}
           </ul>
-          <p class="mt-1.5 text-xs ${tone.text} opacity-90">${footer}</p>
+          <p class="mt-1.5 text-base ${tone.text} opacity-90">${footer}</p>
         </div>`;
 }
 
@@ -5657,22 +5677,27 @@ async function setAccountName(userId, firstName, lastName) {
 
 Object.assign(window, { accountNameText, accountNameHtml, accountLabelText, loadAccountNames, setAccountName });
 
-// statusUnknown (#283): the server said a submission is already pending but
-// the recheck could not confirm it. Ask for a status check, not a resend.
-const LAB_SAVE_FAILED_TEXT = 'Your submission did not reach your instructor. Nothing was lost on this page: check your connection and submit again. If it keeps happening, use Message Instructor.';
 const LAB_SAVE_STATUS_UNKNOWN_TEXT = 'We could not confirm whether your earlier submission reached your instructor. Nothing was lost on this page. Reload the page to check its status before you submit again. If it keeps happening, use Message Instructor.';
-window.addEventListener('mnt:lab-attempt-save-failed', (event) => {
-  if (document.getElementById('mnt-lab-attempt-save-failed')) return;
-  const text = event && event.detail && event.detail.statusUnknown ? LAB_SAVE_STATUS_UNKNOWN_TEXT : LAB_SAVE_FAILED_TEXT;
-  document.body.insertAdjacentHTML('afterbegin', `<div id="mnt-lab-attempt-save-failed" role="alert" style="z-index:1000" class="fixed top-0 inset-x-0 bg-red-50 border-b border-red-200 text-red-900 px-4 py-3 shadow-sm"><div class="max-w-7xl mx-auto flex items-start justify-between gap-4"><p class="text-sm font-medium">${esc(text)}</p><button type="button" data-dismiss-lab-save-failed aria-label="Dismiss submission error" class="shrink-0 rounded px-2 py-1 text-red-800 hover:bg-red-100">Dismiss</button></div></div>`);
-});
+// A refusal with its own words is not a connection problem, so it replaces the advice.
+function labSaveFailedText(detail) {
+  if (detail && detail.statusUnknown) return LAB_SAVE_STATUS_UNKNOWN_TEXT;
+  return (detail && detail.refusal) || 'Your submission did not reach your instructor. Nothing was lost on this page: check your connection and submit again. If it keeps happening, use Message Instructor.';
+}
+
+function showLabSaveFailed(event) {
+  // One banner at a time, showing the newest failure's words.
+  const shown = document.querySelector('#mnt-lab-attempt-save-failed p');
+  if (shown) { shown.textContent = labSaveFailedText(event.detail); return; }
+  document.body.insertAdjacentHTML('afterbegin', `<div id="mnt-lab-attempt-save-failed" role="alert" style="z-index:1000" class="fixed top-0 inset-x-0 bg-red-50 border-b border-red-200 text-red-900 px-4 py-3 shadow-sm"><div class="max-w-7xl mx-auto flex items-start justify-between gap-4"><p class="text-sm font-medium">${esc(labSaveFailedText(event.detail))}</p><button type="button" data-dismiss-lab-save-failed aria-label="Dismiss submission error" class="shrink-0 rounded px-2 py-1 text-red-800 hover:bg-red-100">Dismiss</button></div></div>`);
+}
+window.addEventListener('mnt:lab-attempt-save-failed', showLabSaveFailed);
 document.addEventListener('click', (event) => {
   if (event.target.closest('[data-dismiss-lab-save-failed]')) document.getElementById('mnt-lab-attempt-save-failed')?.remove();
 });
 
 function chip(text, compact) {
   const size = compact ? 'text-xs px-2.5 py-1 rounded-lg' : 'text-sm px-4 py-2 rounded-xl';
-  return `<span class="bg-gray-50 border border-gray-200 text-gray-600 font-medium ${size}">${esc(text)}</span>`;
+  return `<span class="bg-[var(--mn-mist)] border border-[var(--mn-light-slate)] text-[var(--mn-muted)] font-medium ${size}">${esc(text)}</span>`;
 }
 
 // A program's live labs. A lab record marked `retired: true` (Help Desk
@@ -5697,6 +5722,17 @@ function formatHandsOnDuration(minutes) {
   return `${base} hands-on`;
 }
 
+// A Help Desk module card shows its Module Home's own title, description (HTML)
+// and step counts (2026-12-20), so the two pages can't drift. null for other
+// programs, which keep their card text.
+function helpDeskHomeFacts(program, key) {
+  if (program.slug !== 'it-support') return null;
+  const module = program.modules[key];
+  const facts = typeof HdeskLearn !== 'undefined' ? HdeskLearn.homeFacts(key, module) : null;
+  if (facts) return facts;
+  return key === 'its-12' && typeof its12HomeFacts === 'function' ? its12HomeFacts(module) : null;
+}
+
 function moduleParentRecords(program, module, labs) {
   const codes = new Set();
   [...(module.curriculumItems || []), ...labs].forEach((record) => {
@@ -5710,13 +5746,13 @@ function curriculumItemRow(item) {
   return `
   <div class="bg-[#f8fafc] border border-gray-100 rounded-xl px-5 py-4">
     <div class="flex items-start justify-between gap-4 flex-wrap mb-2">
-      <p class="text-[var(--mn-mission-blue-dark)] font-medium text-sm">${esc(item.title)}</p>
-      <span class="text-gray-600 text-xs whitespace-nowrap">${formatInstructionalMinutes(item.durationMinutes)}</span>
+      <p class="text-[var(--mn-mission-blue-dark)] font-medium text-base">${esc(item.title)}</p>
+      <span class="text-[var(--mn-muted)] text-sm whitespace-nowrap">${formatInstructionalMinutes(item.durationMinutes)}</span>
     </div>
-    <p class="text-gray-600 text-sm leading-relaxed mb-3">${esc(item.objective)}</p>
+    <p class="text-[var(--mn-muted)] text-base leading-relaxed mb-3">${esc(item.objective)}</p>
     <div class="flex flex-wrap gap-2">
       ${(item.parentAllocations || []).map((allocation) => `
-        <span class="bg-white border border-gray-200 text-gray-600 text-xs font-medium px-2.5 py-1 rounded-lg">
+        <span class="bg-white border border-[var(--mn-light-slate)] text-[var(--mn-muted)] text-xs font-medium px-2.5 py-1 rounded-lg">
           ${esc(allocation.code)} · ${formatInstructionalMinutes(allocation.minutes)}
         </span>`).join('')}
     </div>
@@ -6978,28 +7014,29 @@ function studentMessagesPanel(messages = []) {
     return bLast.localeCompare(aLast);
   });
   const formatTime = (value) => value ? new Date(value).toLocaleString() : '—';
-  return `<section class="py-2 px-8 pb-16" aria-labelledby="student-messages-title">
+  return `<section id="mnt-student-messages" class="py-2 px-8 pb-16" aria-labelledby="student-messages-title">
     <div class="max-w-5xl mx-auto grid lg:grid-cols-5 gap-6">
-      <div class="lg:col-span-2 bg-[#f0f4f8] border border-[#bfdbfe] rounded-2xl p-6 h-fit">
-        <div class="flex items-center gap-2 mb-2"><i class="ri-message-3-line text-xl text-[var(--mn-mission-blue-dark)]" aria-hidden="true"></i><h2 id="student-messages-title" class="text-xl font-bold text-[var(--mn-mission-blue-dark)]">Message instructor</h2></div>
-        <p class="text-sm text-gray-600 mb-5">Send a plain-text question to your course instructor. Replies stay here in your portal.</p>
+      <div class="lg:col-span-2 bg-[var(--mn-mist)] border border-[var(--mn-light-slate)] rounded-2xl p-6 h-fit">
+        <div class="flex items-center gap-2 mb-2"><i class="ri-message-3-line text-2xl text-[var(--mn-mission-blue-dark)]" aria-hidden="true"></i><h2 id="student-messages-title" class="text-2xl font-bold text-[var(--mn-mission-blue-dark)]">Message Instructor</h2></div>
+        <p class="text-base text-[var(--mn-muted)] mb-5">Send a plain-text question to your course instructor. Replies stay here in your portal.</p>
         <form data-student-message-form class="space-y-3">
-          <label class="block text-sm font-semibold text-[var(--mn-mission-blue-dark)]">Subject<input name="subject" maxlength="160" required class="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="What do you need help with?" /></label>
-          <label class="block text-sm font-semibold text-[var(--mn-mission-blue-dark)]">Message<textarea name="body" maxlength="10000" required rows="6" class="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="Write your question or describe where you are stuck."></textarea></label>
-          <button type="submit" class="bg-[var(--mn-mission-blue)] hover:bg-[var(--mn-mission-blue-dark)] text-white font-semibold text-sm px-4 py-2 rounded-lg">Send message</button>
-          <p data-student-message-status class="text-sm" role="status"></p>
+          <label class="block text-base font-semibold text-[var(--mn-mission-blue-dark)]">Subject<input name="subject" maxlength="160" required class="mt-1 w-full bg-white border border-[var(--mn-muted)] rounded-lg px-3 py-2 text-base text-[var(--mn-ink)]" placeholder="What do you need help with?" /></label>
+          <label class="block text-base font-semibold text-[var(--mn-mission-blue-dark)]">Message<textarea name="body" maxlength="10000" required rows="6" class="mt-1 w-full bg-white border border-[var(--mn-muted)] rounded-lg px-3 py-2 text-base text-[var(--mn-ink)]" placeholder="Write your question or describe where you are stuck."></textarea></label>
+          <p class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm leading-relaxed text-amber-900">Don’t include personal information, like your phone number or home address, in your message. It’s against Academy policy.</p>
+          <button type="submit" class="bg-[var(--mn-mission-blue)] hover:bg-[var(--mn-mission-blue-dark)] text-white font-semibold text-base px-4 py-2 rounded-lg">Send Message</button>
+          <p data-student-message-status class="text-sm text-[var(--mn-ink)]" role="status"></p>
           <p data-student-message-error class="text-sm text-[#b91c1c]" role="alert"></p>
         </form>
       </div>
       <div class="lg:col-span-3">
-        <h2 class="text-xl font-bold text-[var(--mn-mission-blue-dark)] mb-3">Your conversations</h2>
-        ${threadList.length ? `<div class="space-y-4">${threadList.map(([threadId, thread]) => `<article class="bg-white border border-gray-200 rounded-xl p-5" data-message-thread="${esc(threadId)}">
+        <h2 class="text-2xl font-bold text-[var(--mn-mission-blue-dark)] mb-3">Your Conversations</h2>
+        ${threadList.length ? `<div class="space-y-4">${threadList.map(([threadId, thread]) => `<article class="bg-white border border-[var(--mn-light-slate)] rounded-2xl p-5" data-message-thread="${esc(threadId)}">
           <h3 class="font-semibold text-[var(--mn-mission-blue-dark)] mb-3">${esc(thread.subject)}</h3>
-          <div class="space-y-3">${thread.rows.map((message) => `<div class="rounded-lg px-3 py-2 ${message.sender_role === 'faculty' ? 'bg-[#f0f7ff] border border-[#bfdbfe]' : 'bg-gray-50 border border-gray-100'}">
-            <div class="flex items-center justify-between gap-3 text-xs mb-1"><strong class="text-[var(--mn-mission-blue-dark)]">${esc(messageSenderLabel(message))}</strong><span class="text-gray-600">${esc(formatTime(message.created_at))}</span></div>
-            <p class="text-sm text-gray-700 whitespace-pre-wrap">${esc(message.body)}</p>
+          <div class="space-y-3">${thread.rows.map((message) => `<div class="rounded-lg px-3 py-2 border ${message.sender_role === 'faculty' ? 'bg-[var(--mn-mist)] border-[var(--mn-light-slate)]' : 'bg-white border-[var(--mn-light-slate)]'}">
+            <div class="flex items-center justify-between gap-3 text-xs mb-1"><strong class="text-[var(--mn-mission-blue-dark)]">${esc(messageSenderLabel(message))}</strong><span class="text-[var(--mn-muted)]">${esc(formatTime(message.created_at))}</span></div>
+            <p class="text-base text-[var(--mn-ink)] whitespace-pre-wrap">${esc(message.body)}</p>
           </div>`).join('')}</div>
-        </article>`).join('')}</div>` : `<div class="bg-gray-50 border border-gray-200 rounded-xl p-8 text-center text-sm text-gray-600">No messages yet. Start a conversation with your instructor when you need support.</div>`}
+        </article>`).join('')}</div>` : `<div class="bg-[var(--mn-mist)] border border-[var(--mn-light-slate)] rounded-2xl p-8 text-center text-base text-[var(--mn-muted)]">No messages yet. Start a conversation with your instructor when you need support.</div>`}
       </div>
     </div>
   </section>`;
@@ -7075,9 +7112,9 @@ const STATE_STYLES = {
   awaiting_approval: { label: 'Awaiting Approval', icon: 'ri-time-line', cls: 'bg-[#eff6ff] border-[#bfdbfe] text-[#1d4ed8]' },
   // Reached only by programs with truthfulModuleStates (moduleCardState()).
   practice_submitted: { label: 'Practice Submitted', icon: 'ri-flask-line', cls: 'bg-[#f0fdfa] border-[#99f6e4] text-[#0f766e]' },
-  not_started: { label: 'Not Started', icon: 'ri-circle-line',          cls: 'bg-gray-50 border-gray-200 text-gray-600' },
-  locked:      { label: 'Locked',      icon: 'ri-lock-line',            cls: 'bg-gray-50 border-gray-200 text-gray-600' },
-  draft:       { label: 'In Development', icon: 'ri-tools-line',        cls: 'bg-gray-50 border-gray-200 text-gray-600' },
+  not_started: { label: 'Not Started', icon: 'ri-circle-line',          cls: 'bg-[var(--mn-mist)] border-[var(--mn-light-slate)] text-[var(--mn-muted)]' },
+  locked:      { label: 'Locked',      icon: 'ri-lock-line',            cls: 'bg-[var(--mn-mist)] border-[var(--mn-light-slate)] text-[var(--mn-muted)]' },
+  draft:       { label: 'In Development', icon: 'ri-tools-line',        cls: 'bg-[var(--mn-mist)] border-[var(--mn-light-slate)] text-[var(--mn-muted)]' },
 };
 
 // One numbered button per module in the program nav, beside Curriculum, so a
@@ -7091,9 +7128,10 @@ function moduleJumpButtons(program, user) {
       const m = program.modules[key];
       if (!m) return '';
       const done = moduleCompletion(program, key, user).complete;
-      return `<a href="#sec-module-${m.number}" data-module-jump="${m.number}" title="Module ${String(m.number).padStart(2, '0')} · ${esc(m.title)}"
+      const home = helpDeskHomeFacts(program, key);
+      return `<a href="#sec-module-${m.number}" data-module-jump="${m.number}" title="Module ${m.number} · ${esc(home ? home.title : m.title)}"
          class="inline-flex items-center justify-center min-w-8 h-8 px-1.5 rounded-lg text-xs font-bold tabular-nums transition-colors
-                ${done ? 'text-[#166534] bg-[#dcfce7]/60 hover:bg-[#dcfce7]' : 'text-[var(--mn-mission-blue-dark)] bg-gray-50 hover:bg-[#1F4E79]/10'}">${String(m.number).padStart(2, '0')}</a>`;
+                ${done ? 'text-[#166534] bg-[#dcfce7]/60 hover:bg-[#dcfce7]' : 'text-[var(--mn-mission-blue-dark)] bg-[var(--mn-mist)] hover:bg-[#1F4E79]/10'}">${String(m.number).padStart(2, '0')}</a>`;
     }).join('')}
   </span>`;
 }
@@ -7117,9 +7155,13 @@ if (typeof document !== 'undefined' && !window.moduleJumpBound) {
 
 function moduleCard(program, key, user) {
   const m = program.modules[key];
+  // home.description is HTML built from the repo's own module text, never
+  // from student or database text, so it goes in unescaped.
+  const home = helpDeskHomeFacts(program, key);
+  const title = home ? home.title : m.title;
   // Locked is DERIVED here, never stored. PLATFORM_ARCHITECTURE.md §4.3.
   const unlocked = hasModuleAccess(user, program.slug, key);
-  const failedToResubmit = helpDeskFailedModules(program, user);
+  const lockingModule = helpDeskLockingModule(program, user, m);
   const completion = moduleCompletion(program, key, user);
   const openRedo = (user.openLabRedosByModuleKey || {})[key];
   const labs = programLabs(program).filter((lab) => lab.module === key && lab.optional !== true);
@@ -7148,35 +7190,40 @@ function moduleCard(program, key, user) {
   const moduleActionLabel = state === 'complete' ? 'Review Module' : ['in_progress', 'needs_redo', 'awaiting_approval', 'practice_submitted'].includes(state) ? 'Continue Module' : 'Start Module';
 
   return `
-  <div id="sec-module-${m.number}" class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden scroll-mt-32 ${unlocked ? '' : 'mnt-locked'}" data-module-card>
-    <div class="w-full p-7 flex items-start gap-5 hover:bg-gray-50/60 transition-colors">
-      <div class="flex-1 min-w-0 flex items-start gap-5">
+  <div id="sec-module-${m.number}" class="bg-white border border-[var(--mn-light-slate)] rounded-2xl shadow-sm overflow-hidden scroll-mt-32 ${unlocked ? '' : 'mnt-locked'}" data-module-card>
+    <div class="w-full p-5 sm:p-7 flex flex-wrap sm:flex-nowrap items-start gap-5 hover:bg-[var(--mn-mist)] transition-colors">
+      <div class="flex-1 basis-full sm:basis-0 min-w-0 flex flex-wrap sm:flex-nowrap items-start gap-5">
 
       <div class="w-12 h-12 shrink-0 flex items-center justify-center rounded-xl bg-[#1F4E79]/8 text-[var(--mn-mission-blue-dark)] font-bold">
         ${String(m.number).padStart(2, '0')}
       </div>
 
-      <div class="flex-1 min-w-0">
+      <div class="flex-1 min-w-0 basis-full sm:basis-0 order-last sm:order-none">
         <div class="flex items-center gap-3 flex-wrap mb-1.5">
           <span class="inline-flex items-center gap-1.5 border ${s.cls} text-xs font-semibold px-2.5 py-1 rounded-full">
             <i class="${s.icon}"></i>${s.label}
           </span>
           ${m.isCapstone ? '<span class="inline-flex items-center gap-1.5 bg-[#1F4E79]/10 text-[var(--mn-mission-blue)] text-xs font-semibold px-2.5 py-1 rounded-full uppercase tracking-widest">Capstone</span>' : ''}
         </div>
-        <h3 class="text-[var(--mn-mission-blue-dark)] font-bold text-base leading-snug mb-2">${esc(m.title)}</h3>
-        <p class="text-gray-600 text-sm leading-relaxed mb-3">${esc(m.summary)}</p>
+        <h3 class="text-[var(--mn-mission-blue-dark)] font-bold text-lg leading-snug mb-2">${esc(title)}</h3>
+        <p class="text-[var(--mn-muted)] text-base leading-relaxed mb-3">${home ? home.description : esc(m.summary)}</p>
         ${truthful ? truthfulLabStatusPanel(truthful, { capstone: !!m.isCapstone }) : ''}${!truthful && openRedo ? `<div class="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5">
-          <p class="text-xs font-semibold text-red-700 flex items-center gap-1.5"><i class="ri-error-warning-line" aria-hidden="true"></i>Redo requested: ${esc(openRedo.labTitle)}</p>
-          <p class="mt-1 text-xs text-red-700/90">${openRedo.feedback.length ? `Your instructor left ${openRedo.feedback.length} note${openRedo.feedback.length === 1 ? '' : 's'}.` : 'Your instructor sent this back.'} ${markedLabLinkHtml(openRedo.labKey)}</p>
+          <p class="text-sm font-semibold text-red-700 flex items-center gap-1.5"><i class="ri-error-warning-line" aria-hidden="true"></i>Redo requested: ${esc(openRedo.labTitle)}</p>
+          <p class="mt-1 text-base text-red-700/90">${openRedo.feedback.length ? `Your instructor left ${openRedo.feedback.length} note${openRedo.feedback.length === 1 ? '' : 's'}.` : 'Your instructor sent this back.'} ${markedLabLinkHtml(openRedo.labKey)}</p>
         </div>` : ''}
         ${!truthful && state === 'awaiting_approval' ? `<div class="mb-3 rounded-lg border border-[#bfdbfe] bg-[#eff6ff] px-3 py-2.5">
-          <p class="text-xs font-semibold text-[#1d4ed8] flex items-center gap-1.5"><i class="ri-time-line" aria-hidden="true"></i>Submitted for instructor review</p>
-          <p class="mt-1 text-xs text-[#1d4ed8]/90">The next module unlocks as soon as your instructor approves this lab.</p>
+          <p class="text-sm font-semibold text-[#1d4ed8] flex items-center gap-1.5"><i class="ri-time-line" aria-hidden="true"></i>Submitted for instructor review</p>
+          <p class="mt-1 text-base text-[#1d4ed8]/90">The next module unlocks as soon as your instructor approves this lab.</p>
         </div>` : ''}
-        <div class="flex items-center gap-4 text-xs text-gray-600 flex-wrap">
-          ${m.durationMinutes ? `<span><i class="ri-time-line"></i> ${formatHandsOnDuration(m.durationMinutes)}</span>` : ''}
+        <div class="flex items-center gap-4 text-sm text-[var(--mn-muted)] flex-wrap">
+          ${home
+            ? `<span><i class="ri-book-open-line"></i> ${home.lessons} ${home.lessons === 1 ? 'Lesson or Check' : 'Lessons &amp; Checks'}</span>
+          <span><i class="ri-flask-line"></i> ${home.labs} Lab${home.labs === 1 ? '' : 's'}</span>
+          ${home.decks ? `<span><i class="ri-stack-line"></i> ${home.decks} Flashcard Deck</span>` : ''}
+          ${m.durationMinutes ? `<span><i class="ri-time-line"></i> ${formatInstructionalMinutes(m.durationMinutes)}</span>` : ''}`
+            : `${m.durationMinutes ? `<span><i class="ri-time-line"></i> ${formatHandsOnDuration(m.durationMinutes)}</span>` : ''}
           ${curriculumItems.length ? `<span><i class="ri-book-open-line"></i> ${curriculumItems.length} Curriculum Block${curriculumItems.length === 1 ? '' : 's'}</span>` : ''}
-          ${labs.length ? `<span><i class="ri-flask-line"></i> ${labs.length} Performance Lab${labs.length === 1 ? '' : 's'}</span>` : ''}
+          ${labs.length ? `<span><i class="ri-flask-line"></i> ${labs.length} Performance Lab${labs.length === 1 ? '' : 's'}</span>` : ''}`}
           <span>Week ${m.week}</span>
         </div>
       </div>
@@ -7186,11 +7233,11 @@ function moduleCard(program, key, user) {
               role="status" aria-label="${completionLabel}" title="${completionLabel}"></span>
       </span>
       </div>
-      <button type="button" aria-expanded="false" aria-controls="body-${esc(key)}" aria-label="View curriculum blocks and labs for ${esc(m.title)}" title="View curriculum blocks and labs" data-acc
+      <button type="button" aria-expanded="false" aria-controls="body-${esc(key)}" aria-label="View curriculum blocks and labs for ${esc(title)}" title="View curriculum blocks and labs" data-acc
               data-program="${esc(program.slug)}" data-module="${esc(key)}"
-              class="w-8 h-8 shrink-0 grid place-items-center rounded-full bg-gray-50 border border-gray-200 hover:border-[var(--mn-mission-blue-dark)] hover:bg-[#f0f4f8] cursor-pointer"
+              class="w-8 h-8 shrink-0 grid place-items-center rounded-full bg-[var(--mn-mist)] border border-[var(--mn-light-slate)] hover:border-[var(--mn-mission-blue-dark)] hover:bg-[#f0f4f8] cursor-pointer"
               >
-        <i class="ri-arrow-down-s-line acc-chev text-xl text-gray-600 transition-transform duration-200" aria-hidden="true"></i>
+        <i class="ri-arrow-down-s-line acc-chev text-xl text-[var(--mn-muted)] transition-transform duration-200" aria-hidden="true"></i>
       </button>
       ${unlocked && m.status !== 'draft'
         ? `<a href="#/program/${esc(program.slug)}/module/${m.number}"
@@ -7201,26 +7248,26 @@ function moduleCard(program, key, user) {
 
     <div class="acc-body" id="body-${esc(key)}">
       <div>
-        <div class="px-7 pb-7">
+        <div class="px-5 sm:px-7 pb-5 sm:pb-7">
           <div class="h-px bg-gray-100 mb-6"></div>
 
           ${
             m.skills.length
-              ? `<p class="text-xs font-semibold uppercase tracking-widest text-gray-600 mb-3">Skills Developed</p>
+              ? `<p class="text-xs font-semibold uppercase tracking-widest text-[var(--mn-muted)] mb-3">Skills Developed</p>
                  <div class="flex flex-wrap gap-2 mb-6">${m.skills.map((sk) => chip(sk, true)).join('')}</div>`
               : ''
           }
 
           ${
             curriculumItems.length
-              ? `<p class="text-xs font-semibold uppercase tracking-widest text-gray-600 mb-3">Curriculum Blocks</p>
+              ? `<p class="text-xs font-semibold uppercase tracking-widest text-[var(--mn-muted)] mb-3">Curriculum Blocks</p>
                  <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-6">
                    ${curriculumItems.map(curriculumItemRow).join('')}
                  </div>`
               : m.isCapstone
               ? `<div class="bg-[#fff7ed] border border-[#fed7aa] rounded-xl px-5 py-4 mb-6">
-                   <p class="text-[#9a3412] font-medium text-sm mb-1">Integrated Prove assessment</p>
-                   <p class="text-[#9a3412]/80 text-sm">No new instructional blocks are introduced in the capstone.</p>
+                   <p class="text-[#9a3412] font-medium text-base mb-1">Integrated Prove assessment</p>
+                   <p class="text-[#9a3412]/80 text-base">No new instructional blocks are introduced in the capstone.</p>
                  </div>`
               : ''
           }
@@ -7230,12 +7277,12 @@ function moduleCard(program, key, user) {
             // tracked in docs/specs/CURRICULUM_ALIGNMENT_ARCHITECTURE.md and
             // docs/specs/CURRICULUM_MAP.md, not surfaced to students here.
             parentRecords.length
-              ? `<p class="text-xs font-semibold uppercase tracking-widest text-gray-600 mb-3">Technical Parent Mapping</p>
+              ? `<p class="text-xs font-semibold uppercase tracking-widest text-[var(--mn-muted)] mb-3">Technical Parent Mapping</p>
                  <div class="flex flex-col gap-2 mb-6">
                    ${parentRecords.map((parent) => `
                      <div class="border border-gray-100 rounded-xl px-4 py-3">
                        <p class="text-[var(--mn-mission-blue-dark)] font-semibold text-xs mb-1">${esc(parent.code)}</p>
-                       <p class="text-gray-600 text-xs leading-relaxed">${esc(parent.title)}</p>
+                       <p class="text-[var(--mn-muted)] text-base leading-relaxed">${esc(parent.title)}</p>
                      </div>`).join('')}
                  </div>`
               : ''
@@ -7248,20 +7295,20 @@ function moduleCard(program, key, user) {
                      <i class="ri-tools-line text-lg text-[var(--mn-mission-blue-dark)]"></i>
                    </div>
                    <div>
-                     <p class="text-[var(--mn-mission-blue-dark)] font-medium text-sm mb-1">Lessons and labs are being authored.</p>
-                     <p class="text-gray-600 text-sm">
+                     <p class="text-[var(--mn-mission-blue-dark)] font-medium text-base mb-1">Lessons and labs are being authored.</p>
+                     <p class="text-[var(--mn-muted)] text-base">
                        This module's place in the program is set. Its lessons, hands-on exercises, and skills will
                        appear here as the curriculum is completed.
                      </p>
                    </div>
                  </div>`
               : unlocked
-              ? `<p class="text-xs font-semibold uppercase tracking-widest text-gray-600 mb-3">Hands-On Labs</p>
+              ? `<p class="text-xs font-semibold uppercase tracking-widest text-[var(--mn-muted)] mb-3">Hands-On Labs</p>
                  <div class="flex flex-col gap-3 mb-6">
                    ${
                      labs.length
                        ? labs.map((l) => labRow(l)).join('')
-                       : '<p class="text-gray-600 text-sm">No lab in this module.</p>'
+                       : '<p class="text-[var(--mn-muted)] text-base">No lab in this module.</p>'
                    }
                  </div>
                  <a href="#/program/${esc(program.slug)}/module/${m.number}"
@@ -7276,23 +7323,23 @@ function moduleCard(program, key, user) {
                    <div>
                      ${isModuleEntitled(user, program.slug, key) && isCapstoneGateModule(program.slug, m)
                        ? `<div data-capstone-gate>
-                            <p class="text-[var(--mn-mission-blue-dark)] font-medium text-sm mb-1">The capstone opens when every part of Modules 1 to 11 is complete.</p>
+                            <p class="text-[var(--mn-mission-blue-dark)] font-medium text-base mb-1">The capstone opens when every part of Modules 1 to 11 is complete.</p>
                             ${user.capstoneGate && user.capstoneGate.loaded
                               ? capstoneGateListHtml(user.capstoneGate.items)
-                              : '<p class="text-gray-600 text-sm" data-capstone-gate-unavailable>We could not check what is left. Reload the page to try again.</p>'}
+                              : '<p class="text-[var(--mn-muted)] text-base" data-capstone-gate-unavailable>We could not check what is left. Reload the page to try again.</p>'}
                           </div>`
                      : isModuleEntitled(user, program.slug, key) && program.slug === 'it-support'
-                       ? (failedToResubmit.length
-                          ? `<p class="text-[var(--mn-mission-blue-dark)] font-medium text-sm mb-1">${esc(helpDeskResubmitText(failedToResubmit))}</p>`
-                          : `<p class="text-[var(--mn-mission-blue-dark)] font-medium text-sm mb-1">Submit the previous module’s Prove It to unlock this one.</p>`)
+                       ? (lockingModule
+                          ? `<p class="text-[var(--mn-mission-blue-dark)] font-medium text-base mb-1">${esc(helpDeskResubmitText(lockingModule))}</p>`
+                          : `<p class="text-[var(--mn-mission-blue-dark)] font-medium text-base mb-1">Submit the previous module’s Prove It to unlock this one.</p>`)
                      : isModuleEntitled(user, program.slug, key)
-                       ? `<p class="text-[var(--mn-mission-blue-dark)] font-medium text-sm mb-1">Complete the previous module to unlock this one.</p>
-                          <p class="text-gray-600 text-sm">
+                       ? `<p class="text-[var(--mn-mission-blue-dark)] font-medium text-base mb-1">Complete the previous module to unlock this one.</p>
+                          <p class="text-[var(--mn-muted)] text-base">
                             Each module opens once the one before it is marked complete. The outline stays visible so
                             you can see what is coming next.
                           </p>`
-                       : `<p class="text-[var(--mn-mission-blue-dark)] font-medium text-sm mb-1">This module is not included in your enrollment.</p>
-                          <p class="text-gray-600 text-sm">
+                       : `<p class="text-[var(--mn-mission-blue-dark)] font-medium text-base mb-1">This module is not included in your enrollment.</p>
+                          <p class="text-[var(--mn-muted)] text-base">
                             Lessons and labs are unavailable, but the module outline stays visible so you can see what the
                             full program covers.
                           </p>`}
@@ -7334,11 +7381,11 @@ function labRow(lab) {
       <i class="ri-flask-line text-lg text-[var(--mn-mission-blue-dark)]"></i>
     </div>
     <div class="flex-1 min-w-0">
-      <p class="text-[var(--mn-mission-blue-dark)] font-medium text-sm">${esc(lab.title)}</p>
-      <p class="text-gray-600 text-xs mt-0.5">${esc(lab.difficulty)} · ${formatInstructionalMinutes(lab.instructionalMinutes || lab.minutes)}</p>
+      <p class="text-[var(--mn-mission-blue-dark)] font-medium text-base">${esc(lab.title)}</p>
+      <p class="text-[var(--mn-muted)] text-sm mt-0.5">${esc(lab.difficulty)} · ${formatInstructionalMinutes(lab.instructionalMinutes || lab.minutes)}</p>
     </div>
-    <span class="text-gray-600 font-semibold text-xs whitespace-nowrap">
-      Hands-on lab
+    <span class="text-[var(--mn-muted)] font-semibold text-xs whitespace-nowrap">
+      Hands-On Lab
     </span>
   </div>`;
 }
@@ -7367,7 +7414,7 @@ function viewProgram(user, slug) {
 
   return `
   ${header(user, { program })}
-  <main>
+  <main data-program-page>
 
     <!-- hero -->
     <section class="relative py-16 px-8 overflow-hidden"
@@ -7381,7 +7428,7 @@ function viewProgram(user, slug) {
         <div class="inline-flex items-center gap-2 bg-white/10 text-white/80 text-xs font-semibold px-4 py-1.5 rounded-full uppercase tracking-widest mb-6 border border-white/15">
           <span class="w-1.5 h-1.5 rounded-full bg-[#f97316]"></span>${esc(program.category)}
         </div>
-        <h1 class="text-3xl font-bold text-white mb-4">${esc(displayTitle)}</h1>
+        <h1 class="text-[2rem] font-bold text-white mb-4">${esc(displayTitle)}</h1>
         <div class="w-12 h-1 bg-[#f97316] rounded-full mb-6"></div>
         <p class="text-white/80 text-base max-w-2xl mb-3">${esc(program.tagline || '')}</p>
         <p class="text-white/55 text-base max-w-2xl">${esc(program.intro || program.description)}</p>
@@ -7395,7 +7442,7 @@ function viewProgram(user, slug) {
           !program.isPublished
             ? `<div class="mt-8 inline-flex items-start gap-3 bg-white/10 border border-white/15 rounded-xl px-5 py-4 max-w-2xl">
                  <i class="ri-tools-line text-white/80 text-lg mt-0.5" aria-hidden="true"></i>
-                 <p class="text-white/80 text-sm">
+                 <p class="text-white/80 text-base">
                    ${program.slug === 'it-support'
                      ? 'This <strong class="text-white">12-module Help Desk outline is in development</strong>. Lesson and lab allocations remain unresolved, including the approved virtualization requirement; no training-hour claim is shown here.'
                      : 'This <strong class="text-white">12-module outline is in development</strong>. Lessons, labs, hours, and the capstone remain draft until this track\'s governing curriculum is mapped and reviewed.'}
@@ -7407,7 +7454,7 @@ function viewProgram(user, slug) {
           enrollment.accessMode === 'partial'
             ? `<div class="mt-8 inline-flex items-start gap-3 bg-white/10 border border-white/15 rounded-xl px-5 py-4 max-w-2xl">
                  <i class="ri-information-line text-white/80 text-lg mt-0.5" aria-hidden="true"></i>
-                 <p class="text-white/80 text-sm">
+                 <p class="text-white/80 text-base">
                    Your enrollment covers <strong class="text-white">${enrollment.modules.length} of ${prog.total} modules</strong>.
                    Remaining modules stay visible but locked.
                  </p>
@@ -7420,10 +7467,10 @@ function viewProgram(user, slug) {
     <!-- concise program summary -->
     <section class="py-8 px-8 mnt-band border-b border-gray-100">
       <div class="max-w-7xl mx-auto">
-        <div class="bg-white border border-gray-200 rounded-2xl px-4 py-3 shadow-sm mb-4">
+        <div class="bg-white border border-[var(--mn-light-slate)] rounded-2xl px-4 py-3 shadow-sm mb-4">
           <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
             <p class="text-[var(--mn-mission-blue)] text-xs font-semibold uppercase tracking-widest whitespace-nowrap">Your Progress</p>
-            <p class="text-[var(--mn-mission-blue-dark)] font-semibold text-sm whitespace-nowrap">${prog.done} of ${prog.total} modules</p>
+            <p class="text-[var(--mn-mission-blue-dark)] font-semibold text-base whitespace-nowrap">${prog.done} of ${prog.total} modules</p>
             <div class="flex-1 min-w-32 h-1.5 bg-gray-100 rounded-full overflow-hidden" role="progressbar" aria-label="Program progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${prog.percent}">
               <div class="h-full bg-[#f97316] rounded-full transition-all" style="width: ${prog.percent}%"></div>
             </div>
@@ -7437,25 +7484,25 @@ function viewProgram(user, slug) {
                 const c = program.compliance;
                 const hasCareer = !!c.careerHours;
                 const technicalTheory = c.technicalTheoryHours || (hasCareer ? c.theoryHours - c.careerHours : c.theoryHours);
-                return `<div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
+                return `<div class="bg-white border border-[var(--mn-light-slate)] rounded-2xl shadow-sm overflow-hidden">
                   <div class="grid grid-cols-2 ${compactStats.length > 2 ? 'md:grid-cols-4' : 'md:grid-cols-3'} divide-x divide-y md:divide-y-0 divide-gray-100">
                     ${compactStats.map((s) => `
                       <div class="flex items-center gap-2.5 px-4 py-3">
                         <i class="${esc(s.icon)} text-base text-[var(--mn-mission-blue)]" aria-hidden="true"></i>
                         <div>
-                          <p class="text-gray-600 text-xs uppercase tracking-wide">${esc(s.label)}</p>
-                          <p class="text-[var(--mn-mission-blue-dark)] font-semibold text-sm leading-snug">${esc(s.value)}</p>
+                          <p class="text-[var(--mn-muted)] text-xs uppercase tracking-wide">${esc(s.label)}</p>
+                          <p class="text-[var(--mn-mission-blue-dark)] font-semibold text-base leading-snug">${esc(s.value)}</p>
                         </div>
                       </div>`).join('')}
                     <div class="flex items-center gap-2.5 px-4 py-3">
                       <i class="ri-time-line text-base text-[var(--mn-mission-blue)]" aria-hidden="true"></i>
                       <div>
-                        <p class="text-gray-600 text-xs uppercase tracking-wide">Program hours</p>
-                        <p class="text-[var(--mn-mission-blue-dark)] font-semibold text-sm leading-snug">${c.totalHours} clock hours</p>
+                        <p class="text-[var(--mn-muted)] text-xs uppercase tracking-wide">Program Hours</p>
+                        <p class="text-[var(--mn-mission-blue-dark)] font-semibold text-base leading-snug">${c.totalHours} clock hours</p>
                       </div>
                     </div>
                   </div>
-                  <div class="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 bg-slate-50 border-t border-gray-100 text-xs text-gray-600">
+                  <div class="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 bg-slate-50 border-t border-gray-100 text-sm text-[var(--mn-muted)]">
                     <span><strong class="text-[var(--mn-mission-blue-dark)]">${c.technicalHours}h</strong> technical training</span>
                     ${hasCareer ? `<span><strong class="text-[var(--mn-mission-blue-dark)]">${c.careerHours}h</strong> M360 career readiness</span>` : ''}
                     <span><strong class="text-[var(--mn-mission-blue-dark)]">${technicalTheory}h</strong> technical theory</span>
@@ -7463,12 +7510,12 @@ function viewProgram(user, slug) {
                   </div>
                 </div>`;
               })()
-            : `<div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
+            : `<div class="bg-white border border-[var(--mn-light-slate)] rounded-2xl shadow-sm overflow-hidden">
                 <div class="grid grid-cols-2 md:grid-cols-3 divide-x divide-y md:divide-y-0 divide-gray-100">
                   ${compactStats.map((s) => `
                     <div class="flex items-center gap-2.5 px-4 py-3">
                       <i class="${esc(s.icon)} text-base text-[var(--mn-mission-blue)]" aria-hidden="true"></i>
-                      <div><p class="text-gray-600 text-xs uppercase tracking-wide">${esc(s.label)}</p><p class="text-[var(--mn-mission-blue-dark)] font-semibold text-sm leading-snug">${esc(s.value)}</p></div>
+                      <div><p class="text-[var(--mn-muted)] text-xs uppercase tracking-wide">${esc(s.label)}</p><p class="text-[var(--mn-mission-blue-dark)] font-semibold text-base leading-snug">${esc(s.value)}</p></div>
                     </div>`).join('')}
                 </div>
               </div>`
@@ -7484,7 +7531,7 @@ function viewProgram(user, slug) {
           [program.careerReadiness ? 'M360 Companion' : 'Career Readiness', 'career-readiness'],
         ].map(([label, anchor]) => `
           <a href="#sec-${anchor}" data-section-jump="sec-${anchor}"
-             class="relative whitespace-nowrap text-gray-600 hover:text-[var(--mn-mission-blue-dark)] text-sm font-medium transition-all duration-300
+             class="relative whitespace-nowrap text-[var(--mn-muted)] hover:text-[var(--mn-mission-blue-dark)] text-base font-medium transition-all duration-300
                     cursor-pointer px-4 py-4 hover:bg-[#1F4E79]/8 group">
             ${label}
             <span class="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-[#f97316] rounded-full transition-all duration-300 group-hover:w-3/4"></span>
@@ -7493,16 +7540,16 @@ function viewProgram(user, slug) {
     </nav>
 
     <!-- curriculum -->
-    <section id="sec-curriculum" class="py-16 px-8 scroll-mt-32">
+    <section id="sec-curriculum" class="py-16 px-4 sm:px-8 scroll-mt-32">
       <div class="max-w-7xl mx-auto">
-        <h2 class="text-3xl font-bold text-[var(--mn-mission-blue-dark)] mb-3">Curriculum</h2>
+        <h2 class="text-[1.75rem] font-bold text-[var(--mn-mission-blue-dark)] mb-3">Curriculum</h2>
         <div class="w-12 h-1 bg-[#f97316] rounded-full mb-3"></div>
         <div id="sec-curriculum-summary" class="flex items-center justify-between gap-4 flex-wrap mb-12">
-          <p class="text-gray-600 text-base">6 Weeks · 12 Modules</p>
-          <p class="inline-flex items-center gap-2 text-gray-600 text-xs">
+          <p class="text-[var(--mn-muted)] text-base">6 Weeks · 12 Modules</p>
+          <p class="inline-flex items-center gap-2 text-[var(--mn-muted)] text-base">
             <span class="w-2.5 h-2.5 rounded-full bg-[#22c55e] ring-4 ring-[#dcfce7]"></span>
             ${program.truthfulModuleStates === true
-              ? 'Green means you passed the module: your instructor approved its Prove It.'
+              ? 'Green means you passed this module: your instructor approved your Prove It.'
               : 'Green means the content was opened and every module lab was completed'}
           </p>
         </div>
@@ -7517,6 +7564,21 @@ function viewProgram(user, slug) {
               ${w.modules.map((k) => moduleCard(program, k, user)).join('')}
             </div>
           </div>`).join('')}
+
+        ${
+          // SOC only (owner decision 2026-12-20). It sits in the curriculum section, not the
+          // career readiness one, because m360-entry.js removes that whole section on every program page.
+          program.compliance && program.slug === 'soc-analyst'
+            ? `<div class="border-t border-gray-100 pt-8 max-w-4xl" data-security-plus-note>
+                 <p class="text-[var(--mn-mission-blue-dark)] font-semibold text-base mb-2">Secondary Security+ Alignment</p>
+                 <p class="text-[var(--mn-muted)] text-base leading-relaxed">
+                   Some SOC concepts may overlap with CompTIA Security+ objectives. Any future crosswalk is secondary
+                   metadata only and does not define this syllabus. Mission Next is independent of CompTIA, and
+                   Security+ is not required for program completion.
+                 </p>
+               </div>`
+            : ''
+        }
       </div>
     </section>
 
@@ -7532,15 +7594,15 @@ function viewProgram(user, slug) {
                    <div class="inline-flex items-center gap-2 bg-[#1F4E79]/10 text-[var(--mn-mission-blue)] text-xs font-semibold px-4 py-1.5 rounded-full uppercase tracking-widest mb-6">
                      ${esc(program.careerReadiness.code)} · Separate Companion Course
                    </div>
-                   <h2 class="text-3xl font-bold text-[var(--mn-mission-blue-dark)] mb-4 leading-tight">M360 Career Readiness Companion</h2>
+                   <h2 class="text-[1.75rem] font-bold text-[var(--mn-mission-blue-dark)] mb-4 leading-tight">M360 Career Readiness Companion</h2>
                    <div class="w-12 h-1 bg-[#f97316] rounded-full mb-6"></div>
-                   <p class="text-gray-600 text-base leading-relaxed mb-3">${esc(program.careerReadiness.title)}</p>
-                   <p class="text-gray-600 text-sm leading-relaxed">${esc(program.careerReadiness.boundary)}</p>
+                   <p class="text-[var(--mn-muted)] text-base leading-relaxed mb-3">${esc(program.careerReadiness.title)}</p>
+                   <p class="text-[var(--mn-muted)] text-base leading-relaxed">${esc(program.careerReadiness.boundary)}</p>
                  </div>
                  <div class="bg-[#f8fafc] border border-gray-100 rounded-2xl p-6 min-w-56">
-                   <p class="text-gray-600 text-xs mb-1">Separate duration</p>
+                   <p class="text-[var(--mn-muted)] text-sm mb-1">Separate Duration</p>
                    <p class="text-[var(--mn-mission-blue-dark)] text-2xl font-bold">${program.careerReadiness.hours} Hours</p>
-                   <p class="text-gray-600 text-xs font-medium mt-3">${m360Sum.completed}/${m360Sum.total} Complete</p>
+                   <p class="text-[var(--mn-muted)] text-sm font-medium mt-3">${m360Sum.completed}/${m360Sum.total} Complete</p>
                  </div>
                </div>
                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -7551,31 +7613,18 @@ function viewProgram(user, slug) {
                    <div class="bg-[#f8fafc] border border-gray-100 rounded-xl px-5 py-4 cursor-pointer transition-all hover:border-[var(--mn-mission-blue)] hover:shadow-md"
                         onclick="toggleM360ItemCompletion('${item.key}')">
                      <div class="flex items-start justify-between gap-2 mb-2">
-                       <p class="text-[var(--mn-mission-blue-dark)] font-medium text-sm flex-1">${esc(item.title)}</p>
+                       <p class="text-[var(--mn-mission-blue-dark)] font-medium text-base flex-1">${esc(item.title)}</p>
                        ${isCompleted ? `<i class="ri-check-circle-fill text-[#f97316] text-base flex-shrink-0"></i>` : `<i class="ri-checkbox-blank-circle-line text-gray-300 text-base flex-shrink-0"></i>`}
                      </div>
-                     <p class="text-gray-600 text-xs">${formatInstructionalMinutes(item.durationMinutes)}</p>
+                     <p class="text-[var(--mn-muted)] text-sm">${formatInstructionalMinutes(item.durationMinutes)}</p>
                    </div>`;
                  }).join('')}
                </div>`;
               })()
             : `<div class="text-center max-w-3xl mx-auto">
-                 <h2 class="text-3xl font-bold text-[var(--mn-mission-blue-dark)] mb-4">Career Readiness</h2>
-                 <p class="text-gray-600">Career-readiness curriculum details for this track are still in development.</p>
+                 <h2 class="text-[1.75rem] font-bold text-[var(--mn-mission-blue-dark)] mb-4">Career Readiness</h2>
+                 <p class="text-[var(--mn-muted)] text-base">Career-readiness curriculum details for this track are still in development.</p>
                </div>`
-        }
-
-        ${
-          program.compliance
-            ? `<div class="mt-12 border-t border-gray-100 pt-8 max-w-4xl">
-                 <p class="text-[var(--mn-mission-blue-dark)] font-semibold text-sm mb-2">Secondary Security+ alignment</p>
-                 <p class="text-gray-600 text-xs leading-relaxed">
-                   Some SOC concepts may overlap with CompTIA Security+ objectives. Any future crosswalk is secondary
-                   metadata only and does not define this syllabus. Mission Next is independent of CompTIA, and
-                   Security+ is not required for program completion.
-                 </p>
-               </div>`
-            : ''
         }
       </div>
     </section>
@@ -7619,10 +7668,11 @@ function viewInDevelopment(user, program) {
   ${footer()}`;
 }
 
-function viewNoAccess(user, program, reason = 'not_enrolled') {
+function viewNoAccess(user, program, reason = 'not_enrolled', moduleKey = null) {
   const moduleLocked = reason === 'module_locked';
-  const failed = moduleLocked ? helpDeskFailedModules(program, user) : [];
+  const locking = moduleLocked && program ? helpDeskLockingModule(program, user, (program.modules || {})[moduleKey]) : null;
   const helpDesk = !!program && program.slug === 'it-support';
+  const capstone = moduleLocked && helpDesk && isCapstoneGateModule(program.slug, (program.modules || {})[moduleKey]);
   return `
   ${header(user)}
   <main>
@@ -7631,15 +7681,17 @@ function viewNoAccess(user, program, reason = 'not_enrolled') {
         <div class="w-12 h-12 mx-auto flex items-center justify-center rounded-xl bg-[#1F4E79]/8 mb-6">
           <i class="ri-lock-line text-2xl text-[var(--mn-mission-blue-dark)]"></i>
         </div>
-        <h1 class="text-3xl font-bold text-[var(--mn-mission-blue-dark)] mb-4">${!moduleLocked ? 'You are not enrolled in this program' : failed.length ? 'Resubmit First' : helpDesk ? 'Submit the Previous Module First' : 'Complete the previous module first'}</h1>
+        <h1 class="text-[2rem] leading-tight font-bold text-[var(--mn-mission-blue-dark)] mb-4">${!moduleLocked ? 'You Are Not Enrolled in This Program' : locking ? 'Resubmit First' : capstone ? 'Finish Modules 1 to 11 First' : helpDesk ? 'Submit the Previous Module First' : 'Complete the Previous Module First'}</h1>
         <div class="w-12 h-1 bg-[#f97316] rounded-full mx-auto mb-6"></div>
-        <p class="text-gray-600 text-base mb-8">
-          ${failed.length
-            ? esc(helpDeskResubmitText(failed))
+        <p class="text-[var(--mn-muted)] text-base mb-8">
+          ${locking
+            ? esc(helpDeskResubmitText(locking))
+            : capstone
+            ? 'You’ll be able to open the capstone once every part of Modules 1 to 11 is complete: lessons, checks, guided labs, practice labs, and Prove Its.'
             : moduleLocked && helpDesk
-            ? 'You’ll be able to open this module once you submit the Prove It for the one before it. The capstone opens after every module is approved.'
+            ? 'You’ll be able to open this module once you submit the Prove It for the one before it.'
             : moduleLocked
-            ? 'You\'ll be able to open this module once the one before it is marked complete.'
+            ? 'You’ll be able to open this module once the one before it is marked complete.'
             : `${esc(program.cardTitle)} is not part of your current enrollment.`}
         </p>
         <a href="#/portal" class="inline-block bg-[var(--mn-mission-blue)] hover:bg-[var(--mn-mission-blue-dark)] text-white font-semibold px-8 py-3.5
@@ -9300,13 +9352,13 @@ async function render(options = {}) {
     const program = PROGRAMS.find((item) => item.slug === labMatch[1]);
     app.innerHTML = hasModuleAccess(user, program.slug, labModule.moduleKey)
       ? viewMissionNextLab(user, program, labModule, labMatch[3])
-      : viewNoAccess(user, program, enrollmentFor(user, program.slug) ? 'module_locked' : 'not_enrolled');
+      : viewNoAccess(user, program, enrollmentFor(user, program.slug) ? 'module_locked' : 'not_enrolled', labModule.moduleKey);
   } else if (moduleLab) {
     const program = PROGRAMS.find((item) => item.slug === moduleMatch[1]);
     const canAccessModule = hasModuleAccess(user, program.slug, moduleLab.moduleKey);
     app.innerHTML = canAccessModule
       ? moduleLab.view(user, program)
-      : viewNoAccess(user, program, enrollmentFor(user, program.slug) ? 'module_locked' : 'not_enrolled');
+      : viewNoAccess(user, program, enrollmentFor(user, program.slug) ? 'module_locked' : 'not_enrolled', moduleLab.moduleKey);
   } else if (programMatch) {
     app.innerHTML = viewProgram(user, programMatch[1]);
   } else {
@@ -9917,7 +9969,7 @@ function openInstructorMessagePane(trigger) {
   pane.innerHTML = `
     <section role="dialog" aria-modal="true" aria-labelledby="instructor-message-pane-title" class="w-full max-w-xl rounded-2xl bg-white shadow-2xl">
       <div class="flex items-center justify-between gap-4 border-b border-gray-200 px-6 py-4">
-        <h2 id="instructor-message-pane-title" class="text-xl font-bold text-[var(--mn-mission-blue-dark)]">Message instructor</h2>
+        <h2 id="instructor-message-pane-title" class="text-2xl font-bold text-[var(--mn-mission-blue-dark)]">Message Instructor</h2>
         <button type="button" data-close-instructor-message aria-label="Close message pane" class="rounded-lg p-2 text-gray-600 hover:bg-gray-100 hover:text-[var(--mn-mission-blue-dark)]"><i class="ri-close-line text-xl" aria-hidden="true"></i></button>
       </div>
       <form data-instructor-message-pane-form class="space-y-4 px-6 py-5">
@@ -9927,11 +9979,11 @@ function openInstructorMessagePane(trigger) {
         <label class="block text-sm font-semibold text-[var(--mn-mission-blue-dark)]">Message
           <textarea name="body" maxlength="10000" required rows="7" class="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="Write your message."></textarea>
         </label>
-        <p class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-900">Do not post personally identifiable information(PII) into these input fields for reasons of security, and privacy. Doing so would be a violation of Academy Policy.</p>
+        <p class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm leading-relaxed text-amber-900">Don’t include personal information, like your phone number or home address, in your message. It’s against Academy policy.</p>
         <div class="flex items-center justify-between gap-3">
           <p data-instructor-message-pane-status class="text-sm" role="status"></p>
           <p data-instructor-message-pane-error class="text-sm text-[#b91c1c]" role="alert"></p>
-          <button type="submit" class="shrink-0 bg-[var(--mn-mission-blue)] hover:bg-[var(--mn-mission-blue-dark)] text-white font-semibold text-sm px-4 py-2 rounded-lg">Send message</button>
+          <button type="submit" class="shrink-0 bg-[var(--mn-mission-blue)] hover:bg-[var(--mn-mission-blue-dark)] text-white font-semibold text-sm px-4 py-2 rounded-lg">Send Message</button>
         </div>
       </form>
     </section>`;

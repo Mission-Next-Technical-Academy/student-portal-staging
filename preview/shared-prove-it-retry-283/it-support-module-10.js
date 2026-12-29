@@ -2,14 +2,18 @@
  * Fictional org, tickets, and policy text; no real systems are involved.
  *
  * This file holds the Learn It content and the code that draws it:
- *   - Lesson 2.1: Reading 2.1, a ticket's fields and states, with the fields
+ *   - Lesson 2.1: Reading 1, a ticket's fields and states, with the fields
  *     table, the states line and a diagram of the states.
- *   - Lesson 2.2: Reading 2.2 (Impact, Urgency, Priority and SLAs, with the
- *     matrix table, the SLA table and a diagram) and Reading 2.3 (writing for
- *     two audiences, assignment groups, the knowledge base, with a diagram).
+ *   - Lesson 2.2: Reading 2 (Impact, Urgency, Priority and SLAs, with the
+ *     matrix table, the SLA table and a diagram). Lesson 2.3: Reading 3
+ *     (writing for two audiences, assignment groups, the knowledge base).
+ *   - Lessons 2.4 to 2.6 (2026-12-28, A+ Core 2 4.1): Readings 4 to 6.
+ *     Reading 4 is filed in the first lesson, after Reading 1; Readings 5 and
+ *     6 in the second, after Reading 3. The steps set the order students see.
  *   - The knowledge check: five questions with a "why" line for a right
- *     answer and an "if wrong" line for each wrong one. A program check, not
- *     an A+ objective; it is not graded.
+ *     answer and an "if wrong" line for each wrong one. A program check. The
+ *     A+ Check is a separate step; neither is graded.
+ *   - The A+ Check: twelve exam-style questions on A+ Core 2 4.1.
  *
  * The shared engine (it-support-learn-engine.js) draws Module Home, the
  * lessons one page at a time (pages: it-support-module-10-player.js), the
@@ -73,8 +77,74 @@ const ITS10_LESSONS = [
       ] },
       { note: { title: 'Escalated in the Simulator', text: 'The simulator shows Escalated for a ticket you hand to another group. In real ServiceNow the ticket stays In Progress under the new assignment group.' } },
       { diagram: 'states' },
+      /* Reading 4 (2026-12-28): A+ Core 2 4.1. It is Lesson 2.4 on screen. Its
+       * pages are in it-support-module-10-player.js, and `at` there counts from
+       * the block after the heading, as for Readings 5 and 6. */
+      { h: 'Reading 4 · Tickets in the Exam’s Words', learn: [
+        'Match each ticket field on your screen to the name the A+ exam uses',
+        'Explain severity, and how Impact and Urgency set it in ServiceNow',
+        'Name the escalation levels and choose the one a ticket needs',
+        'Match issue description, progress notes and issue resolution to the parts of a ticket',
+      ], comingUp: 'Set Impact, Urgency and the configuration item, write progress notes and escalate tickets in the guided lab (Lab 2.9).' },
+      { p: 'You have filled in these fields since Lesson 2.1. The A+ exam asks about the same fields under different names. This page pairs them.' },
+      { table: {
+        caption: 'Four things every ticket records, on the exam and on your screen',
+        head: ['On the exam', 'On your screen', 'What to capture', 'Why it matters on the job'],
+        rows: [
+          ['User information', 'Caller (on a request: Requested for)', 'Name, department, location and how to reach them', 'You verify this person, and every update goes to them'],
+          ['Device information', 'Configuration item (CI)', 'The device or service: its asset tag, model, operating system and how it connects', 'The next technician can spot a pattern, such as one model or one Windows version'],
+          ['Description of issues', 'Short description and Description', 'The exact symptom or error, when it started, and how to make it happen again', 'A stranger can act without calling the user back'],
+          ['Categories', 'Category / Subcategory', 'What kind of problem it is', 'Categories help pick the right team, and feed the reports that show what breaks most'],
+        ],
+      } },
+      { h5: 'Why You Will See Two Names' },
+      { p: 'ServiceNow is one company’s product, and it names its fields its own way. The A+ exam is written to fit every ticketing system, so it uses general names. When the names differ, this course shows the name on your screen first, then the exam’s name in an **On the Exam** line. Learn both: one gets the job done, the other gets the question right.' },
+      { note: { title: 'On the Exam', text: 'CompTIA says “user information”, “device information”, “description of issues” and “categories”. ServiceNow says Caller, Configuration item, Short description and Category.' } },
+      { p: 'Two exam words have no field with that name on your screen: severity and escalation level. You already work with both.' },
+      { p: '**Severity** is how serious the issue is for the business. Many ticketing systems have one Severity menu: Low, Medium, High (some add Critical). ServiceNow asks two questions instead, Impact and Urgency, and calculates Priority from them (Lesson 2.2). The rule is the same in every system: severity comes from the facts, never from how loud the caller is.' },
+      { table: {
+        caption: 'Severity on the exam, priority on your screen',
+        head: ['A system with one Severity menu', 'At Northstar, roughly', 'Example'],
+        rows: [
+          ['High', 'P1 Critical or P2 High', 'A department can’t take customer calls'],
+          ['Medium', 'P3 Moderate', 'One person is blocked and has a deadline today'],
+          ['Low', 'P4 Low or P5 Planning', 'One person, and a workaround exists'],
+        ],
+      } },
+      { p: '**Escalation levels** are the layers of support. When you can’t resolve a ticket with the knowledge base and the access you have, it goes up a level.' },
+      { table: {
+        caption: 'Escalation levels',
+        head: ['Level', 'Who', 'At Northstar', 'It goes here when'],
+        rows: [
+          ['Tier 1 (Level 1)', 'The service desk: first contact', 'Service Desk (Tier 1)', 'Every ticket starts here'],
+          ['Tier 2 (Level 2)', 'Specialists with more access or hands-on skills', 'Desktop Support (Tier 2), Network Operations, Server & Identity, Messaging & Collaboration', 'The KB has no fix you are allowed to do, or the work needs their access'],
+          ['Tier 3 (Level 3)', 'Engineers who design and own the systems', 'The senior engineers inside those teams', 'Tier 2 can’t resolve it'],
+          ['Outside the company', 'The maker or vendor, under a warranty or support contract', 'A vendor case', 'The fault is inside the vendor’s product or service'],
+        ],
+      } },
+      { ul: [
+        'Escalating is not failing. You are expected to get the answer, not to know every answer.',
+        'A good escalation carries everything: Reported, Tried, Result and Next action (Lesson 2.3). The next level should never have to call the user to start again.',
+        'When a case goes to a vendor, someone inside Northstar still owns the ticket.',
+        'Security is not a level. Anything suspicious goes straight to Security Operations (SOC).',
+        'Some companies also say Tier 0 for self-service (a portal or knowledge base) and Tier 4 for outside vendors.',
+      ] },
+      { note: { title: 'On the Exam', text: 'CompTIA says “severity” and “escalation levels”. Your screen says Impact, Urgency and Priority, and Assignment group.' } },
+      { p: 'The exam names three pieces of writing on a ticket. They are the three parts of the note you already write.' },
+      { table: {
+        caption: 'Clear, concise written communication',
+        head: ['On the exam', 'On your screen', 'Northstar’s standard', 'Written when'],
+        rows: [
+          ['Issue description', 'Short description and Description, and the Reported part of your work note', 'Symptom, who or what, and where. A weak one is rewritten with the 8 parts (Lesson 2.2)', 'When the ticket is logged'],
+          ['Progress notes', 'Work notes, and customer notes (Additional comments in ServiceNow) for the user’s updates', 'Tried, with evidence. Next action when the ticket stays open', 'Every time something is done or learned'],
+          ['Issue resolution', 'Resolution code and Resolution notes, and the Result part of your work note', 'What fixed it and how you confirmed it', 'Before the state can be Resolved'],
+        ],
+      } },
+      { p: '“Clear and concise” means short sentences, exact errors in quotation marks, no guesses, and nothing the reader has to call you to ask.' },
+      { p: 'One more habit the exam expects: **follow up before you close.** Check with the user that the fix worked. At Northstar that is built in: Resolved means the fix is done and confirmed (Lesson 2.1).' },
+      { note: { title: 'On the Exam', text: 'CompTIA says “issue description”, “progress notes” and “issue resolution”. Northstar’s note says Reported, Tried and Result.' } },
     ],
-    comingUp: 'Set the category, the configuration item and the contact type, and move tickets through their states in the guided queue shift (Lab 2.5).',
+    comingUp: 'Set the category, the configuration item and the contact type, and move tickets through their states in the guided queue shift (Lab 2.9).',
   },
   {
     id: 'its-10-lesson-02', number: '2.2', icon: 'ri-alarm-warning-line',
@@ -249,8 +319,181 @@ const ITS10_LESSONS = [
       ] },
       { p: 'Link related tickets, so a pattern is visible to everyone.' },
       { diagram: 'audiences' },
+      { h: 'Reading 5 · Asset Management', learn: [
+        'Find a device’s record and read its asset tag, serial number and assigned user',
+        'Tell an inventory list from a CMDB, and say when each is enough',
+        'Put the stages of the procurement life cycle in order',
+        'Check a warranty and a software license before you promise a fix',
+      ], comingUp: 'Find an asset record, issue equipment from stock and check a license in the guided lab (Lab 2.9, Part B).' },
+      { p: '“The printer by my desk is jammed.” Which printer? The floor has four. The asset tag on its front answers.' },
+      { p: 'An **asset** is anything the company owns and tracks: laptops, monitors, docks, phones, software licenses. Every tracked device gets an **asset tag** when it arrives: a sticker or plate with a number, usually with a barcode. Northstar’s tags start with NS.' },
+      { table: {
+        caption: 'The IDs on one device',
+        head: ['ID', 'Example', 'Who sets it', 'Use it to'],
+        rows: [
+          ['Asset tag', 'NS-LT-0122', 'The company, when the device arrives', 'Find the device’s record. It never changes'],
+          ['Serial number', '5CG3127XQF', 'The maker', 'Open a warranty claim with the maker or vendor'],
+          ['Device name', 'NS-LT-0122', 'IT, when Windows is set up', 'Find the PC on the network. At Northstar it matches the asset tag'],
+          ['Model', '14-inch business laptop, model 5440', 'The maker', 'Find the right driver or part'],
+        ],
+      } },
+      { p: 'The **assigned user** is the person the record says has the device. A shared device is assigned to a place or a team. Keep the record true: when a device changes hands, the record changes the same day. If it is wrong, a laptop leaves with someone who quit, and a theft report names the wrong person.' },
+      { p: 'At Northstar, Tier 1 may look up any asset, set a ticket’s Configuration item from it, and change Assigned to and Status when equipment is issued or checked in (KB-0124, KB-0128). Tier 1 does not retire or delete a record.' },
+      { note: { title: 'On the Exam', text: 'CompTIA says “asset tags and IDs” and “assigned users”. On an asset record the field is **Assigned to**. Careful: a ticket also has Assigned to, and there it means the technician. On an asset record it means the person who has the device.' } },
+      { p: 'There are three ways to keep track of what a company owns. Which one you open depends on the question.' },
+      { table: {
+        caption: 'Three ways to track what you own',
+        head: ['Tool', 'What it is', 'Good for', 'Not enough when'],
+        rows: [
+          ['Inventory list', 'A simple list or spreadsheet: item, count, where it is kept', 'Small stock that moves fast: mice, keyboards, headsets, cables, spare docks', 'You need to know who has one exact device'],
+          ['Asset record', 'One record for each device: tag, serial number, model, assigned user, status, purchase date, warranty end. A small agent on each PC can fill in the hardware details by itself', 'Laptops, desktops, monitors, phones and licenses', 'You need to know what depends on what'],
+          ['CMDB (configuration management database)', 'A central database of **configuration items (CIs)** and how they relate: this card reader **depends on** that door controller; this app **runs on** that server', 'Seeing what else an outage touches, and what a change will affect', ''],
+        ],
+      } },
+      { ul: [
+        'A CI can be a device, an app, a service or a place. The Configuration item field on every ticket is a link into the CMDB. That is why Lesson 2.1 says “Always set it.”',
+        'Relationships are the point. When one network fails, the CMDB lists every device that depends on it. That is how you can tell twelve tickets are one outage.',
+        'Keep a stock list true: when you take an item, lower the count the same minute. When a count reaches its reorder point, raise a purchase request (next page).',
+      ] },
+      { p: 'In the simulator: Assets › Stock is the inventory list. Assets › Records holds the asset records, and each record’s Related items shows its CMDB relationships.' },
+      { note: { title: 'On the Exam', text: 'CompTIA says “inventory lists” and “configuration management database (CMDB)”.' } },
+      { p: '“Can I get a second monitor?” Sometimes the answer is on a shelf. When it isn’t, something has to be bought, and buying follows steps. You don’t run them. You start them, and you need to know where a request is when the user asks.' },
+      { table: {
+        caption: 'The procurement life cycle',
+        head: ['Stage', 'What happens', 'Who', 'Tier 1’s part'],
+        rows: [
+          ['1. Identify the need', 'Someone needs something that isn’t in stock', 'The user and their manager', 'Check stock first. If none, raise the purchase request with the reason'],
+          ['2. Get quotes', 'Prices are compared, often from three vendors', 'Purchasing', 'None'],
+          ['3. Approve the budget', 'The cost is approved, refused or approved with conditions', 'The manager or Finance', 'Tell the user it is waiting for approval'],
+          ['4. Buy', 'The order is placed, and paid for after the goods arrive', 'Purchasing', 'None'],
+          ['5. Receive and tag', 'The item arrives and gets its asset tag and record', 'Desktop Support', 'Nothing is handed out untagged'],
+          ['6. Deploy and support', 'It is assigned to a user and supported, under warranty at first', 'Service Desk and Desktop Support', 'Assign it in the record. Tickets carry its tag'],
+          ['7. Retire', 'It is wiped, taken out of use and disposed of properly', 'Desktop Support', 'Check it in. A new need starts the cycle again'],
+        ],
+      } },
+      { p: 'Finance sorts purchases into two budgets. Equipment that lasts for years, such as a laptop, is a **capital expense (CapEx)**. Subscriptions and services, such as a yearly license, are **operating expenses (OpEx)**. You won’t choose between them, but you will hear the words.' },
+      { note: { title: 'On the Exam', text: 'CompTIA says “procurement life cycle”. On your screen it starts as a purchase request: the catalog items Hardware purchase and Software license purchase.' } },
+      { p: 'Two questions come before you promise a fix or an install. Is the device still under warranty? Does the company have a license free?' },
+      { p: 'A **warranty** is the maker’s promise to repair or replace a faulty product for a set time, such as three years. A **license** is the right to use software, sold per user, per device or as a number of seats. Module 1 covers the kinds of license.' },
+      { table: {
+        caption: 'Warranty and license checks',
+        head: ['Check', 'Where', 'What it tells you', 'Tier 1 move'],
+        rows: [
+          ['Warranty ends', 'The asset record', 'Before that date, the maker fixes a faulty part at no cost', 'Note the tag, serial number and warranty end in the ticket. Escalate to Desktop Support, who open the vendor claim (KB-0126)'],
+          ['Out of warranty', 'The asset record', 'The company pays: a repair, a swap from stock or a purchase', 'Say so in the ticket. Never promise a free repair'],
+          ['What a warranty covers', 'The warranty’s terms', 'Faults in the product. Not drops, spills or loss', 'Accidental damage follows KB-0071, not a warranty claim'],
+          ['Licenses owned and assigned', 'Assets › Software Licenses', 'Owned minus assigned is what is free', 'One free: assign it. None free: a purchase request comes first'],
+          ['Renewal date', 'Assets › Software Licenses', 'A subscription that lapses stops working for everyone', 'Tell your lead when a date is close or past'],
+        ],
+      } },
+      { ul: [
+        'A manager’s approval says the person may have the software. It does not create a license. Installing more copies than the company owns breaks the license agreement.',
+        'On a software request, set the Configuration item to the software’s license record, so the request counts against that license.',
+      ] },
+      { note: { title: 'On the Exam', text: 'CompTIA says “warranty and licensing”.' } },
+      { h: 'Reading 6 · The Documents a Service Desk Runs On', learn: [
+        'Tell an incident report from an incident ticket, and list what a report records',
+        'Follow a standard operating procedure, including a custom installation procedure',
+        'Use the onboarding and off-boarding checklists, and say which rows are yours',
+        'Tell an internal SLA from an external one, and say what a KB article contains',
+      ], comingUp: 'Work a new starter’s checklist in the guided lab (Lab 2.9, Part B), then write an incident report in the practice tickets (Lab 2.10).' },
+      { p: 'An **incident report** is a written record of something that went wrong and should not happen again: an outage, a security event, damaged or lost equipment, a broken rule. It is not the ticket. The ticket tracks the fix. The report is written afterward, for people who weren’t there: managers, auditors, sometimes customers.' },
+      { table: {
+        caption: 'What an incident report records (example: the Finance shared drive outage from Lesson 2.2)',
+        head: ['Part', 'Write', 'Example'],
+        rows: [
+          ['What happened', 'The facts, in plain words', 'Nobody in Finance could open the Finance shared drive (F:)'],
+          ['When', 'When it started, was reported and ended', 'Started 08:30 · reported 08:41 · restored 10:05'],
+          ['Who and what was affected', 'People, customers, devices or services', 'The whole Finance team. The month-end report, due at 15:00, was delivered on time'],
+          ['What was done', 'Each action in time order, with who did it', '08:41 logged as INC0021846 · 08:47 escalated to Server & Identity · 10:05 restored · 10:20 Dana Whitlock confirmed'],
+          ['Cause', 'Only what the resolving team confirmed', 'Server & Identity: the file-sharing service had stopped after an overnight update'],
+          ['Follow-up', 'What will stop it happening again, and who owns that', 'Server & Identity adds a check after each update'],
+        ],
+      } },
+      { ul: [
+        'Write it soon, while the details are fresh.',
+        'Facts only. No blame and no guesses.',
+        'Use the template, so every report has the same parts.',
+        'Tier 1’s part is usually the first four rows: what users reported, and the times. The team that fixed it writes the cause and the follow-up. For a security incident, the SOC owns the report and you hand over your facts.',
+      ] },
+      { note: { title: 'On the Exam', text: 'CompTIA says “incident reports”. Careful: in ServiceNow an incident is a ticket for something broken (an INC). An incident report is a document about an event.' } },
+      { p: 'A **standard operating procedure (SOP)** is the company’s written, approved way to do a job that is done again and again. Same steps, same order, same result, whoever does it. A policy says what must be true (“Only approved software is installed”). An SOP says how (“To install it: these steps, by this team”).' },
+      { table: {
+        caption: 'SOPs you follow at Northstar',
+        head: ['SOP', 'It makes sure', 'Where'],
+        rows: [
+          ['Verifying a caller', 'Nobody gets into an account by pretending', 'KB-0024'],
+          ['Issuing equipment from stock', 'The record and the stock count match what left the room', 'KB-0124'],
+          ['Checking in a leaver’s equipment', 'Nothing is marked returned that didn’t come back', 'KB-0128'],
+          ['Installing the Customer Service phone app', 'Every install uses the same company settings', 'KB-0125'],
+        ],
+      } },
+      { p: 'At Northstar, SOPs live in the knowledge base. Not every KB article is an SOP: an article can also be the fix for one fault.' },
+      { h5: 'A Custom Installation Procedure' },
+      { p: 'Some software can’t be installed by clicking Next. It needs choices that belong to one company: a server address, a site code, which parts to install. The first technician to install it writes those down, so the tenth install matches the first. That document is a **software package custom installation procedure**. A good one has four parts:' },
+      { ol: [
+        '**Before you start:** the license, the Windows version and the rights you need.',
+        '**The steps,** with the exact value to enter at each one.',
+        '**How to check it worked.**',
+        '**What to do if it fails.**',
+      ] },
+      { p: 'Follow an SOP exactly. If a step doesn’t match what you see, stop and tell the SOP’s owner. If the SOP names another team as the installer, hand it to them with the SOP attached and its values filled in.' },
+      { note: { title: 'On the Exam', text: 'CompTIA says “standard operating procedures (SOPs)” and “software package custom installation procedure”.' } },
+      { p: 'When someone joins, a lot has to happen before their first morning. When someone leaves, a lot has to be shut off the same day. A checklist makes sure no row is forgotten, and every row has an owner.' },
+      { table: {
+        caption: 'New user setup checklist (onboarding)',
+        head: ['Row', 'Owner at Northstar'],
+        rows: [
+          ['Start date, manager and job title confirmed', 'Human Resources'],
+          ['Account created and added to the department’s groups', 'Server & Identity'],
+          ['Mailbox and Microsoft 365 license', 'Messaging & Collaboration'],
+          ['Laptop issued from stock and assigned in the asset record', 'Service Desk'],
+          ['Accessories and app licenses issued', 'Service Desk'],
+          ['Laptop set up and connected to the network', 'Desktop Support'],
+          ['First sign-in, password change and the acceptable use policy, with the user', 'Service Desk'],
+        ],
+      } },
+      { table: {
+        caption: 'User off-boarding checklist',
+        head: ['Row', 'Owner at Northstar'],
+        rows: [
+          ['Leaving date and time sent to IT', 'Human Resources'],
+          ['Account disabled at that time, and remote sessions ended', 'Server & Identity'],
+          ['Mailbox and files handed to the manager', 'Messaging & Collaboration'],
+          ['Company email and data removed from the leaver’s phone', 'Server & Identity'],
+          ['Equipment collected, compared with the asset record and checked in', 'Service Desk'],
+          ['Software licenses released', 'Service Desk'],
+        ],
+      } },
+      { ul: [
+        'Human Resources starts both. A request in a hallway is not a record.',
+        'Off-boarding is urgent. Access ends when the job does.',
+        'Tick only the rows that are yours, and only what you did or saw.',
+        'Someone who changes departments gets a short version of both: old access off, new access on.',
+      ] },
+      { p: 'You will do the account rows in Modules 7 and 8. In this module you do the Service Desk’s equipment rows.' },
+      { note: { title: 'On the Exam', text: 'CompTIA says “new user/onboarding setup checklist” and “user off-boarding checklist”. Northstar’s tickets say “new starter” and “leaver”.' } },
+      { p: 'Lesson 2.2’s SLA table is an **internal SLA**: a promise from one part of Northstar, the Service Desk, to another, the staff. An **external SLA**, also called a third-party SLA, is written into a contract with an outside provider: an internet provider, a cloud service, or the company that repairs leased copiers.' },
+      { table: {
+        caption: 'Internal and external SLAs',
+        head: ['', 'Internal SLA', 'External (third-party) SLA'],
+        rows: [
+          ['Between', 'The Service Desk and Northstar’s staff', 'Northstar and an outside provider'],
+          ['Written in', 'IT’s service targets (Lesson 2.2’s table)', 'The contract'],
+          ['Measures', 'Respond and resolve times for each priority', 'Often uptime, and response or on-site times'],
+          ['If it is missed', 'The lead is told, and it shows in reports', 'The contract’s penalty, such as a credit on the bill'],
+          ['On your ticket', 'The SLA bar', 'A vendor case number, and On Hold – Awaiting Vendor'],
+        ],
+      } },
+      { ul: [
+        '**Uptime** is the share of time a service works. 99% allows about 3.65 days down in a year. 99.9% allows about 8.8 hours. 99.99% allows about 53 minutes.',
+        'Waiting on a vendor does not pause Northstar’s clock (Lesson 2.2). So compare the vendor’s promised time with your ticket’s SLA due. If the vendor’s time is later, tell your lead now, not at the breach.',
+      ] },
+      { h5: 'What a KB Article Contains' },
+      { p: 'Lesson 2.3 gave Northstar’s five parts: Symptom, Cause, Fix or workaround, Result and Owner. Most knowledge bases use parts like these: a title, the symptoms, the solution or a workaround, links to more information, a date and an author. The date tells a reader whether the fix is still current. The author or owner tells them whom to ask. One article covers one problem, and every article uses the same template.' },
+      { note: { title: 'On the Exam', text: 'CompTIA says “service-level agreements (SLAs): internal, external/third-party” and “knowledge base/articles”. Some companies call an agreement between two of their IT teams an operational level agreement (OLA). The exam says internal SLA.' } },
     ],
-    comingUp: 'Work a practice queue in the IT Service Desk simulator (Lab 2.5, the guided queue shift): set Impact and Urgency, convert a request, write for both audiences, and attach and draft KB articles.',
+    comingUp: 'Work a practice queue in the IT Service Desk simulator (Lab 2.9, the guided queue shift): set Impact and Urgency, convert a request, write for both audiences, and attach and draft KB articles.',
   },
 ];
 
@@ -549,10 +792,10 @@ const ITS10_DIAGRAM_DRAW = { states: its10StatesSvg, matrix: its10MatrixSvg, aud
 
 /* ------------------------------------------------------ Knowledge check */
 
-/* A program check, not an A+ objective and not graded. Same shape as one
- * entry of Module 1's checks. In the results, a right answer shows its why
- * line and a wrong answer its ifWrong line, which never names or hints at the
- * right answer. ifWrong has null on the right answer. */
+/* A program check. The A+ Check is a separate step. It is not graded. Same
+ * shape as one entry of Module 1's checks. In the results, a right answer
+ * shows its why line and a wrong answer its ifWrong line, which never names or
+ * hints at the right answer. ifWrong has null on the right answer. */
 const ITS10_CHECK = {
   title: 'Knowledge Check',
   questions: [
@@ -579,33 +822,93 @@ const ITS10_CHECK = {
   ],
 };
 
+/* ------------------------------------------------------------- A+ Check */
+
+/* Step 2.8 (2026-12-28): A+ Core 2 4.1. Same shape as the Knowledge Check, its
+ * own saved flag, and the same 70% pass mark. Not graded. */
+const ITS10_APLUS_CHECK = {
+  title: 'A+ Check: Documentation and Support Systems',
+  questions: [
+    { q: 'A help desk’s ticketing system has one Severity menu: Low, Medium, High. A caller says calmly, “Whenever you get a chance: nobody in Accounting can open the invoicing system.” Which severity fits?',
+      choices: ['High', 'Low', 'Medium', 'None, until a manager confirms it'], answer: 0,
+      why: 'A whole department is blocked. A calm voice doesn’t lower it.',
+      ifWrong: [null, 'A calm voice is not a measure of how much work has stopped.', 'Count how many people are blocked and whether they can still work.', 'The technician sets it from the facts when the ticket is logged.'] },
+    { q: 'A Tier 1 technician has followed the knowledge base article for a laptop that won’t charge. The last line says the charging port must be replaced. She has no parts and no tools. What is the correct next step?',
+      choices: ['Close the ticket as “cannot fix”', 'Escalate to the next support level with her notes', 'Order a charging port and fit it herself', 'Tell the user to keep the laptop plugged in'], answer: 1,
+      why: 'Hands-on repair belongs to a higher level.',
+      ifWrong: ['The fault is still there, and someone else can fix it.', null, 'Buying parts and opening a laptop are not Tier 1 work.', 'That hides the fault and fixes nothing.'] },
+    { q: 'During an office move, a laptop is found in a meeting room. A sticker on it reads “Company property, asset 004417.” What is the fastest way to find out who should have it?',
+      choices: ['Sign in to it and read the files', 'Email all staff a photo', 'Look up the asset tag and read the assigned user', 'Read the serial number to the maker'], answer: 2,
+      why: 'The record says whose it is.',
+      ifWrong: ['That is someone’s data, and it proves nothing about who has the device.', 'It is slow, and it tells everyone a laptop is unattended.', null, 'The maker knows what it sold, not who has it now.'] },
+    { q: 'A two-person IT team keeps spare keyboards, mice and cables in a cupboard and wants to know when to reorder. What is the simplest tool that does the job?',
+      choices: ['An inventory list', 'A CMDB with relationships', 'An incident report', 'A service-level agreement'], answer: 0,
+      why: 'Items and counts are all this needs.',
+      ifWrong: [null, 'That maps what depends on what, which a box of cables doesn’t need.', 'That records an event.', 'That sets targets for service.'] },
+    { q: 'A change is planned on a file server. The team wants a list of every application and shared folder that depends on that server before the work starts. Which tool answers that?',
+      choices: ['The inventory list', 'The knowledge base', 'The off-boarding checklist', 'The CMDB'], answer: 3,
+      why: 'Its relationships show what depends on the server.',
+      ifWrong: ['It counts stock. It holds no dependencies.', 'It holds fixes and procedures.', 'That is for a person who is leaving.', null] },
+    { q: 'A team lead emails the help desk: “Please order six monitors for my new hires today.” No request or approval exists. Under a normal procurement life cycle, what has to happen before anything is ordered?',
+      choices: ['The monitors are given asset tags', 'The need is recorded in a request, and the cost is approved', 'The old monitors are retired', 'The vendor’s invoice is paid'], answer: 1,
+      why: 'Buying starts with a recorded need and an approval.',
+      ifWrong: ['Tags are added when the items arrive.', null, 'Retiring old equipment is not a condition for buying new.', 'Payment comes after the goods arrive.'] },
+    { q: 'An audit finds 57 installed copies of a design app. The company’s license record shows 50. What is the problem?',
+      choices: ['The app’s warranty has expired', 'Nothing: licenses are counted once for each building', 'The company is using more copies than it has the right to use', 'Seven users must be off-boarded'], answer: 2,
+      why: 'It must remove copies or buy more licenses.',
+      ifWrong: ['A warranty is about faulty hardware, not the number of copies.', 'Licenses are counted by user, device or seat.', null, 'Their jobs are not the issue. The count is.'] },
+    { q: 'A visitor’s badge was used to open the server room after hours. Security has dealt with it. Which document records what happened, when, and what was done, so it can be reviewed later?',
+      choices: ['An incident report', 'A standard operating procedure', 'A new user setup checklist', 'A knowledge base article'], answer: 0,
+      why: 'It is the written record of an unusual event.',
+      ifWrong: [null, 'That gives steps for a routine job.', 'That is for someone who is joining.', 'That tells a technician how to fix a known problem.'] },
+    { q: 'A technician finishes the first install of a new time-tracking app. It needed several settings that are specific to her company. What should she do so the next install goes the same way?',
+      choices: ['Keep the settings in her head for next time', 'Raise the ticket’s priority', 'Write an incident report', 'Document the steps and values as a custom installation procedure'], answer: 3,
+      why: 'Anyone can then repeat the install exactly.',
+      ifWrong: ['Then only she can install it.', 'Priority has nothing to do with how software installs.', 'Nothing went wrong.', null] },
+    { q: 'Human Resources sends IT two notices: Ana starts on Monday, and Ben’s last day is Friday. Which document does IT follow for Ben?',
+      choices: ['The new user setup checklist', 'The user off-boarding checklist', 'The procurement request', 'The warranty record'], answer: 1,
+      why: 'It covers ending access and collecting equipment.',
+      ifWrong: ['That one is for the person who is arriving.', null, 'That is for buying something.', 'That is about a device, not a person.'] },
+    { q: 'A knowledge base article gives a fix, but it has no date and no author. Why is that a problem for the technician reading it?',
+      choices: ['The SLA clock can’t start', 'The article can’t be found by search', 'She can’t tell whether the fix is still current, or whom to ask', 'The ticket can’t be given a category'], answer: 2,
+      why: 'The date and the author answer both.',
+      ifWrong: ['Articles don’t start or stop SLA clocks.', 'Search uses the article’s words.', null, 'A ticket’s category doesn’t depend on an article.'] },
+    { q: 'A company’s internet provider guarantees 99.9% uptime in its contract and credits the bill when it misses. Which term describes that agreement?',
+      choices: ['An internal SLA', 'A standard operating procedure', 'A warranty', 'An external (third-party) SLA'], answer: 3,
+      why: 'It is a service promise from an outside provider, written into a contract.',
+      ifWrong: ['That kind is between two parts of one company.', 'That gives the steps for a job.', 'That covers a faulty product.', null] },
+  ],
+};
+
 /* ------------------------------------------------------- Objective, sources */
 
 // The weekly objective, shown in the header card.
-const ITS10_OBJECTIVE = 'By the end of this module you can log, categorize and prioritize any ticket with Impact × Urgency, keep it inside its SLA, and tell an incident from a request. You can move a ticket through its states correctly, write work notes and customer notes to the Northstar standard, and find, attach and draft knowledge base articles.';
+const ITS10_OBJECTIVE = 'By the end of this module you can log, categorize, and prioritize any ticket with Impact × Urgency, keep it inside its SLA, and tell an incident from a request. You can move a ticket through its states correctly, write work notes and customer notes to the Northstar standard, and find, attach, and draft knowledge base articles. A+ Core 2 4.1.';
 
 const ITS10_SOURCES = [
-  { title: 'CompTIA A+ Certification', org: 'CompTIA', url: 'https://www.comptia.org/certifications/a', note: 'A public reference for the certification this course’s content lines up with. This module’s check is a program check, not an A+ objective. No certification exam is required to finish the program.' },
+  { title: 'CompTIA A+ Certification', org: 'CompTIA', url: 'https://www.comptia.org/certifications/a', note: 'A public reference for the certification this course’s content lines up with. This module teaches A+ Core 2 objective 4.1 (documentation and support systems). Its A+ Check practices that objective with exam-style questions. No certification exam is required to finish the program.' },
 ];
 
 /* ----------------------------------------------------------- Page state */
 
-// Saved to the student's account (module_progress.case_state): the
-// knowledge check's "complete" and its time, the student's own picks on that
-// check (so a reload shows them again), and whether the walkthrough was
-// started. Never a score: the check is not graded and gates only its step's tick.
-// The capstone gate reads checkCompleted, so its name and meaning stay as they are.
+// Saved to the student's account (module_progress.case_state): each check's
+// "complete" and its time, the student's own picks on that check (so a reload
+// shows them again), and whether the walkthrough was started. Never a score:
+// the checks are not graded and gate only their step's tick. The capstone gate
+// reads checkCompleted and aplusCore2CheckCompleted, so their names and meaning
+// stay as they are.
 const ITS10_STATE_ID = 'its10-page-v1';
-// Students see the guided lab as Lab 2.5; its key is older than that
-// numbering. Module 2 completes on its Prove It; Lab 2.5 is Practice It.
+// Students see the guided lab as Lab 2.9; its key is older than that
+// numbering. Module 2 completes on its Prove It; Lab 2.9 is Practice It.
 const ITS10_LAB1_KEY = 'lab-its-10-priority-queue';
 const ITS10_PRACTICE_KEY = 'lab-its-10-practice-tickets';
 const ITS10_PROVE_KEY = 'lab-its-10-prove-it';
 const ITS10_COACH_ID = 'hd-m10';
-const ITS10_LAB1_START = 'Start Lab 2.5 walkthrough';
+const ITS10_LAB1_START = 'Start Lab 2.9 walkthrough';
 
 const ITS10_DEFAULT_STATE = {
   checkCompleted: false, checkCompletedAt: null, checkPicks: null,
+  aplusCore2CheckCompleted: false, aplusCore2CheckCompletedAt: null, aplusCore2CheckPicks: null,
   consoleStarted: false, consoleCompleted: false,
 };
 
@@ -634,7 +937,7 @@ function its10Save(onResult) {
 
 /* ------------------------------------------------------- Knowledge check */
 
-/* Step 2.4, a screen of its own (drawn by the engine). The student answers
+/* Step 2.7, a screen of its own (drawn by the engine). The student answers
  * all five questions with no right/wrong feedback, submits, then sees every
  * result at once. It's done when a submitted result is 70% or more (4 of 5):
  * only then is it saved to the account, with the answers. Not graded: no lab
@@ -644,7 +947,7 @@ const ITS10_CHECK_PASS_TENTHS = 7;
 
 /* ------------------------------------------------------------- Sections */
 
-// Lab 2.5: the hd-m10 coach on the practice queue in the IT Service Desk
+// Lab 2.9: the hd-m10 coach on the practice queue in the IT Service Desk
 // simulator (ui/helpdesk-coaches.js). Since 2026-11-20 Module 2 completes on
 // its Prove It (course_module_labs, 20261120213000), so this lab is
 // Practice It: not graded, no score.
@@ -652,21 +955,21 @@ function its10Lab1() {
   const button = itsWalkthroughButton(its10Learn.user, [ITS10_LAB1_KEY]);
   return `<section class="its01-section its01-lab-section" id="its10-lab-2-1" aria-labelledby="its10-lab-2-1-title">
     <div class="its01-section-heading"><span>1</span><div><p class="its01-kicker">Practice It · coached</p><h2 id="its10-lab-2-1-title">${esc(itsLabTitle(ITS10_LAB1_KEY))}</h2></div></div>
-    <p class="its01-instruction">Work a six-ticket morning queue in the IT Service Desk simulator. Add the queue columns, set Impact and Urgency on every ticket, convert a request, link two tickets about one outage, put the queue in order, send a security ticket to the SOC, pause a ticket while you wait on the caller, attach a knowledge article, write a work note and a customer note, and resolve a ticket with a knowledge draft. A coach walks you through every step.</p>
+    <p class="its01-instruction">Work a six-ticket morning queue in the IT Service Desk simulator. Add the queue columns, set Impact and Urgency on every ticket, convert a request, link two tickets about one outage, put the queue in order, send a security ticket to the SOC, pause a ticket while you wait on the caller, attach a knowledge article, write a work note and a customer note, and resolve a ticket with a knowledge draft. Then, from an approved request, issue a new starter’s laptop, headset and app license and hand the setup to Desktop Support. A coach walks you through every step.</p>
     <p class="its01-instruction">Practice: not graded. Feedback only, no score.</p>
     <a class="itsw-evidence-button" data-its10-console-launch href="${esc(itsCoachLaunchHref(ITS10_COACH_ID, its10Learn.user))}" target="_blank" rel="opener">
       <i class="${button.icon}" aria-hidden="true"></i> ${{ redo: 'Redo the walkthrough', review: 'Review the walkthrough', start: ITS10_LAB1_START }[button.mode]}
     </a>
     ${itsWalkthroughNoticeHtml(its10Learn.user, ITS10_COACH_ID, [ITS10_LAB1_KEY], ITS10_LAB1_START)}
-    ${itsLabStatusHtml(its10Learn.user, ITS10_LAB1_KEY, { label: 'Lab 2.5', prefix: 'its01', pendingText: 'Complete the guided walkthrough in the simulator to finish this lab.' })}
+    ${itsLabStatusHtml(its10Learn.user, ITS10_LAB1_KEY, { label: 'Lab 2.9', prefix: 'its01', pendingText: 'Complete the guided walkthrough in the simulator to finish this lab.' })}
     ${itsRedoNoticeHtml(its10Learn.user, [{ key: ITS10_LAB1_KEY, action: 'Run the walkthrough again to resubmit this lab.' }])}
   </section>`;
 }
 
-// Lab 2.6, Module 2's unguided tickets (2-A to 2-C), not graded: the
+// Lab 2.10, Module 2's unguided tickets (2-A to 2-G), not graded: the
 // simulator opens just these tickets in their own saved shift
 // (?practice=its-10, ui/helpdesk.js), with feedback but no score. Opened
-// with an opener, so once all three are closed the simulator can report it
+// with an opener, so once all seven are done the simulator can report it
 // (its10ReceivePracticeCompletion).
 function its10PracticeTicketsHref(user) {
   const student = typeof LabRuntime !== 'undefined' ? LabRuntime.anonymousStudentId(user) : '';
@@ -675,12 +978,12 @@ function its10PracticeTicketsHref(user) {
 function its10PracticeTickets() {
   return `<section class="its01-section its01-lab-section" id="its10-practice-tickets" aria-labelledby="its10-practice-tickets-title">
     <div class="its01-section-heading"><span>2</span><div><p class="its01-kicker">Practice It · on your own</p><h2 id="its10-practice-tickets-title">${esc(itsLabTitle(ITS10_PRACTICE_KEY))}</h2></div></div>
-    <p class="its01-instruction">Three tickets to work on your own: Omar Haddad says his new assistant can’t use his calendar, Ines Calder writes back that the badge printer is still broken, and Marcus Lee hasn’t answered since Monday. Decide what each ticket really is, follow the knowledge base and Northstar policy, and keep each SLA honest. Press Check my work on a ticket for feedback.</p>
-    <p class="its01-instruction">Practice: not graded. Your answers aren’t sent. Finish all three tickets: resolve or escalate each one. The simulator then tells this page, and your account records that you completed Lab 2.6.</p>
+    <p class="its01-instruction">Seven tickets to work on your own. Three are waiting: Omar Haddad says his new assistant can’t use his calendar, Ines Calder writes back that the badge printer is still broken, and Marcus Lee hasn’t answered since Monday. Four more arrive on the next day: a dead dock, a leaver’s equipment, a copier that says call for service and an incident report. Decide what each ticket really is, follow the knowledge base and Northstar policy, and keep each SLA honest. Press Check my work on a ticket for feedback.</p>
+    <p class="its01-instruction">Practice: not graded. Your answers aren’t sent. Finish all seven tickets. The simulator then tells this page, and your account records that you completed Lab 2.10.</p>
     <a class="itsw-evidence-button" data-its10-practice-launch href="${esc(its10PracticeTicketsHref(its10Learn.user))}" target="_blank" rel="opener">
       <i class="ri-play-list-line" aria-hidden="true"></i> Open the practice tickets
     </a>
-    ${itsLabStatusHtml(its10Learn.user, ITS10_PRACTICE_KEY, { label: 'Lab 2.6', prefix: 'its01', pendingText: 'Finish all three tickets: resolve or escalate each one.' })}
+    ${itsLabStatusHtml(its10Learn.user, ITS10_PRACTICE_KEY, { label: 'Lab 2.10', prefix: 'its01', pendingText: 'Finish all seven tickets.' })}
   </section>`;
 }
 
@@ -700,34 +1003,38 @@ function its10Sources() {
 
 /* Header card, path, progress card and step groups. They replaced the left
  * rail on this page only (2026-12-12). Display only: they read saved work and
- * save nothing, and nothing here locks a step.
- * "about" is the page's time estimate in minutes (not the key "minutes",
- * which bin/its-curriculum-check.js reads as a lesson). They add up to the
- * module's filed 210: Reading 2.1 60, Readings 2.2 and 2.3 with the check 75,
- * the labs 75. */
+ * save nothing. The engine locks the Prove It until the labs are done or
+ * submitted (2026-12-26).
+ * No row shows minutes (2026-12-20): every Module Home shows the same
+ * progress card, and only this module had step times. The filed minutes stay
+ * in portal/data.js. */
 const ITS10_STEPS = [
-  { num: '2.1', section: 'learn', icon: 'ri-book-open-line', reading: 1, target: 'its10-reading-1', short: 'A Ticket’s Life', title: 'A Ticket’s Life in ServiceNow', about: 60 },
-  { num: '2.2', section: 'learn', icon: 'ri-book-open-line', reading: 2, target: 'its10-reading-2', short: 'Impact and SLAs', title: 'Impact, Urgency, Priority and SLAs', about: 30 },
-  { num: '2.3', section: 'learn', icon: 'ri-book-open-line', reading: 3, target: 'its10-reading-3', short: 'Notes and KB', title: 'Writing for Two Audiences and Using the Knowledge Base', about: 30 },
-  { num: '2.4', section: 'learn', icon: 'ri-question-line', check: 'check', target: 'its10-checks', short: 'Knowledge Check', title: 'Knowledge Check', about: 15 },
-  { num: '2.5', section: 'practice', icon: 'ri-tools-line', labKey: ITS10_LAB1_KEY, target: 'its10-lab-2-1', short: 'Guided Lab', title: 'Guided Lab', about: 35 },
-  { num: '2.6', section: 'practice', icon: 'ri-tools-line', labKey: ITS10_PRACTICE_KEY, target: 'its10-practice-tickets', short: 'Practice Tickets', title: 'Practice Tickets', about: 20 },
-  { num: '2.7', section: 'prove', icon: 'ri-award-line', labKey: ITS10_PROVE_KEY, target: 'its10-prove-it', short: 'Queue Shift', title: 'Assessment Lab', about: 20 },
+  { num: '2.1', section: 'learn', icon: 'ri-book-open-line', reading: 1, target: 'its10-reading-1', short: 'A Ticket’s Life', title: 'A Ticket’s Life in ServiceNow' },
+  { num: '2.2', section: 'learn', icon: 'ri-book-open-line', reading: 2, target: 'its10-reading-2', short: 'Impact and SLAs', title: 'Impact, Urgency, Priority, and SLAs' },
+  { num: '2.3', section: 'learn', icon: 'ri-book-open-line', reading: 3, target: 'its10-reading-3', short: 'Notes and KB', title: 'Writing for Two Audiences and Using the Knowledge Base' },
+  { num: '2.4', section: 'learn', icon: 'ri-book-open-line', reading: 4, target: 'its10-reading-4', short: 'Exam Words', title: 'Tickets in the Exam’s Words' },
+  { num: '2.5', section: 'learn', icon: 'ri-book-open-line', reading: 5, target: 'its10-reading-5', short: 'Assets', title: 'Asset Management' },
+  { num: '2.6', section: 'learn', icon: 'ri-book-open-line', reading: 6, target: 'its10-reading-6', short: 'Documents', title: 'The Documents a Service Desk Runs On' },
+  { num: '2.7', section: 'learn', icon: 'ri-question-line', check: 'check', target: 'its10-checks', short: 'Knowledge Check', title: 'Knowledge Check' },
+  { num: '2.8', section: 'learn', icon: 'ri-question-line', check: 'aplus', target: 'its10-aplus-check', short: 'A+ Check', title: 'A+ Check: Documentation and Support Systems' },
+  { num: '2.9', section: 'practice', icon: 'ri-tools-line', labKey: ITS10_LAB1_KEY, target: 'its10-lab-2-1', short: 'Guided Lab', title: 'Guided Lab' },
+  { num: '2.10', section: 'practice', icon: 'ri-tools-line', labKey: ITS10_PRACTICE_KEY, target: 'its10-practice-tickets', short: 'Practice Tickets', title: 'Practice Tickets' },
+  { num: '2.11', section: 'prove', icon: 'ri-award-line', labKey: ITS10_PROVE_KEY, target: 'its10-prove-it', short: 'Assessment Lab', title: 'Assessment Lab' },
 ];
-const ITS10_PROVE_SUMMARY = 'Work a new ticket queue on your own in the IT Service Desk simulator. Set Impact, Urgency and Class on every ticket, link tickets about one outage, put the queue in work order, give your reasons and rewrite one weak ticket.';
+const ITS10_PROVE_SUMMARY = 'Work a new ticket queue on your own in the IT Service Desk simulator. Set Impact, Urgency, and Class on every ticket, and the Configuration item where a ticket names a device or an app. Link tickets about one outage, put the queue in work order, give your reasons, add an asset finding where a record changes what happens next, and rewrite one weak ticket. Plan on about 20 minutes.';
 
-// Module Home and the screens are the engine's; below Home, Module 2's labs
-// and Further Reading.
+// Module Home and the screens are the engine's; below Home, Module 2's labs,
+// its flashcards and Further Reading.
 function viewItsModuleTen(user, program) {
   return its10Learn.view(user, program, {
     after: () => `${its10Lab1()}
       ${its10PracticeTickets()}
-
+      ${its10Learn.flashcards()}
       <section class="its01-section" id="its10-sources" aria-labelledby="its10-sources-title"><div class="its01-section-heading"><span><i class="ri-book-open-line" aria-hidden="true"></i></span><div><p class="its01-kicker">Reference — not a graded step</p><h2 id="its10-sources-title">Sources &amp; Further Reading</h2></div></div>${its10Sources()}</section>`,
   });
 }
 
-// The engine wires the page; Module 2 adds its Lab 2.5 launch.
+// The engine wires the page; Module 2 adds its Lab 2.9 launch.
 function wireItsModuleTenLab() {
   its10Learn.wire((event) => {
     const launch = event.target.closest('[data-its10-console-launch]');
@@ -741,17 +1048,37 @@ function wireItsModuleTenLab() {
   });
 }
 
-/* ------------------------------------------- Lab 2.5 and Lab 2.6 saves */
+/* ------------------------------------------- Lab 2.9 and Lab 2.10 saves */
 
-// Lab 2.5's finished work: the coach's last work step, read from the cleaned
-// snapshot (itsCleanCoachWork): the mouse ticket HD-2162 resolved, with its
-// knowledge draft in Review. The coach shows Finish only after that step, but
-// a reopened ticket or an old tab could still send a message.
+// Lab 2.9's finished work, read from the cleaned snapshot (itsCleanCoachWork):
+// Part A, the mouse ticket HD-2162 resolved with its knowledge draft in Review,
+// and Part B (2026-12-28), the new starter request HD-2276 with every result
+// recorded and the request still open. The coach shows Finish only after both,
+// but a reopened ticket or an old tab could still send a message.
 const ITS10_LAB1_LAST_TICKET = 'HD-2162';
+const ITS10_LAB1_PART_B = 'HD-2276';
+function its10PartBComplete(ticket) {
+  const work = ticket && ticket.console;
+  if (!work || ['Resolved', 'Closed', 'Canceled'].includes(ticket.status)) return false;
+  const assets = work.assets || { records: [], stock: [], licenses: [] };
+  const checklist = work.checklist || { ticked: [], notes: {} };
+  const purchase = work.purchase || {};
+  return [
+    assets.records.some((row) => row.id === 'NS-LT-0468' && row.assignedTo === 'Jada Whitcomb'),
+    Boolean(work.classification && work.classification.ci === 'NS-LT-0468'),
+    assets.stock.some((row) => row.item === 'USB headset' && row.to - row.from === -1),
+    purchase.catalog === 'Hardware purchase',
+    assets.licenses.some((row) => row.name === 'Customer Service phone app' && row.assigned.includes('Jada Whitcomb')),
+    (work.tasks || []).some((task) => task.group === 'Desktop Support (Tier 2)' && task.kb === 'KB-0125' && ['server', 'site', 'queue'].every((key) => task.fields[key])),
+    checklist.ticked.includes('laptop') && Boolean(checklist.notes.accessories),
+    Array.isArray(work.noteMissing) && !work.noteMissing.length && work.comments > 0,
+  ].every(Boolean);
+}
 function its10Lab1Complete(work) {
-  const ticket = work && Array.isArray(work.tickets) ? work.tickets.find((entry) => entry.id === ITS10_LAB1_LAST_TICKET) : null;
+  const find = (id) => (work && Array.isArray(work.tickets) ? work.tickets.find((entry) => entry.id === id) : null);
+  const ticket = find(ITS10_LAB1_LAST_TICKET);
   const done = ticket && (ticket.status === 'Resolved' || ticket.status === 'Closed');
-  return Boolean(done && ticket.console && ticket.console.kbDraft === 'Review');
+  return Boolean(done && ticket.console && ticket.console.kbDraft === 'Review') && its10PartBComplete(find(ITS10_LAB1_PART_B));
 }
 
 async function its10ReceiveCoachCompletion(event) {
@@ -772,9 +1099,9 @@ async function its10ReceiveCoachCompletion(event) {
   }
   itsIncompleteWalkthroughs.delete(coachKey);
 
-  // Submit first: Lab 2.5 counts as complete only once the portal has its
+  // Submit first: Lab 2.9 counts as complete only once the portal has its
   // attempt (saved now, or already waiting or approved).
-  const received = await itsSubmitWalkthroughLabs(user, 'its-10', [ITS10_LAB1_KEY], work);
+  const received = await itsSubmitWalkthroughLabs(user, 'its-10', [ITS10_LAB1_KEY], work, [ITS10_LAB1_LAST_TICKET, ITS10_LAB1_PART_B]);
   const stillSignedIn = await itsStillSignedIn(user);
   if (stillSignedIn) its10Learn.user = user;
   if (received) {
@@ -794,12 +1121,12 @@ async function its10ReceiveCoachCompletion(event) {
   if (section) section.scrollIntoView({ block: 'start' });
 }
 
-// Lab 2.6's completion: the simulator's practice set says its three tickets
-// are closed (ui/helpdesk.js hdPracticeReport; the set's `complete` list in
+// Lab 2.10's completion: the simulator's practice set says its seven tickets
+// are done (ui/helpdesk.js hdPracticeReport; the set's `complete` list in
 // ui/helpdesk-data.js). Saved once, as a lab attempt with no score and no
 // answers: completion, its time and the ticket ids. Every message gets an
 // answer, so the simulator can say whether it was saved.
-const ITS10_PRACTICE_TICKETS = ['HD-2155', 'HD-2156', 'HD-2157'];
+const ITS10_PRACTICE_TICKETS = ['HD-2155', 'HD-2156', 'HD-2157', 'HD-2277', 'HD-2278', 'HD-2279', 'HD-2280'];
 const ITS10_PRACTICE_LOCK_MS = 15000;
 function its10StorageGet(key) { try { return localStorage.getItem(key); } catch (_) { return null; } }
 function its10StorageSet(key, value) { try { localStorage.setItem(key, value); } catch (_) { /* storage blocked: no lock */ } }
@@ -840,7 +1167,7 @@ async function its10ReceivePracticeCompletion(event) {
       saved = true;
     } else {
       saved = await itsSubmitLabAttempt(user, 'its-10', ITS10_PRACTICE_KEY, {
-        state: 'complete', result: { source: 'mnt-practice-complete', practiceSet: 'its-10', tickets: ITS10_PRACTICE_TICKETS.slice() },
+        state: 'complete', result: { source: 'mnt-practice-complete', practiceSet: 'its-10', tickets: ITS10_PRACTICE_TICKETS.slice(), parts: ITS10_PRACTICE_TICKETS.slice() },
       });
     }
   } finally {
@@ -854,7 +1181,7 @@ async function its10ReceivePracticeCompletion(event) {
   if (document.querySelector('.its10-shell')) its10Learn.rerender();
 }
 
-// The student's saved Lab 2.6 record, read from the database: the attempt
+// The student's saved Lab 2.10 record, read from the database: the attempt
 // (in the shape latestLabAttemptByKey holds), false when there is none, or
 // null when the read failed. A superseded or returned record doesn't count.
 async function its10SavedPracticeAttempt(user) {
@@ -865,11 +1192,11 @@ async function its10SavedPracticeAttempt(user) {
       .eq('user_id', user.userId).eq('lab_key', ITS10_PRACTICE_KEY)
       .not('completed_at', 'is', null)
       .order('completed_at', { ascending: false });
-    if (error) { console.error('Lab 2.6 completion read failed', error); return null; }
+    if (error) { console.error('Lab 2.10 completion read failed', error); return null; }
     const row = Array.isArray(data) ? data.find((entry) => entry && !entry.superseded_at && entry.redo_requested !== true) : null;
     return row ? { completedAt: row.completed_at, reviewedAt: row.reviewed_at || null, redoRequested: row.redo_requested === true, supersededAt: row.superseded_at || null } : false;
   } catch (error) {
-    console.error('Lab 2.6 completion read threw', error);
+    console.error('Lab 2.10 completion read threw', error);
     return null;
   }
 }
@@ -887,16 +1214,21 @@ function its10OnMessage(event) {
 const its10Learn = HdeskLearn.register({
   moduleKey: 'its-10', moduleNumber: 2, program: 'it-support',
   keepPrefix: 'its10-player-',
-  // Lesson 2.3's answer options moved on 2026-12-16: older saved picks are dropped.
-  placeVersions: { 3: 2 },
+  // Lesson 2.3's answer options moved on 2026-12-16 and again on 2026-12-28:
+  // older saved picks are dropped.
+  placeVersions: { 3: 3 },
+  flashcards: ITS10_CARDS,
   lessons: ITS10_LESSONS,
   player: ITS10_PLAYER,
   parts: ITS10_PARTS,
   diagrams: { data: ITS10_DIAGRAMS, draw: ITS10_DIAGRAM_DRAW, words: its10DiagramWords },
   steps: ITS10_STEPS,
   objective: ITS10_OBJECTIVE,
-  checks: { check: { data: ITS10_CHECK, saved: ['checkCompleted', 'checkCompletedAt', 'checkPicks'], passTenths: ITS10_CHECK_PASS_TENTHS } },
-  prove: { labKey: ITS10_PROVE_KEY, prepLabKey: ITS10_LAB1_KEY, prepLabName: 'Lab 2.5', summary: ITS10_PROVE_SUMMARY, nextModule: 3 },
+  checks: {
+    check: { data: ITS10_CHECK, saved: ['checkCompleted', 'checkCompletedAt', 'checkPicks'], passTenths: ITS10_CHECK_PASS_TENTHS },
+    aplus: { data: ITS10_APLUS_CHECK, saved: ['aplusCore2CheckCompleted', 'aplusCore2CheckCompletedAt', 'aplusCore2CheckPicks'], passTenths: ITS10_CHECK_PASS_TENTHS },
+  },
+  prove: { labKey: ITS10_PROVE_KEY, prepLabKey: ITS10_LAB1_KEY, prepLabName: 'Lab 2.9', summary: ITS10_PROVE_SUMMARY, nextModule: 3 },
   state: { id: ITS10_STATE_ID, load: its10Load, save: its10Save, get: () => its10State },
 });
 // A saved "done" from elsewhere (itsReadingSet) redraws Module Home.

@@ -826,7 +826,7 @@ const ITS06_CHECKS = {
 /* ------------------------------------------------------- Objective, sources */
 
 // The weekly objective, shown in the hero.
-const ITS06_OBJECTIVE = 'By the end of this module you can tell a locked account, a disabled account and an account with an expired password apart, and read an account’s end date and its sponsor. When a lockout keeps coming back, you can find its source and fix it, or hand it on with what you found when it is Tier 2’s. You can reset a password only when self-service can’t be used, enable an account only against the HR record, and change a person’s groups the least-privilege way. You can re-register a user’s MFA after strong verification, give Send as on a shared mailbox, and set up a company phone. A+ Core 1: 1.3 mobile device network connectivity and application support · 4.2 cloud models and SaaS (reinforced). Competencies: 1 AD/Entra basics · 4 M365/Entra admin center · 8 Security hygiene; practiced: 3 Ticketing discipline · 7 Communication under pressure · 9 Triage and escalation judgment.';
+const ITS06_OBJECTIVE = 'By the end of this module you can tell a locked account, a disabled account, and an expired password apart, and find the source of a lockout that keeps coming back: fix it, or escalate it to Tier 2 with what you found. You can reset passwords, enable accounts, and change groups only the approved, least-privilege way. You can also re-register a user’s MFA after strong verification, give Send as on a shared mailbox, and set up a company phone. A+ Core 1: 1.3 mobile device network connectivity and application support · 4.2 cloud models and SaaS (reinforced).';
 
 const ITS06_SOURCES = [
   { title: 'Digital Identity Guidelines: Authentication and Lifecycle Management (SP 800-63B)', org: 'NIST', url: 'https://pages.nist.gov/800-63-3/sp800-63b.html', note: 'Federal guidance on verifying people, passwords and multifactor sign-in.' },
@@ -1013,7 +1013,7 @@ function its06PracticeTickets() {
   const user = its06Learn.user;
   return `<section class="its01-section its01-lab-section" id="its06-lab-8-2" aria-labelledby="its06-lab-8-2-title">
     <div class="its01-section-heading"><span>2</span><div><p class="its01-kicker">Practice It · on your own</p><h2 id="its06-lab-8-2-title">${esc(itsLabTitle(ITS06_PRACTICE_KEY))}</h2></div></div>
-    <p class="its01-instruction">Four tickets to work on your own, each a different issue: someone back from leave who can’t sign in (8-A), an MFA reset asked for from a personal email address (8-B), a mover between departments missing a folder and Teams (8-C), and no work mail on a company phone (8-D). On each one, set the Category, CI, Impact and Urgency yourself, use the tool screens and the knowledge base, and press Check my work for feedback.</p>
+    <p class="its01-instruction">Four tickets to work on your own, each a different issue: someone back from leave who can’t sign in (8-A), an MFA reset asked for from a personal email address (8-B), a mover between departments missing a folder and Teams (8-C), and no work mail on a company phone (8-D). On each one, set the Category, CI, Impact, and Urgency yourself, use the tool screens and the knowledge base, and press Check my work for feedback.</p>
     <p class="its01-instruction">Practice: not graded. Your answers aren’t sent. Finish all four tickets: resolve each one and give it your work note. Check my work shows what is still missing. The simulator then tells this page, and your account records that you completed Lab 8.8.</p>
     <a class="itsw-evidence-button" data-its06-practice-launch href="${esc(its06PracticeTicketsHref(user))}" target="_blank" rel="opener">
       <i class="ri-play-list-line" aria-hidden="true"></i> Open the practice tickets
@@ -1057,10 +1057,10 @@ const ITS06_STEPS = [
   { num: '8.6', section: 'learn', icon: 'ri-question-line', check: 'aplus', target: 'its06-aplus-check', short: 'A+ Check', title: 'A+ Check' },
   { num: '8.7', section: 'practice', icon: 'ri-tools-line', labKey: ITS06_LAB1_KEY, target: 'its06-lab-8-1', short: 'Guided Lab', title: 'Guided Lab' },
   { num: '8.8', section: 'practice', icon: 'ri-tools-line', labKey: ITS06_PRACTICE_KEY, target: 'its06-lab-8-2', short: 'Practice Tickets', title: 'Practice Tickets' },
-  { num: '8.9', section: 'prove', icon: 'ri-award-line', labKey: ITS06_PROVE_KEY, target: 'its06-prove-it', short: 'Independent Ticket', title: 'Assessment Lab' },
+  { num: '8.9', section: 'prove', icon: 'ri-award-line', labKey: ITS06_PROVE_KEY, target: 'its06-prove-it', short: 'Assessment Lab', title: 'Assessment Lab' },
 ];
 // The Prove It card's sentences before this page moved to the engine, word for word.
-const ITS06_PROVE_SUMMARY = 'Work a new ticket on your own in the IT Service Desk simulator: no coach, no hints and no feedback before you submit. Set the ticket fields, ask the caller the one question you need most, check the evidence you need on the tool screens, decide what happens next, and write a key finding, a work note and a reply. You don’t need to type any command. Plan on about 30 minutes. Your instructor reviews your work.';
+const ITS06_PROVE_SUMMARY = 'Work a new ticket on your own in the IT Service Desk simulator: no coach, no hints, and no feedback before you submit. Set the ticket fields, ask the caller the one question you need most, check the evidence you need on the tool screens, decide what happens next, and write a key finding, a work note, and a reply. You don’t need to type any command. Plan on about 30 minutes. Your instructor reviews your work.';
 
 // Module Home and the screens are the engine's; below Home, Module 8's labs
 // and Further Reading.

@@ -5847,6 +5847,8 @@ body.coach-bar-open { padding-bottom: 104px; }
 /* A side panel opens full height on the right edge. Drop the bar under it so
    the panel's own content is not hidden (ui/coach.js sets coach-shift-left). */
 body.coach-shift-left .coach-panel.coach-bar.coach-bar-hd { z-index: 99; }
+/* 26 dots to a row: a longer lab (Module 5 has 36 steps) wraps, so its text keeps its width. */
+.coach-bar-hd .coach-bar-dots { flex-wrap: wrap; max-width: min(384px, 100%); }
 .coach-bar-hd .coach-bar-kicker { font-size: 13px; margin-bottom: 2px; }
 .coach-bar-hd .coach-bar-title { margin: 0 0 4px; color: var(--mn-mission-blue-dark); font-size: 18px; font-weight: 700; line-height: 1.3; }
 .coach-bar-hd .coach-bar-instruction { font-size: 16px; font-weight: 400; line-height: 1.5; }
@@ -5885,6 +5887,29 @@ body.case-scoped #btn-waffle {
    case-scoped needs the same collapse since #pane-azure is force-hidden. */
 body.case-scoped .shell { grid-template-columns: 240px 1fr !important; }
 body.case-scoped .shell:has(#pane-blade.collapsed) { grid-template-columns: 44px 1fr !important; }
+
+/* Help Desk lab tab (body.hd-only, set by render() in ui/app.js from the
+   launch address). A Help Desk student sees only the Help Desk areas: no Cloud
+   app pane, no XDR Security / Cloud Console / Workspace Admin tabs, no app
+   switcher and no AI Security Agent button. The portal tabs row is gone, so the
+   work area takes back its 36 px. SOC tabs never get this class. */
+body.hd-only #pane-azure,
+body.hd-only #portal-tabs,
+body.hd-only #btn-waffle,
+body.hd-only #btn-copilot {
+  display: none !important;
+}
+body.hd-only .avatar { font-size: 12px; }
+@media (min-width: 821px) {
+  body.hd-only .shell {
+    grid-template-columns: 240px 1fr !important;
+    height: calc(100vh - 44px - 2px - 54px);
+  }
+  body.hd-only .shell:has(#pane-blade.collapsed) { grid-template-columns: 44px 1fr !important; }
+  body.hd-only .coach-panel.coach-bar-hd:not([hidden]) ~ .shell {
+    height: calc(100vh - 44px - 2px - 54px - var(--coach-top-h, 0px));
+  }
+}
 
 /* Universal corner dock — on-demand tour replay + a permanent escape hatch
    back to the portal, present on every simulator view, coach-driven or
@@ -6047,6 +6072,11 @@ body.coach-shift-left .coach-panel { right: auto; left: 22px; }
   white-space: nowrap;
   border: 0;
 }
+/* The work area holds its own hidden labels. Without this they are placed
+   against the whole page, far below the window, so the page itself can be
+   scrolled (a coach step's scrollIntoView then pushes the coach bar's heading
+   off the top). */
+.wl-helpdesk .content { position: relative; }
 /* Below 768 px the Help Desk simulator shows a notice instead of the squeezed lab. */
 .hd-phone-notice {
   position: fixed;

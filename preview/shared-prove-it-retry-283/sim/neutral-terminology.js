@@ -133,10 +133,12 @@
   // own workload while keeping the SOC simulator's neutral presentation layer.
   // The coach panel (ui/coach.js) sits outside #content, so it is listed too;
   // without it, a coach step says "Endpoint OS" while the screen says "Windows".
+  // The pop-up (#toast, added to <body> by ui/app.js) is listed for the same
+  // reason: it repeats real group and product names (2026-12-29).
   function isHelpDeskTechnicalContent(node) {
     const element = node instanceof Element ? node : node?.parentElement;
     return document.body.classList.contains('wl-helpdesk') &&
-      !!element?.closest('#content, #sidenav, #coach-panel');
+      !!element?.closest('#content, #sidenav, #coach-panel, #toast');
   }
 
   function neutralizeTerminology(value) {

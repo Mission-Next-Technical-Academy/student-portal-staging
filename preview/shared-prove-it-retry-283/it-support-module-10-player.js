@@ -1,4 +1,5 @@
-/* Module 2 (key its-10): the Learn It player's data for Lessons 2.1 to 2.3 (2026-12-15).
+/* Module 2 (key its-10): the Learn It player's data for Lessons 2.1 to 2.6
+ * (2026-12-15, Lessons 2.4 to 2.6 added 2026-12-28).
  *
  * The shared engine (it-support-learn-engine.js) draws the player: one page
  * at a time, each ending in one to three ungraded questions. Reading text is
@@ -292,12 +293,12 @@ const ITS10_PLAYER = {
       },
       more: [
         {
-          q: 'Your ticket is going to Desktop Support. What must your work note add?',
-          answer: 2,
+          q: 'A handoff note ends: “Next action: Desktop Support will look at it.” What is missing?',
+          answer: 0,
           options: [
-            ['A greeting', 'Greetings belong in customer notes, not work notes.'],
-            ['Nothing extra', 'A ticket that goes to another team needs one more part.'],
-            ['Next action: who does what next, and by when', 'When the ticket stays open or goes to another team, add Next action.'],
+            ['By when', 'A next action names who, what and by when.'],
+            ['The caller’s phone number', 'The ticket’s caller record already holds it.'],
+            ['The word “urgent”', 'Priority says that.'],
           ],
         },
         {
@@ -365,6 +366,384 @@ const ITS10_PLAYER = {
             ['Before you start solving', 'Search the KB before you solve, using symptom words and exact error codes.'],
             ['After you’ve fixed it', 'By then you may have spent time on a problem that already has an article.'],
             ['Only when a lead asks you to', 'Searching the KB is your first move, not a special request.'],
+          ],
+        },
+      ],
+    },
+  ],
+  // Lessons 2.4 to 2.6 (2026-12-28). Each first page opens with a warm-up from
+  // an earlier lesson (page.warm).
+  4: [
+    {
+      title: 'Four Things Every Ticket Records', at: [0, 1, 2, 3, 4], after: { 4: 'names' },
+      warm: {
+        q: 'You link a weak ticket to its parent. What happens to the child’s priority?',
+        answer: 0,
+        options: [
+          ['Nothing changes: you still set its Impact and Urgency from the facts', 'Linking joins the tickets. It fills in no field.'],
+          ['It copies the parent’s priority', 'Linking does not fill in any field for you.'],
+          ['It drops to P5 Planning', 'Linking never lowers a ticket.'],
+        ],
+      },
+      check: {
+        q: 'A ticket reads, “User can’t print.” The technician who picks it up has to call the user to ask which printer and what the screen says. Which record was weak?',
+        answer: 0,
+        options: [
+          ['Description of issues', 'It should give the exact symptom and the error.'],
+          ['Categories', 'A category names the kind of problem. It never holds the error text.'],
+          ['User information', 'The technician knew whom to call.'],
+        ],
+      },
+      more: [
+        {
+          q: 'Six tickets this week list the same laptop model with the same Windows version. Which record made that pattern visible?',
+          answer: 0,
+          options: [
+            ['Device information', 'The model and operating system are recorded there.'],
+            ['User information', 'That record is about the person.'],
+            ['Categories', 'A category groups tickets by kind of problem, not by model.'],
+          ],
+        },
+        {
+          q: 'Besides helping to pick the right team, what are categories used for?',
+          answer: 1,
+          options: [
+            ['Pausing the SLA clock', 'A category never changes the SLA clock.'],
+            ['Reports that show which kinds of problems happen most', 'A manager can see where to add staff or fix a cause.'],
+            ['Proving who the caller is', 'Verification does that.'],
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Severity and Escalation Levels', at: [5, 6, 7, 8, 9, 10, 11], swap: { 9: 'levels' },
+      check: {
+        q: 'A ticketing system at another company has one menu: Low, Medium, High. Which exam term names that menu?',
+        answer: 0,
+        options: [
+          ['Severity', 'It rates how serious the issue is.'],
+          ['Categories', 'That term names the kind of problem.'],
+          ['Escalation levels', 'That term is about who works on the ticket.'],
+        ],
+      },
+      more: [
+        {
+          q: 'You have followed the KB article and the fault remains. The next step needs access you don’t have. What do you do?',
+          answer: 2,
+          options: [
+            ['Keep trying things the article doesn’t list', 'Tier 1 works inside the knowledge base.'],
+            ['Set the ticket to Resolved', 'Nothing has been fixed.'],
+            ['Escalate to Tier 2 with a full note', 'They can read what you tried and carry on.'],
+          ],
+        },
+        {
+          q: 'Network Operations opens a case with the internet provider about a failed circuit. Who owns the Northstar ticket now?',
+          answer: 1,
+          options: [
+            ['The provider', 'An outside company works its case in its system, not in Northstar’s.'],
+            ['Someone inside Northstar', 'The team that opened the vendor case still owns the ticket.'],
+            ['Nobody, until the provider replies', 'An open ticket is never left without an owner.'],
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Three Kinds of Writing on One Ticket', at: [12, 13, 14, 15, 16], after: { 16: 'writing' },
+      check: {
+        q: 'Another technician opens your ticket after three days and can’t tell what has been tried. Which writing is missing?',
+        answer: 1,
+        options: [
+          ['Issue description', 'That part says what was wrong at the start.'],
+          ['Progress notes', 'Each step tried, with its result, belongs there.'],
+          ['Issue resolution', 'That part is written at the end, once it is fixed.'],
+        ],
+      },
+      more: [
+        {
+          q: 'Which line is a clear, concise issue resolution?',
+          answer: 2,
+          options: [
+            ['“Done, closing.”', 'It tells a reader nothing they can use.'],
+            ['“The user was very upset and it took a long time, but I think it is probably fine now.”', 'It is long, and still names no fix and no check.'],
+            ['“Replaced the mouse’s batteries. The pointer moved normally for five minutes, and Priya confirmed.”', 'The fix, and how it was confirmed.'],
+          ],
+        },
+      ],
+    },
+  ],
+  5: [
+    {
+      title: 'Asset Tags, IDs and Assigned Users', at: [0, 1, 2, 3, 4, 5], swap: { 2: 'ids' },
+      warm: {
+        q: 'Which exam term matches the Configuration item field?',
+        answer: 0,
+        options: [
+          ['Device information', 'It records the device or service that is affected.'],
+          ['User information', 'That term is about the person.'],
+          ['Categories', 'That term is about the kind of problem.'],
+        ],
+      },
+      check: {
+        q: 'A vendor’s warranty form asks for the number the maker printed on the device. Which ID is that?',
+        answer: 0,
+        options: [
+          ['Serial number', 'The maker sets it, and warranty claims use it.'],
+          ['Asset tag', 'The company adds that one itself.'],
+          ['Ticket number', 'That identifies the ticket, not the device.'],
+        ],
+      },
+      more: [
+        {
+          q: 'Four tablets are shared by everyone who works at the front desk. What should each record’s Assigned to show?',
+          answer: 2,
+          options: [
+            ['The last person who reported a fault with it', 'Reporting a fault doesn’t make the device theirs.'],
+            ['Nothing', 'A blank record has nobody to answer for the device.'],
+            ['The front desk’s shared pool', 'A shared device is assigned to a place or a team.'],
+          ],
+        },
+        {
+          q: 'On an asset record, what does Assigned to mean?',
+          answer: 1,
+          options: [
+            ['The technician working the ticket', 'That is what the field means on a ticket.'],
+            ['The person who has the device', 'The record says whose hands it is in.'],
+            ['The vendor that sold it', 'The vendor has a field of its own.'],
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Inventory Lists and the CMDB', at: [6, 7, 8, 9, 10], after: { 10: 'stock' },
+      check: {
+        q: 'Every card reader on one floor stops working at once. Which tool shows what they have in common?',
+        answer: 1,
+        options: [
+          ['The inventory list', 'It only counts stock on a shelf.'],
+          ['The CMDB', 'Its relationships show what each one depends on.'],
+          ['The Software Catalog', 'That lists approved apps.'],
+        ],
+      },
+      more: [
+        {
+          q: 'The stock room has 3 headsets. You issue one. What do you do in the same minute?',
+          answer: 0,
+          options: [
+            ['Lower the count to 2', 'The list is only useful while it is true.'],
+            ['Add a CMDB relationship for the headset', 'Headsets are counted, not mapped.'],
+            ['Leave it for the monthly stock check', 'By then nobody remembers where it went.'],
+          ],
+        },
+        {
+          q: 'What is a configuration item (CI)?',
+          answer: 2,
+          options: [
+            ['A setting inside Windows', 'A CI is a thing that is tracked, not a setting on it.'],
+            ['A ticket that has been escalated', 'That is a ticket, in a state.'],
+            ['Anything the CMDB tracks: a device, an app, a service', 'Each one can be linked to the others.'],
+          ],
+        },
+      ],
+    },
+    {
+      title: 'The Procurement Life Cycle', at: [11, 12, 13, 14], swap: { 12: 'stages' },
+      check: {
+        q: 'A user asks for a docking station, and Stock shows 0. What is the first stage of buying one?',
+        answer: 0,
+        options: [
+          ['Identify the need and record the reason', 'Nothing is bought without a recorded need.'],
+          ['Place the order with the vendor', 'Nothing is ordered before it is approved.'],
+          ['Tag the dock', 'It has not arrived yet.'],
+        ],
+      },
+      more: [
+        {
+          q: 'A new monitor arrives from the vendor. What must happen before it goes to a desk?',
+          answer: 2,
+          options: [
+            ['Three quotes are collected', 'Quotes come before buying.'],
+            ['It is retired', 'That is the last stage of its life.'],
+            ['It gets an asset tag and a record', 'Nothing is handed out untagged.'],
+          ],
+        },
+        {
+          q: 'A user asks, “Where is my new laptop? I asked two days ago.” Her purchase request shows Approval: Requested. What do you tell her?',
+          answer: 1,
+          options: [
+            ['It has been ordered', 'The request has not reached that stage.'],
+            ['It is waiting for budget approval', 'The request shows the stage it is in.'],
+            ['It is in the stock room', 'Nothing has arrived.'],
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Warranty and Licensing', at: [15, 16, 17, 18, 19], after: { 18: 'install' },
+      check: {
+        q: 'A desktop PC’s power supply fails 5 months after purchase. Its record shows a three-year warranty. What does that mean for the fix?',
+        answer: 1,
+        options: [
+          ['The company must buy a new PC', 'Check the dates on the record again.'],
+          ['The maker repairs or replaces the part at no cost', 'The fault is inside the warranty.'],
+          ['The user pays for the repair', 'Company equipment is never the user’s bill.'],
+        ],
+      },
+      more: [
+        {
+          q: 'Software Licenses shows a drawing app with 12 owned and 9 assigned. A user’s request for it is approved. What do you do?',
+          answer: 0,
+          options: [
+            ['Assign one of the free licenses, then follow the install article', 'Three are free.'],
+            ['Raise a purchase request', 'Count what is free first.'],
+            ['Refuse: every license is in use', 'Subtract assigned from owned.'],
+          ],
+        },
+        {
+          q: 'A user spilled coffee into her laptop, which is 6 months old. Why is this not a warranty claim?',
+          answer: 2,
+          options: [
+            ['The laptop is too new', 'Age inside the term never blocks a claim.'],
+            ['Laptops don’t have warranties', 'Business laptops do.'],
+            ['A warranty covers faults in the product, not accidents', 'A spill is accidental damage.'],
+          ],
+        },
+      ],
+    },
+  ],
+  6: [
+    {
+      title: 'Incident Reports', at: [0, 1, 2, 3], after: { 3: 'report' },
+      warm: {
+        q: 'Software Licenses shows 30 owned and 28 assigned. How many are free?',
+        answer: 0,
+        options: [
+          ['2', 'Owned minus assigned.'],
+          ['28', 'That is how many are in use.'],
+          ['58', 'Adding the two does not show what is left.'],
+        ],
+      },
+      check: {
+        q: 'A manager who was on leave asks what happened during last week’s outage and what will prevent another. Which document answers her?',
+        answer: 1,
+        options: [
+          ['The KB article for the fix', 'That tells a technician how to fix it. It doesn’t record what happened that day.'],
+          ['The incident report', 'It records what happened, when, what was done and the follow-up.'],
+          ['The SLA', 'That sets targets. It doesn’t record events.'],
+        ],
+      },
+      more: [
+        {
+          q: 'Which line belongs in an incident report?',
+          answer: 0,
+          options: [
+            ['“10:20: Dana Whitlock confirmed that Finance could open files again.”', 'A fact, with its time.'],
+            ['“The server team was careless again.”', 'That is blame, not a fact.'],
+            ['“It was probably a bad update.”', 'That is a guess.'],
+          ],
+        },
+        {
+          q: 'When is the best time to write an incident report?',
+          answer: 2,
+          options: [
+            ['At the end of the quarter', 'By then the details are forgotten.'],
+            ['Only if a customer complains', 'The report is for learning from the event, whoever noticed it.'],
+            ['As soon as possible after the event', 'The details are still fresh.'],
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Standard Operating Procedures', at: [4, 5, 6, 7, 8, 9, 10, 11], after: { 9: 'procedure' },
+      check: {
+        q: 'Two technicians install the same accounting client. One PC works and one doesn’t, because they typed different server names. What was missing?',
+        answer: 1,
+        options: [
+          ['An incident report', 'That records an event after it happens.'],
+          ['A custom installation procedure with the exact values', 'Everyone types the same thing.'],
+          ['A higher priority', 'Priority doesn’t change how software installs.'],
+        ],
+      },
+      more: [
+        {
+          q: 'You are following an SOP, and step 4 doesn’t match your screen. What do you do?',
+          answer: 2,
+          options: [
+            ['Skip step 4 and carry on', 'Later steps depend on the earlier ones.'],
+            ['Make up a step that seems close', 'The result is no longer the standard one.'],
+            ['Stop and tell the SOP’s owner', 'The procedure may be out of date.'],
+          ],
+        },
+        {
+          q: 'How is an SOP different from a policy?',
+          answer: 0,
+          options: [
+            ['A policy says what must be true, and an SOP gives the steps', 'One is the rule, the other is the method.'],
+            ['An SOP is optional', 'It is the approved way to do the job.'],
+            ['A policy is written by the vendor', 'The company writes both.'],
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Onboarding and Off-Boarding Checklists', at: [12, 13, 14, 15, 16, 17], after: { 17: 'joiners' },
+      check: {
+        q: 'A manager stops you in the hallway: “Jo left today. Can you shut her account off?” No off-boarding request exists. What do you do?',
+        answer: 1,
+        options: [
+          ['Disable the account at once on his word', 'A spoken request is not a record, and that row is not Tier 1’s.'],
+          ['Ask Human Resources to raise the off-boarding request now, and tell your lead', 'The record starts the checklist, and it is urgent.'],
+          ['Wait for the weekly leavers report', 'Access should end the day the job does.'],
+        ],
+      },
+      more: [
+        {
+          q: 'An off-boarding checklist lists a laptop, a phone and a monitor. The leaver handed in the laptop and the monitor. What do you tick?',
+          answer: 0,
+          options: [
+            ['Leave the equipment row open, record the laptop and the monitor as returned, and note the missing phone and who was told', 'The row stays open until everything in it is done, and the record shows what came back and what is still missing.'],
+            ['All three, since she has left', 'Then the record would be false.'],
+            ['Record nothing until the phone arrives', 'The two items you hold should be recorded today.'],
+          ],
+        },
+        {
+          q: 'Which row belongs on a new user setup checklist?',
+          answer: 2,
+          options: [
+            ['Collect the laptop and the dock', 'That happens when someone leaves.'],
+            ['Hand the mailbox to the manager', 'That happens when someone leaves.'],
+            ['First sign-in and password change with the user', 'It is part of the first day.'],
+          ],
+        },
+      ],
+    },
+    {
+      title: 'SLAs Inside and Outside, and KB Articles', at: [18, 19, 20, 21, 22, 23], after: { 23: 'slas' },
+      check: {
+        q: 'Your P3 ticket must be resolved by Thursday 15:00. The copier vendor’s contract promises a visit by Friday. The ticket is On Hold – Awaiting Vendor. What do you do?',
+        answer: 1,
+        options: [
+          ['Nothing: the clock is paused while the vendor works', 'Check which waiting state pauses the clock.'],
+          ['Tell your lead now that the SLA is at risk', 'The vendor’s time is later than the ticket’s.'],
+          ['Close the ticket, because it is the vendor’s now', 'Someone inside Northstar still owns it.'],
+        ],
+      },
+      more: [
+        {
+          q: 'Northstar resolves P2 tickets within 8 hours. Which kind of SLA is that?',
+          answer: 0,
+          options: [
+            ['Internal', 'It is a promise between two parts of one company.'],
+            ['External', 'That kind is made with an outside provider.'],
+            ['Not an SLA, because there is no contract', 'An SLA can be a promise inside one company.'],
+          ],
+        },
+        {
+          q: 'Which KB article is easiest for the next technician to use?',
+          answer: 2,
+          options: [
+            ['One long article covering every printer fault', 'The reader has to hunt for the part that fits.'],
+            ['A ticket’s work notes pasted in as they were', 'Notes tell one ticket’s story, not the steps to repeat.'],
+            ['One article for one problem, in the standard template', 'The reader knows where each part is.'],
           ],
         },
       ],
@@ -504,5 +883,102 @@ const ITS10_PARTS = {
       },
     ];
     return k.walk('walk', 'Try it: work two tickets the KB-first way.', steps, [['KB draft', 'Sent for review'], ['Symptom', 'OneDrive shows “Sync pending” and never finishes.'], ['Cause', 'The user’s OneDrive storage is full.'], ['Fix or workaround', 'Move old files to the team site to free up space.'], ['Result', 'Sync finished in a few minutes.'], ['Owner', 'Messaging & Collaboration keeps this article current.']]);
+  },
+  names() {
+    const lines = [
+      ['Noor Aziz, Sales, floor 3, extension 4438', 'user', 'It says who has the problem and how to reach her.'],
+      ['NS-LT-0122, Windows 11 Enterprise 24H2, on Wi-Fi', 'device', 'Tag, operating system and connection.'],
+      ['Outlook shows ‘Cannot send’ since 09:10, on every message with an attachment.', 'issue', 'The exact error, when it started and how to repeat it.'],
+      ['Software › Email', 'category', 'The kind of problem.'],
+    ];
+    return its10Kit().sorter('names', 'Try it: which exam name fits?', lines, [['user', 'User Information'], ['device', 'Device Information'], ['issue', 'Description of Issues'], ['category', 'Categories']]);
+  },
+  levels(blocks) {
+    return its10Kit().rowFinder(blocks, [9], 'levels', 'Which level takes it?', [
+      ['A password reset the KB covers', 'Tier 1 (Level 1)'],
+      ['A laptop that needs a new keyboard fitted', 'Tier 2 (Level 2)'],
+      ['A redesign of how the Wi-Fi network is divided', 'Tier 3 (Level 3)'],
+      ['A fault inside a leased copier', 'Outside the company'],
+    ]);
+  },
+  writing() {
+    const lines = [
+      ['Outlook shows ‘Cannot send’ since 09:10, on every message with an attachment.', 'description', 'What is wrong, since when.'],
+      ['Cleared the Outbox and restarted Outlook: same error. The mailbox is at 99% of its limit.', 'progress', 'What was tried and found.'],
+      ['Asked Noor for the exact error text. Waiting for her reply.', 'progress', 'An update while the ticket is open.'],
+      ['Archived old mail to bring the mailbox to 71%. A test message with an attachment was sent and received.', 'resolution', 'The fix, and the check that it worked.'],
+    ];
+    return its10Kit().sorter('writing', 'Try it: description, progress or resolution?', lines, [['description', 'Issue Description'], ['progress', 'Progress Notes'], ['resolution', 'Issue Resolution']]);
+  },
+  // The IDs table as buttons, with one ticket for each ID.
+  ids(blocks) {
+    const table = blocks[2].table;
+    const tickets = ['“Which of the floor’s four printers is it?”', '“The vendor wants the serial number before it sends a part.”', '“Remote Support asks for the PC’s name.”', '“Which dock driver does this laptop need?”'];
+    return its10Kit().explorer('ids', { caption: table.caption, head: [...table.head, 'A ticket'], rows: table.rows.map((row, i) => [...row, tickets[i]]) }, 'Click each ID to see its row and one ticket.', 'IDs');
+  },
+  stock() {
+    const lines = [
+      ['A box of 20 USB mice', 'list', 'Count them. Nobody tracks one mouse.'],
+      ['A laptop issued to a new starter', 'record', 'One tag, one record, one assigned user.'],
+      ['Spare HDMI cables in the stock room', 'list', 'A count and a shelf are enough.'],
+      ['A user’s second monitor', 'record', 'It has a tag, a purchase date and a warranty.'],
+    ];
+    return its10Kit().sorter('stock', 'Try it: inventory list, or asset record?', lines, [['list', 'Inventory List'], ['record', 'Asset Record']]);
+  },
+  stages(blocks) {
+    const table = blocks[12].table;
+    return its10Kit().pipeline('stages', 'From need to retirement. Click each stage.', table.rows.map(([stage, what, who, part]) => ({
+      name: stage.replace(/^\d+\. /, ''),
+      detail: `${what}. ${table.head[2]}: ${who}. ${table.head[3]}: ${part}.`,
+    })));
+  },
+  install() {
+    return its10Kit().verifyFlow('Can I install it?', [
+      { title: 'Question 1', text: 'Is the app in the Software Catalog?' },
+      { title: 'If No', text: 'It isn’t approved. Offer the approved app.', tone: 'stop' },
+      { title: 'If Yes: Question 2', text: 'Is a license free?' },
+      { title: 'If Yes', text: 'Assign the license, then install by its KB article.', tone: 'go' },
+      { title: 'If No', text: 'Raise a purchase request, and tell the user it is waiting for approval.', tone: 'stop' },
+    ]);
+  },
+  report() {
+    const lines = [
+      ['Reported to the Service Desk at 08:41.', 'when', 'A time the event was reported.'],
+      ['08:47: escalated to Server & Identity with the error text.', 'done', 'An action, with its time and who did it.'],
+      ['I think someone unplugged something.', 'out', 'A guess is not a fact.'],
+      ['Server & Identity will add a check after each update.', 'follow', 'What will stop it happening again.'],
+    ];
+    return its10Kit().sorter('report', 'Try it: which part of the report?', lines, [['when', 'When'], ['done', 'What Was Done'], ['follow', 'Follow-Up'], ['out', 'Leave It Out']]);
+  },
+  procedure() {
+    return its10Kit().explorer('procedure', {
+      caption: 'A custom installation procedure',
+      head: ['Part', 'Sample line'],
+      rows: [
+        ['Before you start', 'A license seat assigned to the user (Assets › Software Licenses). Windows 11. Desktop Support rights.'],
+        ['The steps', 'Server: phones.northstar.example · Site code: HQ-01 · Queue group: the user’s team'],
+        ['How to check it worked', 'Sign in. The status line shows Connected and the site code.'],
+        ['What to do if it fails', 'Copy the error text into the task. Don’t run it again as Typical.'],
+      ],
+    }, 'Click each part to see a sample line.', 'parts');
+  },
+  joiners() {
+    const lines = [
+      ['Assign a laptop in the asset record', 'on', 'Equipment goes out.'],
+      ['Disable the account at 17:00 on the last day', 'off', 'Access ends when the job does.'],
+      ['Release the user’s software licenses', 'off', 'The licenses go back to the free count.'],
+      ['Explain the acceptable use policy', 'on', 'It is part of the first day.'],
+      ['Compare returned equipment with the asset record', 'off', 'Equipment comes back.'],
+    ];
+    return its10Kit().sorter('joiners', 'Try it: onboarding or off-boarding?', lines, [['on', 'Onboarding'], ['off', 'Off-Boarding']]);
+  },
+  slas() {
+    const lines = [
+      ['P1 tickets get a response within 15 minutes.', 'in', 'Northstar’s promise to its staff.'],
+      ['The internet provider keeps the circuit up 99.9% of the time.', 'ex', 'It is in the provider’s contract.'],
+      ['The copier vendor is on site by the next business day.', 'ex', 'It is in the vendor’s contract.'],
+      ['P3 tickets are resolved within 2 business days.', 'in', 'Northstar’s promise to its staff.'],
+    ];
+    return its10Kit().sorter('slas', 'Try it: internal or external?', lines, [['in', 'Internal'], ['ex', 'External']]);
   },
 };

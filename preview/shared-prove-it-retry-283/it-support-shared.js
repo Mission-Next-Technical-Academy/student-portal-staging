@@ -510,13 +510,15 @@ function itsUploadedEvidenceHtml(user, labKey) {
 // A repeat Finish while a lab's save still runs (the simulator stops waiting
 // after 8 seconds) gets that save's own answer, never a second attempt.
 const itsWalkthroughSaves = new Map(); // `${userId}|${labKey}` -> the running save
-function itsSubmitWalkthroughLabs(user, moduleKey, labKeys, work = null) {
+// parts (2026-12-27): the ticket ids this finish completed, for labs that have
+// more than one part (Module 12's gate reads result.parts).
+function itsSubmitWalkthroughLabs(user, moduleKey, labKeys, work = null, parts = null) {
   const accepting = labKeys.map((labKey) => itsLabAcceptsAttempt(user, labKey));
   return Promise.all(labKeys.map((labKey) => {
     const key = `${user.userId}|${labKey}`;
     if (itsWalkthroughSaves.has(key)) return itsWalkthroughSaves.get(key);
     const save = itsSubmitLabAttempt(user, moduleKey, labKey, {
-      state: 'complete', result: { source: 'mnt-coach-complete', ...(work ? { work } : {}) },
+      state: 'complete', result: { source: 'mnt-coach-complete', ...(work ? { work } : {}), ...(parts ? { parts } : {}) },
     }).finally(() => itsWalkthroughSaves.delete(key));
     itsWalkthroughSaves.set(key, save);
     return save;
@@ -532,14 +534,20 @@ function itsConfirmCoachReceipt(event, saved, reason) {
   event.source.postMessage({ type: 'mnt-coach-received', id: event.data.id, nonce: event.data.nonce, saved: saved === true, ...(reason ? { reason } : {}) }, event.origin);
 }
 
+// Every anonymous id this student may be saved under: the current one and,
+// where LabRuntime knows it, the older one still in open links and storage.
+function itsOwnStudentIds(user) {
+  return typeof LabRuntime.studentIdsFor === 'function' ? LabRuntime.studentIdsFor(user) : [LabRuntime.anonymousStudentId(user)];
+}
+
 // Finished work belongs to the student whose launch link opened it (the
 // anonymous id it carried). Saving it for whoever is signed in now could
 // credit another student, so a missing or different id saves nothing.
-// Returns null when the ids match, else the reason to send back.
+// Returns null when the id is one of the student's own, else the reason to send back.
 function itsCoachStudentMismatch(event, user) {
   const student = event.data && typeof event.data.student === 'string' ? event.data.student : '';
   if (!student) return 'no-student';
-  return student === LabRuntime.anonymousStudentId(user) ? null : 'other-student';
+  return itsOwnStudentIds(user).includes(student) ? null : 'other-student';
 }
 
 // The walkthrough link names the student by the anonymous id (a hash, never
@@ -608,7 +616,40 @@ function itsCleanConsoleWork(input) {
     outcomes: outcomes ? Object.fromEntries(ITS_CONSOLE_OUTCOMES.map((key) => [key, outcomes[key] === true])) : null,
     ...itsCleanMatrixWork(input),
     ...itsCleanCommsWork(input),
+    ...itsCleanAssetsWork(input),
   };
+}
+// Module 2 (key its-10) asset and request-tool work (ui/helpdesk.js
+// hdToolsProgress, 2026-12-28): asset changes, checklist, purchase request and
+// tasks. Each key only when the ticket sent it, so older work keeps its shape.
+function itsCleanAssetsWork(input) {
+  const text = (value, max) => typeof value === 'string' ? value.slice(0, max) : '';
+  const list = (value, max, size) => Array.isArray(value) ? value.slice(-max).map((item) => text(item, size)).filter(Boolean) : [];
+  const object = (value) => value && typeof value === 'object' && !Array.isArray(value) ? value : null;
+  const rows = (value, max) => Array.isArray(value) ? value.slice(-max).filter((row) => object(row)) : [];
+  const count = (value) => Number.isInteger(value) && value >= 0 ? Math.min(value, 9999) : 0;
+  const pairs = (value, size) => Object.fromEntries(Object.entries(object(value) || {}).slice(0, 8).map(([key, item]) => [key.slice(0, 24), text(item, size)]));
+  const out = {};
+  const assets = object(input.assets);
+  if (assets) {
+    out.assets = {
+      opened: list(assets.opened, 12, 40),
+      records: rows(assets.records, 12).map((row) => ({ id: text(row.id, 40), assignedTo: text(row.assignedTo, 80), status: text(row.status, 30), location: text(row.location, 60) })),
+      stock: rows(assets.stock, 10).map((row) => ({ item: text(row.item, 60), from: count(row.from), to: count(row.to) })),
+      licenses: rows(assets.licenses, 6).map((row) => ({ name: text(row.name, 60), assigned: list(row.assigned, 6, 80), released: list(row.released, 6, 80) })),
+    };
+  }
+  const checklist = object(input.checklist);
+  if (checklist) out.checklist = { opened: checklist.opened === true, ticked: list(checklist.ticked, 10, 24), notes: pairs(checklist.notes, 200) };
+  if ('purchase' in input) {
+    const purchase = object(input.purchase);
+    out.purchase = purchase ? {
+      number: text(purchase.number, 16), catalog: text(purchase.catalog, 60), item: text(purchase.item, 120), quantity: count(purchase.quantity),
+      reason: text(purchase.reason, 200), approver: text(purchase.approver, 80), approval: text(purchase.approval, 20),
+    } : null;
+  }
+  if ('tasks' in input) out.tasks = rows(input.tasks, 4).map((task) => ({ group: text(task.group, 60), text: text(task.text, 200), kb: text(task.kb, 16), fields: pairs(task.fields, 120) }));
+  return out;
 }
 // Module 3 (key its-11) call and handoff work (ui/helpdesk.js
 // hdCommsProgress): the call's progress, caller details, holds, the
@@ -682,6 +723,18 @@ function itsCleanMatrixWork(input) {
   return out;
 }
 
+// Part letters A to H, uppercased, each once.
+function itsCleanPartLetters(input) {
+  const letters = (Array.isArray(input) ? input : []).filter((value) => typeof value === 'string' && /^[a-h]$/i.test(value)).map((value) => value.toUpperCase());
+  return [...new Set(letters)].slice(0, 8);
+}
+// The ids a lab saves in result.parts (Module 12's gate reads it): the ticket
+// ids, then part-<letter> for each ticketless part that is finished.
+function itsPartIds(ticketIds, letters, ticketless) {
+  const done = itsCleanPartLetters(letters);
+  return [...ticketIds, ...ticketless.filter((letter) => done.includes(letter)).map((letter) => `part-${letter}`)];
+}
+
 // postMessage data is student-controlled. Store only the small, known work
 // fields needed by the instructor sheet; never persist simulator fixture keys.
 // coachId (optional): a VM lab coach (ITS_VM_COACHES) keeps the student's VM
@@ -743,6 +796,10 @@ function itsCleanCoachWork(input, coachId) {
   }
   const investigation = itsCleanInvestigation(input.investigation);
   if (investigation) work.investigation = investigation;
+  // 2026-12-28: the finished parts of a lab that have no ticket (Module 4's
+  // Training Bench), one letter each, A to H. Kept only when sent.
+  const parts = itsCleanPartLetters(input.parts);
+  if (parts.length) work.parts = parts;
   // Keep attempts comfortably below PostgREST's practical JSON payload limits.
   // The investigation's oldest events go first, then every ticket's history,
   // then every ticket's customer comments, and only then the student's notes.
@@ -771,6 +828,25 @@ function itsCleanCoachWork(input, coachId) {
 const ITS_VM_COACHES = ['hd-m02-vm', 'hd-m02-server'];
 const ITS_VM_MODES = ['NAT', 'Bridged', 'Internal', 'Host-only'];
 const ITS_VM_MAX_CHARS = 8192;
+// Windows Setup and repair inside a client VM (added 2026-12-28): the same
+// values the simulator keeps (ui/helpdesk.js hdVmSetupFields).
+const ITS_VM_STAGES = ['boot', 'language', 'edition', 'license', 'type', 'where', 'parts', 'installing', 'region', 'keyboard', 'device', 'account', 'updating', 'repairing'];
+const ITS_VM_EDITIONS = ['Home', 'Pro', 'Enterprise'];
+const ITS_VM_VERSIONS = ['23H2', '24H2'];
+const ITS_VM_SEEN = ['about', 'update', 'storage', 'compat', 'files', 'reset', 'diskmgmt'];
+// Each field only when set, so a VM from before them is stored unchanged.
+function itsVmSetupFields(vm) {
+  const out = {};
+  if (ITS_VM_EDITIONS.includes(vm.edition)) out.edition = vm.edition;
+  if (ITS_VM_VERSIONS.includes(vm.version)) out.version = vm.version;
+  if (vm.partitionStyle === 'GPT') out.partitionStyle = 'GPT';
+  if (ITS_VM_STAGES.includes(vm.setupStage)) out.setupStage = vm.setupStage;
+  if (typeof vm.account === 'string' && /^[A-Za-z0-9-]{1,20}$/.test(vm.account)) out.account = vm.account;
+  ['repairInstalled', 'pxeTried', 'upgradeTried', 'loadDriverSeen'].forEach((key) => { if (vm[key] === true) out[key] = true; });
+  const seen = Array.isArray(vm.seen) ? ITS_VM_SEEN.filter((item) => vm.seen.includes(item)) : [];
+  if (seen.length) out.seen = seen;
+  return out;
+}
 function itsCleanVmState(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input) || input.version !== 1 || !Array.isArray(input.vms) || input.vms.length > 4) return null;
   let size = 0;
@@ -791,10 +867,11 @@ function itsCleanVmState(input) {
       state: ['Off', 'Installing', 'Running'].includes(vm.state) ? vm.state : 'Off', installed: vm.installed === true,
       installStartedAt: Number.isFinite(vm.installStartedAt) ? vm.installStartedAt : 0, shortcut: vm.shortcut !== false,
       snapshots: Array.isArray(vm.snapshots) ? vm.snapshots.slice(0, 5).filter((item) => item && typeof item.name === 'string' && item.name.trim())
-        .map((item) => ({ name: text(item.name, 40), shortcut: item.shortcut !== false, at: text(item.at, 40) })) : [],
+        .map((item) => ({ name: text(item.name, 40), shortcut: item.shortcut !== false, at: text(item.at, 40), ...(ITS_VM_VERSIONS.includes(item.version) ? { version: item.version } : {}) })) : [],
       pings: Array.isArray(vm.pings) ? vm.pings.slice(-20).filter((item) => item && typeof item.to === 'string')
         .map((item) => ({ to: text(item.to, 40), ok: item.ok === true, mode: mode(item.mode) })) : [],
       restored: int(vm.restored, 0, 99, 0), shortcutDeleted: vm.shortcutDeleted === true,
+      ...itsVmSetupFields(vm),
     });
   }
   const form = input.form && typeof input.form === 'object' && !Array.isArray(input.form) ? {
@@ -891,6 +968,13 @@ const ITS_PROVE_GROUPS = ['Service Desk (Tier 1)', 'Desktop Support (Tier 2)', '
 function itsProveElapsed(value) {
   const elapsed = Number(value);
   return Number.isFinite(elapsed) && elapsed >= 0 ? Math.min(Math.round(elapsed), 7 * 24 * 3600) : 0;
+}
+
+// A Follow-up date and time exactly as Date.toISOString writes it (the only
+// form the page sends), or '' for anything else.
+function itsProveFollowUp(value) {
+  const ms = typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value) ? Date.parse(value) : NaN;
+  return Number.isNaN(ms) ? '' : new Date(ms).toISOString();
 }
 
 // The recorded actions and the laptop's end state, cleaned the same way for a
@@ -996,7 +1080,8 @@ function itsCleanProveWork(input, moduleKey, labKey) {
     if (input[field].length > max) return tooLarge;
   }
   if (!filled(input.diagnosis, 300) || !['Resolve', 'Escalate'].includes(input.decision)) return invalid;
-  if (!Array.isArray(input.steps) || !Array.isArray(input.stepTexts) || input.steps.length > 20 || input.steps.length !== input.stepTexts.length) return invalid;
+  // 30: a path pool can offer more than 20 steps (Module 5 has 21, 2026-12-28).
+  if (!Array.isArray(input.steps) || !Array.isArray(input.stepTexts) || input.steps.length > 30 || input.steps.length !== input.stepTexts.length) return invalid;
   if (!input.steps.every((id) => /^[a-z0-9_-]{1,16}$/i.test(String(id))) || !input.stepTexts.every((text) => isText(text, 300))) return invalid;
   if (typeof input.resolutionNote !== 'string' || !input.resolutionNote.trim() || typeof input.userReply !== 'string' || !input.userReply.trim()) return invalid;
   if (!Array.isArray(input.workNotes) || !input.workNotes.every((note) => typeof note === 'string')) return invalid;
@@ -1017,6 +1102,8 @@ function itsCleanProveWork(input, moduleKey, labKey) {
         : { category: fields.category, type: fields.type, priority: fields.priority },
     ...Object.fromEntries(Object.keys(extra).map((field) => [field, input[field]])),
     ...(matrix ? { elapsedSeconds: itsProveElapsed(input.elapsedSeconds) } : {}),
+    // Module 3 (2026-12-28): the optional Follow-up, only when the page sends one.
+    ...(typeof input.followUp === 'string' ? { followUp: itsProveFollowUp(input.followUp) } : {}),
     diagnosis: input.diagnosis, steps: input.steps.slice(), stepTexts: input.stepTexts.slice(), decision: input.decision,
     resolutionNote: input.resolutionNote, userReply: input.userReply, workNotes: input.workNotes.slice(),
     // Since 2026-11-20: the one Work notes box is resolutionNote, and the
@@ -1071,6 +1158,14 @@ function itsCleanProveQueueWork(input, rubric, moduleKey, labKey) {
       number: ticket.number, impact: ticket.impact, urgency: ticket.urgency, priority: ITS_PROVE_MATRIX[ticket.impact][ticket.urgency],
       ticketClass: ticket.ticketClass, parentId, position: order.indexOf(id) + 1, reason: ticket.reason,
     };
+    // Module 2 (rubric ticketFields: { field: limit }, 2026-12-28): the
+    // Configuration item and the asset finding, each optional.
+    for (const [field, max] of Object.entries(rubric.ticketFields || {})) {
+      const value = ticket[field] ?? '';
+      if (typeof value !== 'string') return invalid;
+      if (value.length > max) long = true;
+      clean[id][field] = value;
+    }
   }
   // Two tickets each other's parent: not a link the simulator can make.
   if (ids.some((id) => clean[id].parentId && clean[clean[id].parentId].parentId === id)) return invalid;
@@ -1347,7 +1442,9 @@ function itsProvePrefillWork(row) {
     const tickets = {};
     Object.entries(work.tickets).forEach(([id, ticket]) => {
       if (!ticket || typeof ticket !== 'object') return;
-      tickets[id] = { impact: text(ticket.impact), urgency: text(ticket.urgency), ticketClass: text(ticket.ticketClass), parentId: text(ticket.parentId), reason: text(ticket.reason) };
+      tickets[id] = { impact: text(ticket.impact), urgency: text(ticket.urgency), ticketClass: text(ticket.ticketClass), parentId: text(ticket.parentId), reason: text(ticket.reason),
+        // Module 2's version 2 fields, only on work that has them.
+        ...('ci' in ticket ? { ci: text(ticket.ci) } : {}), ...('finding' in ticket ? { finding: text(ticket.finding) } : {}) };
     });
     const rewrite = work.rewrite && typeof work.rewrite === 'object' ? work.rewrite : {};
     const interrupt = work.interrupt && typeof work.interrupt === 'object' ? work.interrupt : {};
@@ -1367,6 +1464,7 @@ function itsProvePrefillWork(row) {
     diagnosis: text(work.diagnosis), steps: Array.isArray(work.steps) ? work.steps.map(text) : [], decision: text(work.decision),
     resolutionNote: text(work.resolutionNote), userReply: text(work.userReply),
     ...('keyFinding' in work ? { keyFinding: text(work.keyFinding) } : {}), ...('kbDraft' in work ? { kbDraft: text(work.kbDraft) } : {}),
+    ...('followUp' in work ? { followUp: itsProveFollowUp(work.followUp) } : {}),
     workNotes: Array.isArray(work.workNotes) ? work.workNotes.map(text) : [],
     machine: itsProveCleanMachine(work.machine),
     assignedTo: itsProveShort(work.assignedTo, 40), ticketState: itsProveShort(work.ticketState, 40), resolutionCode: itsProveShort(work.resolutionCode, 80),
@@ -1506,9 +1604,12 @@ async function itsProveReceiveMessage(event, { moduleKey, labKey, onChange, onSa
       result: { source: ITS_PROVE_SUBMIT, ...work },
     });
     if (!saved) {
+      // The database's words when labs are left (app.js): the simulator shows them.
+      const refusal = labAttemptRefusals.get(`${user.userId}:${labKey}`);
+      labAttemptRefusals.delete(`${user.userId}:${labKey}`);
       // Refused or lost: the server's own answer says whether a row landed.
       const after = await itsProveRefreshAttempt(user, moduleKey, labKey);
-      answer({ status: after || status, reason: 'save-failed' });
+      answer({ status: after || status, reason: 'save-failed', ...(refusal ? { refusal } : {}) });
       if (after && after !== status && onChange) onChange();
       return;
     }
@@ -1601,8 +1702,16 @@ function itsProveReviewPanel(row) {
 const ITS_PROVE_MATRIX_WRITING = [['keyFinding', 'Key finding'], ['resolutionNote', 'Handoff note'], ['userReply', 'Customer update'], ['kbDraft', 'KB draft']];
 function itsProvePrinterLines(work) {
   const queues = work.machine && work.machine.printQueues && typeof work.machine.printQueues === 'object' ? work.machine.printQueues : {};
-  return Object.entries(queues).filter(([, queue]) => queue && typeof queue === 'object')
+  const lines = Object.entries(queues).filter(([, queue]) => queue && typeof queue === 'object')
     .map(([name, queue]) => `${name}: port ${queue.port || '(none)'}, driver ${queue.driver || '(none)'}, paper ${queue.media || '(none)'}, ${Number(queue.queued) || 0} queued, ${Number(queue.printed) || 0} printed (${Number(queue.testPages) || 0} test pages)`);
+  // Module 4 (2026-12-28): the label printer itself at submit. Older work has
+  // none, so it shows no line.
+  const printer = work.machine && work.machine.labelPrinter;
+  if (printer && typeof printer === 'object') {
+    const yes = (value) => (value === true ? 'yes' : 'no');
+    lines.push(`The printer itself: power ${printer.power === 'Off' ? 'off' : 'on'}; head wiped: ${yes(printer.wiped)}; wiped while on or warm: ${yes(printer.wipedHot)}; debris left: ${yes(printer.debris)}; clean full-size label printed: ${yes(printer.cleanLabel)}`);
+  }
+  return lines;
 }
 // Module 5 (machine.startup, machine.installed): the laptop's Windows state
 // at submit: each startup app's status, the installed apps, the restarts and
@@ -1625,6 +1734,14 @@ function itsProveWindowsLines(work) {
   const restarts = Number(machine.restarts) || 0;
   lines.push(`Restarted: ${restarts ? `yes (${restarts} time${restarts === 1 ? '' : 's'})` : 'no'}`);
   if (typeof machine.bootSeconds === 'number' && Number.isFinite(machine.bootSeconds)) lines.push(`Last boot time (Event ID 100): ${Number(machine.bootSeconds)} s`);
+  // Module 5: services, scheduled tasks and the clock at submit.
+  const map = (value) => (value && typeof value === 'object' && !Array.isArray(value) ? Object.entries(value) : null);
+  const services = map(machine.serviceState);
+  if (services) lines.push(`Services: ${services.map(([name, item]) => `${name} (${(item && item.status) || '?'}, ${(item && item.startup) || '?'})`).join(', ') || '(none)'}`);
+  const tasks = map(machine.taskState);
+  if (tasks) lines.push(`Scheduled tasks: ${tasks.map(([name, state]) => `${name} (${state})`).join(', ') || '(none)'}`);
+  const offset = machine.clockState && machine.clockState.offsetMinutes;
+  if (Number.isFinite(offset)) lines.push(`Clock: ${offset ? `${Math.abs(offset)} minutes ${offset < 0 ? 'slow' : 'fast'}` : 'correct'}`);
   if (extensions) lines.push(`Browser extensions: ${extensions.join(', ') || '(none)'}`);
   const removedExtensions = names(machine.removedExtensions);
   if (removedExtensions) lines.push(`Extensions removed: ${removedExtensions.join(', ') || '(none)'}`);
@@ -1664,12 +1781,15 @@ function itsProveMatrixReviewPanel(row, work, { text, writing, fact, items, open
   const says = events.filter((entry) => entry.type === 'remote_say').map((entry) => `${entry.time ? `${entry.time} · ` : ''}${entry.text || ''}${entry.computer ? ` (during the session on ${entry.computer})` : ' (before the session)'}`);
   const { remoteAsks, sessions } = itsProveRemoteLines(events);
   const minutes = Number.isFinite(Number(work.elapsedSeconds)) ? Math.round(Number(work.elapsedSeconds) / 60) : null;
+  // Module 3: the Follow-up as the ticket's shift clock shows it (UTC). Older
+  // work has none, so it shows no row.
+  const followUp = 'followUp' in work ? fact('Follow-up', work.followUp && !Number.isNaN(Date.parse(work.followUp)) ? new Date(work.followUp).toLocaleString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'Not set') : '';
   return `<div class="mb-3 rounded-lg border border-[#1F4E79]/20 bg-[var(--mn-mist)] p-4" data-its-prove-panel="${esc(row.id)}" data-its-prove-shape="matrix">
     <h3 class="text-sm font-semibold text-[var(--mn-mission-blue)]">Student Analyst Response · ${text(work.ticketNumber || work.ticketId)}</h3>
     ${headings.map(([field, label]) => writing(text(label), work[field])).join('\n    ')}
     ${notes.length ? `<h4 class="mt-3 text-xs font-semibold uppercase tracking-wide text-gray-600">Earlier work notes</h4>${notes.map((note) => `<p class="mt-1 text-sm text-gray-900 whitespace-pre-wrap leading-relaxed">${text(note)}</p>`).join('')}` : ''}
     <h3 class="mt-4 text-sm font-semibold text-[var(--mn-mission-blue)]">Student’s choices</h3>
-    <dl class="mt-1 grid gap-2 sm:grid-cols-3">${fact('Class', fields.ticketClass)}${fact('Category', fields.category)}${fact('Impact', levels[fields.impact] || fields.impact)}${fact('Urgency', levels[fields.urgency] || fields.urgency)}${fact('Priority', fields.priority)}${fact('Assignment group', fields.group)}${fact('Diagnosis', work.diagnosis)}${fact('Decision', work.decision)}${fact('Assigned to', work.assignedTo)}${fact('Ticket state', work.ticketState)}${fact('Time used', minutes == null ? '' : `${minutes} min`)}</dl>
+    <dl class="mt-1 grid gap-2 sm:grid-cols-3">${fact('Class', fields.ticketClass)}${fact('Category', fields.category)}${fact('Impact', levels[fields.impact] || fields.impact)}${fact('Urgency', levels[fields.urgency] || fields.urgency)}${fact('Priority', fields.priority)}${fact('Assignment group', fields.group)}${fact('Diagnosis', work.diagnosis)}${fact('Decision', work.decision)}${fact('Assigned to', work.assignedTo)}${fact('Ticket state', work.ticketState)}${fact('Time used', minutes == null ? '' : `${minutes} min`)}${followUp}</dl>
     <h4 class="mt-3 text-xs font-semibold uppercase tracking-wide text-gray-600">Steps the student says they took</h4>
     ${items(Array.isArray(work.stepTexts) ? work.stepTexts : [], 'None selected.')}
     <h3 class="mt-4 text-sm font-semibold text-[var(--mn-mission-blue)]">What the student did in the simulator</h3>
@@ -1694,7 +1814,8 @@ function itsProveMatrixReviewPanel(row, work, { text, writing, fact, items, open
     <div data-its-prove-windows>${items(windowsLines, 'Not recorded.')}</div>` : rubric.machineSummary === false ? '' : `<h4 class="mt-3 text-xs font-semibold uppercase tracking-wide text-gray-600">Print queues at submit</h4>
     ${items(itsProvePrinterLines(work), 'Not recorded.')}`}
     ${work.passwordTyped === true ? '<p class="mt-1 text-sm font-semibold text-amber-900" data-its-prove-password>The student typed a password into the shell. The command was refused and the password was not saved.</p>' : ''}
-    </div>` : `<h4 class="mt-3 text-xs font-semibold uppercase tracking-wide text-gray-600">Warm handoff</h4>
+    </div>` : `${questions.length ? `<h4 class="mt-3 text-xs font-semibold uppercase tracking-wide text-gray-600">Questions asked of the user</h4>
+    <div data-its-prove-questions>${items(questions, 'None asked.')}</div>` : ''}<h4 class="mt-3 text-xs font-semibold uppercase tracking-wide text-gray-600">Warm handoff</h4>
     ${calls.length ? `<p class="mt-1 text-sm text-gray-900" data-its-prove-warm>Exceeds: ${calls.map(text).join('; ')}. No score change.</p>` : '<p class="mt-1 text-sm text-gray-500" data-its-prove-warm>No warm handoff logged. No score change.</p>'}`}
     ${work.passwordWritten === true ? '<p class="mt-1 text-sm font-semibold text-amber-900" data-its-prove-password-written>The student wrote a password in a ticket field. It was refused and not saved.</p>' : ''}
     ${work.logTrimmed ? '<p class="mt-1 text-xs text-gray-500">The oldest recorded actions were left out to fit. All the student’s writing is above.</p>' : ''}
@@ -1717,13 +1838,18 @@ function itsProveQueueReviewPanel(row, work) {
   const listed = [...order, ...Object.keys(tickets).filter((id) => !order.includes(id))];
   const rewrite = work.rewrite && typeof work.rewrite === 'object' ? work.rewrite : {};
   const reasons = listed.filter((id) => String(tickets[id].reason || '').trim());
+  // Module 2's version 2 work has a Configuration item and a finding on each
+  // ticket; a version 1 attempt shows as before.
+  const assets = listed.some((id) => 'ci' in tickets[id]);
+  const findings = listed.filter((id) => String(tickets[id].finding || '').trim());
+  const opened = (Array.isArray(work.events) ? work.events : []).filter((entry) => entry && entry.type === 'evidence_opened').map((entry) => entry.label || entry.source);
   // The course page always saves positions that match the order. A row saved
   // another way may not, and the automatic order checks read the positions.
   const mismatch = listed.some((id) => tickets[id].position !== order.indexOf(id) + 1);
   const levels = { 1: '1 – High', 2: '2 – Medium', 3: '3 – Low' };
   const rows = listed.map((id) => {
     const ticket = tickets[id];
-    return `<tr class="border-t border-gray-200"><td class="py-1 pr-3 font-semibold">${text(ticket.position)}</td><td class="py-1 pr-3">${text(name(id))}</td><td class="py-1 pr-3">${text(ticket.ticketClass)}</td><td class="py-1 pr-3">${text(levels[ticket.impact] || ticket.impact)}</td><td class="py-1 pr-3">${text(levels[ticket.urgency] || ticket.urgency)}</td><td class="py-1 pr-3">${text(ticket.priority)}</td><td class="py-1 pr-3">${ticket.parentId ? text(name(ticket.parentId)) : '—'}</td></tr>`;
+    return `<tr class="border-t border-gray-200"><td class="py-1 pr-3 font-semibold">${text(ticket.position)}</td><td class="py-1 pr-3">${text(name(id))}</td><td class="py-1 pr-3">${text(ticket.ticketClass)}</td><td class="py-1 pr-3">${text(levels[ticket.impact] || ticket.impact)}</td><td class="py-1 pr-3">${text(levels[ticket.urgency] || ticket.urgency)}</td><td class="py-1 pr-3">${text(ticket.priority)}</td><td class="py-1 pr-3">${ticket.parentId ? text(name(ticket.parentId)) : '—'}</td>${assets ? `<td class="py-1 pr-3">${text(ticket.ci) || '—'}</td>` : ''}</tr>`;
   }).join('');
   const events = (Array.isArray(work.events) ? work.events : []).filter((entry) => entry && typeof entry.type === 'string');
   const moves = events.filter((entry) => entry.type === 'order_changed').length;
@@ -1735,12 +1861,16 @@ function itsProveQueueReviewPanel(row, work) {
     <h3 class="text-sm font-semibold text-[var(--mn-mission-blue)]">Student’s written work · rewrite of ${text(name(rewrite.ticketId))}</h3>
     ${writing('Rewritten short description', rewrite.shortDescription)}
     ${writing('Rewritten description', rewrite.description)}
-    <h3 class="mt-4 text-sm font-semibold text-[var(--mn-mission-blue)]">Student’s reasons</h3>
-    ${reasons.length ? reasons.map((id) => writing(`Reason on ${text(name(id))} (place ${text(tickets[id].position)})`, tickets[id].reason)).join('') : '<p class="mt-1 text-sm text-gray-500">No reasons written.</p>'}
+    <h3 class="mt-4 text-sm font-semibold text-[var(--mn-mission-blue)]">Student’s Reasons</h3>
+    ${reasons.length ? reasons.map((id) => writing(`Reason on ${text(name(id))} (place ${text(tickets[id].position)})`, tickets[id].reason)).join('') : '<p class="mt-1 text-sm text-gray-500">No reasons written.</p>'}${assets ? `
+    <h3 class="mt-4 text-sm font-semibold text-[var(--mn-mission-blue)]">Student’s Findings</h3>
+    ${findings.length ? findings.map((id) => writing(`Asset finding on ${text(name(id))}`, tickets[id].finding)).join('') : '<p class="mt-1 text-sm text-gray-500">No asset findings written.</p>'}` : ''}
     <h3 class="mt-4 text-sm font-semibold text-[var(--mn-mission-blue)]">Student’s queue, in their work order</h3>
-    <div class="mt-1 overflow-x-auto"><table class="w-full text-left text-sm text-gray-900"><thead><tr class="text-xs font-semibold text-gray-600"><th class="py-1 pr-3">Place</th><th class="py-1 pr-3">Ticket</th><th class="py-1 pr-3">Class</th><th class="py-1 pr-3">Impact</th><th class="py-1 pr-3">Urgency</th><th class="py-1 pr-3">Priority</th><th class="py-1 pr-3">Parent</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="mt-1 overflow-x-auto"><table class="w-full text-left text-sm text-gray-900"><thead><tr class="text-xs font-semibold text-gray-600"><th class="py-1 pr-3">Place</th><th class="py-1 pr-3">Ticket</th><th class="py-1 pr-3">Class</th><th class="py-1 pr-3">Impact</th><th class="py-1 pr-3">Urgency</th><th class="py-1 pr-3">Priority</th><th class="py-1 pr-3">Parent</th>${assets ? '<th class="py-1 pr-3">Configuration item</th>' : ''}</tr></thead><tbody>${rows}</tbody></table></div>
     <h3 class="mt-4 text-sm font-semibold text-[var(--mn-mission-blue)]">What the student did in the simulator</h3>
-    <dl class="mt-1 grid gap-2 sm:grid-cols-3"><div><dt class="text-xs font-semibold text-gray-600">Time used</dt><dd class="text-sm text-gray-900">${minutes == null ? '—' : `${text(minutes)} min`}</dd></div><div><dt class="text-xs font-semibold text-gray-600">Work order moves</dt><dd class="text-sm text-gray-900">${text(moves)}</dd></div><div><dt class="text-xs font-semibold text-gray-600">New ticket</dt><dd class="text-sm text-gray-900">${text(arrival)}</dd></div></dl>
+    <dl class="mt-1 grid gap-2 sm:grid-cols-3"><div><dt class="text-xs font-semibold text-gray-600">Time used</dt><dd class="text-sm text-gray-900">${minutes == null ? '—' : `${text(minutes)} min`}</dd></div><div><dt class="text-xs font-semibold text-gray-600">Work order moves</dt><dd class="text-sm text-gray-900">${text(moves)}</dd></div><div><dt class="text-xs font-semibold text-gray-600">New ticket</dt><dd class="text-sm text-gray-900">${text(arrival)}</dd></div></dl>${assets ? `
+    <h4 class="mt-3 text-xs font-semibold uppercase tracking-wide text-gray-600">Evidence opened</h4>
+    ${opened.length ? `<ul class="mt-1 list-disc pl-5 text-sm text-gray-900">${opened.map((label) => `<li>${text(label)}</li>`).join('')}</ul>` : '<p class="mt-1 text-sm text-gray-500">None recorded.</p>'}` : ''}
     ${work.passwordWritten === true ? '<p class="mt-1 text-sm font-semibold text-amber-900" data-its-prove-password-written>The student wrote a password in a ticket field. It was refused and not saved.</p>' : ''}
     ${work.logTrimmed ? '<p class="mt-1 text-xs text-gray-500">The oldest recorded actions were left out to fit. All the student’s writing is above.</p>' : ''}
     ${itsProveDecisionsHtml(row)}
@@ -2364,7 +2494,7 @@ function itsLabSubmitting(user, labKey) {
   return !!user && itsLabSubmissionsInFlight.has(`${user.userId}|${labKey}`);
 }
 
-/* The status line for one lab. label: "Lab 2.5", or "Lab" on a one-lab page.
+/* The status line for one lab. label: "Lab 2.9", or "Lab" on a one-lab page.
  * prefix: the module's status classes (its01, its02, itss). ready: every
  * file the lab needs is added. pendingText: the prompt before anything is
  * submitted. */
@@ -2627,7 +2757,7 @@ function itsReadingNumberOf(block) {
 // Students see each reading as "Lesson N.M": its place among the module's
 // lessons. The saved keys and the data's "Reading N" headings don't change.
 // Module 1 has no entry: Start Here is not a numbered lesson, so Reading N is Lesson 1.N.
-const ITS_LESSON_ORDER = { 4: { 1: 1, '1b': 2, 2: 3, '2b': 4, 3: 5 } };
+const ITS_LESSON_ORDER = { 4: { 1: 1, '1b': 2, 2: 3, '2b': 4, 3: 5, 4: 6, 5: 7, 6: 8, 7: 9, 8: 10, 9: 11, 10: 12 } };
 function itsLessonNumber(moduleNumber, reading) {
   return `${moduleNumber}.${(ITS_LESSON_ORDER[moduleNumber] || {})[reading] || reading}`;
 }

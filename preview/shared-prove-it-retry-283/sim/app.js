@@ -59,6 +59,13 @@ const LAB_BRAND = 'Mission Next Technical Academy Labs';
 function currentRoute() {
   return (location.hash || DEFAULT_ROUTE).replace(/^#\//, '');   // e.g. "defender/home"
 }
+// A Help Desk student's lab tab: every launch from the Help Desk course has
+// ?coach=hd-..., ?practice= or ?prove= in the address, and a SOC launch never
+// does. Such a tab shows only the Help Desk areas (render, search, styles.css
+// body.hd-only). A tab opened with no launch parameters keeps the full simulator.
+function helpDeskOnly() {
+  return /[?&](practice|prove)=|[?&]coach=hd-/.test(String(location.search || ''));
+}
 function workloadOf(route) {
   const id = route.split('/')[0];
   return PORTALS.find(p => p.id === id) ? id : 'defender';
@@ -77,7 +84,11 @@ function render() {
   const wl    = workloadOf(route);
   const portal = PORTALS.find(p => p.id === wl);
 
-  document.body.className = 'wl-' + wl + ' route-' + route.replace(/[^a-z0-9]+/gi, '-').toLowerCase();
+  // A Help Desk tab never shows another course's area, even from a typed address.
+  const hdOnly = helpDeskOnly();
+  if (hdOnly && wl !== 'helpdesk') { location.replace('#/helpdesk/dashboard'); return; }
+  document.body.className = 'wl-' + wl + ' route-' + route.replace(/[^a-z0-9]+/gi, '-').toLowerCase() + (hdOnly ? ' hd-only' : '');
+  if (hdOnly) document.getElementById('global-search').placeholder = 'Search Help Desk pages and tools...';
   // Keep the publisher prominent and present every workload with neutral,
   // transferable security-operations terminology.
   document.getElementById('portal-name').textContent = LAB_BRAND;
@@ -2284,7 +2295,8 @@ function buildSearchIndex() {
       haystack: (p.name + ' home ' + p.id).toLowerCase(),
     });
   }
-  return idx;
+  // A Help Desk tab searches only its own pages.
+  return helpDeskOnly() ? idx.filter(item => item.workload === 'helpdesk') : idx;
 }
 let SEARCH_INDEX = null;
 let searchActiveIndex = -1;
@@ -2326,7 +2338,8 @@ function renderSearchDropdown(query) {
   searchMatches = scored.map(s => s.item);
   searchActiveIndex = searchMatches.length ? 0 : -1;
   if (!searchMatches.length) {
-    dd.innerHTML = `<div class="search-dropdown-empty">No matches for "${escHtml(query)}". Try a workload (Sentinel, Purview) or page name (alerts, hunting, DLP).</div>`;
+    const hint = helpDeskOnly() ? 'Try a page name (tickets, directory, printers).' : 'Try a workload (Sentinel, Purview) or page name (alerts, hunting, DLP).';
+    dd.innerHTML = `<div class="search-dropdown-empty">No matches for "${escHtml(query)}". ${hint}</div>`;
     dd.hidden = false;
     return;
   }

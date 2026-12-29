@@ -211,7 +211,7 @@ const ITS09_LESSONS = [
           ['11-B’s related reports, nobody clicked', '3 (one person each)', '1', 'P3'],
           ['11-C, a scammer on the PC', '2 (a finance workstation)', '1 (happening now)', 'P2'],
           ['11-D, outside email bouncing', '1 (the whole company)', '1', 'P1'],
-          ['11-E, the VPN down for remote staff', '1 (about 140 people)', '1', 'P1'],
+          ['The VPN down for all remote staff', '1 (about 140 people)', '1', 'P1'],
         ],
       } },
       {
@@ -747,7 +747,7 @@ const ITS09_CHECKS = {
 /* ------------------------------------------------------------- Objective */
 
 // The page objective, shown in the header card.
-const ITS09_OBJECTIVE = 'By the end of this module you can recognize and report a phishing email, a social-engineering attempt or a business email compromise without opening or deleting anything. You can read the signs that an account is no longer only the owner’s. You can run the first five minutes of a security incident: stop, keep the evidence, contain only as KB-0050 says, hand off warmly to Security Operations (SOC) and tell the user. You can run the Service Desk side of a major incident: a parent and its children, Propose major incident, an update every 30 minutes, resolve the parent and raise a problem. Competencies: 8 Security hygiene and escalation (proved) · 3 Ticketing (proved) · 7 Communication (proved) · 9 Triage and escalation (proved) · 1 AD basics (practiced) · 4 Identity and sign-in logs (practiced).';
+const ITS09_OBJECTIVE = 'By the end of this module you can recognize and report a phishing email, a social-engineering attempt, or a business email compromise without opening or deleting anything, and read the signs that an account is no longer only the owner’s. You can run the first five minutes of a security incident: stop, keep the evidence, contain only as KB-0050 says, do a warm handoff to the Security team, and tell the user. You can run the Service Desk side of a major incident: link the children to a parent, use Propose major incident, post an update every 30 minutes, resolve the parent, and raise a problem.';
 
 /* ----------------------------------------------------------- Page state */
 
@@ -813,7 +813,7 @@ function its09Lab1() {
   const button = itsWalkthroughButton(user, [ITS09_LAB1_KEY]);
   return `<section class="its01-section its01-lab-section" id="its09-lab-11-1" aria-labelledby="its09-lab-11-1-title">
     <div class="its01-section-heading"><span>1</span><div><p class="its01-kicker">Practice It · coached</p><h2 id="its09-lab-11-1-title">${esc(itsLabTitle(ITS09_LAB1_KEY))}</h2></div></div>
-    <p class="its01-instruction">In the IT Service Desk simulator you work three tickets from start to handoff. Part A is INC0010538: Grace Kim reports a phishing email that went to ten people, and nobody clicked. You read its headers and Authentication-Results, preview the link without opening it, press Report phishing, scope it with the message trace, check one recipient’s sign-in log and mailbox audit, read the alert reporting raised (SEC-405), and hand off to Security Operations (SOC) with KB-0050’s fields. Part B is INC0010539: a salesperson’s company phone was stolen. You lock it in Intune, leave Wipe to Security Operations under KB-0099, read the sign-in log since the theft, and hand off. Part C is INC0010546: a floor 4 major-incident drill. You propose a major incident, call the Service Desk lead, link the matching tickets to the parent, post 30-minute updates, resolve the parent and raise a problem. In a security incident Tier 1 changes no account. A coach guides you through each step.</p>
+    <p class="its01-instruction">In the IT Service Desk simulator you work three tickets from start to handoff. Part A is INC0010538: Grace Kim reports a phishing email that went to ten people, and nobody clicked. You read its headers and Authentication-Results, preview the link without opening it, press Report phishing, scope it with the message trace, check one recipient’s sign-in log and mailbox audit, read the alert reporting raised (SEC-405), and hand off to Security Operations (SOC) with KB-0050’s fields. Part B is INC0010539: a salesperson’s company phone was stolen. You lock it in Intune, leave Wipe to Security Operations under KB-0099, read the sign-in log since the theft, and hand off. Part C is INC0010546: a floor 4 major-incident drill. You propose a major incident, call the Service Desk lead, link the matching tickets to the parent, post 30-minute updates, resolve the parent, and raise a problem. In a security incident Tier 1 changes no account. A coach guides you through each step.</p>
     <p class="its01-instruction">The coach names the goal of each typed step; open Show me the command if you need it. Practice: not graded. Feedback only, no score.</p>
     <a class="itsw-evidence-button" data-its09-console-launch href="${esc(itsCoachLaunchHref(ITS09_COACH_ID, user))}" target="_blank" rel="opener">
       <i class="${button.icon}" aria-hidden="true"></i> ${{ redo: 'Redo the walkthrough', review: 'Review the walkthrough', start: ITS09_LAB1_START }[button.mode]}
@@ -824,10 +824,10 @@ function its09Lab1() {
   </section>`;
 }
 
-// Lab 11.9, the module's five unguided tickets, not graded: the simulator
+// Lab 11.9, the module's four unguided tickets, not graded: the simulator
 // opens just these tickets in their own saved shift (?practice=its-09,
 // ui/helpdesk.js), with feedback but no score. Opened with an opener, so once
-// all five are done the simulator can report it (its09ReceivePracticeCompletion).
+// all four are done the simulator can report it (its09ReceivePracticeCompletion).
 function its09PracticeTicketsHref(user) {
   const student = typeof LabRuntime !== 'undefined' ? LabRuntime.anonymousStudentId(user) : '';
   return `${SIM_ORIGIN}?practice=its-09&student=${encodeURIComponent(student)}#/helpdesk/tickets`;
@@ -836,12 +836,12 @@ function its09PracticeTickets() {
   const user = its09Learn.user;
   return `<section class="its01-section its01-lab-section" id="its09-lab-11-2" aria-labelledby="its09-lab-11-2-title">
     <div class="its01-section-heading"><span>2</span><div><p class="its01-kicker">Practice It · on your own</p><h2 id="its09-lab-11-2-title">${esc(itsLabTitle(ITS09_PRACTICE_KEY))}</h2></div></div>
-    <p class="its01-instruction">Five tickets on your own in the IT Service Desk simulator, in one queue: 11-A, a USB drive found in the parking lot; 11-B, someone clicked a payroll phish and typed her password; 11-C, a tech-support scam with someone on a PC; 11-D, outside email bouncing company-wide (with its linked tickets); 11-E, the VPN failing for remote staff (with its linked tickets). Work each to its handoff, with “Check my work” feedback and no score.</p>
-    <p class="its01-instruction">Practice: not graded. Your answers aren’t sent. Finish all five tickets: work each one to its handoff and give it your work note. Check my work shows what is still missing. The simulator then tells this page, and your account records that you completed Lab 11.9.</p>
+    <p class="its01-instruction">Four tickets on your own in the IT Service Desk simulator, in one queue: 11-A, a USB drive found in the parking lot; 11-B, someone clicked a payroll phish and typed her password; 11-C, a tech-support scam with someone on a PC; 11-D, outside email bouncing company-wide (with its linked tickets). Work each to its handoff, with “Check my work” feedback and no score.</p>
+    <p class="its01-instruction">Practice: not graded. Your answers aren’t sent. Finish all four tickets: work each one to its handoff and give it your work note. Check my work shows what is still missing. The simulator then tells this page, and your account records that you completed Lab 11.9.</p>
     <a class="itsw-evidence-button" data-its09-practice-launch href="${esc(its09PracticeTicketsHref(user))}" target="_blank" rel="opener">
       <i class="ri-play-list-line" aria-hidden="true"></i> Open the practice tickets
     </a>
-    ${itsLabStatusHtml(user, ITS09_PRACTICE_KEY, { label: 'Lab 11.9', prefix: 'its01', pendingText: 'Finish all five tickets: work each to its handoff and give it your work note.' })}
+    ${itsLabStatusHtml(user, ITS09_PRACTICE_KEY, { label: 'Lab 11.9', prefix: 'its01', pendingText: 'Finish all four tickets: work each to its handoff and give it your work note.' })}
   </section>`;
 }
 
@@ -861,18 +861,18 @@ function its09ProveChanged() {
  * the practice tickets Lab 11.9 (their keys never change). */
 const ITS09_STEPS = [
   { num: '11.1', section: 'learn', icon: 'ri-shield-user-line', reading: 1, target: 'its09-reading-1', short: 'Tier 1 Is a Control', title: 'Tier 1 Is a Security Control' },
-  { num: '11.2', section: 'learn', icon: 'ri-mail-warning-line', reading: 2, target: 'its09-reading-2', short: 'Phishing and BEC', title: 'Social Engineering, Phishing and Business Email Compromise' },
-  { num: '11.3', section: 'learn', icon: 'ri-key-2-line', reading: 3, target: 'its09-reading-3', short: 'Credentials and MFA', title: 'Credentials, Least Privilege, MFA, and When an Account Isn’t Theirs Any More' },
+  { num: '11.2', section: 'learn', icon: 'ri-mail-warning-line', reading: 2, target: 'its09-reading-2', short: 'Phishing and BEC', title: 'Social Engineering, Phishing, and Business Email Compromise' },
+  { num: '11.3', section: 'learn', icon: 'ri-key-2-line', reading: 3, target: 'its09-reading-3', short: 'Credentials and MFA', title: 'Credentials, Least Privilege, MFA, and When an Account Isn’t Theirs Anymore' },
   { num: '11.4', section: 'learn', icon: 'ri-alarm-warning-line', reading: 4, target: 'its09-reading-4', short: 'First Five Minutes', title: 'Escalation: The First Five Minutes of a Security Incident' },
   { num: '11.5', section: 'learn', icon: 'ri-flashlight-line', reading: 5, target: 'its09-reading-5', short: 'Major Incidents', title: 'Major Incidents: The Tier 1 Job' },
-  { num: '11.6', section: 'learn', icon: 'ri-question-line', check: 'security', target: 'its09-check-security', short: 'Security Check', title: 'Knowledge Check: Security' },
-  { num: '11.7', section: 'learn', icon: 'ri-question-line', check: 'escalation', target: 'its09-check-escalation', short: 'Escalation Check', title: 'Knowledge Check: Escalation' },
+  { num: '11.6', section: 'learn', icon: 'ri-question-line', check: 'security', target: 'its09-check-security', short: 'Knowledge Check', title: 'Knowledge Check: Security' },
+  { num: '11.7', section: 'learn', icon: 'ri-question-line', check: 'escalation', target: 'its09-check-escalation', short: 'Knowledge Check', title: 'Knowledge Check: Escalation' },
   { num: '11.8', section: 'practice', icon: 'ri-tools-line', labKey: ITS09_LAB1_KEY, target: 'its09-lab-11-1', short: 'Guided Lab', title: 'Guided Lab' },
   { num: '11.9', section: 'practice', icon: 'ri-tools-line', labKey: ITS09_PRACTICE_KEY, target: 'its09-lab-11-2', short: 'Practice Tickets', title: 'Practice Tickets' },
-  { num: '11.10', section: 'prove', icon: 'ri-award-line', labKey: ITS09_PROVE_KEY, target: 'its09-prove-it', short: 'Independent Ticket', title: 'Assessment Lab' },
+  { num: '11.10', section: 'prove', icon: 'ri-award-line', labKey: ITS09_PROVE_KEY, target: 'its09-prove-it', short: 'Assessment Lab', title: 'Assessment Lab' },
 ];
 // The Prove It card's sentences before this page moved to the engine, word for word.
-const ITS09_PROVE_SUMMARY = 'Work one new security ticket on your own in the IT Service Desk simulator: no coach, no hints and no feedback before you submit. Set the ticket fields, talk to the user, do what is Tier 1’s to do, and write a key finding, a work note and a reply. Your work in the simulator, including anything you type, is part of your evidence. Plan on about 20 minutes. Your instructor reviews your work.';
+const ITS09_PROVE_SUMMARY = 'Work one new security ticket on your own in the IT Service Desk simulator: no coach, no hints, and no feedback before you submit. Set the ticket fields, talk to the user, do what is Tier 1’s to do, and write a key finding, a work note, and a reply. Your work in the simulator, including anything you type, is part of your evidence. Plan on about 20 minutes. Your instructor reviews your work.';
 
 // Module Home and the screens are the engine's; below Home, Module 11's labs.
 function viewItsModuleElevenPage(user, program) {
@@ -954,12 +954,12 @@ async function its09ReceiveCoachCompletion(event) {
   if (section) section.scrollIntoView({ block: 'start' });
 }
 
-// Lab 11.9's completion: the simulator's practice set says its five parent
+// Lab 11.9's completion: the simulator's practice set says its four parent
 // tickets are done (ui/helpdesk.js hdPracticeReport; the set's `complete` and
 // `done` rules in ui/helpdesk-data.js). Saved once, as a lab attempt with no
 // score and no answers: completion, its time and the ticket ids. Every
 // message gets an answer, so the simulator can say whether it was saved.
-const ITS09_PRACTICE_TICKETS = ['SEC-2227', 'SEC-2228', 'SEC-2231', 'HD-2239', 'HD-2245'];
+const ITS09_PRACTICE_TICKETS = ['SEC-2227', 'SEC-2228', 'SEC-2231', 'HD-2239'];
 const ITS09_PRACTICE_LOCK_MS = 15000;
 function its09StorageGet(key) { try { return localStorage.getItem(key); } catch (_) { return null; } }
 function its09StorageSet(key, value) { try { localStorage.setItem(key, value); } catch (_) { /* storage blocked: no lock */ } }

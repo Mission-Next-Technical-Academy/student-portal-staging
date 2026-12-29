@@ -12,15 +12,16 @@
   // show as ungraded context.
   const TICKETS_BY_LAB = {
     'lab-its-01-ticket-triage': ['HD-2150'],
-    // Module 4 (key its-02), from 2026-11-23: Lab 4.11 is HD-2134 and Lab 4.10
-    // ends with HD-2173. Lab 4.12 is a practice-set completion now; its
-    // walkthrough attempts from before then hold HD-2112 (see the
-    // registrations at the end of this file).
-    'lab-its-02-device-manager': ['HD-2134'],
+    // Module 4 (key its-02), from 2026-11-23: Lab 4.20 is HD-2134 (and, since
+    // 2026-12-28, HD-2300, Part B) and Lab 4.19 ends with HD-2173. Lab 4.21 is a
+    // practice-set completion now; its walkthrough attempts from before then
+    // hold HD-2112 (see the registrations at the end of this file).
+    'lab-its-02-device-manager': ['HD-2134', 'HD-2300'],
     'lab-its-02-print-spooler': ['HD-2112'],
     'lab-its-02-vm-snapshot-server': ['HD-2173'],
-    // Module 5 (key its-03), from 2026-11-24: Lab 5.5 is HD-2180.
-    'lab-its-03-blank-desktop': ['HD-2180'],
+    // Module 5 (key its-03), from 2026-11-24: Lab 5.14 is HD-2180 and, since
+    // 2026-12-27, HD-2256 (Part B).
+    'lab-its-03-blank-desktop': ['HD-2180', 'HD-2256'],
     // Module 9 (key its-04), from 2026-11-26: Lab 9.8 is HD-2212 (Part A),
     // HD-2213 (Part B) and SR-2222, the request RITM0010164 (Part C).
     'lab-its-04-connectivity': ['HD-2212', 'HD-2213', 'SR-2222'],
@@ -45,7 +46,7 @@
   };
   // Lab 1.5 used HD-2101 until 2026-11-09: an attempt saved before then holds
   // HD-2101 and no HD-2150, and keeps the sheet it was worked against.
-  // Lab 4.11 walked HD-2106 until 2026-11-23, and Module 5's lab walked HD-2109
+  // Lab 4.20 walked HD-2106 until 2026-11-23, and Module 5's lab walked HD-2109
   // and Module 6's lab HD-2119 until 2026-11-24, the same way. Module 7's lab
   // walked HD-2108 and HD-2117 until 2026-11-25, Module 8's lab SR-2107
   // and HD-2118 until 2026-11-26, and Module 9's lab HD-2104 and HD-2105 until
@@ -54,40 +55,40 @@
   const EARLIER_TICKETS_BY_LAB = { 'lab-its-01-ticket-triage': ['HD-2101'], 'lab-its-02-device-manager': ['HD-2106'], 'lab-its-03-blank-desktop': ['HD-2109'], 'lab-its-07-app-cert': ['HD-2119'], 'lab-its-05-server-ad': ['HD-2108', 'HD-2117'], 'lab-its-06-identity-access': ['SR-2107', 'HD-2118'], 'lab-its-04-connectivity': ['HD-2104', 'HD-2105'], 'lab-its-08-unfamiliar-problems': ['HD-2110', 'HD-2111'], 'lab-its-09-security-incidents': ['SEC-2114', 'SEC-2115'] };
   const TITLES = {
     // Retired 2026-11-10; kept so its past attempts still open.
-    'lab-its-01-lms-validation': 'Module 01 · LMS & Environment Validation',
-    'lab-its-01-ticket-triage': 'Module 01 · Guided Ticket Triage',
-    'lab-its-01-practice-tickets': 'Module 01 · Lab 1.6 · Practice tickets',
-    'lab-its-02-vm-build': 'Module 04 · Lab 4.9 · Guided Lab: build a Windows client VM (checked, not graded)',
-    'lab-its-02-vm-snapshot-server': 'Module 04 · Lab 4.10 · Guided Lab: snapshot, server and a virtual desktop (checked, not graded)',
-    'lab-its-02-device-manager': 'Module 04 · Lab 4.11 · Guided Lab: printers and peripherals',
-    'lab-its-02-print-spooler': 'Module 04 · Lab 4.12 · Practice tickets (not graded)',
-    'lab-its-03-blank-desktop': 'Module 05 · Lab 5.5 · Guided Lab: the slow-computer sequence and system repair',
-    'lab-its-03-practice-tickets': 'Module 05 · Lab 5.6 · Practice tickets (not graded)',
-    'lab-its-03-prove-it': 'Module 05 · Prove It: Independent Ticket',
-    'lab-its-04-connectivity': 'Module 09 · Lab 9.8 · Guided Lab: the connectivity checklist',
-    'lab-its-04-practice-tickets': 'Module 09 · Lab 9.9 · Practice tickets (not graded)',
-    'lab-its-04-prove-it': 'Module 09 · Prove It: Independent Ticket',
-    'lab-its-05-server-ad': 'Module 07 · Lab 7.8 · Guided Lab: the morning server check',
-    'lab-its-05-practice-tickets': 'Module 07 · Lab 7.9 · Practice tickets (not graded)',
-    'lab-its-05-prove-it': 'Module 07 · Prove It: Independent Ticket',
-    'lab-its-06-identity-access': 'Module 08 · Lab 8.7 · Guided Lab: an identity morning',
-    'lab-its-06-practice-tickets': 'Module 08 · Lab 8.8 · Practice tickets (not graded)',
-    'lab-its-06-prove-it': 'Module 08 · Prove It: Independent Ticket',
-    'lab-its-07-app-cert': 'Module 06 · Lab 6.5 · Guided Lab: Endpoint Check',
-    'lab-its-07-practice-tickets': 'Module 06 · Lab 6.6 · Practice tickets (not graded)',
-    'lab-its-07-prove-it': 'Module 06 · Prove It: Independent Ticket',
+    'lab-its-01-lms-validation': 'Module 1 · LMS & Environment Validation',
+    'lab-its-01-ticket-triage': 'Module 1 · Guided Ticket Triage',
+    'lab-its-01-practice-tickets': 'Module 1 · Lab 1.9 · Practice tickets',
+    'lab-its-02-vm-build': 'Module 4 · Lab 4.18 · Guided Lab: build a Windows client VM (checked, not graded)',
+    'lab-its-02-vm-snapshot-server': 'Module 4 · Lab 4.19 · Guided Lab: snapshot, server and a virtual desktop (checked, not graded)',
+    'lab-its-02-device-manager': 'Module 4 · Lab 4.20 · Guided Lab: printers and peripherals',
+    'lab-its-02-print-spooler': 'Module 4 · Lab 4.21 · Practice tickets (not graded)',
+    'lab-its-03-blank-desktop': 'Module 5 · Lab 5.14 · Guided Lab: the slow-computer sequence and system repair',
+    'lab-its-03-practice-tickets': 'Module 5 · Lab 5.15 · Practice tickets (not graded)',
+    'lab-its-03-prove-it': 'Module 5 · Prove It: Independent Ticket',
+    'lab-its-04-connectivity': 'Module 9 · Lab 9.8 · Guided Lab: the connectivity checklist',
+    'lab-its-04-practice-tickets': 'Module 9 · Lab 9.9 · Practice tickets (not graded)',
+    'lab-its-04-prove-it': 'Module 9 · Prove It: Independent Ticket',
+    'lab-its-05-server-ad': 'Module 7 · Lab 7.8 · Guided Lab: the morning server check',
+    'lab-its-05-practice-tickets': 'Module 7 · Lab 7.9 · Practice tickets (not graded)',
+    'lab-its-05-prove-it': 'Module 7 · Prove It: Independent Ticket',
+    'lab-its-06-identity-access': 'Module 8 · Lab 8.7 · Guided Lab: an identity morning',
+    'lab-its-06-practice-tickets': 'Module 8 · Lab 8.8 · Practice tickets (not graded)',
+    'lab-its-06-prove-it': 'Module 8 · Prove It: Independent Ticket',
+    'lab-its-07-app-cert': 'Module 6 · Lab 6.5 · Guided Lab: Endpoint Check',
+    'lab-its-07-practice-tickets': 'Module 6 · Lab 6.6 · Practice tickets (not graded)',
+    'lab-its-07-prove-it': 'Module 6 · Prove It: Independent Ticket',
     'lab-its-08-unfamiliar-problems': 'Module 10 · Two remote sessions',
     'lab-its-08-practice-tickets': 'Module 10 · Lab 10.7 · Practice tickets (not graded)',
     'lab-its-08-prove-it': 'Module 10 · Prove It: Independent Ticket',
     'lab-its-09-security-incidents': 'Module 11 · Report it, lock it, run the major incident',
     'lab-its-09-practice-tickets': 'Module 11 · Lab 11.9 · Practice tickets (not graded)',
     'lab-its-09-prove-it': 'Module 11 · Prove It: Independent Ticket',
-    'lab-its-10-priority-queue': 'Module 02 · Lab 2.5 · Guided Lab: Queue Shift',
-    'lab-its-10-practice-tickets': 'Module 02 · Lab 2.6 · Practice Tickets (not graded)',
-    'lab-its-10-prove-it': 'Module 02 · Prove It: Queue Shift',
-    'lab-its-11-handoff-documentation': 'Module 03 · Lab 3.5 · Guided Lab: a frustrated caller',
-    'lab-its-11-practice-tickets': 'Module 03 · Lab 3.6 · Practice tickets (not graded)',
-    'lab-its-11-prove-it': 'Module 03 · Prove It: Independent Ticket',
+    'lab-its-10-priority-queue': 'Module 2 · Lab 2.9 · Guided Lab: Queue Shift',
+    'lab-its-10-practice-tickets': 'Module 2 · Lab 2.10 · Practice Tickets (not graded)',
+    'lab-its-10-prove-it': 'Module 2 · Assessment Lab',
+    'lab-its-11-handoff-documentation': 'Module 3 · Lab 3.8 · Guided Lab: a frustrated caller and a desk visit',
+    'lab-its-11-practice-tickets': 'Module 3 · Lab 3.9 · Practice tickets (not graded)',
+    'lab-its-11-prove-it': 'Module 3 · Prove It: Independent Ticket',
     'lab-its-12-capstone': 'Module 12 · IT Help Desk Capstone',
   };
   const workTickets = (result) => result.work && Array.isArray(result.work.tickets) ? result.work.tickets : [];
@@ -145,7 +146,7 @@
     return graded.concat(tickets.filter((ticket) => !worked.includes(ticket)).map(contextSection));
   }
 
-  // Lab 2.5 from 2026-11-19 (Module 2, key its-10): the guided queue shift,
+  // Lab 2.9 (Module 2, key its-10), from 2026-11-19: the guided queue shift,
   // six practice tickets the coach walks the student through. An attempt
   // that saved one of them gets this sheet; an older attempt (the P1-note
   // coach) keeps prioritySections. Practice It: the checks are feedback for
@@ -228,10 +229,38 @@
       instructorPrompt: 'Priority first, then the SLA clock: the P1 first, the three P2s in any order, then the P4, then the P5. Ask the learner why the order differs from arrival order. Practice It: never a score.',
       answer: [['Student’s work order', order ? (order.length ? order.map((id, index) => `${index + 1}. ${queueLabel(byId(id), id)}`) : 'Not set') : null], ['Check order said', orderResult ? (orderResult === 'ok' ? 'This order works.' : orderResult) : order ? 'Not checked' : null]],
       checks: [{ label: 'Check order accepted the work order', expected: 'This order works', test: () => (order ? orderResult === 'ok' : null), given: () => (orderResult ? (orderResult === 'ok' ? 'Accepted' : orderResult) : order ? 'Not checked' : null), fix: 'Re-sort by Priority, then SLA due, drag the rows into that order and click Check order.' }],
-    }].concat(QUEUE_TICKETS.map((entry) => queueTicketSection(entry, byId(entry.id))));
+    }].concat(QUEUE_TICKETS.map((entry) => queueTicketSection(entry, byId(entry.id))), byId('HD-2276') ? [partBSection(byId('HD-2276'))] : []);
+  }
+  // Lab 2.9 Part B (from 2026-12-28): the new starter request. No checks: the
+  // simulator shows the student its own feedback; this is what they recorded.
+  function partBSection(ticket) {
+    const work = ticket.console || {};
+    const assets = work.assets || {};
+    const checklist = work.checklist || {};
+    const purchase = work.purchase;
+    const lines = (list) => (list.length ? list : 'None');
+    return {
+      id: 'queue-hd-2276', title: 'Part B · New starter equipment · RITM0010166', recordedSince: '2026-12-28', required: false, mechanics: false,
+      instructorPrompt: 'Lab 2.9 Part B. Look for the in-warranty laptop assigned to the new starter, one headset issued, a purchase request for the dock, a phone app license, a Desktop Support task with KB-0125, the accessories row left open with a note, and the request still open. Practice It: never a score.',
+      answer: [
+        ['Request state', text(ticket.status)],
+        ['Asset records changed', lines((assets.records || []).map((row) => [row.id, row.assignedTo || 'Unassigned', row.status, row.location].filter(Boolean).join(' · ')))],
+        ['Stock changed', lines((assets.stock || []).map((row) => `${row.item}: ${row.from} to ${row.to}`))],
+        ['Licenses assigned', lines((assets.licenses || []).flatMap((row) => (row.assigned || []).map((name) => `${row.name}: ${name}`)))],
+        ['Purchase request', purchase ? `${purchase.catalog} · ${purchase.item} × ${purchase.quantity} · Approver ${purchase.approver}` : 'None'],
+        ['Checklist rows ticked', lines(checklist.ticked || [])],
+      ],
+      response: [
+        ...noteResponses(savedNotes(ticket)),
+        ...(ticket.customerComments || []).filter((comment) => comment && comment.text).map((comment) => ({ label: `Customer note · ${comment.time || ''}`, text: comment.text })),
+        ...Object.entries(checklist.notes || {}).map(([row, note]) => ({ label: `Checklist note · ${row}`, text: note })),
+        ...(purchase && purchase.reason ? [{ label: 'Purchase reason', text: purchase.reason }] : []),
+        ...(work.tasks || []).map((task) => ({ label: `Task · ${task.group}`, text: [task.text, task.kb, ...Object.entries(task.fields || {}).map(([key, value]) => `${key}: ${value}`)].filter(Boolean).join(' · ') })),
+      ],
+    };
   }
 
-  // Lab 3.5 from 2026-11-21 (Module 3, key its-11): one call, HD-2164
+  // Lab 3.8 from 2026-11-21 (Module 3, key its-11): the call, HD-2164
   // (INC0010440), worked with the call and handoff features. An attempt that
   // saved HD-2164 gets this sheet; an older attempt (HD-2113 and HD-2124)
   // keeps the generic ticket sheet. Practice It: the checks inform the
@@ -241,6 +270,23 @@
   const CALL_KEY = 'lab-its-11-handoff-documentation';
   const CALL_ID = 'HD-2164';
   const CALL_GROUP = 'Desktop Support (Tier 2)';
+  // Part B from 2026-12-28: the desk visit, HD-2288 (INC0010588). The student's
+  // own writing, then the lab work and customer note every console lab shows.
+  const VISIT_ID = 'HD-2288';
+  function visitSections(ticket) {
+    const writing = ticket.writing || {};
+    const explain = ticket.console && ticket.console.explain;
+    const notes = savedNotes(ticket).filter((note) => note.author === 'Riley Morgan' || !note.author);
+    return [{
+      id: 'visit-writing-hd-2288', title: `Desk visit writing · ${ticket.number || VISIT_ID}`, recordedSince: '2026-12-28',
+      instructorPrompt: 'Lab 3.8 Part B, the desk visit. Read the description of the fault, what the student told the customer would happen next, and the work note for the next team.',
+      response: [
+        { label: 'Description (student)', text: writing.description || 'Not written' },
+        { label: 'Student explanation to the customer', text: (explain && explain.text) || 'Not written' },
+        ...(notes.length ? noteResponses(notes) : [{ label: 'Student work notes', text: 'None' }]),
+      ],
+    }].concat(labConsoleSections(ticket, VISIT_ID));
+  }
   function callSections(ticket) {
     const work = ticket && ticket.console ? ticket.console : null;
     const has = Boolean(work);
@@ -440,7 +486,7 @@
     ];
   }
 
-  // HD-2180 (Module 5 Lab 5.5, from 2026-11-24) is worked on the computer's
+  // HD-2180 (Module 5 Lab 5.14, from 2026-11-24) is worked on the computer's
   // tool screens with the console: no step checklist and no diagnosis
   // dropdown. The sheet reads its console work instead (articles opened, the
   // questions put to Noah, the customer comment). The actions themselves are
@@ -448,7 +494,10 @@
   // never blocks the save or module progress.
   const LAB_CONSOLE = {
     'HD-2180': { articles: ['KB-0084', 'KB-0083'], questions: ['lumencam', 'recycle', 'restart', 'apps'],
-      prompt: 'Lab 5.5 runs on NS-WS-0277’s tool screens. Look in the ticket history for the order: measure (Task Manager, Storage, Windows Update, Event ID 100), then fix (startup app with Noah’s OK, temporary files with his OK for the Recycle Bin, DISM then sfc, chkdsk, restart), then verify (Event ID 100 again, Noah confirms).' },
+      prompt: 'Lab 5.14 Part A runs on NS-WS-0277’s tool screens. Look in the ticket history for the order: measure (Task Manager, Storage, Windows Update, Event ID 100), then fix (startup app with Noah’s OK, temporary files with his OK for the Recycle Bin, DISM then sfc, chkdsk, restart), then verify (Event ID 100 again, Noah confirms).' },
+    // Lab 5.14 Part B (from 2026-12-27): Elena Brooks's laptop refresh.
+    'HD-2256': { articles: [], questions: ['zipfast', 'confirm'],
+      prompt: 'Lab 5.14 Part B runs on NS-LT-0463. Look in the ticket history for: the PC, user and edition checked by command; power, File Explorer, time, keyboard, text size, sound and printer settings; H: mapped and Old-Laptop copied with robocopy; the empty folder removed; local accounts checked; ZipFast Free uninstalled; and the USB drive formatted as exFAT.' },
     // Module 6 Lab 6.5 (from 2026-11-24), worked the same way on NS-WS-0233.
     // The lab ends with a note and Resolve, no customer comment (comment:false).
     'HD-2176': { articles: ['KB-0080', 'KB-0058'], questions: ['teams'], comment: false,
@@ -500,6 +549,10 @@
       prompt: 'Lab 11.8 Part B. Look in the ticket history for: Andre verified with his employee ID and his manager (no callback), the phone’s last check-in read in Intune, Lock sent (Wipe left to Security Operations), his sign-in log read for anything since the theft, the ticket assigned to Security Operations (SOC) and the warm handoff. The customer note should say the lock is sent and how to get a replacement.' },
     'HD-2232': { articles: [], questions: ['icon', 'wifi', 'printer', 'retry'],
       prompt: 'Lab 11.8 Part C, the parent. Look in the ticket history for: Impact 1 and Urgency 1 (P1), Propose major incident, the call to the Service Desk lead, the five floor 4 tickets added as children (the password reset left alone), Celia’s three answers, Monitoring read, the ticket assigned to Network Operations with a note, the message to Facilities, an update at 10:10 with a workaround and a next-update time, the clock moved on and a second update at 10:40, the clock moved on again before Celia was asked to retry, the parent resolved with its children, and the problem raised.' },
+    'HD-2288': { articles: ['KB-0130'], questions: [], prompt: 'Lab 3.8 Part B, the desk visit. Read the articles opened and the customer note.' },
+    // Module 4 Lab 4.20 Part B (2026-12-28): a desk visit too, so no diagnosis
+    // or step checklist is read off it.
+    'HD-2300': { articles: ['KB-0130', 'KB-0136'], questions: [], prompt: 'Lab 4.20 Part B, the desk visit. Read the articles opened and the customer note.' },
     'HD-2233': { articles: [], questions: [], comment: false, notes: false, prompt: 'Lab 11.8 Part C, a child. It should be linked to the parent, take the parent’s priority, show the parent’s updates and close with the parent.' },
     'HD-2234': { articles: [], questions: [], comment: false, notes: false, prompt: 'Lab 11.8 Part C, a child. It should be linked to the parent, take the parent’s priority, show the parent’s updates and close with the parent.' },
     'HD-2235': { articles: [], questions: [], comment: false, notes: false, prompt: 'Lab 11.8 Part C, a child. It should be linked to the parent, take the parent’s priority, show the parent’s updates and close with the parent.' },
@@ -572,11 +625,13 @@
       return own.some((ticket) => QUEUE_IDS.includes(ticket.id)) ? queueSections(own, result) : prioritySections(tickets);
     }
     if (key === CALL_KEY) {
-      // Chosen from this attempt's own tickets, as Lab 2.5 is.
+      // Chosen from this attempt's own tickets, as Lab 2.9 is. An attempt saved
+      // before 2026-12-28 has no desk visit (Part B) to show.
       const call = workTickets(result).find((ticket) => ticket.id === CALL_ID);
-      if (call) return callSections(call);
+      const visit = workTickets(result).find((ticket) => ticket.id === VISIT_ID);
+      if (call) return callSections(call).concat(visit ? visitSections(visit) : []);
     }
-    // A card holding Lab 4.11 and Lab 4.12 grades both labs' tickets, in course order.
+    // A card holding Lab 4.20 and Lab 4.21 grades both labs' tickets, in course order.
     const cardKeys = new Set([key].concat(ctx.rows.map((row) => row && row.lab_key)));
     // Tickets shown from a lab's earlier list. Module 10 keeps HD-2110 in both
     // its lists, so only the tickets new to the lab decide which list an
@@ -592,9 +647,12 @@
       return current;
     };
     // Another lab in the card counts only when its tickets were saved: a
-    // newer Lab 4.12 practice record holds none.
+    // newer Lab 4.21 practice record holds none.
     const savedAny = (list) => list.some((id) => tickets.some((ticket) => ticket.id === id));
-    const ids = Array.from(new Set(Object.keys(TICKETS_BY_LAB).filter((labKey) => cardKeys.has(labKey) && (labKey === key || savedAny(ticketsFor(labKey)))).flatMap(ticketsFor)));
+    const ids = Array.from(new Set(Object.keys(TICKETS_BY_LAB).filter((labKey) => cardKeys.has(labKey) && (labKey === key || savedAny(ticketsFor(labKey)))).flatMap(ticketsFor)))
+      // Module 5 Part B and Module 4 Part B: an attempt saved before it has no
+      // HD-2256 or HD-2300 to show.
+      .filter((id) => !['HD-2256', 'HD-2300'].includes(id) || savedAny([id]));
     return ids.flatMap((id) => {
       const ticket = tickets.find((entry) => entry.id === id) || null;
       const saved = Boolean(ticket);
@@ -671,7 +729,19 @@
           checks: [{ label: 'Ticket outcome matches the scenario', expected: saved ? expectedStatus : null, test: () => !saved || !expectedStatus ? null : endState === expectedStatus, given: () => saved ? (requestState ? endState : ticket.resolution || ticket.status) : null, fix: help.disposition }],
         },
       ];
-    }).concat(tickets.filter((ticket) => !ids.includes(ticket.id)).map(contextSection));
+    }).concat(tickets.filter((ticket) => !ids.includes(ticket.id)).map(contextSection), partsSections(key, result));
+  }
+
+  // Module 4's Guided Lab (from 2026-12-28): Parts C and D run on the Training
+  // Bench and have no ticket, so result.parts is their record.
+  function partsSections(key, result) {
+    if (key !== 'lab-its-02-device-manager' || !Array.isArray(result.parts)) return [];
+    return [{
+      id: 'bench-parts', title: 'Parts finished', required: false,
+      instructorPrompt: 'Parts C and D are hands-on work on the Training Bench. They have no ticket.',
+      answer: [['Parts', result.parts.filter((part) => typeof part === 'string').join(', ')]],
+      checks: [],
+    }];
   }
 
   function evidenceSections(result, ctx) {
@@ -701,14 +771,14 @@
     return [section];
   }
 
-  // Lab 1.6, the practice tickets: a completion record only (no score, no
+  // Lab 1.9, the practice tickets: a completion record only (no score, no
   // answers), saved when the simulator reports all three tickets closed.
   // Practice It is never reviewed: nothing here is a decision.
   function practiceCompletionSections(result, ctx) {
     const tickets = Array.isArray(result.tickets) ? result.tickets.filter((id) => typeof id === 'string') : [];
     const completedAt = ctx && ctx.row && ctx.row.completed_at;
     return [{
-      id: 'practice-completion', title: 'Practice completion', required: false, instructorPrompt: 'Practice only, not graded. The student finished every practice ticket (resolved or escalated each one); no score and no answers are saved. Nothing to grade here: use this module’s Prove It for review.',
+      id: 'practice-completion', title: 'Practice completion', required: false, instructorPrompt: 'Practice only, not graded. The student finished every required practice ticket; no score and no answers are saved. Nothing to grade here: use this module’s Prove It for review.',
       answer: [['Completed', completedAt ? new Date(completedAt).toLocaleString() : null], ['Tickets finished', tickets.length ? tickets.join(', ') : null], ['Graded', 'No: Practice It, no score and no answers saved']],
     }];
   }
@@ -777,7 +847,7 @@
     const describe = (vm) => `${VM_IMAGES[vm.image] || vm.image || 'no image'} · ${vm.memoryGb} GB · ${vm.cores} cores · ${vm.diskGb} GB ${vm.diskType === 'fixed' ? 'fixed' : 'dynamic'} disk · ${vm.network} · ${vm.installed ? 'installed' : 'not installed'}`;
     const pings = (vm) => (Array.isArray(vm.pings) ? vm.pings : []).map((p) => `${p.to} on ${p.mode || '?'}: ${p.ok ? 'replies' : 'timed out'}`);
     const client = find('NS-TEST-W11');
-    // Lab 4.10 moves the client to Internal on purpose, so its network isn't checked there.
+    // Lab 4.19 moves the client to Internal on purpose, so its network isn't checked there.
     const fields = Object.keys(VM_TARGET).filter((field) => ctx.row.lab_key === 'lab-its-02-vm-build' || field !== 'network');
     const checks = fields.map((field) => ({
       label: `NS-TEST-W11 ${field}`, expected: String(VM_TARGET[field]),
@@ -810,7 +880,7 @@
       sections: practiceCompletionSections,
     });
   });
-  // Module 4's Lab 4.12 (from 2026-11-23): a practice-set completion; an
+  // Module 4's Lab 4.21 (from 2026-11-23): a practice-set completion; an
   // earlier walkthrough attempt keeps its HD-2112 sheet.
   AdminSubmissionSheet.register('lab-its-02-print-spooler', {
     title: TITLES['lab-its-02-print-spooler'],

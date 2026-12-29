@@ -670,7 +670,7 @@ const ITS08_CHECKS = {
 /* ------------------------------------------------------- Objective, sources */
 
 // The weekly objective, shown in the header card.
-const ITS08_OBJECTIVE = 'By the end of this module you can run a remote session that is safe, consented and narrated, and close it cleanly, with the right tool for the situation. You can use the troubleshooting method on a problem you’ve never seen, one hypothesis at a time, and recognize the moment to stop and escalate. You can work power, heat, display and projector tickets at Tier 1. A+ Core 1: 2.1 (RDP 3389, SSH 22) · 4.1 (remote and virtual desktops) · 5.1 (motherboard, power and heat symptoms) · 5.3 (display and projector symptoms). Competencies: 5 Remote support · 3 Ticketing · 7 Communication · 9 Triage and escalation.';
+const ITS08_OBJECTIVE = 'By the end of this module you can run a remote session that is safe, consented, and narrated, with the right tool for the situation, and close it cleanly. You can use the troubleshooting method on a problem you’ve never seen, one hypothesis at a time, and recognize the moment to stop and escalate. You can work power, heat, display, and projector tickets at Tier 1. A+ Core 1: 2.1 (RDP 3389, SSH 22) · 4.1 (remote and virtual desktops) · 5.1 (motherboard, power and heat symptoms) · 5.3 (display and projector symptoms).';
 
 const ITS08_SOURCES = [
   { title: 'Use Quick Assist to help users', org: 'Microsoft Learn', url: 'https://learn.microsoft.com/en-us/windows/client-management/client-tools/quick-assist', note: 'How Quick Assist works from both sides: the helper’s code, the user’s Allow, and what each person can see.' },
@@ -807,15 +807,15 @@ function its08Sources() {
 const ITS08_STEPS = [
   { num: '10.1', section: 'learn', icon: 'ri-book-open-line', reading: 1, target: 'its08-reading-1', short: 'Remote Support', title: 'Remote Support: The Right Tool, and Four Habits' },
   { num: '10.2', section: 'learn', icon: 'ri-book-open-line', reading: 2, target: 'its08-reading-2', short: 'Unfamiliar Problems', title: 'The Method on a Problem You’ve Never Seen' },
-  { num: '10.3', section: 'learn', icon: 'ri-book-open-line', reading: 3, target: 'its08-reading-3', short: 'Power and Displays', title: 'Power, Heat and Displays at Tier 1' },
+  { num: '10.3', section: 'learn', icon: 'ri-book-open-line', reading: 3, target: 'its08-reading-3', short: 'Power and Displays', title: 'Power, Heat, and Displays at Tier 1' },
   { num: '10.4', section: 'learn', icon: 'ri-question-line', check: 'learn', target: 'its08-check-learn', short: 'Knowledge Check', title: 'Knowledge Check' },
   { num: '10.5', section: 'learn', icon: 'ri-question-line', check: 'aplus', target: 'its08-check-aplus', short: 'Knowledge Check', title: 'Knowledge Check' },
   { num: '10.6', section: 'practice', icon: 'ri-tools-line', labKey: ITS08_LAB1_KEY, target: 'its08-lab-10-1', short: 'Guided Lab', title: 'Guided Lab' },
   { num: '10.7', section: 'practice', icon: 'ri-tools-line', labKey: ITS08_PRACTICE_KEY, target: 'its08-lab-10-2', short: 'Practice Tickets', title: 'Practice Tickets' },
-  { num: '10.8', section: 'prove', icon: 'ri-award-line', labKey: ITS08_PROVE_KEY, target: 'its08-prove-it', short: 'Independent Ticket', title: 'Assessment Lab' },
+  { num: '10.8', section: 'prove', icon: 'ri-award-line', labKey: ITS08_PROVE_KEY, target: 'its08-prove-it', short: 'Assessment Lab', title: 'Assessment Lab' },
 ];
 // The Prove It card's sentences before this page moved to the engine, word for word.
-const ITS08_PROVE_SUMMARY = 'Work one new ticket on your own in the IT Service Desk simulator: no coach, no hints and no feedback before you submit. Set the ticket fields, talk to the user, fix what is yours to fix, and write a key finding, a work note and a reply. Type your checks in PowerShell: the commands you type are part of your evidence. Plan on about 25 minutes. Your instructor reviews your work.';
+const ITS08_PROVE_SUMMARY = 'Work one new ticket on your own in the IT Service Desk simulator: no coach, no hints, and no feedback before you submit. Set the ticket fields, talk to the user, fix what is yours to fix, and write a key finding, a work note, and a reply. Type your checks in PowerShell: the commands you type are part of your evidence. Plan on about 25 minutes. Your instructor reviews your work.';
 
 // Module Home and the screens are the engine's; below Home, Module 10's labs
 // and Further Reading.
