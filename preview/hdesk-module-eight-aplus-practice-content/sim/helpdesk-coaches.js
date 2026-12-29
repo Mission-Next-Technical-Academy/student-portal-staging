@@ -2005,7 +2005,7 @@
     hd6Step('ticket', '#hd-note-input, .hd-comments, #hd-resolution-code', 'Write It Up and Resolve the Phone Ticket',
       'Write both notes. Resolve with Resolution code Solution provided. The checker finds the lock, updates, scan and backup in the note.',
       'He is on the road tomorrow. The note is all the next technician has.', 'The checker finds the lock, updates, scan and backup in the note.', 'Part D Closed',
-      () => hd6Closed(HD6_D, 'PIN|screen lock', 'updat', 'scan', 'backup')),
+      () => hd6Closed(HD6_D, 'PIN|\\block', 'updat', 'scan', 'backup')),
   ];
 
   MODULE_COACHES.push({
