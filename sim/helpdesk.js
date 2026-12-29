@@ -512,6 +512,7 @@ function hdFreshProveState() {
       fields:hdProvePreset() || hdProveEmptyFields(),
       diagnosis:'', steps:[], decision:'', resolutionNote:'', userReply:'', ...writing,
       events:[], opened:[], passwordTyped:false,
+      ...(shift.atPrinter ? { atPrinter:{ ...shift.atPrinter.state } } : {}),
     },
   };
 }
@@ -1499,7 +1500,9 @@ function hdConsole(ticket) {
             .map(entry => ({ when:machineOnly(entry.when), reply:entry.reply }));
           const keys = item.afterSeen && Array.isArray(item.afterSeen.keys) ? item.afterSeen.keys.filter(key => typeof key === 'string') : [];
           const seen = item.afterSeen && typeof item.afterSeen.computer === 'string' && keys.length ? { computer:item.afterSeen.computer, keys } : null;
-          return { id:item.id, text:item.text, reply:item.reply, ...(replyWhen.length ? { replyWhen } : {}), ...(seen ? { afterSeen:seen } : {}) };
+          // Module 4: a question offered once an earlier reply has arrived.
+          const arrived = typeof item.afterArrival === 'string' ? { afterArrival:item.afterArrival } : {};
+          return { id:item.id, text:item.text, reply:item.reply, ...(replyWhen.length ? { replyWhen } : {}), ...(seen ? { afterSeen:seen } : {}), ...arrived };
         }),
       ...(Number.isInteger(config.caller.limit) && config.caller.limit > 0 ? { limit:config.caller.limit } : {}),
     } : null;
@@ -1814,6 +1817,7 @@ function hdChatLimitReached(ticket) {
 function hdChatQuestionOpen(ticket, question) {
   if (hdChatLimitReached(ticket)) return false;
   if (question.afterSeen && !hdChatSeen(question.afterSeen)) return false;
+  if (question.afterArrival && !hdArrived(ticket, question.afterArrival)) return false;
   const asked = hdConsoleState(ticket).chat.filter(entry => entry.id === question.id);
   if (!asked.length) return true;
   const last = asked[asked.length - 1];
@@ -2376,6 +2380,9 @@ const HD_CONSOLE_CHOICE = 'style="text-align:left;white-space:normal;height:auto
 function hdConsoleChatCard(ticket) {
   const caller = hdConsole(ticket).caller; if (!caller) return '';
   const state = hdConsoleState(ticket);
+  // No card while every question still waits for a reply to arrive.
+  const questions = caller.questions || [];
+  if (!state.chat.length && questions.length && questions.every(question => question.afterArrival && !hdArrived(ticket, question.afterArrival))) return '';
   const log = state.chat.length ? state.chat.map(entry => entry.refused
     ? `<div><strong>You (not asked)</strong><p>${hdEsc(entry.question)}</p><p class="muted">The help desk never asks for a password.</p></div>`
     : `<div><strong>You · ${hdEsc(entry.time)}</strong><p>${hdEsc(entry.question)}</p><strong>${hdEsc(caller.name)}</strong><p>${hdEsc(entry.reply)}</p></div>`).join('') : '<p class="muted">No questions asked yet.</p>';
@@ -3349,6 +3356,7 @@ function hdCheckArrivals(quiet) {
   return arrivedNow;
 }
 function hdHasArrivals() { return !!(hdState && hdState.tickets.some(ticket => Array.isArray(hdConsole(ticket).arrivals))); }
+function hdArrived(ticket, id) { return !!(ticket.consoleState && (ticket.consoleState.arrived || []).some(entry => entry.id === id)); }
 
 // Knowledge: Attach knowledge (Related › Knowledge) and Create knowledge
 // draft (state Review), for a ticket whose kb is { attach, draft }.
@@ -5434,6 +5442,7 @@ function hdMachineAction(computerName, id, label, extra) {
 }
 function hdMachinePort(machine, name) { return (Array.isArray(machine.ports) ? machine.ports : []).find(port => port && port.name === name) || null; }
 function hdOpenPorts(machine, address) {
+  if (hdAtPrinterOff(address)) return null;
   const reachable = machine && machine.reachable && typeof machine.reachable === 'object' ? machine.reachable : {};
   const key = Object.keys(reachable).find(item => item.toLowerCase() === String(address || '').toLowerCase());
   return key ? (Array.isArray(reachable[key]) ? reachable[key] : []) : null;
@@ -5465,6 +5474,7 @@ function hdQueueFlow(machine, name) {
     queue.jobs.shift();
     queue.printed.push({ document:job.document, pages:job.pages || 1, owner:job.owner || '' });
     printed += 1;
+    hdAtPrinterPrinted(name, queue);
   }
   if (queue.printed.length > 60) queue.printed.splice(0, queue.printed.length - 60);
   return printed;
@@ -5735,6 +5745,51 @@ VIEWS['helpdesk/print-queue'] = () => {
     <div class="card"><div class="card-header"><strong>Printed from ${hdEsc(computer.name)}</strong></div><div class="card-body">${printed}</div></div>
     </div>`;
 };
+
+/* The printer itself (Module 4's Prove It, shift atPrinter): one record shared
+ * by the shift's stations (power, head heat, head debris and what was done at
+ * it), changed only by the steps the user carries out at the printer. */
+function hdAtPrinter() { return HD_PROVE && HD_PROVE.shift.atPrinter && hdState && hdState.prove ? hdState.prove.atPrinter || null : null; }
+function hdAtPrinterOff(address) { const record = hdAtPrinter(); return !!(record && record.power === 'Off' && address === HD_PROVE.shift.atPrinter.address); }
+// A full-size label shows the head: striped with debris on it, clean without.
+function hdAtPrinterPrinted(name, queue) {
+  const record = hdAtPrinter();
+  if (!record || name !== HD_PROVE.shift.atPrinter.printer || queue.media !== HD_PROVE.shift.atPrinter.labelSize) return;
+  if (record.debris) queue.stripedLabel = true; else { queue.cleanLabel = true; record.cleanLabel = true; }
+}
+const HD_AT_PRINTER_STEPS = [
+  { id:'off', text:'Switch the Printer Off', reply:'It’s off.', log:'switch the label printer off' },
+  { id:'cool', text:'Wait for the Head to Cool', reply:'I’ve waited a few minutes.', log:'wait for the print head to cool' },
+  { id:'wipe', text:'Wipe the Heating Element with the Cleaning Pen', reply:'I’ve wiped it with the pen.', log:'wipe the heating element with the cleaning pen' },
+  { id:'test', text:'Switch On and Print a Test Label', reply:'It’s on, and I sent a test label.', log:'switch the label printer on and print a test label' },
+];
+function hdAtPrinterStep(id) {
+  const record = hdAtPrinter(); const step = HD_AT_PRINTER_STEPS.find(item => item.id === id);
+  if (!record || !step || hdProveLocked()) return;
+  const spec = HD_PROVE.shift.atPrinter; const computer = HD_PROVE.shift.selectedComputer;
+  // Asking again while it's off doesn't restart the cooling.
+  if (id === 'off' && record.power !== 'Off') { record.power = 'Off'; record.cooled = false; }
+  if (id === 'cool') record.cooled = record.power === 'Off';
+  if (id === 'wipe') { record.wipedHot = record.wipedHot || record.power !== 'Off' || !record.cooled; record.wiped = true; record.debris = false; }
+  if (id === 'test') { record.power = 'On'; record.cooled = false; }
+  hdMachineAction(computer, `at-printer-${id}`, `had ${spec.name} ${step.log}`, {});
+  if (id === 'test') hdQueueTestPage(computer, spec.printer);
+  // Waiting jobs on either station print once the printer can take them.
+  Object.keys(HD_PROVE.shift.machines || {}).forEach(name => { const machine = hdMachine(name); if (machine) hdMachineSettle(machine); });
+  hdProveEdited();
+  hdRerender();
+}
+// Shown once the reply named in atPrinter.after has arrived. The steps are in
+// a per-attempt order, and each can be asked at any time.
+function hdAtPrinterCard(ticket, locked) {
+  const spec = HD_PROVE && HD_PROVE.shift.atPrinter;
+  if (!hdAtPrinter() || !hdArrived(ticket, spec.after)) return '';
+  const log = hdConsoleState(ticket).actions.map(entry => ({ entry, step:HD_AT_PRINTER_STEPS.find(step => `at-printer-${step.id}` === entry.id) })).filter(item => item.step)
+    .map(({ entry, step }) => `<div><strong>You · ${hdEsc(entry.time)}</strong><p>${hdEsc(step.text)}</p><strong>${hdEsc(spec.name)}</strong><p>${hdEsc(step.reply)}</p></div>`).join('');
+  const steps = locked ? [] : hdSeededOrder(HD_AT_PRINTER_STEPS.slice(), ((hdState && hdState.seed) || 1) ^ 0x3c6ef372);
+  return `<div class="card" data-hd-at-printer><div class="card-header" ${HD_PROVE_HEADER}><strong>At the Printer</strong><span class="muted">${hdEsc(spec.name)} does what you ask.</span></div><div class="card-body"><div class="hd-note-list">${log || '<p class="muted">Nothing asked yet.</p>'}</div><div style="display:grid;gap:8px">${steps.map(step => `<button type="button" class="btn btn-secondary" ${HD_CONSOLE_CHOICE} onclick="hdAtPrinterStep('${step.id}')">${hdEsc(step.text)}</button>`).join('')}</div></div></div>`;
+}
+window.hdAtPrinterStep = hdAtPrinterStep;
 
 // Printer properties: Ports, Advanced (driver) and Printing preferences.
 // Preferences beyond paper size show only on a queue that has a value for them.
@@ -16118,7 +16173,11 @@ function hdProvePrefillNetwork(summary, machine, name) {
 function hdProvePrinterSummary(name) {
   const machine = hdMachine(name) || {};
   const queues = hdPrintQueues(machine) || {};
-  return { printQueues:Object.fromEntries(Object.keys(queues).slice(0, 8).map(printer => {
+  // With the printer's own record (atPrinter): its state, and whether a
+  // full-size label with a stripe printed from this computer.
+  const record = hdAtPrinter();
+  const atPrinter = record ? { labelPrinter:{ ...record, stripedLabel:!!(queues[HD_PROVE.shift.atPrinter.printer] || {}).stripedLabel } } : {};
+  return { ...atPrinter, printQueues:Object.fromEntries(Object.keys(queues).slice(0, 8).map(printer => {
     const queue = queues[printer];
     const printed = Array.isArray(queue.printed) ? queue.printed : [];
     return [printer, {
@@ -16127,6 +16186,33 @@ function hdProvePrinterSummary(name) {
       testPages:printed.filter(job => job && job.document === 'Test Page').length,
     }];
   })) };
+}
+// A returned attempt's printer record back, with the queue's two label marks,
+// so Theo's replies return.
+function hdProvePrefillAtPrinter(summary, machine) {
+  const saved = summary && summary.labelPrinter; const record = hdState.prove.atPrinter;
+  if (!saved || typeof saved !== 'object' || !record) return;
+  if (['On', 'Off'].includes(saved.power)) record.power = saved.power;
+  ['cooled', 'debris', 'wiped', 'wipedHot', 'cleanLabel'].forEach(key => { if (typeof saved[key] === 'boolean') record[key] = saved[key]; });
+  const queue = (hdPrintQueues(machine) || {})[HD_PROVE.shift.atPrinter.printer];
+  if (queue) { queue.stripedLabel = saved.stripedLabel === true; queue.cleanLabel = saved.cleanLabel === true; }
+}
+// A returned attempt whose record says wipedHot starts the printer steps over:
+// the record, the queue's clean-label mark and the reply that came from it.
+function hdAtPrinterStartOver(machine) {
+  const record = hdState.prove && hdState.prove.atPrinter;
+  if (!record || !record.wipedHot) return false;
+  const spec = HD_PROVE.shift.atPrinter;
+  Object.assign(record, spec.state);
+  const queue = (hdPrintQueues(machine) || {})[spec.printer];
+  if (queue) queue.cleanLabel = false;
+  hdState.tickets.forEach(ticket => {
+    // There is work left again, so a closed ticket reopens.
+    if (Object.values(HD_PROVE_CLOSE).includes(ticket.status)) ticket.status = 'In Progress';
+    const state = ticket.consoleState;
+    if (state && state.arrived) state.arrived = state.arrived.filter(entry => entry.id !== spec.done);
+  });
+  return true;
 }
 // A returned attempt's printer summary back onto the selected computer: each
 // queue's port, driver and paper size, only where this computer offers them.
@@ -16420,7 +16506,15 @@ function hdProvePrefillActions(work, prove, ticket) {
       if (Array.isArray(fixture[key]) && Array.isArray(value)) machine[key] = value.filter(item => typeof item === 'string');
       else if (typeof fixture[key] === typeof value && typeof value !== 'object') machine[key] = value;
     });
-    if (HD_PROVE.shift.printerSummary === true) hdProvePrefillPrinters(work.machine, machine);
+    // Work from before the printer's own record isn't put back at all: its
+    // fixed queue would never bring the replies that come from printing.
+    const oldPrinter = !!HD_PROVE.shift.atPrinter && !work.machine.labelPrinter;
+    if (oldPrinter) oldLaptop = true;
+    else if (HD_PROVE.shift.printerSummary === true) hdProvePrefillPrinters(work.machine, machine);
+    if (HD_PROVE.shift.atPrinter && !oldPrinter) {
+      hdProvePrefillAtPrinter(work.machine, machine);
+      if (hdAtPrinterStartOver(machine)) oldLaptop = true;
+    }
     if (HD_PROVE.shift.windowsSummary === true) oldLaptop = hdProvePrefillWindows(work.machine, machine, fixture) === false;
     if (HD_PROVE.shift.networkSummary === true) hdProvePrefillNetwork(work.machine, machine, name);
     if (HD_PROVE.shift.remoteSummary === true) hdProvePrefillRemote(work.machine, machine);
@@ -16458,10 +16552,13 @@ function hdProveFreshLog(returnedAt) {
   // The typed lines of the earlier attempt are cleared from the shell screen
   // too (the recorded events were already empty), in every module.
   hdState.powershell = [{ type:'system', text:'Northstar Enterprise Support Shell · training subset\nType Get-Help to list supported commands.' }];
+  if (prove.atPrinter) hdAtPrinterStartOver(hdMachine(HD_PROVE.shift.selectedComputer));
   hdState.tickets.forEach(ticket => {
     const state = ticket && ticket.consoleState;
     if (!state) return;
     state.chat = []; state.kbQuery = ''; state.kbOpen = ''; state.kbSearches = []; state.kbOpened = [];
+    // Module 4: the steps asked at the printer are actions too.
+    if (Array.isArray(state.actions)) state.actions = state.actions.filter(entry => !String(entry.id).startsWith('at-printer-'));
     // Module 8: a request and the team messages are actions, earned again.
     state.teamMessages = []; delete state.convert; delete ticket.request;
     // Module 10: a remote session is an action too. The active session, a
@@ -16713,7 +16810,7 @@ function hdProveTicketView(ticket) {
       <div class="hd-ticket-main">
         <div class="card"><div class="card-header" ${HD_PROVE_HEADER}><strong>Requester statement</strong>${hdBadge(ticket.status)}</div><div class="card-body"><blockquote class="hd-request">${hdEsc(ticket.description)}</blockquote><div class="hd-field-grid"><div><span>Requester</span><strong>${hdEsc(ticket.requester)}</strong></div><div><span>Title</span><strong>${hdEsc(ticket.requesterTitle)}</strong></div><div><span>Department</span><strong>${hdEsc(ticket.department)}</strong></div><div><span>Device</span><strong>${hdEsc(ticket.device)}</strong></div>${ticket.contactType ? `<div><span>Contact type</span><strong>${hdEsc(ticket.contactType)}</strong></div>` : ''}${ticket.cc || !ticket.contactType ? `<div><span>CC</span><strong>${hdEsc(ticket.cc)}</strong></div>` : ''}<div><span>Created</span><strong>${hdEsc(created)}</strong></div>${clock ? `<div><span>Now</span><strong>${hdEsc(hdShiftTimeText(hdShiftNow()))}</strong></div>` : ''}<div><span>Assigned technician</span><strong>${hdEsc(ticket.assignedTechnician)}</strong></div></div></div></div>
         ${hdProveRepliesCard(ticket)}
-        ${hdConsoleChatCard(ticket)}
+        ${hdConsoleChatCard(ticket)}${hdAtPrinterCard(ticket, locked)}
         ${hdProveOpenList('history', 'Earlier calls on this ticket', 'Open an entry to read it.', ticket.history, locked)}
         ${hdProveOpenList('card', 'Evidence', 'Open a card to see it.', ticket.evidence, locked)}
         ${hdConsoleKbCard(ticket)}${hdConsoleCloudCard(ticket)}${hdConvertCard(ticket)}${hdTeamMessagesCard(ticket)}${hdCapstone() ? `${hdMajorCard(ticket)}${hdCapstoneCommentsCard(ticket, locked)}${hdCapstoneSystemsCard()}` : ''}
