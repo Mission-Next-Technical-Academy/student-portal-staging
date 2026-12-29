@@ -5773,6 +5773,9 @@ function hdAtPrinterStep(id) {
   if (id === 'wipe') { record.wipedHot = record.wipedHot || record.power !== 'Off' || !record.cooled; record.wiped = true; record.debris = false; }
   if (id === 'test') { record.power = 'On'; record.cooled = false; }
   hdMachineAction(computer, `at-printer-${id}`, `had ${spec.name} ${step.log}`, {});
+  // A Prove ticket keeps no computer actions of its own, and the card lists these.
+  const ticket = hdState.tickets[0];
+  hdConsoleState(ticket).actions.push({ id:`at-printer-${id}`, time:hdConsoleTime(ticket) });
   if (id === 'test') hdQueueTestPage(computer, spec.printer);
   // Waiting jobs on either station print once the printer can take them.
   Object.keys(HD_PROVE.shift.machines || {}).forEach(name => { const machine = hdMachine(name); if (machine) hdMachineSettle(machine); });
