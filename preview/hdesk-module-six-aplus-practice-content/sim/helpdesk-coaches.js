@@ -2202,21 +2202,24 @@
     const t = hd2Ticket(HD4_R);
     return Boolean(t) && Boolean(t.request) && /^closed/i.test(String(t.request.state || ''));
   };
-  hd2ForgetStale('hd-m04', 'its-04-guided');
+  // With parts=2 (HD_PARTS; 2026-12-28) Part E, the Training Router, follows
+  // Part C on its own set. Without it the lab is as before.
+  const HD4_PARTS = typeof HD_PARTS !== 'undefined' && HD_PARTS.on;
+  hd2ForgetStale('hd-m04', ['its-04-guided', 'its-04-guided-de']);
 
   MODULE_COACHES.push({
     id: 'hd-m04', module: 9, name: 'Guided Lab: the connectivity checklist', role: 'Tier 1 Help Desk Technician',
     summary: 'Work through the connectivity checklist on two calls and a request. A new starter has no internet at his desk: find out whether it is one person or many, check the link, then the address, the path and the services. A docked laptop can’t open the intranet: find out why. Then join a new starter’s laptop to the domain, in the right place. Feedback only, no score.',
     completionToken: 'hd-m04', home: '#/helpdesk/tickets',
     resetState: () => {
-      if (typeof hdUseTicketSet === 'function') hdUseTicketSet('its-04-guided');
+      if (typeof hdUseTicketSet === 'function') hdUseTicketSet(HD4_PARTS ? 'its-04-guided-de' : 'its-04-guided');
       // HD-2212 starts open: the ticket view shows a ticket before one is
       // opened, and lookups count only for an opened ticket.
       if (typeof hdState !== 'undefined' && hdState) { hdState.selectedTicketId = HD4_A; hdState.openedTicketId = HD4_A; }
     },
     allow: ['#/helpdesk/dashboard', '#/helpdesk/tickets', '#/helpdesk/ticket', '#/helpdesk/windows', '#/helpdesk/powershell', '#/helpdesk/settings-network',
       '#/helpdesk/network-closet', '#/helpdesk/change-log', '#/helpdesk/dns', '#/helpdesk/active-directory', '#/helpdesk/settings-about',
-      '#/helpdesk/knowledge-base', '#/helpdesk/directory'],
+      '#/helpdesk/knowledge-base', '#/helpdesk/directory', ...(HD4_PARTS ? ['#/helpdesk/training-router'] : [])],
     steps: [
       /* ---- Part A: HD-2212, Jonah Pryce, "No internet at my new desk" ---- */
       {
@@ -2429,6 +2432,24 @@
       },
     ],
   });
+  // Part E: one coach step per router step, from the same data, before Finish.
+  // They follow today's steps, so a saved run keeps its place.
+  if (HD4_PARTS && typeof HD_ROUTER !== 'undefined') {
+    const coach = MODULE_COACHES.find((item) => item.id === 'hd-m04');
+    const finish = coach.steps.pop();
+    finish.instruction = 'All parts done. Press <strong>Finish</strong> to send your work to your course page.';
+    finish.body = 'The three records and the practice router count once your course page confirms it saved them. There is no score.';
+    coach.steps = [...coach.steps, ...HD_ROUTER.steps.map((step) => ({
+      route: '#/helpdesk/training-router', target: '[data-hd-router-start], [data-hd-router-step]',
+      scroll: false, // the router's controls sit below the step card
+      title: `Part E: ${step.title}`,
+      instruction: `${step.id === 'E1' ? 'Press <strong>Start the Practice Router</strong>. ' : ''}${hdRouterSentence(step.do)}`,
+      body: `Why: ${hdRouterText(step.why)}. Success looks like: ${hdRouterText(step.success)}. Then press <strong>Check My Work</strong>.`,
+      waitLabel: `Next Step: ${step.title}`,
+      check: () => typeof hdRouterStepDone === 'function' && hdRouterStepDone(step.id),
+    })), finish];
+    coach.summary += ' Then set up a practice small-office router.';
+  }
 
   /* ---------------------------------------------------------- hd-m08 ---- */
   /* Module 10 (key its-08) Lab 10.6, two remote sessions (coached set

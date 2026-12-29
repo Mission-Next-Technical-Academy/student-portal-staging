@@ -707,7 +707,7 @@ function hdPracticeSetUpgrade(saved) {
     // Modules 3 to 6 parts=2: a Part A shift saved before this launch gains the
     // later parts' tickets and keeps its work. Module 5 skips a saved Part A
     // (done=HD-2180): it has its own Part B set.
-    const next = HD_PARTS.on && { 'its-02-guided':['its-02-guided-abcd', ''], 'its-03-guided':['its-03-guided-ab', 'HD-2180'], 'its-07-guided':['its-07-guided-abc', ''], 'its-11-guided':['its-11-guided-ab', ''] }[saved.ticketSet];
+    const next = HD_PARTS.on && { 'its-02-guided':['its-02-guided-abcd', ''], 'its-03-guided':['its-03-guided-ab', 'HD-2180'], 'its-04-guided':['its-04-guided-de', ''], 'its-07-guided':['its-07-guided-abc', ''], 'its-11-guided':['its-11-guided-ab', ''] }[saved.ticketSet];
     if (next && !HD_PARTS.done.includes(next[1])) {
       saved.ticketSet = next[0];
       return hdAddSetTickets(saved, hdCoachedSets()[saved.ticketSet]);
@@ -794,17 +794,17 @@ let hdState = hdLoadState();
 if (hdHasArrivals() && hdCheckArrivals(true)) hdSave();
 // Tickets due to join since the shift was saved, and the Assets menu entry.
 if (hdAddDueTickets()) hdSave();
-hdSyncAssetsNav(); hdSyncBenchNav();
+hdSyncAssetsNav(); hdSyncBenchNav(); hdSyncRouterNav();
 // Closed earlier but not confirmed (the course page was closed, or the save
 // failed): try once more when the practice set opens.
 if (HD_PRACTICE_SET) setTimeout(() => { if (!hdState.practiceSaved && hdPracticeClosed()) hdPracticeReport(); }, 0);
-function hdSave() { if (HD_PROVE && HD_PROVE.blocked) return; hdDropStaleTicketSet(); hdSyncAssetsNav(); hdSyncBenchNav(); localStorage.setItem(hdStateKey(), JSON.stringify(hdState)); }
+function hdSave() { if (HD_PROVE && HD_PROVE.blocked) return; hdDropStaleTicketSet(); hdSyncAssetsNav(); hdSyncBenchNav(); hdSyncRouterNav(); localStorage.setItem(hdStateKey(), JSON.stringify(hdState)); }
 // Another coach's reset (hd1Reset, hdResetTicketScope) swaps a coached set's
 // tickets for its own. The set's clock, work order and queue view then belong
 // to no ticket, so they leave the save with the set.
 function hdDropStaleTicketSet() {
   if (HD_PROVE || HD_PRACTICE_SET || !hdState || !hdState.ticketSet || hdActiveSet()) return;
-  ['ticketSet', 'clockNow', 'clockAdvances', 'daysMoved', 'workOrder', 'queueView', 'assetBook', 'bench', 'labParts'].forEach(key => { delete hdState[key]; });
+  ['ticketSet', 'clockNow', 'clockAdvances', 'daysMoved', 'workOrder', 'queueView', 'assetBook', 'bench', 'trainRouter', 'labParts'].forEach(key => { delete hdState[key]; });
 }
 
 // The fixture lists a page shows: Practice sees the shared fixtures only; a
@@ -10817,6 +10817,259 @@ VIEWS['helpdesk/training-bench'] = () => {
     ${part.card ? hdBenchListCard('Bench Card', `<p>${hdEsc(part.card)}</p>`) : ''}
     ${step && !between ? hdBenchStepHtml(part, step, message) : finished}
     ${past.length ? hdBenchListCard('Done So Far', hdList(past.map(item => `${item.id} · ${item.success}`))) : ''}
+    </div>`;
+};
+
+/* ---------- Training Router (Module 9, Guided Lab Part E; 2026-12-28) ----------
+ * A practice small-office router with no ticket (HD_ROUTER, ui/helpdesk-data.js).
+ * Off unless the running set is HD_ROUTER.set. Unlike the bench it is a state
+ * machine: each control changes hdState.trainRouter.settings, Check My Work
+ * tests them, Factory Reset starts over, and Outside Check is worked out from
+ * them. Checked, never scored: no wrong choice is kept, no password is typed or
+ * stored (a strong one is a true/false), and no network request is made. */
+function hdRouterOn() { return typeof HD_ROUTER !== 'undefined' && !!hdState && hdState.ticketSet === HD_ROUTER.set; }
+// Open once Part C's request is closed, or once the router was started. Until
+// then the screen and the menu stay shut, even for a typed address.
+function hdRouterOpened() {
+  if (!hdRouterOn()) return false;
+  if (hdState.trainRouter && hdState.trainRouter.started) return true;
+  const record = hdTicketById(HD_ROUTER.after);
+  return /^closed/i.test(String((record && record.request && record.request.state) || ''));
+}
+function hdSyncRouterNav() {
+  const at = NAV.helpdesk.findIndex(item => item.route === '#/helpdesk/training-router');
+  const on = hdRouterOpened();
+  if (on === (at >= 0)) return;
+  if (on) NAV.helpdesk.push({ route:'#/helpdesk/training-router', label:'Training Router', icon:'📡' });
+  else NAV.helpdesk.splice(at, 1);
+}
+function hdRouterState() {
+  const router = hdState.trainRouter = hdState.trainRouter || {};
+  router.settings = router.settings || hdClone(HD_ROUTER.factory);
+  router.done = Array.isArray(router.done) ? router.done : [];
+  return router;
+}
+function hdRouterStepDone(id) { return hdRouterOn() && !!hdState.trainRouter && (hdState.trainRouter.done || []).includes(id); }
+// The step on screen: one the student opened again, else the first not passed.
+function hdRouterStep() {
+  const router = hdRouterState();
+  return HD_ROUTER.steps.find(step => step.id === router.step) || HD_ROUTER.steps.find(step => !router.done.includes(step.id)) || null;
+}
+function hdRouterIp(id) { return HD_ROUTER.devices.find(device => device.id === id).ip; }
+function hdRouterKioskIp(s) { return s.dmz === 'kiosk' ? HD_ROUTER.kioskDmz : hdRouterIp('kiosk'); }
+// The doors a stranger on the internet finds, from the settings alone.
+function hdRouterOutside(s) {
+  const doors = [];
+  const add = (port, what) => { if (!doors.some(door => door.port === port)) doors.push({ port, what }); };
+  if (s.remote && s.http) add(80, 'sign-in page');
+  if (s.remote && s.https) add(443, 'sign-in page');
+  if (s.telnet) add(23, 'Telnet');
+  if (s.ftp) add(21, 'FTP');
+  // A rule still pointing where the kiosk used to be reaches nothing.
+  const gone = s.dmz === 'kiosk' ? hdRouterIp('kiosk') : HD_ROUTER.kioskDmz;
+  s.forwards.filter(rule => rule.to !== gone).forEach(rule => add(rule.port, 'forwarded'));
+  return doors;
+}
+// What the devices can do with these settings.
+function hdRouterTests(s) {
+  const blocked = id => s.content.includes(id) || s.content.includes('all');
+  return {
+    guestWeb:s.guest, guestPrinter:s.guest && !s.guestIsolated,
+    printerOnline:!s.ipBlock.includes(hdRouterIp('printer')),
+    casino:blocked('gambling'), intranet:blocked('business'),
+    upnpOpens:s.upnp,
+    kioskOutside:s.forwards.some(rule => rule.port === 443 && rule.to === hdRouterKioskIp(s)),
+    kioskReachesLaptop:s.dmz !== 'kiosk',
+  };
+}
+// One check per step: '' when the settings pass, else a hint. A hint never
+// names the right answer.
+const HD_ROUTER_CHECKS = {
+  E1:(s, router) => (router.outside ? '' : 'Nothing has been checked from outside yet.'),
+  E2:s => ({ cabinet:'', counter:'Who can reach the reset button there?', floor:'What stands between that spot and the rest of the office?' })[s.place] ?? 'Nothing is chosen on the floor plan yet.',
+  E3:s => {
+    const named = !!s.user && s.user.toLowerCase() !== 'admin';
+    if (!named && !s.password) return 'Both are still what every router of this model ships with.';
+    return named && s.password ? '' : 'One of the two is still what the factory set.';
+  },
+  E4:s => (s.firmware !== HD_ROUTER.firmware.latest ? 'Is the router running the newest firmware there is?' : s.auto ? '' : 'Who will install the next fix?'),
+  E5:s => (s.remote ? 'Who can still reach the sign-in page from outside?'
+    : s.http ? 'Can someone on the network still read what you type on that page?'
+      : !s.https ? 'How would your sign-in travel to that page?'
+        : s.wiredOnly ? '' : 'Could someone on the Wi-Fi still open that page?'),
+  E6:s => (s.ssid === 'Bluebird-Desk' ? '' : s.ssid === HD_ROUTER.factory.ssid ? 'What does this name tell a stranger?' : 'Compare the name with the step, letter for letter.'),
+  E7:s => (s.security === 'mixed' ? 'Which old lock does ‘mixed’ keep?'
+    : s.security === 'open' ? 'Who can join a network with no lock?'
+      : s.security === 'wpa2' ? 'Is there a newer lock on the list?'
+        : s.wps ? 'Can a button or a short PIN still let a device in?' : ''),
+  E8:s => (!s.guest ? 'Where would a visitor connect right now?'
+    : s.guestName !== 'Bluebird-Guest' ? 'Compare the guest network’s name with the step, letter for letter.'
+      : !s.guestPassword ? 'Who can join the guest network right now?'
+        : s.guestIsolated ? '' : 'What can a visitor’s phone still reach?'),
+  E9:(s, router) => (s.broadcast ? 'Does the name still show in the test laptop’s list?' : router.joined === s.ssid ? '' : 'Is the test laptop back on the desk network?'),
+  E10:s => (s.ipBlock.some(ip => ip !== hdRouterIp('printer')) ? 'A device with work to do online is cut off.'
+    : s.ipBlock.length ? '' : 'Which device here has no reason to go online?'),
+  E11:s => (s.content.includes('all') || s.content.includes('business') ? 'The desk can’t work. Pick kinds, not everything.'
+    : ['malware', 'gambling', 'adult'].every(id => s.content.includes(id)) ? '' : 'One of the kinds the step asks for still gets through.'),
+  E12:s => (s.upnp ? 'Can an app still open a door by itself?' : ''),
+  E13:s => (s.forwards.some(rule => rule.port === 3389) ? 'What does an attacker see on that port?'
+    : !hdRouterTests(s).kioskOutside ? 'Customers still need one page from outside. Where does its door lead?'
+      : s.forwards.length > 1 ? 'Does every rule in the list still have a job?' : ''),
+  E14:s => {
+    if (s.dmz !== 'kiosk') return s.dmz ? 'Which device do strangers visit? Think about what sits beside the one you moved.' : 'If someone breaks into the kiosk where it sits now, what can they reach?';
+    if (s.forwards.some(rule => rule.port === 443 && rule.to === hdRouterIp('kiosk'))) return 'The kiosk moved. Where does the door lead now?';
+    return HD_ROUTER_CHECKS.E13(s);
+  },
+  E15:s => (s.telnet || s.ftp ? 'Is a service nobody uses still listening?'
+    : s.sockets[2] || s.sockets[3] ? 'Is a spare wall socket still live?'
+      : s.sockets[0] && s.sockets[1] ? '' : 'Something that is plugged in just lost its wire.'),
+  // The last step also asks that nothing passed earlier has been undone.
+  E16:(s, router) => {
+    const broken = HD_ROUTER.steps.slice(1, -1).find(step => HD_ROUTER_CHECKS[step.id](s, router));
+    if (broken) return `Step ${broken.id} no longer holds. Open it and check again.`;
+    if (!router.outside) return 'What does a stranger see now? Look before you call it done.';
+    return router.backup ? '' : 'If this router were reset today, how would you get these settings back?';
+  },
+};
+function hdRouterCheck() {
+  if (!hdRouterOn()) return;
+  const router = hdRouterState(); const step = hdRouterStep();
+  if (!step) return;
+  const hint = HD_ROUTER_CHECKS[step.id](router.settings, router);
+  router.done = router.done.filter(id => id !== step.id);
+  router.warn = !!hint;
+  if (hint) router.message = hint;
+  else {
+    router.done.push(step.id); router.step = '';
+    router.message = `${step.id} done. ${step.success.replace(/\.$/, '')}.`;
+    if (router.done.length === HD_ROUTER.steps.length) hdFinishPart(HD_ROUTER.part);
+  }
+  hdSave(); render();
+  hdFocusSoon(hint ? '[data-hd-router-check]' : ['[data-hd-router-step]', '[data-hd-router-finished]']);
+}
+// Save and redraw, with keyboard focus kept on the same control.
+function hdRouterDraw(change) {
+  if (!hdRouterOn()) return;
+  const router = hdRouterState();
+  hdKeepFocus(() => { change(router, router.settings); hdSave(); render(); });
+}
+// A changed setting makes the last Outside Check and the backup out of date.
+function hdRouterChange(change) {
+  hdRouterDraw((router, settings) => { change(settings, router); Object.assign(router, { outside:false, backup:false, message:'' }); });
+}
+function hdRouterStart() { hdRouterDraw(router => { router.started = true; }); hdFocusSoon('[data-hd-router-step]'); }
+function hdRouterPage(page) { hdRouterDraw(router => { router.page = page; }); }
+function hdRouterOpen(id) { hdRouterDraw(router => { router.step = id; router.message = ''; }); hdFocusSoon('[data-hd-router-step]'); }
+// Hiding or showing the name drops the test laptop's hand-made join (E9).
+function hdRouterSet(key, value) { hdRouterChange((settings, router) => { settings[key] = value; if (key === 'broadcast') router.joined = ''; }); }
+function hdRouterList(key, value, on) { hdRouterChange(settings => { settings[key] = [...settings[key].filter(item => item !== value), ...(on ? [value] : [])]; }); }
+function hdRouterSocket(at, on) { hdRouterChange(settings => { settings.sockets = settings.sockets.map((was, i) => (i === at ? on : was)); }); }
+function hdRouterName(key) { const value = (hdFormValue(`hd-router-${key}`) || '').trim().slice(0, 32); if (value) hdRouterSet(key, value); }
+function hdRouterAddRule() {
+  const port = Number(hdFormValue('hd-router-port')); const to = hdFormValue('hd-router-to');
+  if (!port || !to) return;
+  hdRouterChange(settings => { settings.forwards = [...settings.forwards.filter(rule => rule.port !== port), { port, to }]; });
+}
+function hdRouterDeleteRule(port) { hdRouterChange(settings => { settings.forwards = settings.forwards.filter(rule => rule.port !== port); }); }
+function hdRouterBlock() { const ip = hdFormValue('hd-router-block'); if (ip) hdRouterList('ipBlock', ip, true); }
+// The laptop, the Outside Check, the update search and the backup change no setting.
+function hdRouterJoin() {
+  const name = (hdFormValue('hd-router-join') || '').trim().slice(0, 32);
+  if (!name) return;
+  hdRouterDraw((router, settings) => { router.joined = name === settings.ssid ? name : ''; router.joinMissed = name !== settings.ssid; });
+}
+function hdRouterOutsideCheck() { hdRouterDraw(router => { router.outside = true; }); }
+function hdRouterFindUpdate() { hdRouterDraw(router => { router.searched = true; }); }
+function hdRouterBackup() { hdRouterDraw(router => { router.backup = true; }); }
+function hdRouterFactoryReset() {
+  if (!hdRouterOn() || !confirm('Put the practice router back to its factory settings and start the steps again? Your lab guide stays on its current step.')) return;
+  // A finished Part E (hdState.labParts) stays finished.
+  hdState.trainRouter = { started:true };
+  hdSave(); render(); hdFocusSoon('[data-hd-router-step]');
+}
+// The step text's **bold** and `code`, escaped.
+function hdRouterText(text) { return hdEsc(text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`(.+?)`/g, '<code>$1</code>'); }
+// The same, ended with a full stop: the step list's lines come without one.
+function hdRouterSentence(text) { return hdRouterText(/[.?!]$/.test(text) ? text : `${text}.`); }
+function hdRouterTick(label, on, call) { return `<label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" ${on ? 'checked' : ''} onchange="${call}"> ${hdEsc(label)}</label>`; }
+function hdRouterButton(text, call, extra) { return `<button type="button" class="btn btn-secondary" style="min-height:44px" ${extra || ''} onclick="${call}">${hdEsc(text)}</button>`; }
+function hdRouterOptions(pairs, current) { return pairs.map(([value, label]) => `<option value="${hdEsc(value)}"${String(value) === String(current) ? ' selected' : ''}>${hdEsc(label)}</option>`).join(''); }
+function hdRouterSelect(id, label, pairs, current, onchange) { return `<label style="display:grid;gap:4px;max-width:360px;margin-bottom:8px">${hdEsc(label)}<select id="${id}" class="form-select" style="min-height:44px" ${onchange ? `onchange="${onchange}"` : ''}>${hdRouterOptions(pairs, current)}</select></label>`; }
+function hdRouterField(key, label, value, button, submit) {
+  return `<form style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-bottom:8px" onsubmit="event.preventDefault(); ${submit || `hdRouterName('${key}')`}"><label style="display:grid;gap:4px">${hdEsc(label)}<input id="hd-router-${key}" class="form-input" style="min-height:44px" maxlength="32" autocomplete="off" value="${hdEsc(value)}"></label><button type="submit" class="btn btn-secondary" style="min-height:44px">${hdEsc(button)}</button></form>`;
+}
+function hdRouterFacts(rows) { return `<dl class="hd-dl" style="grid-template-columns:minmax(120px,200px) minmax(0,1fr)">${rows.map(([label, value]) => `<dt>${hdEsc(label)}</dt><dd>${hdEsc(value)}</dd>`).join('')}</dl>`; }
+function hdRouterPasswordRow(made, key) { return `<p>${key === 'password' ? 'Password' : 'Passphrase'}: <strong>${made ? '•••••••••••• (strong)' : key === 'password' ? 'Factory default' : 'None'}</strong></p>${hdRouterButton('Make a Strong Password', `hdRouterSet('${key}', true)`, `data-hd-router-strong="${key}"`)}`; }
+// The router's own menu: page id, menu name, and what the page holds.
+const HD_ROUTER_PAGES = [
+  ['status', 'Status', (s, router) => {
+    const phone = s.guest ? '192.168.10.101, guest network' : '192.168.8.101, desk network';
+    return hdRouterFacts([['Model', HD_ROUTER.model], ['Firmware', s.firmware], ['Outside address', HD_ROUTER.outsideAddress], ['Router label', 'User name admin, password admin'],
+      ...HD_ROUTER.devices.map(device => [device.name, device.id === 'kiosk' ? hdRouterKioskIp(s) : device.ip]), ['Guest phone', phone]]);
+  }],
+  ['floor', 'Floor Plan', s => `<fieldset style="border:0;padding:0;margin:0"><legend>Where the router goes</legend><div style="display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">${HD_ROUTER.places.map(place => `<label style="display:grid;gap:4px;border:1px solid var(--border);border-radius:8px;padding:12px;min-height:88px"><strong>${hdEsc(place.room)}</strong><span><input type="radio" name="hd-router-place" ${s.place === place.id ? 'checked' : ''} onchange="hdRouterSet('place','${place.id}')"> ${hdEsc(place.text)}</span></label>`).join('')}</div></fieldset><p role="status">${hdEsc((HD_ROUTER.places.find(place => place.id === s.place) || {}).signal || 'Nothing is placed yet.')}</p>`],
+  ['account', 'Administration › Account', s => `${hdRouterField('user', 'User name', s.user, 'Save Name')}${hdRouterPasswordRow(s.password, 'password')}${s.password && s.user.toLowerCase() !== 'admin' ? '<p role="status">Default sign-in removed</p>' : ''}`],
+  ['firmware', 'Administration › Firmware', (s, router) => `<p>Installed version: <strong>${hdEsc(s.firmware)}</strong></p>${s.firmware === HD_ROUTER.firmware.latest ? (router.searched ? '<p role="status">The router is up to date.</p>' : '') : router.searched ? `<p role="status">Version ${HD_ROUTER.firmware.latest} is available.</p>${hdRouterButton(`Install Version ${HD_ROUTER.firmware.latest}`, `hdRouterSet('firmware','${HD_ROUTER.firmware.latest}')`, 'data-hd-router-install')}` : ''}<div>${hdRouterButton('Check for Updates', 'hdRouterFindUpdate()')}</div>${hdRouterTick('Automatic updates', s.auto, "hdRouterSet('auto', this.checked)")}`],
+  ['access', 'Administration › Access', s => [['https', 'HTTPS'], ['http', 'HTTP'], ['wiredOnly', 'Manage from wired devices only'], ['remote', 'Remote management']].map(([key, label]) => hdRouterTick(label, s[key], `hdRouterSet('${key}', this.checked)`)).join('')],
+  ['wifi', 'Wi-Fi › Desk Network', (s, router) => {
+    const inRange = [s.broadcast ? s.ssid : '', s.guest ? s.guestName || 'Guest network' : ''].filter(Boolean);
+    const joined = router.joined && router.joined === s.ssid;
+    return `${hdRouterField('ssid', 'Network name (SSID)', s.ssid, 'Save Name')}${hdRouterSelect('hd-router-security', 'Security', HD_ROUTER.security, s.security, "hdRouterSet('security', this.value)")}${hdRouterTick('WPS', s.wps, "hdRouterSet('wps', this.checked)")}${hdRouterTick('Broadcast network name', s.broadcast, "hdRouterSet('broadcast', this.checked)")}
+      <div class="callout" data-hd-router-laptop><p><strong>Test laptop: Wi-Fi</strong></p>${inRange.length ? hdList(inRange) : '<p>No networks in the list.</p>'}${s.broadcast ? '' : '<p>A hidden network still sends signals, and free tools show its name in seconds.</p>'}
+      ${hdRouterField('join', 'Add a network by hand: name', '', 'Add Network', 'hdRouterJoin()')}<p role="status">${joined ? `Connected to ${hdEsc(router.joined)}.` : router.joinMissed ? 'No network with that name answers.' : 'Not connected.'}</p></div>`;
+  }],
+  ['guest', 'Wi-Fi › Guest Network', s => {
+    const tests = hdRouterTests(s);
+    return `${hdRouterTick('Guest network on', s.guest, "hdRouterSet('guest', this.checked)")}${hdRouterField('guestName', 'Guest network name', s.guestName, 'Save Name')}${hdRouterPasswordRow(s.guestPassword, 'guestPassword')}${hdRouterTick('Keep guests away from the desk network', s.guestIsolated, "hdRouterSet('guestIsolated', this.checked)")}
+      <div class="callout" role="status" data-hd-router-phone>${tests.guestWeb ? `<p>Guest phone: opens a website. It ${tests.guestPrinter ? 'can reach' : 'can’t reach'} the report printer.</p>` : '<p>Guest phone: there is no guest network to join.</p>'}</div>`;
+  }],
+  ['ip', 'Filters › IP', s => `<p><strong>Block from the internet</strong></p>${s.ipBlock.length ? s.ipBlock.map(ip => `<p>${hdEsc(ip)} ${hdRouterButton('Remove', `hdRouterList('ipBlock','${hdJsArg(ip)}', false)`, `aria-label="Remove the rule for ${hdEsc(ip)}"`)}</p>`).join('') : '<p class="muted">No rules.</p>'}${hdRouterSelect('hd-router-block', 'Device', HD_ROUTER.devices.map(device => [device.ip, `${device.name} · ${device.ip}`]), '')}${hdRouterButton('Add Block Rule', 'hdRouterBlock()')}<div class="callout" role="status"><p>Report printer: prints. Internet test: ${hdRouterTests(s).printerOnline ? 'passes' : 'fails'}.</p></div>`],
+  ['content', 'Filters › Content', s => {
+    const tests = hdRouterTests(s);
+    return `<p><strong>Block these kinds of sites</strong></p>${HD_ROUTER.content.map(([id, label]) => hdRouterTick(label, s.content.includes(id), `hdRouterList('content','${id}', this.checked)`)).join('')}<div class="callout" role="status"><p>casino-demo.example: ${tests.casino ? 'blocked' : 'opens'}.</p><p>Intranet sign-in page: ${tests.intranet ? 'blocked' : 'opens'}.</p></div>`;
+  }],
+  ['upnp', 'Advanced › UPnP', s => `${hdRouterTick('UPnP', s.upnp, "hdRouterSet('upnp', this.checked)")}<div class="callout" role="status"><p>A test app asks the router to open a door: ${hdRouterTests(s).upnpOpens ? 'allowed' : 'refused'}.</p></div>`],
+  ['forward', 'Firewall › Port Forwarding', s => `<p><strong>Rules</strong></p>${s.forwards.length ? s.forwards.map(rule => `<p data-hd-router-rule="${rule.port}">Port ${rule.port} → ${hdEsc(rule.to)} ${hdRouterButton('Delete', `hdRouterDeleteRule(${Number(rule.port)})`, `aria-label="Delete the rule for port ${rule.port}"`)}</p>`).join('') : '<p class="muted">No rules.</p>'}${hdRouterSelect('hd-router-port', 'Port', HD_ROUTER.ports.map(port => [port, port]), '')}${hdRouterSelect('hd-router-to', 'Send to', HD_ROUTER.devices.map(device => { const ip = device.id === 'kiosk' ? hdRouterKioskIp(s) : device.ip; return [ip, `${device.name} · ${ip}`]; }), '')}${hdRouterButton('Add Rule', 'hdRouterAddRule()')}`],
+  ['dmz', 'Firewall › DMZ', s => {
+    const tests = hdRouterTests(s);
+    return `<p><strong>DMZ (screened subnet)</strong></p>${hdRouterSelect('hd-router-dmz', 'Device in the screened subnet', [['', 'None'], ...HD_ROUTER.devices.map(device => [device.id, device.name])], s.dmz, "hdRouterSet('dmz', this.value)")}<div class="callout" role="status"><p>Returns kiosk address: ${hdEsc(hdRouterKioskIp(s))}.</p><p>The kiosk’s page from outside: ${tests.kioskOutside ? 'opens' : 'doesn’t open'}.</p><p>The kiosk ${tests.kioskReachesLaptop ? 'can reach' : 'can’t reach'} the desk laptop.</p></div>`;
+  }],
+  ['services', 'Firewall › Services and Ports', s => `<p><strong>Services</strong></p>${hdRouterTick('Telnet (23)', s.telnet, "hdRouterSet('telnet', this.checked)")}${hdRouterTick('FTP (21)', s.ftp, "hdRouterSet('ftp', this.checked)")}<p><strong>Wall sockets</strong></p>${HD_ROUTER.sockets.map((plugged, at) => hdRouterTick(`Socket ${at + 1} · ${plugged}`, s.sockets[at], `hdRouterSocket(${at}, this.checked)`)).join('')}`],
+  ['backup', 'Administration › Backup', (s, router) => `<p role="status">${router.backup ? 'Backup saved.' : 'No backup of these settings yet.'}</p>${hdRouterButton('Save a Backup', 'hdRouterBackup()', 'data-hd-router-backup')}`],
+];
+function hdRouterOutsideHtml(s) {
+  const doors = hdRouterOutside(s);
+  const count = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven'][doors.length] || String(doors.length);
+  return `<div class="callout info" role="status" data-hd-router-outside><strong>Outside Check:</strong> ${count} ${doors.length === 1 ? 'door' : 'doors'} open${doors.length ? `: ${hdEsc(doors.map(door => `${door.port} (${door.what})`).join(', '))}` : ''}.</div>`;
+}
+// The 14 topics, each ticked while the settings still pass its step.
+function hdRouterFinishedHtml(router) {
+  return `<div class="card" data-hd-router-finished tabindex="-1"><div class="card-header"><strong>Part E Finished</strong></div><div class="card-body"><ul class="hd-list" style="list-style:none;padding:0">${HD_ROUTER.topics.map(([topic, id]) => `<li>${HD_ROUTER_CHECKS[id](router.settings, router) ? '○' : '✓'} ${hdEsc(topic)}${HD_ROUTER_CHECKS[id](router.settings, router) ? ' (changed since)' : ''}</li>`).join('')}</ul><p class="muted">Use Finish in the lab guide to send your work to your course page.</p></div></div>`;
+}
+VIEWS['helpdesk/training-router'] = () => {
+  if (!hdRouterOpened()) return `${hdPageHeader('Training Router', 'Part of the Module 9 Guided Lab')}<div class="card"><div class="card-body"><p class="muted">The router opens from Part E of the Module 9 Guided Lab.</p></div></div>`;
+  const router = hdRouterState(); const s = router.settings;
+  if (!router.started) return `${hdPageHeader('Training Router', HD_ROUTER.name)}<div class="hd-settings-view"><div class="callout info">${hdEsc(HD_ROUTER.first)}</div><button type="button" class="btn btn-primary" style="min-height:44px" data-hd-router-start onclick="hdRouterStart()">Start the Practice Router</button></div>`;
+  const step = hdRouterStep(); const all = router.done.length === HD_ROUTER.steps.length;
+  const message = `<div role="status" id="hd-router-msg">${router.message ? `<div class="callout ${router.warn ? 'warn' : 'success'}">${hdRouterText(router.message)}</div>` : ''}</div>`;
+  const stepCard = step ? `<div class="card" data-hd-router-step="${step.id}" tabindex="-1"><div class="card-header" ${HD_CONSOLE_HEADER}><strong>${step.id} · ${hdEsc(step.title)}</strong><span class="muted">Step ${HD_ROUTER.steps.indexOf(step) + 1} of ${HD_ROUTER.steps.length}</span></div><div class="card-body"><p>${hdRouterSentence(step.do)}</p>${message}<button type="button" class="btn btn-primary" style="min-height:44px" data-hd-router-check aria-describedby="hd-router-msg" onclick="hdRouterCheck()">Check My Work</button></div></div>` : message;
+  const next = HD_ROUTER.steps.find(item => !router.done.includes(item.id));
+  const list = HD_ROUTER.steps.map(item => {
+    const done = router.done.includes(item.id); const label = `${done ? '✓' : '○'} ${item.id} · ${item.title}`;
+    return `<li>${done || item === next ? `<button type="button" class="btn btn-ghost btn-sm" style="min-height:44px" ${step === item ? 'aria-current="step"' : ''} onclick="hdRouterOpen('${item.id}')">${hdEsc(label)}</button>` : `<span class="muted">${hdEsc(label)}</span>`}</li>`;
+  }).join('');
+  const page = HD_ROUTER_PAGES.find(item => item[0] === router.page) || HD_ROUTER_PAGES[0];
+  const kb = HD_ITS04_KB_ROUTER;
+  return `${hdPageHeader('Training Router', `${HD_ROUTER.name} · ${HD_ROUTER.model}`)}
+    <div class="hd-settings-view" data-hd-router="${page[0]}">
+    ${all ? hdRouterFinishedHtml(router) : ''}
+    ${stepCard}
+    <details class="card" ${router.sheet ? 'open' : ''} ontoggle="hdRouterState().sheet = this.open"><summary style="padding:12px;min-height:44px">Setup Sheet (${kb.id})</summary><div class="card-body">${kb.summary.split(/(?=Lock it:|Wi-Fi:|Filters:|Doors:|Then check)/).map(line => `<p>${hdEsc(line.trim())}</p>`).join('')}</div></details>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0">${hdRouterButton('Outside Check', 'hdRouterOutsideCheck()', 'data-hd-router-outside-check')}${hdRouterButton('Factory Reset', 'hdRouterFactoryReset()', 'data-hd-router-reset')}</div>
+    ${router.outside ? hdRouterOutsideHtml(s) : ''}
+    <nav aria-label="Router menu" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">${HD_ROUTER_PAGES.map(([id, label]) => `<button type="button" class="btn ${id === page[0] ? 'btn-primary' : 'btn-secondary'} btn-sm" style="min-height:44px" ${id === page[0] ? 'aria-current="page"' : ''} data-hd-router-page="${id}" onclick="hdRouterPage('${id}')">${hdEsc(label)}</button>`).join('')}</nav>
+    ${hdSettingCard(`<strong>${hdEsc(page[1])}</strong>`, page[2](s, router))}
+    ${hdSettingCard('<strong>Steps</strong>', `<ul class="hd-list" style="list-style:none;padding:0">${list}</ul>`)}
     </div>`;
 };
 
