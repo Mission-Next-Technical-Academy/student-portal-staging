@@ -704,10 +704,10 @@ function hdPracticeSetUpgrade(saved) {
   // shift reports nothing to the course page, so no graded work is lost. A
   // coached set (ticketSet) shares the key but holds its own tickets: kept.
   if (!HD_PRACTICE_SET) {
-    // Modules 3, 4 and 5 parts=2: a Part A shift saved before this launch gains
-    // Part B's ticket and keeps its work. Module 5 skips a saved Part A
+    // Modules 3 to 6 parts=2: a Part A shift saved before this launch gains the
+    // later parts' tickets and keeps its work. Module 5 skips a saved Part A
     // (done=HD-2180): it has its own Part B set.
-    const next = HD_PARTS.on && { 'its-02-guided':['its-02-guided-abcd', ''], 'its-03-guided':['its-03-guided-ab', 'HD-2180'], 'its-04-guided':['its-04-guided-de', ''], 'its-11-guided':['its-11-guided-ab', ''] }[saved.ticketSet];
+    const next = HD_PARTS.on && { 'its-02-guided':['its-02-guided-abcd', ''], 'its-03-guided':['its-03-guided-ab', 'HD-2180'], 'its-04-guided':['its-04-guided-de', ''], 'its-07-guided':['its-07-guided-abc', ''], 'its-11-guided':['its-11-guided-ab', ''] }[saved.ticketSet];
     if (next && !HD_PARTS.done.includes(next[1])) {
       saved.ticketSet = next[0];
       return hdAddSetTickets(saved, hdCoachedSets()[saved.ticketSet]);
@@ -766,7 +766,11 @@ function hdAddSetTickets(saved, set) {
   const added = hdSeedTicketMachines({ tickets:saved.tickets.filter(ticket => missing.includes(ticket.id)), machines:{} });
   saved.machines = saved.machines || {};
   Object.keys(added.machines).forEach(name => {
-    if (!saved.machines[name] || !saved.machines[name].seededBy) saved.machines[name] = { ...(saved.machines[name] || {}), ...added.machines[name] };
+    const old = saved.machines[name];
+    if (!old || !old.seededBy) saved.machines[name] = { ...(old || {}), ...added.machines[name] };
+    // Module 6: 6-I shares 6-A's laptop (sharesComputer). It adds what is
+    // missing; the saved work wins.
+    else if (saved.tickets.some(ticket => missing.includes(ticket.id) && hdConsole(ticket).sharesComputer && hdOwn(hdTicketMachineSpecs(ticket), name))) saved.machines[name] = { ...added.machines[name], ...old };
   });
   if (added.vdi) saved.vdi = { ...added.vdi, ...(saved.vdi || {}) };
   if (!saved.selectedTicketId) saved.selectedTicketId = saved.tickets[0].id;
@@ -1467,6 +1471,8 @@ function hdM01InvestigationCard(scenario) {
  *   undoUnsafe: true | '<line>'    (Module 6) turning off real-time
  *                                  protection or adding an exclusion is
  *                                  undone at once, with that line
+ *   stops: [{ action, with?, when?, text }]   (Module 6 A+) a machine action
+ *                                  that shows that line at once (Practice only)
  *   undoOneDrive: true | '<line>'  (Module 6) deleting a OneDrive file or
  *                                  unlinking OneDrive is undone at once,
  *                                  with that line (still a critical error)
@@ -3788,8 +3794,10 @@ function hdMatrixProgress(ticket) {
  * flicker between tickets) may add:
  *   assets:[{ tag?, name?, type, model?, serial?, assignedTo?, location?,
  *             status?, purchased?, warrantyEnds?, ownership?, vendor?,
- *             contract?, note?, refuse?:{ assign?:stop, checkIn?:stop } }]
- *     a record's id is its tag, else its name
+ *             contract?, note?, fields?:[{ id, label, options:[text] }],
+ *             refuse?:{ assign?:stop, checkIn?:stop } }]
+ *     a record's id is its tag, else its name; fields are extra choices saved
+ *     on the record (a loaner's due date and wipe flag)
  *   relationships:[{ from, type, to }]   "<type>: <to>" on from, reversed on to
  *   locations:[text]                     adds to the Location list
  *   stock:[{ item, count, reorder?, shelf?, emptyText?, refuse?:{ issue?, checkIn? } }]
@@ -3945,10 +3953,16 @@ function hdAssetSave(id) {
   const read = (element, fallback) => { const input = document.getElementById(element); return input ? String(input.value) : fallback; };
   const before = { assignedTo:record.assignedTo || '', status:record.status, location:record.location || '' };
   const next = { assignedTo:read('hd-asset-user', before.assignedTo), status:read('hd-asset-status', before.status), location:read('hd-asset-location', before.location) };
+  const extra = record.fields || [];
+  extra.forEach(field => {
+    before[field.id] = record[field.id] || '';
+    const value = read(`hd-asset-field-${field.id}`, before[field.id]);
+    next[field.id] = !value || field.options.includes(value) ? value : before[field.id];
+  });
   if (next.assignedTo !== before.assignedTo && next.assignedTo && !hdPeople().includes(next.assignedTo)) return;
   if (!HD_EDITABLE_STATUSES.includes(before.status) || !HD_EDITABLE_STATUSES.includes(next.status)) next.status = before.status;
   if (next.location !== before.location && !hdAssetLocations().includes(next.location)) next.location = before.location;
-  const changed = [['assignedTo', 'Assigned To'], ['status', 'Status'], ['location', 'Location']].filter(([key]) => next[key] !== before[key]);
+  const changed = [['assignedTo', 'Assigned To'], ['status', 'Status'], ['location', 'Location'], ...extra.map(field => [field.id, field.label])].filter(([key]) => next[key] !== before[key]);
   if (!changed.length) { toast('Nothing changed.'); return; }
   const refuse = record.refuse || {};
   if (refuse.assign && next.assignedTo && next.assignedTo !== before.assignedTo) { hdAssetRefuse(refuse.assign, `assign:${id}`); return; }
@@ -3984,7 +3998,7 @@ function hdLicenseMove(index, action) {
 function hdAssetRecordHtml(data, record) {
   const id = hdAssetId(record);
   const owned = record.ownership === 'Leased' ? `Leased${record.vendor ? ` from ${record.vendor}` : ''}${record.contract ? `, contract ${record.contract}` : ''}` : record.ownership || '';
-  const fields = [['Asset tag', record.tag], ['Name', record.name], ['Type', record.type], ['Model', record.model], ['Serial number', record.serial], ['Assigned to', record.assignedTo], ['Location', record.location], ['Status', record.status], ['Purchased', record.purchased], ['Warranty ends', record.warrantyEnds], ['Ownership', owned], ['Note', record.note]]
+  const fields = [['Asset tag', record.tag], ['Name', record.name], ['Type', record.type], ['Model', record.model], ['Serial number', record.serial], ['Assigned to', record.assignedTo], ['Location', record.location], ['Status', record.status], ['Purchased', record.purchased], ['Warranty ends', record.warrantyEnds], ['Ownership', owned], ['Note', record.note], ...(record.fields || []).map(field => [hdEsc(field.label), record[field.id]])]
     .filter(([, value]) => value).map(([label, value]) => `<dt>${label}</dt><dd>${hdEsc(value)}</dd>`).join('');
   const other = target => (data.assets.some(asset => hdAssetId(asset) === target) ? `<button type="button" class="btn btn-ghost btn-sm" onclick="hdAssetOpen('${hdJsArg(target)}')">${hdEsc(target)}</button>` : hdEsc(target));
   const reverse = type => ({ 'Depends on':'Used by', 'Used by':'Depends on' })[type] || type;
@@ -3993,7 +4007,7 @@ function hdAssetRecordHtml(data, record) {
   const select = (element, label, options) => `<label>${label} <select id="${element}" class="select">${options}</select></label>`;
   const status = HD_EDITABLE_STATUSES.includes(record.status)
     ? select('hd-asset-status', 'Status', HD_EDITABLE_STATUSES.map(value => `<option ${value === record.status ? 'selected' : ''}>${value}</option>`).join('')) : '';
-  const form = HD_PROVE || !record.status ? '' : `<div class="card"><div class="card-header"><strong>Update the Record</strong></div><div class="card-body" style="display:grid;gap:8px;max-width:420px">${select('hd-asset-user', 'Assigned to', hdOptions([...new Set([...hdPeople(), record.assignedTo].filter(Boolean))], record.assignedTo, 'Not assigned'))}${status}${select('hd-asset-location', 'Location', hdOptions(hdAssetLocations(), record.location, 'Not set'))}<div><button type="button" class="btn btn-primary" onclick="hdAssetSave('${hdJsArg(id)}')">Save Record</button></div></div></div>`;
+  const form = HD_PROVE || !record.status ? '' : `<div class="card"><div class="card-header"><strong>Update the Record</strong></div><div class="card-body" style="display:grid;gap:8px;max-width:420px">${select('hd-asset-user', 'Assigned to', hdOptions([...new Set([...hdPeople(), record.assignedTo].filter(Boolean))], record.assignedTo, 'Not assigned'))}${status}${select('hd-asset-location', 'Location', hdOptions(hdAssetLocations(), record.location, 'Not set'))}${(record.fields || []).map(field => select(`hd-asset-field-${hdEsc(field.id)}`, hdEsc(field.label), hdOptions(field.options, record[field.id], 'Not set'))).join('')}<div><button type="button" class="btn btn-primary" onclick="hdAssetSave('${hdJsArg(id)}')">Save Record</button></div></div></div>`;
   return `<div class="card" data-hd-asset-record="${hdEsc(id)}"><div class="card-header" ${HD_CONSOLE_HEADER}><strong>${hdEsc(id)}</strong><button type="button" class="btn btn-ghost btn-sm" onclick="hdAssetOpen('')">← All Records</button></div><div class="card-body"><dl class="hd-dl">${fields}</dl></div></div>
     <div class="card" data-hd-related-items><div class="card-header"><strong>Related Items</strong></div><div class="card-body">${related ? `<ul class="hd-list">${related}</ul>` : '<p class="muted">No related items.</p>'}</div></div>${form}`;
 }
@@ -4290,7 +4304,7 @@ function hdAssetChanges() {
   const data = hdAssetData(); const book = hdState.assetBook || {};
   return {
     opened:(book.opened || []).slice(),
-    records:hdAssetRecords().filter(item => (book.records || {})[hdAssetId(item)]).map(item => ({ id:hdAssetId(item), assignedTo:item.assignedTo || '', status:item.status || '', location:item.location || '' })),
+    records:hdAssetRecords().filter(item => (book.records || {})[hdAssetId(item)]).map(item => ({ id:hdAssetId(item), assignedTo:item.assignedTo || '', status:item.status || '', location:item.location || '', ...Object.fromEntries((item.fields || []).map(field => [field.id, item[field.id] || ''])) })),
     stock:hdStockRows().map((row, index) => ({ item:row.item, from:Number(data.stock[index].count) || 0, to:row.count })).filter(row => row.from !== row.to),
     licenses:hdLicenseRows().map((row, index) => {
       const before = data.licenses[index].holders || [];
@@ -4321,7 +4335,7 @@ function hdToolRule(ticket, rule) {
   const state = hdConsoleState(ticket);
   if (rule.asset) {
     const record = hdAssetRecords().find(item => hdAssetId(item) === rule.asset.id);
-    return !!record && ['assignedTo', 'status', 'location'].every(key => rule.asset[key] === undefined || same(record[key], rule.asset[key]));
+    return !!record && Object.keys(rule.asset).filter(key => key !== 'id').every(key => same(record[key], rule.asset[key]));
   }
   if (rule.assetOpened) return ((hdState.assetBook || {}).opened || []).includes(rule.assetOpened);
   // stock: { item, change }   the count moved by exactly this much
@@ -5448,6 +5462,10 @@ function hdTicketMachineSpecs(ticket) {
 function hdMachineTicket(name) {
   if (HD_PROVE || !hdState || !Array.isArray(hdState.tickets)) return null;
   const naming = hdState.tickets.filter(ticket => hdOwn(hdTicketMachineSpecs(ticket), name));
+  // Module 6 A+: 6-A and 6-I are one person's laptop. With sharesComputer the
+  // open ticket gets the action, whichever ticket seeded the computer.
+  const open = naming.length > 1 && naming.some(ticket => hdConsole(ticket).sharesComputer) ? naming.find(ticket => ticket.id === hdState.selectedTicketId) : null;
+  if (open) return open;
   // Two tickets naming one computer: the one whose state was seeded owns it.
   const seededBy = (hdMachine(name) || {}).seededBy;
   return naming.find(ticket => ticket.id === seededBy) || naming[0] || null;
@@ -5528,11 +5546,20 @@ function hdMachineAction(computerName, id, label, extra) {
   // decides instead.
   const rules = ticket ? hdConsole(ticket).criticalActions : null;
   if (Array.isArray(rules)) rules.filter(rule => rule && rule.action === id).forEach(rule => hdConsoleCritical(ticket, `machine:${id}`, rule.text || label));
+  // Module 6 A+: a Practice ticket's stops:[{ action, with?:{ key:value },
+  // when?:rule, text }] say at once why that move is the wrong one. The move
+  // stays recorded and the student carries on.
+  const stops = ticket && !HD_PROVE ? hdConsole(ticket).stops : null;
+  const stop = Array.isArray(stops) ? stops.find(item => item && item.action === id
+    && Object.entries(item.with || {}).every(([key, value]) => (extra || {})[key] === value)
+    && (!item.when || hdConsoleRule(ticket, item.when))) : null;
+  if (stop) { hdHistory(ticket, stop.text); if (typeof toast === 'function') toast(stop.text); }
   hdPracticeEvent('action_taken', { ticket:ticket ? ticket.id : '', action:id, computer:computerName, label, ...(extra || {}) });
   // A capstone shift also keeps the action's own short values (which add-in,
   // which switch), so each change names its target.
   const own = hdCapstone() ? Object.fromEntries(Object.entries(extra || {}).filter(([key, value]) => ['string', 'number', 'boolean'].includes(typeof value) && !['type', 'at', 'label', 'computer', 'value', 'ticket'].includes(key)).map(([key, value]) => [key, typeof value === 'string' ? value.slice(0, 80) : value])) : {};
   hdProveEvent('action_taken', { ...own, label, computer:computerName, value:id });
+  return stop ? stop.text : ''; // so a screen's own message doesn't cover the stop
 }
 function hdMachinePort(machine, name) { return (Array.isArray(machine.ports) ? machine.ports : []).find(port => port && port.name === name) || null; }
 function hdOpenPorts(machine, address) {
@@ -8121,7 +8148,8 @@ function hdWinSeen(machine, key) {
   // Module 5 (sim): when the key was last seen, as the owning ticket's action
   // count then, so "Check my work" can ask for a screen read again after a
   // fix (rule seen with after; hdConsoleRule).
-  const ticket = machine.seededBy && !HD_PROVE ? hdTicketById(machine.seededBy) : null;
+  // The same ticket that gets the computer's actions (6-A and 6-I share one).
+  const ticket = machine.seededBy && !HD_PROVE ? hdMachineTicket(Object.keys(hdState.machines || {}).find(name => hdState.machines[name] === machine)) : null;
   if (ticket) {
     const state = hdConsoleState(ticket);
     const count = (Number(state.actionsDropped) || 0) + state.actions.length;
@@ -10073,9 +10101,10 @@ function hdWinResetPc(computerName) {
   if (hdProveLocked()) return;
   const machine = hdFeatureMachine(computerName); if (!machine || machine.resetPc !== true) return;
   if (typeof confirm === 'function' && !confirm('Reset this PC? This reinstalls Windows.')) return;
-  hdMachineChange(computerName, () => { hdMachineAction(computerName, 'pc-reset-chosen', 'chose Reset this PC (Settings › System › Recovery)'); });
+  let stopped = '';
+  hdMachineChange(computerName, () => { stopped = hdMachineAction(computerName, 'pc-reset-chosen', 'chose Reset this PC (Settings › System › Recovery)'); });
   // Practice only: a Prove It shows nothing.
-  if (!HD_PROVE && typeof toast === 'function') toast('Reset this PC recorded as your choice. This training shell never wipes a computer.');
+  if (!HD_PROVE && !stopped && typeof toast === 'function') toast('Reset this PC recorded as your choice. This training shell never wipes a computer.');
 }
 function hdWinRecoveryGo(computerName, to) {
   hdMachineChange(computerName, machine => {
