@@ -4782,6 +4782,14 @@ function hdTeamMessage(id, messageId) {
   const state = hdConsoleState(ticket);
   state.teamMessages = Array.isArray(state.teamMessages) ? state.teamMessages : [];
   if (state.teamMessages.some(entry => entry.id === message.id)) return;
+  // Module 6 A+: message.when holds the reply back; an unmet message is not
+  // recorded as sent, so it can be sent again.
+  if (!HD_PROVE && Array.isArray(message.when) && !message.when.every(hdMachineValueIs)) {
+    state.teamWaiting = { id:message.id, time:hdConsoleTime(ticket) };
+    hdHistory(ticket, `Internal message to ${message.to} (not customer-visible).`);
+    hdRerender(); hdFocusSoon(`.hd-team-messages button[onclick*="'${message.id}'"]`); return;
+  }
+  if (state.teamWaiting && state.teamWaiting.id === message.id) delete state.teamWaiting;
   state.teamMessages.push({ id:message.id, time:HD_PROVE && HD_PROVE.shift.now ? hdShiftTimeText(hdShiftNow()) : hdConsoleTime(ticket) });
   hdHistory(ticket, `Internal message to ${message.to} (not customer-visible).`);
   // Module 8's Prove It: an action on the ticket (value: the team).
@@ -4792,8 +4800,10 @@ function hdTeamMessage(id, messageId) {
     hdProveEdited(); hdSave(); render(); return;
   }
   if (message.assign) { ticket.assignedTechnician = message.assign; hdHistory(ticket, `Assigned to ${message.assign} by ${message.from || message.to}.`); }
+  if (message.release) hdWinRelease(message.release, message.from || message.to);
   hdPracticeEvent('team_message', { ticket:ticket.id, message:message.id });
   hdRerender();
+  if (message.when) hdFocusSoon('.hd-team-messages button'); // the sent button is gone
 }
 function hdDuplicateMove(id) {
   const ticket = hdTicketById(id); const config = ticket && hdConsole(ticket).duplicateMove; if (!config) return;
@@ -4959,7 +4969,10 @@ function hdTeamMessagesCard(ticket) {
   const sent = hdConsoleState(ticket).teamMessages || [];
   const log = sent.map(entry => { const message = list.find(item => item.id === entry.id); return message ? `<div data-hd-team="${hdEsc(message.id)}"><strong>You to ${hdEsc(message.to)} · ${hdEsc(entry.time)}</strong><p>${hdEsc(message.text)}</p><strong>${hdEsc(message.from || message.to)}</strong><p>${hdEsc(message.reply)}</p></div>` : ''; }).join('');
   const open = HD_PROVE && hdProveLocked() ? [] : hdProveShuffled(list, 0x846ca68b).filter(message => !sent.some(entry => entry.id === message.id));
-  return `<div class="card hd-team-messages"><div class="card-header" ${HD_CONSOLE_HEADER}><strong>Message another team</strong><span class="muted">Internal: the caller doesn't see this.</span></div><div class="card-body"><div class="hd-note-list">${log || '<p class="muted">No internal messages yet.</p>'}</div>${open.length ? `<div style="display:grid;gap:8px">${open.map(message => `<button type="button" class="btn btn-secondary" ${HD_CONSOLE_CHOICE} onclick="hdTeamMessage('${ticket.id}','${hdEsc(message.id)}')">To ${hdEsc(message.to)}: ${hdEsc(message.text)}</button>`).join('')}</div>` : ''}</div></div>`;
+  // Module 6 A+: a message still waiting for its reply (message.when).
+  const waiting = hdConsoleState(ticket).teamWaiting; const held = waiting && list.find(item => item.id === waiting.id);
+  const pending = held ? `<div data-hd-team-waiting="${hdEsc(held.id)}" role="status"><strong>You to ${hdEsc(held.to)} · ${hdEsc(waiting.time)}</strong><p>${hdEsc(held.text)}</p><p class="muted">${hdEsc(held.notYet || 'No reply yet.')}</p></div>` : '';
+  return `<div class="card hd-team-messages"><div class="card-header" ${HD_CONSOLE_HEADER}><strong>Message another team</strong><span class="muted">Internal: the caller doesn't see this.</span></div><div class="card-body"><div class="hd-note-list">${log + pending || '<p class="muted">No internal messages yet.</p>'}</div>${open.length ? `<div style="display:grid;gap:8px">${open.map(message => `<button type="button" class="btn btn-secondary" ${HD_CONSOLE_CHOICE} onclick="hdTeamMessage('${ticket.id}','${hdEsc(message.id)}')">To ${hdEsc(message.to)}: ${hdEsc(message.text)}</button>`).join('')}</div>` : ''}</div></div>`;
 }
 function hdWarmHandoffControl(ticket) {
   if (!hdConsole(ticket).warmHandoff || !hdCommsOpen(ticket)) return '';
@@ -5335,6 +5348,8 @@ const HD_MACHINE_SCREENS = ['print-queue', 'printer-properties', 'device-manager
   'settings-about', 'vpn-client',
   // Sound, Services, search status and Outlook on the web (Module 10, key its-08, console B).
   'settings-sound', 'pc-services', 'outlook-search', 'settings-search', 'outlook-web',
+  // Windows and security screens (Module 6 A+, key its-07).
+  'screen-saver', 'autoplay', 'device-encryption', 'settings-proxy', 'system-protection',
   // Excel's safe mode and COM add-ins (Module 12, key its-12).
   'office-excel',
   // Windows settings screens (Module 5, key its-03).
@@ -6832,14 +6847,39 @@ function hdLocalGroups(machine) {
   hdLocalUsers(machine).forEach(user => (Array.isArray(user.groups) ? user.groups : []).forEach(group => groups.set(group, [...(groups.get(group) || []), user.name])));
   return [...groups].sort((a, b) => a[0].localeCompare(b[0]));
 }
+// Module 6 A+: canDisable on any account turns on account Properties. Only an
+// account with canDisable:true can be changed; every other box is read-only.
+function hdLocalHasProperties(machine) { return hdLocalUsers(machine).some(user => typeof user.canDisable === 'boolean'); }
+function hdLocalUserOpen(computerName, name) {
+  const machine = hdFeatureMachine(computerName);
+  if (!machine || !hdLocalHasProperties(machine) || !hdLocalUsers(machine).some(user => user.name === name)) return;
+  hdState.machineView = { ...hdMachineView(), computer:computerName, account:name };
+  hdWinSeen(machine, `local-users:${name}`);
+  hdProveOpened(`local-users:${computerName}:${name}`, `Local Users and Groups › ${name} · ${computerName}`);
+  hdSave(); hdKeepFocus(render);
+}
+function hdLocalUserDisabled(computerName, name, disabled) {
+  hdKeepFocus(() => hdMachineChange(computerName, machine => {
+    const user = hdLocalUsers(machine).find(item => item.name === name);
+    if (!user || user.canDisable !== true || !!user.disabled === !!disabled) return false;
+    user.disabled = !!disabled;
+    hdMachineAction(computerName, disabled ? 'local-user-disabled' : 'local-user-enabled', `${disabled ? 'disabled' : 'enabled'} the local account ${user.name}`, { user:String(user.name) });
+  }));
+}
 VIEWS['helpdesk/local-users'] = () => {
   const found = hdWinScreen('local-users'); if (!found) return hdMachineMissing('Local Users and Groups');
   const { computer, machine } = found; const tab = hdWinTabOf('local-users');
+  const n = `'${hdJsArg(computer.name)}'`;
+  const properties = tab !== 'groups' && hdLocalHasProperties(machine);
+  const shown = properties ? hdLocalUsers(machine).find(user => user.name === hdMachineView().account) : null;
+  const nameCell = (user) => properties ? `<button type="button" class="btn btn-ghost btn-sm" data-hd-local-open aria-label="Properties: ${hdEsc(user.name)}" onclick="hdLocalUserOpen(${n},'${hdJsArg(user.name)}')">${hdEsc(user.name)}</button>` : hdEsc(user.name);
   const table = tab === 'groups'
     ? hdTable('data-hd-local-groups', ['Name', 'Members'], hdLocalGroups(machine).map(([group, members]) => `<tr data-hd-local-group="${hdEsc(group)}"><td>${hdEsc(group)}</td><td>${hdEsc(members.join(', '))}</td></tr>`).join(''), 'No groups.')
-    : hdTable('data-hd-local-users', ['Name', 'Full Name', 'Description', 'Account'], hdLocalUsers(machine).map(user => `<tr data-hd-local-user="${hdEsc(user.name)}"><td>${hdEsc(user.name)}</td><td>${hdEsc(user.fullName || '')}</td><td>${hdEsc(user.description || '')}</td><td>${user.disabled ? 'Disabled' : 'Enabled'}</td></tr>`).join(''), 'No users.');
-  return hdSettingPage('Local Users and Groups', computer, `<div data-hd-local-users-screen="${tab}">${hdSettingCard(hdSettingTabs('local-users', tab, `'${hdJsArg(computer.name)}'`), table)}</div>`);
+    : hdTable('data-hd-local-users', ['Name', 'Full Name', 'Description', 'Account'], hdLocalUsers(machine).map(user => `<tr data-hd-local-user="${hdEsc(user.name)}"><td>${nameCell(user)}</td><td>${hdEsc(user.fullName || '')}</td><td>${hdEsc(user.description || '')}</td><td>${user.disabled ? 'Disabled' : 'Enabled'}</td></tr>`).join(''), 'No users.');
+  const panel = shown ? `<div data-hd-local-properties="${hdEsc(shown.name)}">${hdSettingCard(`<strong>${hdEsc(shown.name)} Properties</strong>`, `<label style="display:flex;gap:8px;align-items:center;min-height:32px"><input type="checkbox" data-hd-local-disabled ${shown.disabled ? 'checked' : ''} ${shown.canDisable === true && !hdProveLocked() ? '' : 'disabled'} onchange="hdLocalUserDisabled(${n},'${hdJsArg(shown.name)}',this.checked)"> Account is disabled</label>`)}</div>` : '';
+  return hdSettingPage('Local Users and Groups', computer, `<div data-hd-local-users-screen="${tab}">${hdSettingCard(hdSettingTabs('local-users', tab, n), table)}${panel}</div>`);
 };
+window.hdLocalUserOpen=hdLocalUserOpen; window.hdLocalUserDisabled=hdLocalUserDisabled;
 
 // Disk Management, diskpart and format share these.
 function hdDisks(machine) { return hdWinList(machine, 'disks'); }
@@ -6937,6 +6977,242 @@ VIEWS['helpdesk/storage-box'] = () => {
 };
 window.hdPcServiceStop = hdPcServiceStop; window.hdPcServiceStartupSet = hdPcServiceStartupSet; window.hdWinSignOffUser = hdWinSignOffUser;
 window.hdWinTaskDo = hdWinTaskDo; window.hdDiskLetterSet = hdDiskLetterSet; window.hdDiskChoose = hdDiskChoose;
+
+/* ---------- Module 6 A+: Windows and security screens (added 2026-12-28, key its-07) ----------
+ * Same rule as the screens above: no key, no change. All on a computer in
+ * console.machines. Action ids are in brackets.
+ *   screenSaver: { name, waitMinutes, resumeLogon }   Screen Saver Settings
+ *     [screen-saver-set { saver, wait, resume }, screen-saver-previewed
+ *     { locked }]
+ *   autoPlay: { on, removableDrive? }   Settings › AutoPlay
+ *     [autoplay-set { to }, autoplay-drive-set { to }]
+ *   deviceEncryption: { on }   read-only
+ *   proxy: { on, server?, port? }   Settings › Proxy. It can only be turned
+ *     off [proxy-off]
+ *   systemProtection: { on, points:[{ name, when }] }
+ *     [system-protection-on, system-protection-off, restore-points-deleted
+ *     { count }, restore-point-created { name, threatActive }]
+ *   localUsers[].canDisable: bool   see hdLocalHasProperties
+ *   updates.checkButton: true, failedAt?, available?:{ name, kb }   Check for
+ *     Updates [windows-update-checked, windows-update-installed { kb }]
+ *   isolated: true   Windows Security says so; Windows Update, winget (all but
+ *     uninstall) and Company Portal installs fail [network-blocked { what }]
+ *     until a team message releases it [isolation-released]
+ *   protection (Windows Security) also reads:
+ *     checkForUpdates: true   Check for Updates [definitions-updated]
+ *     scanOptions: true   Quick, Full [full-scan] and offline scan
+ *       [offline-scan { removed }; the computer restarts]
+ *     scanSchedule: '<text>'
+ *     threats: [{ id, name, severity? }]   only the offline scan removes these
+ *       [threat-remove-failed]; sets cleanScan after each Quick or Full scan
+ *   A console teamMessages entry also reads: when:[arrival-rule shapes]
+ *     (hdMachineValueIs) holds the reply back until all hold, with notYet (or
+ *     'No reply yet.') shown and the message sendable again; release:
+ *     '<computer>' ends that computer's isolation. Practice only.
+ * Seen keys: screen-saver, autoplay, device-encryption, settings-proxy,
+ * system-protection, local-users:<account>. */
+// "today, 11:10" on the owning ticket's shift clock, never the browser's date.
+function hdShiftToday(computerName) { return `today, ${hdShiftTimeText(hdShiftNow(hdMachineTicket(computerName) || undefined)).slice(-5)}`; }
+
+const HD_SCREEN_SAVERS = ['(None)', '3D Text', 'Blank', 'Bubbles', 'Mystify', 'Photos', 'Ribbons'];
+// Preview and Apply both save the whole page, so a redraw drops no choice.
+function hdScreenSaverSave(computerName, preview) {
+  const name = hdFormValue('hd-saver-name');
+  const wait = Number(hdFormValue('hd-saver-wait'));
+  const resume = hdFormTicked('hd-saver-resume');
+  // A bad wait returns before the redraw, so the other choices stay.
+  if (!Number.isInteger(wait) || wait < 1 || wait > 9999) { if (!HD_PROVE && typeof toast === 'function') toast('Type the wait as a whole number of minutes.'); return; }
+  hdSettingChange(computerName, 'screenSaver', saver => {
+    if (!HD_SCREEN_SAVERS.includes(name)) return false;
+    const changed = (saver.name || '(None)') !== name || Number(saver.waitMinutes) !== wait || !!saver.resumeLogon !== !!resume;
+    saver.name = name; saver.waitMinutes = wait; saver.resumeLogon = !!resume;
+    saver.preview = preview ? (name === '(None)' ? 'none' : resume ? 'locked' : 'open') : '';
+    if (changed) hdMachineAction(computerName, 'screen-saver-set', `set the screen saver to ${name}, ${wait} minute${wait === 1 ? '' : 's'}, ${resume ? 'with' : 'without'} the logon screen on resume`, { saver:name, wait, resume:!!resume });
+    if (preview) hdMachineAction(computerName, 'screen-saver-previewed', 'previewed the screen saver', { locked:saver.preview === 'locked' });
+  });
+}
+const HD_SAVER_PREVIEWS = { none:'No screen saver is chosen, so there is nothing to preview.', locked:'The preview ran. The PC locked, and you signed in again.', open:'The preview ran. The desktop came back with no sign-in.' };
+VIEWS['helpdesk/screen-saver'] = () => {
+  const view = hdSetting('screen-saver'); if (!view) return hdMachineMissing('Screen Saver Settings');
+  const { computer, data, n, locked } = view;
+  const button = (label, preview, hook) => `<button type="button" class="btn btn-secondary btn-sm" ${locked} ${hook} onclick="hdScreenSaverSave(${n},${preview})">${label}</button>`;
+  const body = `<p><label>Screen saver <select id="hd-saver-name" class="select" ${locked}>${hdSettingOptions(HD_SCREEN_SAVERS, data.name || '(None)')}</select></label> <label>Wait <input id="hd-saver-wait" class="ipt" type="number" min="1" max="9999" style="width:90px" value="${hdEsc(data.waitMinutes || 1)}" ${locked}> minutes</label></p>${hdSettingTick('hd-saver-resume', 'On resume, display logon screen', data.resumeLogon === true, locked)}<p>${button('Preview', true, 'data-hd-saver-preview')} ${button('Apply', false, 'data-hd-saver-apply')}</p>${HD_SAVER_PREVIEWS[data.preview] ? `<p role="status" data-hd-saver-previewed="${hdEsc(data.preview)}">${HD_SAVER_PREVIEWS[data.preview]}</p>` : ''}`;
+  return hdSettingPage('Screen Saver Settings', computer, `<div data-hd-screen-saver>${hdSettingCard('<strong>Screen saver</strong>', body)}</div>`);
+};
+
+const HD_AUTOPLAY_CHOICES = ['Take no action', 'Open folder to view files', 'Ask me every time'];
+function hdAutoPlaySet(computerName, on) {
+  hdSettingChange(computerName, 'autoPlay', autoPlay => {
+    if ((autoPlay.on === true) === !!on) return false;
+    autoPlay.on = !!on;
+    hdMachineAction(computerName, 'autoplay-set', `turned ${on ? 'on' : 'off'} AutoPlay`, { to:on ? 'on' : 'off' });
+  });
+}
+function hdAutoPlayDrive(computerName, to) {
+  hdSettingChange(computerName, 'autoPlay', autoPlay => {
+    if (!HD_AUTOPLAY_CHOICES.includes(to) || autoPlay.removableDrive === to) return false;
+    autoPlay.removableDrive = to;
+    hdMachineAction(computerName, 'autoplay-drive-set', `set AutoPlay for removable drives to ${to}`, { to });
+  });
+}
+VIEWS['helpdesk/autoplay'] = () => {
+  const view = hdSetting('autoplay'); if (!view) return hdMachineMissing('AutoPlay');
+  const { computer, data, n, locked } = view; const on = data.on === true;
+  const drive = data.removableDrive ? `<p><label>Removable drive <select class="select" data-hd-autoplay-drive ${locked || (on ? '' : 'disabled')} onchange="hdAutoPlayDrive(${n},this.value)">${hdSettingOptions(HD_AUTOPLAY_CHOICES, data.removableDrive)}</select></label></p>` : '';
+  const body = `<label style="display:flex;gap:8px;align-items:center;min-height:32px"><input type="checkbox" data-hd-autoplay ${on ? 'checked' : ''} ${locked} onchange="hdAutoPlaySet(${n},this.checked)"> Use AutoPlay for all media and devices</label><p>AutoPlay: <strong data-hd-autoplay-state>${on ? 'On' : 'Off'}</strong></p>${drive}`;
+  return hdSettingPage('AutoPlay', computer, `<div data-hd-autoplay-screen>${hdSettingCard('<strong>Bluetooth &amp; devices › AutoPlay</strong>', body)}</div>`);
+};
+
+VIEWS['helpdesk/device-encryption'] = () => {
+  const view = hdSetting('device-encryption'); if (!view) return hdMachineMissing('Device encryption');
+  const { computer, data } = view;
+  return hdSettingPage('Device encryption', computer, `<div data-hd-device-encryption>${hdSettingCard('<strong>Privacy &amp; security › Device encryption</strong>', `<p>Device encryption helps protect your files if this device is lost or stolen.</p><p><strong data-hd-bitlocker-state>BitLocker: ${data.on === true ? 'On' : 'Off'}</strong></p>`)}</div>`);
+};
+
+function hdProxyOff(computerName) {
+  hdSettingChange(computerName, 'proxy', proxy => {
+    if (proxy.on !== true) return false;
+    proxy.on = false;
+    hdMachineAction(computerName, 'proxy-off', 'turned off the proxy server');
+  });
+  hdFocusSoon('.page-actions button'); // Turn Off is gone
+}
+VIEWS['helpdesk/settings-proxy'] = () => {
+  const view = hdSetting('settings-proxy'); if (!view) return hdMachineMissing('Proxy');
+  const { computer, data, n, locked } = view; const on = data.on === true;
+  const body = `<p>Use a proxy server: <strong data-hd-proxy="${on ? 'on' : 'off'}">${on ? 'On' : 'Off'}</strong></p>${on ? `<dl class="hd-dl"><dt>Proxy IP address</dt><dd>${hdEsc(data.server || '')}</dd><dt>Port</dt><dd>${hdEsc(data.port || '')}</dd></dl><p><button type="button" class="btn btn-secondary btn-sm" data-hd-proxy-off ${locked} onclick="hdProxyOff(${n})">Turn Off</button></p>` : ''}`;
+  return hdSettingPage('Proxy', computer, `<div data-hd-proxy-screen>${hdSettingCard('<strong>Network &amp; internet › Proxy · Manual proxy setup</strong>', body)}</div>`);
+};
+
+// System protection, with its Configure and Create panels in the view.
+function hdProtectionPanel(computerName, panel) {
+  if (!['', 'configure', 'create'].includes(panel) || !hdWinObject(hdFeatureMachine(computerName), 'systemProtection')) return;
+  hdState.machineView = { ...hdMachineView(), computer:computerName, panel };
+  hdSave(); hdKeepFocus(render);
+  // Create is disabled while protection is off.
+  if (!panel) hdFocusSoon(['[data-hd-restore-open]:not([disabled])', '[data-hd-protection-configure]']);
+}
+function hdProtectionApply(computerName) {
+  const on = hdFormTicked('hd-protection-on');
+  hdSettingChange(computerName, 'systemProtection', data => {
+    if (on === null || (data.on === true) === on) return false;
+    data.on = on;
+    hdMachineAction(computerName, on ? 'system-protection-on' : 'system-protection-off', `${on ? 'turned on' : 'disabled'} system protection for drive C:`);
+  });
+}
+function hdRestoreDelete(computerName) {
+  if (hdProveLocked()) return;
+  if (typeof confirm === 'function' && !confirm('Delete all restore points for this drive? You won’t be able to undo this.')) return;
+  hdSettingChange(computerName, 'systemProtection', data => {
+    const count = hdWinList(data, 'points').length; if (!count) return false;
+    data.points = [];
+    hdMachineAction(computerName, 'restore-points-deleted', `deleted ${count} restore point${count === 1 ? '' : 's'}`, { count });
+  });
+  hdFocusSoon('[data-hd-protection-close]'); // Delete is now disabled
+}
+function hdRestoreCreate(computerName) {
+  const name = String(hdFormValue('hd-restore-name') || '').trim().slice(0, 60);
+  hdSettingChange(computerName, 'systemProtection', (data, machine) => {
+    if (data.on !== true) return false;
+    if (!name) { if (!HD_PROVE && typeof toast === 'function') toast('Type a name for the restore point.'); return false; }
+    data.points = [{ name, when:hdShiftToday(computerName) }, ...hdWinList(data, 'points')].slice(0, 20);
+    const protection = hdWinProtection(machine);
+    hdMachineAction(computerName, 'restore-point-created', `created the restore point "${name}"`, { name, threatActive:!!protection && hdWinActiveThreats(protection).length > 0 });
+    hdState.machineView = { ...hdMachineView(), panel:'' };
+  });
+}
+VIEWS['helpdesk/system-protection'] = () => {
+  const view = hdSetting('system-protection'); if (!view) return hdMachineMissing('System protection');
+  const { computer, data, n, locked } = view; const on = data.on === true;
+  const panel = hdMachineView().panel || '';
+  const button = (label, call, hook, off) => `<button type="button" class="btn btn-secondary btn-sm" ${locked || (off ? 'disabled' : '')} ${hook} onclick="${call}">${label}</button>`;
+  const drive = `<p>Local Disk (C:) (System) · Protection: <strong data-hd-protection="${on ? 'on' : 'off'}">${on ? 'On' : 'Off'}</strong></p><p>${button('Configure', `hdProtectionPanel(${n},'configure')`, 'data-hd-protection-configure')} ${button('Create', `hdProtectionPanel(${n},'create')`, 'data-hd-restore-open', !on)}</p>`;
+  const configure = panel === 'configure' ? `<div data-hd-protection-panel="configure">${hdSettingCard('<strong>System Protection for Local Disk (C:)</strong>', `${hdSettingTick('hd-protection-on', 'Turn on system protection', on, locked, 'radio', 'hd-protection')}${hdSettingTick('hd-protection-off', 'Disable system protection', !on, locked, 'radio', 'hd-protection')}<p>${button('Apply', `hdProtectionApply(${n})`, 'data-hd-protection-apply')}</p><p>Delete all restore points for this drive: ${button('Delete', `hdRestoreDelete(${n})`, 'data-hd-restore-delete', !hdWinList(data, 'points').length)}</p><p>${button('Close', `hdProtectionPanel(${n},'')`, 'data-hd-protection-close')}</p>`)}</div>` : '';
+  const create = panel === 'create' && on ? `<div data-hd-protection-panel="create">${hdSettingCard('<strong>Create a restore point</strong>', `<p><label>Description <input id="hd-restore-name" class="ipt" maxlength="60" ${locked}></label></p><p>${button('Create', `hdRestoreCreate(${n})`, 'data-hd-restore-create')} ${button('Cancel', `hdProtectionPanel(${n},'')`, 'data-hd-protection-close')}</p>`)}</div>` : '';
+  const points = hdTable('data-hd-restore-points', ['Description', 'Date and Time'], hdWinList(data, 'points').map(point => `<tr data-hd-restore-point><td>${hdEsc(point.name || '')}</td><td>${hdEsc(point.when || '')}</td></tr>`).join(''), 'No restore points.');
+  return hdSettingPage('System protection', computer, `<div data-hd-system-protection>${hdSettingCard('<strong>Protection Settings</strong>', drive)}${configure}${create}${hdSettingCard('<strong>Restore points</strong>', points)}</div>`);
+};
+window.hdScreenSaverSave=hdScreenSaverSave; window.hdAutoPlaySet=hdAutoPlaySet; window.hdAutoPlayDrive=hdAutoPlayDrive; window.hdProxyOff=hdProxyOff; window.hdProtectionPanel=hdProtectionPanel; window.hdProtectionApply=hdProtectionApply; window.hdRestoreDelete=hdRestoreDelete; window.hdRestoreCreate=hdRestoreCreate;
+
+/* Isolation: true (and recorded) when a computer the SOC isolated just refused
+ * something that needs the network. */
+function hdWinIsolatedBlock(machine, computerName, what) {
+  if (machine.isolated !== true) return false;
+  hdMachineAction(computerName, 'network-blocked', `tried ${what} while the computer was isolated`, { what });
+  return true;
+}
+function hdWinRelease(computerName, by) {
+  const machine = hdFeatureMachine(computerName); if (!machine || machine.isolated !== true) return;
+  machine.isolated = false;
+  hdMachineAction(computerName, 'isolation-released', `${by} released the isolation`);
+}
+// Settings › Windows Update › Check for Updates.
+function hdWinCheckWindowsUpdate(computerName) {
+  hdMachineChange(computerName, machine => {
+    const updates = hdWinUpdates(machine); if (!updates || updates.checkButton !== true) return false;
+    if (hdWinIsolatedBlock(machine, computerName, 'Windows Update')) { updates.failedAt = hdShiftToday(computerName); return true; }
+    updates.failedAt = '';
+    hdMachineAction(computerName, 'windows-update-checked', 'checked for Windows updates');
+    const found = updates.available && typeof updates.available === 'object' ? updates.available : null;
+    if (found) {
+      updates.history = [{ ...found, date:'Today', status:'Successfully installed' }, ...(Array.isArray(updates.history) ? updates.history : [])];
+      updates.available = null; updates.lastInstalledDaysAgo = 0;
+      hdMachineAction(computerName, 'windows-update-installed', `installed ${found.name || found.kb || 'an update'}`, { kb:String(found.kb || '') });
+    }
+    return true;
+  });
+  hdFocusSoon('[data-hd-check-windows-update]');
+}
+
+/* Windows Security: the threats only the offline scan removes, Protection
+ * updates, Scan options and the isolation notice. */
+function hdWinActiveThreats(protection) { return hdWinList(protection, 'threats').filter(item => !item.removed); }
+// Module 7's Protection updates button too (protection.checkForUpdates).
+function hdWinCheckUpdates(computerName) {
+  hdMachineChange(computerName, machine => {
+    const protection = hdWinProtection(machine); if (!protection || protection.checkForUpdates !== true) return false;
+    protection.definitions = hdShiftToday(computerName);
+    hdMachineAction(computerName, 'definitions-updated', 'checked for protection updates (Windows Security)', { via:'Windows Security' });
+    return true;
+  });
+  hdFocusSoon('[data-hd-check-updates]');
+}
+// The offline scan removes everything Defender found, then restarts the PC.
+function hdWinOfflineScan(computerName, machine) {
+  const protection = hdWinProtection(machine);
+  const found = [...hdWinThreatsFound(protection), ...hdWinActiveThreats(protection)];
+  const removed = hdWinRemoved(machine);
+  found.forEach(item => {
+    item.removed = true;
+    hdWinList(protection, 'history').filter(entry => String(entry.id) === String(item.id)).forEach(entry => { entry.status = 'Removed'; });
+    removed.threats.push(String(item.id));
+  });
+  protection.lastScan = 'Just now';
+  protection.lastResult = `Offline scan finished. ${found.length ? `${found.length} threat${found.length === 1 ? '' : 's'} removed.` : 'No current threats.'}`;
+  hdMachineAction(computerName, 'offline-scan', `ran Microsoft Defender Antivirus (offline scan): ${found.length} removed`, { removed:found.length });
+  hdWinSweepGone(machine);
+  hdWinRestartNow(computerName, machine);
+}
+function hdWinScanOption(computerName) {
+  const type = ['quick', 'full', 'offline'].find(id => hdFormTicked(`hd-scan-${id}`));
+  if (!type || hdProveLocked()) return;
+  if (type === 'offline' && typeof confirm === 'function' && !confirm('Save your work. Your device will restart to run the scan. Continue?')) return;
+  hdMachineChange(computerName, machine => {
+    const protection = hdWinProtection(machine); if (!protection || protection.scanOptions !== true) return false;
+    if (type === 'offline') { hdWinOfflineScan(computerName, machine); return true; }
+    return hdWinQuickScan(machine, computerName, 'Windows Security', type === 'full');
+  });
+  hdFocusSoon('[data-hd-scan-now]');
+}
+// Below the Virus & threat protection page, where the data turns them on.
+function hdWinScanSections(computerName, protection) {
+  const n = `'${hdJsArg(computerName)}'`; const locked = hdProveLocked() ? 'disabled' : '';
+  const updates = protection.checkForUpdates === true ? `<p><strong>Protection updates</strong><br><span data-hd-update-status>Last update: ${hdEsc(protection.definitions || 'Unknown')}</span></p><p><button type="button" class="btn btn-secondary btn-sm" ${locked} data-hd-check-updates onclick="hdWinCheckUpdates(${n})">Check for Updates</button></p>` : '';
+  const options = protection.scanOptions === true ? `<fieldset style="border:0;padding:0;margin:0" data-hd-scan-options><legend><strong>Scan options</strong></legend>${[['quick', 'Quick scan'], ['full', 'Full scan'], ['offline', 'Microsoft Defender Antivirus (offline scan)']].map(([id, label]) => hdSettingTick(`hd-scan-${id}`, label, id === 'quick', locked, 'radio', 'hd-scan-type')).join('')}<p><button type="button" class="btn btn-secondary btn-sm" ${locked} data-hd-scan-now onclick="hdWinScanOption(${n})">Scan Now</button></p></fieldset>` : '';
+  const schedule = protection.scanSchedule ? `<p><strong>Scan schedule</strong><br><span data-hd-scan-schedule>${hdEsc(protection.scanSchedule)}</span></p>` : '';
+  return updates || options || schedule ? `<div data-hd-scan-sections data-hd-keep-focus>${updates}${options}${schedule}</div>` : '';
+}
+window.hdWinCheckWindowsUpdate=hdWinCheckWindowsUpdate; window.hdWinCheckUpdates=hdWinCheckUpdates; window.hdWinScanOption=hdWinScanOption;
 
 /* ---------- Typed Windows commands (added 2026-12-27 for Module 5, key its-03) ----------
  * hostname, winver, cd, dir, md, rmdir, robocopy, net use, net user, diskpart
@@ -7578,6 +7854,12 @@ const HD_WIN_SCREENS = {
   onedrive:{ source:'onedrive', label:'OneDrive', key:'oneDrive', bare:true, tabs:[['status', 'OneDrive'], ['sync-problems', 'View sync problems'], ['web', 'OneDrive on the web']] },
   // Module 8, console A.
   'credential-manager':{ source:'credential-manager', label:'Credential Manager', key:'savedCredentials' },
+  // Module 6 A+ (switches under "Module 6 A+: Windows and security screens").
+  'screen-saver':{ source:'screen-saver', label:'Screen Saver Settings', key:'screenSaver' },
+  autoplay:{ source:'autoplay', label:'Settings › Bluetooth & devices › AutoPlay', key:'autoPlay' },
+  'device-encryption':{ source:'device-encryption', label:'Settings › Privacy & security › Device encryption', key:'deviceEncryption' },
+  'settings-proxy':{ source:'settings-proxy', label:'Settings › Network & internet › Proxy', key:'proxy' },
+  'system-protection':{ source:'system-protection', label:'Control Panel › System › System protection', key:'systemProtection' },
   // Module 10, console B.
   'settings-sound':{ source:'sound', label:'Settings › System › Sound', key:'sound' },
   'pc-services':{ source:'pc-services', label:'Services', key:'services' },
@@ -7649,6 +7931,8 @@ function hdWinHas(machine, screen) {
     // Module 8, console A.
     if (screen === 'credential-manager') return !!m && Array.isArray(m.savedCredentials);
     if (screen === 'sign-in-again') return !!m && Array.isArray(m.signedInGroups);
+    // Module 6 A+, Windows and security.
+    if (['screen-saver', 'autoplay', 'device-encryption', 'settings-proxy', 'system-protection'].includes(screen)) return !!hdWinObject(m, HD_WIN_SCREENS[screen].key);
     // Module 10, console B.
     if (screen === 'settings-sound') return !!hdSoundState(m);
     if (screen === 'pc-services') return hdPcServices(m).length > 0;
@@ -7732,6 +8016,12 @@ function hdWinToolButtons(name) {
     open('onedrive', '☁ OneDrive'),
     open('reliability', '📈 Reliability Monitor'),
     open('settings-recovery', '⚙ Settings › System › Recovery'),
+    // Module 6 A+, Windows and security.
+    open('screen-saver', '🖼 Screen Saver Settings'),
+    open('autoplay', '▶ Settings › Bluetooth &amp; devices › AutoPlay'),
+    open('device-encryption', '🔐 Settings › Privacy &amp; security › Device encryption'),
+    open('settings-proxy', '⚙ Settings › Network &amp; internet › Proxy'),
+    open('system-protection', '🧷 System Protection'),
     // Module 8, console A.
     open('credential-manager', '🔑 Credential Manager'),
     // Module 10, console B.
@@ -7898,6 +8188,11 @@ function hdWinRestart(computerName) {
   hdMachineChange(computerName, machine => {
     // A machineTools Prove shift shows Restart on every computer; it works on each.
     if (!hdWinHas(machine, 'restart')) return false;
+    hdWinRestartNow(computerName, machine);
+  });
+}
+// What a restart does, inside a machine change (Restart and the offline scan).
+function hdWinRestartNow(computerName, machine) {
     const updates = hdWinUpdates(machine);
     const finished = !!(updates && updates.restartRequired);
     if (finished) {
@@ -7952,7 +8247,6 @@ function hdWinRestart(computerName) {
     if (joining && joining.pendingRestart) joining.pendingRestart = false;
     hdMachineAction(computerName, 'restart', finished ? 'restarted the computer to finish the update' : safeBoot ? 'restarted the computer in Safe Mode' : fromSafeMode ? 'restarted the computer out of Safe Mode' : 'restarted the computer', { finishedUpdate:finished, ...(fromSafeMode && !safeBoot ? { fromSafeMode:true } : {}), ...(safeBoot ? { safeMode:true } : {}) });
     if (typeof toast === 'function' && !HD_PROVE) toast(`${computerName} restarted.`);
-  });
 }
 VIEWS['helpdesk/settings-update'] = () => {
   const found = hdWinScreen('settings-update'); if (!found) return hdMachineMissing('Windows Update');
@@ -7970,8 +8264,11 @@ VIEWS['helpdesk/settings-update'] = () => {
       : `<div class="callout info" data-hd-update-status="current"><strong>You're up to date</strong></div>`;
   const history = (Array.isArray(updates.history) ? updates.history : []).filter(item => item && typeof item === 'object');
   const uptime = typeof machine.uptimeDays === 'number' ? (machine.uptimeDays === 0 ? 'Less than a day' : `${machine.uptimeDays} day${machine.uptimeDays === 1 ? '' : 's'}`) : '';
+  // Module 6 A+: Check for Updates, and the last check that failed.
+  const checked = updates.checkButton !== true ? status
+    : `${updates.failedAt && !updates.restartRequired ? `<div class="callout warning" data-hd-update-status="failed"><strong>We couldn’t connect to the update service</strong><p>Last check failed: ${hdEsc(updates.failedAt)}.</p></div>` : status}<p><button type="button" class="btn btn-secondary btn-sm" ${locked} data-hd-check-windows-update onclick="hdWinCheckWindowsUpdate(${name})">Check for Updates</button></p>`;
   return `${hdPageHeader('Windows Update', `Settings › Windows Update · ${computer.name}`, hdMachineBack(computer))}<div class="hd-settings-view" data-hd-windows-update>
-    ${hdWinUpdateCards(status, last, uptime, history)}
+    ${hdWinUpdateCards(checked, last, uptime, history)}
     </div>`;
 };
 // The status and history cards (also in a practice VM's Windows Update).
@@ -8121,6 +8418,7 @@ function hdWinPortalInstall(computerName, appName) {
     if (machine.companyPortal !== true) return false;
     const entry = hdSoftwareCatalog(machine).find(item => item && item.name === appName);
     if (!entry || hdWinIsInstalled(machine, entry.name)) return false;
+    if (hdWinIsolatedBlock(machine, computerName, 'Company Portal')) { if (typeof toast === 'function') toast('Company Portal can’t connect. Nothing was installed.'); return true; }
     hdWinInstallEntry(machine, computerName, entry, `installed ${entry.name} from Company Portal`);
   });
 }
@@ -8305,6 +8603,8 @@ function hdWinWinget(command, machine, computerName) {
   const outside = () => hdWingetPractice(HD_WINGET_NONE, 'Apps outside the Software Catalog need a software request.');
   const multiple = (items) => { hdLastCommandResult = `winget ${sub}: more than one match`; return `Multiple packages found matching input criteria. Please refine the input.\n${hdWingetTable(['Name', 'Id', 'Source'], items.map(item => [item.name, item.id || item.name, 'winget']))}`; };
   const changed = () => { hdProveEdited(); };
+  // Module 6 A+: an isolated PC reaches no package source.
+  if (sub !== 'uninstall' && hdWinIsolatedBlock(machine, computerName, 'winget')) { changed(); hdLastCommandResult = `winget ${sub}: no connection to the package source`; return 'Failed when opening source(s). No connection to the package source.'; }
 
   if (sub === 'search') {
     if (!target) { hdLastCommandResult = 'winget search: no query'; return hdWingetPractice('No query was given.', 'Name the app, for example: winget search <name>'); }
@@ -8503,21 +8803,35 @@ function hdWinAddExclusion(machine, computerName, path, via) {
 }
 // Items Defender finds now: no longer allowed, not yet removed.
 function hdWinThreatsFound(protection) { return hdWinList(protection, 'allowed').filter(item => item.unallowed && !item.removed); }
-function hdWinQuickScan(machine, computerName, via) {
+// full (Module 6 A+, Scan options): the same scan, recorded as a full scan.
+function hdWinQuickScan(machine, computerName, via, full) {
   const protection = hdWinProtection(machine); if (!protection) return false;
-  const found = hdWinThreatsFound(protection);
+  const active = hdWinActiveThreats(protection);
+  const found = [...hdWinThreatsFound(protection), ...active];
   protection.lastScan = 'Just now';
-  protection.lastResult = found.length ? `${found.length} threat${found.length === 1 ? '' : 's'} found. Start the recommended actions.` : 'No current threats.';
+  protection.lastResult = found.length ? `${found.length} threat${found.length === 1 ? '' : 's'} found. ${active.length ? 'Remediation incomplete. The file is in use.' : 'Start the recommended actions.'}` : 'No current threats.';
   protection.undoneNote = '';
-  hdMachineAction(computerName, 'quick-scan', `ran a quick scan (${via}): ${protection.lastResult}`, { via, threats:found.length });
+  // Where the data has such threats, a team reply can wait for a clean scan.
+  if (Array.isArray(protection.threats)) protection.cleanScan = !found.length;
+  // The log adds its own period; older data keeps its log line as it was.
+  const result = Array.isArray(protection.threats) ? protection.lastResult.replace(/\.$/, '') : protection.lastResult;
+  hdMachineAction(computerName, full ? 'full-scan' : 'quick-scan', `ran a ${full ? 'full' : 'quick'} scan (${via}): ${result}`, { via, threats:found.length });
   const removed = hdWinRemoved(machine);
-  if (removed.extensions.length || removed.threats.length) hdMachineAction(computerName, 'quick-scan-after-removal', `ran a quick scan after the removal (${via})`, { via, threats:found.length });
+  if (!full && (removed.extensions.length || removed.threats.length)) hdMachineAction(computerName, 'quick-scan-after-removal', `ran a quick scan after the removal (${via})`, { via, threats:found.length });
   return true;
 }
 function hdWinThreatSet(computerName, id, step) {
   if (!['unallow', 'remove'].includes(step)) return;
   hdMachineChange(computerName, machine => {
     const protection = hdWinProtection(machine);
+    // Module 6 A+: Remove fails on a threat whose file is in use.
+    const inUse = step === 'remove' && hdWinActiveThreats(protection).find(entry => String(entry.id) === String(id));
+    if (inUse) {
+      protection.lastResult = 'Remediation incomplete. The file is in use.';
+      protection.lastScan = protection.lastScan || 'Just now';
+      hdMachineAction(computerName, 'threat-remove-failed', `tried to remove ${inUse.name}: remediation incomplete`, { threat:String(inUse.id) });
+      return true;
+    }
     const item = hdWinList(protection, 'allowed').find(entry => String(entry.id) === String(id)); if (!item || item.removed) return false;
     protection.undoneNote = '';
     if (step === 'unallow') {
@@ -8559,11 +8873,14 @@ VIEWS['helpdesk/windows-security'] = () => {
   // As on Windows: Don't allow takes an item off Allowed threats; Defender
   // then shows it under Current threats, where Remove acts on it.
   const allowed = hdWinList(protection, 'allowed').filter(item => !item.removed && !item.unallowed);
-  const current = hdWinThreatsFound(protection);
+  const current = [...hdWinThreatsFound(protection), ...hdWinActiveThreats(protection)];
+  // Module 6 A+.
+  const isolated = found.machine.isolated === true ? '<div class="callout warn" role="status" data-hd-isolated>This device is isolated by your organization.</div>' : '';
+  const sections = tab === 'virus-threat' ? hdWinScanSections(computer.name, protection) : '';
   const undone = !HD_PROVE && protection.undoneNote ? `<div class="callout warn" role="alert" data-hd-unsafe-undone>${hdEsc(protection.undoneNote)}</div>` : '';
   let body;
   if (tab === 'home') {
-    body = `<dl class="hd-dl" data-hd-security-home><dt>Virus &amp; threat protection</dt><dd>${on ? 'No action needed.' : 'Real-time protection is off, leaving your device vulnerable.'}</dd><dt>Protection updates</dt><dd>Security intelligence last updated: ${hdEsc(protection.definitions || 'Unknown')}</dd><dt>Current threats</dt><dd>${current.length ? `${current.length} threat${current.length === 1 ? '' : 's'} found` : 'No current threats.'}</dd></dl>`;
+    body = `<dl class="hd-dl" data-hd-security-home><dt>Virus &amp; threat protection</dt><dd>${on ? (hdWinActiveThreats(protection).length ? 'Threats found.' : 'No action needed.') : 'Real-time protection is off, leaving your device vulnerable.'}</dd><dt>Protection updates</dt><dd>Security intelligence last updated: ${hdEsc(protection.definitions || 'Unknown')}</dd><dt>Current threats</dt><dd>${current.length ? `${current.length} threat${current.length === 1 ? '' : 's'} found` : 'No current threats.'}</dd></dl>`;
   } else if (tab === 'virus-threat') {
     const exclusions = Array.isArray(protection.exclusions) ? protection.exclusions : [];
     body = `<div data-hd-virus-threat><p><strong>Current threats</strong></p>${current.length ? `<p data-hd-current-threats>Threats found.</p><ul class="hd-list">${current.map(item => `<li data-hd-current-threat="${hdEsc(item.id)}">${hdEsc(item.name || '')}${item.severity ? ` <span class="muted">${hdEsc(item.severity)}</span>` : ''} <button type="button" class="btn btn-secondary btn-sm" ${locked} data-hd-threat-remove onclick="hdWinThreatSet(${n},'${hdJsArg(item.id)}','remove')">Remove</button></li>`).join('')}</ul>` : '<p data-hd-current-threats>No current threats.</p>'}<dl class="hd-dl"><dt>Last scan</dt><dd data-hd-last-scan>${hdEsc(protection.lastScan || 'Never')}${protection.lastResult ? ` · ${hdEsc(protection.lastResult)}` : ''}</dd><dt>Security intelligence</dt><dd data-hd-definitions>Last updated: ${hdEsc(protection.definitions || 'Unknown')}</dd></dl><p><button type="button" class="btn btn-primary btn-sm" ${locked} data-hd-quick-scan onclick="hdWinScanNow(${n})">Quick Scan</button></p><p><strong>Virus &amp; threat protection settings</strong></p><p>Real-time protection: <strong data-hd-realtime="${on ? 'on' : 'off'}">${on ? 'On' : 'Off'}</strong> <button type="button" class="btn btn-secondary btn-sm" ${locked} data-hd-realtime-toggle onclick="hdWinRealtimeSet(${n},${on ? 'false' : 'true'})">${on ? 'Turn off' : 'Turn on'}</button></p><p><strong>Exclusions</strong><br><span class="muted">Items you exclude won't be scanned.</span></p><ul class="hd-list" data-hd-exclusions>${exclusions.map(path => `<li><code>${hdEsc(path)}</code></li>`).join('') || '<li class="muted">No exclusions.</li>'}</ul><form class="filterbar" onsubmit="event.preventDefault();hdWinExclusionFrom(${n})"><label>Add an exclusion <input id="hd-exclusion-path" class="ipt" maxlength="200" ${locked} placeholder="File or folder path"></label><button type="submit" class="btn btn-secondary btn-sm" ${locked} data-hd-add-exclusion>Add an Exclusion</button></form>${hdMachineView().exclusionError ? `<p class="muted" role="alert">${hdEsc(hdMachineView().exclusionError)}</p>` : ''}</div>`;
@@ -8573,7 +8890,7 @@ VIEWS['helpdesk/windows-security'] = () => {
   } else {
     body = `<p class="muted">Items you've allowed to run on your device.</p><div class="table-wrap"><table data-hd-allowed-threats><thead><tr><th>Name</th><th>Severity</th><th></th></tr></thead><tbody>${allowed.map(item => `<tr data-hd-allowed="${hdEsc(item.id)}"><td>${hdEsc(item.name || '')}</td><td>${hdEsc(item.severity || '')}</td><td><button type="button" class="btn btn-secondary btn-sm" ${locked} data-hd-threat-unallow onclick="hdWinThreatSet(${n},'${hdJsArg(item.id)}','unallow')">Don't Allow</button></td></tr>`).join('') || '<tr><td colspan="3" class="muted" data-hd-allowed-empty>There are no allowed threats.</td></tr>'}</tbody></table></div>`;
   }
-  return `${hdPageHeader('Windows Security', computer.name, hdMachineBack(computer))}${undone}<div class="card" data-hd-windows-security="${tab}"><div class="card-header" ${HD_CONSOLE_HEADER}>${hdWinTabs(HD_WIN_SCREENS['windows-security'].tabs, tab, id => `hdWinScreenTab(${n},'windows-security','${id}')`)}</div><div class="card-body">${body}</div></div>`;
+  return `${hdPageHeader('Windows Security', computer.name, hdMachineBack(computer))}${isolated}${undone}<div class="card" data-hd-windows-security="${tab}"><div class="card-header" ${HD_CONSOLE_HEADER}>${hdWinTabs(HD_WIN_SCREENS['windows-security'].tabs, tab, id => `hdWinScreenTab(${n},'windows-security','${id}')`)}</div><div class="card-body">${body}${sections}</div></div>`;
 };
 
 /* The Defender lines, on a computer with protection. The three optional
@@ -8609,7 +8926,7 @@ function hdWinDefenderCommand(command, normalized, machine, computerName) {
     if (!/^get-mpthreatdetection(\s*\|.*)?$/.test(normalized)) return null;
     const rows = hdWinList(protection, 'history');
     hdLastCommandResult = `Get-MpThreatDetection: ${rows.length} item${rows.length === 1 ? '' : 's'}`;
-    return rows.map(item => hdFormatList([['ActionSuccess', 'True'], ['InitialDetectionTime', item.date || ''], ['ThreatID', item.id || ''], ['ThreatName', item.name || ''], ['SeverityLevel', item.severity || ''], ['ThreatStatus', item.status || '']])).join('\n\n');
+    return rows.map(item => hdFormatList([['ActionSuccess', item.status === 'Remediation incomplete' ? 'False' : 'True'],['InitialDetectionTime', item.date || ''], ['ThreatID', item.id || ''], ['ThreatName', item.name || ''], ['SeverityLevel', item.severity || ''], ['ThreatStatus', item.status || '']])).join('\n\n');
   }
   if (verb === 'set-mppreference') {
     const realtime = /^set-mppreference\s+-disablerealtimemonitoring(?::|\s+)\$?(true|false|1|0)$/.exec(normalized);
