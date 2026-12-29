@@ -4592,6 +4592,8 @@ window.hdTaskAdd = hdTaskAdd; window.hdTaskRemove = hdTaskRemove; window.hdPurch
  *                                  '{term}' is replaced by the first found)
  *   evidence: [{ id, title, rows:[{ label, value }] }]
  *                                  read-only cards; each open is recorded
+ *                                  image?: { src, alt }, a picture above the
+ *                                  rows (Prove It evidence cards take it too)
  *   handoff: { parts? }            once assigned to another group, the latest
  *                                  work note is checked for its labels
  *                                  (default Reported, Tried, Result, Next action)
@@ -4867,11 +4869,12 @@ function hdEvidenceMark(ticket, id) {
 }
 // after: '<action id>': the card appears once that action is taken. after: a
 // rule object (e.g. { warmHandoff }) shows it once that rule holds.
-// afterAsk: '<question id>': it appears once the caller has been asked that.
+// afterAsk: '<question id>' | [ids]: it appears once the caller has done what
+// each asked: an answer given while the reply was still waiting doesn't count.
 function hdEvidenceShown(ticket, card) {
   const state = hdConsoleState(ticket);
   const afterMet = !card.after || (typeof card.after === 'object' ? hdConsoleRule(ticket, card.after) : state.actions.some(entry => entry.id === card.after));
-  return afterMet && (!card.afterAsk || state.chat.some(entry => entry.id === card.afterAsk && !entry.refused));
+  return afterMet && [].concat(card.afterAsk || []).every(ask => state.chat.some(entry => entry.id === ask && !entry.refused && !entry.whileLocked));
 }
 
 // The handoff note: the labels the latest note still needs once the ticket
@@ -5139,6 +5142,31 @@ function hdEvidenceShape(card) {
   }
   return { title:card.title, from:'', rows:card.rows || [] };
 }
+// An evidence card's optional picture, image:{ src, alt }: off unless the card
+// sets it. A click or Enter shows it larger; nothing is recorded.
+function hdCardImage(cardId, image) {
+  if (!image) return '';
+  return `<button type="button" data-hd-card-image="${hdEsc(cardId)}" aria-haspopup="dialog" onclick="hdCardImageOpen(this)" style="display:block;max-width:100%;margin:8px 0 12px;padding:0;border:0;background:none;color:inherit;text-align:left;cursor:zoom-in"><img src="${hdEsc(image.src)}" alt="${hdEsc(image.alt)}" style="display:block;max-width:100%;max-height:360px"><span style="display:block;margin-top:4px;font-size:12px;text-decoration:underline">View Larger</span></button>`;
+}
+// The larger view is a native modal dialog on the page body, so a timed redraw
+// of the ticket doesn't close it. Escape closes it natively.
+function hdCardImageOpen(button) {
+  const cardId = button.getAttribute('data-hd-card-image');
+  const image = button.querySelector('img');
+  const dialog = document.createElement('dialog');
+  dialog.setAttribute('aria-label', 'Larger photo');
+  dialog.setAttribute('data-hd-card-zoom', '');
+  dialog.setAttribute('style', 'margin:auto;padding:16px;border:0;border-radius:16px');
+  dialog.innerHTML = `<form method="dialog" style="text-align:right;margin:0 0 8px"><button class="btn btn-secondary btn-sm">Close</button></form><img src="${hdEsc(image.getAttribute('src'))}" alt="${hdEsc(image.getAttribute('alt'))}" style="display:block;max-width:calc(100vw - 72px);max-height:calc(100vh - 128px)">`;
+  dialog.addEventListener('close', () => {
+    dialog.remove();
+    // Found again by id: a redraw may have replaced the button that opened it.
+    const opener = Array.from(document.querySelectorAll('[data-hd-card-image]')).find(node => node.getAttribute('data-hd-card-image') === cardId);
+    if (opener) opener.focus();
+  });
+  document.body.appendChild(dialog);
+  dialog.showModal();
+}
 function hdEvidenceCards(ticket) {
   const cards = hdConsole(ticket).evidence; if (!Array.isArray(cards) || !cards.length) return '';
   const state = hdConsoleState(ticket);
@@ -5152,7 +5180,7 @@ function hdEvidenceCards(ticket) {
     // the drawing can't run anything.
     const picture = open && card.picture ? `<img data-hd-evidence-picture src="data:image/svg+xml,${encodeURIComponent(card.picture.svg)}" alt="${hdEsc(card.picture.alt)}" style="display:block;max-width:100%;height:auto">` : '';
     const rows = open ? `${picture}<dl class="hd-dl">${shape.rows.map(row => `<dt>${hdEsc(row.label)}</dt><dd>${hdEsc(row.value)}</dd>`).join('')}</dl>` : '';
-    return `<div class="card hd-evidence-card" data-hd-evidence="${hdEsc(card.id)}"><div class="card-header" ${HD_CONSOLE_HEADER}><strong>${hdEsc(shape.title)}</strong><span class="muted">${shape.from ? `From ${hdEsc(shape.from)} · ` : ''}Read-only</span><button type="button" class="btn btn-ghost btn-sm" aria-expanded="${open}" onclick="hdEvidenceOpen('${ticket.id}','${hdEsc(card.id)}')">${open ? 'Close' : 'Open'}</button></div>${open ? `<div class="card-body">${rows}</div>` : ''}</div>`;
+    return `<div class="card hd-evidence-card" data-hd-evidence="${hdEsc(card.id)}"><div class="card-header" ${HD_CONSOLE_HEADER}><strong>${hdEsc(shape.title)}</strong><span class="muted">${shape.from ? `From ${hdEsc(shape.from)} · ` : ''}Read-only</span><button type="button" class="btn btn-ghost btn-sm" aria-expanded="${open}" onclick="hdEvidenceOpen('${ticket.id}','${hdEsc(card.id)}')">${open ? 'Close' : 'Open'}</button></div>${open ? `<div class="card-body">${hdCardImage(card.id, card.image)}${rows}</div>` : ''}</div>`;
   }).join('');
 }
 function hdHandoffCard(ticket) {
@@ -20077,7 +20105,7 @@ function hdProveOpenList(kind, title, hint, items, locked) {
     const open = opened.includes(source);
     const text = kind === 'history'
       ? `<p>${hdEsc(item.text)}</p>`
-      : `${(item.lines || []).map(line => `<p><strong>${hdEsc(line)}</strong></p>`).join('')}${(item.notes || []).map(line => `<p class="muted">${hdEsc(line)}</p>`).join('')}`;
+      : `${hdCardImage(item.id, item.image)}${(item.lines || []).map(line => `<p><strong>${hdEsc(line)}</strong></p>`).join('')}${(item.notes || []).map(line => `<p class="muted">${hdEsc(line)}</p>`).join('')}`;
     return `<div data-hd-prove-open="${hdEsc(source)}"><strong>${hdEsc(item.title)}</strong>${kind === 'history' && item.author ? ` <small class="muted">${hdEsc(item.author)}</small>` : ''}${open ? text : locked ? '<p class="muted">Not opened.</p>' : `<p><button type="button" class="btn btn-secondary btn-sm" onclick="hdProveOpenCard('${kind}','${hdEsc(item.id)}')">Open</button></p>`}</div>`;
   }).join('');
   return `<div class="card"><div class="card-header" ${HD_PROVE_HEADER}><strong>${hdEsc(title)}</strong><span class="muted">${hdEsc(hint)}</span></div><div class="card-body hd-note-list">${body}</div></div>`;
@@ -20304,6 +20332,8 @@ function hdPhoneNoticeMount() {
   // A Help Desk lab tab is blocked on every screen. SOC coaches are left alone.
   const lab = Boolean(HD_PROVE || HD_PRACTICE_SET || /^hd-/.test(new URLSearchParams(location.search).get('coach') || ''));
   const apply = () => {
+    // A card's larger photo must not stay over another screen or block the notice.
+    if (document.querySelectorAll) document.querySelectorAll('dialog[data-hd-card-zoom]').forEach(dialog => dialog.close());
     const route = typeof currentRoute === 'function' ? currentRoute() : '';
     const on = query.matches && (lab || /^helpdesk\//.test(route));
     if (on && !notice) {

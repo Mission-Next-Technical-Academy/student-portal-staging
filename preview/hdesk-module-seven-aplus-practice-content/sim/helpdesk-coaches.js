@@ -2915,6 +2915,24 @@
       },
     ],
   });
+  // With parts=2 the lab goes on to Part C, Practice Connections, before
+  // Finish. Part C's text is HD_PRACTICE_CONN's; the risk answers stay out.
+  if (typeof HD_PARTS !== 'undefined' && HD_PARTS.on && typeof HD_PRACTICE_CONN !== 'undefined') {
+    const coach = MODULE_COACHES.find((item) => item.id === 'hd-m08');
+    const finish = coach.steps.pop();
+    const titles = ['Know Where You Are', 'Remote Desktop to the Server', 'Sign Out', 'SSH to the Kiosk', 'Move a File', 'Read the VNC Warning',
+      'VNC Inside a Tunnel', 'A Virtual Desktop with SPICE', 'Does WinRM Answer?', 'Run Commands on the Server', 'Match Tools to Risks'];
+    coach.allow.push('#/helpdesk/practice-connections');
+    coach.steps = [...coach.steps, ...HD_PRACTICE_CONN.steps.map((step, index) => ({
+      route: '#/helpdesk/practice-connections', target: '[data-hd-pc-step], [data-hd-pc-machine]',
+      title: `Part C: ${titles[index]}`,
+      instruction: hdConnSentence(step.do),
+      body: `Why: ${hdConnSentence(step.why)} Success looks like: ${hdConnSentence(step.success)}`,
+      waitLabel: `Next Step: ${titles[index]}`,
+      check: () => typeof hdConnStepDone === 'function' && hdConnStepDone(step.id),
+    })), finish];
+    coach.summary += ' Then open RDP, SSH, VNC, SPICE and WinRM once each on practice computers.';
+  }
 
   /* ------------------------------------------------------ hd-m09..hd-m11 -
    * (hd-m03, hd-m04, hd-m05, hd-m06, hd-m07 and hd-m08 have their own steps above.)
