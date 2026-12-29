@@ -1436,7 +1436,12 @@
     completionToken: 'hd-m07', home: '#/helpdesk/tickets',
     resetState: () => {
       if (typeof hdUseTicketSet === 'function') hdUseTicketSet(HD7_PARTS ? 'its-07-guided-abc' : 'its-07-guided');
-      if (typeof hdState !== 'undefined' && hdState) hdState.selectedTicketId = null;
+      if (typeof hdState !== 'undefined' && hdState) {
+        // Three tickets load in a random order, so open the one step 1 names.
+        // Saved here, as a reload reads the save.
+        hdState.selectedTicketId = HD7_PARTS ? HD7_ID : null;
+        if (HD7_PARTS && typeof hdSave === 'function') hdSave();
+      }
     },
     allow: ['#/helpdesk/dashboard', '#/helpdesk/tickets', '#/helpdesk/ticket', '#/helpdesk/windows', '#/helpdesk/powershell', '#/helpdesk/settings-apps',
       '#/helpdesk/software-catalog', '#/helpdesk/windows-security', '#/helpdesk/browser-extensions', '#/helpdesk/onedrive', '#/helpdesk/knowledge-base',
