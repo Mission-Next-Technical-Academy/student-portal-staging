@@ -82,7 +82,7 @@
     // shows the work note and the reply (panelWriting), then the searches,
     // actions, commands and print queues at submit (simulatorWork).
     'lab-its-02-prove-it': {
-      version: 'hdesk-its-02-prove-v1',
+      version: 'hdesk-its-02-prove-v2',
       moduleKey: 'its-02',
       matrixFields: true,
       panelWriting: [['resolutionNote', 'Work note'], ['userReply', 'Reply to the user']],
