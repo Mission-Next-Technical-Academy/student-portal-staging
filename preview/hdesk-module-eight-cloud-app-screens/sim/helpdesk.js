@@ -16158,7 +16158,7 @@ function hdOneDriveSignIn(name) {
 }
 function hdOneDriveFoldersHtml(n, drive, locked) {
   const free = Number(drive.freeGb) > 0 ? `<p data-hd-od-free>Free space on this PC: ${hdEsc(Number(drive.freeGb))} GB</p>` : '';
-  const items = hdWinList(drive, 'folders').map((folder, i) => `<li data-hd-od-folder="${hdEsc(folder.name)}"><label ${HD_TICK_ROW}><input type="checkbox" ${HD_TICK_BOX} ${folder.sync !== false ? 'checked' : ''} ${locked} onchange="hdOneDriveFolder(${n},${i},this.checked)"> ${hdEsc(folder.name)}</label> <span class="muted">${folder.gb ? `${hdEsc(folder.gb)} GB · ` : ''}${folder.sync !== false ? 'Synced to this PC' : 'Online only'}</span> ${folder.deleteText ? hdAppButton('onedrive-folder-delete', 'Delete Folder', `hdAppRefuse(${n},'onedrive-folder-delete',${i})`, locked, 'btn-ghost') : ''}</li>`).join('');
+  const items = hdWinList(drive, 'folders').map((folder, i) => `<li data-hd-od-folder="${hdEsc(folder.name)}"><label ${HD_TICK_ROW.replace('display:flex', 'display:inline-flex')}><input type="checkbox" ${HD_TICK_BOX} ${folder.sync !== false ? 'checked' : ''} ${locked} onchange="hdOneDriveFolder(${n},${i},this.checked)"> ${hdEsc(folder.name)}</label> <span class="muted">${folder.gb ? `${hdEsc(folder.gb)} GB · ` : ''}${folder.sync !== false ? 'Synced to this PC' : 'Online only'}</span> ${folder.deleteText ? hdAppButton('onedrive-folder-delete', 'Delete Folder', `hdAppRefuse(${n},'onedrive-folder-delete',${i})`, locked, 'btn-ghost') : ''}</li>`).join('');
   return `<p class="muted">Ticked folders sync to this PC. The others stay online.</p>${free}<ul class="hd-list" style="list-style:none;padding:0">${items}</ul>`;
 }
 function hdOneDriveFolder(name, index, on) {
