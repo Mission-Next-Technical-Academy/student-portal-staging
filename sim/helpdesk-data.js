@@ -6813,7 +6813,7 @@ const HD_TICKET_TEMPLATES = [
         { id:'callback', text:'Call him back on the number in the User Directory', feedback:'A callback is for phone and email. He is standing at the counter, so a call proves nothing about who is here.' },
       ] },
       evidence:[
-        { id:'photo', title:'Photo: the plug', rows:[{ label:'What it looks like', value:'A black plug about an inch long, with a USB socket on one side and a USB connector on the other. No label.' }] },
+        { id:'photo', title:'Photo: the plug', image:{ src:'assets/m11-g-usb-plug-photo.jpg', alt:'Photo. The back of a tower PC. A small black plug, about an inch long, sits between a USB cable and one of the PC’s USB ports. It has no label.' }, rows:[{ label:'What it looks like', value:'A black plug about an inch long, with a USB socket on one side and a USB connector on the other. No label.' }] },
         { id:'mail-room-pc', title:'NS-WS-0471 · mail room PC', rows:[{ label:'State', value:'Online' }, { label:'Last scan', value:'Today 12:30, clean' }] },
         { id:'collected', title:'Envelope signed for', after:{ warmHandoff:'Security Operations (SOC)' }, rows:[{ label:'3:30 PM', value:'A. Bianchi signs for the envelope.' }] },
       ],
