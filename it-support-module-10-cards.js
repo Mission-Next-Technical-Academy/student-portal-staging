@@ -143,7 +143,7 @@ const ITS10_CARDS = (() => {
       ['Warranty ends (on the asset record)', 'Before that date, the maker fixes a faulty part at no cost.'],
       ['Out of warranty', 'The company pays: a repair, a swap from stock or a purchase. Never promise a free repair.'],
       ['What a warranty does not cover', 'Drops, spills or loss. Accidental damage follows KB-0071.'],
-      ['License', 'The right to use software, sold by the user, by the device or as a number of seats.'],
+      ['License', 'The right to use software, sold per user, per device or as a number of seats.'],
       ['Free licenses', 'Owned minus assigned.'],
       ['No license is free', 'A purchase request comes first.'],
       ['A manager’s approval', 'It says the person may have the software. It does not create a license.'],

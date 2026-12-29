@@ -88,7 +88,7 @@ const ITS10_LESSONS = [
       ], comingUp: 'Set Impact, Urgency and the configuration item, write progress notes and escalate tickets in the guided lab (Lab 2.9).' },
       { p: 'You have filled in these fields since Lesson 2.1. The A+ exam asks about the same fields under different names. This page pairs them.' },
       { table: {
-        caption: 'A ticket’s four records, on the exam and on your screen',
+        caption: 'Four things every ticket records, on the exam and on your screen',
         head: ['On the exam', 'On your screen', 'What to capture', 'Why it matters on the job'],
         rows: [
           ['User information', 'Caller (on a request: Requested for)', 'Name, department, location and how to reach them', 'You verify this person, and every update goes to them'],
@@ -374,7 +374,7 @@ const ITS10_LESSONS = [
       { p: 'Finance sorts purchases into two budgets. Equipment that lasts for years, such as a laptop, is a **capital expense (CapEx)**. Subscriptions and services, such as a yearly license, are **operating expenses (OpEx)**. You won’t choose between them, but you will hear the words.' },
       { note: { title: 'On the Exam', text: 'CompTIA says “procurement life cycle”. On your screen it starts as a purchase request: the catalog items Hardware purchase and Software license purchase.' } },
       { p: 'Two questions come before you promise a fix or an install. Is the device still under warranty? Does the company have a license free?' },
-      { p: 'A **warranty** is the maker’s promise to repair or replace a faulty product for a set time, such as three years. A **license** is the right to use software, sold by the user, by the device or as a number of seats. Module 1 covers the kinds of license.' },
+      { p: 'A **warranty** is the maker’s promise to repair or replace a faulty product for a set time, such as three years. A **license** is the right to use software, sold per user, per device or as a number of seats. Module 1 covers the kinds of license.' },
       { table: {
         caption: 'Warranty and license checks',
         head: ['Check', 'Where', 'What it tells you', 'Tier 1 move'],
