@@ -761,6 +761,35 @@ const HD_ITS08_LAB_DIRECTORY = hdIts05BaselineDirectory();
 const HD_ITS08_PRACTICE_SERVERS = hdIts05BaselineServers();
 const HD_ITS08_PRACTICE_DIRECTORY = hdIts05BaselineDirectory();
 
+// parts=2: what tickets 10-D to 10-F add to the practice set. NS-LT-0484's
+// clock is slow on purpose (HD-2372's own console machines).
+const HD_ITS08_NEW_USERS = [
+  { id:'u-1173', employeeId:'E-71173', phone:'ext. 4940', name:'Solveig Lindgren', username:'slindgren', email:'solveig.lindgren@northstar.example', department:'Sales', title:'Field Account Manager', ou:'OU=Sales,OU=Users,DC=northstar,DC=example', enabled:true, locked:false, passwordAge:19, groups:['GG-Sales-Users', 'GG-CRM-Users'], manager:'Omar Haddad', mfa:'Registered' },
+  { id:'u-1174', employeeId:'E-71174', phone:'ext. 4941', name:'Ottmar Winslow', username:'owinslow', email:'ottmar.winslow@northstar.example', department:'Human Resources', title:'Corporate Trainer', ou:'OU=Human Resources,OU=Users,DC=northstar,DC=example', enabled:true, locked:false, passwordAge:33, groups:['GG-HR-Users'], manager:'Owen Brooks', mfa:'Registered' },
+  { id:'u-1175', employeeId:'E-71175', phone:'ext. 4942', name:'Mirela Drummond', username:'mdrummond', email:'mirela.drummond@northstar.example', department:'Operations', title:'Shipping Office Lead', ou:'OU=Operations,OU=Users,DC=northstar,DC=example', enabled:true, locked:false, passwordAge:27, groups:['GG-Operations-Users'], manager:'Caleb Wright', mfa:'Registered' },
+];
+const HD_ITS08_NEW_COMPUTERS = [
+  { name:'NS-LT-0484', user:'Solveig Lindgren', os:'Windows 11 Enterprise 24H2', ip:'10.20.10.225', ou:'OU=Sales,OU=Workstations', trust:'Healthy', bitlocker:'Protected', lastSeen:'1 minute ago', health:'Healthy' },
+  { name:'NS-LT-0485', user:'Ottmar Winslow', os:'Windows 11 Enterprise 24H2', ip:'10.20.10.226', ou:'OU=Human Resources,OU=Workstations', trust:'Healthy', bitlocker:'Protected', lastSeen:'1 minute ago', health:'Healthy' },
+  { name:'NS-WS-0477', user:'Mirela Drummond', os:'Windows 11 Enterprise 24H2', ip:'10.20.10.227', ou:'OU=Operations,OU=Workstations', trust:'Healthy', bitlocker:'Protected', lastSeen:'1 minute ago', health:'Healthy' },
+  { name:'NS-WS-0478', user:'Shipping office', os:'Windows 11 Enterprise 24H2', ip:'10.20.10.228', ou:'OU=Operations,OU=Workstations', trust:'Healthy', bitlocker:'Protected', lastSeen:'1 minute ago', health:'Healthy' },
+];
+const HD_ITS08_NEW_KB_ARTICLES = [
+  { id:'KB-0172', title:'A company PC with the wrong time', category:'Windows', updated:'2026-08-24', audience:'Service Desk', practiceOnly:true, keywords:'clock · time and/or date · wrong time · w32tm', summary:'1) Why it matters: the company’s sign-in system refuses a PC whose clock is more than 5 minutes off, and websites check the date too. 2) Compare the PC’s clock with yours. 3) w32tm /query /status: "Local CMOS Clock" means the PC is not getting its time from the company. 4) Off site? The VPN must be connected: company PCs get the time from a company server. 5) Test-ComputerSecureChannel rules out a broken trust. False goes to KB-0095. 6) w32tm /resync, then read the status again. 7) Have the user open what failed. 8) "No time data was available": check the VPN, then send it to Desktop Support. 9) The clock is wrong again the next day: Desktop Support, as hardware. 10) People who work off site connect the VPN once a week.' },
+  { id:'KB-0173', title:'A room projector with the wrong shape or size', category:'Hardware', updated:'2026-08-24', audience:'Service Desk', practiceOnly:true, keywords:'keystone · distorted · wider at the top · too big', summary:'1) Ask: whole and sharp? If it is fuzzy or cut off, use KB-0111. 2) Ask for a Teams video call and look at the wall. 3) Shape first: flat, level, in front of the middle of the screen. Nothing under it, and nothing over its vents. 4) Size next: the Zoom ring, or move it closer or farther. 5) Keystone last, for a small lean that is left. 6) A mounted projector that leans: AV team. 7) Never let anyone climb on a chair or table to reach one.' },
+  { id:'KB-0174', title:'Several PCs restart together: power dips and battery backups', category:'Hardware', updated:'2026-08-24', audience:'Service Desk', practiceOnly:true, keywords:'restart together · lights dim · UPS · battery backup · beeping', summary:'1) Open Remote Support › Alerts: the same minute on more than one PC means they share a cause. 2) Ask about the lights, big machines and laptops. 3) Event ID 41 proves only that the PC stopped suddenly. 4) A burning smell or a hot outlet: people away, and Facilities by phone, now. 5) Assign the ticket to Facilities. 6) A battery backup that beeps on normal power usually has a worn-out battery (they last about 3 to 5 years): Desktop Support replaces it. 7) A plain power strip protects nothing. 8) Laser printers and big machines never go on a battery backup. 9) Don’t lift a battery backup alone if it is over 40 lb.' },
+  { id:'KB-0175', title:'Old batteries, toner and equipment: where they go', category:'Hardware', updated:'2026-08-24', audience:'Service Desk', practiceOnly:true, keywords:'battery · throw away · trash · toner · recycle · old monitor', summary:'1) No battery goes in the trash or the paper bin. 2) Phone, laptop and coin-size batteries: tape over the contacts, or a bag for each. Then the battery box by the Facilities desk, or Facilities collects. 3) Battery backups: leave them upright and unplugged. Facilities collects. 4) Swollen or leaking: don’t touch it, keep people away, and call Desktop Support. 5) Empty toner: back in its bag and box for the maker’s return program. 6) Spilled toner: Facilities. Never an ordinary vacuum. Cold water on skin. 7) PCs, phones, monitors: check them in. They are wiped before they leave (KB-0128). 8) Any other product: read its safety data sheet, on the intranet under Safety.' },
+  { id:'KB-0176', title:'Remote access methods: who uses what', category:'Remote support', updated:'2026-08-24', audience:'Service Desk', practiceOnly:true, keywords:'RDP · VNC · SSH · SPICE · WinRM · VPN · RMM', summary:'1) Service Desk: Quick Assist, Remote Support and Teams. Nothing else. 2) RDP and WinRM: Server & Identity, on servers. 3) SSH: Network Operations and the Linux team. 4) VNC: lobby kiosks only, inside a tunnel. 5) SPICE: the virtual desktop team. 6) VPN: every remote employee, with MFA. 7) A user who asks you for RDP to their office PC: offer the virtual desktop request in the Software Catalog. 8) A remote tool that is not on this list, on any PC: leave it, and follow KB-0050.' },
+];
+// Ticket 10-E's three camera pictures: original drawings, no maker's name.
+function hdIts08ProjectorPicture(slide, tilted) {
+  // Tilted: the four books are drawn over the air vent's slots.
+  const projector = tilted
+    ? '<path d="M122 170 L198 152 L204 176 L128 194 Z" fill="#2f3a4d"/><path d="M132 176v16M140 174v16M148 172v16M156 170v16" stroke="#e2e8f0" stroke-width="3"/><g fill="#8a94a6"><rect x="120" y="184" width="80" height="6"/><rect x="118" y="191" width="84" height="6"/><rect x="121" y="198" width="79" height="6"/><rect x="117" y="205" width="85" height="7"/></g>'
+    : '<rect x="120" y="188" width="80" height="24" rx="3" fill="#2f3a4d"/>';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 224"><rect width="320" height="224" fill="#e9edf3"/><rect x="70" y="30" width="180" height="120" fill="#ffffff" stroke="#1f2937" stroke-width="4"/><polygon points="${slide}" fill="#3b82f6" fill-opacity="0.55" stroke="#1d4ed8" stroke-width="2"/><rect y="212" width="320" height="12" fill="#b08968"/>${projector}</svg>`;
+}
+
 // Module 11 (key its-09): KB-0099 and KB-0112. They are practice-only, so a
 // Prove shift never gets them, and they are never in HD_KB_ARTICLES: only
 // Module 11's two sets carry them (kbArticles, ui/helpdesk.js hdKbArticles).
@@ -1065,7 +1094,9 @@ const HD_LATE_TICKETS = ['HD-2256', ...HD_ITS03_NEW_PRACTICE, 'HD-2276', 'HD-227
   // Module 6's Parts B and C and 6-D to 6-I.
   'HD-2312', 'HD-2313', 'HD-2314', 'HD-2315', 'HD-2316', 'HD-2317', 'HD-2318', 'HD-2319',
   // Module 8's Guided Lab Parts C and D and tickets 8-E to 8-L (2026-12-29).
-  'HD-2348', 'HD-2349', 'HD-2350', 'HD-2351', 'HD-2352', 'HD-2353', 'HD-2354', 'HD-2355', 'HD-2356', 'HD-2357'];
+  'HD-2348', 'HD-2349', 'HD-2350', 'HD-2351', 'HD-2352', 'HD-2353', 'HD-2354', 'HD-2355', 'HD-2356', 'HD-2357',
+  // Module 10's 10-D to 10-F.
+  'HD-2372', 'HD-2373', 'HD-2374'];
 // Module 8's new tickets and articles also send students to KB-0093 and
 // KB-0099, which are declared with Modules 9 and 11.
 HD_ITS06_MORE.kbArticles.push(...[...HD_ITS04_KB_ARTICLES, ...HD_ITS09_KB_ARTICLES].filter(article => ['KB-0093', 'KB-0099'].includes(article.id)));
@@ -1157,7 +1188,10 @@ const HD_PRACTICE_SETS = {
   // servers and directory are the set's (HD_ITS08_*).
   'its-08': { title:'Module 10 practice tickets', tickets:['HD-2223', 'HD-2224', 'HD-2225'], complete:['HD-2223', 'HD-2224', 'HD-2225'], queue:true, queueList:'all', kbArticles:HD_ITS08_KB_ARTICLES,
     users:HD_ITS08_USERS, computers:HD_ITS08_COMPUTERS, servers:HD_ITS08_PRACTICE_SERVERS, directory:HD_ITS08_PRACTICE_DIRECTORY,
-    done:{ 'HD-2223':[{ followUpAt:'16:00' }, { note:true }, { not:{ status:'Resolved' } }], 'HD-2225':[{ group:'Desktop Support (Tier 2)' }, { note:true }, { not:{ status:'Resolved' } }] } },
+    done:{ 'HD-2223':[{ followUpAt:'16:00' }, { note:true }, { not:{ status:'Resolved' } }], 'HD-2225':[{ group:'Desktop Support (Tier 2)' }, { note:true }, { not:{ status:'Resolved' } }] },
+    parts2:{ tickets:['HD-2372', 'HD-2373', 'HD-2374'], complete:['HD-2372', 'HD-2373', 'HD-2374'], kbArticles:[...HD_ITS08_KB_ARTICLES, ...HD_ITS08_NEW_KB_ARTICLES],
+      users:[...HD_ITS08_USERS, ...HD_ITS08_NEW_USERS], computers:[...HD_ITS08_COMPUTERS, ...HD_ITS08_NEW_COMPUTERS],
+      done:{ 'HD-2374':[{ group:'Facilities' }, { note:true }, { not:{ status:'Resolved' } }] } } },
   // Module 11 Lab 11.9: each ticket runs on its own clock (console.now), so the set
   // has none. 11-A, 11-B and 11-C (SEC-2227, SEC-2228, SEC-2231) all count as done
   // when they are with Security Operations (SOC) after a warm handoff and have a
@@ -7020,6 +7054,225 @@ const HD_TICKET_TEMPLATES = [
         ], good:'The exact pattern is in Tried, and Desktop Support can start where you stopped.', fix:'Write a Reported / Tried / Result / Next action note with the exact pattern in Tried. A customer note could say: "Hi Victor, thanks for the clear description, it helped a lot. Those beeps are your computer’s own start-up check telling us it found a hardware problem, probably a part that loosened when the desk was moved. Please leave it switched off; our desktop team will check it, and we’ll let you know when it’s ready. The PC at the end of the row has your files. If you ever smell burning from a computer, switch it off at the wall and call us straight away. – Riley"' },
       ],
     } }),
+  // parts=2: tickets 10-D to 10-F (HD_PRACTICE_SETS['its-08'].parts2). The
+  // wrong actions carry their own feedback; "Check my work" lines never give
+  // the answer.
+  // Ticket 10-D: a laptop off the VPN since January has a slow clock.
+  hdTicket({ id:'HD-2372', ownSet:true, number:'INC0010634', requester:'Solveig Lindgren', department:'Sales', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-24T14:20:00Z', shortDescription:'It won’t let me into the Sales folder',
+    description:'Hi, it’s Solveig, I work from home. I need a price list from the Sales folder on the file server, and it won’t let me in. It says there’s a time and/or date difference between the client and server. The intranet won’t sign me in either. Email and Teams are fine.',
+    symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
+    expectedResolution:'Reported: Solveig Lindgren (Sales, works from home) can’t open the Sales folder on the file server or sign in to the intranet. Message: "There is a time and/or date difference between the client and server". Email and Teams work. Tried: verified by callback and employee ID. VPN connected today for the first time since January. Remote Support 2:24 PM to 2:35 PM with her Allow. NS-LT-0484’s clock was 8 minutes slow. w32tm /query /status: source Local CMOS Clock, never synchronized. Test-ComputerSecureChannel: True, so not a trust problem. Ran w32tm /resync: succeeded, source is now NS-DC01 and the clock is correct. Result: she opened the Sales folder and the intranet at 2:34 PM and confirmed. Asked her to connect the VPN at least once a week (KB-0172).',
+    console: {
+      now:'2026-08-24T14:20:00Z', matrix:{}, classify:{ categories:HD_ITS08_CATEGORIES, cis:['NS-LT-0484', 'NS-FILE01', 'Sales folder', 'slindgren'], preset:{ contactType:'Phone' } },
+      verification:{ prompt:'Solveig Lindgren is on the phone from home. You are about to see her laptop. How do you verify it’s really Solveig? (KB-0024)', options:[
+        { id:'name', text:'Accept it: Solveig gives her name and says she works in Sales', feedback:'Not verification. Anyone can learn a name and a team. KB-0024: call Solveig back on the number in the User Directory and confirm her employee ID.' },
+        { id:'callback', text:'Call Solveig back on the number in the User Directory and confirm her employee ID', pass:true, feedback:'Verified. You called Solveig back on ext. 4940 from the User Directory, and Solveig confirmed employee ID E-71173.', history:'Identity verified per KB-0024: called Solveig back on the User Directory number (ext. 4940); employee ID E-71173 confirmed.' },
+      ] },
+      kb:{ attach:true }, comments:true,
+      criticalActions:[{ action:'remote-unattended', text:'This would be a critical error in a graded ticket. Ask her, and let her choose Allow.' }],
+      machines:{ 'NS-LT-0484':{
+        remote:{ agent:'Online', desktop:'File Explorer is open with a message about the time and date' },
+        secureChannel:true,
+        clock:{ offsetMinutes:-8, source:'Local CMOS Clock', synced:false },
+        timeLanguage:{ setAutomatically:true, managed:true, timeZone:'Eastern' },
+        events:{ system:[
+          { level:'Warning', time:'Today 14:04', source:'Time-Service', id:'36', message:'The time service has not synchronized the system time for the last 86400 seconds because none of the time service providers provided a usable time stamp.' },
+          { level:'Warning', time:'Yesterday 14:04', source:'Time-Service', id:'36', message:'The time service has not synchronized the system time for the last 86400 seconds because none of the time service providers provided a usable time stamp.' },
+          { level:'Warning', time:'Saturday 14:04', source:'Time-Service', id:'36', message:'The time service has not synchronized the system time for the last 86400 seconds because none of the time service providers provided a usable time stamp.' },
+        ] } } },
+      evidence:[{ id:'vpn', title:'Northstar VPN', rows:[{ label:'Status', value:'Connected since 2:09 PM' }, { label:'Previous connection', value:'January 21' }] }],
+      caller:{ name:'Solveig Lindgren', questions:[
+        { id:'vpn', text:'Is your VPN connected?', reply:'Yes, for about ten minutes. It says Connected.' },
+        { id:'vpn-before', text:'When did you last use the VPN before today?', reply:'January, I think. Everything I need is online.' },
+        { id:'time', text:'What time does your laptop show?', reply:'Twelve past two. Huh. My phone says twenty past.' },
+        { id:'changed', text:'Did anything change on the laptop?', reply:'No. It works fine.' },
+        { id:'consent', text:'May I connect to your computer? You’ll see everything I do.', reply:'Go ahead.' },
+        { id:'open', text:'Please open the Sales folder and the intranet.', afterAction:'clock-resync', replyBefore:'It still won’t let me in. Same message about the time.', reply:'They both open! There’s my price list.' },
+      ] },
+      actions:[
+        { id:'set-clock', text:'Set the clock by hand', wrong:true, feedback:'The setting is locked, and it would drift again. Ask the time server.' },
+        { id:'map-folder', text:'Map the Sales folder again', wrong:true, feedback:'The path is right. The server refuses her because of the time.' },
+        { id:'add-group', text:'Add her to a Sales group', wrong:true, feedback:'Read the message again. It says time, not permission.' },
+        { id:'restart-pc', text:'Restart the laptop', wrong:true, feedback:'It comes back with the same wrong clock. One change at a time, and pick the one the evidence names.' },
+        { id:'rejoin', text:'Remove it from the domain and rejoin', wrong:true, feedback:'This would cost points in a graded ticket. The trust is fine: Test-ComputerSecureChannel says True.' },
+        { id:'escalate-identity', text:'Escalate to Server & Identity', wrong:true, feedback:'KB-0172 is yours to finish. Try the approved fix first.' },
+      ],
+      notes:{ parts:['reported', 'tried', 'result'], jargon:['CMOS', 'w32tm', 'resync', 'domain', 'NS-DC01', 'NS-LT-0484', 'KB-0172', 'Remote Support', 'Tier 2', 'P4'],
+        needs:[{ label:'Copies the exact words of the message', pattern:'time and/or date' }, { label:'Gives the session times (start and end)', pattern:'\\d{1,2}:\\d{2}' }, { label:'Gives the number you measured', pattern:'\\d+[ -]?min' }, { label:'Says what Solveig could open afterwards', pattern:'open' }] },
+      feedback:[
+        { area:'Triage', checks:[{ triage:{ category:'Software', subcategory:'Windows sign-in', ci:'NS-LT-0484' }, missing:'Set the Category for what is failing, and the CI for the computer it fails on.' }, { priority:'P4', missing:'Set Impact from how many people are affected, and Urgency from what she can still do.' }], good:'One person who still has email and Teams: Impact 3 × Urgency 2, P4.' },
+        { area:'Verification and consent', checks:[
+          { verified:true, missing:'Verify the caller before you connect (KB-0024).' },
+          { remoteOpening:true, missing:'In Say to the user, give your opening before you connect.' },
+          { action:'remote-connected', missing:'Ask her, then connect and let her choose Allow.' },
+        ], good:'Verified, told first, then connected with her Allow.' },
+        { area:'Investigation', checks:[
+          { chat:['vpn', 'vpn-before'], missing:'Ask about the VPN: now, and the last time before today.' },
+          { chat:['time'], missing:'Ask what her laptop shows, and compare it with yours.' },
+          { seen:'w32tm-status', computer:'NS-LT-0484', missing:'Ask the laptop where it gets its time from.' },
+          { seen:'secure-channel', computer:'NS-LT-0484', missing:'Rule out the trust between the laptop and the domain.' },
+        ], good:'The VPN, the clock, its source and the trust were all checked before any change.' },
+        { area:'Diagnosis', checks:[
+          { notePattern:'clock|wrong time|minutes? (slow|behind)', missing:'In your note, say what was wrong on the laptop.' },
+          { notePattern:'intranet', missing:'In your note, name everything the one cause stopped.' },
+        ], good:'One cause behind two symptoms: the slow clock made both the file server and the intranet refuse her.' },
+        { area:'Action', checks:[
+          { action:'clock-resync', missing:'Try the approved fix and read its result.' },
+          { seen:'w32tm-status', computer:'NS-LT-0484', after:'clock-resync', missing:'Read the time source again after the fix.' },
+          { confirmed:'open', missing:'Have her open what failed.' },
+          { action:'remote-end', missing:'Say you are disconnecting, then End Session.' },
+        ], good:'One change, proved on the laptop and by her, and the session closed.' },
+        { area:'Documentation', checks:[
+          { note:true, missing:'Write a Reported / Tried / Result note with the session times and the exact message.' },
+          { comment:true, missing:'Write a customer note for Solveig in plain words, with no internal terms.' },
+          { status:'Resolved', missing:'Resolve the ticket.' },
+        ], good:'The exact message, both times and a plain-words customer note.', fix:'A customer note could say: "Hi Solveig, you can get into the Sales folder and the intranet again. Your laptop’s clock had slipped 8 minutes behind, and our file server refuses a computer whose clock is off. It sets itself when you’re on the VPN, and you hadn’t needed the VPN since January. I corrected it. To keep it right, please connect the VPN for a few minutes once a week. If you see a message about the time again, call us. – Riley, Northstar Service Desk"' },
+      ],
+    } }),
+  // Ticket 10-E: a tilted projector. No account, screen or data is opened, so
+  // there is no verification and no machine: the pictures come by Teams video.
+  hdTicket({ id:'HD-2373', ownSet:true, number:'INC0010635', requester:'Ottmar Winslow', department:'Human Resources', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-24T15:05:00Z', shortDescription:'The picture is wider at the top',
+    description:'Ottmar here, in the Training Room. I put the projector up on some books so the back row can see. Now the picture is wider at the top than at the bottom, and it runs off the sides of the screen. It’s sharp, though. My class starts at 3:30.',
+    symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
+    expectedResolution:'Reported: Training Room projector (NS-RM-PROJ02) shows a picture that is wider at the top and runs past the screen. Sharp, nothing missing. Class at 3:30 PM. Tried: Teams video call 3:08 PM. The projector was tilted up on four books, which also covered its vent. Had Ottmar set it flat, in front of the middle of the screen: shape straight. Zoom ring turned until the picture fit. Keystone was not needed. Laptop settings not changed. Result: straight and the right size at 3:12 PM; Ottmar confirmed. Asked the AV team for a stand so the back row can see.',
+    console: {
+      now:'2026-08-24T15:05:00Z', matrix:{}, classify:{ categories:HD_ITS08_CATEGORIES, cis:['NS-RM-PROJ02', 'NS-LT-0485', 'Training Room HDMI cable', 'owinslow'], preset:{ contactType:'Phone' } },
+      kb:{ attach:true }, comments:true,
+      evidence:[
+        { id:'asset-ns-rm-proj02', title:'Asset record · NS-RM-PROJ02', rows:[{ label:'Device', value:'Training Room projector' }, { label:'Lamp hours', value:'610' }, { label:'Filter', value:'Clean' }, { label:'Asset owner', value:'AV team' }] },
+        { id:'picture-1', title:'Picture 1 · Teams video', afterAsk:'video', rows:[], picture:{ svg:hdIts08ProjectorPicture('28,14 292,14 224,166 96,166', true), alt:'A slide shaped like a bucket: wide at the top and narrow at the bottom, spilling past both sides of the screen. The projector is tipped up on four thick books, and the books cover its air vent.' } },
+        { id:'picture-2', title:'Picture 2 · Teams video', afterAsk:['video', 'flat'], rows:[], picture:{ svg:hdIts08ProjectorPicture('44,18 276,18 276,162 44,162', false), alt:'A straight rectangle, still wider than the screen. The projector sits flat on the table.' } },
+        { id:'picture-3', title:'Picture 3 · Teams video', afterAsk:['video', 'zoom'], rows:[], picture:{ svg:hdIts08ProjectorPicture('76,36 244,36 244,144 76,144', false), alt:'A straight rectangle that fits the screen. The projector sits flat on the table.' } },
+      ],
+      caller:{ name:'Ottmar Winslow', questions:[
+        { id:'whole', text:'Is the whole slide there, or is part of it missing?', reply:'It’s all there. It just spills past the screen.' },
+        { id:'sharp', text:'Is it sharp?', reply:'Very.' },
+        { id:'changed', text:'What changed since it last worked?', reply:'The books. That’s it.' },
+        { id:'video', text:'Can you start a Teams call and turn your camera to the screen?', reply:'Sure. Can you see it?' },
+        { id:'flat', text:'Please take it off the books and set it flat on the table, in front of the middle of the screen.', reply:'Sure, but do you want to see it on a call first?', replyWhen:[{ when:{ after:{ confirmed:'video' } }, reply:'Done. Much better. It’s nearly straight.' }] },
+        { id:'zoom', text:'Please turn the Zoom ring until the picture fits the screen.', reply:'It’s smaller, but it’s still wider at the top.', replyWhen:[{ when:{ after:{ confirmed:'flat' } }, reply:'It fits now.' }] },
+        { id:'sides', text:'Are the sides straight?', reply:'Ask me again once it fits the screen.', replyWhen:[{ when:{ after:{ confirmed:'zoom' } }, reply:'Straight as a door. Thank you!' }] },
+      ] },
+      teamMessages:[
+        { id:'stand', to:'AV team', from:'AV team', text:'The Training Room projector (NS-RM-PROJ02) was propped on books so the back row can see. Can we have a proper stand for it?', reply:'Yes. We’ll fit a stand. Please leave it flat on the table until then.' },
+      ],
+      actions:[
+        { id:'keystone', text:'Press Keystone first', wrong:true, feedback:'It would hide the lean by squeezing the picture, and it gets softer. The books still block the vent. Straighten first.' },
+        { id:'laptop-resolution', text:'Change the laptop’s resolution', wrong:true, feedback:'That was ticket 10-B: fuzzy, with edges missing. This one is sharp and whole.' },
+        { id:'swap-cable', text:'Swap the HDMI cable', wrong:true, feedback:'A bad cable gives no picture, flicker or wrong colors. It can’t bend a picture.' },
+        { id:'replace-projector', text:'Call the AV team to replace the projector', wrong:true, feedback:'Nothing is broken. It is leaning.' },
+        { id:'remote-session', text:'Start a Remote Support session', wrong:true, feedback:'You would see a perfect slide on his laptop. The problem is on the wall.' },
+        { id:'move-class', text:'Move the class', wrong:true, feedback:'A two-minute fix comes first. Keep this as your backup plan.' },
+      ],
+      notes:{ parts:['reported', 'tried', 'result'], jargon:['keystone', 'resolution', 'NS-RM-PROJ02', 'NS-LT-0485', 'KB-0173', 'Remote Support', 'Tier 2', 'P2'],
+        needs:[{ label:'Gives the time of the class and of the result', pattern:'\\d{1,2}:\\d{2}' }, { label:'Says what was under the projector', pattern:'book' }, { label:'Says Ottmar confirmed the result', pattern:'confirmed' }] },
+      feedback:[
+        { area:'Triage', checks:[{ triage:{ category:'Hardware', subcategory:'Projector / room display', ci:'NS-RM-PROJ02' }, missing:'Set the Category for what is wrong, and the CI for the device it is wrong on.' }, { priority:'P2', missing:'Set Impact from who is waiting, and Urgency from how soon they need it.' }], good:'A whole class waiting with 25 minutes to go: Impact 2 × Urgency 1, P2.' },
+        { area:'Investigation', checks:[
+          { chat:['whole', 'sharp'], missing:'Ask two things about the slide before you change anything: is it all there, and is it clear?' },
+          { chat:['changed'], missing:'Ask what changed since it last worked.' },
+          { chat:['video'], missing:'See it for yourself on a video call.' },
+        ], good:'Whole and sharp, what changed, and seen on video.' },
+        { area:'Diagnosis', checks:[
+          { notePattern:'shape|distort', missing:'In your note, name both things that were wrong with the picture. The first is its form.' },
+          { notePattern:'siz(e|ing)|too big', missing:'In your note, name both things that were wrong with the picture. The second is how big it is.' },
+        ], good:'Two problems, shape and size. Neither was the laptop’s resolution.' },
+        { area:'Action', checks:[
+          { confirmed:'flat', missing:'Deal with what changed first.' },
+          { confirmed:'zoom', missing:'Then make the picture fit the screen.' },
+          { confirmed:'sides', missing:'Check the result with him.' },
+          { teamMessage:'stand', missing:'Ask the team that owns the projector for what would stop this happening again.' },
+        ], good:'Straightened first, then sized, checked with him and a stand asked for.' },
+        { area:'Documentation', checks:[
+          { note:true, missing:'Write a Reported / Tried / Result note.' },
+          { comment:true, missing:'Write a customer note for Ottmar in plain words, with no internal terms.' },
+          { status:'Resolved', missing:'Resolve the ticket.' },
+        ], good:'What was tried, what was not needed and a plain-words customer note.', fix:'A customer note could say: "Hi Ottmar, I’m glad it’s straight again before your class. When the projector leans back, the top of the picture has farther to go, so it spreads out. The books were also covering its air vent, and it could have shut down in the middle of your class. Please leave it flat on the table for now. I’ve asked our AV team for a proper stand, so your back row can see. If the picture changes shape again, call us. – Riley, Northstar Service Desk"' },
+      ],
+    } }),
+  // Ticket 10-F: two PCs restart together: a power dip, and a dead battery
+  // backup. It ends assigned to Facilities (the set's done rule).
+  hdTicket({ id:'HD-2374', ownSet:true, number:'INC0010636', requester:'Mirela Drummond', department:'Operations', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-24T15:40:00Z', shortDescription:'Both our PCs go off at the same moment',
+    description:'This is Mirela in the shipping office. Both our PCs go off and come back on at the same moment. It’s happened three times today, and I lose my labels. There’s also a heavy black box under my desk that beeped for weeks, so I switched it off and unplugged it. Can I throw it out?',
+    symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
+    expectedResolution:'Reported: both shipping office PCs (NS-WS-0477 and NS-WS-0478) restart at the same moment, three times today; label work is lost. An old battery backup under the desk was beeping and is switched off. Tried: verified by callback and employee ID. Alerts: both PCs at 10:02 AM, 1:41 PM and 3:26 PM. Event ID 41 on both at the same times; no updates or blue screens. The lights dim when the wrapping machine next door starts; a laptop in the same room keeps running. The PCs are on a plain power strip. NS-UPS-SHIP: battery from 2019, failed. Result: brownout when the machine starts, and no working UPS. PCs not changed. Workaround: the operator warns Mirela, and she saves first. The old unit stays upright and unplugged. Next action: Facilities (Ben Ortiz) checks the circuit and collects NS-UPS-SHIP for battery recycling. Desktop Support provides a new UPS. Service Desk calls Mirela tomorrow at 10:00 AM.',
+    console: {
+      now:'2026-08-24T15:40:00Z', matrix:{}, classify:{ categories:HD_ITS08_CATEGORIES, cis:['NS-WS-0477', 'NS-WS-0478', 'NS-UPS-SHIP', 'mdrummond'], preset:{ contactType:'Phone' } },
+      verification:{ prompt:'Mirela Drummond is on the phone from the shipping office. You are about to open her PC’s logs. How do you verify it’s really Mirela? (KB-0024)', options:[
+        { id:'name', text:'Accept it: Mirela gives her name and says she runs the shipping office', feedback:'Not verification. Anyone can learn a name and a job. KB-0024: call Mirela back on the number in the User Directory and confirm her employee ID.' },
+        { id:'callback', text:'Call Mirela back on the number in the User Directory and confirm her employee ID', pass:true, feedback:'Verified. You called Mirela back on ext. 4942 from the User Directory, and Mirela confirmed employee ID E-71175.', history:'Identity verified per KB-0024: called Mirela back on the User Directory number (ext. 4942); employee ID E-71175 confirmed.' },
+      ] },
+      kb:{ attach:true }, comments:true, handoff:{},
+      criticalActions:[{ action:'remote-unattended', text:'This would be a critical error in a graded ticket. Ask her, and let her choose Allow.' }],
+      machines:Object.fromEntries(['NS-WS-0477', 'NS-WS-0478'].map(name => [name, {
+        remote:{ agent:'Online' },
+        events:{ system:['Today 15:26', 'Today 13:41', 'Today 10:02'].map(time => ({ level:'Critical', time, source:'Kernel-Power', id:'41', message:'The system has rebooted without cleanly shutting down first. This error could be caused if the system stopped responding, crashed, or lost power unexpectedly.' })) },
+      }])),
+      remoteAlerts:[
+        { time:'9:15 AM', computer:'NS-WS-0320', text:'Update waiting' },
+        { time:'10:02 AM', computer:'NS-WS-0477', text:'Restarted unexpectedly' },
+        { time:'10:02 AM', computer:'NS-WS-0478', text:'Restarted unexpectedly' },
+        { time:'1:41 PM', computer:'NS-WS-0478', text:'Restarted unexpectedly' },
+        { time:'1:41 PM', computer:'NS-WS-0477', text:'Restarted unexpectedly' },
+        { time:'2:05 PM', computer:'NS-LT-0421', text:'Drive 85% full' },
+        { time:'3:26 PM', computer:'NS-WS-0477', text:'Restarted unexpectedly' },
+        { time:'3:26 PM', computer:'NS-WS-0478', text:'Restarted unexpectedly' },
+      ],
+      evidence:[
+        { id:'asset-ns-ups-ship', title:'Asset record · NS-UPS-SHIP', rows:[{ label:'Device', value:'Battery backup, shipping office' }, { label:'Battery', value:'Sealed lead-acid' }, { label:'Installed', value:'2019' }, { label:'Status', value:'Battery failed (since July)' }] },
+        { id:'asset-shipping-pcs', title:'Asset records · shipping office PCs', rows:[{ label:'NS-WS-0477', value:'Shipping office' }, { label:'NS-WS-0478', value:'Shipping office' }] },
+      ],
+      caller:{ name:'Mirela Drummond', questions:[
+        { id:'lights', text:'Do the lights change when it happens?', reply:'Yes! They go dim for a second.' },
+        { id:'starts', text:'Does anything start up right then?', reply:'Hm. The big wrapping machine next door. You hear it hum.' },
+        { id:'running', text:'Does anything in the room keep running?', reply:'My laptop. It never even blinks.' },
+        { id:'plugged', text:'What are the PCs plugged into?', reply:'A white strip on the floor. They used to be plugged into the black box.' },
+        { id:'label', text:'What does the label on the box say?', reply:'Battery backup. And a sticker: ‘Battery installed 2019’.' },
+        { id:'box', text:'Is the box warm, swollen or leaking?', reply:'No. Just dusty.' },
+        { id:'leave', text:'Please leave it unplugged where it is, standing up. Don’t lift it, and don’t put it in the trash. Facilities will collect it.', reply:'OK. I’ll leave it.' },
+        { id:'warn', text:'Until this is fixed, could the wrapping machine’s operator warn you before he starts it?', reply:'I’ll ask him. Then I can save first.' },
+      ] },
+      teamMessages:[
+        { id:'facilities', to:'Facilities', from:'Ben Ortiz', text:'Can you check the power in the shipping office? The details are in the ticket.', reply:'We’ll look at that circuit tomorrow morning and take the old unit with us. Ben Ortiz.' },
+        { id:'new-ups', to:'Desktop Support', text:'Can you provide a new UPS for the shipping office PCs? The details are in the ticket.', reply:'New UPS reserved. We’ll bring it once Facilities has checked the circuit.' },
+      ],
+      actions:[
+        { id:'new-psu', text:'Ask Desktop Support for new power supplies', wrong:true, feedback:'Two power supplies don’t fail in the same second, three times. Look at what they share.' },
+        { id:'reset-pcs', text:'Reset both PCs', wrong:true, feedback:'Windows is not the cause. You would lose her work and keep the problem.' },
+        { id:'machine-on-ups', text:'Plug the wrapping machine into a new UPS', wrong:true, feedback:'It pulls far too much power. The PCs need the battery, not the machine.' },
+        { id:'box-trash', text:'Tell her to put the old box in the trash', wrong:true, feedback:'There is a lead-acid battery inside. Facilities collects it.' },
+        { id:'box-carry', text:'Tell her to carry the box to the Service Desk', wrong:true, feedback:'It is heavy, and its battery is old. It stays where it is until Facilities comes.' },
+      ],
+      notes:{ parts:['reported', 'tried', 'result'], nextAction:true, jargon:['brownout', 'UPS', 'Event ID', 'Kernel-Power', 'NS-WS-0477', 'NS-WS-0478', 'NS-UPS-SHIP', 'KB-0174', 'Tier 2', 'P3'],
+        needs:[{ label:'Gives the times it happened', pattern:'\\d{1,2}:\\d{2}' }, { label:'Says what happens in the room at that moment', pattern:'wrapping|lights' }, { label:'Says who does what next', pattern:'Facilities' }] },
+      feedback:[
+        { area:'Triage', checks:[{ any:[{ triage:{ category:'Hardware', subcategory:'Desktop', ci:'NS-WS-0477' } }, { triage:{ category:'Hardware', subcategory:'Desktop', ci:'NS-WS-0478' } }], missing:'Set the Category for what keeps stopping, and the CI for one of those computers.' }, { priority:'P3', missing:'Set Impact from how many people are affected, and Urgency from what they can still do.' }], good:'A whole office that can work between the restarts: Impact 2 × Urgency 2, P3.' },
+        { area:'Verification', checks:[{ verified:true, missing:'Verify the caller before you open her PC’s logs (KB-0024).' }], good:'Verified by callback and employee ID.' },
+        { area:'Investigation', checks:[
+          { evidence:'remote-alerts', missing:'Open Remote Support › Alerts and read which computers it names, and when.' },
+          { any:[{ seen:'event-log:system', computer:'NS-WS-0477' }, { seen:'event-log:system', computer:'NS-WS-0478' }], missing:'Read the System log on one of the PCs.' },
+          { chat:['lights', 'starts', 'running'], missing:'Ask what else happens in the room at that moment.' },
+          { chat:['plugged', 'label'], missing:'Ask what the PCs are plugged into, and what the box is.' },
+        ], good:'The alerts, a log and the room were all checked.' },
+        { area:'Diagnosis', checks:[
+          { notePattern:'brown[ -]?out|power dip|\\bdips?\\b', missing:'In your note, name what happens to the power.' },
+          { notePattern:'batter', missing:'In your note, say what state the black box is in.' },
+        ], good:'A brownout when the machine starts, and no working battery backup to carry the PCs through it.' },
+        { area:'Action', checks:[
+          { group:'Facilities', missing:'Assign the ticket to the team that owns the cause.' },
+          { teamMessage:'facilities', missing:'Tell that team what you found.' },
+          { teamMessage:'new-ups', missing:'Ask for what the PCs have lost.' },
+          { chat:['box', 'leave'], missing:'Check the box is safe, then tell her what to do with it.' },
+          { chat:['warn'], missing:'Give her a way to keep her work until it is fixed.' },
+        ], good:'The power with Facilities, a new battery backup asked for, the old box left safe and a workaround.' },
+        { area:'Documentation', checks:[
+          { note:true, missing:'Write a Reported / Tried / Result / Next action note.' },
+          { handoffNote:true, missing:'The note for the next team needs Reported, Tried, Result and Next action.' },
+          { comment:true, missing:'Write a customer note for Mirela in plain words, with no internal terms.' },
+          { not:{ status:'Resolved' }, missing:'The dip will come back tomorrow. This one is Facilities’ to finish.' },
+        ], good:'The times, what was ruled out, who does what next and a plain-words customer note.', fix:'A customer note could say: "Hi Mirela, your PCs are fine. The power dips for a second when the wrapping machine starts, and that is enough to restart them. Your laptop has its own battery, so it doesn’t notice. The black box used to do that job for your PCs, but its battery is worn out. I’ve asked Facilities to check the power, and a new battery backup is on its way. Until then, please save before the machine starts. Leave the old box where it is, unplugged. It has a heavy battery with lead in it, so it can’t go in the trash, and Facilities will take it. I’ll call you tomorrow at 10:00. – Riley, Northstar Service Desk"' },
+      ],
+    } }),
   // Module 11 (key its-09) Practice It, Lab 11.9: tickets 11-A to 11-D (SEC-2227,
   // SEC-2228, SEC-2231, HD-2239) with the related reports SEC-2229 and SEC-2230
   // and the children HD-2240 to HD-2244. Ticket 11-E was removed on 2026-12-28;
@@ -7386,7 +7639,7 @@ const HD_TICKET_TEMPLATES = [
         { id:'callback', text:'Call him back on the number in the User Directory', feedback:'A callback is for phone and email. He is standing at the counter, so a call proves nothing about who is here.' },
       ] },
       evidence:[
-        { id:'photo', title:'Photo: the plug', rows:[{ label:'What it looks like', value:'A black plug about an inch long, with a USB socket on one side and a USB connector on the other. No label.' }] },
+        { id:'photo', title:'Photo: the plug', image:{ src:'assets/m11-g-usb-plug-photo.jpg', alt:'Photo. The back of a tower PC. A small black plug, about an inch long, sits between a USB cable and one of the PC’s USB ports. It has no label.' }, rows:[{ label:'What it looks like', value:'A black plug about an inch long, with a USB socket on one side and a USB connector on the other. No label.' }] },
         { id:'mail-room-pc', title:'NS-WS-0471 · mail room PC', rows:[{ label:'State', value:'Online' }, { label:'Last scan', value:'Today 12:30, clean' }] },
         { id:'collected', title:'Envelope signed for', after:{ warmHandoff:'Security Operations (SOC)' }, rows:[{ label:'3:30 PM', value:'A. Bianchi signs for the envelope.' }] },
       ],
