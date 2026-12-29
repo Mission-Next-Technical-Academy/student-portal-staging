@@ -4779,7 +4779,7 @@ function hdTeamMessage(id, messageId) {
   if (!HD_PROVE && Array.isArray(message.when) && !message.when.every(hdMachineValueIs)) {
     state.teamWaiting = { id:message.id, time:hdConsoleTime(ticket) };
     hdHistory(ticket, `Internal message to ${message.to} (not customer-visible).`);
-    hdRerender(); return;
+    hdRerender(); hdFocusSoon(`.hd-team-messages button[onclick*="'${message.id}'"]`); return;
   }
   if (state.teamWaiting && state.teamWaiting.id === message.id) delete state.teamWaiting;
   state.teamMessages.push({ id:message.id, time:HD_PROVE && HD_PROVE.shift.now ? hdShiftTimeText(hdShiftNow()) : hdConsoleTime(ticket) });
@@ -4795,6 +4795,7 @@ function hdTeamMessage(id, messageId) {
   if (message.release) hdWinRelease(message.release, message.from || message.to);
   hdPracticeEvent('team_message', { ticket:ticket.id, message:message.id });
   hdRerender();
+  if (message.when) hdFocusSoon('.hd-team-messages button'); // the sent button is gone
 }
 function hdDuplicateMove(id) {
   const ticket = hdTicketById(id); const config = ticket && hdConsole(ticket).duplicateMove; if (!config) return;
@@ -7012,6 +7013,7 @@ function hdProxyOff(computerName) {
     proxy.on = false;
     hdMachineAction(computerName, 'proxy-off', 'turned off the proxy server');
   });
+  hdFocusSoon('.page-actions button'); // Turn Off is gone
 }
 VIEWS['helpdesk/settings-proxy'] = () => {
   const view = hdSetting('settings-proxy'); if (!view) return hdMachineMissing('Proxy');
@@ -7025,6 +7027,8 @@ function hdProtectionPanel(computerName, panel) {
   if (!['', 'configure', 'create'].includes(panel) || !hdWinObject(hdFeatureMachine(computerName), 'systemProtection')) return;
   hdState.machineView = { ...hdMachineView(), computer:computerName, panel };
   hdSave(); hdKeepFocus(render);
+  // Create is disabled while protection is off.
+  if (!panel) hdFocusSoon(['[data-hd-restore-open]:not([disabled])', '[data-hd-protection-configure]']);
 }
 function hdProtectionApply(computerName) {
   const on = hdFormTicked('hd-protection-on');
@@ -7042,6 +7046,7 @@ function hdRestoreDelete(computerName) {
     data.points = [];
     hdMachineAction(computerName, 'restore-points-deleted', `deleted ${count} restore point${count === 1 ? '' : 's'}`, { count });
   });
+  hdFocusSoon('[data-hd-protection-close]'); // Delete is now disabled
 }
 function hdRestoreCreate(computerName) {
   const name = String(hdFormValue('hd-restore-name') || '').trim().slice(0, 60);
