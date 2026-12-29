@@ -8600,6 +8600,7 @@ function hdBrowserSync(computerName, on) {
 }
 function hdBrowserDropData(computerName, browser) {
   browser.leftData = '';
+  if (browser.browsingData) browser.browsingData = { ...browser.browsingData, history:'' };
   hdMachineAction(computerName, 'browser-account-data-removed', 'removed the signed-out account’s data from the browser');
 }
 function hdBrowserSignOut(computerName) {
@@ -8614,7 +8615,10 @@ function hdBrowserSignOut(computerName) {
 }
 function hdBrowserRemoveData(computerName) {
   hdSettingChange(computerName, 'browser', browser => { if (!browser.leftData) return false; hdBrowserDropData(computerName, browser); });
+  hdFocusCurrentTab();
 }
+// The pressed button is gone after the change: focus stays on this page's tab.
+function hdFocusCurrentTab() { hdFocusSoon('.hd-settings-view [role="tab"][aria-selected="true"]'); }
 function hdBrowserClear(computerName) {
   const range = hdFormValue('hd-clear-range');
   const picked = HD_CLEAR_BOXES.filter(([id]) => hdFormTicked(`hd-clear-${id}`));
@@ -8667,6 +8671,7 @@ function hdBrowserRelaunch(computerName) {
     browser.update = { ...browser.update, pending:false };
     hdMachineAction(computerName, 'browser-relaunched', 'relaunched the browser to finish its update');
   });
+  hdFocusCurrentTab();
 }
 // As in Chrome: the usual search engine, extensions off (not removed), site
 // permissions and cookies cleared. Saved passwords and history stay.
