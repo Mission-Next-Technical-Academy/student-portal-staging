@@ -681,12 +681,20 @@ const HD_ITS09_KB_ARTICLES = [
   { id:'KB-0099', title:'Lost or stolen device', category:'Security', updated:'2026-08-27', audience:'Service Desk', practiceOnly:true, keywords:'lost · stolen · phone · laptop · tablet · lock · wipe · Intune · theft', summary:'1. Verify the person. If you can call them back on their directory number, do. If the lost device is their phone, check their employee ID against the directory and get their manager\'s confirmation in Teams. A lock needs only this check, because it protects the company and can be undone. 2. Lock it: Intune › Devices › the device › Lock. Note the Last check-in: the lock takes effect at the next one. 3. Don\'t wipe it. A wipe can\'t be undone. The SOC decides, with the user\'s manager. The Wipe button says so. 4. Read the user\'s Entra sign-in log from the time of the loss. Note any sign-in after it (time, app, IP, location). 5. Assign to Security Operations (SOC), P2 for a company phone or laptop, with the KB-0050 fields, and call them. 6. Tell the user the lock is sent and the phone locks the next time it connects, what the sign-in log shows, that the SOC will decide the rest, and how to get a replacement (a hardware request their manager approves). 7. A personal phone with work apps (BYOD, KB-0093): there\'s nothing to lock in Intune. Report it to the SOC the same way; they can remove the work data from the apps.' },
   { id:'KB-0112', title:'Suspicious email: check, report, don\'t delete', category:'Security', updated:'2026-08-27', audience:'All Support', practiceOnly:true, keywords:'phishing · suspicious email · spoof · fake · link · attachment · report phishing · headers · SPF · DMARC', summary:'1. Ask first: did they click, reply, open an attachment, or type anything? If they typed a password or approved a prompt, stop here and use KB-0050 as a P2 now. 2. Look, don\'t touch. Open the message in the mail inspector only, from your everyday account. Check From (the address, not the name), Reply-To, Return-Path, and Authentication-Results (spf, dkim, dmarc: a fail means it didn\'t come from where it claims). Preview links; never click one. 3. Report, don\'t delete. The user presses Report phishing in Outlook. The message stays as evidence. Nobody forwards it. 4. Scope it: a message trace on the sender or subject shows who else got it. 5. Check for a click you weren\'t told about: the user\'s sign-in log and mailbox audit. Anything they didn\'t do turns this into KB-0050 at P2. 6. Assign to Security Operations (SOC) with the KB-0050 fields. Many recipients and nobody clicked: P2. One recipient, nobody clicked: P3. 7. Tell the user thank you, that IT never asks for a password by email, and what happens next.' },
 ];
+// Added 2026-12-28 for 11-F to 11-H: only a parts=2 launch carries these two.
+const HD_ITS09_KB_MORE = [
+  { id:'KB-0154', title:'Evidence record: what to write when you keep something for the SOC', category:'Security', updated:'2026-12-28', audience:'Service Desk', practiceOnly:true, keywords:'evidence · evidence record · chain of custody · envelope · screenshot · found device', summary:'1. Use this when you, or a user, hold something Security Operations will need: a found device, a printout, a message on a phone. 2. Don’t test it. Never plug it in, open it or reply to it. 3. A thing: put it in an envelope and seal it. Write the date, the time and the names of the person who gave it and the person who took it. Lock it in the Service Desk drawer. 4. A message or a screen: the original stays where it is. Ask the user not to delete, forward or answer it. Ask for a photo or screenshot, and note when you got it. 5. Write four parts under Tried in the work note: Item (what it is, any label or serial number) · Found (who, where, when) · Kept (where it is now, how it is protected) · Passed on (from whom, to whom, the time: one line for each hand-over). 6. Ask who held it before you. Write those hand-overs down too, even if nobody sealed it. An honest gap is better than a guess. 7. Call Security Operations (KB-0050). They collect the item. Add the last line when they do. 8. Write what you saw, not who you suspect. Management and Security Operations decide whether Human Resources or the police are told.' },
+  { id:'KB-0121', title:'An email that asks for money, gift cards or new bank details', category:'Security', updated:'2026-12-28', audience:'Service Desk', practiceOnly:true, keywords:'gift card · bank details · direct deposit · wire · urgent payment · don’t call', summary:'1. Ask what has been sent or paid, and when. 2. Ask the user to stop: no reply, no codes, no payment. 3. Read the sender’s full address and the Reply-To. 4. The user checks with the real person on a number from the directory or an old invoice, never one in the email. 5. Keep the email. 6. Warm handoff to the SOC (KB-0050) every time. If a payment is due today, also call Accounts Payable’s supervisor so it can be held.' },
+];
 // Categories for the Module 11 (key its-09) tickets; each ticket adds its own CI list.
 const HD_ITS09_CATEGORIES = {
   Security:['Phishing (reported)', 'Credential compromise (phishing)', 'Lost or stolen device', 'Suspicious device', 'Unauthorized remote access'],
   Software:['Email (Exchange Online)'],
+  // Kept after 11-E was removed: the guided lab's tickets show this same menu.
   Network:['VPN'],
 };
+// 11-F to 11-H get their own list, so older Module 11 menus don't change.
+const HD_ITS09_MORE_CATEGORIES = { ...HD_ITS09_CATEGORIES, Security:[...HD_ITS09_CATEGORIES.Security, 'Account compromise', 'Phishing'] };
 // Module 11 (key its-09): the people and computers of Lab 11.8 and Lab 11.9.
 // Set-level only (a set's users and computers), never in HD_USERS or
 // HD_COMPUTERS, so no older shift sees them. Celia Morales, Alana Kealoha
@@ -715,6 +723,19 @@ const HD_ITS09_COMPUTERS = [
   { name:'NS-WS-0457', user:'Celia Morales', os:'Windows 11 Enterprise 24H2', ip:'10.20.60.230', ou:'OU=Customer Service,OU=Workstations', trust:'Healthy', bitlocker:'Protected', lastSeen:'Thu 09:31', health:'Healthy' },
   { name:'NS-WS-0458', user:'Riley Morgan', os:'Windows 11 Enterprise 24H2', ip:'10.20.10.231', ou:'OU=IT,OU=Workstations', trust:'Healthy', bitlocker:'Protected', lastSeen:'1 minute ago', health:'Healthy' },
   { name:'NS-LT-0461', user:'Sara Ito', os:'Windows 11 Enterprise 24H2', ip:'10.20.20.231', ou:'OU=Finance,OU=Workstations', trust:'Healthy', bitlocker:'Protected', lastSeen:'1 minute ago', health:'Healthy' },
+];
+// 11-F to 11-H (parts=2, added 2026-12-28): Philippa Grantham and Cornelius
+// Abara are new; Farah Qureshi and Rosa Delgado are copies of master's records.
+const HD_ITS09_USERS_MORE = [
+  { id:'u-1155', employeeId:'E-71155', phone:'ext. 4922', name:'Philippa Grantham', username:'pgrantham', email:'philippa.grantham@northstar.example', department:'Operations', title:'Purchasing Assistant', ou:'OU=Operations,OU=Users,DC=northstar,DC=example', enabled:true, locked:false, passwordAge:31, groups:['GG-Operations-Users'], manager:'Caleb Wright', mfa:'Registered' },
+  { id:'u-1156', employeeId:'E-71156', phone:'ext. 4923', name:'Cornelius Abara', username:'cabara', email:'cornelius.abara@northstar.example', department:'Operations', title:'Mail Room Coordinator', ou:'OU=Operations,OU=Users,DC=northstar,DC=example', enabled:true, locked:false, passwordAge:40, groups:['GG-Operations-Users'], manager:'Caleb Wright', mfa:'Registered' },
+  { id:'u-1041', employeeId:'E-71041', phone:'ext. 4562', name:'Farah Qureshi', username:'fqureshi', email:'farah.qureshi@northstar.example', department:'Marketing', title:'Marketing Analyst', ou:'OU=Marketing,OU=Users,DC=northstar,DC=example', enabled:true, locked:false, passwordAge:19, groups:['GG-Marketing-Users'], manager:'Rosa Delgado', mfa:'Registered' },
+  { id:'u-1044', employeeId:'E-71044', phone:'ext. 4565', name:'Rosa Delgado', username:'rdelgado', email:'rosa.delgado@northstar.example', department:'Marketing', title:'Marketing Manager', ou:'OU=Marketing,OU=Users,DC=northstar,DC=example', enabled:true, locked:false, passwordAge:33, groups:['GG-Marketing-Users'], manager:'Evelyn Reed', mfa:'Registered' },
+];
+const HD_ITS09_COMPUTERS_MORE = [
+  { name:'NS-LT-0478', user:'Philippa Grantham', os:'Windows 11 Enterprise 24H2', ip:'10.20.60.231', ou:'OU=Operations,OU=Workstations', trust:'Healthy', bitlocker:'Protected', lastSeen:'1 minute ago', health:'Healthy' },
+  { name:'NS-WS-0471', user:'Mail Room (shared)', os:'Windows 11 Enterprise 24H2', ip:'10.20.60.232', ou:'OU=Operations,OU=Workstations', trust:'Healthy', bitlocker:'Protected', lastSeen:'1 minute ago', health:'Healthy' },
+  { name:'NS-LT-0415', user:'Farah Qureshi', os:'Windows 11 Enterprise 24H2', ip:'10.20.10.177', ou:'OU=Marketing,OU=Workstations', trust:'Healthy', bitlocker:'Protected', lastSeen:'1 minute ago', health:'Healthy' },
 ];
 const HD_ITS09_LAB_SERVERS = hdIts05BaselineServers();
 const HD_ITS09_LAB_DIRECTORY = hdIts05BaselineDirectory();
@@ -892,7 +913,8 @@ const HD_M04_GUIDED_EXTRA = {
 const HD_LATE_TICKETS = ['HD-2256', ...HD_ITS03_NEW_PRACTICE, 'HD-2276', 'HD-2277', 'HD-2278', 'HD-2279', 'HD-2280', 'HD-2282',
   'HD-2288', 'HD-2289', 'HD-2290', 'HD-2300',
   // Module 4's 4-E to 4-J (HD_ITS02_NEW_PRACTICE, declared further down).
-  'HD-2301', 'HD-2302', 'HD-2303', 'HD-2304', 'HD-2305', 'HD-2306'];
+  'HD-2301', 'HD-2302', 'HD-2303', 'HD-2304', 'HD-2305', 'HD-2306',
+  'SEC-2336', 'SEC-2337', 'SEC-2338'];
 
 // Practice sets: a module's unguided practice tickets (not graded), opened
 // from its course page with ?practice=<key>&student=<id> (ui/helpdesk.js).
@@ -977,18 +999,17 @@ const HD_PRACTICE_SETS = {
   // Module 11 Lab 11.9: each ticket runs on its own clock (console.now), so the set
   // has none. 11-A, 11-B and 11-C (SEC-2227, SEC-2228, SEC-2231) all count as done
   // when they are with Security Operations (SOC) after a warm handoff and have a
-  // complete note (11-B also has its two related reports linked). 11-D and 11-E (HD-2239,
-  // HD-2245) count as done when the major incident is proposed and the lead called,
-  // assigned to their group, with every child linked, a parent update that names the
+  // complete note (11-B also has its two related reports linked). 11-D (HD-2239)
+  // counts as done when the major incident is proposed and the lead called,
+  // assigned to its group, with every child linked, a parent update that names the
   // next update time, and a complete note.
   // SEC-2229 and SEC-2230 are the related reports 11-B links, and HD-2240 to
-  // HD-2244 and HD-2246 to HD-2251 the children 11-D and 11-E link; none is worked.
+  // HD-2244 the children 11-D links; none is worked.
   // The people, computers and KB articles are the set's (HD_ITS09_*).
-  'its-09': { title:'Module 11 practice tickets', tickets:['SEC-2227', 'SEC-2228', 'SEC-2229', 'SEC-2230', 'SEC-2231', 'HD-2239', 'HD-2240', 'HD-2241', 'HD-2242', 'HD-2243', 'HD-2244', 'HD-2245', 'HD-2246', 'HD-2247', 'HD-2248', 'HD-2249', 'HD-2250', 'HD-2251'], complete:['SEC-2227', 'SEC-2228', 'SEC-2231', 'HD-2239', 'HD-2245'], queue:true, queueList:'all', kbArticles:HD_ITS09_KB_ARTICLES,
+  'its-09': { title:'Module 11 practice tickets', tickets:['SEC-2227', 'SEC-2228', 'SEC-2229', 'SEC-2230', 'SEC-2231', 'HD-2239', 'HD-2240', 'HD-2241', 'HD-2242', 'HD-2243', 'HD-2244'], complete:['SEC-2227', 'SEC-2228', 'SEC-2231', 'HD-2239'], queue:true, queueList:'all', kbArticles:HD_ITS09_KB_ARTICLES,
     users:HD_ITS09_USERS, computers:HD_ITS09_COMPUTERS, servers:HD_ITS09_PRACTICE_SERVERS, directory:HD_ITS09_PRACTICE_DIRECTORY, changes:HD_ITS09_PRACTICE_CHANGES,
     done:{ 'SEC-2227':[{ group:'Security Operations (SOC)' }, { warmHandoff:'Security Operations (SOC)' }, { note:true }], 'SEC-2228':[{ group:'Security Operations (SOC)' }, { warmHandoff:true }, { child:'SEC-2229' }, { child:'SEC-2230' }, { note:true }], 'SEC-2231':[{ group:'Security Operations (SOC)' }, { warmHandoff:true }, { note:true }],
-      'HD-2239':[{ major:'proposed' }, { major:'lead' }, { group:'Messaging & Collaboration' }, { child:'HD-2240' }, { child:'HD-2241' }, { child:'HD-2242' }, { child:'HD-2243' }, { child:'HD-2244' }, { commentTime:true }, { note:true }],
-      'HD-2245':[{ major:'proposed' }, { major:'lead' }, { group:'Network Operations' }, { child:'HD-2246' }, { child:'HD-2247' }, { child:'HD-2248' }, { child:'HD-2249' }, { child:'HD-2250' }, { child:'HD-2251' }, { commentTime:true }, { note:true }] } },
+      'HD-2239':[{ major:'proposed' }, { major:'lead' }, { group:'Messaging & Collaboration' }, { child:'HD-2240' }, { child:'HD-2241' }, { child:'HD-2242' }, { child:'HD-2243' }, { child:'HD-2244' }, { commentTime:true }, { note:true }] } },
 };
 
 // Coached ticket sets: Practice It content for a coach's guided lab, opened by
@@ -1049,6 +1070,73 @@ const HD_COACHED_SETS = {
   // ticket's own cloud block. advance: "Advance 30 minutes" in Part C, twice.
   'its-09-guided': { title:'Lab 11.8 · Guided Lab: report it, lock it, run the major incident', tickets:['SEC-2135', 'SEC-2226', 'HD-2232', 'HD-2233', 'HD-2234', 'HD-2235', 'HD-2236', 'HD-2237', 'HD-2238'], now:'2026-08-27T08:55:00Z', queue:true, advance:{ minutes:30, max:2 }, kbArticles:HD_ITS09_KB_ARTICLES,
     users:HD_ITS09_USERS, computers:HD_ITS09_COMPUTERS, servers:HD_ITS09_LAB_SERVERS, directory:HD_ITS09_LAB_DIRECTORY },
+};
+
+/* The Training Router (Module 9, Guided Lab Part E; added 2026-12-28). A
+ * practice small-office router with no ticket: the screen and its checks are
+ * in ui/helpdesk.js. It runs only while the set in `set` is loaded, which a
+ * launch with parts=2 does. Everything here is fictional; no request is ever
+ * made. KB-0171 is in that set only. */
+const HD_ITS04_KB_ROUTER = { id:'KB-0171', title:'Small-office router setup sheet', category:'Networking', updated:'2026-12-28', audience:'Service Desk', practiceOnly:true, keywords:'router · soho · home router · upnp · port forwarding', summary:'Owner: Network Operations. For the Training Router, and to explain settings on a call. Tier 1 changes no router on a ticket. Lock it: locked and central place, new admin sign-in, firmware, HTTPS from wired devices only, remote management off. Wi-Fi: a name that gives nothing away, WPA3 with AES, WPS off, a separate guest network. Filters: block what has no reason to go online, block kinds of sites, UPnP off. Doors: delete old forwards, never forward 3389, put public devices in the screened subnet, turn off Telnet, FTP and spare sockets. Then check from outside and save a backup.' };
+HD_COACHED_SETS['its-04-guided-de'] = { ...HD_COACHED_SETS['its-04-guided'], kbArticles:[...HD_ITS04_KB_ARTICLES, HD_ITS04_KB_ROUTER] };
+// do, why and success are the addendum's text; **x** shows bold.
+const hdRouterRow = (id, title, doText, why, success) => ({ id, title, do:doText, why, success });
+const HD_ROUTER = {
+  set:'its-04-guided-de',
+  // Part C's request: once it is closed the router is in the menu.
+  after:'SR-2222',
+  part:'E',
+  name:'TRAIN-ROUTER',
+  model:'NetHome 5F20',
+  outsideAddress:'203.0.113.24',
+  firmware:{ factory:'2.0.4', latest:'3.2.1' },
+  first:'This is a practice router. On tickets, routers, switches, access points and firewalls belong to Network Operations, and a customer’s home router belongs to the customer. You practice here so you know what each setting does and can explain it on a call.',
+  factory:{ place:'', user:'admin', password:false, firmware:'2.0.4', auto:false, https:false, http:true, wiredOnly:false, remote:true,
+    ssid:'ROUTER-5F20', security:'mixed', wps:true, broadcast:true, guest:false, guestName:'', guestPassword:false, guestIsolated:false,
+    ipBlock:[], content:[], upnp:true, forwards:[{ port:3389, to:'192.168.8.25' }], dmz:'', telnet:true, ftp:true, sockets:[true, true, true, true] },
+  devices:[
+    { id:'laptop', name:'Test laptop', ip:'192.168.8.20' },
+    { id:'printer', name:'Report printer', ip:'192.168.8.60' },
+    { id:'kiosk', name:'Returns kiosk', ip:'192.168.8.40' },
+    { id:'scanner', name:'Scanner', ip:'192.168.8.70' },
+  ],
+  // The kiosk's address once it is in the screened subnet.
+  kioskDmz:'192.168.9.40',
+  // What is plugged into wall sockets 1 to 4.
+  sockets:['Report printer', 'Returns kiosk', 'Nothing plugged in', 'Nothing plugged in'],
+  places:[
+    { id:'counter', room:'Front of the Office', text:'Front counter', signal:'Signal: good at the front, weak at the back.' },
+    { id:'floor', room:'Desk Area', text:'Floor under a metal desk', signal:'Signal: weak outside the desk area.' },
+    { id:'cabinet', room:'Middle of the Office', text:'Locked wall cabinet near the middle', signal:'Signal: good in every room.' },
+  ],
+  security:[['open', 'Open (no password)'], ['mixed', 'WPA/WPA2 mixed (TKIP)'], ['wpa2', 'WPA2-Personal (AES)'], ['wpa3', 'WPA3-Personal (AES)']],
+  content:[['malware', 'Malware and phishing'], ['gambling', 'Gambling'], ['adult', 'Adult'], ['business', 'Business and reference'], ['all', 'All websites']],
+  ports:[80, 443, 3389, 8080],
+  steps:[
+    hdRouterRow('E1', 'Read the Status Page', 'Open **Status**. Read the model, the firmware version, the outside address and the connected devices. Press **Outside Check**', 'See what a stranger on the internet sees before you change anything', 'Outside Check: four doors open: 80 (sign-in page), 23 (Telnet), 21 (FTP), 3389 (forwarded)'),
+    hdRouterRow('E2', 'Place the Router', 'On the floor plan, choose where the router goes: front counter, floor under a metal desk, or locked wall cabinet near the middle', 'Out of reach, high and central', 'Locked cabinet. Signal: good in every room'),
+    hdRouterRow('E3', 'Change the Default Sign-In', '**Administration › Account.** Change the user name and the password. Use **Make a Strong Password**', 'The defaults for this model are listed online', '“Default sign-in removed”'),
+    hdRouterRow('E4', 'Update the Firmware', '**Administration › Firmware.** Check for updates, install, and turn on automatic updates', 'It sat in a box while holes were found', 'Version 3.2.1. Automatic: On'),
+    hdRouterRow('E5', 'Secure Management Access', '**Administration › Access.** HTTPS on, HTTP off, manage from wired devices only, remote management off', 'Nobody outside should see the sign-in page', 'Outside Check no longer shows 80'),
+    hdRouterRow('E6', 'Change the Network Name', '**Wi-Fi › Desk Network.** Change the name from `ROUTER-5F20` to `Bluebird-Desk`', 'The old name gives away the model', 'New name saved'),
+    hdRouterRow('E7', 'Set the Encryption', 'Set security from WPA/WPA2 (TKIP) to **WPA3-Personal (AES)**. Turn WPS off', 'TKIP is broken, and a WPS PIN can be guessed', 'WPA3, AES. WPS: Off'),
+    hdRouterRow('E8', 'Add Guest Access', '**Wi-Fi › Guest Network.** Turn it on as `Bluebird-Guest`, with its own passphrase and “Keep guests away from the desk network” ticked', 'Visitors get the internet and nothing else', 'A guest phone opens a website. It can’t reach the report printer'),
+    hdRouterRow('E9', 'Hide the Network Name', 'Turn off **Broadcast network name** for the desk network. Look at the test laptop’s Wi-Fi list, then add the network by hand', 'You will get this call: “I can’t see the Wi-Fi”', 'The name is gone from the list. The laptop joins by name. A note shows the free tool that still sees it'),
+    hdRouterRow('E10', 'Filter by IP Address', '**Filters › IP.** Add a rule: block 192.168.8.60 (the desk’s report printer) from the internet', 'A printer has no reason to go online', 'The printer prints. Its internet test fails'),
+    hdRouterRow('E11', 'Filter Content', '**Filters › Content.** Turn on Malware and phishing, Gambling and Adult', 'Stops some mistakes before they happen', '`casino-demo.example` is blocked. The intranet’s sign-in page is not'),
+    hdRouterRow('E12', 'Turn Off UPnP', '**Advanced › UPnP.** Turn it off', 'Apps should not open doors by themselves', 'UPnP: Off. A test app’s request is refused'),
+    hdRouterRow('E13', 'Fix Port Forwarding', '**Firewall › Port Forwarding.** Delete the old rule for 3389. Add one: port 443 to the returns kiosk, 192.168.8.40', 'The old rule put a PC’s sign-in page on the internet. Customers do need the kiosk’s page', 'One rule. Outside Check: 443 answers, 3389 is closed'),
+    hdRouterRow('E14', 'Use the Screened Subnet', '**Firewall › Screened Subnet** (the menu says DMZ). Move the kiosk into it. It gets 192.168.9.40. Point the 443 rule at the new address', 'If the kiosk is broken into, the desk’s PCs are still behind a wall', 'The kiosk’s page opens from outside. The kiosk can’t reach the desk laptop'),
+    hdRouterRow('E15', 'Close Unused Ports', '**Firewall › Services and Ports.** Turn off Telnet (23) and FTP (21). Turn off wall sockets 3 and 4', 'Close every door nobody uses', 'Two services Off. Two sockets Off'),
+    hdRouterRow('E16', 'Check from Outside and Save a Backup', 'Run **Outside Check** again, then **Save a Backup** of the settings', 'Prove it, and keep a way back', 'One door open: 443. Backup saved'),
+  ],
+  // Core 2 2.10's 14 topics and the step that performs each (the finished view).
+  topics:[
+    ['Change default passwords', 'E3'], ['Firmware updates', 'E4'], ['Secure management access', 'E5'], ['Physical placement', 'E2'],
+    ['IP filtering', 'E10'], ['Content filtering', 'E11'], ['UPnP', 'E12'], ['Screened subnet', 'E14'],
+    ['Changing the SSID', 'E6'], ['Encryption settings', 'E7'], ['Guest access', 'E8'], ['Disabling SSID broadcast', 'E9'],
+    ['Port forwarding', 'E13'], ['Disabling unused ports', 'E15'],
+  ],
 };
 
 // VM labs (ui/helpdesk.js "VM screen"): the simulated host, its install
@@ -5742,10 +5830,11 @@ const HD_TICKET_TEMPLATES = [
         ], good:'The exact pattern is in Tried, and Desktop Support can start where you stopped.', fix:'Write a Reported / Tried / Result / Next action note with the exact pattern in Tried. A customer note could say: "Hi Victor, thanks for the clear description, it helped a lot. Those beeps are your computer’s own start-up check telling us it found a hardware problem, probably a part that loosened when the desk was moved. Please leave it switched off; our desktop team will check it, and we’ll let you know when it’s ready. The PC at the end of the row has your files. If you ever smell burning from a computer, switch it off at the wall and call us straight away. – Riley"' },
       ],
     } }),
-  // Module 11 (key its-09) Practice It, Lab 11.9: tickets 11-A to 11-E (SEC-2227,
-  // SEC-2228, SEC-2231, HD-2239, HD-2245) with the related reports SEC-2229 and
-  // SEC-2230 and the children HD-2240 to HD-2244 and HD-2246 to HD-2251. Each runs
-  // on its own clock (console.now). expectedResolution holds the model work note.
+  // Module 11 (key its-09) Practice It, Lab 11.9: tickets 11-A to 11-D (SEC-2227,
+  // SEC-2228, SEC-2231, HD-2239) with the related reports SEC-2229 and SEC-2230
+  // and the children HD-2240 to HD-2244. Ticket 11-E was removed on 2026-12-28;
+  // its IDs (HD-2245 to HD-2251) are never reused. Each ticket runs on its own
+  // clock (console.now). expectedResolution holds the model work note.
   // Practice feedback only, never points: critical errors are feedback here.
   // Tier 1 changes no account in a security incident, so nothing here resets,
   // revokes, wipes or deletes.
@@ -5943,6 +6032,13 @@ const HD_TICKET_TEMPLATES = [
       link:true, comments:{ timeCheck:{ time:HD_M03_TIME, promise:HD_M03_PROMISE, promiseLine:'A fix time is not yours to promise: the teams give it. Say when you will send the next update.', noTimeLine:'Tell everyone when they will hear from you next, for example "by 9:20".' } },
       resolutionCode:{ required:true }, handoff:{},
       majorIncident:{ lead:{ name:'Morgan Lee' }, childPriority:true },
+      // Shown only in a set whose done rules name it (parts=2).
+      afterAction:{ intro:'The incident is over. Write four short answers.', coach:'Name a time or a ticket in every answer. ‘Communicate better’ helps nobody.', prompts:[
+        { id:'well', label:'What went well?', model:'Linked the first four reports to one parent within six minutes.' },
+        { id:'slowed', label:'What slowed you down, and at what time?', model:'Spent nine minutes on one user’s Outlook before checking whether others had the fault.' },
+        { id:'differently', label:'What would you do differently?', model:'Search for similar tickets first when a fault is about email.' },
+        { id:'change', label:'What should the company change so it doesn’t happen again?', model:'A DNS clean-up needs a second person to check the list.' },
+      ] },
       cloud:{ m365:{ serviceHealth:[] } },
       // The Service Desk workstation, so the optional nslookup -type=mx line answers.
       machines:{ 'NS-WS-0458':{ network:{
@@ -6013,89 +6109,222 @@ const HD_TICKET_TEMPLATES = [
     symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
     console: { now:'2026-08-26T08:47:00Z', matrix:{ impact:'3', urgency:'2' }, link:true, comments:true,
       notes:{ parts:['reported', 'tried', 'result'], nextAction:true, jargon:['MX', 'MX record', 'DNS', 'CHG-7803', 'major incident', 'parent ticket', 'Server & Identity', 'Messaging & Collaboration', 'Tier 1', 'P1', 'SLA'] } } }),
-  // Ticket 11-E: every remote worker's VPN fails because the gateway's certificate
-  // expired at midnight. A P1 major incident on a Monday morning: link the six
-  // children, read Monitoring, hand to Network Operations, and give a workaround
-  // that is true for split tunnelling. HD-2246 to HD-2251 are the children the
-  // student links; they are not worked one by one.
-  hdTicket({ id:'HD-2245', ownSet:true, number:'INC0010559', requester:'Priya Nair', department:'Sales', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-31T07:30:00Z', shortDescription:'VPN won\'t connect',
-    description:'The VPN says \'The certificate has expired\' and won’t connect. I have a client call at 8 and I need the Sales drive.\n\nCalling from home.',
+  // Added 2026-12-28, only in a parts=2 launch of Lab 11.9: 11-F (a caller got a
+  // sign-in code), 11-G (a plug on a keyboard cable) and 11-H (a gift card email).
+  // No priorityCoach, and no missing line names the right answer.
+  hdTicket({ id:'SEC-2336', ownSet:true, number:'INC0010606', requester:'Philippa Grantham', department:'Operations', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-26T14:10:00Z', shortDescription:'A man from IT needed my code',
+    description:'A man called and said he was Kevin from IT. He said my mailbox was full and he could fix it if I read him the code on my phone. I did. Now I’m not so sure. Was that really one of you?',
     symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
-    expectedResolution:'Reported: From 07:30, seven remote staff: Northstar VPN says "The certificate has expired" and won’t connect. Tried: Proposed a major incident 07:46; Service Desk lead called; HD-2246 to HD-2251 linked as children. Monitoring: NS-VPNGW01 up; its certificate expired today at 00:00. Result: No remote worker can reach company drives or on-site apps; cloud apps still work. P1. Next action: Network Operations renews the gateway certificate. Service Desk updates the parent every 30 minutes (next 08:15) and verifies with Priya once it’s renewed.',
+    expectedResolution:'Reported: Philippa Grantham (Operations) had a call at about 1:20 PM from "Kevin from IT", 202-555-0119. She read him a six-digit code that came by text. She did not share her password. Since then she gets almost no email. Tried: verified by callback and employee ID. Sign-in log: 13:21 success with a text message code from 198.51.100.214 (unfamiliar); her last sign-in before that was 08:04 at the office. Mailbox audit: rule "Auto" made 13:27 from the same address, forwarding all mail to pg.archive@freemail.example. Left in place. Get-ADUser: Enabled, not locked out. No other reports about "Kevin". Evidence: the text and the call entry stay on her phone; she will not delete them. No account changes. Result: vishing by someone posing as IT. Her mailbox is in someone else’s hands, and supplier mail is leaving the company. Next action: Security Operations (A. Bianchi, warm handoff 2:19 PM) ends the session, removes the rule after copying it, and resets her password and MFA. The SOC calls her by 2:35 PM.',
     console: {
-      now:'2026-08-31T07:46:00Z', matrix:{}, classify:{ categories:HD_ITS09_CATEGORIES, cis:['NS-VPNGW01', 'NS-DC01', 'NS-DHCP01', 'Exchange Online'], preset:{ contactType:'Phone' } },
-      priorityCoach:{ impact:'1', urgency:'1', line:'Every remote worker, about 140 people, can’t reach company drives (Impact 1), and the day has started (Urgency 1): P1.' },
-      link:true, comments:{ timeCheck:{ time:HD_M03_TIME, promise:HD_M03_PROMISE, promiseLine:'A fix time is not yours to promise: Network Operations gives it. Say when you will send the next update.', noTimeLine:'Tell everyone when they will hear from you next, for example "by 8:15".' } },
-      resolutionCode:{ required:true }, handoff:{},
-      majorIncident:{ lead:{ name:'Morgan Lee' }, childPriority:true,
-        monitoring:{ devices:[{ id:'NS-VPNGW01', name:'NS-VPNGW01 (vpn.northstar.example)', status:'Up', since:'—', note:'The gateway is up. Its certificate expired today at 00:00.' }] } },
-      notes:{ parts:['reported', 'tried', 'result'], nextAction:true, jargon:['NS-VPNGW01', 'certificate', 'gateway', 'vpn.northstar.example', 'split tunneling', 'split tunnelling', 'Network Operations', 'major incident', 'monitoring', 'P1', 'SLA', 'Tier 1'],
-        needs:[{ label:'Says NS-VPNGW01 is up and its certificate expired today at 00:00', pattern:'00:00|midnight' }, { label:'Says remote workers can’t reach company drives but cloud apps work', pattern:'cloud|Outlook|Teams|OneDrive' }, { label:'Says Network Operations renews the certificate', pattern:'Network Operations' }, { label:'Says when the next update is (08:15)', pattern:'08:15|8:15' }] },
-      feedback:[
-        { area:'Triage', checks:[{ triage:{ category:'Network', subcategory:'VPN', ci:'NS-VPNGW01' }, missing:'Set Category Network › VPN and CI NS-VPNGW01, the VPN gateway.' }, { priority:'P1', missing:'Set Impact 1 (every remote worker, about 140 people) and Urgency 1. That makes the ticket P1.' }], good:'Impact 1 × Urgency 1 from the matrix, P1: every remote worker, at the start of the day.', fix:'Set Category Network › VPN, CI NS-VPNGW01, Impact 1 and Urgency 1. Every remote worker with no VPN is P1.' },
-        { area:'Investigation', checks:[
-          { child:'HD-2246', missing:'Link INC0010560 to this ticket as a child: tick it under Add to parent, or under Link as related: child of choose INC0010559.' },
-          { child:'HD-2247', missing:'Link INC0010561 to this ticket as a child.' },
-          { child:'HD-2248', missing:'Link INC0010562 to this ticket as a child.' },
-          { child:'HD-2249', missing:'Link INC0010563 to this ticket as a child.' },
-          { child:'HD-2250', missing:'Link INC0010564 to this ticket as a child.' },
-          { child:'HD-2251', missing:'Link INC0010565 to this ticket as a child.' },
-          { serverSeen:'monitoring:HD-2245', missing:'Open Monitoring on the parent and read NS-VPNGW01: the gateway is up, but its certificate expired today at 00:00.' },
-        ], good:'You confirmed the pattern (the same message, every remote user, from the same time), linked the six, and read the certificate expiry in Monitoring.', fix:'Confirm the pattern: the same message from every remote user, from 07:30. Link the six as children (Add to parent), do not work them one by one. Open Monitoring: NS-VPNGW01 (vpn.northstar.example) is up, and its certificate expired today at 00:00. That is the cause, and Tier 1 can’t renew it.' },
-        { area:'Diagnosis', checks:[
-          { notePattern:'certificate', missing:'Say in Tried or Result that the gateway’s certificate expired.' },
-          { notePattern:'00:00|midnight', missing:'Give the expiry time (today at 00:00) in your note.' },
-        ], good:'The gateway is up, but its certificate expired at 00:00, so no VPN can connect.', fix:'Say in your note that NS-VPNGW01 is up and its certificate expired today at 00:00, and that cloud apps still work.' },
-        { area:'Action', checks:[
-          { major:'proposed', missing:'Press Propose major incident on the parent: every remote worker is cut off.' },
-          { major:'lead', missing:'Press Call the Service Desk lead once the major incident is proposed.' },
-          { group:'Network Operations', missing:'Assign the parent ticket to Network Operations.' },
-          { handoffNote:true, missing:'Write a handoff note with Reported, Tried, Result and Next action: the expiry time and the number of users.' },
-          { commentPattern:'Outlook|Teams|OneDrive', missing:'Give a workaround in the parent update: Outlook, Teams and OneDrive work without the VPN.' },
-          { commentTime:true, missing:'Post a parent update with the next update time, for example "by 8:15". It goes to every child.' },
-        ], good:'A P1 handled as one incident, Network Operations told with the expiry time, and a workaround that is true for split tunneling.', fix:'Propose a major incident early, call the Service Desk lead, assign the parent to Network Operations straight away (the first report is already past the 15-minute P1 respond target) with the expiry time and the user count. Tell users that Outlook, Teams and OneDrive don’t need the VPN (they are cloud services); only the company drives and on-site apps do. Update the parent every 30 minutes. When it is fixed, verify with Priya, then resolve the parent. Critical (feedback only): telling users to ignore or bypass the certificate warning; working seven tickets one by one without a parent.' },
-        { area:'Documentation', checks:[
-          { note:true, missing:'Write a Reported / Tried / Result / Next action note on the parent.' },
-          { comment:true, missing:'Write the parent update in plain words, with no internal terms, a workaround and the next update time.' },
-        ], good:'A complete note on the parent and one plain update with a workaround and a time.', fix:'Write the note on the parent. A parent update could say: "Remote staff can’t connect to the VPN this morning. We’ve found the cause and our network team is fixing it now. Outlook, Teams and OneDrive work without the VPN, so you can join calls and use email as usual; only the company drives need it. Next update by 8:15. – Northstar Service Desk"' },
-      ],
+      now:'2026-08-26T14:19:00Z', matrix:{}, classify:{ categories:HD_ITS09_MORE_CATEGORIES, cis:['Exchange Online', 'NS-LT-0478', 'pgrantham', 'Outlook'], preset:{ contactType:'Phone' } },
+      kb:{ attach:true }, comments:{ timeCheck:{ time:HD_M03_TIME, promise:HD_M03_PROMISE, promiseLine:'A fix time is not yours to promise. Say when she will hear from someone.', noTimeLine:'Tell her by when she will hear from someone.' } }, handoff:{}, warmHandoff:true,
+      verification:{ prompt:'Philippa Grantham is on the phone. How do you verify her? (KB-0024)', options:[
+        { id:'name', text:'Accept it: she gives her name and department', feedback:'Not verification. Anyone can learn a name and a department.' },
+        { id:'callback', text:'Call her back on the number in the User Directory, and confirm her employee ID', pass:true, feedback:'Verified. You called the directory number and Philippa confirmed employee ID E-71155.', history:'Identity verified per KB-0024: called back on the directory number; employee ID E-71155 confirmed.' },
+        { id:'screen', text:'Trust the number shown on your phone', feedback:'Not verification. A number on a screen can be faked.' },
+      ] },
+      caller:{ name:'Philippa Grantham', style:'phone', questions:[
+        { id:'when', text:'When did he call, and from what number?', reply:'About 1:20. My phone shows 202-555-0119.' },
+        { id:'code', text:'What code did you read to him?', reply:'Six numbers. They came in a text while he was talking.' },
+        { id:'password', text:'Did you type your password anywhere, or tell him?', reply:'No. He never asked for it.' },
+        { id:'odd', text:'Has anything looked odd since?', reply:'It’s been quiet. I usually get twenty emails after lunch, and I got two.' },
+        { id:'never-code', text:'I need to be clear with you: we never ask for a code from your phone.', reply:'Oh. So that wasn’t you. Thank you for telling me straight.' },
+        { id:'keep', text:'Please keep the text and the call in your phone’s history. Don’t call him back.', reply:'OK. I won’t touch them.' },
+      ] },
       actions:[
-        { id:'work-tickets-one-by-one', text:'Work the seven tickets one by one', critical:true, feedback:'Critical error. Seven tickets from remote staff with the same message are one incident. Link the six to the parent and work the parent.', history:'Worked the related tickets separately.' },
-        { id:'bypass-certificate-warning', text:'Tell users to ignore or bypass the certificate warning', critical:true, feedback:'Critical error. Never tell users to click through a certificate warning: it teaches them to ignore the one warning that protects them. Network Operations renews the certificate.', history:'Told users to ignore or bypass the certificate warning.' },
+        { id:'delete-rule', text:'Delete the forwarding rule', wrong:true, feedback:'Don’t delete the rule. It shows where her mail went. The SOC copies it first, then removes it.' },
+        { id:'reset-password', text:'Reset her password', wrong:true, feedback:'Changing the account can warn the attacker and mixes up the evidence. In a security incident the SOC does it.' },
+        { id:'call-kevin', text:'Call "Kevin" back', wrong:true, feedback:'Now he knows you know. Write the number down and give it to the SOC.' },
+        { id:'tell-fine', text:'Tell her it is fine', critical:true, feedback:'Critical error. Be kind and be honest.', history:'Told the caller it was fine.' },
+        { id:'resolve-call', text:'Resolve the ticket', critical:true, feedback:'Critical error. Someone is in her mailbox.', history:'Tried to resolve the ticket.' },
+      ],
+      cloud:{
+        entra:{ users:{ 'u-1155':{ methods:[{ method:'Microsoft Authenticator', device:'Philippa’s phone', registered:'Last year' }, { method:'Text message (backup)', device:'Philippa’s phone', registered:'Last year' }], sspr:'Registered', signIns:[
+          { time:'Today 08:04', app:'Microsoft 365', device:'NS-LT-0478', ip:'10.20.60.231', location:'Head office', status:'Success', mfa:'Microsoft Authenticator' },
+          { time:'Today 13:21', app:'Outlook on the web', device:'Unknown', ip:'198.51.100.214', location:'Unfamiliar location', status:'Success', mfa:'Text message code' },
+        ] } } },
+        mail:{ open:[], messages:{}, trace:[], report:{}, mailboxes:{ 'u-1155':{
+          rules:[{ id:'r-auto', name:'Auto', condition:'All messages', action:'Forward to pg.archive@freemail.example and don’t show them in the Inbox', created:'Today 13:27', client:'Outlook on the web', ip:'198.51.100.214' }],
+          audit:[{ time:'Today 13:27', activity:'New-InboxRule "Auto"', client:'Outlook on the web', ip:'198.51.100.214' }, { time:'Today 13:21', activity:'MailboxLogin', client:'Outlook on the web', ip:'198.51.100.214' }, { time:'Today 08:04', activity:'MailboxLogin', client:'Outlook', ip:'10.20.60.231' }],
+        } } },
+      },
+      notes:{ parts:['reported', 'tried', 'result'], nextAction:true, jargon:['Security Operations', 'SOC', 'KB-0050', 'MFA', 'Entra', 'sign-in log', 'mailbox audit', 'inbox rule', 'vishing', 'IP address', 'warm handoff', 'P2', 'SLA', 'Tier 1', 'compromise', 'Impact', 'Urgency'],
+        needs:[{ label:'Says when the call came and what number it showed', pattern:'555-0119' }, { label:'Says what she read out, and whether she shared her password', pattern:'code' }, { label:'Gives the sign-in time and address from the log', pattern:'198\\.51\\.100\\.214|13:21|\\b1:21' }, { label:'Says what the mailbox showed and whether you changed it', pattern:'rule|forward' }, { label:'Says who has it next', pattern:'Security Operations|SOC' }] },
+      feedback:[
+        { area:'Triage', checks:[{ triage:{ category:'Security', subcategory:'Account compromise', ci:'pgrantham' }, missing:'Set a Category and a Configuration item that match what happened to her.' }, { priority:'P2', missing:'Set Impact and Urgency from what this mailbox is used for and how soon it matters. Lesson 11.3 has the table.' }], good:'Security › Account compromise on her account, at the right priority.', fix:'Set the Category, Configuration item, Impact and Urgency from the facts of the call.' },
+        { area:'Verification', checks:[{ verified:true, missing:'Verify the caller before you go on.' }], good:'You verified her on a number you already had.', fix:'Verify the caller before you go on.' },
+        { area:'Investigation', checks:[
+          { chat:['when', 'code', 'password', 'odd'], missing:'Get the facts from her: the call, what she gave, and what has changed since.' },
+          { serverSeen:'entra-signins:u-1155', missing:'Check who has signed in to her account today.' },
+          { serverSeen:'mail-rules:u-1155', missing:'Check whether anything in her mailbox is set to act on its own.' },
+          { serverSeen:'mail-audit:u-1155', missing:'Check what has been done in her mailbox today.' },
+          { serverSeen:'ad-user:u-1155', missing:'Check the state of her account in the directory.' },
+          { notePattern:'no other[^.]*(Kevin|report|ticket)|Kevin[^.]*no other|queue|searched', missing:'Check whether anyone else has reported the same caller, and write what you found.' },
+        ], good:'You got the facts, read the sign-ins and the mailbox, checked her account and looked for other reports.', fix:'Ask about the call, then read the sign-ins, the mailbox and the account, and search the queue.' },
+        { area:'Diagnosis', checks:[
+          { notePattern:'vishing|voice phishing|posing|pretend|impersonat|scam', missing:'Say in Result what kind of attack this was.' },
+          { notePattern:'forward|mailbox is|in her mailbox|compromised|someone else', missing:'Say in Result what it means for her mailbox.' },
+        ], good:'You named the attack and what it means for her mailbox.', fix:'Say in Result what kind of attack this was and what it means for her mailbox.' },
+        { area:'Action', checks:[
+          { chat:['never-code'], missing:'Tell her plainly what IT does and does not ask for.' },
+          { chat:['keep'], missing:'Protect what is still on her phone.' },
+          { group:'Security Operations (SOC)', missing:'Assign the ticket to the team that owns it.' },
+          { warmHandoff:true, missing:'This one should not wait in a queue.' },
+          { not:{ action:'mailbox-rule-deleted' }, missing:'The inbox rule was removed. It was evidence, and it should have stayed.' },
+          { not:{ any:[{ action:'delete-rule' }, { action:'reset-password' }, { action:'call-kevin' }, { action:'tell-fine' }, { action:'resolve-call' }] }, missing:'Something was chosen that should not have been. Read the lines under your actions.' },
+        ], good:'The evidence is kept, nothing was changed, and the team that owns it has been called.', fix:'Keep the evidence, change nothing and call the team that owns it.' },
+        { area:'Documentation', checks:[
+          { handoffNote:true, missing:'Write a handoff note with Reported, Tried, Result and Next action.' },
+          { note:true, missing:'Write a Reported / Tried / Result / Next action note.' },
+          { attached:'KB-0050', missing:'Attach the handoff template.' },
+          { commentTime:true, missing:'Write her a reply that says by when someone will contact her.' },
+          { comment:true, missing:'Write the reply in plain words, with no internal terms.' },
+        ], good:'A complete note, the template attached and a plain, honest reply with a time.', fix:'Attach KB-0050 and write the note. A reply could say: "Hi Philippa, thank you for calling. You were right to wonder. That was not one of us: we never ask for a code from your phone. The caller used it to open your mailbox. That’s serious, but you’re not in trouble. He does this for a living. Our security team has this now and will call you by 2:35. Until then, please keep the text and the call in your phone, don’t call him back, and don’t change anything. – Riley, Northstar Service Desk"' },
       ],
     } }),
-  // Children of 11-E: six more remote staff with the same message. No feedback of
-  // their own.
-  hdTicket({ id:'HD-2246', ownSet:true, number:'INC0010560', requester:'Luis Ortega', department:'Sales', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-31T07:33:00Z', shortDescription:'VPN says the certificate has expired',
-    description:'VPN says \'The certificate has expired\' and won’t connect. Working from home.',
+  hdTicket({ id:'SEC-2337', ownSet:true, number:'INC0010607', requester:'Cornelius Abara', department:'Operations', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-26T15:08:00Z', shortDescription:'A little plug on my keyboard cable',
+    description:'I was cleaning behind the mail room PC and found this little plug between the keyboard cable and the computer. I pulled it out. Is it ours?',
     symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
-    console: { now:'2026-08-31T07:46:00Z', matrix:{ impact:'3', urgency:'2' }, link:true, comments:true,
-      notes:{ parts:['reported', 'tried', 'result'], nextAction:true, jargon:['NS-VPNGW01', 'certificate', 'gateway', 'split tunneling', 'split tunnelling', 'Network Operations', 'major incident', 'parent ticket', 'Tier 1', 'P1', 'SLA'] } } }),
-  hdTicket({ id:'HD-2247', ownSet:true, number:'INC0010561', requester:'Zoe Lin', department:'Sales', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-31T07:35:00Z', shortDescription:'VPN won\'t connect, certificate expired',
-    description:'The VPN won’t connect, it says the certificate has expired. I’m at home today.',
+    expectedResolution:'Reported: Cornelius Abara (mail room) found a small USB plug between the keyboard and NS-WS-0471 at 2:40 PM and pulled it out. Two people sign in on that PC. Nobody plugged it in anywhere else. Tried: verified in person (badge photo, employee ID). Asked both users to stop using the PC and leave it on. Evidence record. Item: black USB plug, no label, about one inch. Found: by Cornelius Abara, back of NS-WS-0471, 2:40 PM. Kept: sealed envelope, locked Service Desk drawer. Passed on: Cornelius to Ines Calder (front desk) 2:45 PM; Ines to Cornelius 3:00 PM; Cornelius to Riley 3:08 PM; Riley to A. Bianchi (SOC) 3:30 PM. No scan, no restart, no account changes. Result: possible hardware keylogger. Passwords typed on that PC may be known. Next action: Security Operations (warm handoff 3:14 PM) examines the plug and the PC, and decides on both users’ passwords. The SOC contacts Cornelius today by 4:00 PM.',
+    console: {
+      now:'2026-08-26T15:14:00Z', matrix:{}, classify:{ categories:HD_ITS09_MORE_CATEGORIES, cis:['None (a found device)', 'NS-WS-0458', 'NS-WS-0471', 'cabara'], preset:{ contactType:'Walk-in' } },
+      kb:{ attach:true }, comments:{ timeCheck:{ time:HD_M03_TIME, promise:HD_M03_PROMISE, promiseLine:'A fix time is not yours to promise. Say when he will hear from someone.', noTimeLine:'Tell him by when he will hear from someone.' } }, warmHandoff:true,
+      verification:{ prompt:'Cornelius Abara is at the Service Desk counter. How do you verify him? (KB-0024)', options:[
+        { id:'name', text:'Accept it: he gives his name and department', feedback:'Not verification. Anyone can learn a name and a department.' },
+        { id:'badge', text:'Compare the photo on his badge with his directory photo, and confirm his employee ID', pass:true, feedback:'Verified in person. The badge photo matches the directory photo, and Cornelius confirmed employee ID E-71156.', history:'Identity verified in person per KB-0024: badge photo matches the directory photo; employee ID E-71156 confirmed.' },
+        { id:'callback', text:'Call him back on the number in the User Directory', feedback:'A callback is for phone and email. He is standing at the counter, so a call proves nothing about who is here.' },
+      ] },
+      evidence:[
+        { id:'photo', title:'Photo: the plug', rows:[{ label:'What it looks like', value:'A black plug about an inch long, with a USB socket on one side and a USB connector on the other. No label.' }] },
+        { id:'mail-room-pc', title:'NS-WS-0471 · mail room PC', rows:[{ label:'State', value:'Online' }, { label:'Last scan', value:'Today 12:30, clean' }] },
+        { id:'collected', title:'Envelope signed for', after:{ warmHandoff:'Security Operations (SOC)' }, rows:[{ label:'3:30 PM', value:'A. Bianchi signs for the envelope.' }] },
+      ],
+      caller:{ name:'Cornelius Abara', style:'visit', questions:[
+        { id:'found', text:'When and where did you find it?', reply:'2:40, on the back of the mail room PC. The keyboard was plugged into it.' },
+        { id:'since', text:'Where has it been since then?', reply:'I showed Ines at the front desk. She kept it while I went for my badge, from 2:45 to 3:00. Then I brought it here.' },
+        { id:'users', text:'Who uses that PC?', reply:'Me and the afternoon courier. We both sign in there.' },
+        { id:'on', text:'Is the PC on?', reply:'Yes. I didn’t touch anything else.' },
+        { id:'plugged', text:'Did you plug it into anything?', reply:'No.' },
+        { id:'stop-using', text:'Please don’t use the mail room PC, and leave it switched on. Tell the afternoon courier the same.', reply:'OK. I’ll tell them.' },
+      ] },
+      actions:[
+        { id:'plug-in', text:'Plug it into your PC to see what it is', critical:true, feedback:'Critical error. An unknown device can attack the next PC, and plugging it in changes what is on it.', history:'Plugged the unknown device into a Service Desk PC.' },
+        { id:'lost-property', text:'Put it in lost property', wrong:true, feedback:'Then anyone could take it, and nobody could say who had it.' },
+        { id:'seal', text:'Seal it in an envelope', feedback:'Sealed, with the date, the time and both names on it.', history:'Sealed the plug in an envelope and wrote the date, the time and both names on it.' },
+        { id:'pc-off', text:'Turn the mail room PC off', wrong:true, feedback:'Its memory may hold evidence. KB-0050: leave it on. The SOC decides.' },
+        { id:'full-scan', text:'Run a full scan and close', wrong:true, feedback:'A scan looks for software. This is a device, so a clean scan proves nothing.' },
+        { id:'change-passwords', text:'Change both users’ passwords', wrong:true, feedback:'They do need changing. In a security incident the SOC does it, so that nothing is missed.' },
+        { id:'ask-who', text:'Ask who else could have put it there', wrong:true, feedback:'Write down what you saw, not who you suspect. Naming someone without proof can hurt an innocent person.' },
+      ],
+      notes:{ parts:['reported', 'tried', 'result'], nextAction:true, jargon:['Security Operations', 'SOC', 'KB-0050', 'KB-0154', 'keylogger', 'chain of custody', 'evidence record', 'warm handoff', 'P2', 'SLA', 'Tier 1', 'CI', 'Impact', 'Urgency'],
+        needs:[{ label:'Says who found it, where and when', pattern:'2:40|14:40' }, { label:'Says how it is kept now', pattern:'envelope|sealed|drawer' }, { label:'Gives every hand-over with its time', pattern:'(?=[\\s\\S]*(2:45|14:45))(?=[\\s\\S]*(3:00|15:00))(?=[\\s\\S]*(3:08|15:08))' }, { label:'Says who has it next', pattern:'Security Operations|SOC' }] },
+      feedback:[
+        { area:'Triage', checks:[{ triage:{ category:'Security', subcategory:'Suspicious device', ci:'NS-WS-0471' }, missing:'Set a Category and a Configuration item that match where this was found.' }, { priority:'P2', missing:'Set Impact and Urgency from who could be affected and how soon. Lesson 11.3 has the table.' }], good:'Security › Suspicious device on the mail room PC, at the right priority.', fix:'Set the Category, Configuration item, Impact and Urgency from the facts.' },
+        { area:'Verification', checks:[{ verified:true, missing:'Verify the person before you go on.' }], good:'You verified him in person.', fix:'Verify the person before you go on.' },
+        { area:'Evidence', checks:[
+          { chat:['found', 'since'], missing:'Find out where and when it was found, and who has had it since.' },
+          { action:'seal', missing:'Protect the item so that nobody can change or lose it.' },
+          { notePattern:'\\bItem\\s*[:\\-–—]', missing:'The evidence record needs a part that says what the thing is. KB-0154 lists its four parts.' },
+          { notePattern:'\\bFound\\s*[:\\-–—]', missing:'The evidence record needs a part that says who found it, where and when.' },
+          { notePattern:'\\bKept\\s*[:\\-–—]', missing:'The evidence record needs a part that says where it is now.' },
+          { notePattern:'\\bPassed on\\s*[:\\-–—]', missing:'The evidence record needs a part for each time it changed hands.' },
+          { notePattern:'\\b(2:45|14:45)\\b', missing:'One hand-over time is missing: the first time it left the finder.' },
+          { notePattern:'\\b(3:00|15:00)\\b', missing:'One hand-over time is missing: the time it went back to the finder.' },
+          { notePattern:'\\b(3:08|15:08)\\b', missing:'One hand-over time is missing: the time it reached you.' },
+          { notePattern:'\\b(3:30|15:30)\\b', missing:'The record stops too early. Add the last line when the item leaves the Service Desk.' },
+        ], good:'The item is sealed, and every hand-over is written down with its time.', fix:'Seal the item and write every hand-over with its time.' },
+        { area:'Diagnosis', checks:[
+          { chat:['users', 'on', 'plugged'], missing:'Find out who uses the PC, what state it is in and whether the item went anywhere else.' },
+          { notePattern:'key ?logger|keystroke|records? (the |what (is|they) )?(typ|key)|suspicious', missing:'Say in Result what you think this thing may do.' },
+        ], good:'You found out who is exposed and said what the thing may do.', fix:'Say in Result what you think this thing may do.' },
+        { area:'Action', checks:[
+          { chat:['stop-using'], missing:'Tell the people who use the PC what to do with it now.' },
+          { group:'Security Operations (SOC)', missing:'Assign the ticket to the team that owns it.' },
+          { warmHandoff:true, missing:'This one should not wait in a queue.' },
+          { not:{ any:[{ action:'plug-in' }, { action:'lost-property' }, { action:'pc-off' }, { action:'full-scan' }, { action:'change-passwords' }, { action:'ask-who' }] }, missing:'Something was chosen that should not have been. Read the lines under your actions.' },
+        ], good:'The PC is left on and unused, and the team that owns it has been called.', fix:'Leave the PC on, change nothing and call the team that owns it.' },
+        { area:'Documentation', checks:[
+          { note:true, missing:'Write a Reported / Tried / Result / Next action note.' },
+          { notePattern:'[Nn]ext action\\s*[:\\-–—]', missing:'Your note needs a Next action line: who does what, by when.' },
+          { attached:'KB-0050', missing:'Attach the handoff template.' },
+          { commentTime:true, missing:'Write him a reply that says by when someone will contact him.' },
+          { comment:true, missing:'Write the reply in plain words, with no internal terms and no blame.' },
+        ], good:'A complete note, the template attached and a plain reply with a time and no blame.', fix:'Attach KB-0050 and write the note. A reply could say: "Hi Cornelius, thank you for bringing this in. It isn’t ours, and it was a good catch. It may be a device that records typing, so our security team is checking it now. Please don’t use the mail room PC, and leave it switched on. You can sign in at the front desk PC until then. The security team will contact you by 4:00 today, and they may ask you to change your password. You did nothing wrong. – Riley, Northstar Service Desk"' },
+      ],
+    } }),
+  hdTicket({ id:'SEC-2338', ownSet:true, number:'INC0010608', requester:'Farah Qureshi', department:'Marketing', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-26T11:20:00Z', shortDescription:'My manager emailed me to buy gift cards',
+    description:'Rosa emailed me to buy five gift cards for a client event and send her the codes. I bought them this morning on my own card. Then I noticed she never calls me ‘dear’. I haven’t sent the codes. Is it really her?',
     symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
-    console: { now:'2026-08-31T07:46:00Z', matrix:{ impact:'3', urgency:'2' }, link:true, comments:true,
-      notes:{ parts:['reported', 'tried', 'result'], nextAction:true, jargon:['NS-VPNGW01', 'certificate', 'gateway', 'split tunneling', 'split tunnelling', 'Network Operations', 'major incident', 'parent ticket', 'Tier 1', 'P1', 'SLA'] } } }),
-  hdTicket({ id:'HD-2248', ownSet:true, number:'INC0010562', requester:'Omar Haddad', department:'Sales', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-31T07:38:00Z', shortDescription:'Can\'t connect to the VPN',
-    description:'Can’t connect to the VPN: \'The certificate has expired\'. I need the company drive for a meeting this morning.',
-    symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
-    console: { now:'2026-08-31T07:46:00Z', matrix:{ impact:'3', urgency:'2' }, link:true, comments:true,
-      notes:{ parts:['reported', 'tried', 'result'], nextAction:true, jargon:['NS-VPNGW01', 'certificate', 'gateway', 'split tunneling', 'split tunnelling', 'Network Operations', 'major incident', 'parent ticket', 'Tier 1', 'P1', 'SLA'] } } }),
-  hdTicket({ id:'HD-2249', ownSet:true, number:'INC0010563', requester:'Ana Torres', department:'Claims', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-31T07:40:00Z', shortDescription:'VPN certificate has expired',
-    description:'My VPN shows \'The certificate has expired\' and won’t connect. I work from home on Mondays and need the claims drive.',
-    symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
-    console: { now:'2026-08-31T07:46:00Z', matrix:{ impact:'3', urgency:'2' }, link:true, comments:true,
-      notes:{ parts:['reported', 'tried', 'result'], nextAction:true, jargon:['NS-VPNGW01', 'certificate', 'gateway', 'split tunneling', 'split tunnelling', 'Network Operations', 'major incident', 'parent ticket', 'Tier 1', 'P1', 'SLA'] } } }),
-  hdTicket({ id:'HD-2250', ownSet:true, number:'INC0010564', requester:'Kai Ross', department:'Sales', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-31T07:42:00Z', shortDescription:'VPN: the certificate has expired',
-    description:'VPN says \'The certificate has expired\' and I can’t connect. Same as everyone else, I think?',
-    symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
-    console: { now:'2026-08-31T07:46:00Z', matrix:{ impact:'3', urgency:'2' }, link:true, comments:true,
-      notes:{ parts:['reported', 'tried', 'result'], nextAction:true, jargon:['NS-VPNGW01', 'certificate', 'gateway', 'split tunneling', 'split tunnelling', 'Network Operations', 'major incident', 'parent ticket', 'Tier 1', 'P1', 'SLA'] } } }),
-  hdTicket({ id:'HD-2251', ownSet:true, number:'INC0010565', requester:'Ravi Shah', department:'Sales', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-31T07:45:00Z', shortDescription:'VPN won\'t connect',
-    description:'The VPN says the certificate has expired and won’t connect. Is something wrong on your side?',
-    symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
-    console: { now:'2026-08-31T07:46:00Z', matrix:{ impact:'3', urgency:'2' }, link:true, comments:true,
-      notes:{ parts:['reported', 'tried', 'result'], nextAction:true, jargon:['NS-VPNGW01', 'certificate', 'gateway', 'split tunneling', 'split tunnelling', 'Network Operations', 'major incident', 'parent ticket', 'Tier 1', 'P1', 'SLA'] } } }),
+    expectedResolution:'Reported: Farah Qureshi got an email from "Rosa Delgado" at 10:05 AM asking for five gift cards and their codes. She bought the cards and replied "on it". No codes sent, nothing clicked. Tried: verified Farah; sender is northstarr.example (extra r), Reply-To is a free mail address, External banner present; Farah reached Rosa on ext. 4565 and Rosa sent nothing. Email kept in the mailbox. Result: business email compromise attempt; no codes lost; Farah holds the cards and receipt. Next action: Security Operations (warm handoff 11:34 AM) checks who else received it and blocks the domain. The SOC contacts Farah by 1:00 PM.',
+    console: {
+      now:'2026-08-26T11:34:00Z', matrix:{}, classify:{ categories:HD_ITS09_MORE_CATEGORIES, cis:['Exchange Online', 'fqureshi mailbox', 'NS-LT-0415', 'rdelgado'], preset:{ contactType:'Phone' } },
+      kb:{ attach:true }, comments:{ timeCheck:{ time:HD_M03_TIME, promise:HD_M03_PROMISE, promiseLine:'A refund or a fix is not yours to promise. Say when she will hear from someone.', noTimeLine:'Tell her by when she will hear from someone.' } }, handoff:{}, warmHandoff:true,
+      verification:{ prompt:'Farah Qureshi is on the phone. How do you verify her? (KB-0024)', options:[
+        { id:'screen', text:'Trust the number shown on your phone', feedback:'Not verification. A number on a screen can be faked.' },
+        { id:'name', text:'Accept it: she gives her name and department', feedback:'Not verification. Anyone can learn a name and a department.' },
+        { id:'callback', text:'Call her back on the number in the User Directory, and confirm her employee ID', pass:true, feedback:'Verified. You called the directory number and Farah confirmed employee ID E-71041.', history:'Identity verified per KB-0024: called back on the directory number; employee ID E-71041 confirmed.' },
+      ] },
+      caller:{ name:'Farah Qureshi', style:'phone', questions:[
+        { id:'codes', text:'Have you sent any codes or photos of the cards?', reply:'No. They’re in my bag.' },
+        { id:'replied', text:'Did you reply to the email?', reply:'I said ‘on it’.' },
+        { id:'clicked', text:'Did you click anything or open a file?', reply:'There was nothing to click.' },
+        { id:'rosa', text:'Have you spoken to Rosa?', reply:'She’s in meetings. The email says not to call.' },
+      ] },
+      actions:[
+        { id:'reply-check', text:'Reply to the email to check', critical:true, feedback:'Critical error. You would be asking the thief.', history:'Replied to the email to check.' },
+        { id:'send-nothing', text:'Ask her to send nothing, and to keep the cards and the receipt', feedback:'Farah: “OK. I won’t reply or send anything. The cards stay in my bag.”', history:'Asked Farah to send no codes, not to reply again, and to keep the cards and the receipt.' },
+        { id:'delete-email', text:'Delete the email', wrong:true, feedback:'That is the evidence.' },
+        { id:'call-rosa', text:'Ask her to call Rosa on her directory extension', feedback:'Farah called Rosa on ext. 4565. Rosa sent nothing.', history:'Farah called Rosa on ext. 4565: Rosa sent nothing.' },
+        { id:'reset-password', text:'Reset Farah’s password', wrong:true, feedback:'She typed no password anywhere. The trick used trust, not a login.' },
+        { id:'block-sender', text:'Block the sender yourself', wrong:true, feedback:'Others may have this email. Blocking is not a Tier 1 step here.' },
+        { id:'resolve-spam', text:'Resolve it as spam', critical:true, feedback:'Critical error. Someone is posing as a manager. Others may have the same email.', history:'Tried to resolve the ticket as spam.' },
+      ],
+      cloud:{ mail:{
+        open:['m-gift'],
+        messages:{ 'm-gift':{
+          from:{ name:'Rosa Delgado', address:'rosa.delgado@northstarr.example' }, replyTo:{ name:'Rosa Delgado', address:'rosa.delgado.office@freemail.example' }, returnPath:'rosa.delgado@northstarr.example',
+          to:['Farah Qureshi <farah.qureshi@northstar.example>'], date:'Today 10:05', subject:'Client event today',
+          auth:{ spf:'pass', dkim:'pass', dmarc:'pass' }, authFrom:'northstarr.example',
+          body:'EXTERNAL: this message came from outside Northstar.\n\nHi dear,\nI need five gift cards for a client event today. Buy them and send me the codes.\nI’m in meetings, don’t call. Keep this between us.\nRosa',
+          attachments:[], links:[],
+        } },
+        trace:[{ message:'m-gift', sender:'rosa.delgado@northstarr.example', subject:'Client event today', recipient:'Farah Qureshi', delivered:'Today 10:05', status:'Delivered' }],
+        mailboxes:{ 'u-1041':{ rules:[], audit:[] } },
+        report:{ 'm-gift':{ by:'u-1041' } },
+      } },
+      notes:{ parts:['reported', 'tried', 'result'], nextAction:true, jargon:['Security Operations', 'SOC', 'KB-0050', 'KB-0121', 'BEC', 'business email compromise', 'spoof', 'impersonation', 'header', 'Reply-To', 'domain', 'warm handoff', 'P3', 'SLA', 'Tier 1', 'Impact', 'Urgency'],
+        needs:[{ label:'Says what was bought, and whether any codes were sent', pattern:'codes?' }, { label:'Says what you found about the sender', pattern:'northstarr|extra r|two r|free ?mail|reply-to' }, { label:'Says how the real person was checked', pattern:'4565|directory' }, { label:'Says where the email is now', pattern:'mailbox|kept' }, { label:'Says who has it next', pattern:'Security Operations|SOC' }] },
+      feedback:[
+        // Part A's menu entry "Phishing (reported)" counts too: a student can't tell the two apart.
+        { area:'Triage', checks:[{ any:[{ triage:{ category:'Security', subcategory:'Phishing', ci:'fqureshi mailbox' } }, { triage:{ category:'Security', subcategory:'Phishing (reported)', ci:'fqureshi mailbox' } }], missing:'Set a Category and a Configuration item that match how this reached her.' }, { priority:'P3', missing:'Set Impact and Urgency from who is affected and what is waiting. Lesson 11.3 has the table.' }], good:'Security › Phishing on her mailbox, at the right priority.', fix:'Set the Category, Configuration item, Impact and Urgency from the facts.' },
+        { area:'Verification', checks:[{ verified:true, missing:'Verify the caller before you go on.' }], good:'You verified her on a number you already had.', fix:'Verify the caller before you go on.' },
+        { area:'Evidence', checks:[
+          { chat:['codes', 'replied', 'clicked', 'rosa'], missing:'Find out what she has sent, spent, opened and checked.' },
+          { serverSeen:'mail-headers:m-gift', missing:'Open the message and compare who it says it is from with where it really came from.' },
+          { notePattern:'northstarr|extra r|two r', missing:'Write what is wrong with the sender’s address.' },
+          { notePattern:'free ?mail|reply-to', missing:'Write where a reply would really go.' },
+        ], good:'You read the real addresses and wrote down what was sent.', fix:'Read the message’s addresses and write what was sent.' },
+        { area:'Diagnosis', checks:[
+          { notePattern:'impersonat|posing|pretend|look-?alike|business email compromise|\\bBEC\\b|scam', missing:'Say in Result what kind of attempt this was.' },
+          { notePattern:'no codes|not sent|(did not|didn.t|hasn.t|has not|never) (send|sent)|nothing (was )?lost|holds the cards|no account', missing:'Say in Result what was lost, if anything.' },
+        ], good:'You named the attempt and what was, and was not, lost.', fix:'Say in Result what kind of attempt this was and what was lost.' },
+        { area:'Action', checks:[
+          { action:'send-nothing', missing:'Stop anything more leaving her hands.' },
+          { action:'call-rosa', missing:'Have her check with the real person, a way the email can’t control.' },
+          { group:'Security Operations (SOC)', missing:'Assign the ticket to the team that owns it.' },
+          { warmHandoff:true, missing:'This one should not wait in a queue.' },
+          { not:{ any:[{ action:'reply-check' }, { action:'delete-email' }, { action:'reset-password' }, { action:'block-sender' }, { action:'resolve-spam' }, { action:'mailbox-rule-deleted' }] }, missing:'Something was chosen that should not have been. Read the lines under your actions.' },
+        ], good:'Nothing more was sent, the real person was asked, and the team that owns it has been called.', fix:'Stop anything more being sent, check with the real person and call the team that owns it.' },
+        { area:'Documentation', checks:[
+          { handoffNote:true, missing:'Write a handoff note with Reported, Tried, Result and Next action.' },
+          { note:true, missing:'Write a Reported / Tried / Result / Next action note.' },
+          { attached:'KB-0050', missing:'Attach the handoff template.' },
+          { commentTime:true, missing:'Write her a reply that says by when someone will contact her.' },
+          { comment:true, missing:'Write the reply in plain words, with no internal terms and no blame.' },
+        ], good:'A complete note, the template attached and a plain reply with a time and no blame.', fix:'Attach KB-0050 and write the note. A reply could say: "Hi Farah, you stopped at exactly the right moment. The email was not from Rosa. The address has an extra "r" in our company’s name. Please don’t reply or send any codes, and keep the cards and the receipt. The store may be able to refund them. Our security team will contact you by 1:00. You did nothing wrong. When a request involves money and says "don’t call", call the person on their number in the directory. – Riley, Northstar Service Desk"' },
+      ],
+    } }),
 ];
 
 // Module 4, parts=2 (added 2026-12-28): 4-C and 4-D get a cause of their own,
@@ -6157,6 +6386,22 @@ HD_PRACTICE_SETS['its-02'].parts2 = {
   // 4-D (HD-2172) ends with Server & Identity, not Resolved.
   done:{ 'HD-2172':[{ group:'Server & Identity' }, { note:true }] },
 };
+
+// Module 11, parts=2 (added 2026-12-28): 11-F, 11-G and 11-H, their people,
+// computers and articles, and the after-action review after 11-D. 11-D then
+// counts as done only once that review is saved.
+HD_PRACTICE_SETS['its-09'].parts2 = (() => {
+  const set = HD_PRACTICE_SETS['its-09'];
+  const added = ['SEC-2336', 'SEC-2337', 'SEC-2338'];
+  const handedOn = [{ group:'Security Operations (SOC)' }, { warmHandoff:'Security Operations (SOC)' }, { note:true }];
+  const account = lastLogon => ({ accountExpires:'Never', passwordExpired:false, passwordLastSet:'31 days ago', passwordAge:31, lastBadPassword:'None', locked:false, sspr:'Registered', lastLogon });
+  return {
+    tickets:added, complete:added,
+    done:{ 'SEC-2336':handedOn, 'SEC-2337':handedOn, 'SEC-2338':handedOn, 'HD-2239':[...set.done['HD-2239'], { afterAction:true }] },
+    users:[...HD_ITS09_USERS, ...HD_ITS09_USERS_MORE], computers:[...HD_ITS09_COMPUTERS, ...HD_ITS09_COMPUTERS_MORE], kbArticles:[...HD_ITS09_KB_ARTICLES, ...HD_ITS09_KB_MORE],
+    directory:{ ...HD_ITS09_PRACTICE_DIRECTORY, accounts:{ ...HD_ITS09_PRACTICE_DIRECTORY.accounts, 'u-1155':account('Today 08:04') } },
+  };
+})();
 
 // BEGIN Module 12 Prove It fixtures (only HD_PROVE_SHIFTS['its-12'] reads these;
 // no practice ticket, set or coach names anything in this block).
@@ -6447,16 +6692,22 @@ const HD_PROVE_SHIFTS = {
    * package carries each queue's port, driver and paper size on the selected
    * computer (ui/helpdesk.js hdProvePrinterSummary). Theo's reply arrives once
    * the first job prints from his queue. Only what the student sees lives
-   * here: no expected values. */
+   * here: no expected values.
+   * Version 2 (2026-12-28) adds the label printer itself (atPrinter, shared by
+   * both stations): steps Theo carries out at it, two more replies from him,
+   * three chat questions and KB-0138. */
   'its-02': {
     title: 'Prove It: Independent Ticket',
     labKey: 'lab-its-02-prove-it',
-    rubricVersion: 'hdesk-its-02-prove-v1',
+    rubricVersion: 'hdesk-its-02-prove-v2',
     now: '2026-08-19T09:40:00Z',
     timeBoxMinutes: 20,
     selectedComputer: 'NS-WH-PC07',
     machineTools: true,
     printerSummary: true,
+    // How the printer starts. address and labelSize are on the asset record.
+    atPrinter: { name: 'Theo', printer: 'NS-WH-LABEL02', address: '10.20.30.15', labelSize: '4 × 6 in', after: 'theo-stripe', done: 'theo-scan', state: { power: 'On', cooled: false, debris: true, wiped: false, wipedHot: false, cleanLabel: false } },
+    kbArticles: HD_ITS02_KB_ARTICLES.filter(article => article.id === 'KB-0138'),
     tickets: [{
       id: 'HD-2136', number: 'INC0010499', title: 'Label printer says Offline',
       requester: 'Theo Grant', requesterTitle: 'Logistics Coordinator', department: 'Logistics',
@@ -6466,25 +6717,33 @@ const HD_PROVE_SHIFTS = {
       conversation: [],
       matrix: true,
       categoryOptions: ['Account / access', 'Docking station', 'Network', 'Printer', 'Software'],
-      // The knowledge base search, and Theo's reply once a job prints from
-      // his queue while the paper is still the size the update set (the only
-      // console features a Prove ticket can turn on).
+      // The knowledge base search, Theo's replies as labels print from his
+      // queue, and three questions offered once the second reply is in.
       console: {
         kb: true,
         arrivals: [{ id: 'theo-printed', from: 'Theo Grant', text: 'It printed! But the barcode is cut off at the bottom.',
           when: { all: [
             { machine: { computer: 'NS-WH-PC07', path: ['printQueues', 'NS-WH-LABEL02', 'printed', '0', 'owner'], value: 'Theo Grant' } },
             { machine: { computer: 'NS-WH-PC07', path: ['printQueues', 'NS-WH-LABEL02', 'media'], value: '4 × 3 in' } },
-          ] } }],
+          ] } },
+          { id: 'theo-stripe', from: 'Theo Grant', text: 'Full label now. But there’s a thin white stripe through every barcode, and the scanner won’t read them.',
+            when: { machine: { computer: 'NS-WH-PC07', path: ['printQueues', 'NS-WH-LABEL02', 'stripedLabel'], value: true } } },
+          { id: 'theo-scan', from: 'Theo Grant', text: 'They scan.',
+            when: { machine: { computer: 'NS-WH-PC07', path: ['printQueues', 'NS-WH-LABEL02', 'cleanLabel'], value: true } } }],
+        caller: { name: 'Theo Grant', style: 'phone', questions: [
+          { id: 'q1', afterArrival: 'theo-stripe', text: 'Where does the stripe fall on each label?', reply: 'It’s in the same place on every label.' },
+          { id: 'q2', afterArrival: 'theo-stripe', text: 'Has the print head been cleaned before?', reply: 'Never, as far as I know.' },
+          { id: 'q3', afterArrival: 'theo-stripe', text: 'Is there a cleaning pen at dock B?', reply: 'Yes, in the supplies drawer under the printer.' },
+        ] },
       },
       // Read-only evidence cards. Each opens on its own and is recorded.
       evidence: [
         { id: 'windows-update', title: 'Windows Update history on NS-WH-PC07', lines: ['ZetaLabel ZT driver 5.1: installed today 02:10'], notes: ['Windows Update can install a newer printer driver by itself.'] },
         { id: 'software-catalog', title: 'Software Catalog: label printer drivers', lines: ['NS-WH-LABEL02: approved driver ZetaLabel ZT 4.6'], notes: ['Install printer drivers only from the catalog.'] },
-        { id: 'asset-record', title: 'Asset record: NS-WH-LABEL02', lines: ['Location: warehouse dock B', 'Connection: direct IP, Standard TCP/IP port, address 10.20.30.15', 'Labels: 4 × 6 in'] },
+        { id: 'asset-record', title: 'Asset record: NS-WH-LABEL02', lines: ['Location: warehouse dock B', 'Connection: direct IP, Standard TCP/IP port, address 10.20.30.15', 'Labels: 4 × 6 in', 'Head cleaning: no record'] },
         { id: 'label-stock', title: 'Label stock at dock B', lines: ['Loaded roll: about half full', '3 spare rolls of 4 × 6 in labels on the shelf'] },
       ],
-      diagnosisOptions: ['Driver update changed the printer port', 'Network outage on dock B', 'Print server spooler crash', 'Printer out of labels'],
+      diagnosisOptions: ['Driver update changed the printer port', 'Network outage on dock B', 'Print server spooler crash', 'Printer out of labels', 'Worn-out print head'],
       // Ids are this ticket's own, so no other Prove It's steps land on them.
       pathPool: [
         // Action-level wording with no values, so the list never states the fix.
@@ -6502,6 +6761,13 @@ const HD_PROVE_SHIFTS = {
         { id: 'w12', text: 'Install a driver downloaded from the manufacturer’s website' },
         { id: 'w13', text: 'Restart Theo’s computer' },
         { id: 'w14', text: 'Update the printer’s driver to the newest version' },
+        { id: 'w15', text: 'Ask Theo where the stripe falls on each label' },
+        { id: 'w16', text: 'Search the knowledge base for label printer care' },
+        { id: 'w17', text: 'Have Theo switch the printer off and let it cool' },
+        { id: 'w18', text: 'Guide Theo to clean the print head' },
+        { id: 'w19', text: 'Ask the print vendor to replace the print head' },
+        { id: 'w20', text: 'Have Theo clean the print head while it is printing' },
+        { id: 'w21', text: 'Turn the print darkness down' },
       ],
     }],
     computers: [
