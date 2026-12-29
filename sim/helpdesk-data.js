@@ -1210,6 +1210,28 @@ const HD_ROUTER = {
 // VM labs (ui/helpdesk.js "VM screen"): the simulated host, its install
 // images and the coaches that turn the VM Manager on. The VMs themselves are
 // the student's own, never listed here.
+/* The Training Domain (Module 7, Guided Lab Part D; added 2026-12-28). A
+ * practice domain with its own screen. Off unless the running set is `set`;
+ * the menu entry joins once ticket `after` is finished. Names start TRAIN- or
+ * TG- and appear nowhere else in the simulator. Checked, never scored. */
+const HD_TRAINING = {
+  set:'its-05-guided-abcd', after:'HD-2325', domain:'training.example', perUser:'Create a folder for each user under the root path',
+  intro:'This is a training domain. Nobody works here, and nothing you do reaches Northstar. On tickets, this work goes to Server & Identity. Here you do it once yourself, so you know what you are looking at when it goes wrong.',
+  card:'Pat Sample starts at Reception today. PC: TRAIN-PC01. Domain: training.example. Files: TRAIN-FILE01. Give Pat an R: drive for Reception, an H: drive of their own, and a Documents folder that is kept on the server.',
+  steps:['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10', 'D11'],
+  success:{
+    D1:'Welcome to the training.example domain.', D2:'TRAIN-PC01 is listed in OU=Reception PCs.', D3:'“Reception Lock Screen” is under Applied Group Policy Objects.',
+    D4:'TG-Reception-Files is listed.', D5:'The field shows the script’s name.', D6:'The path changes to \\\\TRAIN-FILE01\\Home\\psample.',
+    D7:'Documents: redirected. The policy is linked to OU=Reception Users, where Pat’s account is.', D8:'R: and H: are there. Location shows \\\\TRAIN-FILE01\\Redirected$\\psample\\Documents. whoami shows training\\psample.', D9:'Two accounts, one in Administrators. Guest is disabled. Power Users is empty.',
+    D10:'The rule is listed, Enabled: Yes, Profile: Domain.', D11:'Enabled: No.',
+  },
+  // The finish screen: what was done, and what the exam calls it.
+  jobs:[
+    ['Moved TRAIN-PC01 to its OU', 'Moving objects'], ['Set Pat’s logon script', 'Log-in script'], ['Gave Pat an H: drive', 'Home folders'],
+    ['Kept Pat’s Documents on the server', 'Folder redirection'], ['Made two local accounts', 'Standard account and Administrator'], ['Opened and closed one port', 'Port security'],
+  ],
+};
+
 /* The Training Bench (Module 4, Guided Lab Parts C and D; added 2026-12-28).
  * Runs only while the set in `set` is loaded. Each part has a letter (saved in
  * result.work.parts when finished) and steps in order. A step is done when
