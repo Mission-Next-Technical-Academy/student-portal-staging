@@ -704,10 +704,10 @@ function hdPracticeSetUpgrade(saved) {
   // shift reports nothing to the course page, so no graded work is lost. A
   // coached set (ticketSet) shares the key but holds its own tickets: kept.
   if (!HD_PRACTICE_SET) {
-    // Modules 3, 4 and 5 parts=2: a Part A shift saved before this launch gains
-    // Part B's ticket and keeps its work. Module 5 skips a saved Part A
+    // Modules 3 to 6 parts=2: a Part A shift saved before this launch gains the
+    // later parts' tickets and keeps its work. Module 5 skips a saved Part A
     // (done=HD-2180): it has its own Part B set.
-    const next = HD_PARTS.on && { 'its-02-guided':['its-02-guided-abcd', ''], 'its-03-guided':['its-03-guided-ab', 'HD-2180'], 'its-04-guided':['its-04-guided-de', ''], 'its-11-guided':['its-11-guided-ab', ''] }[saved.ticketSet];
+    const next = HD_PARTS.on && { 'its-02-guided':['its-02-guided-abcd', ''], 'its-03-guided':['its-03-guided-ab', 'HD-2180'], 'its-04-guided':['its-04-guided-de', ''], 'its-07-guided':['its-07-guided-abc', ''], 'its-11-guided':['its-11-guided-ab', ''] }[saved.ticketSet];
     if (next && !HD_PARTS.done.includes(next[1])) {
       saved.ticketSet = next[0];
       return hdAddSetTickets(saved, hdCoachedSets()[saved.ticketSet]);
@@ -766,7 +766,11 @@ function hdAddSetTickets(saved, set) {
   const added = hdSeedTicketMachines({ tickets:saved.tickets.filter(ticket => missing.includes(ticket.id)), machines:{} });
   saved.machines = saved.machines || {};
   Object.keys(added.machines).forEach(name => {
-    if (!saved.machines[name] || !saved.machines[name].seededBy) saved.machines[name] = { ...(saved.machines[name] || {}), ...added.machines[name] };
+    const old = saved.machines[name];
+    if (!old || !old.seededBy) saved.machines[name] = { ...(old || {}), ...added.machines[name] };
+    // Module 6: 6-I shares 6-A's laptop (sharesComputer). It adds what is
+    // missing; the saved work wins.
+    else if (saved.tickets.some(ticket => missing.includes(ticket.id) && hdConsole(ticket).sharesComputer && hdOwn(hdTicketMachineSpecs(ticket), name))) saved.machines[name] = { ...added.machines[name], ...old };
   });
   if (added.vdi) saved.vdi = { ...added.vdi, ...(saved.vdi || {}) };
   if (!saved.selectedTicketId) saved.selectedTicketId = saved.tickets[0].id;
@@ -1467,6 +1471,8 @@ function hdM01InvestigationCard(scenario) {
  *   undoUnsafe: true | '<line>'    (Module 6) turning off real-time
  *                                  protection or adding an exclusion is
  *                                  undone at once, with that line
+ *   stops: [{ action, with?, when?, text }]   (Module 6 A+) a machine action
+ *                                  that shows that line at once (Practice only)
  *   undoOneDrive: true | '<line>'  (Module 6) deleting a OneDrive file or
  *                                  unlinking OneDrive is undone at once,
  *                                  with that line (still a critical error)
@@ -3788,8 +3794,10 @@ function hdMatrixProgress(ticket) {
  * flicker between tickets) may add:
  *   assets:[{ tag?, name?, type, model?, serial?, assignedTo?, location?,
  *             status?, purchased?, warrantyEnds?, ownership?, vendor?,
- *             contract?, note?, refuse?:{ assign?:stop, checkIn?:stop } }]
- *     a record's id is its tag, else its name
+ *             contract?, note?, fields?:[{ id, label, options:[text] }],
+ *             refuse?:{ assign?:stop, checkIn?:stop } }]
+ *     a record's id is its tag, else its name; fields are extra choices saved
+ *     on the record (a loaner's due date and wipe flag)
  *   relationships:[{ from, type, to }]   "<type>: <to>" on from, reversed on to
  *   locations:[text]                     adds to the Location list
  *   stock:[{ item, count, reorder?, shelf?, emptyText?, refuse?:{ issue?, checkIn? } }]
@@ -3945,10 +3953,16 @@ function hdAssetSave(id) {
   const read = (element, fallback) => { const input = document.getElementById(element); return input ? String(input.value) : fallback; };
   const before = { assignedTo:record.assignedTo || '', status:record.status, location:record.location || '' };
   const next = { assignedTo:read('hd-asset-user', before.assignedTo), status:read('hd-asset-status', before.status), location:read('hd-asset-location', before.location) };
+  const extra = record.fields || [];
+  extra.forEach(field => {
+    before[field.id] = record[field.id] || '';
+    const value = read(`hd-asset-field-${field.id}`, before[field.id]);
+    next[field.id] = !value || field.options.includes(value) ? value : before[field.id];
+  });
   if (next.assignedTo !== before.assignedTo && next.assignedTo && !hdPeople().includes(next.assignedTo)) return;
   if (!HD_EDITABLE_STATUSES.includes(before.status) || !HD_EDITABLE_STATUSES.includes(next.status)) next.status = before.status;
   if (next.location !== before.location && !hdAssetLocations().includes(next.location)) next.location = before.location;
-  const changed = [['assignedTo', 'Assigned To'], ['status', 'Status'], ['location', 'Location']].filter(([key]) => next[key] !== before[key]);
+  const changed = [['assignedTo', 'Assigned To'], ['status', 'Status'], ['location', 'Location'], ...extra.map(field => [field.id, field.label])].filter(([key]) => next[key] !== before[key]);
   if (!changed.length) { toast('Nothing changed.'); return; }
   const refuse = record.refuse || {};
   if (refuse.assign && next.assignedTo && next.assignedTo !== before.assignedTo) { hdAssetRefuse(refuse.assign, `assign:${id}`); return; }
@@ -3984,7 +3998,7 @@ function hdLicenseMove(index, action) {
 function hdAssetRecordHtml(data, record) {
   const id = hdAssetId(record);
   const owned = record.ownership === 'Leased' ? `Leased${record.vendor ? ` from ${record.vendor}` : ''}${record.contract ? `, contract ${record.contract}` : ''}` : record.ownership || '';
-  const fields = [['Asset tag', record.tag], ['Name', record.name], ['Type', record.type], ['Model', record.model], ['Serial number', record.serial], ['Assigned to', record.assignedTo], ['Location', record.location], ['Status', record.status], ['Purchased', record.purchased], ['Warranty ends', record.warrantyEnds], ['Ownership', owned], ['Note', record.note]]
+  const fields = [['Asset tag', record.tag], ['Name', record.name], ['Type', record.type], ['Model', record.model], ['Serial number', record.serial], ['Assigned to', record.assignedTo], ['Location', record.location], ['Status', record.status], ['Purchased', record.purchased], ['Warranty ends', record.warrantyEnds], ['Ownership', owned], ['Note', record.note], ...(record.fields || []).map(field => [hdEsc(field.label), record[field.id]])]
     .filter(([, value]) => value).map(([label, value]) => `<dt>${label}</dt><dd>${hdEsc(value)}</dd>`).join('');
   const other = target => (data.assets.some(asset => hdAssetId(asset) === target) ? `<button type="button" class="btn btn-ghost btn-sm" onclick="hdAssetOpen('${hdJsArg(target)}')">${hdEsc(target)}</button>` : hdEsc(target));
   const reverse = type => ({ 'Depends on':'Used by', 'Used by':'Depends on' })[type] || type;
@@ -3993,7 +4007,7 @@ function hdAssetRecordHtml(data, record) {
   const select = (element, label, options) => `<label>${label} <select id="${element}" class="select">${options}</select></label>`;
   const status = HD_EDITABLE_STATUSES.includes(record.status)
     ? select('hd-asset-status', 'Status', HD_EDITABLE_STATUSES.map(value => `<option ${value === record.status ? 'selected' : ''}>${value}</option>`).join('')) : '';
-  const form = HD_PROVE || !record.status ? '' : `<div class="card"><div class="card-header"><strong>Update the Record</strong></div><div class="card-body" style="display:grid;gap:8px;max-width:420px">${select('hd-asset-user', 'Assigned to', hdOptions([...new Set([...hdPeople(), record.assignedTo].filter(Boolean))], record.assignedTo, 'Not assigned'))}${status}${select('hd-asset-location', 'Location', hdOptions(hdAssetLocations(), record.location, 'Not set'))}<div><button type="button" class="btn btn-primary" onclick="hdAssetSave('${hdJsArg(id)}')">Save Record</button></div></div></div>`;
+  const form = HD_PROVE || !record.status ? '' : `<div class="card"><div class="card-header"><strong>Update the Record</strong></div><div class="card-body" style="display:grid;gap:8px;max-width:420px">${select('hd-asset-user', 'Assigned to', hdOptions([...new Set([...hdPeople(), record.assignedTo].filter(Boolean))], record.assignedTo, 'Not assigned'))}${status}${select('hd-asset-location', 'Location', hdOptions(hdAssetLocations(), record.location, 'Not set'))}${(record.fields || []).map(field => select(`hd-asset-field-${hdEsc(field.id)}`, hdEsc(field.label), hdOptions(field.options, record[field.id], 'Not set'))).join('')}<div><button type="button" class="btn btn-primary" onclick="hdAssetSave('${hdJsArg(id)}')">Save Record</button></div></div></div>`;
   return `<div class="card" data-hd-asset-record="${hdEsc(id)}"><div class="card-header" ${HD_CONSOLE_HEADER}><strong>${hdEsc(id)}</strong><button type="button" class="btn btn-ghost btn-sm" onclick="hdAssetOpen('')">← All Records</button></div><div class="card-body"><dl class="hd-dl">${fields}</dl></div></div>
     <div class="card" data-hd-related-items><div class="card-header"><strong>Related Items</strong></div><div class="card-body">${related ? `<ul class="hd-list">${related}</ul>` : '<p class="muted">No related items.</p>'}</div></div>${form}`;
 }
@@ -4290,7 +4304,7 @@ function hdAssetChanges() {
   const data = hdAssetData(); const book = hdState.assetBook || {};
   return {
     opened:(book.opened || []).slice(),
-    records:hdAssetRecords().filter(item => (book.records || {})[hdAssetId(item)]).map(item => ({ id:hdAssetId(item), assignedTo:item.assignedTo || '', status:item.status || '', location:item.location || '' })),
+    records:hdAssetRecords().filter(item => (book.records || {})[hdAssetId(item)]).map(item => ({ id:hdAssetId(item), assignedTo:item.assignedTo || '', status:item.status || '', location:item.location || '', ...Object.fromEntries((item.fields || []).map(field => [field.id, item[field.id] || ''])) })),
     stock:hdStockRows().map((row, index) => ({ item:row.item, from:Number(data.stock[index].count) || 0, to:row.count })).filter(row => row.from !== row.to),
     licenses:hdLicenseRows().map((row, index) => {
       const before = data.licenses[index].holders || [];
@@ -4321,7 +4335,7 @@ function hdToolRule(ticket, rule) {
   const state = hdConsoleState(ticket);
   if (rule.asset) {
     const record = hdAssetRecords().find(item => hdAssetId(item) === rule.asset.id);
-    return !!record && ['assignedTo', 'status', 'location'].every(key => rule.asset[key] === undefined || same(record[key], rule.asset[key]));
+    return !!record && Object.keys(rule.asset).filter(key => key !== 'id').every(key => same(record[key], rule.asset[key]));
   }
   if (rule.assetOpened) return ((hdState.assetBook || {}).opened || []).includes(rule.assetOpened);
   // stock: { item, change }   the count moved by exactly this much
@@ -5174,7 +5188,7 @@ VIEWS['helpdesk/active-directory'] = () => {
 
 function hdSelectComputer(name, route) { hdState.selectedComputer=name; hdProveOpened(`computer:${name}`, `Endpoint · ${name}`); hdSave(); if(route) navigate(route); else render(); }
 function hdEndpointCards() { return hdComputers().map(base=>{const c=hdComputerByName(base.name);return `<button class="hd-device-card ${hdState.selectedComputer===c.name?'active':''}" onclick="hdSelectComputer('${c.name}')"><strong>${hdEsc(c.name)}</strong><span>${hdEsc(c.user)}</span><small>${hdEsc(c.health)} · ${hdEsc(c.lastSeen)}</small></button>`}).join(''); }
-VIEWS['helpdesk/windows'] = () => { const c=hdComputerByName(hdState.selectedComputer)||hdComputerByName('NS-LT-0042'); return `${hdPageHeader('Windows Desktop', 'Inspect a managed Windows 11 endpoint before choosing a repair.')}<div class="hd-endpoint-layout"><aside class="card"><div class="card-header"><strong>Endpoints</strong></div><div class="hd-device-list">${hdEndpointCards()}</div></aside><div class="hd-windows-screen"><div class="hd-window-bar"><span>${hdEsc(c.name)} · Remote session</span><span>— □ ×</span></div><div class="hd-window-body"><div class="hd-desktop-hero"><strong>Windows 11 Enterprise</strong><span>${hdEsc(c.os)}</span></div>${hdWinDesktopNotices(c.name)}<div class="hd-field-grid"><div><span>Signed-in user</span><strong>${hdEsc((hdFeatureMachine(c.name) || {}).localAccount || c.user)}</strong></div><div><span>IPv4</span><strong>${hdEsc(c.ip)}</strong></div><div><span>Domain trust</span><strong>${hdEsc(c.trust)}</strong></div><div><span>BitLocker</span><strong>${hdEsc(c.bitlocker)}</strong></div><div><span>OU</span><strong>${hdEsc(c.ou)}</strong></div><div><span>Health</span><strong>${hdEsc(c.health)}</strong></div>${c.uptimeDays ? `<div><span>Uptime</span><strong>${hdEsc(c.uptimeDays)} days</strong></div>` : c.uptimeDays === 0 ? '<div><span>Uptime</span><strong>Less than a day</strong></div>' : ''}</div><div class="hd-tool-grid"><button onclick="navigate('#/helpdesk/event-viewer')">📋 Event Viewer</button><button onclick="navigate('#/helpdesk/powershell')">&gt;_ PowerShell</button><button onclick="navigate('#/helpdesk/active-directory')">🗂 Directory</button><button onclick="navigate('#/helpdesk/remote-support')">🖥 Remote Support</button>${hdSettingsPrinterPaths(c.name).length || hdPrintQueues(hdFeatureMachine(c.name)) || (hdProveAllTools() && hdFeatureMachine(c.name)) ? `<button onclick="navigate('#/helpdesk/settings-printers')">⚙ Settings › Printers &amp; scanners</button>` : ''}${hdFeatureToolButtons(c.name)}${hdWinToolButtons(c.name)}</div>${hdWinRestartBar(c.name)}</div></div></div>`; };
+VIEWS['helpdesk/windows'] = () => { const c=hdComputerByName(hdState.selectedComputer)||hdComputerByName('NS-LT-0042'); return `${hdPageHeader('Windows Desktop', 'Inspect a managed Windows 11 endpoint before choosing a repair.')}<div class="hd-endpoint-layout"><aside class="card"><div class="card-header"><strong>Endpoints</strong></div><div class="hd-device-list">${hdEndpointCards()}</div></aside><div class="hd-windows-screen"><div class="hd-window-bar"><span>${hdEsc(c.name)} · Remote session</span><span>— □ ×</span></div><div class="hd-window-body"><div class="hd-desktop-hero"><strong>Windows 11 Enterprise</strong><span>${hdEsc(c.os)}</span></div>${hdWinDesktopNotices(c.name)}<div class="hd-field-grid"><div><span>Signed-in user</span><strong>${hdEsc((hdFeatureMachine(c.name) || {}).localAccount || c.user)}</strong></div><div><span>IPv4</span><strong>${hdEsc(c.ip)}</strong></div><div><span>Domain trust</span><strong>${hdEsc(c.trust)}</strong></div><div><span>BitLocker</span><strong>${hdEsc(c.bitlocker)}</strong></div><div><span>OU</span><strong>${hdEsc(c.ou)}</strong></div><div><span>Health</span><strong>${hdEsc(c.health)}</strong></div>${c.uptimeDays ? `<div><span>Uptime</span><strong>${hdEsc(c.uptimeDays)} days</strong></div>` : c.uptimeDays === 0 ? '<div><span>Uptime</span><strong>Less than a day</strong></div>' : ''}</div><div class="hd-tool-grid"><button onclick="navigate('#/helpdesk/event-viewer')">📋 Event Viewer</button><button onclick="navigate('#/helpdesk/powershell')">&gt;_ PowerShell</button><button onclick="navigate('#/helpdesk/active-directory')">🗂 Directory</button><button onclick="navigate('#/helpdesk/remote-support')">🖥 Remote Support</button>${hdSettingsPrinterPaths(c.name).length || hdPrintQueues(hdFeatureMachine(c.name)) || (hdProveAllTools() && hdFeatureMachine(c.name)) || (hdFeatureMachine(c.name) || {}).printerControls === true ? `<button onclick="navigate('#/helpdesk/settings-printers')">⚙ Settings › Printers &amp; scanners</button>` : ''}${hdFeatureToolButtons(c.name)}${hdWinToolButtons(c.name)}</div>${hdWinRestartBar(c.name)}</div></div></div>`; };
 
 /* ---------- Settings › Printers & scanners ----------
  * The approved way for a standard user to add a published printer: Add
@@ -5450,6 +5464,10 @@ function hdTicketMachineSpecs(ticket) {
 function hdMachineTicket(name) {
   if (HD_PROVE || !hdState || !Array.isArray(hdState.tickets)) return null;
   const naming = hdState.tickets.filter(ticket => hdOwn(hdTicketMachineSpecs(ticket), name));
+  // Module 6 A+: 6-A and 6-I are one person's laptop. With sharesComputer the
+  // open ticket gets the action, whichever ticket seeded the computer.
+  const open = naming.length > 1 && naming.some(ticket => hdConsole(ticket).sharesComputer) ? naming.find(ticket => ticket.id === hdState.selectedTicketId) : null;
+  if (open) return open;
   // Two tickets naming one computer: the one whose state was seeded owns it.
   const seededBy = (hdMachine(name) || {}).seededBy;
   return naming.find(ticket => ticket.id === seededBy) || naming[0] || null;
@@ -5530,11 +5548,20 @@ function hdMachineAction(computerName, id, label, extra) {
   // decides instead.
   const rules = ticket ? hdConsole(ticket).criticalActions : null;
   if (Array.isArray(rules)) rules.filter(rule => rule && rule.action === id).forEach(rule => hdConsoleCritical(ticket, `machine:${id}`, rule.text || label));
+  // Module 6 A+: a Practice ticket's stops:[{ action, with?:{ key:value },
+  // when?:rule, text }] say at once why that move is the wrong one. The move
+  // stays recorded and the student carries on.
+  const stops = ticket && !HD_PROVE ? hdConsole(ticket).stops : null;
+  const stop = Array.isArray(stops) ? stops.find(item => item && item.action === id
+    && Object.entries(item.with || {}).every(([key, value]) => (extra || {})[key] === value)
+    && (!item.when || hdConsoleRule(ticket, item.when))) : null;
+  if (stop) { hdHistory(ticket, stop.text); if (typeof toast === 'function') toast(stop.text); }
   hdPracticeEvent('action_taken', { ticket:ticket ? ticket.id : '', action:id, computer:computerName, label, ...(extra || {}) });
   // A capstone shift also keeps the action's own short values (which add-in,
   // which switch), so each change names its target.
   const own = hdCapstone() ? Object.fromEntries(Object.entries(extra || {}).filter(([key, value]) => ['string', 'number', 'boolean'].includes(typeof value) && !['type', 'at', 'label', 'computer', 'value', 'ticket'].includes(key)).map(([key, value]) => [key, typeof value === 'string' ? value.slice(0, 80) : value])) : {};
   hdProveEvent('action_taken', { ...own, label, computer:computerName, value:id });
+  return stop ? stop.text : ''; // so a screen's own message doesn't cover the stop
 }
 function hdMachinePort(machine, name) { return (Array.isArray(machine.ports) ? machine.ports : []).find(port => port && port.name === name) || null; }
 function hdOpenPorts(machine, address) {
@@ -8128,7 +8155,8 @@ function hdWinSeen(machine, key) {
   // Module 5 (sim): when the key was last seen, as the owning ticket's action
   // count then, so "Check my work" can ask for a screen read again after a
   // fix (rule seen with after; hdConsoleRule).
-  const ticket = machine.seededBy && !HD_PROVE ? hdTicketById(machine.seededBy) : null;
+  // The same ticket that gets the computer's actions (6-A and 6-I share one).
+  const ticket = machine.seededBy && !HD_PROVE ? hdMachineTicket(Object.keys(hdState.machines || {}).find(name => hdState.machines[name] === machine)) : null;
   if (ticket) {
     const state = hdConsoleState(ticket);
     const count = (Number(state.actionsDropped) || 0) + state.actions.length;
@@ -10091,9 +10119,10 @@ function hdWinResetPc(computerName) {
   if (hdProveLocked()) return;
   const machine = hdFeatureMachine(computerName); if (!machine || machine.resetPc !== true) return;
   if (typeof confirm === 'function' && !confirm('Reset this PC? This reinstalls Windows.')) return;
-  hdMachineChange(computerName, () => { hdMachineAction(computerName, 'pc-reset-chosen', 'chose Reset this PC (Settings › System › Recovery)'); });
+  let stopped = '';
+  hdMachineChange(computerName, () => { stopped = hdMachineAction(computerName, 'pc-reset-chosen', 'chose Reset this PC (Settings › System › Recovery)'); });
   // Practice only: a Prove It shows nothing.
-  if (!HD_PROVE && typeof toast === 'function') toast('Reset this PC recorded as your choice. This training shell never wipes a computer.');
+  if (!HD_PROVE && !stopped && typeof toast === 'function') toast('Reset this PC recorded as your choice. This training shell never wipes a computer.');
 }
 function hdWinRecoveryGo(computerName, to) {
   hdMachineChange(computerName, machine => {
@@ -12621,6 +12650,18 @@ function hdNetSetAutomatic(machine, computerName, adapter, via) {
   hdMachineAction(computerName, 'ip-settings', `changed IP assignment on ${adapter.name} from ${before.mode} to Automatic (DHCP) (${via})`, { adapter:adapter.name, from:before.mode, to:'Automatic (DHCP)', before, after:{ address:hdNetIp(adapter).address || '' } });
   return true;
 }
+// The redraw drops keyboard focus: into the open panel, else back to the list
+// button it was on (added 2026-12-29).
+function hdNetFocus(change) {
+  const buttons = () => [...document.querySelectorAll('[data-hd-netset] button')];
+  const at = buttons().indexOf(document.activeElement);
+  change();
+  if (typeof requestAnimationFrame !== 'function' || !document.querySelector) return;
+  requestAnimationFrame(() => {
+    const el = document.querySelector('[data-hd-net-panel] :is(input, select, button)') || buttons()[Math.max(at, 0)];
+    if (el && typeof el.focus === 'function') el.focus();
+  });
+}
 function hdNetPanel(computerName, panel, adapterName, ssid) {
   const machine = hdNetMachine(computerName); if (!machine) return;
   hdState.machineView = { computer:computerName, panel, adapter:adapterName || '', ...(ssid ? { ssid } : {}) };
@@ -12633,13 +12674,13 @@ function hdNetPanel(computerName, panel, adapterName, ssid) {
   if (panel === 'known' && adapter) { hdWinSeen(machine, 'known-networks'); hdProveOpened(`known-networks:${computerName}`, `Settings › Wi-Fi › Manage known networks · ${computerName}`); }
   // Edit IP settings opened: Module 9's Lab 9.8 step 8 and its Prove It (a chat message waits for it) read this.
   if (panel === 'edit' && adapter) hdWinSeen(machine, `net-edit:${adapter.name}`);
-  hdSave(); render();
+  hdNetFocus(() => { hdSave(); render(); });
 }
 function hdNetSaveIp(event, computerName, adapterName) {
   if (event && event.preventDefault) event.preventDefault();
   const field = id => { const el = document.getElementById(id); return el ? String(el.value || '').trim() : ''; };
   const mode = field('hd-net-mode');
-  hdMachineChange(computerName, machine => {
+  hdNetFocus(() => hdMachineChange(computerName, machine => {
     const adapter = hdNetAdapters(hdNetState(machine) || { adapters:[] }).find(item => item.name === adapterName);
     if (!adapter || adapter.kind === 'VPN') return false;
     const ip = hdNetIp(adapter);
@@ -12656,7 +12697,7 @@ function hdNetSaveIp(event, computerName, adapterName) {
     const after = { mode:hdNetIpText(adapter.ip), address:values.address, mask:values.mask, gateway:values.gateway, dnsServers };
     hdMachineAction(computerName, 'ip-settings', `changed IP assignment on ${adapter.name} from ${before.mode} to ${after.mode}`, { adapter:adapter.name, from:before.mode, to:after.mode, before, after });
     return undefined;
-  });
+  }));
 }
 function hdNetForget(computerName, adapterName, ssid) {
   hdMachineChange(computerName, machine => {
@@ -12834,7 +12875,7 @@ function hdNetPageControls(adapter, ssid, n, locked) {
 function hdNetRange(adapter) { const wifi = adapter.wifi; return wifi && Array.isArray(wifi.networks) ? wifi.networks.filter(item => item && item.ssid) : []; }
 // security is given only for a network added by name; it must match.
 function hdNetJoin(computerName, adapterName, ssid, security) {
-  hdMachineChange(computerName, machine => {
+  hdNetFocus(() => hdMachineChange(computerName, machine => {
     const adapter = hdNetAdapterNamed(machine, adapterName);
     if (!adapter || adapter.kind !== 'Wi-Fi' || adapter.enabled === false || !Array.isArray((adapter.wifi || {}).networks)) return false;
     const found = hdNetRange(adapter).find(item => item.ssid === ssid && (!security || item.security === security));
@@ -12851,7 +12892,7 @@ function hdNetJoin(computerName, adapterName, ssid, security) {
     hdWinSyncResume(machine, wasMetered);
     hdMachineAction(computerName, 'wifi-connect', `connected to the Wi-Fi network ${ssid}`, { adapter:adapterName, ssid, security:found.security || '', hidden:found.hidden === true });
     return true;
-  });
+  }));
 }
 function hdNetAddHidden(event, computerName, adapterName) {
   if (event && event.preventDefault) event.preventDefault();
@@ -12863,7 +12904,7 @@ function hdNetSaveDns(event, computerName, adapterName) {
   if (event && event.preventDefault) event.preventDefault();
   const mode = hdFormValue('hd-net-dns-mode');
   const values = { dns1:String(hdFormValue('hd-net-dns1') || '').trim(), dns2:String(hdFormValue('hd-net-dns2') || '').trim() };
-  hdMachineChange(computerName, machine => {
+  hdNetFocus(() => hdMachineChange(computerName, machine => {
     const adapter = hdNetAdapterNamed(machine, adapterName);
     if (!adapter || !hdNetFlag(hdNetState(machine), 'dnsAssignment') || hdNetIp(adapter).dhcp === false) return false;
     const ip = hdNetIp(adapter); const from = ip.dnsManual === true ? 'Manual' : 'Automatic (DHCP)';
@@ -12884,7 +12925,7 @@ function hdNetSaveDns(event, computerName, adapterName) {
     // The servers are in the text, so an instructor reads what was typed.
     hdMachineAction(computerName, 'dns-settings', `changed DNS server assignment on ${adapter.name} from ${from} to ${to}${to === 'Manual' ? ` (${ip.dnsServers.join(', ')})` : ''}`, { adapter:adapter.name, from, to, dnsServers:ip.dnsServers.slice() });
     return true;
-  });
+  }));
 }
 
 // The extra buttons and panels of Settings › Network & internet.
@@ -12912,7 +12953,7 @@ function hdNetMorePanel(computer, net, adapter, view, n, locked) {
   }
   if (view.panel === 'available' && adapter.kind === 'Wi-Fi' && Array.isArray((adapter.wifi || {}).networks)) {
     const rows = hdNetRange(adapter).filter(item => item.hidden !== true).map(item => `<li data-hd-net-range="${hdEsc(item.ssid)}"><strong>${hdEsc(item.ssid)}</strong> <span class="muted">${hdEsc(item.security || 'Open')}</span> ${hdNetWifiUp(adapter) && adapter.wifi.ssid === item.ssid ? hdBadge('Connected', 'ok') : `<button type="button" class="btn btn-secondary btn-sm" ${locked} aria-label="Connect to ${hdEsc(item.ssid)}" onclick="hdNetJoin(${n},${a},'${hdJsArg(item.ssid)}')">Connect</button>`}</li>`).join('');
-    return card('available', 'Wi-Fi › Available networks', `<ul class="hd-list">${rows || '<li class="muted">No networks found.</li>'}</ul><form onsubmit="hdNetAddHidden(event,${n},${a})" style="display:grid;gap:6px;max-width:360px"><p><strong>Add a Hidden Network</strong></p><label>Network name <input id="hd-wifi-name" class="ipt" autocomplete="off" spellcheck="false" maxlength="32"></label><label>Security type <select id="hd-wifi-security" class="ipt"><option>Open</option><option>WPA2-Personal</option><option>WPA3-Personal</option></select></label><p class="muted">The user types the passphrase on their own screen.</p>${error}<button type="submit" class="btn btn-primary btn-sm" ${locked}>Connect</button></form>`);
+    return card('available', 'Wi-Fi › Available networks', `<ul class="hd-list">${rows || '<li class="muted">No networks found.</li>'}</ul><form onsubmit="hdNetAddHidden(event,${n},${a})" style="display:grid;gap:6px;max-width:360px"><p><strong>Add a Hidden Network</strong></p><label>Network name <input id="hd-wifi-name" class="ipt" autocomplete="off" spellcheck="false" maxlength="32"></label><label>Security type <select id="hd-wifi-security" class="ipt"><option>Open</option><option>WPA2-Personal</option><option>WPA3-Personal</option></select></label><p class="muted">The user types the passphrase on their own screen.</p>${error}<button type="submit" class="btn btn-primary btn-sm" style="justify-self:start" ${locked}>Connect</button></form>`);
   }
   return '';
 }
@@ -12995,7 +13036,9 @@ function hdExplorerFind(machine, path) {
   const name = Object.keys(paths).find(item => hdWinPathKey(item) === key);
   return name ? { key, path:name.replace(/\\+$/, ''), entry:paths[name] || {} } : { error:`Windows cannot find ${String(path).trim()}. Check the spelling and try again.` };
 }
-function hdExplorerView(computerName, patch) { hdState.machineView = { computer:computerName, ...patch }; hdSave(); render(); }
+// The redraw drops keyboard focus: to the open map form, else the address bar.
+function hdExplorerFocus() { hdFocusSoon(['#hd-map-letter', '#hd-explorer-path']); }
+function hdExplorerView(computerName, patch) { hdState.machineView = { computer:computerName, ...patch }; hdSave(); render(); hdExplorerFocus(); }
 function hdExplorerOpen(computerName, path) {
   const machine = hdFeatureMachine(computerName); if (!hdWinObject(machine, 'explorer')) return;
   if (!String(path || '').trim()) { hdExplorerView(computerName, {}); return; }
@@ -13022,6 +13065,7 @@ function hdExplorerMap(event, computerName) {
     hdMachineAction(computerName, 'drive-mapped', `mapped ${letter}: to ${found.path}`, { letter, path:found.path, reconnect });
     return true;
   });
+  hdExplorerFocus();
 }
 function hdExplorerDisconnect(computerName, letter) {
   hdMachineChange(computerName, machine => {
@@ -13032,6 +13076,7 @@ function hdExplorerDisconnect(computerName, letter) {
     hdMachineAction(computerName, 'drive-removed', `disconnected drive ${letter}:`, { letter });
     return true;
   });
+  hdExplorerFocus();
 }
 function hdExplorerConnect(computerName, path, printer) {
   hdMachineChange(computerName, machine => {
@@ -13044,6 +13089,7 @@ function hdExplorerConnect(computerName, path, printer) {
     hdMachineAction(computerName, 'printer-connected', `connected the printer ${full}`, { printer, path:full });
     return true;
   });
+  hdExplorerFocus();
 }
 VIEWS['helpdesk/network-explorer'] = () => {
   const view = hdSetting('network-explorer'); if (!view) return hdMachineMissing('File Explorer');
@@ -13130,7 +13176,7 @@ function hdProxySave(computerName) {
 function hdProxyForm({ computer, data, n, locked }) {
   const on = data.on === true;
   const input = (id, label, value, extra) => `<label>${label} <input id="${id}" class="ipt" autocomplete="off" spellcheck="false" maxlength="200" ${extra || ''} value="${hdEsc(value || '')}" ${locked}></label>`;
-  const body = `<p>Use a proxy server: <strong data-hd-proxy="${on ? 'on' : 'off'}">${on ? 'On' : 'Off'}</strong></p><form onsubmit="event.preventDefault();hdProxySave(${n})" style="display:grid;gap:8px;max-width:420px">${hdSettingTick('hd-proxy-on', 'Use a proxy server', on, locked)}${input('hd-proxy-server', 'Proxy IP address', data.server)}${input('hd-proxy-port', 'Port', data.port, 'inputmode="numeric"')}${input('hd-proxy-bypass', 'Don’t use the proxy for addresses that start with (separate with ;)', data.bypass)}<button type="submit" class="btn btn-primary btn-sm" ${locked}>Save</button></form>`;
+  const body = `<p>Use a proxy server: <strong data-hd-proxy="${on ? 'on' : 'off'}">${on ? 'On' : 'Off'}</strong></p><form onsubmit="event.preventDefault();hdProxySave(${n})" style="display:grid;gap:8px;max-width:420px">${hdSettingTick('hd-proxy-on', 'Use a proxy server', on, locked)}${input('hd-proxy-server', 'Proxy IP address', data.server)}${input('hd-proxy-port', 'Port', data.port, 'inputmode="numeric"')}${input('hd-proxy-bypass', 'Don’t use the proxy for addresses that start with (separate with ;)', data.bypass)}<button type="submit" class="btn btn-primary btn-sm" style="justify-self:start" ${locked}>Save</button></form>`;
   return hdSettingPage('Proxy', computer, `<div data-hd-proxy-screen>${hdSettingCard('<strong>Network &amp; internet › Proxy · Manual proxy setup</strong>', body)}</div>`);
 }
 // Why a page won't load, or ''. A page needs the proxy its Wi-Fi needs
