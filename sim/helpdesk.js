@@ -790,17 +790,17 @@ let hdState = hdLoadState();
 if (hdHasArrivals() && hdCheckArrivals(true)) hdSave();
 // Tickets due to join since the shift was saved, and the Assets menu entry.
 if (hdAddDueTickets()) hdSave();
-hdSyncAssetsNav(); hdSyncBenchNav(); hdSyncRouterNav();
+hdSyncAssetsNav(); hdSyncBenchNav(); hdSyncRouterNav(); hdSyncConnNav();
 // Closed earlier but not confirmed (the course page was closed, or the save
 // failed): try once more when the practice set opens.
 if (HD_PRACTICE_SET) setTimeout(() => { if (!hdState.practiceSaved && hdPracticeClosed()) hdPracticeReport(); }, 0);
-function hdSave() { if (HD_PROVE && HD_PROVE.blocked) return; hdDropStaleTicketSet(); hdSyncAssetsNav(); hdSyncBenchNav(); hdSyncRouterNav(); localStorage.setItem(hdStateKey(), JSON.stringify(hdState)); }
+function hdSave() { if (HD_PROVE && HD_PROVE.blocked) return; hdDropStaleTicketSet(); hdSyncAssetsNav(); hdSyncBenchNav(); hdSyncRouterNav(); hdSyncConnNav(); localStorage.setItem(hdStateKey(), JSON.stringify(hdState)); }
 // Another coach's reset (hd1Reset, hdResetTicketScope) swaps a coached set's
 // tickets for its own. The set's clock, work order and queue view then belong
 // to no ticket, so they leave the save with the set.
 function hdDropStaleTicketSet() {
   if (HD_PROVE || HD_PRACTICE_SET || !hdState || !hdState.ticketSet || hdActiveSet()) return;
-  ['ticketSet', 'clockNow', 'clockAdvances', 'daysMoved', 'workOrder', 'queueView', 'assetBook', 'bench', 'trainRouter', 'labParts'].forEach(key => { delete hdState[key]; });
+  ['ticketSet', 'clockNow', 'clockAdvances', 'daysMoved', 'workOrder', 'queueView', 'assetBook', 'bench', 'trainRouter', 'labParts', 'practiceConn'].forEach(key => { delete hdState[key]; });
 }
 
 // The fixture lists a page shows: Practice sees the shared fixtures only; a
@@ -4697,9 +4697,11 @@ function hdEvidenceMark(ticket, id) {
 }
 // after: '<action id>': the card appears once that action is taken. after: a
 // rule object (e.g. { warmHandoff }) shows it once that rule holds.
+// afterAsk: '<question id>': it appears once the caller has been asked that.
 function hdEvidenceShown(ticket, card) {
-  if (!card.after) return true;
-  return typeof card.after === 'object' ? hdConsoleRule(ticket, card.after) : hdConsoleState(ticket).actions.some(entry => entry.id === card.after);
+  const state = hdConsoleState(ticket);
+  const afterMet = !card.after || (typeof card.after === 'object' ? hdConsoleRule(ticket, card.after) : state.actions.some(entry => entry.id === card.after));
+  return afterMet && (!card.afterAsk || state.chat.some(entry => entry.id === card.afterAsk && !entry.refused));
 }
 
 // The handoff note: the labels the latest note still needs once the ticket
@@ -4976,7 +4978,10 @@ function hdEvidenceCards(ticket) {
     // rowsAfter: { action, rows }: what the card reads once that action is taken.
     const swapped = card.rowsAfter && state.actions.some(entry => entry.id === card.rowsAfter.action);
     const shape = swapped ? { ...hdEvidenceShape(card), rows:card.rowsAfter.rows } : hdEvidenceShape(card);
-    const rows = open ? `<dl class="hd-dl">${shape.rows.map(row => `<dt>${hdEsc(row.label)}</dt><dd>${hdEsc(row.value)}</dd>`).join('')}</dl>` : '';
+    // picture: { svg, alt }, a drawing with its text description. As an <img>
+    // the drawing can't run anything.
+    const picture = open && card.picture ? `<img data-hd-evidence-picture src="data:image/svg+xml,${encodeURIComponent(card.picture.svg)}" alt="${hdEsc(card.picture.alt)}" style="display:block;max-width:100%;height:auto">` : '';
+    const rows = open ? `${picture}<dl class="hd-dl">${shape.rows.map(row => `<dt>${hdEsc(row.label)}</dt><dd>${hdEsc(row.value)}</dd>`).join('')}</dl>` : '';
     return `<div class="card hd-evidence-card" data-hd-evidence="${hdEsc(card.id)}"><div class="card-header" ${HD_CONSOLE_HEADER}><strong>${hdEsc(shape.title)}</strong><span class="muted">${shape.from ? `From ${hdEsc(shape.from)} · ` : ''}Read-only</span><button type="button" class="btn btn-ghost btn-sm" aria-expanded="${open}" onclick="hdEvidenceOpen('${ticket.id}','${hdEsc(card.id)}')">${open ? 'Close' : 'Open'}</button></div>${open ? `<div class="card-body">${rows}</div>` : ''}</div>`;
   }).join('');
 }
@@ -6497,7 +6502,8 @@ VIEWS['helpdesk/settings-network'] = () => {
  *     shown and Sync Now use machine.clock (lastSync, offsetMinutes). Sync Now
  *     and w32tm on this PC fail while the services list has W32Time not
  *     Running. Actions time-auto-set, clock-resync, keyboard-added,
- *     keyboard-removed.
+ *     keyboard-removed. managed: true: Set time automatically reads On, grayed,
+ *     with a line that the organization manages it.
  *   accessibility: { textSize }   100 to 225. Action text-size-set.
  *   sound: + controlPanel:true (with Module 10's outputs, output, inputs,
  *     input) shows Control Panel › Sound. Actions sound-output, sound-input.
@@ -6641,7 +6647,7 @@ function hdTimeServiceDown(machine) {
 }
 function hdTimeAutoSet(computerName, on) {
   hdSettingChange(computerName, 'timeLanguage', time => {
-    if ((time.setAutomatically === true) === (on === true)) return false;
+    if (time.managed === true || (time.setAutomatically === true) === (on === true)) return false;
     time.setAutomatically = on === true;
     hdMachineAction(computerName, 'time-auto-set', `turned Set time automatically ${on ? 'on' : 'off'} (Settings › Time & language)`, { on:on === true });
   });
@@ -6676,8 +6682,9 @@ VIEWS['helpdesk/time-language'] = () => {
     const now = hdRemoteNow(hdRemoteTicket(name));
     const shortTime = last ? hdRemoteShortTime(last) : '';
     const when = !last ? 'Never' : last.toISOString().slice(0, 10) === now.toISOString().slice(0, 10) ? `today at ${shortTime.slice(shortTime.indexOf(' ') + 1)}` : shortTime;
-    const on = data.setAutomatically === true;
-    body = `<p data-hd-time-now><strong>${hdEsc(hdRemoteShortTime(hdRemotePcNow(name, machine)))}</strong></p><label style="display:flex;gap:8px;align-items:center;min-height:32px"><input type="checkbox" role="switch" data-hd-time-auto ${on ? 'checked' : ''} ${locked} onchange="hdTimeAutoSet(${n},this.checked)"> Set time automatically <span class="muted">${on ? 'On' : 'Off'}</span></label><dl class="hd-dl"><dt>Time zone</dt><dd>${hdEsc(data.timeZone || '(UTC-05:00) Eastern Time (US & Canada)')}</dd></dl><p data-hd-last-sync>Last successful time synchronization: ${hdEsc(when)}</p>${data.syncFailed ? '<div class="callout warning" role="alert" data-hd-sync-failed>Time synchronization failed</div>' : ''}<button type="button" class="btn btn-primary btn-sm" data-hd-sync-now ${locked} onclick="hdTimeSync(${n})">Sync Now</button>`;
+    // managed: true: the organization owns the setting, so it reads On and is grayed.
+    const managed = data.managed === true; const on = managed || data.setAutomatically === true;
+    body = `<p data-hd-time-now><strong>${hdEsc(hdRemoteShortTime(hdRemotePcNow(name, machine)))}</strong></p><label style="display:flex;gap:8px;align-items:center;min-height:32px"><input type="checkbox" role="switch" data-hd-time-auto ${on ? 'checked' : ''} ${managed ? 'disabled' : locked} onchange="hdTimeAutoSet(${n},this.checked)"> Set time automatically <span class="muted">${on ? 'On' : 'Off'}</span></label>${managed ? '<p class="muted" data-hd-time-managed>Your organization manages this setting.</p>' : ''}<dl class="hd-dl"><dt>Time zone</dt><dd>${hdEsc(data.timeZone || '(UTC-05:00) Eastern Time (US & Canada)')}</dd></dl><p data-hd-last-sync>Last successful time synchronization: ${hdEsc(when)}</p>${data.syncFailed ? '<div class="callout warning" role="alert" data-hd-sync-failed>Time synchronization failed</div>' : ''}<button type="button" class="btn btn-primary btn-sm" data-hd-sync-now ${locked} onclick="hdTimeSync(${n})">Sync Now</button>`;
   } else {
     const list = hdKeyboards(data);
     const rows = list.map(keyboard => `<li data-hd-keyboard="${hdEsc(keyboard)}">${hdEsc(keyboard)}${list.length > 1 ? ` <button type="button" class="btn btn-ghost btn-sm" aria-label="Remove ${hdEsc(keyboard)}" ${locked} onclick="hdKeyboardRemove(${n},'${hdJsArg(keyboard)}')">Remove</button>` : ''}</li>`).join('');
@@ -16977,7 +16984,359 @@ function hdRemoteView() {
 
 // The screen every older shift sees (no PC in the shift has remote state).
 function hdRemotePlaceholder() {const c=hdComputerByName(hdState.selectedComputer)||hdComputers()[0];return `${hdPageHeader('Remote Support', 'Obtain consent, explain actions, protect privacy, and leave the endpoint in a verified state.')}<div class="two-col"><div class="card"><div class="card-header"><strong>Session target</strong>${hdBadge(c.health,c.health==='Healthy'?'ok':'warn')}</div><div class="card-body"><select class="select" aria-label="Computer for the remote session" onchange="hdSelectComputer(this.value,'#/helpdesk/remote-support')">${hdComputers().map(x=>`<option ${x.name===c.name?'selected':''}>${x.name}</option>`).join('')}</select><dl class="hd-dl"><dt>User</dt><dd>${c.user}</dd><dt>Last seen</dt><dd>${c.lastSeen}</dd><dt>Address</dt><dd>${c.ip}</dd><dt>Domain trust</dt><dd>${c.trust}</dd></dl><button class="btn btn-primary" onclick="toast('Consent request sent to ${hdEsc(c.user)}.')">Request Session Consent</button></div></div><div class="card"><div class="card-header"><strong>Remote-support checklist</strong></div><div class="card-body">${hdList(['Verify the requester and ticket','Explain what you need to inspect','Ask before viewing personal or sensitive content','Narrate material actions','Stop if security indicators appear','Verify the fix with the user','End the session and document it'],true)}</div></div></div>`;}
-VIEWS['helpdesk/remote-support'] = () => (hdRemoteOn() ? hdRemoteView() : hdRemotePlaceholder());
+VIEWS['helpdesk/remote-support'] = () => (hdRemoteOn() ? hdRemoteView() : hdRemotePlaceholder()) + hdRemoteAlertsCard();
+
+/* ---------- Remote Support › Alerts (Module 10) ----------
+ * What the agents sent, read only: console.remoteAlerts
+ * [{ time, computer, text }]. Only on a ticket that has rows. Opening it is
+ * recorded as evidence 'remote-alerts', so a feedback rule can read it. */
+function hdRemoteAlerts(ticket) { const rows = ticket && hdConsole(ticket).remoteAlerts; return Array.isArray(rows) ? rows : []; }
+function hdRemoteAlertsCard() {
+  const ticket = hdRemoteWorkTicket(); const rows = hdRemoteAlerts(ticket); if (!rows.length) return '';
+  const open = hdConsoleState(ticket).alertsOpen === true;
+  const body = open ? `<div class="card-body"><div class="table-wrap"><table><thead><tr><th>Time</th><th>PC</th><th>Alert</th></tr></thead><tbody>${rows.map(row => `<tr><td>${hdEsc(row.time)}</td><td>${hdEsc(row.computer)}</td><td>${hdEsc(row.text)}</td></tr>`).join('')}</tbody></table></div></div>` : '';
+  return `<div class="card" data-hd-remote-alerts><div class="card-header" ${HD_CONSOLE_HEADER}><strong>Remote Support › Alerts</strong><span class="muted">Today · Read-only</span><button type="button" class="btn btn-ghost btn-sm" data-hd-remote-alerts-open aria-expanded="${open}" onclick="hdRemoteAlertsToggle()">${open ? 'Close' : 'Open'}</button></div>${body}</div>`;
+}
+function hdRemoteAlertsToggle() {
+  const ticket = hdRemoteWorkTicket(); if (!hdRemoteAlerts(ticket).length) return;
+  const state = hdConsoleState(ticket); state.alertsOpen = state.alertsOpen !== true;
+  if (state.alertsOpen) { hdEvidenceMark(ticket, 'remote-alerts'); hdPracticeEvent('evidence_opened', { ticket:ticket.id, id:'remote-alerts' }); }
+  hdRerender(); hdFocusSoon('[data-hd-remote-alerts-open]');
+}
+
+/* ---------- Practice Connections (Module 10, Guided Lab Part C) ----------
+ * Practice computers with no ticket: RDP, SSH, VNC, SPICE and WinRM, once
+ * each. Data: HD_PRACTICE_CONN (ui/helpdesk-data.js). On only with parts=2 and
+ * its set. Checked, never scored, never sent: saved as hdState.practiceConn
+ * { done, got, risks, stops, match }. The typed lines work only here, not in a
+ * ticket's shell, and aren't logged, so no coach step can read them. */
+function hdConnOn() { return typeof HD_PRACTICE_CONN !== 'undefined' && HD_PARTS.on && !!hdState && hdState.ticketSet === HD_PRACTICE_CONN.set; }
+// The menu entry shows once Part B's ticket is handed on with a note, so a
+// student who leaves can get back. Runs while this file is still loading: use
+// nothing declared further down.
+function hdSyncConnNav() {
+  const at = NAV.helpdesk.findIndex(item => item.route === '#/helpdesk/practice-connections');
+  let on = hdConnOn() && !!hdState.practiceConn;
+  if (hdConnOn() && !on) {
+    const ticket = hdTicketById(HD_PRACTICE_CONN.ticket);
+    on = !!ticket && (ticket.assignmentGroup || HD_SERVICE_DESK) !== HD_SERVICE_DESK && (ticket.notes || []).some(note => note.author === 'Riley Morgan');
+  }
+  if (on === (at >= 0)) return;
+  if (on) NAV.helpdesk.push({ route:'#/helpdesk/practice-connections', label:'Practice Connections', icon:'🔌' });
+  else NAV.helpdesk.splice(at, 1);
+}
+function hdConnState() {
+  const state = hdState.practiceConn = hdState.practiceConn || {};
+  ['done', 'got', 'stops'].forEach(key => { state[key] = Array.isArray(state[key]) ? state[key] : []; });
+  state.risks = state.risks || {}; state.match = state.match || {};
+  return state;
+}
+function hdConnStepDone(id) { return hdConnOn() && ((hdState.practiceConn || {}).done || []).includes(id); }
+function hdConnCurrent() { const done = hdConnState().done; return HD_PRACTICE_CONN.steps.find(step => !done.includes(step.id)) || null; }
+// What is on the practice screen (open tool, sessions, typed lines) is memory
+// only: a reload comes back to a disconnected TRAIN-ADMIN01 with every
+// finished step kept.
+let hdConnScreen = null;
+function hdConnUi() {
+  if (!hdConnScreen || hdConnScreen.owner !== hdState) hdConnScreen = { owner:hdState, tool:'cmd', where:'', lines:[], card:false, compared:false, rdp:'', rdpMenu:false, rdpLines:[], vnc:'', tunnel:false, pointer:0, vm:'', vmPicked:false, tls:false, checked:false, message:'', warn:false };
+  return hdConnScreen;
+}
+// A step done early passes when it comes up.
+function hdConnSettle() {
+  const state = hdConnState(); const ui = hdConnUi();
+  for (let step = hdConnCurrent(); step; step = hdConnCurrent()) {
+    const question = HD_PRACTICE_CONN.questions[step.id];
+    if (!step.needs.every(fact => state.got.includes(fact)) || (question && state.risks[step.id] !== question.tool)) break;
+    state.done.push(step.id);
+    // Not on the matching step's screen: it would give away one of its pairs.
+    if (!ui.warn) ui.message = question && (hdConnCurrent() || {}).id !== 'C11' ? `${step.id} done. Main risk: ${HD_PRACTICE_CONN.risks[question.tool].text}.` : `${step.id} done.`;
+  }
+  if (!hdConnCurrent()) hdFinishPart(HD_PRACTICE_CONN.letter);
+}
+function hdConnGot(fact) { const got = hdConnState().got; if (!got.includes(fact)) got.push(fact); }
+function hdConnSay(message, warn) { Object.assign(hdConnUi(), { message, warn:!!warn }); }
+// A coach stop: the line, kept for the finish card. Never scored.
+function hdConnStop(id, line) {
+  const state = hdConnState();
+  if (!state.stops.includes(id)) state.stops.push(id);
+  hdConnSay(line || HD_PRACTICE_CONN.stops[id], true);
+}
+// The step whose risk question is showing, or ''.
+function hdConnAsking() {
+  const step = hdConnCurrent();
+  return step && HD_PRACTICE_CONN.questions[step.id] && step.needs.every(fact => hdConnState().got.includes(fact)) ? step.id : '';
+}
+// Every button: run its change from a quiet message, then save and redraw. A
+// question that has just appeared takes the focus, so it isn't missed. The
+// practice command windows keep their newest line in view.
+function hdConnDo(change, focus) {
+  if (!hdConnOn()) return;
+  hdConnSay('');
+  const asked = hdConnAsking();
+  change(hdConnUi(), hdConnState());
+  hdConnSettle(); hdSave(); render();
+  const asking = hdConnAsking();
+  if (typeof requestAnimationFrame === 'function' && document.querySelectorAll) requestAnimationFrame(() => document.querySelectorAll('[data-hd-pc] .hd-terminal-output').forEach(box => { box.scrollTop = box.scrollHeight; }));
+  hdFocusSoon(asking && asking !== asked ? '[data-hd-pc-question] button' : focus);
+}
+function hdConnValue(id) { const el = document.getElementById(id); return el ? String(el.value || '').trim() : ''; }
+function hdConnToolOpen(tool) {
+  hdConnDo(ui => {
+    if (ui.where === 'ps' && tool !== 'cmd') { hdConnStop('session'); return; }
+    ui.tool = tool;
+  }, `[data-hd-pc-tool="${tool}"]`);
+}
+function hdConnCard() {
+  hdConnDo(ui => {
+    ui.card = !ui.card;
+    if (!ui.card) return;
+    hdConnGot('card');
+    if (ui.where === 'ssh-confirm') ui.compared = true;
+  }, '[data-hd-pc-card-open]');
+}
+function hdConnPrompt(where) {
+  return where === 'ps' ? '[TRAIN-SRV01]: PS C:\\Users\\trainee\\Documents> ' : where === 'ssh' ? 'trainee@train-lnx01:~$ ' : where === 'ssh-confirm' ? '' : 'PS C:\\Users\\trainee> ';
+}
+function hdConnOnCard(name) { return HD_PRACTICE_CONN.computers.some(row => row[0] === String(name).toUpperCase()); }
+// One typed line on the computer `where` names: '' the practice PC, 'rdp' the
+// server's own window, 'ssh-confirm', 'ssh' and 'ps'.
+function hdConnLine(text, where) {
+  const ui = hdConnUi(); const words = text.split(/\s+/); const name = words[0].toLowerCase();
+  const target = (words[1] || '').toLowerCase() === '-computername' ? words[2] || '' : words[1] || '';
+  const server = /^train-srv01$/i.test(target);
+  if (where === 'ssh-confirm') {
+    if (name === 'no') { ui.where = ''; return 'Host key verification failed.'; }
+    if (name !== 'yes') return 'Please type yes or no.';
+    if (!ui.card && !ui.compared) { hdConnStop('yes'); return ''; }
+    ui.where = 'ssh';
+    return 'Warning: Permanently added \'train-lnx01\' to the list of known hosts.\ntrainee@train-lnx01\'s password: ******** (filled in for you)\nWelcome to TRAIN-LNX01.';
+  }
+  if (name === 'hostname') {
+    hdConnGot({ '':'host', rdp:'rdp-host', ssh:'ssh-host', ps:'ps-host' }[where]);
+    return where === 'ssh' ? 'TRAIN-LNX01' : where ? 'TRAIN-SRV01' : 'TRAIN-ADMIN01';
+  }
+  if (name === 'whoami') {
+    if (where === 'ssh') { hdConnGot('ssh-whoami'); return 'trainee'; }
+    return `${where ? 'train-srv01' : 'train-admin01'}\\trainee`;
+  }
+  if (name === 'dir') {
+    if (where === 'ssh') return '';
+    const copied = !where && hdConnState().got.includes('scp');
+    if (copied) hdConnGot('dir');
+    return `Documents\nDownloads${copied ? '\nkiosk.log' : ''}`;
+  }
+  if (name === 'exit') {
+    if (where === 'ssh') { ui.where = ''; return 'logout\nConnection to train-lnx01 closed.'; }
+    if (where === 'ps') { ui.where = ''; hdConnGot('ps-exit'); return ''; }
+    return '(This practice window stays open.)';
+  }
+  if (where === 'ssh') {
+    if (name === 'scp') { hdConnStop('scp'); return ''; }
+    return '(This practice kiosk answers only hostname, whoami and exit.)';
+  }
+  if (name === 'exit-pssession') {
+    if (where === 'ps') { ui.where = ''; hdConnGot('ps-exit'); }
+    return '';
+  }
+  if (where === '') {
+    if (name === 'mstsc') { ui.tool = 'rdp'; return ''; }
+    if (name === 'ssh') {
+      const [account, host] = (words[1] || '').split('@');
+      if (!host) return 'Use the practice account: ssh account@computer';
+      if (hdConnOnCard(host) && !/^train-lnx01$/i.test(host)) return `ssh: connect to host ${host} port 22: Connection refused`;
+      if (!/^train-lnx01$/i.test(host)) return `ssh: Could not resolve hostname ${host}: No such host is known.`;
+      if (account.toLowerCase() !== 'trainee') return `${account}@${host}: Permission denied.`;
+      Object.assign(ui, { where:'ssh-confirm', card:false, compared:false });
+      return `The authenticity of host 'train-lnx01' can’t be established.\nED25519 key fingerprint is ${HD_PRACTICE_CONN.fingerprint}.\nAre you sure you want to continue connecting (yes/no)?`;
+    }
+    if (name === 'scp') {
+      if (!/^scp\s+trainee@train-lnx01:\/var\/log\/kiosk\.log\s+\.[\\/]?$/i.test(text)) return 'Copy it like this: scp account@computer:/folder/file .';
+      hdConnGot('scp');
+      return 'trainee@train-lnx01\'s password: ******** (filled in for you)\nkiosk.log                                   100%  742B';
+    }
+    if (name === 'test-wsman') {
+      if (!server) return `Test-WSMan : WinRM cannot complete the operation. ${hdConnOnCard(target) ? 'That computer doesn’t answer WinRM. Check the set-up card.' : 'Check that the computer name is correct.'}`;
+      hdConnGot('wsman');
+      return 'ProtocolVersion : http://schemas.dmtf.org/wbem/wsman/1/wsman.xsd\nProductVendor   : Microsoft Corporation\nProductVersion  : OS: 0.0.0 SP: 0.0 Stack: 3.0';
+    }
+    if (name === 'enter-pssession') {
+      if (!server) return `Enter-PSSession : Connecting to the remote server failed. ${hdConnOnCard(target) ? 'That computer doesn’t answer WinRM. Check the set-up card.' : 'Check that the computer name is correct.'}`;
+      ui.where = 'ps'; return '';
+    }
+  }
+  return `${words[0]} : The term '${words[0]}' is not recognized here.`;
+}
+function hdConnType(event) {
+  event.preventDefault();
+  const text = hdConnValue('hd-pc-cmd'); if (!text) return;
+  hdConnDo(ui => {
+    const rdp = ui.tool === 'rdp';
+    const where = rdp ? 'rdp' : ui.where; const prompt = hdConnPrompt(rdp ? '' : where);
+    const output = hdConnLine(text, where);
+    const lines = rdp ? ui.rdpLines : ui.lines;
+    lines.push({ command:`${prompt}${text}`, output });
+    if (lines.length > 30) lines.splice(0, lines.length - 30);
+  }, ['#hd-pc-cmd', '#hd-pc-rdp-host']);
+}
+function hdConnRdpConnect(event) {
+  event.preventDefault();
+  const host = hdConnValue('hd-pc-rdp-host');
+  hdConnDo(ui => {
+    // A window closed without signing out comes back as it was left.
+    if (/^train-srv01$/i.test(host)) Object.assign(ui, { rdp:'desktop', rdpMenu:false });
+    else if (/^train-(lnx01|vm01)$/i.test(host)) hdConnSay(`${host.toUpperCase()} doesn’t answer Remote Desktop. Check the set-up card.`, true);
+    else if (/^train-admin01$/i.test(host)) hdConnSay('That is your own PC.', true);
+    else hdConnSay('Remote Desktop can’t find that computer. Check the name on the set-up card.', true);
+  }, ['#hd-pc-cmd', '#hd-pc-rdp-host']);
+}
+function hdConnRdpStart() { hdConnDo(ui => { ui.rdpMenu = !ui.rdpMenu; }, ['[data-hd-pc-signout]', '[data-hd-pc-start]']); }
+function hdConnRdpClose() { hdConnDo(ui => { ui.rdp = ''; hdConnStop('close'); }, '#hd-pc-rdp-host'); }
+function hdConnRdpSignOut() {
+  hdConnDo(ui => { ui.rdp = ''; ui.rdpLines = []; hdConnGot('signout'); hdConnSay('Your session has ended.'); }, '#hd-pc-rdp-host');
+}
+// The command window's Close button shows only inside a PowerShell session.
+function hdConnCommandClose() { hdConnDo(ui => { if (ui.where === 'ps') hdConnStop('session'); }, '#hd-pc-cmd'); }
+function hdConnTunnel(on) { hdConnUi().tunnel = on === true; }
+function hdConnVncConnect(event) {
+  event.preventDefault();
+  const host = hdConnValue('hd-pc-vnc-host');
+  hdConnDo(ui => {
+    if (!/^train-lnx01$/i.test(host)) hdConnSay('No VNC server answers at that address.', true);
+    else if (ui.tunnel && (hdConnCurrent() || {}).id === 'C6') hdConnSay('First read the warning: untick the tunnel, then connect.', true);
+    else ui.vnc = ui.tunnel ? 'open' : 'warning';
+  }, ['[data-hd-pc-vnc-cancel]', '[data-hd-pc-vnc-move]', '#hd-pc-vnc-host']);
+}
+function hdConnVncCancel() { hdConnDo(ui => { ui.vnc = ''; hdConnGot('vnc-cancel'); }, '#hd-pc-vnc-host'); }
+function hdConnVncContinue() { hdConnDo(() => hdConnStop('tunnel'), '[data-hd-pc-vnc-cancel]'); }
+function hdConnVncMove() { hdConnDo(ui => { if (ui.vnc !== 'open') return; ui.pointer = (ui.pointer + 1) % 4; hdConnGot('vnc-move'); }, '[data-hd-pc-vnc-move]'); }
+function hdConnDisconnect() { hdConnDo(ui => { if (ui.tool === 'vnc') ui.vnc = ''; else ui.vm = ''; }, ['#hd-pc-vnc-host', '[data-hd-pc-vm]']); }
+function hdConnVmPick() { hdConnDo(ui => { ui.vmPicked = true; }, '[data-hd-pc-vm]'); }
+function hdConnTls(on) { hdConnUi().tls = on === true; }
+function hdConnVmConnect() {
+  hdConnDo(ui => {
+    if (!ui.vmPicked) { hdConnSay('Choose a virtual machine first.', true); return; }
+    ui.vm = ui.tls ? 'tls' : 'plain';
+    if (!ui.tls) hdConnStop('tls');
+  }, ['[data-hd-pc-sound]', '[data-hd-pc-disconnect]', '[data-hd-pc-vm]']);
+}
+// A short tone where the browser can play one; the caption always shows.
+function hdConnTone() {
+  try {
+    const audio = new (window.AudioContext || window.webkitAudioContext)(); const tone = audio.createOscillator();
+    tone.connect(audio.destination); tone.onended = () => audio.close(); tone.start(); tone.stop(audio.currentTime + 0.4);
+  } catch (_) { /* no sound here: the caption says it */ }
+}
+function hdConnSound() {
+  hdConnDo(ui => { if (ui.vm !== 'tls') return; hdConnTone(); hdConnGot('sound'); hdConnSay('♪ Test sound playing: one short tone.'); }, '[data-hd-pc-sound]');
+}
+function hdConnRisk(stepId, tool) {
+  hdConnDo((ui, state) => {
+    const step = hdConnCurrent(); const question = HD_PRACTICE_CONN.questions[stepId];
+    if (!step || step.id !== stepId || !question || !question.choices.includes(tool)) return;
+    const risk = HD_PRACTICE_CONN.risks[tool];
+    if (tool !== question.tool) { hdConnStop(`risk:${stepId}:${tool}`, risk.wrong); return; }
+    state.risks[stepId] = tool;
+  }, [`[data-hd-pc-risk="${tool}"]`, '#hd-pc-cmd', '[data-hd-pc-step]']);
+}
+function hdConnMatch(tool, risk) {
+  if (!hdConnOn()) return;
+  const ui = hdConnUi(); const checked = ui.checked;
+  hdConnState().match[tool] = String(risk || ''); ui.checked = false; hdSave();
+  // Old marks and Finish come off the screen in place: a redraw would break
+  // typing a choice's first letters in the list.
+  if (checked) document.querySelectorAll('[data-hd-pc-mark], [data-hd-pc-finish]').forEach(el => el.remove());
+}
+function hdConnMatched() { const match = hdConnState().match; return HD_PRACTICE_CONN.tools.every(tool => match[tool.id] === tool.id); }
+function hdConnCheck() {
+  hdConnDo(ui => { ui.checked = true; }, ['[data-hd-pc-finish]', '[data-hd-pc-check]']);
+}
+function hdConnFinish() {
+  hdConnDo(() => { const step = hdConnCurrent(); if (step && step.id === 'C11' && hdConnMatched()) hdConnGot('finish'); }, '[data-hd-pc-finished]');
+}
+// `x` is a typed line and **x** is bold.
+function hdConnText(text) { return hdEsc(text).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>'); }
+function hdConnSentence(text) { return /\.”?$/.test(text) ? hdConnText(text) : `${hdConnText(text)}.`; }
+function hdConnButton(label, attrs, kind = 'secondary') { return `<button type="button" class="btn btn-${kind}" style="min-height:44px" ${attrs}>${label}</button>`; }
+const HD_CONN_ROW = 'style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"';
+function hdConnTerminal(title, lines, prompt) {
+  return `<div class="hd-terminal" style="min-height:0"><div class="hd-terminal-title">${hdEsc(title)}</div><div class="hd-terminal-output" role="log" style="height:200px">${lines.map(row => `<pre class="command">${hdEsc(row.command)}</pre>${row.output ? `<pre class="output">${hdEsc(row.output)}</pre>` : ''}`).join('')}</div><form class="hd-terminal-input" style="grid-template-columns:minmax(0,1fr) auto" onsubmit="hdConnType(event)"><label class="hd-sr-label" for="hd-pc-cmd">Type a command</label><span style="grid-column:1/-1">${hdEsc(prompt || 'Type yes or no')}</span><input id="hd-pc-cmd" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="200" style="min-width:0;min-height:32px;border-bottom:1px solid #667085" onfocus="this.style.outline='2px solid #7cd4fd'" onblur="this.style.outline=''"><button style="min-height:32px">Run</button></form></div>`;
+}
+function hdConnWindow(title, body, buttons = '') {
+  return `<div class="hd-windows-screen" style="min-height:0"><div class="hd-window-bar" style="gap:8px;align-items:center;flex-wrap:wrap"><span>${hdEsc(title)}</span>${buttons}</div><div class="hd-window-body" style="margin:12px;width:auto;max-width:none;padding:12px">${body}</div></div>`;
+}
+function hdConnCheckbox(label, on, handler) { return `<label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" ${on ? 'checked' : ''} onchange="${handler}(this.checked)"> ${label}</label>`; }
+function hdConnCommandTool(ui) {
+  const close = ui.where === 'ps' ? hdConnButton('× Close Window', 'data-hd-pc-close onclick="hdConnCommandClose()"') : '';
+  return `${hdConnTerminal('Command Window · TRAIN-ADMIN01', ui.lines, hdConnPrompt(ui.where))}${close}`;
+}
+function hdConnRdpTool(ui) {
+  if (ui.rdp !== 'desktop') return hdConnWindow('Remote Desktop Connection', `<form class="filterbar" ${HD_CONN_ROW} onsubmit="hdConnRdpConnect(event)"><label>Computer <input id="hd-pc-rdp-host" class="ipt" maxlength="60" autocomplete="off"></label><button class="btn btn-primary" style="min-height:44px">Connect</button></form>`);
+  const menu = ui.rdpMenu ? hdConnButton('Sign Out', 'data-hd-pc-signout onclick="hdConnRdpSignOut()"') : '';
+  return hdConnWindow('TRAIN-SRV01 · Remote Desktop', `${hdConnTerminal('Command Window · TRAIN-SRV01', ui.rdpLines, hdConnPrompt(''))}<div ${HD_CONN_ROW}>${hdConnButton('Start', `data-hd-pc-start aria-expanded="${ui.rdpMenu}" onclick="hdConnRdpStart()"`, 'primary')}${menu}</div>`, hdConnButton('× Close Window', 'data-hd-pc-close onclick="hdConnRdpClose()"'));
+}
+function hdConnVncTool(ui) {
+  if (ui.vnc === 'open') {
+    const at = [[30, 30], [65, 35], [60, 68], [28, 62]][ui.pointer];
+    return hdConnWindow('VNC Viewer · TRAIN-LNX01', `<p>🔒 SSH tunnel on: the connection is encrypted</p><div role="img" aria-label="The kiosk’s own screen. The pointer is at position ${ui.pointer + 1} of 4." style="position:relative;height:140px;background:#123754;color:#fff;border-radius:8px;text-align:center;padding-top:56px">Welcome · Touch to Begin<span aria-hidden="true" style="position:absolute;left:${at[0]}%;top:${at[1]}%;font-size:20px">➤</span></div><div ${HD_CONN_ROW}>${hdConnButton('Move the Mouse', 'data-hd-pc-vnc-move onclick="hdConnVncMove()"', 'primary')}${hdConnButton('Disconnect', 'data-hd-pc-disconnect onclick="hdConnDisconnect()"')}</div>`);
+  }
+  const warning = ui.vnc === 'warning' ? `<div class="callout warn" role="alert"><p><strong>This connection is not encrypted</strong></p><div ${HD_CONN_ROW}>${hdConnButton('Cancel', 'data-hd-pc-vnc-cancel onclick="hdConnVncCancel()"', 'primary')}${hdConnButton('Continue', 'data-hd-pc-vnc-continue onclick="hdConnVncContinue()"')}</div></div>` : '';
+  return hdConnWindow('VNC Viewer', `<form class="filterbar" ${HD_CONN_ROW} onsubmit="hdConnVncConnect(event)"><label>Address <input id="hd-pc-vnc-host" class="ipt" maxlength="60" autocomplete="off" value="${ui.vnc === 'warning' ? 'TRAIN-LNX01' : ''}"></label>${hdConnCheckbox('Use an SSH tunnel', ui.tunnel, 'hdConnTunnel')}<button class="btn btn-primary" style="min-height:44px">Connect</button></form>${warning}`);
+}
+function hdConnVmTool(ui) {
+  if (ui.vm) {
+    const secure = ui.vm === 'tls';
+    return hdConnWindow('Virtual Machine Viewer · TRAIN-VM01', `<p>${secure ? '🔒 TLS on: the connection is encrypted' : '⚠ Not encrypted'}</p><div role="img" aria-label="The virtual desktop of TRAIN-VM01" style="height:100px;background:#123754;color:#fff;border-radius:8px;text-align:center;padding-top:36px">TRAIN-VM01 · Desktop</div><div ${HD_CONN_ROW}>${secure ? hdConnButton('Play Test Sound', 'data-hd-pc-sound onclick="hdConnSound()"', 'primary') : ''}${hdConnButton('Disconnect', 'data-hd-pc-disconnect onclick="hdConnDisconnect()"')}</div>`);
+  }
+  return hdConnWindow('Virtual Machine Viewer', `<p>Virtual machines on this host</p>${hdConnButton(`${ui.vmPicked ? '✓ ' : ''}TRAIN-VM01`, `data-hd-pc-vm aria-pressed="${ui.vmPicked}" onclick="hdConnVmPick()"`)}<div ${HD_CONN_ROW}>${hdConnCheckbox('Use TLS', ui.tls, 'hdConnTls')}${hdConnButton('Connect', 'data-hd-pc-vm-connect onclick="hdConnVmConnect()"', 'primary')}</div>`);
+}
+// The tools on TRAIN-ADMIN01.
+const HD_CONN_TOOLS = [['cmd', 'Command Window', hdConnCommandTool], ['rdp', 'Remote Desktop Connection', hdConnRdpTool], ['vnc', 'VNC Viewer', hdConnVncTool], ['vmm', 'Virtual Machine Viewer', hdConnVmTool]];
+function hdConnMachine(ui) {
+  const tabs = HD_CONN_TOOLS.map(([id, label]) => hdConnButton(label, `role="tab" aria-selected="${ui.tool === id}" data-hd-pc-tool="${id}" onclick="hdConnToolOpen('${id}')"`, ui.tool === id ? 'primary' : 'secondary')).join('');
+  // The message sits under the tools: higher up, the lab guide covers it.
+  return `<div class="card" data-hd-pc-machine><div class="card-header"><strong>TRAIN-ADMIN01 · Your Practice PC</strong></div><div class="card-body"><div ${HD_CONN_ROW} role="tablist">${tabs}</div>${HD_CONN_TOOLS.find(tool => tool[0] === ui.tool)[2](ui)}${hdConnMessage(ui)}</div></div>`;
+}
+function hdConnMatchHtml(ui, state) {
+  const rows = HD_PRACTICE_CONN.tools.map(tool => {
+    const picked = state.match[tool.id] || '';
+    const options = HD_PRACTICE_CONN.matchOrder.map(id => `<option value="${id}" ${picked === id ? 'selected' : ''}>${hdEsc(HD_PRACTICE_CONN.risks[id].text)}</option>`).join('');
+    const mark = !ui.checked ? '' : picked === tool.id ? '<strong data-hd-pc-mark style="color:#054a05">✓ Matched</strong>' : '<strong data-hd-pc-mark style="color:#5c0a0e">✗ Not this one. Try again.</strong>';
+    return `<div data-hd-pc-match="${tool.id}"><label>${tool.name}<br><select class="select" style="max-width:100%;min-height:44px" onchange="hdConnMatch('${tool.id}',this.value)"><option value="">Choose a risk</option>${options}</select></label> ${mark}</div>`;
+  }).join('');
+  const finish = ui.checked && hdConnMatched() ? hdConnButton('Finish', 'data-hd-pc-finish onclick="hdConnFinish()"', 'primary') : '';
+  return `${rows}<div ${HD_CONN_ROW}>${hdConnButton('Check My Matches', 'data-hd-pc-check onclick="hdConnCheck()"', finish ? 'secondary' : 'primary')}${finish}</div>`;
+}
+function hdConnStepHtml(step, ui, state) {
+  const question = HD_PRACTICE_CONN.questions[step.id];
+  const at = HD_PRACTICE_CONN.steps.indexOf(step);
+  const ask = question && step.needs.every(fact => state.got.includes(fact)) ? `<div data-hd-pc-question="${step.id}"><p><strong>${hdEsc(HD_PRACTICE_CONN.question)}</strong></p><div ${HD_CONN_ROW}>${question.choices.map(id => hdConnButton(hdEsc(HD_PRACTICE_CONN.risks[id].text), `data-hd-pc-risk="${id}" onclick="hdConnRisk('${step.id}','${id}')"`)).join('')}</div></div>` : '';
+  return `<div class="card" data-hd-pc-step="${step.id}" tabindex="-1"><div class="card-header" ${HD_CONSOLE_HEADER}><strong>Step ${step.id}</strong><span class="muted">${at + 1} of ${HD_PRACTICE_CONN.steps.length}</span></div><div class="card-body"><p>${hdConnSentence(step.do)}</p><p class="muted">Why: ${hdConnSentence(step.why)} Success looks like: ${hdConnSentence(step.success)}</p>${ask}${step.id === 'C11' ? hdConnMessage(ui) + hdConnMatchHtml(ui, state) : ''}</div></div>`;
+}
+function hdConnMessage(ui) { return `<div role="status" data-hd-pc-message>${ui.message ? `<div class="callout ${ui.warn ? 'warn' : 'success'}">${hdConnText(ui.message)}</div>` : ''}</div>`; }
+function hdConnSetupCard(ui) {
+  const rows = HD_PRACTICE_CONN.computers.map(row => `<tr>${row.map(cell => `<td>${hdEsc(cell)}</td>`).join('')}</tr>`).join('');
+  const body = ui.card ? `<div class="card-body"><div class="table-wrap"><table><thead><tr><th>Computer</th><th>What It Is</th><th>Tools It Answers</th></tr></thead><tbody>${rows}</tbody></table></div><p>${hdConnText(HD_PRACTICE_CONN.account)}</p></div>` : '';
+  return `<div class="card" data-hd-pc-card><div class="card-header" ${HD_CONSOLE_HEADER}><strong>Set-Up Card</strong>${hdConnButton(ui.card ? 'Close Card' : 'Open Card', `data-hd-pc-card-open aria-expanded="${ui.card}" onclick="hdConnCard()"`)}</div>${body}</div>`;
+}
+function hdConnFinishHtml(ui, state) {
+  const rows = HD_PRACTICE_CONN.tools.map(tool => `<tr><td><strong>${tool.name}</strong></td><td>${hdEsc(tool.exam)}</td><td>${hdEsc(tool.port)}</td><td>${hdEsc(HD_PRACTICE_CONN.risks[tool.id].text)}</td><td>${hdEsc(tool.protect)}</td></tr>`).join('');
+  // A wrong risk pick is kept as risk:<step>:<tool>.
+  const stops = [...new Set(state.stops.map(id => (id.startsWith('risk:') ? (HD_PRACTICE_CONN.risks[id.split(':')[2]] || {}).wrong : HD_PRACTICE_CONN.stops[id])).filter(Boolean))];
+  const met = stops.length ? `<p><strong>Where the Coach Stopped You</strong></p><ul class="hd-list">${stops.map(line => `<li>${hdConnText(line)}</li>`).join('')}</ul>` : '';
+  return `<div class="card" data-hd-pc-finished tabindex="-1"><div class="card-header"><strong>Part C Finished</strong></div><div class="card-body">${hdConnMessage(ui)}<div class="table-wrap"><table><thead><tr><th>Tool</th><th>Exam Name</th><th>Port</th><th>Main Risk</th><th>What Lowers It</th></tr></thead><tbody>${rows}</tbody></table></div><p>${hdEsc(HD_PRACTICE_CONN.owner)}</p>${met}<p class="muted">Use Finish in the lab guide to send your work to your course page.</p></div></div>`;
+}
+VIEWS['helpdesk/practice-connections'] = () => {
+  if (!hdConnOn()) return `${hdPageHeader('Practice Connections', 'Part of the Module 10 Guided Lab')}<div class="card"><div class="card-body"><p class="muted">Practice Connections opens from Part C of the Module 10 Guided Lab.</p></div></div>`;
+  const state = hdConnState(); const ui = hdConnUi(); const step = hdConnCurrent();
+  const done = HD_PRACTICE_CONN.steps.filter(item => state.done.includes(item.id));
+  return `${hdPageHeader('Practice Connections', 'Part C of the Module 10 Guided Lab')}
+    <div data-hd-pc>
+    <div class="callout warn" data-hd-pc-banner><strong>Practice Computers.</strong> ${hdEsc(HD_PRACTICE_CONN.intro)}</div>
+    ${hdConnSetupCard(ui)}
+    ${step ? `${hdConnStepHtml(step, ui, state)}${step.id === 'C11' ? '' : hdConnMachine(ui)}` : hdConnFinishHtml(ui, state)}
+    ${done.length ? `<div class="card"><div class="card-header"><strong>Done So Far</strong></div><div class="card-body">${hdList(done.map(item => item.id))}</div></div>` : ''}
+    </div>`;
+};
 
 VIEWS['helpdesk/environment'] = () => `${hdPageHeader('Enterprise Map', `${HD_ORG.name} · persistent fictional training environment`)}<div class="three-col"><div class="card"><div class="card-header"><strong>Identity</strong></div><div class="card-body"><h2>${HD_USERS.length} users</h2><p>${HD_GROUPS.length} modeled groups · ${HD_ORG.domain}</p><button class="btn btn-secondary" onclick="navigate('#/helpdesk/active-directory')">Open Directory</button></div></div><div class="card"><div class="card-header"><strong>Endpoints</strong></div><div class="card-body"><h2>${hdComputers().length} Windows devices</h2><p>Managed Windows 11 laptops and workstations</p><button class="btn btn-secondary" onclick="navigate('#/helpdesk/windows')">Open Endpoints</button></div></div><div class="card"><div class="card-header"><strong>Infrastructure</strong></div><div class="card-body"><h2>${hdServers().length} servers</h2><p>AD DS, DNS, DHCP, file, print, and applications</p><button class="btn btn-secondary" onclick="navigate('#/helpdesk/server-manager')">Open Servers</button></div></div></div><div class="card"><div class="card-header"><strong>Support model</strong></div><div class="table-wrap"><table><thead><tr><th>Tier</th><th>Owner</th><th>Typical Scope</th></tr></thead><tbody>${HD_ORG.supportTiers.map(t=>`<tr><td><strong>${t.tier}</strong></td><td>${t.owner}</td><td>${t.scope}</td></tr>`).join('')}</tbody></table></div></div><div class="card"><div class="card-header"><strong>SLA model</strong></div><div class="table-wrap"><table><thead><tr><th>Priority</th><th>Respond Within</th><th>Resolve Within</th><th>Who Must Be Told</th></tr></thead><tbody>${HD_ORG.slas.map(s=>`<tr><td>${hdBadge(s.priority,s.priority.toLowerCase())}</td><td>${s.response}</td><td>${s.resolve}</td><td>${s.tell}</td></tr>`).join('')}</tbody></table></div></div>`;
 

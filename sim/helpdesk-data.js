@@ -1389,6 +1389,74 @@ const HD_BENCH = {
       ] },
   ],
 };
+/* Practice Connections (Module 10, Guided Lab Part C; added 2026-12-29).
+ * Practice computers with no ticket (ui/helpdesk.js "Practice Connections"),
+ * on only with parts=2 and the set in `set`. A step is done once every line in
+ * `needs` has happened and, when it has one, its risk question is answered.
+ * Checked, never scored. In text, `x` is a typed line and **x** is bold. */
+const HD_PRACTICE_CONN = {
+  set:'its-08-guided',
+  // Part B's ticket: once it is handed on, the view is in the menu.
+  ticket:'HD-2110',
+  letter:'C',
+  intro:'These are practice computers. Nobody works on them, and nothing you do reaches Northstar. On tickets, these tools belong to the server and network teams. Here you open each one yourself, once, so you know what it looks like and what can go wrong with it.',
+  owner:'On tickets, these tools belong to the server and network teams.',
+  computers:[
+    ['TRAIN-ADMIN01', 'Your practice PC. Windows 11', 'You start here'],
+    ['TRAIN-SRV01', 'A Windows server', 'RDP, WinRM'],
+    ['TRAIN-LNX01', 'A Linux kiosk', 'SSH, VNC'],
+    ['TRAIN-VM01', 'A virtual desktop on a Linux host', 'SPICE'],
+  ],
+  fingerprint:'SHA256:Kx7…mQ2',
+  account:'Account: `trainee`. The password is filled in for you. TRAIN-LNX01’s fingerprint: `SHA256:Kx7…mQ2`.',
+  steps:[
+    { id:'C1', needs:['card', 'host'], do:'Read the set-up card. Type `hostname` on your own PC', why:'Know where you are before you go anywhere else', success:'TRAIN-ADMIN01' },
+    { id:'C2', needs:['rdp-host'], do:'Type `mstsc`. In Computer, type `TRAIN-SRV01` and choose Connect. When the desktop opens, type `hostname` there', why:'RDP gives you a session of your own on the server', success:'The window shows a server desktop, and `hostname` answers TRAIN-SRV01' },
+    { id:'C3', needs:['signout'], do:'Choose Start › Sign out. Don’t just close the window. Then answer the risk question', why:'Closing the window leaves your session running, with your account in it', success:'“Your session has ended.”' },
+    { id:'C4', needs:['ssh-host', 'ssh-whoami'], do:'Type `ssh trainee@TRAIN-LNX01`. Compare the fingerprint with the card, then type `yes`. Type `hostname` and `whoami`. Answer the risk question', why:'The fingerprint proves which computer answered. There is no picture: only text', success:'The codes match. `TRAIN-LNX01`, `trainee`' },
+    { id:'C5', needs:['dir'], do:'Type `exit`. On your own PC, type `scp trainee@TRAIN-LNX01:/var/log/kiosk.log .` and then `dir`', why:'The same encrypted road also moves files. The dot means “to the folder I’m in”', success:'`kiosk.log` is in the list' },
+    { id:'C6', needs:['vnc-cancel'], do:'Open VNC Viewer. In Address, type `TRAIN-LNX01`. **Read the warning before you connect,** then choose Cancel', why:'VNC often sends the screen and the password with no encryption', success:'You found the line “This connection is not encrypted”' },
+    { id:'C7', needs:['vnc-move'], do:'Tick “Use an SSH tunnel”, then connect. Move the mouse. Answer the risk question', why:'Inside the tunnel, everything is encrypted', success:'A padlock appears, and the kiosk’s own screen moves with your mouse' },
+    { id:'C8', needs:['sound'], do:'Open Virtual Machine Viewer and choose TRAIN-VM01. Turn on “Use TLS”, then connect. Play the test sound. Answer the risk question', why:'SPICE carries a virtual machine’s picture and its sound', success:'You see the virtual desktop and hear the test sound' },
+    { id:'C9', needs:['wsman'], do:'Type `Test-WSMan TRAIN-SRV01`', why:'Ask whether WinRM answers before you try to use it', success:'Three lines come back, one of them “ProductVendor : Microsoft Corporation”' },
+    { id:'C10', needs:['ps-host', 'ps-exit'], do:'Type `Enter-PSSession -ComputerName TRAIN-SRV01`. Type `hostname`, then `Exit-PSSession`. Answer the risk question', why:'The prompt changes to `[TRAIN-SRV01]:`. Everything you type now runs **there**', success:'The prompt changes, answers TRAIN-SRV01, and changes back' },
+    { id:'C11', needs:['finish'], do:'Match five tools to five risks, then choose Finish', why:'On the exam and on the job, naming the risk is half of choosing the tool', success:'Five green pairs, and a summary card' },
+  ],
+  // wrong: shown for a wrong pick of that risk. It says which tool the pick
+  // fits, never which risk is right.
+  risks:{
+    rdp:{ text:'Open to the internet, attackers guess passwords', wrong:'That risk fits RDP, whose port attackers search the internet for.' },
+    ssh:{ text:'A stolen password or key gives a full command line', wrong:'That risk fits SSH, which gives a command line and no picture.' },
+    vnc:{ text:'No encryption of its own', wrong:'That risk fits VNC, which often sends the screen and password in the open.' },
+    spice:{ text:'It can be set up without encryption', wrong:'That risk fits SPICE, which carries a virtual machine’s screen and sound.' },
+    winrm:{ text:'One admin account can command many PCs', wrong:'That risk fits WinRM, which runs commands on other Windows computers.' },
+  },
+  question:'What is this one’s main risk?',
+  questions:{
+    C3:{ tool:'rdp', choices:['ssh', 'rdp', 'spice'] },
+    C4:{ tool:'ssh', choices:['rdp', 'vnc', 'ssh'] },
+    C7:{ tool:'vnc', choices:['vnc', 'rdp', 'winrm'] },
+    C8:{ tool:'spice', choices:['rdp', 'winrm', 'spice'] },
+    C10:{ tool:'winrm', choices:['rdp', 'winrm', 'spice'] },
+  },
+  // C11's list of risks, in an order that isn't the tools' order.
+  matchOrder:['spice', 'rdp', 'winrm', 'vnc', 'ssh'],
+  tools:[
+    { id:'rdp', name:'RDP', exam:'Remote Desktop Protocol', port:'TCP 3389', protect:'Never open it to the internet. Use a VPN, MFA and Network Level Authentication (NLA)' },
+    { id:'ssh', name:'SSH', exam:'Secure Shell', port:'TCP 22', protect:'Keys with a passphrase, no shared accounts, check the fingerprint' },
+    { id:'vnc', name:'VNC', exam:'Virtual network computer (VNC)', port:'TCP 5900', protect:'Send it through an SSH tunnel or a VPN' },
+    { id:'spice', name:'SPICE', exam:'Simple Protocol for Independent Computing Environments', port:'Set by the virtual machine’s host', protect:'Turn on TLS, the same protection secure websites use' },
+    { id:'winrm', name:'WinRM', exam:'Windows Remote Management', port:'TCP 5985, or 5986 with HTTPS', protect:'Admins only, on the inside network only' },
+  ],
+  stops:{
+    close:'You left, but your session didn’t. Connect again and sign out.',
+    yes:'You said yes. To whom? Compare the code first.',
+    scp:'You are still on the kiosk. Type `exit` first.',
+    tunnel:'Anyone on the path could read this. Cancel, and tick the tunnel.',
+    tls:'It works, and it is readable. Turn TLS on.',
+    session:'Look at the prompt. You are still on the server.',
+  },
+};
 // targets: the settings each lab asks for, so the screen can name a setting
 // that is off (practice feedback, not a score).
 const HD_VM_LABS = {
