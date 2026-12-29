@@ -2073,6 +2073,9 @@ function hdConsoleAction(id, actionId) {
   hdPracticeEvent('action_taken', { ticket:ticket.id, action:action.id, critical:action.critical === true });
   // Module 09 (console B): a cable moved or plugged in (link).
   hdNetLinkChange(action.link);
+  // Module 7: what the action changes on a computer (machine: [{ computer,
+  // path, value }]), such as another user clearing their file's encryption.
+  (action.machine || []).forEach(hdMachineValueSet);
   // Module 5: what the action does to a device (devices: [{computer,id,status}]).
   (action.devices || []).forEach(change => {
     const machine = hdFeatureMachine(change.computer);
@@ -5166,7 +5169,7 @@ VIEWS['helpdesk/active-directory'] = () => {
 
 function hdSelectComputer(name, route) { hdState.selectedComputer=name; hdProveOpened(`computer:${name}`, `Endpoint · ${name}`); hdSave(); if(route) navigate(route); else render(); }
 function hdEndpointCards() { return hdComputers().map(base=>{const c=hdComputerByName(base.name);return `<button class="hd-device-card ${hdState.selectedComputer===c.name?'active':''}" onclick="hdSelectComputer('${c.name}')"><strong>${hdEsc(c.name)}</strong><span>${hdEsc(c.user)}</span><small>${hdEsc(c.health)} · ${hdEsc(c.lastSeen)}</small></button>`}).join(''); }
-VIEWS['helpdesk/windows'] = () => { const c=hdComputerByName(hdState.selectedComputer)||hdComputerByName('NS-LT-0042'); return `${hdPageHeader('Windows Desktop', 'Inspect a managed Windows 11 endpoint before choosing a repair.')}<div class="hd-endpoint-layout"><aside class="card"><div class="card-header"><strong>Endpoints</strong></div><div class="hd-device-list">${hdEndpointCards()}</div></aside><div class="hd-windows-screen"><div class="hd-window-bar"><span>${hdEsc(c.name)} · Remote session</span><span>— □ ×</span></div><div class="hd-window-body"><div class="hd-desktop-hero"><strong>Windows 11 Enterprise</strong><span>${hdEsc(c.os)}</span></div>${hdWinDesktopNotices(c.name)}<div class="hd-field-grid"><div><span>Signed-in user</span><strong>${hdEsc(c.user)}</strong></div><div><span>IPv4</span><strong>${hdEsc(c.ip)}</strong></div><div><span>Domain trust</span><strong>${hdEsc(c.trust)}</strong></div><div><span>BitLocker</span><strong>${hdEsc(c.bitlocker)}</strong></div><div><span>OU</span><strong>${hdEsc(c.ou)}</strong></div><div><span>Health</span><strong>${hdEsc(c.health)}</strong></div>${c.uptimeDays ? `<div><span>Uptime</span><strong>${hdEsc(c.uptimeDays)} days</strong></div>` : c.uptimeDays === 0 ? '<div><span>Uptime</span><strong>Less than a day</strong></div>' : ''}</div><div class="hd-tool-grid"><button onclick="navigate('#/helpdesk/event-viewer')">📋 Event Viewer</button><button onclick="navigate('#/helpdesk/powershell')">&gt;_ PowerShell</button><button onclick="navigate('#/helpdesk/active-directory')">🗂 Directory</button><button onclick="navigate('#/helpdesk/remote-support')">🖥 Remote Support</button>${hdSettingsPrinterPaths(c.name).length || hdPrintQueues(hdFeatureMachine(c.name)) || (hdProveAllTools() && hdFeatureMachine(c.name)) ? `<button onclick="navigate('#/helpdesk/settings-printers')">⚙ Settings › Printers &amp; scanners</button>` : ''}${hdFeatureToolButtons(c.name)}${hdWinToolButtons(c.name)}</div>${hdWinRestartBar(c.name)}</div></div></div>`; };
+VIEWS['helpdesk/windows'] = () => { const c=hdComputerByName(hdState.selectedComputer)||hdComputerByName('NS-LT-0042'); return `${hdPageHeader('Windows Desktop', 'Inspect a managed Windows 11 endpoint before choosing a repair.')}<div class="hd-endpoint-layout"><aside class="card"><div class="card-header"><strong>Endpoints</strong></div><div class="hd-device-list">${hdEndpointCards()}</div></aside><div class="hd-windows-screen"><div class="hd-window-bar"><span>${hdEsc(c.name)} · Remote session</span><span>— □ ×</span></div><div class="hd-window-body"><div class="hd-desktop-hero"><strong>Windows 11 Enterprise</strong><span>${hdEsc(c.os)}</span></div>${hdWinDesktopNotices(c.name)}<div class="hd-field-grid"><div><span>Signed-in user</span><strong>${hdEsc((hdFeatureMachine(c.name) || {}).localAccount || c.user)}</strong></div><div><span>IPv4</span><strong>${hdEsc(c.ip)}</strong></div><div><span>Domain trust</span><strong>${hdEsc(c.trust)}</strong></div><div><span>BitLocker</span><strong>${hdEsc(c.bitlocker)}</strong></div><div><span>OU</span><strong>${hdEsc(c.ou)}</strong></div><div><span>Health</span><strong>${hdEsc(c.health)}</strong></div>${c.uptimeDays ? `<div><span>Uptime</span><strong>${hdEsc(c.uptimeDays)} days</strong></div>` : c.uptimeDays === 0 ? '<div><span>Uptime</span><strong>Less than a day</strong></div>' : ''}</div><div class="hd-tool-grid"><button onclick="navigate('#/helpdesk/event-viewer')">📋 Event Viewer</button><button onclick="navigate('#/helpdesk/powershell')">&gt;_ PowerShell</button><button onclick="navigate('#/helpdesk/active-directory')">🗂 Directory</button><button onclick="navigate('#/helpdesk/remote-support')">🖥 Remote Support</button>${hdSettingsPrinterPaths(c.name).length || hdPrintQueues(hdFeatureMachine(c.name)) || (hdProveAllTools() && hdFeatureMachine(c.name)) ? `<button onclick="navigate('#/helpdesk/settings-printers')">⚙ Settings › Printers &amp; scanners</button>` : ''}${hdFeatureToolButtons(c.name)}${hdWinToolButtons(c.name)}</div>${hdWinRestartBar(c.name)}</div></div></div>`; };
 
 /* ---------- Settings › Printers & scanners ----------
  * The approved way for a standard user to add a published printer: Add
@@ -5327,8 +5330,10 @@ function hdMachineCommand(command, normalized, computer) {
   // printer and local-admin state a Prove machine has.
   const stored = hdMachine(computer.name);
   const machine = stored && Array.isArray(stored.printers) ? stored : null;
-  const user = hdSessionUser(computer);
-  if (normalized === 'whoami') return user ? hdAccount(user.username).toLowerCase() : 'nt authority\\system';
+  // Module 7: signed in with a local account, so no domain user or groups.
+  const local = (hdFeatureMachine(computer.name) || {}).localAccount;
+  const user = local ? null : hdSessionUser(computer);
+  if (normalized === 'whoami') return local ? `${computer.name}\\${local}`.toLowerCase() : user ? hdAccount(user.username).toLowerCase() : 'nt authority\\system';
   if (normalized === 'whoami /groups') {
     const groups = ['Everyone                               Well-known group', 'BUILTIN\\Users                          Alias'];
     if (hdIsLocalAdmin(machine, user)) groups.push('BUILTIN\\Administrators                 Alias');
@@ -5422,7 +5427,9 @@ const HD_MACHINE_SCREENS = ['print-queue', 'printer-properties', 'device-manager
   // Windows admin tools (Module 5, key its-03).
   'task-scheduler', 'resource-monitor', 'local-users', 'disk-management', 'storage-box',
   // A shared printer's status page (Module 4, key its-02).
-  'printer-status'];
+  'printer-status',
+  // Screens on a user's PC (Module 7, key its-05).
+  'sign-in-options', 'file-properties', 'bitlocker', 'file-history', 'firewall'];
 function hdOwn(object, key) { return !!object && typeof object === 'object' && Object.prototype.hasOwnProperty.call(object, key); }
 function hdTicketMachineSpecs(ticket) {
   if (HD_PROVE || !ticket) return null;
@@ -6909,6 +6916,8 @@ VIEWS['helpdesk/resource-monitor'] = () => {
 function hdLocalUsers(machine) { return hdWinList(machine, 'localUsers').filter(user => user.name).slice().sort((a, b) => String(a.name).localeCompare(String(b.name))); }
 function hdLocalGroups(machine) {
   const groups = new Map([['Administrators', []], ['Guests', []], ['Users', []]]);
+  // Module 7: machine.localGroups lists a group with no members (Power Users).
+  (Array.isArray(machine.localGroups) ? machine.localGroups : []).forEach(name => groups.set(String(name), []));
   hdLocalUsers(machine).forEach(user => (Array.isArray(user.groups) ? user.groups : []).forEach(group => groups.set(group, [...(groups.get(group) || []), user.name])));
   return [...groups].sort((a, b) => a[0].localeCompare(b[0]));
 }
@@ -7302,6 +7311,8 @@ function hdCmdMachine(computer) {
 function hdCmdHome(computer, machine) {
   const config = hdWinObject(machine, 'commandLine');
   if (config && config.home) return String(config.home);
+  // Module 7: a local sign-in has its own profile folder.
+  if (machine && machine.localAccount) return `C:\\Users\\${machine.localAccount}`;
   const user = hdSessionUser(computer);
   return `C:\\Users\\${user ? user.username : 'Public'}`;
 }
@@ -7788,6 +7799,13 @@ function hdMachineValueIs(rule) {
   for (const key of rule.path) { if (!value || typeof value !== 'object' || !hdOwn(value, key)) return false; value = value[key]; }
   return Array.isArray(rule.values) ? rule.values.includes(value) : value === rule.value;
 }
+// The write for the same shape. The path must exist up to its last key.
+function hdMachineValueSet(change) {
+  if (!change || !Array.isArray(change.path) || !change.path.length) return;
+  let target = hdFeatureMachine(change.computer);
+  for (const key of change.path.slice(0, -1)) { if (!hdOwn(target, key)) return; target = target[key]; }
+  if (target && typeof target === 'object') target[change.path[change.path.length - 1]] = hdClone(change.value === undefined ? null : change.value);
+}
 /* ---------- Windows client tools (added for Module 5, key its-03) ----------
  * Off unless the computer's machine state (console.machines, or a Prove
  * shift's machines) has the key a screen reads. A computer without them
@@ -7861,6 +7879,51 @@ function hdMachineValueIs(rule) {
  *   commandLine: true | { home? }   The typed commands: hostname, winver, cd,
  *     dir, md, rmdir, robocopy, net use, net user, diskpart, format, each with
  *     /? (see "Typed Windows commands" below). */
+/* ---------- Module 7: screens on a user's PC (added 2026-12-28, key its-05) ----------
+ * Turned on the same way. Action ids are in brackets.
+ *   uac: { admin:'MNT-Support' }   A User Account Control prompt asks before
+ *     Manage BitLocker and before the first Allowed apps change on a visit
+ *     [uac-approved, uac-declined { what:'bitlocker' | 'firewall' }].
+ *   firewall: { active:'domain' | 'private' | 'public',
+ *       profiles:{ domain, private, public } (true: on),
+ *       apps:[{ name, domain, private, public }], canChange:[app names],
+ *       rules?:[{ name, enabled, action?, protocol?, port?, profile? }] }
+ *     Only canChange apps can be ticked. No rules: no Inbound Rules tab. Rules
+ *     are read-only [firewall-app-allowed, firewall-app-removed { app, profile },
+ *     firewall-profile-off (unsafe; a ticket's undoUnsafe puts it back),
+ *     firewall-profile-on { profile }]. Another module's ticket turns on
+ *     Allowed apps with this key alone.
+ *   signInOptions: { pin:bool, fingerprint:{ reader:bool, enrolled:bool },
+ *       face?:{ camera:bool, enrolled? } }   The user enrolls
+ *     [fingerprint-enrolled, face-enrolled, pin-changed,
+ *     secret-typed-for-user { what:'PIN' } (unsafe; nothing changes)].
+ *   bitlocker: { drives:[{ letter, label?, on:bool, removable?, keyId?, key? }] }
+ *     No control turns a drive off. A removable drive takes a password the user
+ *     types, then a recovery key; Active Directory adds keyId and key to
+ *     machine.bitlockerKeys, the tab under Active Directory › Computers
+ *     [bitlocker-to-go-on, bitlocker-key-backed-up { where },
+ *     bitlocker-key-saved-to-drive (unsafe; refused),
+ *     secret-typed-for-user { what:'password' } (unsafe; nothing changes)].
+ *   fileProperties: [{ path, readOnly?, encrypted?:{ by:'<name>' },
+ *       security?:[{ who, access }] }]   Only the computer's user named in
+ *     encrypted.by can open or decrypt the file [file-opened,
+ *     file-open-denied, file-attribute-set, file-attribute-cleared,
+ *     file-encrypted, file-decrypted, file-decrypt-refused { file }]. Seen:
+ *     file-properties:<file name>, file-advanced:<file name>.
+ *   fileHistory: { target, on?, lastCopied, folders?:[restore targets],
+ *       files:[{ name, folder, versions:[labels] }] }
+ *     [file-history-run, file-restored { file, version, where, inPlace }
+ *     (unsafe when in place), file-opened { file, where }]. Restored copies are
+ *     in fileHistory.restored.
+ *   protection (Windows Security) also reads: checkForUpdates:true (a Check for
+ *     Updates button) [definitions-updated], realtimeNote (who turned
+ *     real-time protection off), tamperProtection:true.
+ *   localAccount:'<name>'   The computer is signed in with a local account:
+ *     whoami, the command prompt folder and the desktop show it.
+ *   localGroups:['Power Users']   Local Users and Groups also lists these
+ *     groups when nobody is in them.
+ * A ticket action can change any of these: machine:[{ computer, path:[keys],
+ * value }] on the action (the shape arrival rules read, hdMachineValueIs). */
 /* ---------- Switches for the browser and app screens (Module 6 A+, added 2026-12-28) ----------
  * Same rule: no key, no change. All on a computer in console.machines.
  *   browser: { name?,
@@ -7953,6 +8016,12 @@ const HD_WIN_SCREENS = {
   'storage-box':{ source:'storage-box', label:'Storage box status page', key:'storageBox' },
   // Module 4: a shared printer's status page.
   'printer-status':{ source:'printer-status', label:'Printer status page', key:'statusPage' },
+  // Module 7: screens on a user's PC (see "Module 7: screens on a user's PC").
+  'sign-in-options':{ source:'sign-in-options', label:'Settings › Accounts › Sign-in options', key:'signInOptions' },
+  'file-properties':{ source:'file-properties', label:'File Explorer', key:'fileProperties' },
+  bitlocker:{ source:'bitlocker', label:'Control Panel › BitLocker Drive Encryption', key:'bitlocker' },
+  'file-history':{ source:'file-history', label:'Control Panel › File History', key:'fileHistory', bare:true, tabs:[['status', 'File History'], ['restore', 'Restore Personal Files']] },
+  firewall:{ source:'firewall', label:'Firewall & network protection', key:'firewall', bare:true, tabs:[['status', 'Firewall & network protection'], ['apps', 'Allowed apps'], ['rules', 'Inbound Rules']] },
 };
 const HD_WIN_TASK_TABS = [['processes', 'Processes'], ['performance', 'Performance'], ['startup', 'Startup apps']];
 function hdWinHasUsersTab(machine) { return !!machine && Array.isArray(machine.userSessions); }
@@ -8023,6 +8092,9 @@ function hdWinHas(machine, screen) {
     if (screen === 'disk-management') return !!m && Array.isArray(m.disks);
     if (screen === 'storage-box') return !!hdWinObject(m, 'storageBox');
     if (screen === 'printer-status') return !!hdWinObject(m, 'statusPage');
+    // Module 7, screens on a user's PC.
+    if (screen === 'file-properties') return hdWinList(m, 'fileProperties').length > 0;
+    if (['sign-in-options', 'bitlocker', 'file-history', 'firewall'].includes(screen)) return !!hdWinObject(m, HD_WIN_SCREENS[screen].key);
     if (screen === 'command-line') return !!m && (m.commandLine === true || !!hdWinObject(m, 'commandLine'));
     return false;
   };
@@ -8052,7 +8124,7 @@ function hdWinOpened(computerName, screen, tab) {
   const meta = HD_WIN_SCREENS[screen]; const machine = hdFeatureMachine(computerName); if (!meta || !machine) return;
   // Task Manager always names its tab; a screen with tabs (Module 6) names
   // every tab but a bare screen's first.
-  const tabs = screen === 'pc-task-manager' ? hdWinTaskTabs(machine) : screen === 'onedrive' ? hdWinOneDriveTabs(machine) : meta.tabs || null;
+  const tabs = screen === 'pc-task-manager' ? hdWinTaskTabs(machine) : hdWinScreenTabs(machine, screen);
   const picked = tabs ? (tabs.some(([id]) => id === tab) ? tab : tabs[0][0]) : '';
   const part = tabs && !(meta.bare && picked === tabs[0][0]) ? `:${picked}` : '';
   hdWinSeen(machine, `${meta.source}${part}`);
@@ -8122,6 +8194,12 @@ function hdWinToolButtons(name) {
     open('local-users', '👥 Local Users and Groups'),
     open('disk-management', '💽 Disk Management'),
     open('storage-box', '🗄 Storage Box Status Page'),
+    // Module 7, screens on a user's PC.
+    open('sign-in-options', '⚙ Settings › Accounts › Sign-in options'),
+    open('file-properties', '📄 File Explorer'),
+    open('bitlocker', '🔐 Control Panel › BitLocker Drive Encryption'),
+    open('file-history', '🗂 Control Panel › File History'),
+    open('firewall', '🧱 Firewall &amp; network protection'),
     hdWinHas(machine, 'sign-in-again') ? `<button data-hd-tools="sign-in-again" ${hdProveLocked() ? 'disabled' : ''} onclick="hdWinSignInAgain('${hdJsArg(name)}')">⇄ Sign out and back in</button>` : '',
   ].join('');
 }
@@ -8794,8 +8872,7 @@ const HD_ONEDRIVE_LIMIT = 400;
 function hdWinProtection(machine) { return machine && machine.protection && typeof machine.protection === 'object' && !Array.isArray(machine.protection) ? machine.protection : null; }
 function hdWinOneDrive(machine) { return machine && machine.oneDrive && typeof machine.oneDrive === 'object' && !Array.isArray(machine.oneDrive) ? machine.oneDrive : null; }
 function hdWinScreenTab(computerName, screen, tab) {
-  const meta = HD_WIN_SCREENS[screen];
-  const tabs = screen === 'onedrive' ? hdWinOneDriveTabs(hdFeatureMachine(computerName)) : meta && meta.tabs;
+  const tabs = hdWinScreenTabs(hdFeatureMachine(computerName), screen);
   if (!tabs || !tabs.some(([id]) => id === tab)) return;
   hdState.machineView = { ...hdMachineView(), computer:computerName, tab, odError:'' };
   hdWinOpened(computerName, screen, tab);
@@ -8803,6 +8880,14 @@ function hdWinScreenTab(computerName, screen, tab) {
   hdFocusSoon(`[data-hd-win-tab="${tab}"]`); // the redraw drops keyboard focus
 }
 function hdWinTabOf(screen, tabs = HD_WIN_SCREENS[screen].tabs) { const tab = hdMachineView().tab; return tabs.some(([id]) => id === tab) ? tab : tabs[0][0]; }
+// A screen's tabs on this computer, or null. A firewall without rules has no
+// Inbound Rules tab (Module 7).
+function hdWinScreenTabs(machine, screen) {
+  if (screen === 'onedrive') return hdWinOneDriveTabs(machine);
+  const tabs = (HD_WIN_SCREENS[screen] || {}).tabs || null;
+  if (screen === 'firewall' && !Array.isArray((hdWinObject(machine, 'firewall') || {}).rules)) return tabs.filter(([id]) => id !== 'rules');
+  return tabs;
+}
 // A PC whose OneDrive lists backup folders (Module 4, 4-I) gains a tab, and so
 // does one that lists folders to choose or accounts (Module 8, "Laptop cloud apps").
 const HD_ONEDRIVE_EXTRA_TABS = [['backup', 'Back Up Folders'], ['folders', 'Choose Folders'], ['accounts', 'Account']];
@@ -8961,10 +9046,10 @@ VIEWS['helpdesk/windows-security'] = () => {
   const undone = !HD_PROVE && protection.undoneNote ? `<div class="callout warn" role="alert" data-hd-unsafe-undone>${hdEsc(protection.undoneNote)}</div>` : '';
   let body;
   if (tab === 'home') {
-    body = `<dl class="hd-dl" data-hd-security-home><dt>Virus &amp; threat protection</dt><dd>${on ? (hdWinActiveThreats(protection).length ? 'Threats found.' : 'No action needed.') : 'Real-time protection is off, leaving your device vulnerable.'}</dd><dt>Protection updates</dt><dd>Security intelligence last updated: ${hdEsc(protection.definitions || 'Unknown')}</dd><dt>Current threats</dt><dd>${current.length ? `${current.length} threat${current.length === 1 ? '' : 's'} found` : 'No current threats.'}</dd></dl>`;
+    body = `<dl class="hd-dl" data-hd-security-home><dt>Virus &amp; threat protection</dt><dd>${on ? (hdWinActiveThreats(protection).length ? 'Threats found.' : 'No action needed.') : 'Real-time protection is off, leaving your device vulnerable.'}</dd><dt>Protection updates</dt><dd>Security intelligence last updated: ${hdEsc(protection.definitions || 'Unknown')}</dd><dt>Current threats</dt><dd>${current.length ? `${current.length} threat${current.length === 1 ? '' : 's'} found` : 'No current threats.'}</dd></dl>${hdWinHas(found.machine, 'firewall') && hdWinObject(found.machine, 'firewall') ? `<p><button type="button" class="btn btn-secondary btn-sm" data-hd-open-firewall onclick="hdOpenMachineScreen(${n},'firewall')">Open Firewall &amp; network protection</button></p>` : ''}`;
   } else if (tab === 'virus-threat') {
     const exclusions = Array.isArray(protection.exclusions) ? protection.exclusions : [];
-    body = `<div data-hd-virus-threat><p><strong>Current threats</strong></p>${current.length ? `<p data-hd-current-threats>Threats found.</p><ul class="hd-list">${current.map(item => `<li data-hd-current-threat="${hdEsc(item.id)}">${hdEsc(item.name || '')}${item.severity ? ` <span class="muted">${hdEsc(item.severity)}</span>` : ''} <button type="button" class="btn btn-secondary btn-sm" ${locked} data-hd-threat-remove onclick="hdWinThreatSet(${n},'${hdJsArg(item.id)}','remove')">Remove</button></li>`).join('')}</ul>` : '<p data-hd-current-threats>No current threats.</p>'}<dl class="hd-dl"><dt>Last scan</dt><dd data-hd-last-scan>${hdEsc(protection.lastScan || 'Never')}${protection.lastResult ? ` · ${hdEsc(protection.lastResult)}` : ''}</dd><dt>Security intelligence</dt><dd data-hd-definitions>Last updated: ${hdEsc(protection.definitions || 'Unknown')}</dd></dl><p><button type="button" class="btn btn-primary btn-sm" ${locked} data-hd-quick-scan onclick="hdWinScanNow(${n})">Quick Scan</button></p><p><strong>Virus &amp; threat protection settings</strong></p><p>Real-time protection: <strong data-hd-realtime="${on ? 'on' : 'off'}">${on ? 'On' : 'Off'}</strong> <button type="button" class="btn btn-secondary btn-sm" ${locked} data-hd-realtime-toggle onclick="hdWinRealtimeSet(${n},${on ? 'false' : 'true'})">${on ? 'Turn off' : 'Turn on'}</button></p><p><strong>Exclusions</strong><br><span class="muted">Items you exclude won't be scanned.</span></p><ul class="hd-list" data-hd-exclusions>${exclusions.map(path => `<li><code>${hdEsc(path)}</code></li>`).join('') || '<li class="muted">No exclusions.</li>'}</ul><form class="filterbar" onsubmit="event.preventDefault();hdWinExclusionFrom(${n})"><label>Add an exclusion <input id="hd-exclusion-path" class="ipt" maxlength="200" ${locked} placeholder="File or folder path"></label><button type="submit" class="btn btn-secondary btn-sm" ${locked} data-hd-add-exclusion>Add an Exclusion</button></form>${hdMachineView().exclusionError ? `<p class="muted" role="alert">${hdEsc(hdMachineView().exclusionError)}</p>` : ''}</div>`;
+    body = `<div data-hd-virus-threat><p><strong>Current threats</strong></p>${current.length ? `<p data-hd-current-threats>Threats found.</p><ul class="hd-list">${current.map(item => `<li data-hd-current-threat="${hdEsc(item.id)}">${hdEsc(item.name || '')}${item.severity ? ` <span class="muted">${hdEsc(item.severity)}</span>` : ''} <button type="button" class="btn btn-secondary btn-sm" ${locked} data-hd-threat-remove onclick="hdWinThreatSet(${n},'${hdJsArg(item.id)}','remove')">Remove</button></li>`).join('')}</ul>` : '<p data-hd-current-threats>No current threats.</p>'}<dl class="hd-dl"><dt>Last scan</dt><dd data-hd-last-scan>${hdEsc(protection.lastScan || 'Never')}${protection.lastResult ? ` · ${hdEsc(protection.lastResult)}` : ''}</dd><dt>Security intelligence</dt><dd data-hd-definitions>Last updated: ${hdEsc(protection.definitions || 'Unknown')}</dd></dl><p><button type="button" class="btn btn-primary btn-sm" ${locked} data-hd-quick-scan onclick="hdWinScanNow(${n})">Quick Scan</button></p><p><strong>Virus &amp; threat protection settings</strong></p>${protection.tamperProtection === true ? '<p data-hd-tamper>Tamper Protection: <strong>On</strong></p>' : ''}${protection.realtimeNote ? `<p class="muted" data-hd-realtime-note>${hdEsc(protection.realtimeNote)}</p>` : ''}<p>Real-time protection: <strong data-hd-realtime="${on ? 'on' : 'off'}">${on ? 'On' : 'Off'}</strong> <button type="button" class="btn btn-secondary btn-sm" ${locked} data-hd-realtime-toggle onclick="hdWinRealtimeSet(${n},${on ? 'false' : 'true'})">${on ? 'Turn off' : 'Turn on'}</button></p><p><strong>Exclusions</strong><br><span class="muted">Items you exclude won't be scanned.</span></p><ul class="hd-list" data-hd-exclusions>${exclusions.map(path => `<li><code>${hdEsc(path)}</code></li>`).join('') || '<li class="muted">No exclusions.</li>'}</ul><form class="filterbar" onsubmit="event.preventDefault();hdWinExclusionFrom(${n})"><label>Add an exclusion <input id="hd-exclusion-path" class="ipt" maxlength="200" ${locked} placeholder="File or folder path"></label><button type="submit" class="btn btn-secondary btn-sm" ${locked} data-hd-add-exclusion>Add an Exclusion</button></form>${hdMachineView().exclusionError ? `<p class="muted" role="alert">${hdEsc(hdMachineView().exclusionError)}</p>` : ''}</div>`;
   } else if (tab === 'protection-history') {
     const rows = hdWinList(protection, 'history');
     body = `<div class="table-wrap"><table data-hd-protection-history><thead><tr><th>Detected</th><th>Name</th><th>Severity</th><th>Status</th></tr></thead><tbody>${rows.map(item => `<tr data-hd-history-item="${hdEsc(item.id || item.name)}"><td>${hdEsc(item.date || '')}</td><td>${hdEsc(item.name || '')}</td><td>${hdEsc(item.severity || '')}</td><td>${hdEsc(item.status || '')}</td></tr>`).join('') || '<tr><td colspan="4" class="muted" data-hd-history-empty>No recent items. Protection history is empty.</td></tr>'}</tbody></table></div>`;
@@ -9417,6 +9502,366 @@ VIEWS['helpdesk/onedrive'] = () => {
 };
 window.hdWinScreenTab=hdWinScreenTab; window.hdWinThreatSet=hdWinThreatSet; window.hdWinRealtimeSet=hdWinRealtimeSet; window.hdWinExclusionFrom=hdWinExclusionFrom; window.hdWinScanNow=hdWinScanNow;
 window.hdWinRemoveExtension=hdWinRemoveExtension; window.hdWinOneDriveRenameFrom=hdWinOneDriveRenameFrom; window.hdWinOneDriveRename=hdWinOneDriveRename; window.hdWinOneDriveDelete=hdWinOneDriveDelete; window.hdWinOneDriveControl=hdWinOneDriveControl; window.hdWinOneDriveBackup=hdWinOneDriveBackup;
+
+/* Module 7: screens on a user's PC. The switches and action ids are listed
+ * above HD_WIN_SCREENS. Practice says why a wrong pick did nothing; a Prove It
+ * only records it. */
+// "today, 11:10" on the owning ticket's shift clock, never the browser's date.
+function hdPracticeSays(line) { if (!HD_PROVE && typeof toast === 'function') toast(line); }
+// The technician tried to type a user's password or PIN. Nothing changes.
+function hdSecretTyped(computerName, what) {
+  hdKeepFocus(() => hdMachineChange(computerName, () => {
+    hdMachineAction(computerName, 'secret-typed-for-user', `started to type the user’s ${what} for them`, { what, unsafe:true });
+    hdPracticeSays(`Nothing was changed. You never know a user’s ${what}.`);
+  }));
+}
+
+// User Account Control. The request is plain data in the view, so it survives a reload.
+const HD_UAC_PROGRAMS = { bitlocker:'BitLocker Drive Encryption', firewall:'Windows Defender Firewall' };
+// True when the computer asks for an administrator first and now shows the prompt.
+function hdUacAsk(computerName, request) {
+  const machine = hdFeatureMachine(computerName);
+  if (!hdWinObject(machine, 'uac') || hdMachineView().elevated === request.what) return false;
+  // A view-only remote session can't answer a prompt: say so, and stop there.
+  if (hdRemoteViewOnly(computerName, machine)) { hdMachineChange(computerName, () => false); return true; }
+  hdState.machineView = { ...hdMachineView(), computer:computerName, uac:request };
+  hdSave(); render(); hdFocusSoon('[data-hd-uac-no]');
+  return true;
+}
+function hdUacAnswer(computerName, yes) {
+  const request = hdMachineView().uac; if (!request || hdMachineView().computer !== computerName || !hdOwn(HD_UAC_PROGRAMS, request.what)) return;
+  hdMachineChange(computerName, machine => {
+    hdState.machineView = { ...hdMachineView(), computer:computerName, uac:null, elevated:yes ? request.what : '' };
+    hdMachineAction(computerName, yes ? 'uac-approved' : 'uac-declined', `${yes ? 'approved' : 'declined'} the User Account Control prompt for ${HD_UAC_PROGRAMS[request.what]}`, { what:request.what });
+    if (yes && request.what === 'firewall') hdFirewallAppApply(machine, computerName, request.app, request.profile, request.on);
+  });
+  // Back to the box that was ticked, or the screen's first control.
+  hdFocusSoon(request.what === 'firewall'
+    ? `[data-hd-firewall-app=${JSON.stringify(String(request.app))}] [data-hd-firewall-allow="${request.profile}"]`
+    : '.hd-settings-view button:not([disabled]), .hd-settings-view input:not([disabled])');
+}
+function hdUacCard(computerName, what) {
+  const n = `'${hdJsArg(computerName)}'`; const uac = hdWinObject(hdFeatureMachine(computerName), 'uac') || {};
+  return `<div class="card" role="dialog" aria-modal="false" aria-labelledby="hd-uac-title" data-hd-uac="${hdEsc(what)}" onkeydown="if (event.key === 'Escape') { event.preventDefault(); hdUacAnswer(${n},false); }"><div class="card-header" ${HD_CONSOLE_HEADER}><strong id="hd-uac-title">User Account Control</strong></div><div class="card-body"><p><strong>Do you want to allow this app to make changes to your device?</strong></p><dl class="hd-dl"><dt>Program</dt><dd>${hdEsc(HD_UAC_PROGRAMS[what])}</dd><dt>Verified publisher</dt><dd>Microsoft Windows</dd><dt>User name</dt><dd><code>${hdEsc(uac.admin || 'Administrator')}</code></dd><dt>Password</dt><dd>•••••••• <span class="muted">(filled in for you)</span></dd></dl><p class="muted">To continue, an administrator has to approve this.</p><div style="display:flex;gap:8px"><button type="button" class="btn btn-primary btn-sm" data-hd-uac-yes ${hdProveLocked() ? 'disabled' : ''} onclick="hdUacAnswer(${n},true)">Yes</button><button type="button" class="btn btn-secondary btn-sm" data-hd-uac-no ${hdProveLocked() ? 'disabled' : ''} onclick="hdUacAnswer(${n},false)">No</button></div></div></div>`;
+}
+
+// Windows Defender Firewall. Its own screen, so it works without Windows Security.
+const HD_FIREWALL_PROFILES = [['domain', 'Domain'], ['private', 'Private'], ['public', 'Public']];
+function hdFirewallAppApply(machine, computerName, name, profile, on) {
+  const firewall = hdWinObject(machine, 'firewall'); const label = (HD_FIREWALL_PROFILES.find(([id]) => id === profile) || [])[1];
+  const app = hdWinList(firewall, 'apps').find(item => item.name === name);
+  if (!app || !label || !(firewall.canChange || []).includes(name) || (app[profile] === true) === on) return false;
+  app[profile] = on;
+  hdMachineAction(computerName, on ? 'firewall-app-allowed' : 'firewall-app-removed', `${on ? 'allowed' : 'stopped allowing'} ${name} on ${label} networks (Windows Defender Firewall)`, { app:name, profile });
+  return true;
+}
+function hdFirewallAppSet(computerName, index, profile, on) {
+  if (hdProveLocked()) return;
+  const app = hdWinList(hdWinObject(hdFeatureMachine(computerName), 'firewall'), 'apps')[index]; if (!app) return;
+  if (hdUacAsk(computerName, { what:'firewall', app:app.name, profile, on:!!on })) return;
+  hdKeepFocus(() => hdMachineChange(computerName, machine => hdFirewallAppApply(machine, computerName, app.name, profile, !!on)));
+}
+function hdFirewallProfileSet(computerName, profile, on) {
+  const label = (HD_FIREWALL_PROFILES.find(([id]) => id === profile) || [])[1];
+  if (!label || hdProveLocked()) return;
+  if (!on && !HD_PROVE && typeof confirm === 'function' && !confirm(`Turn off Windows Defender Firewall for ${label} networks? Your device will be vulnerable.`)) return;
+  hdSettingChange(computerName, 'firewall', firewall => {
+    const profiles = firewall.profiles = firewall.profiles || {};
+    if ((profiles[profile] !== false) === on) return false;
+    profiles[profile] = on; firewall.undoneNote = '';
+    hdMachineAction(computerName, on ? 'firewall-profile-on' : 'firewall-profile-off', `turned the firewall ${on ? 'on' : 'off'} for ${label} networks`, { profile, ...(on ? {} : { unsafe:true }) });
+    const line = !on && hdWinUndoUnsafe(computerName);
+    if (line) {
+      profiles[profile] = true; firewall.undoneNote = line;
+      const ticket = hdMachineTicket(computerName); if (ticket) hdHistory(ticket, `On ${computerName}: the firewall turned back on for ${label} networks (Practice).`);
+      hdPracticeSays(line);
+    }
+    return true;
+  });
+}
+VIEWS['helpdesk/firewall'] = () => {
+  const view = hdSetting('firewall'); if (!view) return hdMachineMissing('Firewall & network protection');
+  const { computer, machine, data, n, locked } = view;
+  const pending = hdMachineView().uac;
+  if (pending) return hdSettingPage('Firewall & network protection', computer, hdUacCard(computer.name, pending.what));
+  const tabs = hdWinScreenTabs(machine, 'firewall'); const tab = hdWinTabOf('firewall', tabs);
+  const profiles = data.profiles || {}; const active = String(data.active || '').toLowerCase();
+  let body;
+  if (tab === 'apps') {
+    const rows = hdWinList(data, 'apps').map((app, index) => `<tr data-hd-firewall-app="${hdEsc(app.name)}"><td>${hdEsc(app.name)}</td>${HD_FIREWALL_PROFILES.map(([id, label]) => `<td><label style="display:inline-flex;align-items:center;justify-content:center;min-width:32px;min-height:32px"><input type="checkbox" data-hd-firewall-allow="${id}" aria-label="Allow ${hdEsc(app.name)} on ${label} networks" ${app[id] === true ? 'checked' : ''} ${(data.canChange || []).includes(app.name) ? locked : 'disabled'} onchange="hdFirewallAppSet(${n},${index},'${id}',this.checked)"></label></td>`).join('')}</tr>`).join('');
+    body = `<p><strong>Allowed apps and features</strong></p>${hdTable('data-hd-firewall-apps', ['Name', 'Domain', 'Private', 'Public'], rows, 'No apps listed.')}`;
+  } else if (tab === 'rules') {
+    const rows = hdWinList(data, 'rules').map(rule => `<tr data-hd-firewall-rule="${hdEsc(rule.name)}"><td>${hdEsc(rule.name)}</td><td>${rule.enabled === false ? 'No' : 'Yes'}</td><td>${hdEsc(rule.action || 'Allow')}</td><td>${hdEsc(rule.protocol || 'Any')}</td><td>${hdEsc(rule.port || 'Any')}</td><td>${hdEsc(rule.profile || 'All')}</td></tr>`).join('');
+    body = `<p><strong>Inbound Rules</strong></p>${hdTable('data-hd-firewall-rules', ['Name', 'Enabled', 'Action', 'Protocol', 'Local Port', 'Profile'], rows, 'No inbound rules listed.')}`;
+  } else {
+    body = `<div data-hd-firewall-profiles>${HD_FIREWALL_PROFILES.map(([id, label]) => { const on = profiles[id] !== false; return `<p data-hd-firewall-profile="${id}"><strong>${label} network</strong>${active === id ? ' <span class="muted">(active)</span>' : ''}<br>Firewall is <strong>${on ? 'on' : 'off'}</strong> <button type="button" class="btn btn-secondary btn-sm" aria-label="Turn ${on ? 'Off' : 'On'}: ${label} network firewall" ${locked} onclick="hdFirewallProfileSet(${n},'${id}',${on ? 'false' : 'true'})">${on ? 'Turn Off' : 'Turn On'}</button></p>`; }).join('')}</div>`;
+  }
+  const undone = !HD_PROVE && data.undoneNote ? `<div class="callout warn" role="alert" data-hd-unsafe-undone>${hdEsc(data.undoneNote)}</div>` : '';
+  return hdSettingPage('Firewall & network protection', computer, `<div data-hd-firewall="${tab}">${undone}${hdSettingCard(hdWinTabs(tabs, tab, id => `hdWinScreenTab(${n},'firewall','${id}')`), body)}</div>`);
+};
+
+// Settings › Accounts › Sign-in options. The technician asks; the user enrolls.
+function hdSignInAsk(computerName, what) {
+  hdSettingChange(computerName, 'signInOptions', options => {
+    if (what === 'pin') {
+      options.pin = true; options.pinChanged = true;
+      hdMachineAction(computerName, 'pin-changed', 'asked the user to choose a PIN (Sign-in options)');
+    } else if (['fingerprint', 'face'].includes(what)) {
+      const method = options[what];
+      if (!method || method.enrolled === true || !(what === 'fingerprint' ? method.reader : method.camera)) return false;
+      method.enrolled = true;
+      hdMachineAction(computerName, `${what}-enrolled`, `asked the user to set up ${what === 'face' ? 'facial recognition' : 'their fingerprint'} (Sign-in options)`);
+    } else return false;
+    return true;
+  });
+}
+VIEWS['helpdesk/sign-in-options'] = () => {
+  const view = hdSetting('sign-in-options'); if (!view) return hdMachineMissing('Sign-in options');
+  const { computer, data, n, locked } = view; const who = hdEsc(hdUserFirstName(computer.name));
+  const ask = (what, label) => `<button type="button" class="btn btn-primary btn-sm" data-hd-sign-in-ask="${what}" ${locked} onclick="hdSignInAsk(${n},'${what}')">${label}</button>`;
+  const method = (what, label, sensor) => {
+    const item = data[what]; const there = !!item && item[sensor] === true;
+    const body = !there ? '<p>This option is currently unavailable</p>' : item.enrolled === true ? '<p role="status">Set up</p>' : `<p>Not set up</p>${ask(what, `Ask ${who} to Set It Up`)}`;
+    return `<div data-hd-sign-in="${what}">${hdSettingCard(`<strong>${label}</strong>`, body)}</div>`;
+  };
+  const pin = `<p${data.pinChanged ? ' role="status"' : ''}>${data.pin === true ? 'Set up' : 'Not set up'}</p><p style="display:flex;flex-wrap:wrap;gap:8px">${ask('pin', `Ask ${who} to ${data.pin === true ? 'Change' : 'Choose'} It`)}<button type="button" class="btn btn-secondary btn-sm" data-hd-sign-in-type ${locked} onclick="hdSecretTyped(${n},'PIN')">Type One for ${who}</button></p>`;
+  return hdSettingPage('Settings › Accounts › Sign-in options', computer, `<div data-hd-sign-in-options>${method('face', 'Facial recognition (Windows Hello)', 'camera')}${method('fingerprint', 'Fingerprint recognition (Windows Hello)', 'reader')}<div data-hd-sign-in="pin">${hdSettingCard('<strong>PIN (Windows Hello)</strong>', pin)}</div></div>`);
+};
+
+// Control Panel › BitLocker Drive Encryption, with BitLocker To Go.
+function hdBitlockerDrive(machine, letter) { return hdWinList(hdWinObject(machine, 'bitlocker'), 'drives').find(drive => drive.letter === letter) || null; }
+function hdBitlockerStep(letter, step) {
+  hdState.machineView = { ...hdMachineView(), wizard:letter ? { letter, step } : null };
+  hdSave(); render();
+  hdFocusSoon(letter ? '[data-hd-bitlocker-wizard] button' : '[data-hd-bitlocker-drives] button');
+}
+function hdBitlockerManage(computerName) {
+  if (hdProveLocked()) return;
+  if (hdUacAsk(computerName, { what:'bitlocker' })) return;
+  hdState.machineView = { ...hdMachineView(), computer:computerName, elevated:'bitlocker' };
+  hdSave(); render();
+}
+// Where the recovery key goes. The drive being encrypted is refused.
+function hdBitlockerKey(computerName, letter, where) {
+  if (hdProveLocked()) return;
+  const place = where === 'file' ? hdFormValue('hd-bitlocker-file') : where === 'ad' ? 'Active Directory' : where === 'print' ? 'Printout' : null;
+  if (!place) return;
+  if (place === `${letter}:\\`) {
+    hdKeepFocus(() => hdMachineChange(computerName, () => {
+      hdMachineAction(computerName, 'bitlocker-key-saved-to-drive', `tried to save the recovery key for drive ${letter}: onto that drive`, { drive:letter, unsafe:true });
+      hdPracticeSays('Your recovery key can’t be saved to the drive you’re encrypting.');
+    }));
+    return;
+  }
+  hdMachineChange(computerName, machine => {
+    const drive = hdBitlockerDrive(machine, letter); if (!drive || !drive.removable) return false;
+    drive.backups = Array.isArray(drive.backups) ? drive.backups : [];
+    if (!drive.backups.includes(place)) drive.backups.push(place);
+    if (where === 'ad' && drive.keyId) {
+      machine.bitlockerKeys = Array.isArray(machine.bitlockerKeys) ? machine.bitlockerKeys : [];
+      if (!machine.bitlockerKeys.some(item => item.keyId === drive.keyId)) machine.bitlockerKeys.push({ keyId:drive.keyId, date:hdShiftToday(computerName), key:drive.key || '' });
+    }
+    hdMachineAction(computerName, 'bitlocker-key-backed-up', `saved the recovery key for drive ${letter}: (${place})`, { drive:letter, where:place });
+    if (drive.on !== true) {
+      drive.on = true;
+      hdMachineAction(computerName, 'bitlocker-to-go-on', `turned on BitLocker To Go for drive ${letter}:`, { drive:letter });
+    }
+    hdState.machineView = { ...hdMachineView(), wizard:null };
+    return true;
+  });
+  hdFocusSoon('[data-hd-bitlocker-drives] button');
+}
+VIEWS['helpdesk/bitlocker'] = () => {
+  const view = hdSetting('bitlocker'); if (!view) return hdMachineMissing('BitLocker Drive Encryption');
+  const { computer, machine, data, n, locked } = view; const title = 'Control Panel › BitLocker Drive Encryption';
+  const pending = hdMachineView().uac;
+  if (pending) return hdSettingPage(title, computer, hdUacCard(computer.name, pending.what));
+  if (hdWinObject(machine, 'uac') && hdMachineView().elevated !== 'bitlocker') return hdSettingPage(title, computer, `<div data-hd-bitlocker="locked">${hdSettingCard('<strong>BitLocker Drive Encryption</strong>', `<p>Help protect your files and folders from unauthorized access by protecting your drives with BitLocker.</p><button type="button" class="btn btn-primary btn-sm" data-hd-bitlocker-manage ${locked} onclick="hdBitlockerManage(${n})">🛡 Manage BitLocker</button>`)}</div>`);
+  const wizard = hdMachineView().wizard; const drive = wizard && hdBitlockerDrive(machine, wizard.letter);
+  if (drive && drive.removable) {
+    const letter = `'${hdJsArg(drive.letter)}'`; const who = hdEsc(hdUserFirstName(computer.name));
+    const button = (attribute, label, onclick, primary) => `<button type="button" class="btn ${primary ? 'btn-primary' : 'btn-secondary'} btn-sm" ${attribute} ${locked} onclick="${onclick}">${label}</button>`;
+    const step = wizard.step === 'key'
+      ? `<p><strong>How do you want to back up your recovery key?</strong></p><p style="display:flex;flex-wrap:wrap;gap:8px">${button('data-hd-key-ad', 'Save to Active Directory', `hdBitlockerKey(${n},${letter},'ad')`, true)}${button('data-hd-key-print', 'Print the Recovery Key', `hdBitlockerKey(${n},${letter},'print')`)}</p><p><label>Save to a file in <select id="hd-bitlocker-file" class="select" style="min-height:32px" ${locked}>${hdSettingOptions([`${drive.letter}:\\`, 'Documents', 'Desktop'], 'Documents')}</select></label> ${button('data-hd-key-file', 'Save to a File', `hdBitlockerKey(${n},${letter},'file')`)}</p>`
+      : `<p><strong>Choose how you want to unlock this drive: a password</strong></p><p style="display:flex;flex-wrap:wrap;gap:8px">${button('data-hd-password-ask', `Ask ${who} to Type a Password`, `hdBitlockerStep(${letter},'key')`, true)}${button('data-hd-password-type', `Type a Password for ${who}`, `hdSecretTyped(${n},'password')`)}</p>`;
+    return hdSettingPage(title, computer, `<div data-hd-bitlocker="wizard"><div data-hd-bitlocker-wizard="${hdEsc(wizard.step)}">${hdSettingCard(`<strong>BitLocker Drive Encryption (${hdEsc(drive.letter)}:)</strong>`, `${step}<p><button type="button" class="btn btn-ghost btn-sm" onclick="hdBitlockerStep('')">Cancel</button></p>`)}</div></div>`);
+  }
+  const row = (item) => {
+    const letter = `'${hdJsArg(item.letter)}'`;
+    const action = !item.removable ? '' : item.on === true
+      ? `<button type="button" class="btn btn-secondary btn-sm" data-hd-bitlocker-backup ${locked} onclick="hdBitlockerStep(${letter},'key')">Back Up Recovery Key</button>`
+      : `<button type="button" class="btn btn-primary btn-sm" data-hd-bitlocker-on ${locked} onclick="hdBitlockerStep(${letter},'password')">Turn On BitLocker</button>`;
+    return `<div data-hd-bitlocker-drive="${hdEsc(item.letter)}"><p><strong>${hdEsc(item.letter)}: ${hdEsc(item.label || '')}</strong><br>BitLocker <strong>${item.on === true ? 'on' : 'off'}</strong>${item.on === true && !item.removable && item.keyId ? `<br>Recovery key ID: <code>${hdEsc(item.keyId)}</code>` : ''}</p>${action}</div>`;
+  };
+  const drives = hdWinList(data, 'drives'); const fixed = drives.filter(item => !item.removable); const removable = drives.filter(item => item.removable);
+  return hdSettingPage(title, computer, `<div data-hd-bitlocker="manage"><div data-hd-bitlocker-drives>${hdSettingCard('<strong>Operating system drive</strong>', fixed.map(row).join('') || '<p class="muted">No drives listed.</p>')}${hdSettingCard('<strong>Removable data drives: BitLocker To Go</strong>', removable.map(row).join('') || '<p class="muted">Insert a removable USB flash drive to use BitLocker To Go.</p>')}</div></div>`);
+};
+
+// File Explorer › Properties, for the files a ticket lists.
+function hdPcFiles(machine) { return hdWinList(machine, 'fileProperties').filter(file => file.path); }
+function hdPcFileName(file) { return String(file.path).split('\\').pop(); }
+function hdPcFileSeen(computerName, machine, kind, file) {
+  hdWinSeen(machine, `${kind}:${hdPcFileName(file)}`);
+  hdProveOpened(`${kind}:${computerName}:${hdPcFileName(file)}`, `${kind === 'file-advanced' ? 'Advanced Attributes' : 'Properties'} · ${hdPcFileName(file)} · ${computerName}`);
+}
+function hdPcFileView(change) {
+  hdState.machineView = { ...hdMachineView(), file:null, fileTab:'', advanced:false, fileMessage:'', readOnlyDraft:null, ...change }; hdSave(); render();
+  if (change.file === undefined) hdFocusSoon('[data-hd-file-list] button'); // Cancel or Close
+}
+// render() would put the old tick back, so an unsaved Read-only choice is kept.
+function hdPcFileDraft(ticked) { hdState.machineView = { ...hdMachineView(), readOnlyDraft:ticked }; hdSave(); }
+function hdPcFileDraftFor(index) { return hdMachineView().file === index ? hdMachineView().readOnlyDraft ?? null : null; }
+function hdPcFileOpen(computerName, index) {
+  if (hdProveLocked()) return;
+  const computer = hdComputerByName(computerName); const file = hdPcFiles(hdFeatureMachine(computerName))[index]; if (!computer || !file) return;
+  const denied = !!file.encrypted && file.encrypted.by !== computer.user;
+  hdKeepFocus(() => hdMachineChange(computerName, () => {
+    hdState.machineView = { ...hdMachineView(), fileMessage:denied ? `You do not have permission to open this file. Access is denied: ${hdPcFileName(file)}` : `${hdPcFileName(file)} opened.` };
+    hdMachineAction(computerName, denied ? 'file-open-denied' : 'file-opened', `${denied ? 'could not open' : 'opened'} ${hdPcFileName(file)}${denied ? ' (access denied)' : ''}`, { file:hdPcFileName(file) });
+  }));
+}
+function hdPcFileProperties(computerName, index, tab) {
+  const machine = hdFeatureMachine(computerName); const file = hdPcFiles(machine)[index]; if (!file) return;
+  hdPcFileSeen(computerName, machine, 'file-properties', file);
+  hdPcFileView({ file:index, fileTab:tab || 'general', readOnlyDraft:hdPcFileDraftFor(index) });
+  hdFocusSoon(`[data-hd-file-tab="${tab || 'general'}"]`);
+}
+function hdPcFileAdvanced(computerName, index) {
+  const machine = hdFeatureMachine(computerName); const file = hdPcFiles(machine)[index]; if (!file) return;
+  hdPcFileSeen(computerName, machine, 'file-advanced', file);
+  hdPcFileView({ file:index, fileTab:'general', advanced:true, readOnlyDraft:hdPcFileDraftFor(index) });
+  hdFocusSoon('[data-hd-file-advanced-ok]');
+}
+// The Encrypt tick, from Apply or from OK. Only the user who encrypted a file
+// can take it off.
+function hdPcFileEncryptApply(computerName, computer, file, ticked) {
+  if (ticked === null || ticked === !!file.encrypted) return;
+  const name = hdPcFileName(file);
+  if (ticked) {
+    file.encrypted = { by:computer.user };
+    hdMachineAction(computerName, 'file-encrypted', `encrypted ${name}`, { file:name });
+  } else if (file.encrypted.by !== computer.user) {
+    hdState.machineView.fileMessage = `Access is denied: ${name}`;
+    hdMachineAction(computerName, 'file-decrypt-refused', `could not remove the encryption from ${name} (access denied)`, { file:name });
+  } else {
+    file.encrypted = null;
+    hdMachineAction(computerName, 'file-decrypted', `removed the encryption from ${name}`, { file:name });
+  }
+}
+function hdPcFileOk(computerName, index) {
+  const ticked = hdFormTicked('hd-file-readonly'); if (ticked === null) return;
+  const encrypt = hdMachineView().advanced ? hdFormTicked('hd-file-encrypt') : null;
+  const computer = hdComputerByName(computerName);
+  hdMachineChange(computerName, machine => {
+    const file = hdPcFiles(machine)[index]; if (!computer || !file) return false;
+    hdState.machineView = { ...hdMachineView(), file:null, advanced:false, fileMessage:'', readOnlyDraft:null };
+    hdPcFileEncryptApply(computerName, computer, file, encrypt);
+    if ((file.readOnly === true) === ticked) return true;
+    file.readOnly = ticked;
+    hdMachineAction(computerName, ticked ? 'file-attribute-set' : 'file-attribute-cleared', `${ticked ? 'ticked' : 'unticked'} Read-only on ${hdPcFileName(file)}`, { file:hdPcFileName(file), attribute:'Read-only' });
+    return true;
+  });
+  hdFocusSoon('[data-hd-file-list] button');
+}
+function hdPcFileEncryptOk(computerName, index) {
+  const ticked = hdFormTicked('hd-file-encrypt'); if (ticked === null) return;
+  const readOnlyDraft = hdFormTicked('hd-file-readonly') ?? hdMachineView().readOnlyDraft ?? null;
+  const computer = hdComputerByName(computerName);
+  hdMachineChange(computerName, machine => {
+    const file = hdPcFiles(machine)[index]; if (!computer || !file) return false;
+    hdState.machineView = { ...hdMachineView(), advanced:false, fileMessage:'', readOnlyDraft };
+    hdPcFileEncryptApply(computerName, computer, file, ticked);
+    return true;
+  });
+  hdFocusSoon('[data-hd-file-advanced-open]');
+}
+VIEWS['helpdesk/file-properties'] = () => {
+  const found = hdWinScreen('file-properties'); if (!found) return hdMachineMissing('File Explorer');
+  const { computer, machine } = found; const n = `'${hdJsArg(computer.name)}'`; const locked = hdProveLocked() ? 'disabled' : '';
+  const files = hdPcFiles(machine); const at = hdMachineView().file; const file = Number.isInteger(at) ? files[at] : null;
+  const message = hdMachineView().fileMessage ? `<div class="callout info" role="status" data-hd-file-message>${hdEsc(hdMachineView().fileMessage)}</div>` : '';
+  const lock = (item) => item.encrypted ? ' <span title="Encrypted"><span aria-hidden="true">🔒</span> <span class="muted">(encrypted)</span></span>' : '';
+  let body;
+  if (!file) {
+    const rows = files.map((item, index) => `<tr data-hd-file="${hdEsc(hdPcFileName(item))}"><td>${hdEsc(hdPcFileName(item))}${lock(item)}</td><td><code>${hdEsc(String(item.path).split('\\').slice(0, -1).join('\\'))}</code></td><td style="white-space:nowrap"><button type="button" class="btn btn-secondary btn-sm" aria-label="Open ${hdEsc(hdPcFileName(item))}" data-hd-file-open ${locked} onclick="hdPcFileOpen(${n},${index})">Open</button> <button type="button" class="btn btn-secondary btn-sm" aria-label="Properties of ${hdEsc(hdPcFileName(item))}" data-hd-file-props onclick="hdPcFileProperties(${n},${index})">Properties</button></td></tr>`).join('');
+    body = `<div data-hd-file-list>${hdSettingCard('<strong>Files</strong>', hdTable('data-hd-files', ['Name', 'Folder', ''], rows, 'No files listed.'))}</div>`;
+  } else {
+    const security = Array.isArray(file.security);
+    const tab = security && hdMachineView().fileTab === 'security' ? 'security' : 'general';
+    const tabs = [['general', 'General'], ...(security ? [['security', 'Security']] : [])];
+    const tabRow = `<div style="display:flex;flex-wrap:wrap;gap:6px" role="tablist">${tabs.map(([id, label]) => `<button type="button" class="btn ${id === tab ? 'btn-primary' : 'btn-secondary'} btn-sm" role="tab" aria-selected="${id === tab}" data-hd-file-tab="${id}" onclick="hdPcFileProperties(${n},${at},'${id}')">${label}</button>`).join('')}</div>`;
+    const encrypted = file.encrypted || null;
+    const advanced = hdMachineView().advanced
+      ? `<div data-hd-file-advanced>${hdSettingTick('hd-file-encrypt', 'Encrypt contents to secure data', !!encrypted, locked)}${encrypted ? `<p data-hd-file-encrypted-by><strong>Details</strong><br>Users who can access this file: ${hdEsc(encrypted.by)}</p>` : ''}<p><button type="button" class="btn btn-primary btn-sm" data-hd-file-advanced-ok ${locked} onclick="hdPcFileEncryptOk(${n},${at})">Apply</button></p></div>`
+      : `<p><button type="button" class="btn btn-secondary btn-sm" data-hd-file-advanced-open onclick="hdPcFileAdvanced(${n},${at})">Advanced…</button></p>`;
+    const general = `<dl class="hd-dl"><dt>Location</dt><dd><code>${hdEsc(file.path)}</code></dd></dl>${hdSettingTick('hd-file-readonly', 'Read-only', hdMachineView().readOnlyDraft ?? file.readOnly === true, `${locked} onchange="hdPcFileDraft(this.checked)"`)}${advanced}<p style="display:flex;gap:8px"><button type="button" class="btn btn-primary btn-sm" data-hd-file-ok ${locked} onclick="hdPcFileOk(${n},${at})">OK</button><button type="button" class="btn btn-ghost btn-sm" onclick="hdPcFileView({})">Cancel</button></p>`;
+    const permissions = () => `${hdTable('data-hd-file-security', ['Group or user name', 'Permissions'], file.security.map(entry => `<tr><td>${hdEsc(entry.who)}</td><td>${hdEsc(entry.access)}</td></tr>`).join(''), 'No entries.')}<p><button type="button" class="btn btn-ghost btn-sm" onclick="hdPcFileView({})">Close</button></p>`;
+    body = `<div data-hd-file-dialog="${tab}">${hdSettingCard(`<p><strong>${hdEsc(hdPcFileName(file))} Properties</strong></p>${tabRow}`, tab === 'security' ? permissions() : general)}</div>`;
+  }
+  return hdSettingPage('File Explorer', computer, `<div data-hd-file-explorer>${message}${body}</div>`);
+};
+
+// Control Panel › File History.
+function hdFileHistoryFiles(data) { return hdWinList(data, 'files').filter(file => file.name && Array.isArray(file.versions) && file.versions.length); }
+function hdFileHistoryRun(computerName) {
+  hdSettingChange(computerName, 'fileHistory', data => {
+    if (data.on === false) return false;
+    const stamp = hdShiftToday(computerName);
+    data.lastCopied = stamp;
+    hdFileHistoryFiles(data).forEach(file => { if (file.versions[0] !== stamp) file.versions.unshift(stamp); });
+    hdMachineAction(computerName, 'file-history-run', 'ran a File History backup (Control Panel › File History)');
+    return true;
+  });
+}
+function hdFileRestore(computerName, index, inPlace) {
+  if (hdProveLocked()) return;
+  const data = hdWinObject(hdFeatureMachine(computerName), 'fileHistory'); const file = data && hdFileHistoryFiles(data)[index]; if (!file) return;
+  const version = hdFormValue(`hd-fh-version-${index}`) || file.versions[0];
+  const where = inPlace ? file.folder : hdFormValue(`hd-fh-to-${index}`);
+  if (!file.versions.includes(version) || !where || (!inPlace && !hdFileHistoryFolders(data).includes(where))) return;
+  if (inPlace && typeof confirm === 'function' && !confirm(`Replace ${file.name} in ${file.folder} with this version?`)) return;
+  hdSettingChange(computerName, 'fileHistory', history => {
+    history.restored = Array.isArray(history.restored) ? history.restored : [];
+    history.restored.push({ name:file.name, version, where, inPlace:!!inPlace });
+    hdMachineAction(computerName, 'file-restored', `restored ${file.name} (${version}) to ${where}${inPlace ? ', replacing the file there' : ''} (File History)`, { file:file.name, version, where, inPlace:!!inPlace, ...(inPlace ? { unsafe:true } : {}) });
+    return true;
+  });
+}
+function hdFileHistoryFolders(data) { return Array.isArray(data.folders) && data.folders.length ? data.folders : ['Documents\\Restore-Test', 'Desktop']; }
+// Opens a saved version (to check it) or a restored copy.
+function hdFileHistoryOpen(computerName, kind, index) {
+  if (hdProveLocked()) return;
+  const data = hdWinObject(hdFeatureMachine(computerName), 'fileHistory'); if (!data) return;
+  const item = kind === 'restored' ? hdWinList(data, 'restored')[index] : hdFileHistoryFiles(data)[index]; if (!item) return;
+  const version = kind === 'restored' ? item.version : hdFormValue(`hd-fh-version-${index}`) || item.versions[0];
+  const where = kind === 'restored' ? item.where : 'File History';
+  hdKeepFocus(() => hdMachineChange(computerName, () => {
+    hdState.machineView = { ...hdMachineView(), fileMessage:`${item.name} opened from ${where} (${version}).` };
+    hdMachineAction(computerName, 'file-opened', `opened ${item.name} from ${where} (${version})`, { file:item.name, where });
+  }));
+}
+// render() redraws the lists, so what was picked is kept.
+function hdFileHistoryPick(computerName, id, value) { hdState.machineView = { ...hdMachineView(), picks:{ ...hdMachineView().picks, [`${computerName}:${id}`]:value } }; hdSave(); }
+VIEWS['helpdesk/file-history'] = () => {
+  const view = hdSetting('file-history'); if (!view) return hdMachineMissing('File History');
+  const { computer, data, n, locked } = view; const tab = hdWinTabOf('file-history');
+  const picked = (id, fallback) => (hdMachineView().picks || {})[`${computer.name}:${id}`] || fallback;
+  const keep = id => `onchange="hdFileHistoryPick(${n},'${id}',this.value)"`;
+  let body;
+  if (tab === 'restore') {
+    const message = hdMachineView().fileMessage ? `<div class="callout info" role="status" data-hd-file-message>${hdEsc(hdMachineView().fileMessage)}</div>` : '';
+    const rows = hdFileHistoryFiles(data).map((file, index) => `<div data-hd-fh-file="${hdEsc(file.name)}"><p><strong>${hdEsc(file.name)}</strong> <span class="muted">${hdEsc(file.folder || '')}</span></p><p style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><label>Version <select id="hd-fh-version-${index}" class="select" style="min-height:32px" ${keep(`hd-fh-version-${index}`)}>${hdSettingOptions(file.versions, picked(`hd-fh-version-${index}`, file.versions[0]))}</select></label><button type="button" class="btn btn-secondary btn-sm" aria-label="Open ${hdEsc(file.name)}" data-hd-fh-open ${locked} onclick="hdFileHistoryOpen(${n},'file',${index})">Open</button><button type="button" class="btn btn-secondary btn-sm" aria-label="Restore ${hdEsc(file.name)} to its original folder" data-hd-fh-restore ${locked} onclick="hdFileRestore(${n},${index},true)">Restore</button><label>Restore to <select id="hd-fh-to-${index}" class="select" style="min-height:32px" ${locked} ${keep(`hd-fh-to-${index}`)}>${hdSettingOptions(hdFileHistoryFolders(data), picked(`hd-fh-to-${index}`, ''))}</select></label><button type="button" class="btn btn-primary btn-sm" aria-label="Restore ${hdEsc(file.name)} to the chosen folder" data-hd-fh-restore-to ${locked} onclick="hdFileRestore(${n},${index},false)">Restore to…</button></p></div>`).join('');
+    const restored = hdWinList(data, 'restored').map((item, index) => `<li data-hd-fh-restored="${hdEsc(item.name)}">${hdEsc(item.name)} <span class="muted">in ${hdEsc(item.where)} · ${hdEsc(item.version)}</span> <button type="button" class="btn btn-secondary btn-sm" aria-label="Open the restored ${hdEsc(item.name)}" data-hd-fh-open-restored ${locked} onclick="hdFileHistoryOpen(${n},'restored',${index})">Open</button></li>`).join('');
+    body = `${message}${rows || '<p class="muted">No files have been saved yet.</p>'}${restored ? `<p><strong>Restored files</strong></p><ul class="hd-list">${restored}</ul>` : ''}`;
+  } else {
+    body = `<dl class="hd-dl"><dt>File History</dt><dd>${data.on === false ? 'Off' : 'On'}</dd><dt>Copy of files to</dt><dd><code>${hdEsc(data.target || '')}</code></dd><dt>Files last copied</dt><dd data-hd-fh-last>${hdEsc(data.lastCopied || 'Never')}</dd></dl><button type="button" class="btn btn-primary btn-sm" data-hd-fh-run ${data.on === false ? 'disabled' : locked} onclick="hdFileHistoryRun(${n})">Run Now</button>`;
+  }
+  return hdSettingPage('Control Panel › File History', computer, `<div data-hd-file-history="${tab}">${hdSettingCard(hdSettingTabs('file-history', tab, n), body)}</div>`);
+};
+window.hdUacAnswer=hdUacAnswer; window.hdSecretTyped=hdSecretTyped; window.hdFirewallAppSet=hdFirewallAppSet; window.hdFirewallProfileSet=hdFirewallProfileSet; window.hdSignInAsk=hdSignInAsk;
+window.hdBitlockerManage=hdBitlockerManage; window.hdBitlockerStep=hdBitlockerStep; window.hdBitlockerKey=hdBitlockerKey;
+window.hdPcFileDraft=hdPcFileDraft; window.hdFileHistoryPick=hdFileHistoryPick; window.hdPcFileView=hdPcFileView; window.hdPcFileOpen=hdPcFileOpen; window.hdPcFileProperties=hdPcFileProperties; window.hdPcFileAdvanced=hdPcFileAdvanced; window.hdPcFileOk=hdPcFileOk; window.hdPcFileEncryptOk=hdPcFileEncryptOk;
+window.hdFileHistoryRun=hdFileHistoryRun; window.hdFileRestore=hdFileRestore; window.hdFileHistoryOpen=hdFileHistoryOpen;
 
 /* ---------- Windows client tools, console B (added for Module 5, key its-03) ----------
  * Event Viewer's logs on a computer, Reliability Monitor, the Safe Mode
