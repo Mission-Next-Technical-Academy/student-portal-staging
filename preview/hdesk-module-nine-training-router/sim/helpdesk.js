@@ -10031,11 +10031,17 @@ VIEWS['helpdesk/training-bench'] = () => {
  * them. Checked, never scored: no wrong choice is kept, no password is typed or
  * stored (a strong one is a true/false), and no network request is made. */
 function hdRouterOn() { return typeof HD_ROUTER !== 'undefined' && !!hdState && hdState.ticketSet === HD_ROUTER.set; }
-// In the menu once Part C's request is closed, or once the router was started.
+// Open once Part C's request is closed, or once the router was started. Until
+// then the screen and the menu stay shut, even for a typed address.
+function hdRouterOpened() {
+  if (!hdRouterOn()) return false;
+  if (hdState.trainRouter && hdState.trainRouter.started) return true;
+  const record = hdTicketById(HD_ROUTER.after);
+  return /^closed/i.test(String((record && record.request && record.request.state) || ''));
+}
 function hdSyncRouterNav() {
   const at = NAV.helpdesk.findIndex(item => item.route === '#/helpdesk/training-router');
-  const record = hdRouterOn() ? hdTicketById(HD_ROUTER.after) : null;
-  const on = hdRouterOn() && (!!hdState.trainRouter || /^closed/i.test(String((record && record.request && record.request.state) || '')));
+  const on = hdRouterOpened();
   if (on === (at >= 0)) return;
   if (on) NAV.helpdesk.push({ route:'#/helpdesk/training-router', label:'Training Router', icon:'📡' });
   else NAV.helpdesk.splice(at, 1);
@@ -10186,6 +10192,8 @@ function hdRouterFactoryReset() {
 }
 // The step text's **bold** and `code`, escaped.
 function hdRouterText(text) { return hdEsc(text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`(.+?)`/g, '<code>$1</code>'); }
+// The same, ended with a full stop: the step list's lines come without one.
+function hdRouterSentence(text) { return hdRouterText(/[.?!]$/.test(text) ? text : `${text}.`); }
 function hdRouterTick(label, on, call) { return `<label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" ${on ? 'checked' : ''} onchange="${call}"> ${hdEsc(label)}</label>`; }
 function hdRouterButton(text, call, extra) { return `<button type="button" class="btn btn-secondary" style="min-height:44px" ${extra || ''} onclick="${call}">${hdEsc(text)}</button>`; }
 function hdRouterOptions(pairs, current) { return pairs.map(([value, label]) => `<option value="${hdEsc(value)}"${String(value) === String(current) ? ' selected' : ''}>${hdEsc(label)}</option>`).join(''); }
@@ -10239,15 +10247,15 @@ function hdRouterOutsideHtml(s) {
 }
 // The 14 topics, each ticked while the settings still pass its step.
 function hdRouterFinishedHtml(router) {
-  return `<div class="card" data-hd-router-finished tabindex="-1"><div class="card-header"><strong>Part E Finished</strong></div><div class="card-body"><ul class="hd-list">${HD_ROUTER.topics.map(([topic, id]) => `<li>${HD_ROUTER_CHECKS[id](router.settings, router) ? '○' : '✓'} ${hdEsc(topic)}${HD_ROUTER_CHECKS[id](router.settings, router) ? ' (changed since)' : ''}</li>`).join('')}</ul><p class="muted">Use Finish in the lab guide to send your work to your course page.</p></div></div>`;
+  return `<div class="card" data-hd-router-finished tabindex="-1"><div class="card-header"><strong>Part E Finished</strong></div><div class="card-body"><ul class="hd-list" style="list-style:none;padding:0">${HD_ROUTER.topics.map(([topic, id]) => `<li>${HD_ROUTER_CHECKS[id](router.settings, router) ? '○' : '✓'} ${hdEsc(topic)}${HD_ROUTER_CHECKS[id](router.settings, router) ? ' (changed since)' : ''}</li>`).join('')}</ul><p class="muted">Use Finish in the lab guide to send your work to your course page.</p></div></div>`;
 }
 VIEWS['helpdesk/training-router'] = () => {
-  if (!hdRouterOn()) return `${hdPageHeader('Training Router', 'Part of the Module 9 Guided Lab')}<div class="card"><div class="card-body"><p class="muted">The router opens from Part E of the Module 9 Guided Lab.</p></div></div>`;
+  if (!hdRouterOpened()) return `${hdPageHeader('Training Router', 'Part of the Module 9 Guided Lab')}<div class="card"><div class="card-body"><p class="muted">The router opens from Part E of the Module 9 Guided Lab.</p></div></div>`;
   const router = hdRouterState(); const s = router.settings;
   if (!router.started) return `${hdPageHeader('Training Router', HD_ROUTER.name)}<div class="hd-settings-view"><div class="callout info">${hdEsc(HD_ROUTER.first)}</div><button type="button" class="btn btn-primary" style="min-height:44px" data-hd-router-start onclick="hdRouterStart()">Start the Practice Router</button></div>`;
   const step = hdRouterStep(); const all = router.done.length === HD_ROUTER.steps.length;
   const message = `<div role="status" id="hd-router-msg">${router.message ? `<div class="callout ${router.warn ? 'warn' : 'success'}">${hdRouterText(router.message)}</div>` : ''}</div>`;
-  const stepCard = step ? `<div class="card" data-hd-router-step="${step.id}" tabindex="-1"><div class="card-header" ${HD_CONSOLE_HEADER}><strong>${step.id} · ${hdEsc(step.title)}</strong><span class="muted">Step ${HD_ROUTER.steps.indexOf(step) + 1} of ${HD_ROUTER.steps.length}</span></div><div class="card-body"><p>${hdRouterText(step.do)}</p>${message}<button type="button" class="btn btn-primary" style="min-height:44px" data-hd-router-check aria-describedby="hd-router-msg" onclick="hdRouterCheck()">Check My Work</button></div></div>` : message;
+  const stepCard = step ? `<div class="card" data-hd-router-step="${step.id}" tabindex="-1"><div class="card-header" ${HD_CONSOLE_HEADER}><strong>${step.id} · ${hdEsc(step.title)}</strong><span class="muted">Step ${HD_ROUTER.steps.indexOf(step) + 1} of ${HD_ROUTER.steps.length}</span></div><div class="card-body"><p>${hdRouterSentence(step.do)}</p>${message}<button type="button" class="btn btn-primary" style="min-height:44px" data-hd-router-check aria-describedby="hd-router-msg" onclick="hdRouterCheck()">Check My Work</button></div></div>` : message;
   const next = HD_ROUTER.steps.find(item => !router.done.includes(item.id));
   const list = HD_ROUTER.steps.map(item => {
     const done = router.done.includes(item.id); const label = `${done ? '✓' : '○'} ${item.id} · ${item.title}`;
@@ -10259,7 +10267,7 @@ VIEWS['helpdesk/training-router'] = () => {
     <div class="hd-settings-view" data-hd-router="${page[0]}">
     ${all ? hdRouterFinishedHtml(router) : ''}
     ${stepCard}
-    <details class="card" ${router.sheet ? 'open' : ''} ontoggle="hdRouterState().sheet = this.open"><summary style="padding:12px;min-height:44px">Setup Sheet (${kb.id})</summary><div class="card-body"><p>${hdEsc(kb.summary)}</p></div></details>
+    <details class="card" ${router.sheet ? 'open' : ''} ontoggle="hdRouterState().sheet = this.open"><summary style="padding:12px;min-height:44px">Setup Sheet (${kb.id})</summary><div class="card-body">${kb.summary.split(/(?=Lock it:|Wi-Fi:|Filters:|Doors:|Then check)/).map(line => `<p>${hdEsc(line.trim())}</p>`).join('')}</div></details>
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0">${hdRouterButton('Outside Check', 'hdRouterOutsideCheck()', 'data-hd-router-outside-check')}${hdRouterButton('Factory Reset', 'hdRouterFactoryReset()', 'data-hd-router-reset')}</div>
     ${router.outside ? hdRouterOutsideHtml(s) : ''}
     <nav aria-label="Router menu" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">${HD_ROUTER_PAGES.map(([id, label]) => `<button type="button" class="btn ${id === page[0] ? 'btn-primary' : 'btn-secondary'} btn-sm" style="min-height:44px" ${id === page[0] ? 'aria-current="page"' : ''} data-hd-router-page="${id}" onclick="hdRouterPage('${id}')">${hdEsc(label)}</button>`).join('')}</nav>

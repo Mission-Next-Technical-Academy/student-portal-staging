@@ -2307,7 +2307,7 @@
       route: '#/helpdesk/training-router', target: '[data-hd-router-start], [data-hd-router-step]',
       scroll: false, // the router's controls sit below the step card
       title: `Part E: ${step.title}`,
-      instruction: `${step.id === 'E1' ? 'Press <strong>Start the Practice Router</strong>. ' : ''}${hdRouterText(step.do)}`,
+      instruction: `${step.id === 'E1' ? 'Press <strong>Start the Practice Router</strong>. ' : ''}${hdRouterSentence(step.do)}`,
       body: `Why: ${hdRouterText(step.why)}. Success looks like: ${hdRouterText(step.success)}. Then press <strong>Check My Work</strong>.`,
       waitLabel: `Next Step: ${step.title}`,
       check: () => typeof hdRouterStepDone === 'function' && hdRouterStepDone(step.id),
