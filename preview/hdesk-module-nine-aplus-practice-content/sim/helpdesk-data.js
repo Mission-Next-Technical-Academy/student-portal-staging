@@ -6970,14 +6970,14 @@ const HD_TICKET_TEMPLATES = [
       kb:{ attach:true }, comments:true, resolutionCode:{ required:true },
       machines:{ 'NS-LT-0482':{
         domain:{ joined:true, domain:'northstar.example' },
-        printers:['Microsoft Print to PDF'],
+        printers:['Microsoft Print to PDF'], printerControls:true,
         explorer:{ paths:{
           '\\\\NS-FILE01\\Operations':{ folders:['Returns'] },
           '\\\\NS-FILE01\\Operations\\Returns':{ files:['Return authorizations.xlsx', 'Returns log.xlsx', 'Return label template.docx'] },
           '\\\\NS-PRINT01':{ printers:['NS-CS-PRN02', 'NS-FIN-PRN01', 'NS-HR-MFP01', 'NS-PAY-SECURE', 'NS-PUR-LJ01', 'NS-WH-LABEL01'] },
         } },
         network:{ pages:true, loopback:true,
-          connections:[{ remote:'10.20.0.30:445', state:'ESTABLISHED' }],
+          connections:[{ remote:'10.20.0.30:445', state:'ESTABLISHED' }], maskRow:true,
           adapters:[
             { name:'Ethernet', kind:'Ethernet', description:'Intel(R) Ethernet Connection I219-V', media:'Disconnected', speed:'1 Gbps', mac:'3C-52-82-4C-04-82', ip:{ dhcp:true, address:'', mask:'', gateway:'', dnsServers:[] }, lease:hdIts04Lease('10.20.10.236') },
             { name:'Ethernet 3', kind:'Ethernet', description:'USB 2.5GbE Network Adapter', media:'Disconnected', speed:'1 Gbps', mac:'00-E0-4C-68-04-82', ip:{ dhcp:true, address:'', mask:'', gateway:'', dnsServers:[] }, onLink:{ '192.168.50.20':[9100] } },

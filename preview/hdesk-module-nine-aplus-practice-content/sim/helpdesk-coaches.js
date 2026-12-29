@@ -2835,17 +2835,18 @@
       'Open <strong>Windows Defender Firewall</strong>. Read the state of each profile, then open <strong>Allow an app or feature</strong>. <strong>Northstar Label Bridge</strong> is ticked for Private <strong>and</strong> Public. Untick Public.',
       'The app takes scans from the desk’s scanner, on her own Wi-Fi. On a public network it should answer nobody.', 'All three profiles On. Label Bridge: Private only.', 'Label Bridge on Private Only',
       () => hd4Is(['firewall', 'apps', '0', 'public'], false) && hd4Is(['firewall', 'apps', '0', 'private'], true) && ['domain', 'private', 'public'].every((profile) => hd4Is(['firewall', 'profiles', profile], true))),
-    hd4Step('D10', 'Later Today: Add the Desk’s Hidden Wi-Fi', '.hd-chat, [data-hd-tools="settings-network"], [data-hd-net-range], [data-hd-net-page]',
+    hd4Step('D10', 'Later Today: Add the Desk’s Hidden Wi-Fi', '.hd-chat, [data-hd-tools="settings-network"], [data-hd-net-range]',
       'On INC0010627, press <strong>Later Today</strong>. At 14:00 Calista calls from Lakeland: from now on she reads out her screen and clicks what you ask. She can’t see the desk’s Wi-Fi: its name is hidden. Have her add <code>Bluebird-Desk</code> by hand (<strong>Show Available Networks</strong>), security <strong>WPA3-Personal</strong>, and type the passphrase herself. Then set the network’s profile to <strong>Private</strong>.',
       'Northstar runs this small network, and the desk’s scanner reaches her label app only on Private. Never ask her to read you the passphrase.', 'Connected, secured. Profile: Private.', 'Desk Wi-Fi Added and Private',
       () => hd4Acted('wifi-connect', { ssid: 'Bluebird-Desk' }) && hd4Acted('network-profile', { network: 'Bluebird-Desk', profile: 'Private' })),
-    hd4Step('D11', 'Use the Visitor Wi-Fi as a Stand-In', '[data-hd-tools="settings-network"], [data-hd-net-range], [data-hd-net-page]',
+    hd4Step('D11', 'Use the Visitor Wi-Fi as a Stand-In', '[data-hd-tools="settings-network"], [data-hd-net-range]',
       'The desk’s line drops for a minute. Have her join <code>Harborview-Visitors</code> as a stand-in. Set the profile to <strong>Public</strong>.',
       'Many strangers share that Wi-Fi.', 'Connected. Profile: Public.', 'Visitor Wi-Fi Joined and Public',
-      () => hd4Acted('wifi-connect', { ssid: 'Harborview-Visitors' }) && hd4Seen('net-page:Harborview-Visitors')
-        && (hd2Actions(HD4_D).filter((a) => a.id === 'network-profile' && a.network === 'Harborview-Visitors').pop() || { profile: 'Public' }).profile === 'Public'),
+      // Joining shows the network's page, already Public: no second click to "open" it.
+      () => hd4Acted('wifi-connect', { ssid: 'Harborview-Visitors' })
+        &&(hd2Actions(HD4_D).filter((a) => a.id === 'network-profile' && a.network === 'Harborview-Visitors').pop() || { profile: 'Public' }).profile === 'Public'),
     hd4Step('D12', 'Set the Proxy, Then Take It Off', '[data-hd-tools="settings-proxy"], [data-hd-proxy-screen], [data-hd-visit]',
-      'Harborview’s visitor sheet says to use a proxy. Open <strong>Settings › Network &amp; internet › Proxy</strong> › manual setup: address <code>proxy.harborview.example</code>, port <code>8080</code>. Add <code>*.northstar.example</code> to the list that skips it, then <strong>Save</strong>. Test a website in the browser. <strong>Then turn the proxy off</strong> and go back to <code>Bluebird-Desk</code>.',
+      'Harborview’s visitor sheet says to use a proxy. Open <strong>Settings › Network &amp; internet › Proxy</strong> › manual setup: address <code>proxy.harborview.example</code>, port <code>8080</code>. Add <code>*.northstar.example</code> to the list that skips it, then <strong>Save</strong>. Test a website in the browser. <strong>Then turn the proxy off</strong> and go back to <code>Bluebird-Desk</code> (<strong>Manage Known Networks</strong>).',
       'Set it only where it is needed, and take it off when you leave. A proxy left on breaks every website.', 'The site opens through the proxy. At the end: proxy Off, Bluebird-Desk connected.', 'Proxy Off, Back on Bluebird-Desk',
       () => hd2Did(HD4_D, 'proxy-set', (a) => String(a.server).toLowerCase() === 'proxy.harborview.example' && String(a.port) === '8080' && String(a.bypass).includes('northstar.example'))
         && hd4Acted('proxy-on') && hd4Is(['proxy', 'on'], false) && hd4BackOnDesk()),
