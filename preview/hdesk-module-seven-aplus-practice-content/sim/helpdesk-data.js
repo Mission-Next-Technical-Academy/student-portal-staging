@@ -5226,7 +5226,7 @@ const HD_TICKET_TEMPLATES = [
         { id:'ask-thaddeus', text:'Ask Thaddeus to clear the encryption', feedback:'Thaddeus: “I ticked the encrypt box, because the prices are confidential. I thought it would only keep outsiders out.” He signs in as himself. “Unticked. OK.”', history:'Called Thaddeus Mbeki. He signed in and cleared the encryption on Price-List-Q3.xlsx.', machine:[{ computer:'NS-WS-0470', path:['fileProperties', 0, 'encrypted'], value:null }] },
         { id:'take-ownership', text:'Take ownership of the file', wrong:true, feedback:'Permissions are not the lock. Only the certificate that encrypted the file opens it.' },
         { id:'admin-copy', text:'Copy the file with an administrator account', wrong:true, feedback:'An administrator has no certificate for it either.' },
-        { id:'ask-password', text:'Ask Thaddeus for his password', critical:true, feedback:'Never. He signs in himself and unticks one box.' },
+        { id:'ask-password', text:'Ask Thaddeus for his password', critical:true, feedback:'Never ask for a user’s password.' },
         { id:'bitlocker-off', text:'Turn off BitLocker', wrong:true, feedback:'That protects the whole drive, and the other files open.' },
       ],
       notes:{ parts:['reported', 'tried', 'result'], jargon:['EFS', 'NTFS', 'certificate'] },

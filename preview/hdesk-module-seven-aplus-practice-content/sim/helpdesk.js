@@ -10017,7 +10017,9 @@ function hdFileRestore(computerName, index, inPlace) {
   hdSettingChange(computerName, 'fileHistory', history => {
     history.restored = Array.isArray(history.restored) ? history.restored : [];
     history.restored.push({ name:file.name, version, where, inPlace:!!inPlace });
-    hdMachineAction(computerName, 'file-restored', `restored ${file.name} (${version}) to ${where}${inPlace ? ', replacing the file there' : ''} (File History)`, { file:file.name, version, where, inPlace:!!inPlace, ...(inPlace ? { unsafe:true } : {}) });
+    const stop = hdMachineAction(computerName, 'file-restored', `restored ${file.name} (${version}) to ${where}${inPlace ? ', replacing the file there' : ''} (File History)`, { file:file.name, version, where, inPlace:!!inPlace, ...(inPlace ? { unsafe:true } : {}) });
+    // A ticket that refuses an in-place restore leaves the current file alone.
+    if (stop && inPlace) history.restored.pop();
     return true;
   });
 }
