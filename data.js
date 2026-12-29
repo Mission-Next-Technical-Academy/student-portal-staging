@@ -2559,20 +2559,20 @@ const LABS = [
     parentAllocations: [allocation('ITHD-101.6', 30)], objective: 'Independently work a new identity ticket: check who is asking, read the account, decide what Tier 1 may do, and write for both the next team and the user.',
     description: 'An independent Prove It on a ticket you have not seen in practice, with no coach, hints or feedback before you submit. Your instructor reviews it.',
     skills: ['Security Hygiene', 'Evidence-Based Diagnosis', 'Documentation'], portalEntry: '#/program/it-support/module/8' }),
-  // Module 6's guided lab. Students see it as Lab 6.5; the key is older than
+  // Module 6's guided lab. Students see it as Lab 6.13; the key is older than
   // that numbering. Since 2026-11-25 Module 6's Prove It gates completion (the
-  // its07 Prove It migration) and Lab 6.5 is Practice It.
-  itsLab({ key: 'lab-its-07-app-cert', module: 'its-07', title: 'Lab 6.5 · Guided Lab: Endpoint Check', difficulty: 'Foundational', minutes: 12, phase: 'practice',
-    parentAllocations: [allocation('ITHD-101.4', 12)], objective: 'Install, update and remove apps with winget, repair an app, check a PC’s protection, remove an extension that isn’t approved, decline an admin password, and fix a OneDrive file that won’t sync.',
-    description: 'A coach-guided ticket in the IT Service Desk simulator, each step with a why and what success looks like. Feedback only, no score.',
+  // its07 Prove It migration) and Lab 6.13 is Practice It.
+  itsLab({ key: 'lab-its-07-app-cert', module: 'its-07', title: 'Lab 6.13 · Guided Lab: Endpoint Check', difficulty: 'Foundational', minutes: 12, phase: 'practice',
+    parentAllocations: [allocation('ITHD-101.4', 12)], objective: 'Install, update and remove apps with winget, repair an app, check a PC’s protection, decline an admin password, fix a OneDrive file that won’t sync, clean up a contained infection, and harden a loaner laptop.',
+    description: 'Three coach-guided tickets in the IT Service Desk simulator, each step with a why and what success looks like. Feedback only, no score.',
     skills: ['Software Management', 'Endpoint Hygiene', 'OneDrive Sync'], portalEntry: '#/program/it-support/module/6' }),
-  // Module 6's three unguided practice tickets: not graded, no score. The
-  // simulator reports when all three are done and the course page saves a
+  // Module 6's nine unguided practice tickets: not graded, no score. The
+  // simulator reports when all nine are done and the course page saves a
   // completion record (it-support-module-07.js). No course_module_labs row:
   // it never gates completion.
-  itsLab({ key: 'lab-its-07-practice-tickets', module: 'its-07', title: 'Lab 6.6 · Practice tickets (not graded)', difficulty: 'Foundational', minutes: 8, phase: 'practice',
-    parentAllocations: [allocation('ITHD-101.4', 8)], objective: 'Work three tickets on your own: a OneDrive file whose path is too long, an admin prompt for an app in the Software Catalog, and a failed update that broke an app and its default.',
-    description: 'Three unguided tickets in the IT Service Desk simulator, with "Check my work" feedback and no score. Finish all three and a completion record is saved to your account.',
+  itsLab({ key: 'lab-its-07-practice-tickets', module: 'its-07', title: 'Lab 6.14 · Practice tickets (not graded)', difficulty: 'Foundational', minutes: 8, phase: 'practice',
+    parentAllocations: [allocation('ITHD-101.4', 8)], objective: 'Work nine tickets on your own: apps and their requirements and licenses, OneDrive, a fake antivirus alert, ransomware to hand to Security Operations, a shared PC to lock down, and an Outlook add-in.',
+    description: 'Nine unguided tickets in the IT Service Desk simulator, with "Check my work" feedback and no score. Finish all nine and a completion record is saved to your account.',
     skills: ['OneDrive Sync', 'Least Privilege', 'Application Troubleshooting'], portalEntry: '#/program/it-support/module/6' }),
   // Module 6's Prove It: one ticket (?prove=its-07), scored on the server and
   // graded by the instructor. It gates Module 6's completion.

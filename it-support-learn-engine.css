@@ -356,6 +356,11 @@ span.hdl-mod[tabindex] { cursor: default; }
 /* The table row a button highlights (kit.rowFinder, 2026-12-28). */
 .hdl-shell .its10-table tr.is-lit td { color: #172d42; background: #ffe3d3; box-shadow: inset 0 -2px 0 var(--mn-signal-orange); }
 .hdl-matrix td { padding: 4px; }
+/* Put in Order (kit.order, 2026-12-29). */
+.hdl-shell .hdl-order ol { margin: 8px 0; padding-left: 32px; }
+.hdl-shell .hdl-order li { margin: 0 0 8px; }
+.hdl-order-moves { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.hdl-order .hdl-find:disabled { opacity: .5; cursor: default; }
 .hdl-p { width: 100%; min-height: 44px; padding: 8px; border: 2px solid transparent; border-radius: 8px; color: var(--mn-mission-blue-dark); font-size: 16px; font-weight: 700; cursor: pointer; }
 .hdl-p-1 { background: #fde2d6; } .hdl-p-2 { background: #ffe9dc; } .hdl-p-3 { background: #fff4ec; } .hdl-p-4 { background: #eef4fb; } .hdl-p-5 { background: #f5f8fb; }
 .hdl-p[aria-pressed="true"] { border-color: var(--mn-mission-blue); }

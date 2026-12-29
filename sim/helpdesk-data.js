@@ -1018,7 +1018,7 @@ const HD_PRACTICE_SETS = {
     // 5-E to 5-L. 5-K (HD-2264) counts as done when it is with Server & Identity
     // and has a complete work note; the rest when Resolved.
     parts2:{ ...HD_ITS03_EXTRA, tickets:HD_ITS03_NEW_PRACTICE, complete:HD_ITS03_NEW_PRACTICE, done:{ 'HD-2264':[{ group:'Server & Identity' }, { note:true }] } } },
-  // Module 6 Lab 6.6: each ticket runs on its own clock (console.now). 6-B
+  // Module 6 Lab 6.14: each ticket runs on its own clock (console.now). 6-B
   // (HD-2178) is closed once it is converted to its request.
   // 6-B is converted to a request, which closes the incident at once; it
   // counts as done only once Zoom is installed and the note is written.
@@ -1104,8 +1104,8 @@ const HD_COACHED_SETS = {
   // student whose Part A is already saved (done=HD-2180).
   'its-03-guided-ab': { title:'Lab 5.14 · Guided Lab: the slow-computer sequence and system repair', tickets:['HD-2180', 'HD-2256'], now:'2026-08-19T10:30:00Z', hideEventsFrom:['NS-LT-0081'], ...HD_ITS03_EXTRA },
   'its-03-guided-b': { title:'Guided Lab: Laptop Refresh for a Field Rep', tickets:['HD-2256'], now:'2026-08-19T10:30:00Z', ...HD_ITS03_EXTRA },
-  // Module 6: Lab 6.5 (coach hd-m07) on Wednesday 10:30.
-  'its-07-guided': { title:'Lab 6.5 · Guided Lab: Endpoint Check', tickets:['HD-2176'], now:'2026-08-19T10:30:00Z', kbArticles:HD_ITS07_KB_ARTICLES },
+  // Module 6: Lab 6.13 (coach hd-m07) on Wednesday 10:30.
+  'its-07-guided': { title:'Lab 6.13 · Guided Lab: Endpoint Check', tickets:['HD-2176'], now:'2026-08-19T10:30:00Z', kbArticles:HD_ITS07_KB_ARTICLES },
   // With parts=2: Part A, then the malware cleanup (HD-2312) and the loaner
   // turnaround (HD-2313).
   'its-07-guided-abc': { title:'Lab 6.13 · Guided Lab: Endpoint Check', tickets:['HD-2176', 'HD-2312', 'HD-2313'], now:'2026-08-19T10:30:00Z', ...HD_ITS07_GUIDED_EXTRA },
@@ -4186,14 +4186,14 @@ const HD_TICKET_TEMPLATES = [
         hdIts03Docs([HD_ITS03_RESOLVED]),
       ],
     } }),
-  // Module 6 (key its-07) Practice It. Lab 6.5 (coach hd-m07, HD_COACHED_SETS
-  // 'its-07-guided') is HD-2176; Lab 6.6 (HD_PRACTICE_SETS 'its-07') is tickets
+  // Module 6 (key its-07) Practice It. Lab 6.13 (coach hd-m07, HD_COACHED_SETS
+  // 'its-07-guided') is HD-2176; Lab 6.14 (HD_PRACTICE_SETS 'its-07') is tickets
   // 6-A to 6-C (HD-2177, HD-2178, HD-2179). Each ticket's computer is in
   // console.machines (ui/helpdesk.js "Software install tools" and "Security,
   // browser and OneDrive tools"). expectedResolution holds the model work
   // note. Practice feedback only, never points: critical errors are feedback
   // here, never a score.
-  // Lab 6.5: a routine endpoint check (install, update and remove an app,
+  // Lab 6.13: a routine endpoint check (install, update and remove an app,
   // repair Teams, protection, one extension, an admin-password request and a
   // OneDrive file name).
   hdTicket({ id:'HD-2176', ownSet:true, number:'INC0010486', requester:'Leah Brooks', department:'Marketing', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-19T10:12:00Z', shortDescription:'Notepad++, Teams freezing, OneDrive red X',

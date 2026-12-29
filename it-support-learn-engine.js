@@ -1169,6 +1169,53 @@ const HdeskLearn = (() => {
       }).join('')}</div>`;
     }
 
+    // Lines the student puts in order with Move Up and Move Down, then Check
+    // Order (2026-12-29). `lines` come in their right order; the kit shuffles
+    // them. after: one label per line, shown once the order is right.
+    function order(key, heading, lines, { after } = {}) {
+      let now = ui(`${key}-order`);
+      if (!now) {
+        now = shuffled(lines.length);
+        // Never start solved.
+        if (now.every((line, spot) => line === spot)) now = now.slice(1).concat(now[0]);
+        m.ui[`${key}-order`] = now;
+      }
+      const done = ui(`${key}-right`) === lines.length;
+      const move = (line, dir, label, off) => `<button type="button" class="hdl-find" data-hdl-order="${key}" data-value="${dir}:${line}" data-k="${key}:${dir}:${line}" aria-label="${label}: ${esc(lines[line])}"${off ? ' disabled' : ''}>${label}</button>`;
+      return `<div class="hdl-part hdl-order"><p class="hdl-part-label">${esc(heading)}</p>
+      <ol${done ? ` tabindex="-1" data-k="${key}:done"` : ''}>${now.map((line, spot) => `<li><span>${text(lines[line])}</span>${done
+    ? (after ? ` <strong>${esc(after[line])}</strong>` : '')
+    : `<span class="hdl-order-moves">${move(line, 'up', 'Move Up', spot === 0)}${move(line, 'down', 'Move Down', spot === lines.length - 1)}</span>`}</li>`).join('')}</ol>
+      ${done ? '' : `<button type="button" class="hdl-continue" data-hdl-order="${key}" data-value="check" data-k="${key}:check">Check Order</button>`}
+      <p class="hdl-verdict" data-live="${key}" aria-live="polite">${ui(`${key}-said`, '')}</p></div>`;
+    }
+
+    // value: 'check', or '<up|down>:<line>'. A right order locks the list.
+    function orderAction(key, value) {
+      const now = ui(`${key}-order`);
+      if (!now || ui(`${key}-right`) === now.length) return;
+      if (value === 'check') {
+        const right = now.filter((line, spot) => line === spot).length;
+        m.ui[`${key}-right`] = right;
+        m.ui[`${key}-said`] = right === now.length
+          ? `<strong>Right.</strong> All ${right} lines are in order.`
+          : `<strong>Not quite.</strong> ${right} of ${now.length} lines are in the right place.`;
+        draw(right === now.length ? `${key}:done` : `${key}:check`, key);
+        return;
+      }
+      const [dir, line] = value.split(':');
+      const from = now.indexOf(Number(line));
+      const to = from + (dir === 'up' ? -1 : 1);
+      if (from < 0 || to < 0 || to >= now.length) return;
+      const next = now.slice();
+      [next[from], next[to]] = [next[to], next[from]];
+      m.ui[`${key}-order`] = next;
+      m.ui[`${key}-said`] = `Now line ${to + 1} of ${next.length}.`;
+      // At an end that button is disabled, so focus goes to the tile's other one.
+      const keep = to === 0 ? 'down' : to === next.length - 1 ? 'up' : dir;
+      draw(`${key}:${keep}:${line}`, key);
+    }
+
     // Steps worked one at a time; the next shows once this one is right. A
     // step answered right stays answered. done: the ticket rows shown at the end.
     function walk(key, heading, list, done) {
@@ -1233,7 +1280,7 @@ const HdeskLearn = (() => {
     const ticked = (key) => seen(key).length;
 
     // What a module's own parts draw with.
-    const kit = { ui, seen, button: partButton, toggle, cards, explorer, finder, rowFinder, ticket, sorter, pickLines, walk, pipeline, verifyFlow, hub, checklist, ticked, text, table, blocks };
+    const kit = { ui, seen, button: partButton, toggle, cards, explorer, finder, rowFinder, ticket, sorter, pickLines, order, walk, pipeline, verifyFlow, hub, checklist, ticked, text, table, blocks };
 
     /* ------------------------------------------------------ Lesson page */
 
@@ -1804,6 +1851,11 @@ ${options.after ? options.after() : ''}
         draw(tick.dataset.k, key);
         return true;
       }
+      const sorted = hit('[data-hdl-order]');
+      if (sorted) {
+        orderAction(sorted.dataset.hdlOrder, sorted.dataset.value);
+        return true;
+      }
       const part = hit('[data-hdl-set], [data-hdl-add]');
       if (part) {
         // A step already answered right stays answered.
@@ -2143,7 +2195,7 @@ ${options.after ? options.after() : ''}
       stepsOf, tasksLeft, moduleList, home, refreshHome, rerender, showOnHome,
       screenShow, screenPop, screenDraw, screenEntry, checkAction, checkChoose, checkCompleted, readSavedPicks, picksDiffer,
       checkBegin, checkSet, checkOrder, checkRight, checkDone, checkPassed,
-      pickWarm, flashcards, deckHtml, deckAction,
+      pickWarm, flashcards, deckHtml, deckAction, orderAction,
     });
     return m;
   }

@@ -33,8 +33,9 @@
     // HD-2197 (Part B) and SR-2207, the linked request RITM0010162 the student
     // closes in Part B. The optional HD-2101 extension sends nothing.
     'lab-its-06-identity-access': ['HD-2196', 'HD-2197', 'SR-2207'],
-    // Module 6 (key its-07), from 2026-11-24: Lab 6.5 is HD-2176.
-    'lab-its-07-app-cert': ['HD-2176'],
+    // Module 6 (key its-07), from 2026-11-24: Lab 6.13 is HD-2176 and, since
+    // 2026-12-29, HD-2312 (Part B) and HD-2313 (Part C).
+    'lab-its-07-app-cert': ['HD-2176', 'HD-2312', 'HD-2313'],
     // Module 10 (key its-08), from 2026-11-27: Lab 10.6 is HD-2255 (Part A,
     // Quick Assist) and HD-2110 rewritten (Part B, Remote Support).
     'lab-its-08-unfamiliar-problems': ['HD-2255', 'HD-2110'],
@@ -74,8 +75,8 @@
     'lab-its-06-identity-access': 'Module 8 · Lab 8.7 · Guided Lab: an identity morning',
     'lab-its-06-practice-tickets': 'Module 8 · Lab 8.8 · Practice tickets (not graded)',
     'lab-its-06-prove-it': 'Module 8 · Prove It: Independent Ticket',
-    'lab-its-07-app-cert': 'Module 6 · Lab 6.5 · Guided Lab: Endpoint Check',
-    'lab-its-07-practice-tickets': 'Module 6 · Lab 6.6 · Practice tickets (not graded)',
+    'lab-its-07-app-cert': 'Module 6 · Lab 6.13 · Guided Lab: Endpoint Check',
+    'lab-its-07-practice-tickets': 'Module 6 · Lab 6.14 · Practice tickets (not graded)',
     'lab-its-07-prove-it': 'Module 6 · Prove It: Independent Ticket',
     'lab-its-08-unfamiliar-problems': 'Module 10 · Two remote sessions',
     'lab-its-08-practice-tickets': 'Module 10 · Lab 10.7 · Practice tickets (not graded)',
@@ -498,10 +499,15 @@
     // Lab 5.14 Part B (from 2026-12-27): Elena Brooks's laptop refresh.
     'HD-2256': { articles: [], questions: ['zipfast', 'confirm'],
       prompt: 'Lab 5.14 Part B runs on NS-LT-0463. Look in the ticket history for: the PC, user and edition checked by command; power, File Explorer, time, keyboard, text size, sound and printer settings; H: mapped and Old-Laptop copied with robocopy; the empty folder removed; local accounts checked; ZipFast Free uninstalled; and the USB drive formatted as exFAT.' },
-    // Module 6 Lab 6.5 (from 2026-11-24), worked the same way on NS-WS-0233.
-    // The lab ends with a note and Resolve, no customer comment (comment:false).
+    // Module 6 Lab 6.13 (from 2026-11-24), worked the same way on NS-WS-0233.
+    // Part A ends with a note and Resolve, no customer comment (comment:false).
     'HD-2176': { articles: ['KB-0080', 'KB-0058'], questions: ['teams'], comment: false,
-      prompt: 'Lab 6.5 runs on NS-WS-0233’s tool screens and PowerShell. Look in the ticket history for: Notepad++ installed and later removed with winget, 7-Zip updated, Teams repaired (Leah confirms it opens), Windows Security read and a quick scan, Weather Now Tab removed after KB-0080, the admin password declined with a software request, and the OneDrive file renamed.' },
+      prompt: 'Lab 6.13 Part A runs on NS-WS-0233’s tool screens and PowerShell. Look in the ticket history for: Notepad++ installed and later removed with winget, 7-Zip updated, Teams repaired (Leah confirms it opens), Windows Security read and a quick scan, Weather Now Tab removed after KB-0080, the admin password declined with a software request, and the OneDrive file renamed.' },
+    // Lab 6.13 Parts B and C (from 2026-12-29).
+    'HD-2312': { articles: ['KB-0142'], questions: ['saw', 'usb'],
+      prompt: 'Lab 6.13 Part B runs on NS-LT-0474. Look in the ticket history for: the symptoms read with nothing changed; restore points removed; protection updated; a full scan, then an offline scan and a quick scan; the proxy off; Security Operations asked to release the laptop; Windows Update and Chrome updated; a clean restore point; and a customer note.' },
+    'HD-2313': { articles: ['KB-0143', 'KB-0144'], questions: [],
+      prompt: 'Lab 6.13 Part C runs on NS-LT-0475. Look in the ticket history for: encryption read; Guest disabled; the screen lock set; AutoPlay off; the allowed item removed and a quick scan; the personal browser account signed out, data cleared and settings put back; the browser relaunched; RouteBoard checked and installed; the sticky note shredded; and the asset record updated.' },
     // Module 7 Lab 7.8 (from 2026-11-25): a read-only morning server check on
     // HD-2189, and HD-2190, the incident the student raises and writes. Both
     // end with a note, no customer comment.
@@ -650,9 +656,9 @@
     // newer Lab 4.21 practice record holds none.
     const savedAny = (list) => list.some((id) => tickets.some((ticket) => ticket.id === id));
     const ids = Array.from(new Set(Object.keys(TICKETS_BY_LAB).filter((labKey) => cardKeys.has(labKey) && (labKey === key || savedAny(ticketsFor(labKey)))).flatMap(ticketsFor)))
-      // Module 5 Part B and Module 4 Part B: an attempt saved before it has no
-      // HD-2256 or HD-2300 to show.
-      .filter((id) => !['HD-2256', 'HD-2300'].includes(id) || savedAny([id]));
+      // Module 5 Part B, Module 4 Part B and Module 6 Parts B and C: an attempt
+      // saved before them has no HD-2256, HD-2300, HD-2312 or HD-2313 to show.
+      .filter((id) => !['HD-2256', 'HD-2300', 'HD-2312', 'HD-2313'].includes(id) || savedAny([id]));
     return ids.flatMap((id) => {
       const ticket = tickets.find((entry) => entry.id === id) || null;
       const saved = Boolean(ticket);
