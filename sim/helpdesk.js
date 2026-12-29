@@ -5852,6 +5852,8 @@ const HD_AT_PRINTER_STEPS = [
   { id:'cool', text:'Wait for the Head to Cool', reply:'I’ve waited a few minutes.', log:'wait for the print head to cool' },
   { id:'wipe', text:'Wipe the Heating Element with the Cleaning Pen', reply:'I’ve wiped it with the pen.', log:'wipe the heating element with the cleaning pen' },
   { id:'test', text:'Switch On and Print a Test Label', reply:'It’s on, and I sent a test label.', log:'switch the label printer on and print a test label' },
+  { id:'darkness', text:'Turn the Print Darkness Down', reply:'I turned it down.', log:'turn the print darkness down', noPrint:true },
+  { id:'roll', text:'Replace the Label Roll', reply:'There’s a new roll on.', log:'replace the label roll', noPrint:true },
 ];
 function hdAtPrinterStep(id) {
   const record = hdAtPrinter(); const step = HD_AT_PRINTER_STEPS.find(item => item.id === id);
@@ -5868,7 +5870,8 @@ function hdAtPrinterStep(id) {
   hdConsoleState(ticket).actions.push({ id:`at-printer-${id}`, time:hdConsoleTime(ticket) });
   if (id === 'test') hdQueueTestPage(computer, spec.printer);
   // Waiting jobs on either station print once the printer can take them.
-  Object.keys(HD_PROVE.shift.machines || {}).forEach(name => { const machine = hdMachine(name); if (machine) hdMachineSettle(machine); });
+  // noPrint: asking it never sets waiting jobs going.
+  if (!step.noPrint) Object.keys(HD_PROVE.shift.machines || {}).forEach(name => { const machine = hdMachine(name); if (machine) hdMachineSettle(machine); });
   hdProveEdited();
   hdRerender();
 }
