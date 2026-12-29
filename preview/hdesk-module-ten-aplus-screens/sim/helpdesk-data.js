@@ -1072,6 +1072,73 @@ const HD_COACHED_SETS = {
     users:HD_ITS09_USERS, computers:HD_ITS09_COMPUTERS, servers:HD_ITS09_LAB_SERVERS, directory:HD_ITS09_LAB_DIRECTORY },
 };
 
+/* The Training Router (Module 9, Guided Lab Part E; added 2026-12-28). A
+ * practice small-office router with no ticket: the screen and its checks are
+ * in ui/helpdesk.js. It runs only while the set in `set` is loaded, which a
+ * launch with parts=2 does. Everything here is fictional; no request is ever
+ * made. KB-0171 is in that set only. */
+const HD_ITS04_KB_ROUTER = { id:'KB-0171', title:'Small-office router setup sheet', category:'Networking', updated:'2026-12-28', audience:'Service Desk', practiceOnly:true, keywords:'router · soho · home router · upnp · port forwarding', summary:'Owner: Network Operations. For the Training Router, and to explain settings on a call. Tier 1 changes no router on a ticket. Lock it: locked and central place, new admin sign-in, firmware, HTTPS from wired devices only, remote management off. Wi-Fi: a name that gives nothing away, WPA3 with AES, WPS off, a separate guest network. Filters: block what has no reason to go online, block kinds of sites, UPnP off. Doors: delete old forwards, never forward 3389, put public devices in the screened subnet, turn off Telnet, FTP and spare sockets. Then check from outside and save a backup.' };
+HD_COACHED_SETS['its-04-guided-de'] = { ...HD_COACHED_SETS['its-04-guided'], kbArticles:[...HD_ITS04_KB_ARTICLES, HD_ITS04_KB_ROUTER] };
+// do, why and success are the addendum's text; **x** shows bold.
+const hdRouterRow = (id, title, doText, why, success) => ({ id, title, do:doText, why, success });
+const HD_ROUTER = {
+  set:'its-04-guided-de',
+  // Part C's request: once it is closed the router is in the menu.
+  after:'SR-2222',
+  part:'E',
+  name:'TRAIN-ROUTER',
+  model:'NetHome 5F20',
+  outsideAddress:'203.0.113.24',
+  firmware:{ factory:'2.0.4', latest:'3.2.1' },
+  first:'This is a practice router. On tickets, routers, switches, access points and firewalls belong to Network Operations, and a customer’s home router belongs to the customer. You practice here so you know what each setting does and can explain it on a call.',
+  factory:{ place:'', user:'admin', password:false, firmware:'2.0.4', auto:false, https:false, http:true, wiredOnly:false, remote:true,
+    ssid:'ROUTER-5F20', security:'mixed', wps:true, broadcast:true, guest:false, guestName:'', guestPassword:false, guestIsolated:false,
+    ipBlock:[], content:[], upnp:true, forwards:[{ port:3389, to:'192.168.8.25' }], dmz:'', telnet:true, ftp:true, sockets:[true, true, true, true] },
+  devices:[
+    { id:'laptop', name:'Test laptop', ip:'192.168.8.20' },
+    { id:'printer', name:'Report printer', ip:'192.168.8.60' },
+    { id:'kiosk', name:'Returns kiosk', ip:'192.168.8.40' },
+    { id:'scanner', name:'Scanner', ip:'192.168.8.70' },
+  ],
+  // The kiosk's address once it is in the screened subnet.
+  kioskDmz:'192.168.9.40',
+  // What is plugged into wall sockets 1 to 4.
+  sockets:['Report printer', 'Returns kiosk', 'Nothing plugged in', 'Nothing plugged in'],
+  places:[
+    { id:'counter', room:'Front of the Office', text:'Front counter', signal:'Signal: good at the front, weak at the back.' },
+    { id:'floor', room:'Desk Area', text:'Floor under a metal desk', signal:'Signal: weak outside the desk area.' },
+    { id:'cabinet', room:'Middle of the Office', text:'Locked wall cabinet near the middle', signal:'Signal: good in every room.' },
+  ],
+  security:[['open', 'Open (no password)'], ['mixed', 'WPA/WPA2 mixed (TKIP)'], ['wpa2', 'WPA2-Personal (AES)'], ['wpa3', 'WPA3-Personal (AES)']],
+  content:[['malware', 'Malware and phishing'], ['gambling', 'Gambling'], ['adult', 'Adult'], ['business', 'Business and reference'], ['all', 'All websites']],
+  ports:[80, 443, 3389, 8080],
+  steps:[
+    hdRouterRow('E1', 'Read the Status Page', 'Open **Status**. Read the model, the firmware version, the outside address and the connected devices. Press **Outside Check**', 'See what a stranger on the internet sees before you change anything', 'Outside Check: four doors open: 80 (sign-in page), 23 (Telnet), 21 (FTP), 3389 (forwarded)'),
+    hdRouterRow('E2', 'Place the Router', 'On the floor plan, choose where the router goes: front counter, floor under a metal desk, or locked wall cabinet near the middle', 'Out of reach, high and central', 'Locked cabinet. Signal: good in every room'),
+    hdRouterRow('E3', 'Change the Default Sign-In', '**Administration › Account.** Change the user name and the password. Use **Make a Strong Password**', 'The defaults for this model are listed online', '“Default sign-in removed”'),
+    hdRouterRow('E4', 'Update the Firmware', '**Administration › Firmware.** Check for updates, install, and turn on automatic updates', 'It sat in a box while holes were found', 'Version 3.2.1. Automatic: On'),
+    hdRouterRow('E5', 'Secure Management Access', '**Administration › Access.** HTTPS on, HTTP off, manage from wired devices only, remote management off', 'Nobody outside should see the sign-in page', 'Outside Check no longer shows 80'),
+    hdRouterRow('E6', 'Change the Network Name', '**Wi-Fi › Desk Network.** Change the name from `ROUTER-5F20` to `Bluebird-Desk`', 'The old name gives away the model', 'New name saved'),
+    hdRouterRow('E7', 'Set the Encryption', 'Set security from WPA/WPA2 (TKIP) to **WPA3-Personal (AES)**. Turn WPS off', 'TKIP is broken, and a WPS PIN can be guessed', 'WPA3, AES. WPS: Off'),
+    hdRouterRow('E8', 'Add Guest Access', '**Wi-Fi › Guest Network.** Turn it on as `Bluebird-Guest`, with its own passphrase and “Keep guests away from the desk network” ticked', 'Visitors get the internet and nothing else', 'A guest phone opens a website. It can’t reach the report printer'),
+    hdRouterRow('E9', 'Hide the Network Name', 'Turn off **Broadcast network name** for the desk network. Look at the test laptop’s Wi-Fi list, then add the network by hand', 'You will get this call: “I can’t see the Wi-Fi”', 'The name is gone from the list. The laptop joins by name. A note shows the free tool that still sees it'),
+    hdRouterRow('E10', 'Filter by IP Address', '**Filters › IP.** Add a rule: block 192.168.8.60 (the desk’s report printer) from the internet', 'A printer has no reason to go online', 'The printer prints. Its internet test fails'),
+    hdRouterRow('E11', 'Filter Content', '**Filters › Content.** Turn on Malware and phishing, Gambling and Adult', 'Stops some mistakes before they happen', '`casino-demo.example` is blocked. The intranet’s sign-in page is not'),
+    hdRouterRow('E12', 'Turn Off UPnP', '**Advanced › UPnP.** Turn it off', 'Apps should not open doors by themselves', 'UPnP: Off. A test app’s request is refused'),
+    hdRouterRow('E13', 'Fix Port Forwarding', '**Firewall › Port Forwarding.** Delete the old rule for 3389. Add one: port 443 to the returns kiosk, 192.168.8.40', 'The old rule put a PC’s sign-in page on the internet. Customers do need the kiosk’s page', 'One rule. Outside Check: 443 answers, 3389 is closed'),
+    hdRouterRow('E14', 'Use the Screened Subnet', '**Firewall › Screened Subnet** (the menu says DMZ). Move the kiosk into it. It gets 192.168.9.40. Point the 443 rule at the new address', 'If the kiosk is broken into, the desk’s PCs are still behind a wall', 'The kiosk’s page opens from outside. The kiosk can’t reach the desk laptop'),
+    hdRouterRow('E15', 'Close Unused Ports', '**Firewall › Services and Ports.** Turn off Telnet (23) and FTP (21). Turn off wall sockets 3 and 4', 'Close every door nobody uses', 'Two services Off. Two sockets Off'),
+    hdRouterRow('E16', 'Check from Outside and Save a Backup', 'Run **Outside Check** again, then **Save a Backup** of the settings', 'Prove it, and keep a way back', 'One door open: 443. Backup saved'),
+  ],
+  // Core 2 2.10's 14 topics and the step that performs each (the finished view).
+  topics:[
+    ['Change default passwords', 'E3'], ['Firmware updates', 'E4'], ['Secure management access', 'E5'], ['Physical placement', 'E2'],
+    ['IP filtering', 'E10'], ['Content filtering', 'E11'], ['UPnP', 'E12'], ['Screened subnet', 'E14'],
+    ['Changing the SSID', 'E6'], ['Encryption settings', 'E7'], ['Guest access', 'E8'], ['Disabling SSID broadcast', 'E9'],
+    ['Port forwarding', 'E13'], ['Disabling unused ports', 'E15'],
+  ],
+};
+
 // VM labs (ui/helpdesk.js "VM screen"): the simulated host, its install
 // images and the coaches that turn the VM Manager on. The VMs themselves are
 // the student's own, never listed here.
