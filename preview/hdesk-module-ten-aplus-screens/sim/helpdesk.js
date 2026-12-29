@@ -15272,8 +15272,9 @@ function hdConnMatch(tool, risk) {
   if (!hdConnOn()) return;
   const ui = hdConnUi(); const checked = ui.checked;
   hdConnState().match[tool] = String(risk || ''); ui.checked = false; hdSave();
-  // Old marks and Finish come off the screen. Before a check, nothing redraws.
-  if (checked) { render(); hdFocusSoon(`[data-hd-pc-match="${tool}"] select`); }
+  // Old marks and Finish come off the screen in place: a redraw would break
+  // typing a choice's first letters in the list.
+  if (checked) document.querySelectorAll('[data-hd-pc-mark], [data-hd-pc-finish]').forEach(el => el.remove());
 }
 function hdConnMatched() { const match = hdConnState().match; return HD_PRACTICE_CONN.tools.every(tool => match[tool.id] === tool.id); }
 function hdConnCheck() {
@@ -15284,14 +15285,14 @@ function hdConnFinish() {
 }
 // `x` is a typed line and **x** is bold.
 function hdConnText(text) { return hdEsc(text).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>'); }
-function hdConnSentence(text) { return /[.”]$/.test(text) ? hdConnText(text) : `${hdConnText(text)}.`; }
+function hdConnSentence(text) { return /\.”?$/.test(text) ? hdConnText(text) : `${hdConnText(text)}.`; }
 function hdConnButton(label, attrs, kind = 'secondary') { return `<button type="button" class="btn btn-${kind}" style="min-height:44px" ${attrs}>${label}</button>`; }
 const HD_CONN_ROW = 'style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"';
 function hdConnTerminal(title, lines, prompt) {
-  return `<div class="hd-terminal" style="min-height:0"><div class="hd-terminal-title">${hdEsc(title)}</div><div class="hd-terminal-output" role="log" style="height:200px">${lines.map(row => `<pre class="command">${hdEsc(row.command)}</pre>${row.output ? `<pre class="output">${hdEsc(row.output)}</pre>` : ''}`).join('')}</div><form class="hd-terminal-input" style="grid-template-columns:minmax(0,1fr) auto" onsubmit="hdConnType(event)"><label class="hd-sr-label" for="hd-pc-cmd">Type a command</label><span style="grid-column:1/-1">${hdEsc(prompt || 'Type yes or no')}</span><input id="hd-pc-cmd" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="200" style="min-width:0;min-height:32px;border-bottom:1px solid #667085"><button style="min-height:32px">Run</button></form></div>`;
+  return `<div class="hd-terminal" style="min-height:0"><div class="hd-terminal-title">${hdEsc(title)}</div><div class="hd-terminal-output" role="log" style="height:200px">${lines.map(row => `<pre class="command">${hdEsc(row.command)}</pre>${row.output ? `<pre class="output">${hdEsc(row.output)}</pre>` : ''}`).join('')}</div><form class="hd-terminal-input" style="grid-template-columns:minmax(0,1fr) auto" onsubmit="hdConnType(event)"><label class="hd-sr-label" for="hd-pc-cmd">Type a command</label><span style="grid-column:1/-1">${hdEsc(prompt || 'Type yes or no')}</span><input id="hd-pc-cmd" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="200" style="min-width:0;min-height:32px;border-bottom:1px solid #667085" onfocus="this.style.outline='2px solid #7cd4fd'" onblur="this.style.outline=''"><button style="min-height:32px">Run</button></form></div>`;
 }
 function hdConnWindow(title, body, buttons = '') {
-  return `<div class="hd-windows-screen" style="min-height:0"><div class="hd-window-bar" style="gap:8px;align-items:center;flex-wrap:wrap"><span>${hdEsc(title)}</span>${buttons}</div><div class="hd-window-body" style="margin:12px;width:auto;padding:12px">${body}</div></div>`;
+  return `<div class="hd-windows-screen" style="min-height:0"><div class="hd-window-bar" style="gap:8px;align-items:center;flex-wrap:wrap"><span>${hdEsc(title)}</span>${buttons}</div><div class="hd-window-body" style="margin:12px;width:auto;max-width:none;padding:12px">${body}</div></div>`;
 }
 function hdConnCheckbox(label, on, handler) { return `<label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" ${on ? 'checked' : ''} onchange="${handler}(this.checked)"> ${label}</label>`; }
 function hdConnCommandTool(ui) {
@@ -15329,7 +15330,7 @@ function hdConnMatchHtml(ui, state) {
   const rows = HD_PRACTICE_CONN.tools.map(tool => {
     const picked = state.match[tool.id] || '';
     const options = HD_PRACTICE_CONN.matchOrder.map(id => `<option value="${id}" ${picked === id ? 'selected' : ''}>${hdEsc(HD_PRACTICE_CONN.risks[id].text)}</option>`).join('');
-    const mark = !ui.checked ? '' : picked === tool.id ? '<strong style="color:#054a05">✓ Matched</strong>' : '<strong style="color:#5c0a0e">✗ Not this one. Try again.</strong>';
+    const mark = !ui.checked ? '' : picked === tool.id ? '<strong data-hd-pc-mark style="color:#054a05">✓ Matched</strong>' : '<strong data-hd-pc-mark style="color:#5c0a0e">✗ Not this one. Try again.</strong>';
     return `<div data-hd-pc-match="${tool.id}"><label>${tool.name}<br><select class="select" style="max-width:100%;min-height:44px" onchange="hdConnMatch('${tool.id}',this.value)"><option value="">Choose a risk</option>${options}</select></label> ${mark}</div>`;
   }).join('');
   const finish = ui.checked && hdConnMatched() ? hdConnButton('Finish', 'data-hd-pc-finish onclick="hdConnFinish()"', 'primary') : '';
