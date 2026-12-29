@@ -356,7 +356,7 @@ const ITS02_CARDS = (() => {
     ['s35', 'More Mobile Symptoms', '4.11', [
       ['Overheating (a phone or tablet)', 'Move it out of the heat, close apps, take the case off and let it cool. If it returns, escalate: it may be the battery.'],
       ['Degraded performance (a phone or tablet)', 'Storage nearly full, too many apps open, an old system version or a worn battery. Free storage, restart, update.'],
-      ['Poor battery health', 'The battery holds much less than when new. Well below 80% of its original capacity means replacement.'],
+      ['Poor battery health', 'The battery holds much less than when new. Below 80% of its original capacity is the usual point to replace it.'],
       ['Cursor drift/touch calibration', 'A dirty or wet screen, or a bad screen protector. On a laptop, a trackpad pushed up by a swollen battery.'],
       ['Stylus does not work', 'A flat pen battery, lost pairing, a worn tip, or the wrong pen for that screen.'],
       ['Digitizer issues', 'The touch layer is damaged. Escalate for repair.'],

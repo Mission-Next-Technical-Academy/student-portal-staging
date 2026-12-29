@@ -507,7 +507,7 @@ const ITS02_LESSONS = [
       { table: { caption: 'Heat and Speed', head: ['Symptom', 'Likely cause', 'Tier 1 first move'], rows: [
         ['Overheating', 'Direct sun or a hot car, one runaway app, heavy use while charging, a case that traps heat', 'Move it out of the heat, close apps, take the case off and let it cool. If it returns, escalate: it may be the battery'],
         ['Degraded performance', 'Storage nearly full, too many apps open, an old system version, a worn battery', 'Free storage, restart, update'],
-        ['Poor battery health', 'The battery holds much less than when new', 'Read battery health in Settings. Well below 80% of its original capacity means replacement'],
+        ['Poor battery health', 'The battery holds much less than when new', 'Read battery health in Settings. Below 80% of its original capacity is the usual point to replace it'],
       ] } },
       { table: { caption: 'Touch and Pen', head: ['Symptom', 'Likely cause', 'Tier 1 first move'], rows: [
         ['Cursor drift/touch calibration', 'A dirty or wet screen, a bad screen protector. On a laptop, a trackpad pushed up by a swollen battery', 'Clean and dry the screen, remove the protector, restart, recalibrate. Check for a bulge (Lesson 4.3)'],

@@ -512,6 +512,7 @@ function hdFreshProveState() {
       fields:hdProvePreset() || hdProveEmptyFields(),
       diagnosis:'', steps:[], decision:'', resolutionNote:'', userReply:'', ...writing,
       events:[], opened:[], passwordTyped:false,
+      ...(shift.atPrinter ? { atPrinter:{ ...shift.atPrinter.state } } : {}),
     },
   };
 }
@@ -1499,7 +1500,9 @@ function hdConsole(ticket) {
             .map(entry => ({ when:machineOnly(entry.when), reply:entry.reply }));
           const keys = item.afterSeen && Array.isArray(item.afterSeen.keys) ? item.afterSeen.keys.filter(key => typeof key === 'string') : [];
           const seen = item.afterSeen && typeof item.afterSeen.computer === 'string' && keys.length ? { computer:item.afterSeen.computer, keys } : null;
-          return { id:item.id, text:item.text, reply:item.reply, ...(replyWhen.length ? { replyWhen } : {}), ...(seen ? { afterSeen:seen } : {}) };
+          // Module 4: a question offered once an earlier reply has arrived.
+          const arrived = typeof item.afterArrival === 'string' ? { afterArrival:item.afterArrival } : {};
+          return { id:item.id, text:item.text, reply:item.reply, ...(replyWhen.length ? { replyWhen } : {}), ...(seen ? { afterSeen:seen } : {}), ...arrived };
         }),
       ...(Number.isInteger(config.caller.limit) && config.caller.limit > 0 ? { limit:config.caller.limit } : {}),
     } : null;
@@ -1814,6 +1817,7 @@ function hdChatLimitReached(ticket) {
 function hdChatQuestionOpen(ticket, question) {
   if (hdChatLimitReached(ticket)) return false;
   if (question.afterSeen && !hdChatSeen(question.afterSeen)) return false;
+  if (question.afterArrival && !hdArrived(ticket, question.afterArrival)) return false;
   const asked = hdConsoleState(ticket).chat.filter(entry => entry.id === question.id);
   if (!asked.length) return true;
   const last = asked[asked.length - 1];
@@ -2376,6 +2380,9 @@ const HD_CONSOLE_CHOICE = 'style="text-align:left;white-space:normal;height:auto
 function hdConsoleChatCard(ticket) {
   const caller = hdConsole(ticket).caller; if (!caller) return '';
   const state = hdConsoleState(ticket);
+  // No card while every question still waits for a reply to arrive.
+  const questions = caller.questions || [];
+  if (!state.chat.length && questions.length && questions.every(question => question.afterArrival && !hdArrived(ticket, question.afterArrival))) return '';
   const log = state.chat.length ? state.chat.map(entry => entry.refused
     ? `<div><strong>You (not asked)</strong><p>${hdEsc(entry.question)}</p><p class="muted">The help desk never asks for a password.</p></div>`
     : `<div><strong>You · ${hdEsc(entry.time)}</strong><p>${hdEsc(entry.question)}</p><strong>${hdEsc(caller.name)}</strong><p>${hdEsc(entry.reply)}</p></div>`).join('') : '<p class="muted">No questions asked yet.</p>';
@@ -3349,6 +3356,7 @@ function hdCheckArrivals(quiet) {
   return arrivedNow;
 }
 function hdHasArrivals() { return !!(hdState && hdState.tickets.some(ticket => Array.isArray(hdConsole(ticket).arrivals))); }
+function hdArrived(ticket, id) { return !!(ticket.consoleState && (ticket.consoleState.arrived || []).some(entry => entry.id === id)); }
 
 // Knowledge: Attach knowledge (Related › Knowledge) and Create knowledge
 // draft (state Review), for a ticket whose kb is { attach, draft }.
@@ -4774,6 +4782,14 @@ function hdTeamMessage(id, messageId) {
   const state = hdConsoleState(ticket);
   state.teamMessages = Array.isArray(state.teamMessages) ? state.teamMessages : [];
   if (state.teamMessages.some(entry => entry.id === message.id)) return;
+  // Module 6 A+: message.when holds the reply back; an unmet message is not
+  // recorded as sent, so it can be sent again.
+  if (!HD_PROVE && Array.isArray(message.when) && !message.when.every(hdMachineValueIs)) {
+    state.teamWaiting = { id:message.id, time:hdConsoleTime(ticket) };
+    hdHistory(ticket, `Internal message to ${message.to} (not customer-visible).`);
+    hdRerender(); hdFocusSoon(`.hd-team-messages button[onclick*="'${message.id}'"]`); return;
+  }
+  if (state.teamWaiting && state.teamWaiting.id === message.id) delete state.teamWaiting;
   state.teamMessages.push({ id:message.id, time:HD_PROVE && HD_PROVE.shift.now ? hdShiftTimeText(hdShiftNow()) : hdConsoleTime(ticket) });
   hdHistory(ticket, `Internal message to ${message.to} (not customer-visible).`);
   // Module 8's Prove It: an action on the ticket (value: the team).
@@ -4784,8 +4800,10 @@ function hdTeamMessage(id, messageId) {
     hdProveEdited(); hdSave(); render(); return;
   }
   if (message.assign) { ticket.assignedTechnician = message.assign; hdHistory(ticket, `Assigned to ${message.assign} by ${message.from || message.to}.`); }
+  if (message.release) hdWinRelease(message.release, message.from || message.to);
   hdPracticeEvent('team_message', { ticket:ticket.id, message:message.id });
   hdRerender();
+  if (message.when) hdFocusSoon('.hd-team-messages button'); // the sent button is gone
 }
 function hdDuplicateMove(id) {
   const ticket = hdTicketById(id); const config = ticket && hdConsole(ticket).duplicateMove; if (!config) return;
@@ -4951,7 +4969,10 @@ function hdTeamMessagesCard(ticket) {
   const sent = hdConsoleState(ticket).teamMessages || [];
   const log = sent.map(entry => { const message = list.find(item => item.id === entry.id); return message ? `<div data-hd-team="${hdEsc(message.id)}"><strong>You to ${hdEsc(message.to)} · ${hdEsc(entry.time)}</strong><p>${hdEsc(message.text)}</p><strong>${hdEsc(message.from || message.to)}</strong><p>${hdEsc(message.reply)}</p></div>` : ''; }).join('');
   const open = HD_PROVE && hdProveLocked() ? [] : hdProveShuffled(list, 0x846ca68b).filter(message => !sent.some(entry => entry.id === message.id));
-  return `<div class="card hd-team-messages"><div class="card-header" ${HD_CONSOLE_HEADER}><strong>Message another team</strong><span class="muted">Internal: the caller doesn't see this.</span></div><div class="card-body"><div class="hd-note-list">${log || '<p class="muted">No internal messages yet.</p>'}</div>${open.length ? `<div style="display:grid;gap:8px">${open.map(message => `<button type="button" class="btn btn-secondary" ${HD_CONSOLE_CHOICE} onclick="hdTeamMessage('${ticket.id}','${hdEsc(message.id)}')">To ${hdEsc(message.to)}: ${hdEsc(message.text)}</button>`).join('')}</div>` : ''}</div></div>`;
+  // Module 6 A+: a message still waiting for its reply (message.when).
+  const waiting = hdConsoleState(ticket).teamWaiting; const held = waiting && list.find(item => item.id === waiting.id);
+  const pending = held ? `<div data-hd-team-waiting="${hdEsc(held.id)}" role="status"><strong>You to ${hdEsc(held.to)} · ${hdEsc(waiting.time)}</strong><p>${hdEsc(held.text)}</p><p class="muted">${hdEsc(held.notYet || 'No reply yet.')}</p></div>` : '';
+  return `<div class="card hd-team-messages"><div class="card-header" ${HD_CONSOLE_HEADER}><strong>Message another team</strong><span class="muted">Internal: the caller doesn't see this.</span></div><div class="card-body"><div class="hd-note-list">${log + pending || '<p class="muted">No internal messages yet.</p>'}</div>${open.length ? `<div style="display:grid;gap:8px">${open.map(message => `<button type="button" class="btn btn-secondary" ${HD_CONSOLE_CHOICE} onclick="hdTeamMessage('${ticket.id}','${hdEsc(message.id)}')">To ${hdEsc(message.to)}: ${hdEsc(message.text)}</button>`).join('')}</div>` : ''}</div></div>`;
 }
 function hdWarmHandoffControl(ticket) {
   if (!hdConsole(ticket).warmHandoff || !hdCommsOpen(ticket)) return '';
@@ -5319,6 +5340,8 @@ const HD_MACHINE_SCREENS = ['print-queue', 'printer-properties', 'device-manager
   'default-apps', 'company-portal',
   // Security, browser and OneDrive screens (Module 6, key its-07, console B).
   'windows-security', 'browser-extensions', 'onedrive',
+  // Browser Settings, a web page, notifications and Outlook (Module 6 A+, key its-07).
+  'browser-settings', 'browser-page', 'notifications', 'office-outlook',
   // Saved credentials (Module 8, key its-06, console A).
   'credential-manager',
   // Laptop cloud apps (Module 8, key its-06, console D).
@@ -5327,6 +5350,8 @@ const HD_MACHINE_SCREENS = ['print-queue', 'printer-properties', 'device-manager
   'settings-about', 'vpn-client',
   // Sound, Services, search status and Outlook on the web (Module 10, key its-08, console B).
   'settings-sound', 'pc-services', 'outlook-search', 'settings-search', 'outlook-web',
+  // Windows and security screens (Module 6 A+, key its-07).
+  'screen-saver', 'autoplay', 'device-encryption', 'settings-proxy', 'system-protection',
   // Excel's safe mode and COM add-ins (Module 12, key its-12).
   'office-excel',
   // Windows settings screens (Module 5, key its-03).
@@ -5436,6 +5461,7 @@ function hdMachineAction(computerName, id, label, extra) {
 }
 function hdMachinePort(machine, name) { return (Array.isArray(machine.ports) ? machine.ports : []).find(port => port && port.name === name) || null; }
 function hdOpenPorts(machine, address) {
+  if (hdAtPrinterOff(address)) return null;
   const reachable = machine && machine.reachable && typeof machine.reachable === 'object' ? machine.reachable : {};
   const key = Object.keys(reachable).find(item => item.toLowerCase() === String(address || '').toLowerCase());
   return key ? (Array.isArray(reachable[key]) ? reachable[key] : []) : null;
@@ -5467,6 +5493,7 @@ function hdQueueFlow(machine, name) {
     queue.jobs.shift();
     queue.printed.push({ document:job.document, pages:job.pages || 1, owner:job.owner || '' });
     printed += 1;
+    hdAtPrinterPrinted(name, queue);
   }
   if (queue.printed.length > 60) queue.printed.splice(0, queue.printed.length - 60);
   return printed;
@@ -5650,7 +5677,8 @@ function hdFeatureToolButtons(name) {
     // Module 09 (console B): on a computer whose machine has them; in a
     // machineTools Prove shift, on every computer once any of its machines
     // has one. No older shift has either key, so its buttons never change.
-    hdJoinState(machine) || (all && hdProveShiftHas(hdJoinState)) ? open('settings-about', '⚙ Settings › System › About') : '',
+    // Module 6 A+: the about key turns it on too.
+    hdJoinState(machine) || hdWinObject(machine, 'about') || (all && hdProveShiftHas(m => hdJoinState(m) || hdWinObject(m, 'about'))) ? open('settings-about', '⚙ Settings › System › About') : '',
     hdVpnClient(machine) || (all && hdProveShiftHas(hdVpnClient)) ? open('vpn-client', '🔒 Northstar VPN Client') : '',
   ].join('');
 }
@@ -5737,6 +5765,54 @@ VIEWS['helpdesk/print-queue'] = () => {
     <div class="card"><div class="card-header"><strong>Printed from ${hdEsc(computer.name)}</strong></div><div class="card-body">${printed}</div></div>
     </div>`;
 };
+
+/* The printer itself (Module 4's Prove It, shift atPrinter): one record shared
+ * by the shift's stations (power, head heat, head debris and what was done at
+ * it), changed only by the steps the user carries out at the printer. */
+function hdAtPrinter() { return HD_PROVE && HD_PROVE.shift.atPrinter && hdState && hdState.prove ? hdState.prove.atPrinter || null : null; }
+function hdAtPrinterOff(address) { const record = hdAtPrinter(); return !!(record && record.power === 'Off' && address === HD_PROVE.shift.atPrinter.address); }
+// A full-size label shows the head: striped with debris on it, clean without.
+function hdAtPrinterPrinted(name, queue) {
+  const record = hdAtPrinter();
+  if (!record || name !== HD_PROVE.shift.atPrinter.printer || queue.media !== HD_PROVE.shift.atPrinter.labelSize) return;
+  if (record.debris) queue.stripedLabel = true; else { queue.cleanLabel = true; record.cleanLabel = true; }
+}
+const HD_AT_PRINTER_STEPS = [
+  { id:'off', text:'Switch the Printer Off', reply:'It’s off.', log:'switch the label printer off' },
+  { id:'cool', text:'Wait for the Head to Cool', reply:'I’ve waited a few minutes.', log:'wait for the print head to cool' },
+  { id:'wipe', text:'Wipe the Heating Element with the Cleaning Pen', reply:'I’ve wiped it with the pen.', log:'wipe the heating element with the cleaning pen' },
+  { id:'test', text:'Switch On and Print a Test Label', reply:'It’s on, and I sent a test label.', log:'switch the label printer on and print a test label' },
+];
+function hdAtPrinterStep(id) {
+  const record = hdAtPrinter(); const step = HD_AT_PRINTER_STEPS.find(item => item.id === id);
+  if (!record || !step || hdProveLocked()) return;
+  const spec = HD_PROVE.shift.atPrinter; const computer = HD_PROVE.shift.selectedComputer;
+  // Asking again while it's off doesn't restart the cooling.
+  if (id === 'off' && record.power !== 'Off') { record.power = 'Off'; record.cooled = false; }
+  if (id === 'cool') record.cooled = record.power === 'Off';
+  if (id === 'wipe') { record.wipedHot = record.wipedHot || record.power !== 'Off' || !record.cooled; record.wiped = true; record.debris = false; }
+  if (id === 'test') { record.power = 'On'; record.cooled = false; }
+  hdMachineAction(computer, `at-printer-${id}`, `had ${spec.name} ${step.log}`, {});
+  // A Prove ticket keeps no computer actions of its own, and the card lists these.
+  const ticket = hdState.tickets[0];
+  hdConsoleState(ticket).actions.push({ id:`at-printer-${id}`, time:hdConsoleTime(ticket) });
+  if (id === 'test') hdQueueTestPage(computer, spec.printer);
+  // Waiting jobs on either station print once the printer can take them.
+  Object.keys(HD_PROVE.shift.machines || {}).forEach(name => { const machine = hdMachine(name); if (machine) hdMachineSettle(machine); });
+  hdProveEdited();
+  hdRerender();
+}
+// Shown once the reply named in atPrinter.after has arrived. The steps are in
+// a per-attempt order, and each can be asked at any time.
+function hdAtPrinterCard(ticket, locked) {
+  const spec = HD_PROVE && HD_PROVE.shift.atPrinter;
+  if (!hdAtPrinter() || !hdArrived(ticket, spec.after)) return '';
+  const log = hdConsoleState(ticket).actions.map(entry => ({ entry, step:HD_AT_PRINTER_STEPS.find(step => `at-printer-${step.id}` === entry.id) })).filter(item => item.step)
+    .map(({ entry, step }) => `<div><strong>You · ${hdEsc(entry.time)}</strong><p>${hdEsc(step.text)}</p><strong>${hdEsc(spec.name)}</strong><p>${hdEsc(step.reply)}</p></div>`).join('');
+  const steps = locked ? [] : hdSeededOrder(HD_AT_PRINTER_STEPS.slice(), ((hdState && hdState.seed) || 1) ^ 0x3c6ef372);
+  return `<div class="card" data-hd-at-printer><div class="card-header" ${HD_PROVE_HEADER}><strong>At the Printer</strong><span class="muted">${hdEsc(spec.name)} does what you ask.</span></div><div class="card-body"><div class="hd-note-list">${log || '<p class="muted">Nothing asked yet.</p>'}</div><div style="display:grid;gap:8px">${steps.map(step => `<button type="button" class="btn btn-secondary" ${HD_CONSOLE_CHOICE} onclick="hdAtPrinterStep('${step.id}')">${hdEsc(step.text)}</button>`).join('')}</div></div></div>`;
+}
+window.hdAtPrinterStep = hdAtPrinterStep;
 
 // Printer properties: Ports, Advanced (driver) and Printing preferences.
 // Preferences beyond paper size show only on a queue that has a value for them.
@@ -6362,11 +6438,12 @@ VIEWS['helpdesk/settings-network'] = () => {
  * explorer-options[:view], time-language[:language], accessibility,
  * sound-panel[:recording], devices-printers, system-config[:boot | :startup].
  * shortcut: a graded shift's submitted summary (hdProveWindowsSummary) does not
- * carry these settings yet; add the ones a graded shift turns on. */
+ * carry these settings, browser settings, extension on/off or Outlook add-ins
+ * yet; add the ones a graded shift turns on. */
 function hdWinObject(machine, key) { const value = machine && machine[key]; return value && typeof value === 'object' && !Array.isArray(value) ? value : null; }
 // render() replaces the page: put keyboard focus back where it was.
 function hdKeepFocus(change) {
-  const controls = () => [...document.querySelectorAll('.hd-settings-view button, .hd-settings-view input, .hd-settings-view select, [data-hd-keep-focus] button, [data-hd-keep-focus] select')];
+  const controls = () => [...document.querySelectorAll('.hd-settings-view button, .hd-settings-view input, .hd-settings-view select, [data-hd-keep-focus] button, [data-hd-keep-focus] input, [data-hd-keep-focus] select')];
   const at = controls().indexOf(document.activeElement);
   change();
   if (at >= 0 && typeof requestAnimationFrame === 'function') requestAnimationFrame(() => { const list = controls(); const el = list[Math.min(at, list.length - 1)]; if (el) el.focus(); });
@@ -6772,14 +6849,39 @@ function hdLocalGroups(machine) {
   hdLocalUsers(machine).forEach(user => (Array.isArray(user.groups) ? user.groups : []).forEach(group => groups.set(group, [...(groups.get(group) || []), user.name])));
   return [...groups].sort((a, b) => a[0].localeCompare(b[0]));
 }
+// Module 6 A+: canDisable on any account turns on account Properties. Only an
+// account with canDisable:true can be changed; every other box is read-only.
+function hdLocalHasProperties(machine) { return hdLocalUsers(machine).some(user => typeof user.canDisable === 'boolean'); }
+function hdLocalUserOpen(computerName, name) {
+  const machine = hdFeatureMachine(computerName);
+  if (!machine || !hdLocalHasProperties(machine) || !hdLocalUsers(machine).some(user => user.name === name)) return;
+  hdState.machineView = { ...hdMachineView(), computer:computerName, account:name };
+  hdWinSeen(machine, `local-users:${name}`);
+  hdProveOpened(`local-users:${computerName}:${name}`, `Local Users and Groups › ${name} · ${computerName}`);
+  hdSave(); hdKeepFocus(render);
+}
+function hdLocalUserDisabled(computerName, name, disabled) {
+  hdKeepFocus(() => hdMachineChange(computerName, machine => {
+    const user = hdLocalUsers(machine).find(item => item.name === name);
+    if (!user || user.canDisable !== true || !!user.disabled === !!disabled) return false;
+    user.disabled = !!disabled;
+    hdMachineAction(computerName, disabled ? 'local-user-disabled' : 'local-user-enabled', `${disabled ? 'disabled' : 'enabled'} the local account ${user.name}`, { user:String(user.name) });
+  }));
+}
 VIEWS['helpdesk/local-users'] = () => {
   const found = hdWinScreen('local-users'); if (!found) return hdMachineMissing('Local Users and Groups');
   const { computer, machine } = found; const tab = hdWinTabOf('local-users');
+  const n = `'${hdJsArg(computer.name)}'`;
+  const properties = tab !== 'groups' && hdLocalHasProperties(machine);
+  const shown = properties ? hdLocalUsers(machine).find(user => user.name === hdMachineView().account) : null;
+  const nameCell = (user) => properties ? `<button type="button" class="btn btn-ghost btn-sm" data-hd-local-open aria-label="Properties: ${hdEsc(user.name)}" onclick="hdLocalUserOpen(${n},'${hdJsArg(user.name)}')">${hdEsc(user.name)}</button>` : hdEsc(user.name);
   const table = tab === 'groups'
     ? hdTable('data-hd-local-groups', ['Name', 'Members'], hdLocalGroups(machine).map(([group, members]) => `<tr data-hd-local-group="${hdEsc(group)}"><td>${hdEsc(group)}</td><td>${hdEsc(members.join(', '))}</td></tr>`).join(''), 'No groups.')
-    : hdTable('data-hd-local-users', ['Name', 'Full Name', 'Description', 'Account'], hdLocalUsers(machine).map(user => `<tr data-hd-local-user="${hdEsc(user.name)}"><td>${hdEsc(user.name)}</td><td>${hdEsc(user.fullName || '')}</td><td>${hdEsc(user.description || '')}</td><td>${user.disabled ? 'Disabled' : 'Enabled'}</td></tr>`).join(''), 'No users.');
-  return hdSettingPage('Local Users and Groups', computer, `<div data-hd-local-users-screen="${tab}">${hdSettingCard(hdSettingTabs('local-users', tab, `'${hdJsArg(computer.name)}'`), table)}</div>`);
+    : hdTable('data-hd-local-users', ['Name', 'Full Name', 'Description', 'Account'], hdLocalUsers(machine).map(user => `<tr data-hd-local-user="${hdEsc(user.name)}"><td>${nameCell(user)}</td><td>${hdEsc(user.fullName || '')}</td><td>${hdEsc(user.description || '')}</td><td>${user.disabled ? 'Disabled' : 'Enabled'}</td></tr>`).join(''), 'No users.');
+  const panel = shown ? `<div data-hd-local-properties="${hdEsc(shown.name)}">${hdSettingCard(`<strong>${hdEsc(shown.name)} Properties</strong>`, `<label style="display:flex;gap:8px;align-items:center;min-height:32px"><input type="checkbox" data-hd-local-disabled ${shown.disabled ? 'checked' : ''} ${shown.canDisable === true && !hdProveLocked() ? '' : 'disabled'} onchange="hdLocalUserDisabled(${n},'${hdJsArg(shown.name)}',this.checked)"> Account is disabled</label>`)}</div>` : '';
+  return hdSettingPage('Local Users and Groups', computer, `<div data-hd-local-users-screen="${tab}">${hdSettingCard(hdSettingTabs('local-users', tab, n), table)}${panel}</div>`);
 };
+window.hdLocalUserOpen=hdLocalUserOpen; window.hdLocalUserDisabled=hdLocalUserDisabled;
 
 // Disk Management, diskpart and format share these.
 function hdDisks(machine) { return hdWinList(machine, 'disks'); }
@@ -6877,6 +6979,242 @@ VIEWS['helpdesk/storage-box'] = () => {
 };
 window.hdPcServiceStop = hdPcServiceStop; window.hdPcServiceStartupSet = hdPcServiceStartupSet; window.hdWinSignOffUser = hdWinSignOffUser;
 window.hdWinTaskDo = hdWinTaskDo; window.hdDiskLetterSet = hdDiskLetterSet; window.hdDiskChoose = hdDiskChoose;
+
+/* ---------- Module 6 A+: Windows and security screens (added 2026-12-28, key its-07) ----------
+ * Same rule as the screens above: no key, no change. All on a computer in
+ * console.machines. Action ids are in brackets.
+ *   screenSaver: { name, waitMinutes, resumeLogon }   Screen Saver Settings
+ *     [screen-saver-set { saver, wait, resume }, screen-saver-previewed
+ *     { locked }]
+ *   autoPlay: { on, removableDrive? }   Settings › AutoPlay
+ *     [autoplay-set { to }, autoplay-drive-set { to }]
+ *   deviceEncryption: { on }   read-only
+ *   proxy: { on, server?, port? }   Settings › Proxy. It can only be turned
+ *     off [proxy-off]
+ *   systemProtection: { on, points:[{ name, when }] }
+ *     [system-protection-on, system-protection-off, restore-points-deleted
+ *     { count }, restore-point-created { name, threatActive }]
+ *   localUsers[].canDisable: bool   see hdLocalHasProperties
+ *   updates.checkButton: true, failedAt?, available?:{ name, kb }   Check for
+ *     Updates [windows-update-checked, windows-update-installed { kb }]
+ *   isolated: true   Windows Security says so; Windows Update, winget (all but
+ *     uninstall) and Company Portal installs fail [network-blocked { what }]
+ *     until a team message releases it [isolation-released]
+ *   protection (Windows Security) also reads:
+ *     checkForUpdates: true   Check for Updates [definitions-updated]
+ *     scanOptions: true   Quick, Full [full-scan] and offline scan
+ *       [offline-scan { removed }; the computer restarts]
+ *     scanSchedule: '<text>'
+ *     threats: [{ id, name, severity? }]   only the offline scan removes these
+ *       [threat-remove-failed]; sets cleanScan after each Quick or Full scan
+ *   A console teamMessages entry also reads: when:[arrival-rule shapes]
+ *     (hdMachineValueIs) holds the reply back until all hold, with notYet (or
+ *     'No reply yet.') shown and the message sendable again; release:
+ *     '<computer>' ends that computer's isolation. Practice only.
+ * Seen keys: screen-saver, autoplay, device-encryption, settings-proxy,
+ * system-protection, local-users:<account>. */
+// "today, 11:10" on the owning ticket's shift clock, never the browser's date.
+function hdShiftToday(computerName) { return `today, ${hdShiftTimeText(hdShiftNow(hdMachineTicket(computerName) || undefined)).slice(-5)}`; }
+
+const HD_SCREEN_SAVERS = ['(None)', '3D Text', 'Blank', 'Bubbles', 'Mystify', 'Photos', 'Ribbons'];
+// Preview and Apply both save the whole page, so a redraw drops no choice.
+function hdScreenSaverSave(computerName, preview) {
+  const name = hdFormValue('hd-saver-name');
+  const wait = Number(hdFormValue('hd-saver-wait'));
+  const resume = hdFormTicked('hd-saver-resume');
+  // A bad wait returns before the redraw, so the other choices stay.
+  if (!Number.isInteger(wait) || wait < 1 || wait > 9999) { if (!HD_PROVE && typeof toast === 'function') toast('Type the wait as a whole number of minutes.'); return; }
+  hdSettingChange(computerName, 'screenSaver', saver => {
+    if (!HD_SCREEN_SAVERS.includes(name)) return false;
+    const changed = (saver.name || '(None)') !== name || Number(saver.waitMinutes) !== wait || !!saver.resumeLogon !== !!resume;
+    saver.name = name; saver.waitMinutes = wait; saver.resumeLogon = !!resume;
+    saver.preview = preview ? (name === '(None)' ? 'none' : resume ? 'locked' : 'open') : '';
+    if (changed) hdMachineAction(computerName, 'screen-saver-set', `set the screen saver to ${name}, ${wait} minute${wait === 1 ? '' : 's'}, ${resume ? 'with' : 'without'} the logon screen on resume`, { saver:name, wait, resume:!!resume });
+    if (preview) hdMachineAction(computerName, 'screen-saver-previewed', 'previewed the screen saver', { locked:saver.preview === 'locked' });
+  });
+}
+const HD_SAVER_PREVIEWS = { none:'No screen saver is chosen, so there is nothing to preview.', locked:'The preview ran. The PC locked, and you signed in again.', open:'The preview ran. The desktop came back with no sign-in.' };
+VIEWS['helpdesk/screen-saver'] = () => {
+  const view = hdSetting('screen-saver'); if (!view) return hdMachineMissing('Screen Saver Settings');
+  const { computer, data, n, locked } = view;
+  const button = (label, preview, hook) => `<button type="button" class="btn btn-secondary btn-sm" ${locked} ${hook} onclick="hdScreenSaverSave(${n},${preview})">${label}</button>`;
+  const body = `<p><label>Screen saver <select id="hd-saver-name" class="select" ${locked}>${hdSettingOptions(HD_SCREEN_SAVERS, data.name || '(None)')}</select></label> <label>Wait <input id="hd-saver-wait" class="ipt" type="number" min="1" max="9999" style="width:90px" value="${hdEsc(data.waitMinutes || 1)}" ${locked}> minutes</label></p>${hdSettingTick('hd-saver-resume', 'On resume, display logon screen', data.resumeLogon === true, locked)}<p>${button('Preview', true, 'data-hd-saver-preview')} ${button('Apply', false, 'data-hd-saver-apply')}</p>${HD_SAVER_PREVIEWS[data.preview] ? `<p role="status" data-hd-saver-previewed="${hdEsc(data.preview)}">${HD_SAVER_PREVIEWS[data.preview]}</p>` : ''}`;
+  return hdSettingPage('Screen Saver Settings', computer, `<div data-hd-screen-saver>${hdSettingCard('<strong>Screen saver</strong>', body)}</div>`);
+};
+
+const HD_AUTOPLAY_CHOICES = ['Take no action', 'Open folder to view files', 'Ask me every time'];
+function hdAutoPlaySet(computerName, on) {
+  hdSettingChange(computerName, 'autoPlay', autoPlay => {
+    if ((autoPlay.on === true) === !!on) return false;
+    autoPlay.on = !!on;
+    hdMachineAction(computerName, 'autoplay-set', `turned ${on ? 'on' : 'off'} AutoPlay`, { to:on ? 'on' : 'off' });
+  });
+}
+function hdAutoPlayDrive(computerName, to) {
+  hdSettingChange(computerName, 'autoPlay', autoPlay => {
+    if (!HD_AUTOPLAY_CHOICES.includes(to) || autoPlay.removableDrive === to) return false;
+    autoPlay.removableDrive = to;
+    hdMachineAction(computerName, 'autoplay-drive-set', `set AutoPlay for removable drives to ${to}`, { to });
+  });
+}
+VIEWS['helpdesk/autoplay'] = () => {
+  const view = hdSetting('autoplay'); if (!view) return hdMachineMissing('AutoPlay');
+  const { computer, data, n, locked } = view; const on = data.on === true;
+  const drive = data.removableDrive ? `<p><label>Removable drive <select class="select" data-hd-autoplay-drive ${locked || (on ? '' : 'disabled')} onchange="hdAutoPlayDrive(${n},this.value)">${hdSettingOptions(HD_AUTOPLAY_CHOICES, data.removableDrive)}</select></label></p>` : '';
+  const body = `<label style="display:flex;gap:8px;align-items:center;min-height:32px"><input type="checkbox" data-hd-autoplay ${on ? 'checked' : ''} ${locked} onchange="hdAutoPlaySet(${n},this.checked)"> Use AutoPlay for all media and devices</label><p>AutoPlay: <strong data-hd-autoplay-state>${on ? 'On' : 'Off'}</strong></p>${drive}`;
+  return hdSettingPage('AutoPlay', computer, `<div data-hd-autoplay-screen>${hdSettingCard('<strong>Bluetooth &amp; devices › AutoPlay</strong>', body)}</div>`);
+};
+
+VIEWS['helpdesk/device-encryption'] = () => {
+  const view = hdSetting('device-encryption'); if (!view) return hdMachineMissing('Device encryption');
+  const { computer, data } = view;
+  return hdSettingPage('Device encryption', computer, `<div data-hd-device-encryption>${hdSettingCard('<strong>Privacy &amp; security › Device encryption</strong>', `<p>Device encryption helps protect your files if this device is lost or stolen.</p><p><strong data-hd-bitlocker-state>BitLocker: ${data.on === true ? 'On' : 'Off'}</strong></p>`)}</div>`);
+};
+
+function hdProxyOff(computerName) {
+  hdSettingChange(computerName, 'proxy', proxy => {
+    if (proxy.on !== true) return false;
+    proxy.on = false;
+    hdMachineAction(computerName, 'proxy-off', 'turned off the proxy server');
+  });
+  hdFocusSoon('.page-actions button'); // Turn Off is gone
+}
+VIEWS['helpdesk/settings-proxy'] = () => {
+  const view = hdSetting('settings-proxy'); if (!view) return hdMachineMissing('Proxy');
+  const { computer, data, n, locked } = view; const on = data.on === true;
+  const body = `<p>Use a proxy server: <strong data-hd-proxy="${on ? 'on' : 'off'}">${on ? 'On' : 'Off'}</strong></p>${on ? `<dl class="hd-dl"><dt>Proxy IP address</dt><dd>${hdEsc(data.server || '')}</dd><dt>Port</dt><dd>${hdEsc(data.port || '')}</dd></dl><p><button type="button" class="btn btn-secondary btn-sm" data-hd-proxy-off ${locked} onclick="hdProxyOff(${n})">Turn Off</button></p>` : ''}`;
+  return hdSettingPage('Proxy', computer, `<div data-hd-proxy-screen>${hdSettingCard('<strong>Network &amp; internet › Proxy · Manual proxy setup</strong>', body)}</div>`);
+};
+
+// System protection, with its Configure and Create panels in the view.
+function hdProtectionPanel(computerName, panel) {
+  if (!['', 'configure', 'create'].includes(panel) || !hdWinObject(hdFeatureMachine(computerName), 'systemProtection')) return;
+  hdState.machineView = { ...hdMachineView(), computer:computerName, panel };
+  hdSave(); hdKeepFocus(render);
+  // Create is disabled while protection is off.
+  if (!panel) hdFocusSoon(['[data-hd-restore-open]:not([disabled])', '[data-hd-protection-configure]']);
+}
+function hdProtectionApply(computerName) {
+  const on = hdFormTicked('hd-protection-on');
+  hdSettingChange(computerName, 'systemProtection', data => {
+    if (on === null || (data.on === true) === on) return false;
+    data.on = on;
+    hdMachineAction(computerName, on ? 'system-protection-on' : 'system-protection-off', `${on ? 'turned on' : 'disabled'} system protection for drive C:`);
+  });
+}
+function hdRestoreDelete(computerName) {
+  if (hdProveLocked()) return;
+  if (typeof confirm === 'function' && !confirm('Delete all restore points for this drive? You won’t be able to undo this.')) return;
+  hdSettingChange(computerName, 'systemProtection', data => {
+    const count = hdWinList(data, 'points').length; if (!count) return false;
+    data.points = [];
+    hdMachineAction(computerName, 'restore-points-deleted', `deleted ${count} restore point${count === 1 ? '' : 's'}`, { count });
+  });
+  hdFocusSoon('[data-hd-protection-close]'); // Delete is now disabled
+}
+function hdRestoreCreate(computerName) {
+  const name = String(hdFormValue('hd-restore-name') || '').trim().slice(0, 60);
+  hdSettingChange(computerName, 'systemProtection', (data, machine) => {
+    if (data.on !== true) return false;
+    if (!name) { if (!HD_PROVE && typeof toast === 'function') toast('Type a name for the restore point.'); return false; }
+    data.points = [{ name, when:hdShiftToday(computerName) }, ...hdWinList(data, 'points')].slice(0, 20);
+    const protection = hdWinProtection(machine);
+    hdMachineAction(computerName, 'restore-point-created', `created the restore point "${name}"`, { name, threatActive:!!protection && hdWinActiveThreats(protection).length > 0 });
+    hdState.machineView = { ...hdMachineView(), panel:'' };
+  });
+}
+VIEWS['helpdesk/system-protection'] = () => {
+  const view = hdSetting('system-protection'); if (!view) return hdMachineMissing('System protection');
+  const { computer, data, n, locked } = view; const on = data.on === true;
+  const panel = hdMachineView().panel || '';
+  const button = (label, call, hook, off) => `<button type="button" class="btn btn-secondary btn-sm" ${locked || (off ? 'disabled' : '')} ${hook} onclick="${call}">${label}</button>`;
+  const drive = `<p>Local Disk (C:) (System) · Protection: <strong data-hd-protection="${on ? 'on' : 'off'}">${on ? 'On' : 'Off'}</strong></p><p>${button('Configure', `hdProtectionPanel(${n},'configure')`, 'data-hd-protection-configure')} ${button('Create', `hdProtectionPanel(${n},'create')`, 'data-hd-restore-open', !on)}</p>`;
+  const configure = panel === 'configure' ? `<div data-hd-protection-panel="configure">${hdSettingCard('<strong>System Protection for Local Disk (C:)</strong>', `${hdSettingTick('hd-protection-on', 'Turn on system protection', on, locked, 'radio', 'hd-protection')}${hdSettingTick('hd-protection-off', 'Disable system protection', !on, locked, 'radio', 'hd-protection')}<p>${button('Apply', `hdProtectionApply(${n})`, 'data-hd-protection-apply')}</p><p>Delete all restore points for this drive: ${button('Delete', `hdRestoreDelete(${n})`, 'data-hd-restore-delete', !hdWinList(data, 'points').length)}</p><p>${button('Close', `hdProtectionPanel(${n},'')`, 'data-hd-protection-close')}</p>`)}</div>` : '';
+  const create = panel === 'create' && on ? `<div data-hd-protection-panel="create">${hdSettingCard('<strong>Create a restore point</strong>', `<p><label>Description <input id="hd-restore-name" class="ipt" maxlength="60" ${locked}></label></p><p>${button('Create', `hdRestoreCreate(${n})`, 'data-hd-restore-create')} ${button('Cancel', `hdProtectionPanel(${n},'')`, 'data-hd-protection-close')}</p>`)}</div>` : '';
+  const points = hdTable('data-hd-restore-points', ['Description', 'Date and Time'], hdWinList(data, 'points').map(point => `<tr data-hd-restore-point><td>${hdEsc(point.name || '')}</td><td>${hdEsc(point.when || '')}</td></tr>`).join(''), 'No restore points.');
+  return hdSettingPage('System protection', computer, `<div data-hd-system-protection>${hdSettingCard('<strong>Protection Settings</strong>', drive)}${configure}${create}${hdSettingCard('<strong>Restore points</strong>', points)}</div>`);
+};
+window.hdScreenSaverSave=hdScreenSaverSave; window.hdAutoPlaySet=hdAutoPlaySet; window.hdAutoPlayDrive=hdAutoPlayDrive; window.hdProxyOff=hdProxyOff; window.hdProtectionPanel=hdProtectionPanel; window.hdProtectionApply=hdProtectionApply; window.hdRestoreDelete=hdRestoreDelete; window.hdRestoreCreate=hdRestoreCreate;
+
+/* Isolation: true (and recorded) when a computer the SOC isolated just refused
+ * something that needs the network. */
+function hdWinIsolatedBlock(machine, computerName, what) {
+  if (machine.isolated !== true) return false;
+  hdMachineAction(computerName, 'network-blocked', `tried ${what} while the computer was isolated`, { what });
+  return true;
+}
+function hdWinRelease(computerName, by) {
+  const machine = hdFeatureMachine(computerName); if (!machine || machine.isolated !== true) return;
+  machine.isolated = false;
+  hdMachineAction(computerName, 'isolation-released', `${by} released the isolation`);
+}
+// Settings › Windows Update › Check for Updates.
+function hdWinCheckWindowsUpdate(computerName) {
+  hdMachineChange(computerName, machine => {
+    const updates = hdWinUpdates(machine); if (!updates || updates.checkButton !== true) return false;
+    if (hdWinIsolatedBlock(machine, computerName, 'Windows Update')) { updates.failedAt = hdShiftToday(computerName); return true; }
+    updates.failedAt = '';
+    hdMachineAction(computerName, 'windows-update-checked', 'checked for Windows updates');
+    const found = updates.available && typeof updates.available === 'object' ? updates.available : null;
+    if (found) {
+      updates.history = [{ ...found, date:'Today', status:'Successfully installed' }, ...(Array.isArray(updates.history) ? updates.history : [])];
+      updates.available = null; updates.lastInstalledDaysAgo = 0;
+      hdMachineAction(computerName, 'windows-update-installed', `installed ${found.name || found.kb || 'an update'}`, { kb:String(found.kb || '') });
+    }
+    return true;
+  });
+  hdFocusSoon('[data-hd-check-windows-update]');
+}
+
+/* Windows Security: the threats only the offline scan removes, Protection
+ * updates, Scan options and the isolation notice. */
+function hdWinActiveThreats(protection) { return hdWinList(protection, 'threats').filter(item => !item.removed); }
+// Module 7's Protection updates button too (protection.checkForUpdates).
+function hdWinCheckUpdates(computerName) {
+  hdMachineChange(computerName, machine => {
+    const protection = hdWinProtection(machine); if (!protection || protection.checkForUpdates !== true) return false;
+    protection.definitions = hdShiftToday(computerName);
+    hdMachineAction(computerName, 'definitions-updated', 'checked for protection updates (Windows Security)', { via:'Windows Security' });
+    return true;
+  });
+  hdFocusSoon('[data-hd-check-updates]');
+}
+// The offline scan removes everything Defender found, then restarts the PC.
+function hdWinOfflineScan(computerName, machine) {
+  const protection = hdWinProtection(machine);
+  const found = [...hdWinThreatsFound(protection), ...hdWinActiveThreats(protection)];
+  const removed = hdWinRemoved(machine);
+  found.forEach(item => {
+    item.removed = true;
+    hdWinList(protection, 'history').filter(entry => String(entry.id) === String(item.id)).forEach(entry => { entry.status = 'Removed'; });
+    removed.threats.push(String(item.id));
+  });
+  protection.lastScan = 'Just now';
+  protection.lastResult = `Offline scan finished. ${found.length ? `${found.length} threat${found.length === 1 ? '' : 's'} removed.` : 'No current threats.'}`;
+  hdMachineAction(computerName, 'offline-scan', `ran Microsoft Defender Antivirus (offline scan): ${found.length} removed`, { removed:found.length });
+  hdWinSweepGone(machine);
+  hdWinRestartNow(computerName, machine);
+}
+function hdWinScanOption(computerName) {
+  const type = ['quick', 'full', 'offline'].find(id => hdFormTicked(`hd-scan-${id}`));
+  if (!type || hdProveLocked()) return;
+  if (type === 'offline' && typeof confirm === 'function' && !confirm('Save your work. Your device will restart to run the scan. Continue?')) return;
+  hdMachineChange(computerName, machine => {
+    const protection = hdWinProtection(machine); if (!protection || protection.scanOptions !== true) return false;
+    if (type === 'offline') { hdWinOfflineScan(computerName, machine); return true; }
+    return hdWinQuickScan(machine, computerName, 'Windows Security', type === 'full');
+  });
+  hdFocusSoon('[data-hd-scan-now]');
+}
+// Below the Virus & threat protection page, where the data turns them on.
+function hdWinScanSections(computerName, protection) {
+  const n = `'${hdJsArg(computerName)}'`; const locked = hdProveLocked() ? 'disabled' : '';
+  const updates = protection.checkForUpdates === true ? `<p><strong>Protection updates</strong><br><span data-hd-update-status>Last update: ${hdEsc(protection.definitions || 'Unknown')}</span></p><p><button type="button" class="btn btn-secondary btn-sm" ${locked} data-hd-check-updates onclick="hdWinCheckUpdates(${n})">Check for Updates</button></p>` : '';
+  const options = protection.scanOptions === true ? `<fieldset style="border:0;padding:0;margin:0" data-hd-scan-options><legend><strong>Scan options</strong></legend>${[['quick', 'Quick scan'], ['full', 'Full scan'], ['offline', 'Microsoft Defender Antivirus (offline scan)']].map(([id, label]) => hdSettingTick(`hd-scan-${id}`, label, id === 'quick', locked, 'radio', 'hd-scan-type')).join('')}<p><button type="button" class="btn btn-secondary btn-sm" ${locked} data-hd-scan-now onclick="hdWinScanOption(${n})">Scan Now</button></p></fieldset>` : '';
+  const schedule = protection.scanSchedule ? `<p><strong>Scan schedule</strong><br><span data-hd-scan-schedule>${hdEsc(protection.scanSchedule)}</span></p>` : '';
+  return updates || options || schedule ? `<div data-hd-scan-sections data-hd-keep-focus>${updates}${options}${schedule}</div>` : '';
+}
+window.hdWinCheckWindowsUpdate=hdWinCheckWindowsUpdate; window.hdWinCheckUpdates=hdWinCheckUpdates; window.hdWinScanOption=hdWinScanOption;
 
 /* ---------- Typed Windows commands (added 2026-12-27 for Module 5, key its-03) ----------
  * hostname, winver, cd, dir, md, rmdir, robocopy, net use, net user, diskpart
@@ -7460,6 +7798,40 @@ function hdMachineValueIs(rule) {
  *   commandLine: true | { home? }   The typed commands: hostname, winver, cd,
  *     dir, md, rmdir, robocopy, net use, net user, diskpart, format, each with
  *     /? (see "Typed Windows commands" below). */
+/* ---------- Switches for the browser and app screens (Module 6 A+, added 2026-12-28) ----------
+ * Same rule: no key, no change. All on a computer in console.machines.
+ *   browser: { name?,
+ *     account?: { email, sync } | null, leftData?: '<email>'   You and Google
+ *     browsingData?: { history, cookies, cache }   text shown; '' is None
+ *     popups?: 'allow' | 'block'
+ *     siteNotifications?: [{ site, added? }]   sites allowed to notify
+ *     secureDns?: { on, managed }
+ *     searchEngine?: { current, normal, engines?, setByExtension?:'<extension name>',
+ *       goesBackWhenExtensionRemoved? }
+ *     savePasswords?: bool
+ *     update?: { pending }
+ *     sites?: [{ url, title, text?, certificate:{ issuedTo, issuedBy, validFrom,
+ *       validTo, valid? }, certificateThroughProxy?:{...} }] }
+ *     Any key from account to update turns Browser › Settings on (all its
+ *     pages, with Reset settings, plus an on/off switch on Extensions); sites
+ *     turns on the Browser screen. certificateThroughProxy is shown while
+ *     machine.proxy.on is true.
+ *   extensions[]: source?, enabled?
+ *   notifications: [{ app, site?, title, text?, when? }]   one with a site is
+ *     listed only while that site is in browser.siteNotifications.
+ *   about: { processor, ram, systemType }   Settings › System › About
+ *   performance.gpu: { name, dedicatedGb?, sharedGb? }   Task Manager
+ *   catalog[]: requirements?: [lines], downloadSize?   Company Portal
+ *   office.app: 'outlook'   an Outlook screen (and outlook /safe) instead of Excel
+ * Actions: browser-sync-set { to }, browser-signed-out,
+ * browser-account-data-removed, browsing-data-cleared { range, history,
+ * cookies, cache }, popups-set { to }, site-notification-removed { site },
+ * search-engine-set { to }, password-saving-set { to }, browser-relaunched,
+ * browser-settings-reset, extension-enabled, extension-disabled { extension },
+ * outlook-open, outlook-safe-mode, outlook-normal-mode. Sources (also seen
+ * keys): browser-settings[:<page>], browser-page, certificate:<url>,
+ * notifications, company-portal:<app>, office-outlook. */
+const HD_BROWSER_TABS = [['you', 'You and Google'], ['clear-data', 'Clear browsing data'], ['popups', 'Pop-ups and redirects'], ['site-notifications', 'Notifications'], ['secure-dns', 'Security'], ['search-engine', 'Search engine'], ['passwords', 'Passwords'], ['about', 'About'], ['reset', 'Reset settings']];
 const HD_WIN_SCREENS = {
   'pc-task-manager':{ source:'task-manager', label:'Task Manager', key:'processes' },
   'settings-storage':{ source:'storage', label:'Settings › System › Storage', key:'storage' },
@@ -7476,6 +7848,11 @@ const HD_WIN_SCREENS = {
   // tab of a bare:true screen records the bare source (no :<tab>).
   'windows-security':{ source:'windows-security', label:'Windows Security', key:'protection', bare:true, tabs:[['home', 'Security at a glance'], ['virus-threat', 'Virus & threat protection'], ['protection-history', 'Protection history'], ['allowed-threats', 'Allowed threats']] },
   'browser-extensions':{ source:'browser-extensions', label:'Browser › Extensions', key:'extensions' },
+  // Module 6 A+ (switches above).
+  'browser-settings':{ source:'browser-settings', label:'Browser › Settings', key:'browser', bare:true, tabs:HD_BROWSER_TABS },
+  'browser-page':{ source:'browser-page', label:'Browser', key:'browser' },
+  notifications:{ source:'notifications', label:'Notifications', key:'notifications' },
+  'office-outlook':{ source:'office-outlook', label:'Outlook', key:'office' },
   onedrive:{ source:'onedrive', label:'OneDrive', key:'oneDrive', bare:true, tabs:[['status', 'OneDrive'], ['sync-problems', 'View sync problems'], ['web', 'OneDrive on the web']] },
   // Module 8, console A.
   'credential-manager':{ source:'credential-manager', label:'Credential Manager', key:'savedCredentials' },
@@ -7483,6 +7860,12 @@ const HD_WIN_SCREENS = {
   'outlook-app':{ source:'outlook-app', label:'Outlook', key:'outlookApp' },
   'teams-app':{ source:'teams-app', label:'Teams', key:'teamsApp' },
   'shared-files':{ source:'shared-files', label:'Shared Files', key:'sharedFiles' },
+  // Module 6 A+ (switches under "Module 6 A+: Windows and security screens").
+  'screen-saver':{ source:'screen-saver', label:'Screen Saver Settings', key:'screenSaver' },
+  autoplay:{ source:'autoplay', label:'Settings › Bluetooth & devices › AutoPlay', key:'autoPlay' },
+  'device-encryption':{ source:'device-encryption', label:'Settings › Privacy & security › Device encryption', key:'deviceEncryption' },
+  'settings-proxy':{ source:'settings-proxy', label:'Settings › Network & internet › Proxy', key:'proxy' },
+  'system-protection':{ source:'system-protection', label:'Control Panel › System › System protection', key:'systemProtection' },
   // Module 10, console B.
   'settings-sound':{ source:'sound', label:'Settings › System › Sound', key:'sound' },
   'pc-services':{ source:'pc-services', label:'Services', key:'services' },
@@ -7545,6 +7928,11 @@ function hdWinHas(machine, screen) {
     // Module 6, console B.
     if (screen === 'windows-security') return !!hdWinProtection(m);
     if (screen === 'browser-extensions') return !!m && Array.isArray(m.extensions);
+    // Module 6 A+.
+    if (screen === 'browser-settings') return !!hdBrowserSettings(m);
+    if (screen === 'browser-page') return !!hdBrowserSites(m).length;
+    if (screen === 'notifications') return !!m && Array.isArray(m.notifications);
+    if (screen === 'office-outlook') return hdOfficeApp(hdOfficeState(m)) === 'outlook';
     if (screen === 'onedrive') return !!hdWinOneDrive(m);
     // Module 8, console A.
     if (screen === 'credential-manager') return !!m && Array.isArray(m.savedCredentials);
@@ -7552,13 +7940,15 @@ function hdWinHas(machine, screen) {
     // Module 8, console D.
     if (screen === 'outlook-app' || screen === 'teams-app') return !!hdWinObject(m, HD_WIN_SCREENS[screen].key);
     if (screen === 'shared-files') return !!m && Array.isArray(m.sharedFiles);
+    // Module 6 A+, Windows and security.
+    if (['screen-saver', 'autoplay', 'device-encryption', 'settings-proxy', 'system-protection'].includes(screen)) return !!hdWinObject(m, HD_WIN_SCREENS[screen].key);
     // Module 10, console B.
     if (screen === 'settings-sound') return !!hdSoundState(m);
     if (screen === 'pc-services') return hdPcServices(m).length > 0;
     if (screen === 'outlook-search' || screen === 'settings-search') return !!hdSearchState(m);
     if (screen === 'outlook-web') return !!hdOwaState(m);
     // Module 12.
-    if (screen === 'office-excel') return !!hdOfficeState(m);
+    if (screen === 'office-excel') return hdOfficeApp(hdOfficeState(m)) === 'excel';
     // Module 5, Windows settings screens. Control Panel › Sound has its own
     // switch, so a Module 10 machine with sound shows nothing new.
     if (screen === 'sound-panel') return !!hdSoundState(m) && m.sound.controlPanel === true;
@@ -7627,9 +8017,20 @@ function hdWinToolButtons(name) {
     open('company-portal', '🏢 Company Portal'),
     open('windows-security', '🛡 Windows Security'),
     open('browser-extensions', '🌐 Browser › Extensions'),
+    // Module 6 A+.
+    open('browser-page', '🧭 Browser'),
+    open('browser-settings', '⚙ Browser › Settings'),
+    open('notifications', '🔔 Notifications'),
+    open('office-outlook', '📧 Outlook'),
     open('onedrive', '☁ OneDrive'),
     open('reliability', '📈 Reliability Monitor'),
     open('settings-recovery', '⚙ Settings › System › Recovery'),
+    // Module 6 A+, Windows and security.
+    open('screen-saver', '🖼 Screen Saver Settings'),
+    open('autoplay', '▶ Settings › Bluetooth &amp; devices › AutoPlay'),
+    open('device-encryption', '🔐 Settings › Privacy &amp; security › Device encryption'),
+    open('settings-proxy', '⚙ Settings › Network &amp; internet › Proxy'),
+    open('system-protection', '🧷 System Protection'),
     // Module 8, console A.
     open('credential-manager', '🔑 Credential Manager'),
     // Module 8, console D.
@@ -7727,7 +8128,10 @@ VIEWS['helpdesk/pc-task-manager'] = () => {
     const disk = hdWinDiskPercent(machine);
     const totalGb = Number(perf.memoryTotalGb);
     const used = totalGb > 0 ? ` (${(totalGb * Number(perf.memory || 0) / 100).toFixed(1)} of ${hdEsc(totalGb)} GB)` : '';
-    body = `<dl class="hd-dl" data-hd-performance><dt>CPU</dt><dd>${hdEsc(perf.cpu || 0)}%</dd><dt>Memory</dt><dd>${hdEsc(perf.memory || 0)}%${used}</dd><dt>Disk 0 (C:)</dt><dd data-hd-disk="${disk}"><strong>${hdEsc(disk)}%</strong></dd>${typeof machine.uptimeDays === 'number' ? `<dt>Up time</dt><dd>${machine.uptimeDays === 0 ? 'Less than a day' : `${hdEsc(machine.uptimeDays)} day${machine.uptimeDays === 1 ? '' : 's'}`}</dd>` : ''}</dl>`;
+    // Module 6 A+: integrated graphics show shared memory only.
+    const gpu = perf.gpu && typeof perf.gpu === 'object' ? perf.gpu : null;
+    const gpuRows = gpu ? `<dt>GPU 0</dt><dd data-hd-gpu>${hdEsc(gpu.name || '')}</dd>${[['Dedicated GPU memory', gpu.dedicatedGb], ['Shared GPU memory', gpu.sharedGb]].filter(row => row[1] !== undefined).map(([label, gb]) => `<dt>${label}</dt><dd>${hdEsc(gb)} GB</dd>`).join('')}` : '';
+    body = `<dl class="hd-dl" data-hd-performance><dt>CPU</dt><dd>${hdEsc(perf.cpu || 0)}%</dd><dt>Memory</dt><dd>${hdEsc(perf.memory || 0)}%${used}</dd><dt>Disk 0 (C:)</dt><dd data-hd-disk="${disk}"><strong>${hdEsc(disk)}%</strong></dd>${gpuRows}${typeof machine.uptimeDays === 'number' ? `<dt>Up time</dt><dd>${machine.uptimeDays === 0 ? 'Less than a day' : `${hdEsc(machine.uptimeDays)} day${machine.uptimeDays === 1 ? '' : 's'}`}</dd>` : ''}</dl>`;
   } else if (tab === 'users') {
     body = hdWinUsersTab(computer, machine, locked);
   } else if (tab === 'services') {
@@ -7797,6 +8201,11 @@ function hdWinRestart(computerName) {
   hdMachineChange(computerName, machine => {
     // A machineTools Prove shift shows Restart on every computer; it works on each.
     if (!hdWinHas(machine, 'restart')) return false;
+    hdWinRestartNow(computerName, machine);
+  });
+}
+// What a restart does, inside a machine change (Restart and the offline scan).
+function hdWinRestartNow(computerName, machine) {
     const updates = hdWinUpdates(machine);
     const finished = !!(updates && updates.restartRequired);
     if (finished) {
@@ -7851,7 +8260,6 @@ function hdWinRestart(computerName) {
     if (joining && joining.pendingRestart) joining.pendingRestart = false;
     hdMachineAction(computerName, 'restart', finished ? 'restarted the computer to finish the update' : safeBoot ? 'restarted the computer in Safe Mode' : fromSafeMode ? 'restarted the computer out of Safe Mode' : 'restarted the computer', { finishedUpdate:finished, ...(fromSafeMode && !safeBoot ? { fromSafeMode:true } : {}), ...(safeBoot ? { safeMode:true } : {}) });
     if (typeof toast === 'function' && !HD_PROVE) toast(`${computerName} restarted.`);
-  });
 }
 VIEWS['helpdesk/settings-update'] = () => {
   const found = hdWinScreen('settings-update'); if (!found) return hdMachineMissing('Windows Update');
@@ -7869,8 +8277,11 @@ VIEWS['helpdesk/settings-update'] = () => {
       : `<div class="callout info" data-hd-update-status="current"><strong>You're up to date</strong></div>`;
   const history = (Array.isArray(updates.history) ? updates.history : []).filter(item => item && typeof item === 'object');
   const uptime = typeof machine.uptimeDays === 'number' ? (machine.uptimeDays === 0 ? 'Less than a day' : `${machine.uptimeDays} day${machine.uptimeDays === 1 ? '' : 's'}`) : '';
+  // Module 6 A+: Check for Updates, and the last check that failed.
+  const checked = updates.checkButton !== true ? status
+    : `${updates.failedAt && !updates.restartRequired ? `<div class="callout warning" data-hd-update-status="failed"><strong>We couldn’t connect to the update service</strong><p>Last check failed: ${hdEsc(updates.failedAt)}.</p></div>` : status}<p><button type="button" class="btn btn-secondary btn-sm" ${locked} data-hd-check-windows-update onclick="hdWinCheckWindowsUpdate(${name})">Check for Updates</button></p>`;
   return `${hdPageHeader('Windows Update', `Settings › Windows Update · ${computer.name}`, hdMachineBack(computer))}<div class="hd-settings-view" data-hd-windows-update>
-    ${hdWinUpdateCards(status, last, uptime, history)}
+    ${hdWinUpdateCards(checked, last, uptime, history)}
     </div>`;
 };
 // The status and history cards (also in a practice VM's Windows Update).
@@ -8020,6 +8431,7 @@ function hdWinPortalInstall(computerName, appName) {
     if (machine.companyPortal !== true) return false;
     const entry = hdSoftwareCatalog(machine).find(item => item && item.name === appName);
     if (!entry || hdWinIsInstalled(machine, entry.name)) return false;
+    if (hdWinIsolatedBlock(machine, computerName, 'Company Portal')) { if (typeof toast === 'function') toast('Company Portal can’t connect. Nothing was installed.'); return true; }
     hdWinInstallEntry(machine, computerName, entry, `installed ${entry.name} from Company Portal`);
   });
 }
@@ -8031,9 +8443,22 @@ VIEWS['helpdesk/company-portal'] = () => {
   const q = String(hdMachineView().q || '').toLowerCase();
   const all = hdSoftwareCatalog(machine).filter(item => item && item.name).slice().sort((a, b) => String(a.name).localeCompare(String(b.name)));
   const rows = all.filter(item => !q || `${item.name} ${item.publisher || ''}`.toLowerCase().includes(q));
+  // Module 6 A+: an app with requirements opens them below the list.
+  const needs = (item) => Array.isArray(item.requirements);
+  const detail = all.find(item => needs(item) && item.name === hdMachineView().app);
+  const requirementsButton = (item) => needs(item) ? ` <button type="button" class="btn btn-ghost btn-sm" data-hd-portal-requirements aria-label="Requirements for ${hdEsc(item.name)}" onclick="hdWinPortalApp(${n},'${hdJsArg(item.name)}')">Requirements</button>` : '';
+  const requirements = detail ? `<div class="card" data-hd-portal-detail="${hdEsc(detail.name)}"><div class="card-header"><strong>${hdEsc(detail.name)} · Requirements</strong></div><div class="card-body"><ul class="hd-list">${detail.requirements.map(line => `<li>${hdEsc(line)}</li>`).join('')}</ul>${detail.downloadSize ? `<p class="muted">Download size: ${hdEsc(detail.downloadSize)}</p>` : ''}</div></div>` : '';
   // The admin-password line is Practice help; a Prove It shows the plain title.
-  return `${hdPageHeader('Company Portal', HD_PROVE ? 'Apps from the Software Catalog.' : 'Apps from the Software Catalog. Install them yourself, with no admin password.', hdMachineBack(computer))}<form class="filterbar" onsubmit="hdWinCatalogFilter(event,'${hdJsArg(computer.name)}','hd-portal-q')"><label>Search apps <input id="hd-portal-q" class="ipt" maxlength="60" value="${hdEsc(hdMachineView().q || '')}" placeholder="App or publisher"></label><button class="btn btn-primary btn-sm" type="submit">Search</button><span class="muted">${rows.length} of ${all.length} shown</span></form><div class="card" data-hd-company-portal><div class="table-wrap"><table><thead><tr><th>App</th><th>Publisher</th><th>Version</th><th></th></tr></thead><tbody>${rows.map(item => `<tr data-hd-portal-app="${hdEsc(item.name)}"><td>${hdEsc(item.name)}</td><td>${hdEsc(item.publisher || '')}</td><td>${hdEsc(item.version || 'Latest')}</td><td>${hdWinIsInstalled(machine, item.name) ? '<span class="muted" data-hd-portal-installed>Installed</span>' : `<button type="button" class="btn btn-primary btn-sm" ${locked} data-hd-portal-install onclick="hdWinPortalInstall(${n},'${hdJsArg(item.name)}')">Install</button>`}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">No app matches this search.</td></tr>'}</tbody></table></div></div>`;
+  return`${hdPageHeader('Company Portal', HD_PROVE ? 'Apps from the Software Catalog.' : 'Apps from the Software Catalog. Install them yourself, with no admin password.', hdMachineBack(computer))}<form class="filterbar" onsubmit="hdWinCatalogFilter(event,'${hdJsArg(computer.name)}','hd-portal-q')"><label>Search apps <input id="hd-portal-q" class="ipt" maxlength="60" value="${hdEsc(hdMachineView().q || '')}" placeholder="App or publisher"></label><button class="btn btn-primary btn-sm" type="submit">Search</button><span class="muted">${rows.length} of ${all.length} shown</span></form><div class="card" data-hd-company-portal${all.some(needs) ? ' data-hd-keep-focus' : ''}><div class="table-wrap"><table><thead><tr><th>App</th><th>Publisher</th><th>Version</th><th></th></tr></thead><tbody>${rows.map(item => `<tr data-hd-portal-app="${hdEsc(item.name)}"><td>${hdEsc(item.name)}${requirementsButton(item)}</td><td>${hdEsc(item.publisher || '')}</td><td>${hdEsc(item.version || 'Latest')}</td><td>${hdWinIsInstalled(machine, item.name) ? '<span class="muted" data-hd-portal-installed>Installed</span>' : `<button type="button" class="btn btn-primary btn-sm" ${locked} data-hd-portal-install onclick="hdWinPortalInstall(${n},'${hdJsArg(item.name)}')">Install</button>`}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">No app matches this search.</td></tr>'}</tbody></table></div></div>${requirements}`;
 };
+function hdWinPortalApp(computerName, appName) {
+  const machine = hdFeatureMachine(computerName); if (!machine || !hdSoftwareCatalog(machine).some(item => item && item.name === appName)) return;
+  hdState.machineView = { ...hdMachineView(), computer:computerName, app:appName };
+  hdWinSeen(machine, `company-portal:${appName}`);
+  hdProveOpened(`company-portal:${computerName}:${appName}`, `Company Portal › ${appName} · ${computerName}`);
+  hdSave(); hdKeepFocus(render);
+}
+window.hdWinPortalApp=hdWinPortalApp;
 
 // The Software Catalog: the approved apps, read-only.
 function hdSoftwareCatalog(machine) {
@@ -8191,6 +8616,8 @@ function hdWinWinget(command, machine, computerName) {
   const outside = () => hdWingetPractice(HD_WINGET_NONE, 'Apps outside the Software Catalog need a software request.');
   const multiple = (items) => { hdLastCommandResult = `winget ${sub}: more than one match`; return `Multiple packages found matching input criteria. Please refine the input.\n${hdWingetTable(['Name', 'Id', 'Source'], items.map(item => [item.name, item.id || item.name, 'winget']))}`; };
   const changed = () => { hdProveEdited(); };
+  // Module 6 A+: an isolated PC reaches no package source.
+  if (sub !== 'uninstall' && hdWinIsolatedBlock(machine, computerName, 'winget')) { changed(); hdLastCommandResult = `winget ${sub}: no connection to the package source`; return 'Failed when opening source(s). No connection to the package source.'; }
 
   if (sub === 'search') {
     if (!target) { hdLastCommandResult = 'winget search: no query'; return hdWingetPractice('No query was given.', 'Name the app, for example: winget search <name>'); }
@@ -8394,21 +8821,35 @@ function hdWinAddExclusion(machine, computerName, path, via) {
 }
 // Items Defender finds now: no longer allowed, not yet removed.
 function hdWinThreatsFound(protection) { return hdWinList(protection, 'allowed').filter(item => item.unallowed && !item.removed); }
-function hdWinQuickScan(machine, computerName, via) {
+// full (Module 6 A+, Scan options): the same scan, recorded as a full scan.
+function hdWinQuickScan(machine, computerName, via, full) {
   const protection = hdWinProtection(machine); if (!protection) return false;
-  const found = hdWinThreatsFound(protection);
+  const active = hdWinActiveThreats(protection);
+  const found = [...hdWinThreatsFound(protection), ...active];
   protection.lastScan = 'Just now';
-  protection.lastResult = found.length ? `${found.length} threat${found.length === 1 ? '' : 's'} found. Start the recommended actions.` : 'No current threats.';
+  protection.lastResult = found.length ? `${found.length} threat${found.length === 1 ? '' : 's'} found. ${active.length ? 'Remediation incomplete. The file is in use.' : 'Start the recommended actions.'}` : 'No current threats.';
   protection.undoneNote = '';
-  hdMachineAction(computerName, 'quick-scan', `ran a quick scan (${via}): ${protection.lastResult}`, { via, threats:found.length });
+  // Where the data has such threats, a team reply can wait for a clean scan.
+  if (Array.isArray(protection.threats)) protection.cleanScan = !found.length;
+  // The log adds its own period; older data keeps its log line as it was.
+  const result = Array.isArray(protection.threats) ? protection.lastResult.replace(/\.$/, '') : protection.lastResult;
+  hdMachineAction(computerName, full ? 'full-scan' : 'quick-scan', `ran a ${full ? 'full' : 'quick'} scan (${via}): ${result}`, { via, threats:found.length });
   const removed = hdWinRemoved(machine);
-  if (removed.extensions.length || removed.threats.length) hdMachineAction(computerName, 'quick-scan-after-removal', `ran a quick scan after the removal (${via})`, { via, threats:found.length });
+  if (!full && (removed.extensions.length || removed.threats.length)) hdMachineAction(computerName, 'quick-scan-after-removal', `ran a quick scan after the removal (${via})`, { via, threats:found.length });
   return true;
 }
 function hdWinThreatSet(computerName, id, step) {
   if (!['unallow', 'remove'].includes(step)) return;
   hdMachineChange(computerName, machine => {
     const protection = hdWinProtection(machine);
+    // Module 6 A+: Remove fails on a threat whose file is in use.
+    const inUse = step === 'remove' && hdWinActiveThreats(protection).find(entry => String(entry.id) === String(id));
+    if (inUse) {
+      protection.lastResult = 'Remediation incomplete. The file is in use.';
+      protection.lastScan = protection.lastScan || 'Just now';
+      hdMachineAction(computerName, 'threat-remove-failed', `tried to remove ${inUse.name}: remediation incomplete`, { threat:String(inUse.id) });
+      return true;
+    }
     const item = hdWinList(protection, 'allowed').find(entry => String(entry.id) === String(id)); if (!item || item.removed) return false;
     protection.undoneNote = '';
     if (step === 'unallow') {
@@ -8450,11 +8891,14 @@ VIEWS['helpdesk/windows-security'] = () => {
   // As on Windows: Don't allow takes an item off Allowed threats; Defender
   // then shows it under Current threats, where Remove acts on it.
   const allowed = hdWinList(protection, 'allowed').filter(item => !item.removed && !item.unallowed);
-  const current = hdWinThreatsFound(protection);
+  const current = [...hdWinThreatsFound(protection), ...hdWinActiveThreats(protection)];
+  // Module 6 A+.
+  const isolated = found.machine.isolated === true ? '<div class="callout warn" role="status" data-hd-isolated>This device is isolated by your organization.</div>' : '';
+  const sections = tab === 'virus-threat' ? hdWinScanSections(computer.name, protection) : '';
   const undone = !HD_PROVE && protection.undoneNote ? `<div class="callout warn" role="alert" data-hd-unsafe-undone>${hdEsc(protection.undoneNote)}</div>` : '';
   let body;
   if (tab === 'home') {
-    body = `<dl class="hd-dl" data-hd-security-home><dt>Virus &amp; threat protection</dt><dd>${on ? 'No action needed.' : 'Real-time protection is off, leaving your device vulnerable.'}</dd><dt>Protection updates</dt><dd>Security intelligence last updated: ${hdEsc(protection.definitions || 'Unknown')}</dd><dt>Current threats</dt><dd>${current.length ? `${current.length} threat${current.length === 1 ? '' : 's'} found` : 'No current threats.'}</dd></dl>`;
+    body = `<dl class="hd-dl" data-hd-security-home><dt>Virus &amp; threat protection</dt><dd>${on ? (hdWinActiveThreats(protection).length ? 'Threats found.' : 'No action needed.') : 'Real-time protection is off, leaving your device vulnerable.'}</dd><dt>Protection updates</dt><dd>Security intelligence last updated: ${hdEsc(protection.definitions || 'Unknown')}</dd><dt>Current threats</dt><dd>${current.length ? `${current.length} threat${current.length === 1 ? '' : 's'} found` : 'No current threats.'}</dd></dl>`;
   } else if (tab === 'virus-threat') {
     const exclusions = Array.isArray(protection.exclusions) ? protection.exclusions : [];
     body = `<div data-hd-virus-threat><p><strong>Current threats</strong></p>${current.length ? `<p data-hd-current-threats>Threats found.</p><ul class="hd-list">${current.map(item => `<li data-hd-current-threat="${hdEsc(item.id)}">${hdEsc(item.name || '')}${item.severity ? ` <span class="muted">${hdEsc(item.severity)}</span>` : ''} <button type="button" class="btn btn-secondary btn-sm" ${locked} data-hd-threat-remove onclick="hdWinThreatSet(${n},'${hdJsArg(item.id)}','remove')">Remove</button></li>`).join('')}</ul>` : '<p data-hd-current-threats>No current threats.</p>'}<dl class="hd-dl"><dt>Last scan</dt><dd data-hd-last-scan>${hdEsc(protection.lastScan || 'Never')}${protection.lastResult ? ` · ${hdEsc(protection.lastResult)}` : ''}</dd><dt>Security intelligence</dt><dd data-hd-definitions>Last updated: ${hdEsc(protection.definitions || 'Unknown')}</dd></dl><p><button type="button" class="btn btn-primary btn-sm" ${locked} data-hd-quick-scan onclick="hdWinScanNow(${n})">Quick Scan</button></p><p><strong>Virus &amp; threat protection settings</strong></p><p>Real-time protection: <strong data-hd-realtime="${on ? 'on' : 'off'}">${on ? 'On' : 'Off'}</strong> <button type="button" class="btn btn-secondary btn-sm" ${locked} data-hd-realtime-toggle onclick="hdWinRealtimeSet(${n},${on ? 'false' : 'true'})">${on ? 'Turn off' : 'Turn on'}</button></p><p><strong>Exclusions</strong><br><span class="muted">Items you exclude won't be scanned.</span></p><ul class="hd-list" data-hd-exclusions>${exclusions.map(path => `<li><code>${hdEsc(path)}</code></li>`).join('') || '<li class="muted">No exclusions.</li>'}</ul><form class="filterbar" onsubmit="event.preventDefault();hdWinExclusionFrom(${n})"><label>Add an exclusion <input id="hd-exclusion-path" class="ipt" maxlength="200" ${locked} placeholder="File or folder path"></label><button type="submit" class="btn btn-secondary btn-sm" ${locked} data-hd-add-exclusion>Add an Exclusion</button></form>${hdMachineView().exclusionError ? `<p class="muted" role="alert">${hdEsc(hdMachineView().exclusionError)}</p>` : ''}</div>`;
@@ -8464,7 +8908,7 @@ VIEWS['helpdesk/windows-security'] = () => {
   } else {
     body = `<p class="muted">Items you've allowed to run on your device.</p><div class="table-wrap"><table data-hd-allowed-threats><thead><tr><th>Name</th><th>Severity</th><th></th></tr></thead><tbody>${allowed.map(item => `<tr data-hd-allowed="${hdEsc(item.id)}"><td>${hdEsc(item.name || '')}</td><td>${hdEsc(item.severity || '')}</td><td><button type="button" class="btn btn-secondary btn-sm" ${locked} data-hd-threat-unallow onclick="hdWinThreatSet(${n},'${hdJsArg(item.id)}','unallow')">Don't Allow</button></td></tr>`).join('') || '<tr><td colspan="3" class="muted" data-hd-allowed-empty>There are no allowed threats.</td></tr>'}</tbody></table></div>`;
   }
-  return `${hdPageHeader('Windows Security', computer.name, hdMachineBack(computer))}${undone}<div class="card" data-hd-windows-security="${tab}"><div class="card-header" ${HD_CONSOLE_HEADER}>${hdWinTabs(HD_WIN_SCREENS['windows-security'].tabs, tab, id => `hdWinScreenTab(${n},'windows-security','${id}')`)}</div><div class="card-body">${body}</div></div>`;
+  return `${hdPageHeader('Windows Security', computer.name, hdMachineBack(computer))}${isolated}${undone}<div class="card" data-hd-windows-security="${tab}"><div class="card-header" ${HD_CONSOLE_HEADER}>${hdWinTabs(HD_WIN_SCREENS['windows-security'].tabs, tab, id => `hdWinScreenTab(${n},'windows-security','${id}')`)}</div><div class="card-body">${body}${sections}</div></div>`;
 };
 
 /* The Defender lines, on a computer with protection. The three optional
@@ -8500,7 +8944,7 @@ function hdWinDefenderCommand(command, normalized, machine, computerName) {
     if (!/^get-mpthreatdetection(\s*\|.*)?$/.test(normalized)) return null;
     const rows = hdWinList(protection, 'history');
     hdLastCommandResult = `Get-MpThreatDetection: ${rows.length} item${rows.length === 1 ? '' : 's'}`;
-    return rows.map(item => hdFormatList([['ActionSuccess', 'True'], ['InitialDetectionTime', item.date || ''], ['ThreatID', item.id || ''], ['ThreatName', item.name || ''], ['SeverityLevel', item.severity || ''], ['ThreatStatus', item.status || '']])).join('\n\n');
+    return rows.map(item => hdFormatList([['ActionSuccess', item.status === 'Remediation incomplete' ? 'False' : 'True'],['InitialDetectionTime', item.date || ''], ['ThreatID', item.id || ''], ['ThreatName', item.name || ''], ['SeverityLevel', item.severity || ''], ['ThreatStatus', item.status || '']])).join('\n\n');
   }
   if (verb === 'set-mppreference') {
     const realtime = /^set-mppreference\s+-disablerealtimemonitoring(?::|\s+)\$?(true|false|1|0)$/.exec(normalized);
@@ -8518,6 +8962,233 @@ function hdWinDefenderCommand(command, normalized, machine, computerName) {
   hdLastCommandResult = `Add-MpPreference: exclusion ${value}`;
   return '';
 }
+
+/* ---------- Browser Settings, a web page and notifications (Module 6 A+, key its-07) ----------
+ * The switches are listed above HD_WIN_SCREENS. Every page of Settings shows
+ * once any setting key is there, so the pages shown point at nothing. */
+const HD_BROWSER_KEYS = ['account', 'browsingData', 'popups', 'siteNotifications', 'secureDns', 'searchEngine', 'savePasswords', 'update', 'leftData'];
+const HD_CLEAR_RANGES = ['Last hour', 'Last 24 hours', 'Last 7 days', 'Last 4 weeks', 'All time'];
+const HD_CLEAR_BOXES = [['history', 'Browsing history'], ['cookies', 'Cookies and other site data'], ['cache', 'Cached images and files']];
+const HD_POPUP_CHOICES = [['allow', 'Sites can send pop-ups and use redirects'], ['block', 'Don’t allow sites to send pop-ups or use redirects']];
+function hdBrowserSettings(machine) { const browser = hdWinObject(machine, 'browser'); return browser && HD_BROWSER_KEYS.some(key => hdOwn(browser, key)) ? browser : null; }
+function hdBrowserSites(machine) { const browser = hdWinObject(machine, 'browser'); return browser ? hdWinList(browser, 'sites').filter(site => site.url) : []; }
+function hdBrowserNotifySites(browser) { return hdWinList(browser, 'siteNotifications').filter(item => item.site && item.allowed !== false); }
+// The search engine the address bar uses now. One an extension set stays
+// while the extension is installed and on; after that the normal one returns
+// (unless goesBackWhenExtensionRemoved is false). Worked out, never stored.
+function hdBrowserEngine(machine) {
+  const engine = (hdWinObject(machine, 'browser') || {}).searchEngine || {};
+  const by = engine.setByExtension;
+  const extension = by ? hdWinList(machine, 'extensions').find(item => item.name === by) : null;
+  const locked = !!extension && extension.enabled !== false;
+  const current = by && !locked && engine.goesBackWhenExtensionRemoved !== false ? engine.normal : engine.current;
+  return { current:String(current || engine.normal || 'Google'), by:locked ? String(by) : '' };
+}
+function hdBrowserSync(computerName, on) {
+  hdSettingChange(computerName, 'browser', browser => {
+    const account = browser.account; if (!account || (account.sync === true) === !!on) return false;
+    account.sync = !!on;
+    hdMachineAction(computerName, 'browser-sync-set', `turned ${on ? 'on' : 'off'} browser sync`, { to:on ? 'on' : 'off' });
+  });
+}
+function hdBrowserDropData(computerName, browser) {
+  browser.leftData = '';
+  if (browser.browsingData) browser.browsingData = { ...browser.browsingData, history:'' };
+  hdMachineAction(computerName, 'browser-account-data-removed', 'removed the signed-out account’s data from the browser');
+}
+function hdBrowserSignOut(computerName) {
+  const drop = hdFormTicked('hd-browser-drop');
+  hdSettingChange(computerName, 'browser', browser => {
+    const account = browser.account; if (!account) return false;
+    browser.account = null;
+    browser.leftData = String(account.email || '');
+    hdMachineAction(computerName, 'browser-signed-out', `signed ${account.email || 'the account'} out of the browser`);
+    if (drop) hdBrowserDropData(computerName, browser);
+  });
+  if (drop) hdFocusCurrentTab();
+}
+function hdBrowserRemoveData(computerName) {
+  hdSettingChange(computerName, 'browser', browser => { if (!browser.leftData) return false; hdBrowserDropData(computerName, browser); });
+  hdFocusCurrentTab();
+}
+// The pressed button is gone after the change: focus stays on this page's tab.
+function hdFocusCurrentTab() { hdFocusSoon('.hd-settings-view [role="tab"][aria-selected="true"]'); }
+function hdBrowserClear(computerName) {
+  const range = hdFormValue('hd-clear-range');
+  const picked = HD_CLEAR_BOXES.filter(([id]) => hdFormTicked(`hd-clear-${id}`));
+  hdSettingChange(computerName, 'browser', browser => {
+    if (!HD_CLEAR_RANGES.includes(range) || !picked.length) { if (!HD_PROVE && typeof toast === 'function') toast('Tick what to clear first.'); return false; }
+    // Only All time empties a kind; a shorter range leaves the older entries.
+    if (range === 'All time') browser.browsingData = { ...(browser.browsingData || {}), ...Object.fromEntries(picked.map(([id]) => [id, ''])) };
+    const boxes = Object.fromEntries(HD_CLEAR_BOXES.map(([id]) => [id, picked.some(([item]) => item === id)]));
+    const what = picked.map(([, label]) => label.toLowerCase()).join(', ');
+    browser.cleared = `${what} · ${range}`;
+    hdMachineAction(computerName, 'browsing-data-cleared', `cleared ${what} (${range}) in the browser`, { range, ...boxes });
+  });
+}
+function hdBrowserPopups(computerName, to) {
+  hdSettingChange(computerName, 'browser', browser => {
+    if (!['allow', 'block'].includes(to) || (browser.popups === 'allow' ? 'allow' : 'block') === to) return false;
+    browser.popups = to;
+    hdMachineAction(computerName, 'popups-set', `${to === 'allow' ? 'allowed' : 'blocked'} pop-ups and redirects in the browser`, { to });
+  });
+}
+// A site's permission to send notifications. The label names the site: a
+// Prove It record keeps the label and the action id.
+function hdBrowserRemoveSite(computerName, site) {
+  let none = false;
+  hdSettingChange(computerName, 'browser', browser => {
+    const item = hdBrowserNotifySites(browser).find(entry => entry.site === site); if (!item) return false;
+    browser.siteNotifications = browser.siteNotifications.filter(entry => entry !== item);
+    hdMachineAction(computerName, 'site-notification-removed', `removed the notification permission for ${site}`, { site });
+    none = !hdBrowserNotifySites(browser).length;
+  });
+  // After hdSettingChange, so it wins over that function's own refocus.
+  if (none) hdFocusCurrentTab();
+}
+function hdBrowserSearch(computerName) {
+  const to = hdFormValue('hd-search-engine');
+  hdSettingChange(computerName, 'browser', (browser, machine) => {
+    const engine = browser.searchEngine || { current:'Google', normal:'Google' };
+    const now = hdBrowserEngine(machine);
+    if (!to || now.by || now.current === to) return false;
+    browser.searchEngine = { ...engine, current:to, setByExtension:'' };
+    hdMachineAction(computerName, 'search-engine-set', `set the search engine to ${to}`, { to });
+  });
+}
+function hdBrowserPasswords(computerName, on) {
+  hdSettingChange(computerName, 'browser', browser => {
+    if ((browser.savePasswords === true) === !!on) return false;
+    browser.savePasswords = !!on;
+    hdMachineAction(computerName, 'password-saving-set', `turned ${on ? 'on' : 'off'} Offer to save passwords`, { to:on ? 'on' : 'off' });
+  });
+}
+function hdBrowserRelaunch(computerName) {
+  hdSettingChange(computerName, 'browser', browser => {
+    if (!browser.update || !browser.update.pending) return false;
+    browser.update = { ...browser.update, pending:false };
+    hdMachineAction(computerName, 'browser-relaunched', 'relaunched the browser to finish its update');
+  });
+  hdFocusCurrentTab();
+}
+// As in Chrome: the usual search engine, extensions off (not removed), site
+// permissions and cookies cleared. Saved passwords and history stay.
+function hdBrowserReset(computerName) {
+  if (hdProveLocked()) return;
+  if (typeof confirm === 'function' && !confirm('Reset browser settings to their original defaults?')) return;
+  hdSettingChange(computerName, 'browser', (browser, machine) => {
+    if (browser.searchEngine) browser.searchEngine = { ...browser.searchEngine, current:browser.searchEngine.normal || 'Google', setByExtension:'' };
+    if (browser.popups !== undefined) browser.popups = 'block';
+    if (browser.siteNotifications !== undefined) browser.siteNotifications = [];
+    if (browser.browsingData) browser.browsingData = { ...browser.browsingData, cookies:'' };
+    hdWinList(machine, 'extensions').forEach(item => { item.enabled = false; });
+    hdMachineAction(computerName, 'browser-settings-reset', 'reset the browser’s settings');
+  });
+}
+VIEWS['helpdesk/browser-settings'] = () => {
+  const found = hdWinScreen('browser-settings'); const browser = found && hdBrowserSettings(found.machine);
+  if (!browser) return hdMachineMissing('Browser settings');
+  const { computer, machine } = found; const n = `'${hdJsArg(computer.name)}'`;
+  const locked = hdProveLocked() ? 'disabled' : '';
+  const tab = hdWinTabOf('browser-settings');
+  const button = (label, call, hook, off) => `<button type="button" class="btn btn-secondary btn-sm" ${locked || (off ? 'disabled' : '')} ${hook} onclick="${call}">${label}</button>`;
+  let body;
+  if (tab === 'you') {
+    const account = browser.account;
+    body = account
+      ? `<p>Signed in as <strong data-hd-browser-account>${hdEsc(account.email || '')}</strong></p><p>Sync: <strong data-hd-browser-sync>${account.sync === true ? 'On' : 'Off'}</strong> ${button(account.sync === true ? 'Turn Off Sync' : 'Turn On Sync', `hdBrowserSync(${n},${account.sync === true ? 'false' : 'true'})`, 'data-hd-browser-sync-toggle')}</p>${hdSettingTick('hd-browser-drop', 'Clear data from this device when I sign out', false, locked)}<p>${button('Sign Out', `hdBrowserSignOut(${n})`, 'data-hd-browser-sign-out')}</p>`
+      : `<p data-hd-browser-account>No account is signed in to the browser.</p>${browser.leftData ? `<p data-hd-browser-left>Bookmarks, history and passwords from ${hdEsc(browser.leftData)} are still on this device.</p><p>${button('Clear Data From This Device', `hdBrowserRemoveData(${n})`, 'data-hd-browser-remove-data')}</p>` : ''}`;
+  } else if (tab === 'clear-data') {
+    const data = browser.browsingData || {};
+    body = `<dl class="hd-dl" data-hd-browsing-data>${HD_CLEAR_BOXES.map(([id, label]) => `<dt>${label}</dt><dd data-hd-data="${id}">${hdEsc(data[id] || 'None')}</dd>`).join('')}</dl><p><label>Time range <select id="hd-clear-range" class="select" ${locked}>${hdSettingOptions(HD_CLEAR_RANGES, 'Last hour')}</select></label></p>${HD_CLEAR_BOXES.map(([id, label]) => hdSettingTick(`hd-clear-${id}`, label, false, locked)).join('')}<p>${button('Clear Data', `hdBrowserClear(${n})`, 'data-hd-browser-clear')}</p>${browser.cleared ? `<p role="status" data-hd-cleared>Cleared: ${hdEsc(browser.cleared)}.</p>` : ''}`;
+  } else if (tab === 'popups') {
+    const now = browser.popups === 'allow' ? 'allow' : 'block';
+    body = `<fieldset style="border:0;padding:0;margin:0"><legend><strong>Default behavior</strong></legend>${HD_POPUP_CHOICES.map(([id, label]) => `<label style="display:flex;gap:8px;align-items:center;min-height:32px"><input type="radio" name="hd-popups" data-hd-popups="${id}" ${id === now ? 'checked' : ''} ${locked} onchange="hdBrowserPopups(${n},'${id}')"> ${label}</label>`).join('')}</fieldset>`;
+  } else if (tab === 'site-notifications') {
+    const sites = hdBrowserNotifySites(browser);
+    body = `<p><strong>Allowed to send notifications</strong></p><ul class="hd-list" data-hd-notify-sites>${sites.map(item => `<li data-hd-notify-site="${hdEsc(item.site)}">${hdEsc(item.site)}${item.added ? ` <span class="muted">Added ${hdEsc(item.added)}</span>` : ''} ${button('Remove', `hdBrowserRemoveSite(${n},'${hdJsArg(item.site)}')`, `data-hd-notify-remove aria-label="Remove ${hdEsc(item.site)}"`)}</li>`).join('') || '<li class="muted">No sites added.</li>'}</ul>`;
+  } else if (tab === 'secure-dns') {
+    const dns = browser.secureDns || { on:true };
+    body = `<p>Use secure DNS: <strong data-hd-secure-dns>${dns.on === false ? 'Off' : 'On'}</strong></p>${dns.managed ? '<p class="muted" data-hd-managed>Managed by your organization</p>' : ''}`;
+  } else if (tab === 'search-engine') {
+    const now = hdBrowserEngine(machine); const data = browser.searchEngine || {};
+    const list = [...new Set([...(Array.isArray(data.engines) ? data.engines : ['Google', 'Bing', 'DuckDuckGo']), now.current])];
+    body = `<p>Search engine used in the address bar: <strong data-hd-search-now>${hdEsc(now.current)}</strong></p>${now.by ? `<p data-hd-search-by>The ${hdEsc(now.by)} extension set this.</p>` : ''}<p><label>Search engine <select id="hd-search-engine" class="select" ${locked || (now.by ? 'disabled' : '')}>${hdSettingOptions(list, now.current)}</select></label> ${button('Set as Default', `hdBrowserSearch(${n})`, 'data-hd-search-set', !!now.by)}</p>`;
+  } else if (tab === 'passwords') {
+    const on = browser.savePasswords === true;
+    body = `<p>Offer to save passwords: <strong data-hd-save-passwords>${on ? 'On' : 'Off'}</strong> ${button(on ? 'Turn Off' : 'Turn On', `hdBrowserPasswords(${n},${on ? 'false' : 'true'})`, `data-hd-save-passwords-toggle aria-label="${on ? 'Turn off' : 'Turn on'} Offer to save passwords"`)}</p>`;
+  } else if (tab === 'about') {
+    const waiting = !!(browser.update && browser.update.pending);
+    body = `<p><strong>${hdEsc(browser.name || 'Google Chrome')}</strong></p>${waiting ? `<p data-hd-browser-update="waiting">An update is ready. Relaunch to finish updating.</p><p>${button('Relaunch', `hdBrowserRelaunch(${n})`, 'data-hd-browser-relaunch')}</p>` : '<p data-hd-browser-update="current">The browser is up to date.</p>'}`;
+  } else {
+    body = `<p>Restore settings to their original defaults. This resets the search engine, turns off extensions and clears site permissions and cookies.</p><p>${button('Reset Settings', `hdBrowserReset(${n})`, 'data-hd-browser-reset')}</p>`;
+  }
+  return hdSettingPage(`${browser.name || 'Browser'} › Settings`, computer, `<div data-hd-browser-settings="${tab}">${hdSettingCard(hdSettingTabs('browser-settings', tab, n), body)}</div>`);
+};
+
+// A web page with its address bar, and the certificate behind it: the icon at
+// the left of the address bar, then Connection is secure, then Certificate is
+// valid (Lesson 6.9).
+function hdBrowserVisit(computerName, index) {
+  const site = hdBrowserSites(hdFeatureMachine(computerName))[index]; if (!site) return;
+  hdState.machineView = { ...hdMachineView(), computer:computerName, site:index, cert:'' };
+  hdSave(); render();
+  hdFocusSoon(`[data-hd-visit="${index}"]`);
+}
+function hdBrowserCert(computerName, step) {
+  const machine = hdFeatureMachine(computerName); const site = hdBrowserSites(machine)[Number(hdMachineView().site)];
+  if (!site || !['', 'info', 'connection', 'certificate'].includes(step)) return;
+  hdState.machineView = { ...hdMachineView(), computer:computerName, cert:step };
+  if (step === 'certificate') {
+    hdWinSeen(machine, `certificate:${site.url}`);
+    hdProveOpened(`certificate:${computerName}:${site.url}`, `Certificate of ${site.url} · ${computerName}`);
+  }
+  hdSave(); render();
+  hdFocusSoon(`[data-hd-cert-step="${step || 'icon'}"]`);
+}
+VIEWS['helpdesk/browser-page'] = () => {
+  const found = hdWinScreen('browser-page'); const sites = found && hdBrowserSites(found.machine);
+  if (!sites || !sites.length) return hdMachineMissing('Browser');
+  const { computer, machine } = found; const n = `'${hdJsArg(computer.name)}'`;
+  const view = hdMachineView(); const index = sites[Number(view.site)] ? Number(view.site) : -1;
+  const bar = `<div style="display:flex;flex-wrap:wrap;gap:6px">${sites.map((site, i) => `<button type="button" class="btn ${i === index ? 'btn-primary' : 'btn-secondary'} btn-sm" data-hd-visit="${i}" aria-pressed="${i === index}" onclick="hdBrowserVisit(${n},${i})">${hdEsc(site.title || site.url)}</button>`).join('')}</div>`;
+  let page = '<p class="muted">Choose a bookmark to open a page.</p>';
+  if (index >= 0) {
+    const site = sites[index];
+    const through = !!(machine.proxy && machine.proxy.on === true && site.certificateThroughProxy);
+    const cert = (through ? site.certificateThroughProxy : site.certificate) || {};
+    const valid = cert.valid !== false;
+    const step = view.cert || '';
+    const next = (id, label, hook) => `<button type="button" class="btn btn-secondary btn-sm" data-hd-cert-step="${hook}" onclick="hdBrowserCert(${n},'${id}')">${label}</button>`;
+    let panel = '';
+    if (step === 'info') panel = next('connection', valid ? 'Connection is secure' : 'Connection is not secure', 'info');
+    else if (step === 'connection') panel = next('certificate', valid ? 'Certificate is valid' : 'Certificate is not valid', 'connection');
+    else if (step === 'certificate') panel = `<dl class="hd-dl" data-hd-certificate="${valid ? 'valid' : 'invalid'}">${[['Issued to', cert.issuedTo], ['Issued by', cert.issuedBy], ['Valid from', cert.validFrom], ['Valid to', cert.validTo]].map(([k, v]) => `<dt>${k}</dt><dd>${hdEsc(v || '')}</dd>`).join('')}</dl>${next('', 'Close', 'certificate')}`;
+    page = `<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><button type="button" class="btn btn-ghost btn-sm" aria-expanded="${!!step}" aria-label="${valid ? 'View site information' : 'Not secure: view site information'}" data-hd-cert-step="icon" onclick="hdBrowserCert(${n},'${step ? '' : 'info'}')">${valid ? 'ⓘ' : '⚠ Not secure'}</button><code data-hd-address>https://${hdEsc(site.url)}</code></div>${panel ? `<div class="callout info" data-hd-site-info>${panel}</div>` : ''}${valid ? `<h3>${hdEsc(site.title || site.url)}</h3>${site.text ? `<p>${hdEsc(site.text)}</p>` : ''}` : '<div class="callout warn" data-hd-not-private><strong>Your connection is not private</strong></div>'}`;
+  }
+  return hdSettingPage((hdWinObject(machine, 'browser') || {}).name || 'Browser', computer, `<div data-hd-browser-page>${hdSettingCard(bar, page)}</div>`);
+};
+
+// The Windows notification list. One from a website says so on its "via" line.
+VIEWS['helpdesk/notifications'] = () => {
+  const found = hdWinScreen('notifications'); if (!found || !Array.isArray(found.machine.notifications)) return hdMachineMissing('Notifications');
+  const { computer, machine } = found;
+  const browser = hdWinObject(machine, 'browser') || {};
+  const allowed = hdBrowserNotifySites(browser).map(item => item.site);
+  const items = hdWinList(machine, 'notifications').filter(item => !item.site || allowed.includes(item.site));
+  return `${hdPageHeader('Notifications', computer.name, hdMachineBack(computer))}<div class="card" data-hd-notifications><div class="card-body"><ul class="hd-list">${items.map(item => `<li data-hd-notification><strong>${hdEsc(item.title || '')}</strong>${item.text ? `<br>${hdEsc(item.text)}` : ''}<br><span class="muted" data-hd-via>via ${hdEsc([item.app, item.site].filter(Boolean).join(' · '))}${item.when ? ` · ${hdEsc(item.when)}` : ''}</span></li>`).join('') || '<li class="muted">No new notifications.</li>'}</ul></div></div>`;
+};
+window.hdBrowserSync=hdBrowserSync; window.hdBrowserSignOut=hdBrowserSignOut; window.hdBrowserRemoveData=hdBrowserRemoveData; window.hdBrowserClear=hdBrowserClear; window.hdBrowserPopups=hdBrowserPopups; window.hdBrowserRemoveSite=hdBrowserRemoveSite; window.hdBrowserSearch=hdBrowserSearch; window.hdBrowserPasswords=hdBrowserPasswords; window.hdBrowserRelaunch=hdBrowserRelaunch; window.hdBrowserReset=hdBrowserReset; window.hdBrowserVisit=hdBrowserVisit; window.hdBrowserCert=hdBrowserCert;
+
+// An extension's on/off switch, where Browser › Settings is on.
+function hdBrowserSwitch(computerName, name, on) {
+  hdKeepFocus(() => hdMachineChange(computerName, machine => {
+    const item = hdWinList(machine, 'extensions').find(entry => entry.name === name); if (!item || (item.enabled !== false) === !!on) return false;
+    item.enabled = !!on;
+    hdMachineAction(computerName, on ? 'extension-enabled' : 'extension-disabled', `turned ${on ? 'on' : 'off'} the browser extension ${item.name}`, { extension:String(item.name) });
+  }));
+}
+window.hdBrowserSwitch=hdBrowserSwitch;
 
 // Browser › Extensions: what is installed in the browser, with Remove.
 function hdWinRemoveExtension(computerName, name) {
@@ -8538,7 +9209,13 @@ VIEWS['helpdesk/browser-extensions'] = () => {
   const locked = hdProveLocked() ? 'disabled' : '';
   const browser = machine.browser && typeof machine.browser === 'object' ? machine.browser : {};
   const items = hdWinList(machine, 'extensions');
-  return `${hdPageHeader('Extensions', `${browser.name || 'Browser'} › Extensions · ${computer.name}`, hdMachineBack(computer))}${browser.homePage ? `<p class="muted" data-hd-home-page>Home page: <code>${hdEsc(browser.homePage)}</code></p>` : ''}<div class="card" data-hd-browser-extensions><div class="table-wrap"><table><thead><tr><th>Extension</th><th>Publisher</th><th>Added</th><th></th></tr></thead><tbody>${items.map(item => `<tr data-hd-extension="${hdEsc(item.name)}"><td>${hdEsc(item.name)}</td><td>${hdEsc(item.publisher || '')}</td><td>${hdEsc(item.added || '')}</td><td><button type="button" class="btn btn-secondary btn-sm" ${locked} data-hd-extension-remove onclick="hdWinRemoveExtension(${n},'${hdJsArg(item.name)}')">Remove</button></td></tr>`).join('') || '<tr><td colspan="4" class="muted">No extensions installed.</td></tr>'}</tbody></table></div></div>`;
+  // Module 6 A+: a Source column when any row has one (every row then shows
+  // one, so none stands out), and On where Browser › Settings is on.
+  const sources = items.some(item => item.source);
+  const switches = !!hdBrowserSettings(machine);
+  const source = (item) => sources ? `<td data-hd-extension-source>${hdEsc(item.source || 'Chrome Web Store')}</td>` : '';
+  const toggle = (item) => switches ? `<td><label style="display:flex;gap:6px;align-items:center;min-height:32px"><input type="checkbox" data-hd-extension-switch aria-label="${hdEsc(item.name)} on" ${item.enabled !== false ? 'checked' : ''} ${locked} onchange="hdBrowserSwitch(${n},'${hdJsArg(item.name)}',this.checked)"> ${item.enabled !== false ? 'On' : 'Off'}</label></td>` : '';
+  return `${hdPageHeader('Extensions', `${browser.name || 'Browser'} › Extensions · ${computer.name}`, hdMachineBack(computer))}${browser.homePage ? `<p class="muted" data-hd-home-page>Home page: <code>${hdEsc(browser.homePage)}</code></p>` : ''}<div class="card" data-hd-browser-extensions${switches ? ' data-hd-keep-focus' : ''}><div class="table-wrap"><table><thead><tr><th>Extension</th><th>Publisher</th>${sources ? '<th>Source</th>' : ''}<th>Added</th>${switches ? '<th>On</th>' : ''}<th></th></tr></thead><tbody>${items.map(item => `<tr data-hd-extension="${hdEsc(item.name)}"><td>${hdEsc(item.name)}</td><td>${hdEsc(item.publisher || '')}</td>${source(item)}<td>${hdEsc(item.added || '')}</td>${toggle(item)}<td><button type="button" class="btn btn-secondary btn-sm" ${locked} data-hd-extension-remove onclick="hdWinRemoveExtension(${n},'${hdJsArg(item.name)}')">Remove</button></td></tr>`).join('') || `<tr><td colspan="${4 + sources + switches}" class="muted">No extensions installed.</td></tr>`}</tbody></table></div></div>`;
 };
 
 // OneDrive: the status, View sync problems, OneDrive on the web, and the
@@ -11498,13 +12175,18 @@ function hdJoinRestart(computerName) {
 }
 VIEWS['helpdesk/settings-about'] = () => {
   const found = hdViewMachine(); const domain = found && hdJoinState(found.machine);
-  if (!domain) return hdMachineMissing('Settings › System › About');
+  // Module 6 A+: machine.about adds the processor, RAM and system type. A
+  // machine with no domain state has no Workgroup rows and no Change button.
+  const about = found && hdWinObject(found.machine, 'about');
+  if (!domain && !about) return hdMachineMissing('Settings › System › About');
   const { computer, machine } = found; const n = `'${hdJsArg(computer.name)}'`;
   if (hdWinSeen(machine, 'settings-about')) hdSave();
   const locked = hdProveLocked() ? 'disabled' : '';
-  const joinedTo = domain.joined ? domain.domain || HD_ORG.domain : '';
-  const rows = [['Device name', computer.name], ['Full device name', joinedTo ? `${computer.name}.${joinedTo}` : computer.name], [joinedTo ? 'Domain' : 'Workgroup', joinedTo || domain.workgroup || 'WORKGROUP'], ['Edition', computer.os || 'Windows 11 Enterprise']];
-  const view = hdMachineView().join || null;
+  const joinedTo = domain && domain.joined ? domain.domain || HD_ORG.domain : '';
+  const rows = [['Device name', computer.name], ...(domain ? [['Full device name', joinedTo ? `${computer.name}.${joinedTo}` : computer.name], [joinedTo ? 'Domain' : 'Workgroup', joinedTo || domain.workgroup || 'WORKGROUP']] : []),
+    ...(about ? [['Processor', about.processor], ['Installed RAM', about.ram], ['System type', about.systemType]].filter(row => row[1]) : []),
+    ['Edition', computer.os || 'Windows 11 Enterprise']];
+  const view = (domain && hdMachineView().join) || null;
   let panel = '';
   if (view && view.step === 'change') {
     panel = `<form class="card" data-hd-join="change" onsubmit="hdJoinDomain(event,${n})"><div class="card-header"><strong>Computer Name/Domain Changes</strong></div><div class="card-body" style="display:grid;gap:8px;max-width:420px"><p>Computer name: <strong>${hdEsc(computer.name)}</strong></p><p>Member of: <strong>Domain</strong></p><label>Domain <input id="hd-join-domain" class="ipt" autocomplete="off" spellcheck="false" maxlength="60"></label>${view.error ? `<div class="callout bad" role="alert">${hdEsc(view.error)}</div>` : ''}<div style="display:flex;gap:8px"><button type="submit" class="btn btn-primary btn-sm" ${locked}>OK</button><button type="button" class="btn btn-ghost btn-sm" onclick="hdJoinCancel()">Cancel</button></div></div></form>`;
@@ -11520,9 +12202,9 @@ VIEWS['helpdesk/settings-about'] = () => {
   } else if (view && view.step === 'welcome') {
     panel = `<div class="card" data-hd-join="welcome"><div class="card-header"><strong>Computer Name/Domain Changes</strong></div><div class="card-body"><p data-hd-join-welcome>Welcome to the ${hdEsc(HD_ORG.domain)} domain.</p><button type="button" class="btn btn-secondary btn-sm" onclick="hdJoinCancel()">OK</button></div></div>`;
   }
-  const restart = domain.pendingRestart ? `<div class="callout warning" data-hd-join-restart><p>You must restart your computer to apply these changes.</p><button type="button" class="btn btn-primary btn-sm" ${locked} onclick="hdJoinRestart(${n})">Restart Now</button></div>` : '';
-  const change = domain.joined ? '' : `<button type="button" class="btn btn-secondary btn-sm" data-hd-join-change ${locked} onclick="hdJoinStart(${n})">Domain or Workgroup › Change</button>`;
-  return `${hdPageHeader('Settings', `${computer.name} · System › About`, hdMachineBack(computer))}${hdWinAboutCard(`data-hd-joined="${domain.joined ? 'yes' : 'no'}"`, rows, change)}${panel}${restart}`;
+  const restart = domain && domain.pendingRestart ? `<div class="callout warning" data-hd-join-restart><p>You must restart your computer to apply these changes.</p><button type="button" class="btn btn-primary btn-sm" ${locked} onclick="hdJoinRestart(${n})">Restart Now</button></div>` : '';
+  const change = !domain || domain.joined ? '' : `<button type="button" class="btn btn-secondary btn-sm" data-hd-join-change ${locked} onclick="hdJoinStart(${n})">Domain or Workgroup › Change</button>`;
+  return `${hdPageHeader('Settings', `${computer.name} · System › About`, hdMachineBack(computer))}${hdWinAboutCard(domain ? `data-hd-joined="${domain.joined ? 'yes' : 'no'}"` : '', rows, change)}${panel}${restart}`;
 };
 // The "Device specifications" card (also in a practice VM's About).
 function hdWinAboutCard(attributes, rows, extra) {
@@ -13767,7 +14449,18 @@ function hdPhone(name, cloud) {
   const spec = cloud.phones[name]; if (!spec) return null;
   const own = hdCloudState().phones[name] || {};
   const merge = key => ({ ...(hdServerObject(spec[key]) || {}), ...(hdServerObject(own[key]) || {}) });
-  return { name, ...spec, ...own, status:merge('status'), bluetooth:{ on:false, nearby:[], ...merge('bluetooth'), paired:Array.isArray(own.paired) ? own.paired : [] }, notifications:{ authenticator:true, ...merge('notifications') }, outlook:{ account:false, ...merge('outlook'), sync:{ mail:true, calendar:false, contacts:false, ...((hdServerObject(spec.outlook) || {}).sync || {}), ...((hdServerObject(own.outlook) || {}).sync || {}) } }, onedrive:{ wifiOnly:false, ...merge('onedrive') }, authenticator:{ work:false, ...merge('authenticator') }, companyPortal:{ enrolled:false, ...merge('companyPortal') } };
+  const phone = { name, ...spec, ...own, status:merge('status'), bluetooth:{ on:false, nearby:[], ...merge('bluetooth'), paired:Array.isArray(own.paired) ? own.paired : [] }, notifications:{ authenticator:true, ...merge('notifications') }, outlook:{ account:false, ...merge('outlook'), sync:{ mail:true, calendar:false, contacts:false, ...((hdServerObject(spec.outlook) || {}).sync || {}), ...((hdServerObject(own.outlook) || {}).sync || {}) } }, onedrive:{ wifiOnly:false, ...merge('onedrive') }, authenticator:{ work:false, ...merge('authenticator') }, companyPortal:{ enrolled:false, ...merge('companyPortal') } };
+  // A block turns its page on, so it counts only when this ticket's fixture has
+  // it, never from changes another ticket saved for the same phone.
+  ['quickSettings', 'screenLock', 'protection', 'backup'].forEach(key => { if (hdServerObject(spec[key])) phone[key] = merge(key); else delete phone[key]; });
+  if (Array.isArray(phone.bluetooth.saved)) phone.bluetooth.paired = [...new Set([...phone.bluetooth.saved, ...phone.bluetooth.paired])];
+  // Airplane mode hides every connection; the saved switches come back when it goes off.
+  if (phone.quickSettings && phone.quickSettings.airplane) {
+    phone.status = { ...phone.status, wifi:false, cellular:'', airplane:true };
+    phone.bluetooth = { ...phone.bluetooth, on:false };
+    if (hdOwn(phone.quickSettings, 'nfc')) phone.quickSettings.nfc = false;
+  }
+  return phone;
 }
 function hdPhonePatch(name, patch) {
   const phones = hdCloudState().phones;
@@ -13782,6 +14475,7 @@ function hdPhoneFailing(phone, cloud) {
   if (cloud.intune.minOs && hdVersionLess(phone.os, cloud.intune.minOs)) failing.push('OS version below minimum');
   if (phone.pin === false) failing.push('No device PIN');
   if (phone.encrypted === false) failing.push('Encryption off');
+  if (phone.unknownApps === true) failing.push('Install unknown apps allowed');
   return failing;
 }
 function hdIntuneDevice(name, cloud) {
@@ -13789,7 +14483,8 @@ function hdIntuneDevice(name, cloud) {
   const phone = hdPhone(name, cloud);
   const own = hdCloudState().devices[name] || {};
   if (!spec && !(own.enrolled && phone)) return null;
-  const base = spec || { user:phone.user, ownership:'Corporate' };
+  // A phone enrolled during the shift takes its tabs and notes from phone.intune.
+  const base = spec || { user:phone.user, ownership:'Corporate', ...(hdServerObject(phone.intune) || {}) };
   const device = { name, ownership:'Corporate', ...base, ...own };
   if (phone) { device.os = phone.os; device.user = device.user || phone.user; }
   // A retired device stays retired until Company Portal enrolls it again.
@@ -13807,13 +14502,46 @@ function hdIntuneDevice(name, cloud) {
   device.compliance = failing.length ? 'Not compliant' : 'Compliant'; device.failing = failing;
   return device;
 }
-// The three rules, passed or failed, for the device pane.
+// The four rules, passed or failed, for the device pane.
 function hdIntuneChecks(device, cloud) {
   if (device.compliance === 'Retired' || device.compliance === 'Not evaluated') return '';
   const rule = (label, failed) => `<li data-hd-check="${hdEsc(label)}">${hdEsc(label)}: ${failed ? hdBadge('Fail', 'bad') : hdBadge('Pass', 'ok')}</li>`;
   const failing = device.failing.join(' ');
-  return `<ul class="hd-list" data-hd-intune-checks>${rule(`Minimum OS version${cloud.intune.minOs ? ` (${cloud.intune.minOs})` : ''}`, /OS version/.test(failing))}${rule('Device PIN', /PIN/.test(failing))}${rule('Encryption', /Encryption/.test(failing))}</ul>`;
+  return `<ul class="hd-list" data-hd-intune-checks>${rule(`Minimum OS version${cloud.intune.minOs ? ` (${cloud.intune.minOs})` : ''}`, /OS version/.test(failing))}${rule('Device PIN', /PIN/.test(failing))}${rule('Encryption', /Encryption/.test(failing))}${rule('Install unknown apps (Blocked)', /unknown apps/i.test(failing))}</ul>`;
 }
+/* Intune device tabs (Module 8, key its-06). Each shows only when the device
+ * has its block: cloud.intune.devices['<name>'] (or, for a phone enrolled
+ * during the shift, cloud.phones['<name>'].intune):
+ *   configuration: { name, rules:[[setting, value]] }   read-only
+ *   installedApps: [{ name, publisher, source, installed }] | true (the phone's apps)
+ *   locate: { place, seen? }
+ *   lockNote, wipeNote: one line under that button; actionsNote: a line that
+ *     shows with or without the buttons.
+ * Screen keys: intune-config:<name>, intune-apps:<name>, intune-locate:<name>. */
+const HD_INTUNE_TABS = [['overview', 'Overview', '', ''], ['configuration', 'Configuration', 'configuration', 'intune-config'], ['apps', 'Installed apps', 'installedApps', 'intune-apps'], ['locate', 'Locate device', 'locate', 'intune-locate']];
+function hdIntuneTabs(device) { return HD_INTUNE_TABS.filter(([, , key]) => !key || device[key]); }
+function hdIntuneTabBody(device, tab, cloud) {
+  if (tab === 'configuration') {
+    const rules = Array.isArray(device.configuration.rules) ? device.configuration.rules : [];
+    return `<div data-hd-intune-config><p><strong>${hdEsc(device.configuration.name || 'Profile')}</strong> <span class="muted">Read-only</span></p><dl class="hd-dl">${rules.map(([label, value]) => `<dt>${hdEsc(label)}</dt><dd>${hdEsc(value)}</dd>`).join('')}</dl></div>`;
+  }
+  if (tab === 'apps') {
+    const phone = device.installedApps === true ? hdPhone(device.name, cloud) : null;
+    const apps = phone ? hdPhoneInstalled(phone) : Array.isArray(device.installedApps) ? device.installedApps : [];
+    return `<div class="table-wrap" data-hd-intune-apps><table><thead><tr><th>Name</th><th>Publisher</th><th>Source</th><th>Installed</th></tr></thead><tbody>${apps.map(app => `<tr data-hd-intune-app="${hdEsc(app.name)}"><td>${hdEsc(app.name)}</td><td>${hdEsc(app.publisher || '')}</td><td>${hdEsc(app.source || '')}</td><td>${hdEsc(app.installed || '')}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">No apps.</td></tr>'}</tbody></table></div>`;
+  }
+  const { place, seen } = device.locate;
+  return `<div data-hd-intune-locate><div role="img" aria-label="Map: the device is at ${hdEsc(place)}" style="height:120px;border:1px solid #ccd;border-radius:16px;background:#eef2f7;display:flex;align-items:center;justify-content:center;font-size:28px">●</div><p>Location: <strong>${hdEsc(place)}</strong>${seen ? ` <span class="muted">${hdEsc(seen)}</span>` : ''}</p></div>`;
+}
+function hdIntuneTab(tab) {
+  const cloud = hdCloud(); const name = hdCloudView().device;
+  const device = cloud && name && hdIntuneDevice(name, cloud);
+  const entry = device && hdIntuneTabs(device).find(([id]) => id === tab);
+  if (!entry) return;
+  if (entry[3]) hdServerSeen(`${entry[3]}:${name}`, `Intune admin center › Devices › ${name} › ${entry[1]}`);
+  hdCloudSetView({ deviceTab:tab });
+}
+window.hdIntuneTab = hdIntuneTab;
 // Company Portal evaluates the phone again (enroll or Check Status).
 function hdIntuneEvaluate(name, cloud) {
   const phone = hdPhone(name, cloud);
@@ -13831,12 +14559,17 @@ VIEWS['helpdesk/intune'] = () => {
   const devices = hdIntuneDevices(cloud);
   const open = devices.find(device => device.name === hdCloudView().device);
   const rows = devices.map(device => `<tr data-hd-intune-row="${hdEsc(device.name)}"><td><button type="button" class="btn btn-ghost btn-sm" onclick="hdIntuneOpen('${hdJsArg(device.name)}')">${hdEsc(device.name)}</button></td><td>${hdEsc(hdCloudName(device.user))}</td><td>${hdEsc(device.os || '')}</td><td>${hdBadge(device.compliance, device.compliance === 'Compliant' ? 'ok' : device.compliance === 'Retired' ? 'muted' : 'bad')}</td></tr>`).join('');
-  const pane = open ? `<aside class="card hd-object-pane" data-hd-intune-device="${hdEsc(open.name)}"><div class="card-header"><strong>${hdEsc(open.name)}</strong>${hdBadge(open.compliance, open.compliance === 'Compliant' ? 'ok' : open.compliance === 'Retired' ? 'muted' : 'bad')}</div><div class="card-body"><dl class="hd-dl"><dt>Primary user</dt><dd>${hdEsc(hdCloudName(open.user))}</dd><dt>Ownership</dt><dd data-hd-ownership>${hdEsc(open.ownership)}</dd>${open.model ? `<dt>Model</dt><dd>${hdEsc(open.model)}</dd>` : ''}<dt>OS version</dt><dd data-hd-os>${hdEsc(open.os || '')}</dd><dt>Compliance</dt><dd data-hd-compliance>${hdEsc(open.compliance)}</dd>${open.failing.length ? `<dt>Failing rule</dt><dd data-hd-failing>${hdEsc(open.failing.join(' · '))}</dd>` : ''}${open.graceEnded && open.compliance === 'Not compliant' ? `<dt>Grace period ended</dt><dd data-hd-grace>${hdEsc(open.graceEnded)}</dd>` : ''}<dt>Enrolled</dt><dd data-hd-enrolled>${open.enrolled ? 'Yes' : 'No'}</dd><dt>Last check-in</dt><dd data-hd-checkin>${hdEsc(open.lastCheckIn || '—')}</dd>${hdIntuneLockRow(open)}</dl>${hdIntuneChecks(open, cloud)}${hdIntuneActions(open)}</div></aside>` : '';
+  const tabs = open ? hdIntuneTabs(open) : [];
+  const tab = open && tabs.some(([id]) => id === hdCloudView().deviceTab) ? hdCloudView().deviceTab : 'overview';
+  const tabStrip = tabs.length > 1 ? hdCloudTabs(tabs, tab, 'hdIntuneTab') : '';
+  const header = open ? `<aside class="card hd-object-pane" data-hd-intune-device="${hdEsc(open.name)}"><div class="card-header"><strong>${hdEsc(open.name)}</strong>${hdBadge(open.compliance, open.compliance === 'Compliant' ? 'ok' : open.compliance === 'Retired' ? 'muted' : 'bad')}</div><div class="card-body">${tabStrip}` : '';
+  const pane = !open ? '' : tab !== 'overview' ? `${header}${hdIntuneTabBody(open, tab, cloud)}</div></aside>` : `${header}<dl class="hd-dl"><dt>Primary user</dt><dd>${hdEsc(hdCloudName(open.user))}</dd><dt>Ownership</dt><dd data-hd-ownership>${hdEsc(open.ownership)}</dd>${open.model ? `<dt>Model</dt><dd>${hdEsc(open.model)}</dd>` : ''}<dt>OS version</dt><dd data-hd-os>${hdEsc(open.os || '')}</dd><dt>Compliance</dt><dd data-hd-compliance>${hdEsc(open.compliance)}</dd>${open.failing.length ? `<dt>Failing rule</dt><dd data-hd-failing>${hdEsc(open.failing.join(' · '))}</dd>` : ''}${open.graceEnded && open.compliance === 'Not compliant' ? `<dt>Grace period ended</dt><dd data-hd-grace>${hdEsc(open.graceEnded)}</dd>` : ''}<dt>Enrolled</dt><dd data-hd-enrolled>${open.enrolled ? 'Yes' : 'No'}</dd><dt>Last check-in</dt><dd data-hd-checkin>${hdEsc(open.lastCheckIn || '—')}</dd>${hdIntuneLockRow(open)}</dl>${hdIntuneChecks(open, cloud)}${hdIntuneActions(open)}</div></aside>`;
   return `${hdPageHeader('Intune admin center', 'Devices › All devices (simulated).', hdCloudBack())}<div class="hd-ticket-layout" data-hd-intune><div class="hd-ticket-main"><div class="card"><div class="card-header"><strong>All devices</strong>${cloud.intune.minOs ? `<span class="muted">Minimum OS: ${hdEsc(cloud.intune.minOs)}</span>` : ''}</div><div class="table-wrap"><table><thead><tr><th>Device Name</th><th>Primary User</th><th>OS Version</th><th>Compliance</th></tr></thead><tbody>${rows || '<tr><td colspan="4" class="muted">No devices.</td></tr>'}</tbody></table></div></div></div><div class="hd-ticket-side">${pane}</div></div>`;
 };
 function hdIntuneOpen(name) {
   hdServerSeen(`intune-device:${name}`, `Intune admin center › Devices › ${name}`);
-  hdCloudSetView({ device:name });
+  // Back to Overview, so each tab's screen key is recorded when it is opened.
+  hdCloudSetView({ device:name, deviceTab:'' });
 }
 
 /* ---------- Device lock, Security Operations only buttons, alert detail, sign-in kinds (Module 11, key its-09, console B) ----------
@@ -13882,12 +14615,14 @@ function hdIntuneLockRow(device) {
   return `<dt>Remote lock</dt><dd data-hd-lock-status data-hd-lock-state="${locked ? 'locked' : 'pending'}">Remote lock sent ${hdEsc(sent.time)} by ${hdEsc(sent.by)}; locked at next check-in ${hdEsc(sent.next)} · ${locked ? 'Locked' : 'Lock pending'}</dd>`;
 }
 function hdIntuneActions(device) {
-  if (!device.lock && !device.wipe) return '';
+  const all = device.actionsNote ? `<p class="muted" data-hd-actions-note>${hdEsc(device.actionsNote)}</p>` : '';
+  if (!device.lock && !device.wipe) return all;
   const off = hdProveLocked() || device.lockSent ? 'disabled' : '';
   const name = hdJsArg(device.name);
-  const lock = device.lock ? `<button type="button" class="btn btn-secondary btn-sm" ${off} data-hd-intune-lock onclick="hdIntuneLock('${name}')">Lock</button>` : '';
-  const wipe = device.wipe ? `<button type="button" class="btn btn-secondary btn-sm" ${hdProveLocked() ? 'disabled' : ''} data-hd-intune-wipe title="Security Operations only" onclick="hdIntuneWipe('${name}')">Wipe <span class="muted">· Security Operations only</span></button>` : '';
-  return `<div style="display:flex;flex-wrap:wrap;gap:8px" data-hd-intune-actions>${lock}${wipe}</div>`;
+  const noted = (button, note) => note ? `<div>${button}<p class="muted" data-hd-button-note>${hdEsc(note)}</p></div>` : button;
+  const lock = device.lock ? noted(`<button type="button" class="btn btn-secondary btn-sm" ${off} data-hd-intune-lock onclick="hdIntuneLock('${name}')">Lock</button>`, device.lockNote) : '';
+  const wipe = device.wipe ? noted(`<button type="button" class="btn btn-secondary btn-sm" ${hdProveLocked() ? 'disabled' : ''} data-hd-intune-wipe title="Security Operations only" onclick="hdIntuneWipe('${name}')">Wipe <span class="muted">· Security Operations only</span></button>`, device.wipeNote) : '';
+  return `<div style="display:flex;flex-wrap:wrap;gap:8px" data-hd-intune-actions>${lock}${wipe}</div>${all}`;
 }
 function hdIntuneLock(name) {
   if (hdProveLocked()) return 'locked';
@@ -14188,14 +14923,65 @@ function hdMailCommand(command, normalized) {
 window.hdMailOpen=hdMailOpen; window.hdMailPreviewLink=hdMailPreviewLink; window.hdMailReport=hdMailReport; window.hdMailTab=hdMailTab; window.hdMailBoxTab=hdMailBoxTab;
 window.hdMailOpenMailbox=hdMailOpenMailbox; window.hdMailTraceSearch=hdMailTraceSearch; window.hdMailDeleteRule=hdMailDeleteRule;
 
-/* The phone screen. */
-const HD_PHONE_APPS = [['home', 'Home'], ['wifi', 'Settings › Wi-Fi'], ['bluetooth', 'Settings › Bluetooth'], ['notifications', 'Settings › Notifications'], ['update', 'Settings › General › Software update'], ['company-portal', 'Company Portal'], ['outlook', 'Outlook'], ['teams', 'Teams'], ['onedrive', 'OneDrive'], ['authenticator', 'Authenticator']];
-function hdPhoneOpen(name, app) {
-  const cloud = hdCloud(); if (!cloud || !cloud.phones[name]) return;
-  const which = HD_PHONE_APPS.some(([id]) => id === app) ? app : 'home';
-  hdServerSeen(`phone:${name}`, `Phone · ${cloud.phones[name].label || name}`);
-  if (which !== 'home') hdServerSeen(`phone-app:${name}:${which}`, `Phone · ${cloud.phones[name].label || name} · ${HD_PHONE_APPS.find(([id]) => id === which)[1]}`);
-  hdCloudSetView({ phone:name, phoneApp:which, btPin:'', wifiPrompt:'' }, 'phone');
+/* The phone screen.
+ *
+ * Module 8 (key its-06) blocks on cloud.phones['<name>']. Each is off unless the
+ * fixture has it, so a phone without them renders as before:
+ *   screenLock: { type:'Swipe'|'Pattern'|'PIN', refused?:[type], fingerprints?, face? }
+ *   apps: [{ name, version?, publisher?, source?, installed?, permissions?:[text],
+ *     location?:'Always'|'While using the app'|'Never', running?, restartsItself?,
+ *     openError?:text, canOpen?, update?:{ version, note?, needsFreeGb? } }]
+ *   autoUpdate: false            "Update automatically: Wi-Fi only"
+ *   developerOptions / unknownApps: true|false   read-only lines on Apps;
+ *     unknownApps:true also fails the fourth Intune rule
+ *   companyPortalApps: [{ name, version?, publisher?, needsFreeGb? }]
+ *   storage: { totalGb, usedGb, apps:[{ name, gb, clips?:{ total, uploaded },
+ *     clean?:{ label, after?, afterText? }, autoRemove? }] }
+ *   battery: { level?, health?, use?:[{ app, percent, background? }] }
+ *   dataUse: [{ app, gb, background? }], dataNote?
+ *   protection: { flagged?:[app name], webFilter?, testPage? }
+ *   backup: { on, wifiOnly, last? }
+ *   quickSettings: { airplane?, rotationLock?, nfc?, location?,
+ *     airplaneRule?:{ after, afterText } }   one switch per key present
+ *   case: { name, metal? }  doorPass: true  restart: true  charging: false
+ *   bluetooth.saved: [name]     paired before the shift
+ *   update.needsSpaceGb / update.needsPower
+ * An app's buttons record '<action>:<app name>', so a ticket can ask for one app.
+ * Screen keys: phone-app:<name>:apps:<app>, phone-app:<name>:battery:<app>. */
+const HD_PHONE_APPS = [['home', 'Home'], ['wifi', 'Settings › Wi-Fi'], ['bluetooth', 'Settings › Bluetooth'], ['notifications', 'Settings › Notifications'], ['update', 'Settings › General › Software update'], ['company-portal', 'Company Portal'], ['outlook', 'Outlook'], ['teams', 'Teams'], ['onedrive', 'OneDrive'], ['authenticator', 'Authenticator'],
+  ['screen-lock', 'Settings › Screen Lock', ['screenLock']], ['apps', 'Settings › Apps', ['apps']], ['battery', 'Settings › Battery & Storage', ['battery', 'storage']], ['data', 'Settings › Data Usage', ['dataUse']], ['protection', 'Phone Protection', ['protection']], ['backup', 'Settings › Backup', ['backup']]];
+function hdPhonePages(phone) { return HD_PHONE_APPS.filter(([, , needs]) => !needs || needs.some(key => phone[key])); }
+// The apps on the phone now: the fixture's and Company Portal installs, with the student's changes.
+function hdPhoneInstalled(phone) {
+  const state = hdServerObject(phone.appState) || {};
+  const added = (Array.isArray(phone.companyPortalApps) ? phone.companyPortalApps : []).filter(app => state[app.name] && state[app.name].added);
+  return [...(Array.isArray(phone.apps) ? phone.apps : []), ...added.map(app => ({ source:'Managed store', installed:'Today', ...app }))].map(app => ({ ...app, ...(state[app.name] || {}) }));
+}
+function hdPhoneStorage(phone) {
+  const spec = hdServerObject(phone.storage); if (!spec) return null;
+  const cleaned = hdServerObject(phone.cleaned) || {};
+  const apps = Array.isArray(spec.apps) ? spec.apps : [];
+  const tenth = value => Math.round(value * 10) / 10;
+  // Cleaning removes only what was uploaded; any other clips keep their share.
+  const after = app => {
+    const left = app.clips ? Number(app.clips.total) - Number(app.clips.uploaded) : 0;
+    return { ...app, gb:left ? tenth(Number(app.gb) * left / Number(app.clips.total)) : 0, ...(app.clips ? { clips:{ total:left, uploaded:0 } } : {}) };
+  };
+  const now = apps.map(app => cleaned[app.name] ? after(app) : app);
+  const used = tenth(Number(spec.usedGb) - apps.reduce((sum, app, i) => sum + Number(app.gb) - Number(now[i].gb), 0));
+  return { total:Number(spec.totalGb), used, free:tenth(Number(spec.totalGb) - used), apps:now };
+}
+function hdPhoneNoSpace(phone, needsGb) { const storage = hdPhoneStorage(phone); return !!storage && Number(needsGb) > storage.free; }
+function hdPhoneOpen(name, app, detail) {
+  const cloud = hdCloud(); const phone = cloud && cloud.phones[name] && hdPhone(name, cloud); if (!phone) return;
+  const which = hdPhonePages(phone).some(([id]) => id === app) ? app : 'home';
+  const items = which === 'apps' ? hdPhoneInstalled(phone) : which === 'battery' && phone.storage ? hdPhoneStorage(phone).apps : [];
+  const item = items.some(entry => entry.name === detail) ? detail : '';
+  const title = `Phone · ${phone.label || name}`;
+  hdServerSeen(`phone:${name}`, title);
+  if (which !== 'home') hdServerSeen(`phone-app:${name}:${which}`, `${title} · ${HD_PHONE_APPS.find(([id]) => id === which)[1]}`);
+  if (item) hdServerSeen(`phone-app:${name}:${which}:${item}`, `${title} · ${HD_PHONE_APPS.find(([id]) => id === which)[1]} · ${item}`);
+  hdCloudSetView({ phone:name, phoneApp:which, phoneDetail:item, btPin:'', wifiPrompt:'', lockPrompt:'' }, 'phone');
 }
 function hdPhoneAct(name, id, label, patch, extra) {
   if (hdProveLocked()) return false;
@@ -14207,13 +14993,19 @@ function hdPhoneStatusBar(phone) {
   const s = phone.status;
   const cap = Number(s.capGb); const used = Number(s.dataUsedGb);
   const data = cap ? `<span data-hd-data-used>${hdEsc(used)} GB of ${hdEsc(cap)} GB used</span>` : '';
-  return `<div class="hd-phone-status" data-hd-phone-status style="display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:4px 8px;border-bottom:1px solid #ccd">${hdEsc(hdCloudTime())}<span>${s.wifi ? 'Wi-Fi' : 'No Wi-Fi'} · ${hdEsc(s.cellular || 'No service')}${phone.bluetooth.on ? ' · BT' : ''}</span>${data}</div>`;
+  return `<div class="hd-phone-status" data-hd-phone-status style="display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:4px 8px;border-bottom:1px solid #ccd">${hdEsc(hdCloudTime())}<span>${s.airplane ? '✈ Airplane mode · ' : ''}${s.wifi ? 'Wi-Fi' : 'No Wi-Fi'} · ${hdEsc(s.cellular || 'No service')}${phone.bluetooth.on ? ' · BT' : ''}${phone.charging === true ? ' · Charging' : ''}</span>${data}</div>`;
 }
 function hdPhoneApp(phone, cloud, app) {
   const n = `'${hdJsArg(phone.name)}'`;
   const off = hdProveLocked() ? 'disabled' : '';
   const toggle = (attr, on, handler) => `<button type="button" class="btn btn-sm ${on ? 'btn-primary' : 'btn-secondary'}" role="switch" aria-checked="${on}" ${off} data-hd-phone-${attr} onclick="${handler}">${on ? 'On' : 'Off'}</button>`;
   // Module 09: a phone with a Wi-Fi list may be on Wi-Fi with no network joined.
+  if (app === 'screen-lock') return hdPhoneLockPage(phone);
+  if (app === 'apps') return hdPhoneAppsPage(phone);
+  if (app === 'battery') return hdPhoneBatteryPage(phone);
+  if (app === 'data') return hdPhoneDataPage(phone);
+  if (app === 'protection') return hdPhoneProtectionPage(phone);
+  if (app === 'backup') return hdPhoneBackupPage(phone);
   if (app === 'wifi') return `<div data-hd-phone-app="wifi"><p>Wi-Fi ${toggle('wifi', !!phone.status.wifi, `hdPhoneWifi(${n})`)}</p>${phone.status.wifi && hdPhoneJoined(phone) ? `<p class="muted">Connected: ${hdEsc(hdPhoneJoined(phone))}</p>` : ''}${hdPhoneWifiList(phone)}</div>`;
   if (app === 'teams') {
     const blocked = hdPhoneMailBlocked(phone, cloud);
@@ -14223,7 +15015,9 @@ function hdPhoneApp(phone, cloud, app) {
     const bt = phone.bluetooth; const view = hdCloudView();
     const ready = Array.isArray(bt.ready) ? bt.ready : [];
     // An accessory shows up only once it is in pairing mode.
-    const found = bt.on && bt.scanned ? bt.nearby.filter(device => device && (ready.includes(device.name) || bt.paired.includes(device.name))) : [];
+    const scanned = bt.on && bt.scanned ? bt.nearby.filter(device => device && (ready.includes(device.name) || bt.paired.includes(device.name))) : [];
+    const saved = bt.on && Array.isArray(bt.saved) ? bt.saved.filter(item => !scanned.some(device => device.name === item)) : [];
+    const found = [...saved.map(item => ({ name:item })), ...scanned];
     const modes = bt.nearby.filter(device => device && !ready.includes(device.name) && !bt.paired.includes(device.name)).map(device => `<button type="button" class="btn btn-secondary btn-sm" ${off} data-hd-bt-pairing-mode="${hdEsc(device.name)}" onclick="hdPhoneBtPairingMode(${n},'${hdJsArg(device.name)}')">Put ${hdEsc(device.name)} in pairing mode</button>`).join(' ');
     const rows = found.map(device => {
       const paired = bt.paired.includes(device.name);
@@ -14237,13 +15031,15 @@ function hdPhoneApp(phone, cloud, app) {
   if (app === 'update') {
     const update = hdServerObject(phone.update);
     const available = update && update.version && hdVersionLess(phone.os, update.version);
-    return `<div data-hd-phone-app="update"><p>Current version: <strong data-hd-phone-os>${hdEsc(phone.os || '')}</strong></p>${available ? `<p>Update ${hdEsc(update.version)} is available.</p><button type="button" class="btn btn-primary btn-sm" ${off} data-hd-phone-install onclick="hdPhoneUpdate(${n})">Download and Install</button>` : '<p class="muted" data-hd-phone-current>Your software is up to date.</p>'}</div>`;
+    const needs = available ? `${update.needsPower ? '<p class="muted" data-hd-update-needs>This update needs Wi-Fi and power.</p>' : ''}${hdPhoneNoSpace(phone, update.needsSpaceGb) ? '<p data-hd-update-space><strong>Not enough space</strong></p>' : ''}${phone.charging !== true && (phone.charging === false || update.needsPower) ? `<p><button type="button" class="btn btn-secondary btn-sm" ${off} data-hd-phone-plug onclick="hdPhonePlugIn(${n})">Plug In the Charger</button></p>` : ''}` : '';
+    const current = update && (update.needsPower || update.needsSpaceGb) ? 'Your phone is up to date.' : 'Your software is up to date.';
+    return `<div data-hd-phone-app="update"><p>Current version: <strong data-hd-phone-os>${hdEsc(phone.os || '')}</strong></p>${available ? `<p>Update ${hdEsc(update.version)} is available.</p>${needs}<button type="button" class="btn btn-primary btn-sm" ${off} data-hd-phone-install onclick="hdPhoneUpdate(${n})">Download and Install</button>` : `<p class="muted" data-hd-phone-current>${current}</p>`}</div>`;
   }
   if (app === 'company-portal') {
     if (phone.company === false) return `<div data-hd-phone-app="company-portal"><p data-hd-phone-personal>${HD_PROVE ? 'Not enrolled.' : 'This is a personal phone. It isn\'t enrolled; only the work apps are managed (app protection).'}</p></div>`;
     const device = hdIntuneDevice(phone.name, cloud);
     const enrolled = device && device.enrolled;
-    return `<div data-hd-phone-app="company-portal">${enrolled ? `<p>Device: <strong>${hdEsc(phone.name)}</strong></p><p>Status: <strong data-hd-cp-status>${hdEsc(device.compliance === 'Compliant' ? 'Can access company resources' : `Can’t access company resources: ${device.failing.join(', ') || device.compliance}`)}</strong></p><button type="button" class="btn btn-secondary btn-sm" ${off} data-hd-cp-check onclick="hdPhoneCheckStatus(${n})">Check Status</button>` : `<p>Sign in and set up this phone for work.</p><button type="button" class="btn btn-primary btn-sm" ${off} data-hd-cp-enrol onclick="hdPhoneEnrol(${n})">Enroll This Device</button>`}</div>`;
+    return `<div data-hd-phone-app="company-portal">${enrolled ? `<p>Device: <strong>${hdEsc(phone.name)}</strong></p><p>Status: <strong data-hd-cp-status>${hdEsc(device.compliance === 'Compliant' ? 'Can access company resources' : `Can’t access company resources: ${device.failing.join(', ') || device.compliance}`)}</strong></p><button type="button" class="btn btn-secondary btn-sm" ${off} data-hd-cp-check onclick="hdPhoneCheckStatus(${n})">Check Status</button>${hdPhonePortalApps(phone)}` : `<p>Sign in and set up this phone for work.</p><button type="button" class="btn btn-primary btn-sm" ${off} data-hd-cp-enrol onclick="hdPhoneEnrol(${n})">Enroll This Device</button>`}</div>`;
   }
   if (app === 'outlook') {
     const o = phone.outlook;
@@ -14258,20 +15054,26 @@ function hdPhoneApp(phone, cloud, app) {
     const prompt = hdCloudView().authPrompt === phone.name;
     return `<div data-hd-phone-app="authenticator">${phone.authenticator.work ? `<p data-hd-auth-work>Work account: ${hdEsc((hdCloudUser(phone.user) || {}).email || '')}</p>` : `<p>No work account.</p><button type="button" class="btn btn-primary btn-sm" ${off} data-hd-auth-add onclick="hdPhoneAuthAdd(${n})">Add Work Account</button>`}${phone.authenticator.work ? `<button type="button" class="btn btn-secondary btn-sm" ${off} data-hd-auth-test onclick="hdPhoneAuthTest(${n})">Sign in on the Laptop (Test)</button>` : ''}${prompt ? `<div data-hd-auth-prompt><p><strong>Approve sign-in?</strong></p><button type="button" class="btn btn-primary btn-sm" ${off} onclick="hdPhoneAuthApprove(${n})">Approve</button></div>` : ''}</div>`;
   }
-  return `<div data-hd-phone-app="home" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">${HD_PHONE_APPS.filter(([id]) => id !== 'home').map(([id, label]) => `<button type="button" class="btn btn-secondary btn-sm" data-hd-phone-open="${id}" onclick="hdPhoneOpen(${n},'${id}')">${hdEsc(label)}</button>`).join('')}</div>`;
+  return `<div data-hd-phone-app="home" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">${hdPhonePages(phone).filter(([id]) => id !== 'home').map(([id, label]) => `<button type="button" class="btn btn-secondary btn-sm" style="height:auto;min-height:28px;padding-block:4px" data-hd-phone-open="${id}" onclick="hdPhoneOpen(${n},'${id}')">${hdEsc(label)}</button>`).join('')}</div>${hdPhoneQuickSettings(phone)}`;
 }
 VIEWS['helpdesk/phone'] = () => {
   const cloud = hdCloud(); if (!cloud || !cloud.sections.has('phone')) return hdCloudMissing('Phone');
   const view = hdCloudView(); const names = Object.keys(cloud.phones);
   const name = names.includes(view.phone) ? view.phone : names[0];
   const phone = name && hdPhone(name, cloud); if (!phone) return hdCloudMissing('Phone');
-  const app = HD_PHONE_APPS.some(([id]) => id === view.phoneApp) ? view.phoneApp : 'home';
+  const app = hdPhonePages(phone).some(([id]) => id === view.phoneApp) ? view.phoneApp : 'home';
   const title = HD_PHONE_APPS.find(([id]) => id === app)[1];
   return `${hdPageHeader(`Phone · ${phone.label || phone.name}`, `${phone.company === false ? 'Personal phone' : `Company phone ${phone.name}`} · ${hdCloudName(phone.user)} (simulated)`, hdCloudBack())}<div class="card hd-phone" data-hd-phone="${hdEsc(phone.name)}" style="max-width:360px">${hdPhoneStatusBar(phone)}<div class="card-header"><strong>${hdEsc(title)}</strong>${app === 'home' ? '' : `<button type="button" class="btn btn-ghost btn-sm" data-hd-phone-home onclick="hdPhoneOpen('${hdJsArg(phone.name)}','home')">← Home</button>`}</div><div class="card-body">${hdPhoneApp(phone, cloud, app)}</div></div>`;
 };
 function hdPhoneGet(name) { const cloud = hdCloud(); const phone = cloud && hdPhone(name, cloud); return phone ? { cloud, phone } : null; }
+// Only a phone with an airplane switch can be refused here.
+function hdPhoneOffline(phone) {
+  if (!phone.status.airplane) return false;
+  if (typeof toast === 'function') toast('Airplane mode is on. Turn it off first.');
+  return true;
+}
 function hdPhoneBtToggle(name) {
-  const found = hdPhoneGet(name); if (!found) return;
+  const found = hdPhoneGet(name); if (!found || hdPhoneOffline(found.phone)) return;
   const on = !found.phone.bluetooth.on;
   if (hdPhoneAct(name, on ? 'phone-bt-on' : 'phone-bt-off', `turned Bluetooth ${on ? 'on' : 'off'}`, { bluetooth:{ on, ...(on ? {} : { scanned:false }) } })) hdCloudFinish();
 }
@@ -14289,7 +15091,7 @@ function hdPhoneBtPairingMode(name, device) {
   if (hdPhoneAct(name, 'phone-bt-pairing-mode', `put ${device} in pairing mode`, { bluetooth:{ ready } }, { device })) hdCloudFinish();
 }
 function hdPhoneWifi(name) {
-  const found = hdPhoneGet(name); if (!found) return;
+  const found = hdPhoneGet(name); if (!found || hdPhoneOffline(found.phone)) return;
   const on = !found.phone.status.wifi;
   if (hdPhoneAct(name, on ? 'phone-wifi-on' : 'phone-wifi-off', `turned Wi-Fi ${on ? 'on' : 'off'}`, { status:{ wifi:on } })) hdCloudFinish();
 }
@@ -14367,7 +15169,9 @@ function hdPhoneBtPairFrom(name, device) { const input = document.getElementById
 function hdPhoneBtTest(name) {
   const found = hdPhoneGet(name); if (!found) return;
   const ok = found.phone.bluetooth.on && found.phone.bluetooth.paired.length > 0;
-  const text = ok ? `Test call: audio through ${found.phone.bluetooth.paired[0]}` : 'Test call: audio through the phone speaker';
+  // With a headset saved from before, the one paired last takes the call.
+  const bt = found.phone.bluetooth;
+  const text = ok ? `Test call: audio through ${bt.paired[bt.saved ? bt.paired.length - 1 : 0]}` : 'Test call: audio through the phone speaker';
   if (hdPhoneAct(name, ok ? 'phone-bt-tested' : 'phone-bt-test-failed', text.toLowerCase(), { bluetooth:{ tested:text } })) hdCloudFinish();
 }
 function hdPhoneNotify(name) {
@@ -14383,17 +15187,25 @@ function hdPhoneUpdate(name) {
     if (hdPhoneAct(name, 'phone-os-update-no-wifi', `tried to install update ${update.version} without Wi-Fi`)) { if (typeof toast === 'function') toast('Connect to Wi-Fi to download this update.'); hdCloudFinish(); }
     return;
   }
+  if (hdPhoneNoSpace(found.phone, update.needsSpaceGb)) {
+    if (hdPhoneAct(name, 'phone-os-update-no-space', `tried to install update ${update.version} without enough space`)) { if (typeof toast === 'function') toast('Not enough space.'); hdCloudFinish(); }
+    return;
+  }
+  if (update.needsPower && found.phone.charging !== true) {
+    if (hdPhoneAct(name, 'phone-os-update-no-power', `tried to install update ${update.version} without power`)) { if (typeof toast === 'function') toast('This update needs Wi-Fi and power.'); hdCloudFinish(); }
+    return;
+  }
   if (hdPhoneAct(name, 'phone-os-updated', `installed update ${update.version}`, { os:String(update.version) }, { version:update.version })) hdCloudFinish();
 }
 function hdPhoneEnrol(name) {
-  const found = hdPhoneGet(name); if (!found || found.phone.company === false || hdProveLocked()) return;
+  const found = hdPhoneGet(name); if (!found || found.phone.company === false || hdProveLocked() || hdPhoneOffline(found.phone)) return;
   const state = hdIntuneEvaluate(name, found.cloud);
   hdPhonePatch(name, { companyPortal:{ enrolled:true } });
   hdPhoneAct(name, 'phone-cp-enrolled', `enrolled in Company Portal (${state})`, null, { compliance:state });
   hdCloudFinish();
 }
 function hdPhoneCheckStatus(name) {
-  const found = hdPhoneGet(name); if (!found || found.phone.company === false || hdProveLocked()) return;
+  const found = hdPhoneGet(name); if (!found || found.phone.company === false || hdProveLocked() || hdPhoneOffline(found.phone)) return;
   const state = hdIntuneEvaluate(name, found.cloud);
   hdPhoneAct(name, 'phone-cp-checked', `Company Portal › Check status: ${state}`, null, { compliance:state });
   hdCloudFinish();
@@ -14405,7 +15217,7 @@ function hdPhoneMailBlocked(phone, cloud) {
   return !device || !device.enrolled || device.compliance !== 'Compliant';
 }
 function hdPhoneOutlookAdd(name) {
-  const found = hdPhoneGet(name); if (!found || hdProveLocked()) return;
+  const found = hdPhoneGet(name); if (!found || hdProveLocked() || hdPhoneOffline(found.phone)) return;
   const blocked = hdPhoneMailBlocked(found.phone, found.cloud);
   if (found.cloud.entra.users[found.phone.user]) hdEntraSignIn(found.phone.user, blocked
     ? { app:'Outlook Mobile', device:name, location:'', status:'Failure', failure:'Conditional Access: device not compliant' }
@@ -14426,7 +15238,7 @@ function hdPhoneOneDrive(name) {
 // Adding the work account registers this phone, but only when the user has no
 // method left (a re-registration was required, or none was ever set up).
 function hdPhoneAuthAdd(name) {
-  const found = hdPhoneGet(name); if (!found || hdProveLocked()) return;
+  const found = hdPhoneGet(name); if (!found || hdProveLocked() || hdPhoneOffline(found.phone)) return;
   const entra = hdEntraUser(found.phone.user, found.cloud);
   if (entra && entra.methods.length && !entra.reregister) {
     hdPhoneAct(name, 'phone-auth-add-blocked', 'tried to add the work account in Authenticator (a method is already registered)');
@@ -14444,7 +15256,7 @@ function hdPhoneAuthAdd(name) {
 }
 // A test sign-in: the prompt reaches the phone only with notifications on.
 function hdPhoneAuthTest(name) {
-  const found = hdPhoneGet(name); if (!found || hdProveLocked()) return;
+  const found = hdPhoneGet(name); if (!found || hdProveLocked() || hdPhoneOffline(found.phone)) return;
   const entra = hdEntraUser(found.phone.user, found.cloud);
   const here = entra && entra.methods.some(item => item && (item.device === name || (found.phone.label && item.device === found.phone.label)));
   if (!here || !found.phone.notifications.authenticator) {
@@ -14467,6 +15279,260 @@ function hdPhoneAuthApprove(name) {
   hdPhoneAct(name, 'phone-auth-approved', 'approved the test sign-in');
   hdCloudFinish();
 }
+
+/* Module 8 (key its-06): the phone's other pages and quick settings (the keys
+ * are listed above HD_PHONE_APPS). The user types every PIN. */
+function hdPhoneButton(label, handler, attr, primary, spoken) {
+  return `<button type="button" class="btn ${primary ? 'btn-primary' : 'btn-secondary'} btn-sm" ${hdProveLocked() ? 'disabled' : ''}${spoken ? ` aria-label="${hdEsc(spoken)}"` : ''} data-hd-phone-${attr} onclick="${handler}">${hdEsc(label)}</button>`;
+}
+function hdPhoneSwitch(label, on, handler, attr) {
+  return `<p>${hdEsc(label)} <button type="button" class="btn btn-sm ${on ? 'btn-primary' : 'btn-secondary'}" role="switch" aria-checked="${!!on}" aria-label="${hdEsc(label)}" ${hdProveLocked() ? 'disabled' : ''} data-hd-phone-${attr} onclick="${handler}">${on ? 'On' : 'Off'}</button></p>`;
+}
+function hdPhoneArgs(...values) { return values.map(value => `'${hdJsArg(value)}'`).join(','); }
+function hdPhoneResult(text, attr) { return text ? `<p role="status" data-hd-phone-${attr}>${hdEsc(text)}</p>` : ''; }
+function hdPhoneDo(name, id, label, patch, extra) { if (hdPhoneAct(name, id, label, patch, extra)) hdCloudFinish(); }
+function hdPhoneOnline(phone) { return !phone.status.airplane && !!((phone.status.wifi && hdPhoneJoined(phone)) || phone.status.cellular); }
+function hdPhoneNeedsNetwork(phone) {
+  if (hdPhoneOnline(phone)) return false;
+  if (typeof toast === 'function') toast('Connect to a network first.');
+  return true;
+}
+// A rule's `after` (Practice): refused until the screen or action it names.
+function hdPhoneBlocked(phone, rule, id) {
+  if (HD_PROVE || hdCloudAfterMet(rule)) return false;
+  hdCloudRefuse(id, rule.afterText || 'Check the phone first.', { phone:phone.name, user:phone.user, source:phone.name });
+  return true;
+}
+// One app's changes, kept beside the other apps'.
+function hdPhoneAppPatch(phone, app, change) { return { appState:{ [app]:{ ...((phone.appState || {})[app] || {}), ...change } } }; }
+function hdPhoneFind(name, app) {
+  const found = hdPhoneGet(name); if (!found || hdProveLocked()) return null;
+  const item = hdPhoneInstalled(found.phone).find(entry => entry.name === app);
+  return item ? { phone:found.phone, app:item } : null;
+}
+
+function hdPhoneLockPage(phone) {
+  const lock = phone.screenLock; const n = hdPhoneArgs(phone.name);
+  const fingers = Number(lock.fingerprints) || 0;
+  const types = ['Swipe', 'Pattern', 'PIN'].map(type => hdPhoneButton(type, `hdPhoneLockType(${n},'${type}')`, `lock="${type}"`, lock.type === type)).join(' ');
+  const prompt = hdCloudView().lockPrompt === phone.name ? `<p>${hdPhoneButton(HD_PROVE ? 'The user enters a PIN' : 'The user types a new PIN', `hdPhonePin(${n})`, 'pin', true)}</p>` : '';
+  return `<div data-hd-phone-app="screen-lock"><p>Screen lock: <strong data-hd-lock-type>${hdEsc(lock.type || 'None')}</strong></p><p>${types}</p>${hdPhoneResult(lock.note, 'lock-note')}${prompt}<p>Fingerprint: ${fingers} added ${hdPhoneButton('Add Fingerprint', `hdPhoneBiometric(${n},'fingerprint')`, 'fingerprint')}</p><p>Face: ${lock.face ? 'added' : 'not added'} ${hdPhoneButton('Add Face', `hdPhoneBiometric(${n},'face')`, 'face')}</p></div>`;
+}
+function hdPhoneLockType(name, type) {
+  const found = hdPhoneGet(name); if (!found || !found.phone.screenLock || hdProveLocked()) return;
+  const lock = found.phone.screenLock; const extra = { type };
+  if ((lock.refused || []).includes(type)) {
+    hdState.cloudView = { ...hdCloudView(), lockPrompt:'' };
+    hdPhoneDo(name, 'phone-lock-refused', `tried to set the screen lock to ${type}; the profile refused it`, { screenLock:{ note:`${type}: Not allowed by your company` } }, extra);
+    return;
+  }
+  if (type === 'PIN') { hdCloudSetView({ lockPrompt:name }); return; }
+  hdState.cloudView = { ...hdCloudView(), lockPrompt:'' };
+  hdPhoneDo(name, `phone-lock-${type.toLowerCase()}`, `set the screen lock to ${type}`, { pin:false, screenLock:{ type, note:'' } }, extra);
+}
+function hdPhonePin(name) {
+  if (hdCloudView().lockPrompt !== name) return;
+  hdState.cloudView = { ...hdCloudView(), lockPrompt:'' };
+  hdPhoneDo(name, 'phone-lock-pin', 'the user set a screen lock PIN', { pin:true, screenLock:{ type:'PIN', note:'' } });
+}
+function hdPhoneBiometric(name, kind) {
+  const found = hdPhoneGet(name); if (!found || !found.phone.screenLock || hdProveLocked()) return;
+  const lock = found.phone.screenLock;
+  if (lock.type !== 'PIN') { if (typeof toast === 'function') toast('Set a PIN first.'); return; }
+  if (kind === 'face') { hdPhoneDo(name, 'phone-face-added', 'the user added a face', { screenLock:{ face:true } }); return; }
+  hdPhoneDo(name, 'phone-fingerprint-added', 'the user added a fingerprint', { screenLock:{ fingerprints:(Number(lock.fingerprints) || 0) + 1 } });
+}
+
+function hdPhoneAppsPage(phone) {
+  const n = hdPhoneArgs(phone.name); const apps = hdPhoneInstalled(phone);
+  const app = apps.find(item => item.name === hdCloudView().phoneDetail);
+  if (app) return hdPhoneAppDetail(phone, app);
+  const waiting = apps.filter(item => item.update && !item.updated);
+  const updates = `<p data-hd-updates-waiting>${waiting.length} update${waiting.length === 1 ? '' : 's'} waiting</p>${waiting.map(item => `<p data-hd-update-row="${hdEsc(item.name)}">${hdEsc(item.name)} ${hdEsc(item.update.version)} ${hdPhoneNoSpace(phone, item.update.needsFreeGb) ? '<strong>Waiting: not enough space</strong>' : hdPhoneButton('Update', `hdPhoneAppUpdate(${hdPhoneArgs(phone.name, item.name)})`, 'app-update', false, `Update ${item.name}`)}</p>`).join('')}`;
+  const auto = hdOwn(phone, 'autoUpdate') ? hdPhoneSwitch('Update automatically: Wi-Fi only', phone.autoUpdate, `hdPhoneAutoUpdate(${n})`, 'auto-update') : '';
+  const rows = apps.map(item => `<li>${hdPhoneButton(item.name, `hdPhoneOpen(${n},'apps','${hdJsArg(item.name)}')`, `app-row="${hdEsc(item.name)}"`)}</li>`).join('');
+  const lines = [['developerOptions', 'Developer options', 'On', 'Off'], ['unknownApps', 'Install unknown apps', 'Allowed', 'Blocked']].filter(([key]) => hdOwn(phone, key)).map(([key, label, yes, no]) => `<p data-hd-app-setting="${key}">${label}: <strong>${phone[key] ? yes : no}</strong></p>`).join('');
+  return `<div data-hd-phone-app="apps"><p><strong>Updates</strong></p>${updates}${auto}<p><strong>All Apps</strong></p><ul class="hd-list">${rows}</ul>${lines ? `<p><strong>App Settings</strong></p>${lines}` : ''}</div>`;
+}
+function hdPhoneAppDetail(phone, app) {
+  const args = hdPhoneArgs(phone.name, app.name);
+  const facts = [['Version', app.version], ['Publisher', app.publisher], ['Source', app.source], ['Installed', app.installed], ['Permissions', Array.isArray(app.permissions) ? app.permissions.join(', ') : '']].filter(([, value]) => value).map(([label, value]) => `<dt>${label}</dt><dd data-hd-app-fact="${label}">${hdEsc(value)}</dd>`).join('');
+  const update = app.update && !app.updated ? `<p data-hd-app-waiting>Update ${hdEsc(app.update.version)} is waiting.${app.update.note ? ` ${hdEsc(app.update.note)}` : ''}</p>${hdPhoneNoSpace(phone, app.update.needsFreeGb) ? '<p><strong>Waiting: not enough space</strong></p>' : hdPhoneButton('Update', `hdPhoneAppUpdate(${args})`, 'app-update', true)}` : '';
+  const running = hdOwn(app, 'running') ? `<p>Status: <strong data-hd-app-running>${app.running ? 'Running' : 'Stopped'}</strong> ${hdPhoneButton('Force Stop', `hdPhoneAppStop(${args})`, 'app-stop')}</p>` : '';
+  const location = app.location ? `<p>Location: <strong data-hd-app-location>${hdEsc(app.location)}</strong></p><p>${['Always', 'While using the app', 'Never'].map(value => hdPhoneButton(value, `hdPhoneAppLocation(${args},'${value}')`, `location="${value}"`, app.location === value)).join(' ')}</p>` : '';
+  const open = app.canOpen || app.openError !== undefined ? `<p>${hdPhoneButton('Open', `hdPhoneAppTry(${args})`, 'app-open')}</p>${hdPhoneResult(app.openResult, 'app-result')}` : '';
+  return `<div data-hd-phone-app="apps" data-hd-app="${hdEsc(app.name)}">${hdPhoneButton('← Apps', `hdPhoneOpen(${hdPhoneArgs(phone.name)},'apps')`, 'back')}<p><strong>${hdEsc(app.name)}</strong></p><dl class="hd-dl">${facts}</dl>${running}${location}${update}${open}</div>`;
+}
+function hdPhoneAppUpdate(name, app) {
+  const found = hdPhoneFind(name, app); if (!found || !found.app.update || found.app.updated || hdPhoneNeedsNetwork(found.phone)) return;
+  const { phone, app:item } = found;
+  if (hdPhoneNoSpace(phone, item.update.needsFreeGb)) return;
+  hdPhoneDo(name, `phone-app-updated:${app}`, `updated ${app} to ${item.update.version}`, hdPhoneAppPatch(phone, app, { updated:true, version:item.update.version, openResult:'', restartsItself:false, ...(item.openError !== undefined ? { openError:'' } : {}) }), { app });
+}
+function hdPhoneAutoUpdate(name) {
+  const found = hdPhoneGet(name); if (!found || !hdOwn(found.phone, 'autoUpdate') || hdProveLocked()) return;
+  const on = !found.phone.autoUpdate;
+  hdPhoneDo(name, `phone-auto-update-${on ? 'on' : 'off'}`, `turned automatic app updates over Wi-Fi ${on ? 'on' : 'off'}`, { autoUpdate:on });
+}
+// An app with a fault starts again as soon as it is stopped.
+function hdPhoneAppStop(name, app) {
+  const found = hdPhoneFind(name, app); if (!found || !hdOwn(found.app, 'running')) return;
+  const back = !!found.app.restartsItself;
+  if (back && typeof toast === 'function') toast(`${app} started again.`);
+  hdPhoneDo(name, `phone-app-stopped:${app}`, `force stopped ${app}${back ? '; it started again' : ''}`, hdPhoneAppPatch(found.phone, app, { running:back }), { app });
+}
+function hdPhoneAppLocation(name, app, value) {
+  const found = hdPhoneFind(name, app); if (!found || !found.app.location || found.app.location === value || !['Always', 'While using the app', 'Never'].includes(value)) return;
+  const slug = value === 'While using the app' ? 'while-using' : value.toLowerCase();
+  hdPhoneDo(name, `phone-app-location-${slug}:${app}`, `set ${app} location to ${value}`, hdPhoneAppPatch(found.phone, app, { location:value }), { app });
+}
+function hdPhoneAppTry(name, app) {
+  const found = hdPhoneFind(name, app); if (!found || !(found.app.canOpen || found.app.openError !== undefined)) return;
+  const error = found.app.openError;
+  hdPhoneDo(name, `${error ? 'phone-app-open-failed' : 'phone-app-opened'}:${app}`, `opened ${app}${error ? '; it did not open' : ''}`, hdPhoneAppPatch(found.phone, app, { openResult:error || `${app} opens.` }), { app });
+}
+function hdPhonePortalApps(phone) {
+  const apps = Array.isArray(phone.companyPortalApps) ? phone.companyPortalApps : [];
+  if (!apps.length) return '';
+  const installed = hdPhoneInstalled(phone);
+  return `<p><strong>Apps</strong></p>${apps.map(app => `<p data-hd-portal-app="${hdEsc(app.name)}">${hdEsc(app.name)} ${installed.some(item => item.name === app.name) ? hdBadge('Installed', 'ok') : hdPhoneButton('Install', `hdPhoneAppInstall(${hdPhoneArgs(phone.name, app.name)})`, 'portal-install', false, `Install ${app.name}`)}</p>`).join('')}`;
+}
+function hdPhoneAppInstall(name, app) {
+  const found = hdPhoneGet(name); if (!found || hdProveLocked() || hdPhoneNeedsNetwork(found.phone)) return;
+  const item = (found.phone.companyPortalApps || []).find(entry => entry.name === app);
+  if (!item || hdPhoneInstalled(found.phone).some(entry => entry.name === app)) return;
+  if (hdPhoneNoSpace(found.phone, item.needsFreeGb)) {
+    if (typeof toast === 'function') toast('Install failed: not enough space.');
+    hdPhoneDo(name, `phone-app-install-failed:${app}`, `tried to install ${app} without enough space`, null, { app });
+    return;
+  }
+  hdPhoneDo(name, `phone-app-installed:${app}`, `installed ${app} from Company Portal`, hdPhoneAppPatch(found.phone, app, { added:true }), { app });
+}
+
+function hdPhoneBatteryPage(phone) {
+  const n = hdPhoneArgs(phone.name); const battery = hdServerObject(phone.battery) || {}; const storage = hdPhoneStorage(phone);
+  const item = storage && storage.apps.find(app => app.name === hdCloudView().phoneDetail);
+  if (item) {
+    const args = hdPhoneArgs(phone.name, item.name);
+    const auto = hdOwn(item, 'autoRemove') ? hdPhoneSwitch('Remove clips after upload', hdOwn(phone.autoRemove || {}, item.name) ? phone.autoRemove[item.name] : item.autoRemove, `hdPhoneAutoRemove(${args})`, 'auto-remove') : '';
+    return `<div data-hd-phone-app="battery" data-hd-storage-app="${hdEsc(item.name)}">${hdPhoneButton('← Battery & Storage', `hdPhoneOpen(${n},'battery')`, 'back')}<p><strong>${hdEsc(item.name)}</strong> ${hdEsc(item.gb)} GB</p>${item.clips ? `<p data-hd-clips>${hdEsc(item.clips.total)} clips, ${hdEsc(item.clips.uploaded)} uploaded</p>` : ''}${item.clean && item.gb > 0 && !(phone.cleaned || {})[item.name] ? `<p>${hdPhoneButton(item.clean.label || 'Clear Files', `hdPhoneStorageClean(${args})`, 'clean')}</p>` : ''}${auto}</div>`;
+  }
+  const level = battery.level ? `<p>Battery: ${hdEsc(battery.level)}%</p>` : '';
+  const health = battery.health ? `<p data-hd-battery-health>Battery health: ${hdEsc(battery.health)}%</p>` : '';
+  const use = Array.isArray(battery.use) ? `<p><strong>Battery Use by App</strong></p><ul class="hd-list">${battery.use.map(row => `<li data-hd-battery-use="${hdEsc(row.app)}">${hdEsc(row.app)}: ${hdEsc(row.percent)}%${row.background ? ` · ${hdEsc(row.background)} in the background` : ''}</li>`).join('')}</ul>` : '';
+  const space = storage ? `<p data-hd-storage-used><strong>Storage: ${hdEsc(storage.used)} of ${hdEsc(storage.total)} GB used</strong></p><ul class="hd-list">${storage.apps.map(app => `<li>${hdPhoneButton(`${app.name}: ${app.gb} GB`, `hdPhoneOpen(${n},'battery','${hdJsArg(app.name)}')`, `storage-row="${hdEsc(app.name)}"`)}</li>`).join('')}</ul>` : '';
+  return `<div data-hd-phone-app="battery">${level}${health}${use}${space}</div>`;
+}
+function hdPhoneStorageClean(name, app) {
+  const found = hdPhoneGet(name); if (!found || hdProveLocked()) return;
+  const storage = hdPhoneStorage(found.phone); const item = storage && storage.apps.find(entry => entry.name === app);
+  if (!item || !item.clean || !(item.gb > 0) || (found.phone.cleaned || {})[app]) return;
+  if (hdPhoneBlocked(found.phone, item.clean, `phone-storage-cleaned:${app}`)) return;
+  hdPhoneDo(name, `phone-storage-cleaned:${app}`, `${item.clean.label || 'cleared files'} in ${app}`, { cleaned:{ [app]:true } }, { app });
+}
+function hdPhoneAutoRemove(name, app) {
+  const found = hdPhoneGet(name); if (!found || hdProveLocked()) return;
+  const storage = hdPhoneStorage(found.phone); const item = storage && storage.apps.find(entry => entry.name === app);
+  if (!item || !hdOwn(item, 'autoRemove')) return;
+  const on = !(hdOwn(found.phone.autoRemove || {}, app) ? found.phone.autoRemove[app] : item.autoRemove);
+  hdPhoneDo(name, `phone-storage-autoremove-${on ? 'on' : 'off'}:${app}`, `turned "Remove clips after upload" ${on ? 'on' : 'off'} in ${app}`, { autoRemove:{ [app]:on } }, { app });
+}
+
+function hdPhoneDataPage(phone) {
+  const s = phone.status;
+  const rows = (Array.isArray(phone.dataUse) ? phone.dataUse : []).map(row => `<li data-hd-data-app="${hdEsc(row.app)}">${hdEsc(row.app)}: ${hdEsc(row.gb)} GB${row.background ? ' · in the background' : ''}</li>`).join('');
+  return `<div data-hd-phone-app="data">${s.capGb ? `<p><strong>${hdEsc(s.dataUsedGb)} of ${hdEsc(s.capGb)} GB used</strong></p>` : ''}${phone.dataNote ? `<p>${hdEsc(phone.dataNote)}</p>` : ''}<p>Used by app</p><ul class="hd-list">${rows || '<li class="muted">No data used.</li>'}</ul></div>`;
+}
+
+function hdPhoneProtectionPage(phone) {
+  const protection = phone.protection; const n = hdPhoneArgs(phone.name);
+  const flagged = Array.isArray(protection.flagged) ? protection.flagged : [];
+  const result = flagged.length ? `${flagged.length} app${flagged.length === 1 ? ' needs' : 's need'} attention: ${flagged.join(', ')}` : protection.scanned ? '0 threats' : 'Not scanned yet.';
+  const filter = hdOwn(protection, 'webFilter') ? hdPhoneSwitch('Web filter', protection.webFilter, `hdPhoneWebFilter(${n})`, 'web-filter') : '';
+  const test = protection.testPage ? `<p>Test page: ${hdEsc(protection.testPage)} ${hdPhoneButton('Open the Test Page', `hdPhoneTestPage(${n})`, 'test-page')}</p>${hdPhoneResult(protection.tested, 'test-result')}` : '';
+  return `<div data-hd-phone-app="protection"><p data-hd-scan-result><strong>${hdEsc(result)}</strong></p><p>${hdPhoneButton('Scan Now', `hdPhoneScan(${n})`, 'scan', true)}</p>${filter}${test}</div>`;
+}
+function hdPhoneScan(name) {
+  const found = hdPhoneGet(name); if (!found || !found.phone.protection) return;
+  hdPhoneDo(name, 'phone-scanned', 'ran a Phone Protection scan', { protection:{ scanned:true } });
+}
+function hdPhoneWebFilter(name) {
+  const found = hdPhoneGet(name); if (!found || !found.phone.protection || !hdOwn(found.phone.protection, 'webFilter')) return;
+  const on = !found.phone.protection.webFilter;
+  hdPhoneDo(name, `phone-web-filter-${on ? 'on' : 'off'}`, `turned the web filter ${on ? 'on' : 'off'}`, { protection:{ webFilter:on, tested:'' } });
+}
+function hdPhoneTestPage(name) {
+  const found = hdPhoneGet(name); if (!found || !found.phone.protection || !found.phone.protection.testPage || hdProveLocked() || hdPhoneNeedsNetwork(found.phone)) return;
+  const blocked = !!found.phone.protection.webFilter;
+  hdPhoneDo(name, blocked ? 'phone-test-page-blocked' : 'phone-test-page-opened', `opened the web filter test page: ${blocked ? 'blocked' : 'it loaded'}`, { protection:{ tested:blocked ? 'This site is blocked by Northstar' : 'The test page loads.' } });
+}
+
+// A backup runs as soon as the phone is on a network the setting allows.
+function hdPhoneBackupPatch(phone, change) {
+  const next = { ...phone.backup, ...change };
+  return { backup:{ ...change, ...(next.on && hdPhoneOnline(phone) && (phone.status.wifi || !next.wifiOnly) ? { last:'just now' } : {}) } };
+}
+function hdPhoneBackupPage(phone) {
+  const backup = phone.backup; const n = hdPhoneArgs(phone.name);
+  // A first backup also runs if the network comes back after the switches were set.
+  const last = backup.last || hdPhoneBackupPatch(phone, {}).backup.last || 'Never';
+  return `<div data-hd-phone-app="backup">${hdPhoneSwitch('Backup', backup.on, `hdPhoneBackup(${n},'on')`, 'backup')}${hdPhoneSwitch('Wi-Fi only', backup.wifiOnly, `hdPhoneBackup(${n},'wifiOnly')`, 'backup-wifi-only')}<p data-hd-last-backup>Last backup: ${hdEsc(last)}</p></div>`;
+}
+function hdPhoneBackup(name, key) {
+  const found = hdPhoneGet(name); if (!found || !found.phone.backup || !['on', 'wifiOnly'].includes(key)) return;
+  const value = !found.phone.backup[key]; const state = value ? 'on' : 'off';
+  hdPhoneDo(name, key === 'on' ? `phone-backup-${state}` : `phone-backup-wifi-only-${state}`, key === 'on' ? `turned backup ${state}` : `turned backup over Wi-Fi only ${state}`, hdPhoneBackupPatch(found.phone, { [key]:value }));
+}
+
+/* Quick settings, the case and the two hands-on tests, under the Home grid. */
+const HD_PHONE_QUICK = { airplane:'Airplane mode', rotationLock:'Rotation lock', nfc:'NFC', location:'Location' };
+function hdPhoneQuickSettings(phone) {
+  const quick = phone.quickSettings || {}; const n = hdPhoneArgs(phone.name); const results = phone.checks || {};
+  const switches = Object.entries(HD_PHONE_QUICK).filter(([key]) => hdOwn(quick, key)).map(([key, label]) => hdPhoneSwitch(label, quick[key], `hdPhoneQuick(${n},'${key}')`, `quick="${key}"`)).join('');
+  const cover = hdServerObject(phone.case) ? phone.caseOff ? '<p data-hd-phone-case>Case: taken off</p>' : `<p data-hd-phone-case>Case: ${hdEsc(phone.case.name)} ${hdPhoneButton('Take the Case Off', `hdPhoneCaseOff(${n})`, 'case-off')}</p>` : '';
+  const door = phone.doorPass ? `<p>${hdPhoneButton('Tap at the Door Reader', `hdPhoneDoor(${n})`, 'door')}</p>${hdPhoneResult(results.door, 'door-result')}` : '';
+  const turn = hdOwn(quick, 'rotationLock') ? `<p>${hdPhoneButton('Turn the Phone Sideways', `hdPhoneRotate(${n})`, 'rotate')}</p>${hdPhoneResult(results.rotate, 'rotate-result')}` : '';
+  const restart = phone.restart ? `<p>${hdPhoneButton('Restart the Phone', `hdPhoneRestart(${n})`, 'restart')}</p>` : '';
+  const body = `${switches}${cover}${door}${turn}${restart}`;
+  return body ? `<div data-hd-phone-quick style="margin-top:12px"><p><strong>Quick Settings</strong></p>${body}</div>` : '';
+}
+function hdPhoneQuick(name, key) {
+  const found = hdPhoneGet(name); if (!found || !hdOwn(HD_PHONE_QUICK, key) || !found.phone.quickSettings || !hdOwn(found.phone.quickSettings, key) || hdProveLocked()) return;
+  if (key === 'nfc' && hdPhoneOffline(found.phone)) return;
+  const value = !found.phone.quickSettings[key];
+  const slug = key === 'rotationLock' ? 'rotation-lock' : key;
+  if (key === 'airplane' && value && hdPhoneBlocked(found.phone, found.phone.quickSettings.airplaneRule, 'phone-airplane-on')) return;
+  hdPhoneDo(name, `phone-${slug}-${value ? 'on' : 'off'}`, `turned ${HD_PHONE_QUICK[key]} ${value ? 'on' : 'off'}`, { quickSettings:{ [key]:value }, checks:{ door:'', rotate:'' } });
+}
+function hdPhoneCaseOff(name) {
+  const found = hdPhoneGet(name); if (!found || !found.phone.case || found.phone.caseOff) return;
+  hdPhoneDo(name, 'phone-case-off', 'the user took the case off', { caseOff:true, checks:{ door:'' } });
+}
+function hdPhoneDoor(name) {
+  const found = hdPhoneGet(name); if (!found || !found.phone.doorPass || hdProveLocked()) return;
+  const { phone } = found;
+  const opens = !phone.status.airplane && (phone.quickSettings || {}).nfc !== false && !(phone.case && phone.case.metal && !phone.caseOff);
+  hdPhoneDo(name, opens ? 'phone-door-opened' : 'phone-door-failed', `tapped at the door reader: the door ${opens ? 'opened' : 'did not open'}`, { checks:{ door:opens ? 'The door opens.' : 'The door does not open.' } });
+}
+function hdPhoneRotate(name) {
+  const found = hdPhoneGet(name); if (!found || !found.phone.quickSettings || hdProveLocked()) return;
+  const stays = !!found.phone.quickSettings.rotationLock;
+  hdPhoneDo(name, stays ? 'phone-rotate-failed' : 'phone-rotate-ok', `turned the phone: the screen ${stays ? 'stayed upright' : 'turned'}`, { checks:{ rotate:stays ? 'The screen stays upright.' : 'The screen turns.' } });
+}
+// After a restart only an app with the fault runs on its own.
+function hdPhoneRestart(name) {
+  const found = hdPhoneGet(name); if (!found || !found.phone.restart) return;
+  const appState = {};
+  hdPhoneInstalled(found.phone).filter(app => hdOwn(app, 'running')).forEach(app => Object.assign(appState, hdPhoneAppPatch(found.phone, app.name, { running:!!app.restartsItself }).appState));
+  if (typeof toast === 'function') toast('The phone restarted.');
+  hdPhoneDo(name, 'phone-restarted', 'restarted the phone', { appState });
+}
+function hdPhonePlugIn(name) {
+  const found = hdPhoneGet(name); if (!found || found.phone.charging === true || (found.phone.charging !== false && !(found.phone.update || {}).needsPower)) return;
+  hdPhoneDo(name, 'phone-plugged-in', 'the user plugged in the charger', { charging:true });
+}
+window.hdPhoneLockType=hdPhoneLockType; window.hdPhonePin=hdPhonePin; window.hdPhoneBiometric=hdPhoneBiometric; window.hdPhoneAppUpdate=hdPhoneAppUpdate; window.hdPhoneAutoUpdate=hdPhoneAutoUpdate; window.hdPhoneAppStop=hdPhoneAppStop; window.hdPhoneAppLocation=hdPhoneAppLocation; window.hdPhoneAppTry=hdPhoneAppTry; window.hdPhoneAppInstall=hdPhoneAppInstall;
+window.hdPhoneStorageClean=hdPhoneStorageClean; window.hdPhoneAutoRemove=hdPhoneAutoRemove; window.hdPhoneScan=hdPhoneScan; window.hdPhoneWebFilter=hdPhoneWebFilter; window.hdPhoneTestPage=hdPhoneTestPage; window.hdPhoneBackup=hdPhoneBackup; window.hdPhoneQuick=hdPhoneQuick; window.hdPhoneCaseOff=hdPhoneCaseOff; window.hdPhoneDoor=hdPhoneDoor; window.hdPhoneRotate=hdPhoneRotate; window.hdPhoneRestart=hdPhoneRestart; window.hdPhonePlugIn=hdPhonePlugIn;
 
 // The ticket's way in (Practice: a ticket or set with a cloud block; Prove:
 // the shift's). Every center and phone in the block, the same for every ticket.
@@ -14987,8 +16053,10 @@ function hdRemoteConsoleOutput(command, name) {
     if (HD_PROVE) return `Command console on ${name} (PowerShell on the remote PC).\nSupported: Get-ComputerInfo, Get-Service, Get-Process, Get-WinEvent, ping <name>, nslookup <name>, Test-NetConnection <name> -Port <port>`;
     return `Command console on ${name} (PowerShell on the remote PC).\nSupported: Get-ComputerInfo, Get-Service, Get-Process, Get-WinEvent, Get-Date, ping <name>, nslookup <name>, Test-NetConnection <name> -Port <port>, w32tm /query /status, w32tm /resync, Test-ComputerSecureChannel${hdFeatureHelp(computer)}`;
   }
-  // Module 12: Excel's switch, on a PC that has Office state.
-  if (/^excel(\.exe)?(\s|$)/.test(normalized) && hdOfficeState(hdFeatureMachine(name))) return hdOfficeCommand(command, normalized, name);
+  // Module 12: Excel's switch, on a PC that has Office state. Module 6 A+:
+  // Outlook's, on a PC whose Office state is Outlook.
+  const office = /^(excel|outlook)(\.exe)?(\s|$)/.exec(normalized);
+  if (office && hdOfficeApp(hdOfficeState(hdFeatureMachine(name))) === office[1]) return hdOfficeCommand(command, normalized, name);
   // The console runs as SYSTEM on this PC, not as the signed-in user.
   if (normalized === 'whoami') { hdLastCommandResult = 'whoami: nt authority\\system'; return 'nt authority\\system'; }
   if (normalized === 'whoami /groups') {
@@ -15827,11 +16895,17 @@ window.hdCapstoneKbSource=hdCapstoneKbSource; window.hdCapstoneComment=hdCapston
  * Add-ins › COM Add-ins with a tick box for each add-in. `excel.exe /safe`
  * in the session's command line starts Excel in safe mode. Every change is an
  * action on the PC, recorded with its name. A PC without `office` is
- * untouched. Nothing here says which add-in is the problem. */
+ * untouched. Nothing here says which add-in is the problem.
+ * Module 6 A+: `office.app: 'outlook'` makes the same screen Outlook (action
+ * ids outlook-*, `outlook /safe`); without it, everything here is Excel. */
 function hdOfficeState(machine) {
   const office = machine && machine.office;
   return office && typeof office === 'object' && !Array.isArray(office) && Array.isArray(office.addins) ? office : null;
 }
+function hdOfficeApp(office) { return office ? (office.app === 'outlook' ? 'outlook' : 'excel') : ''; }
+const HD_OFFICE_NAMES = { excel:'Excel', outlook:'Outlook' };
+// What the app opens: Excel its workbook, Outlook itself.
+function hdOfficeThing(office, fallback) { return hdOfficeApp(office) === 'outlook' ? 'Outlook' : office.file || fallback; }
 // Excel stops working while it opens the file when an enabled add-in that
 // can't load is loading: safe mode loads none.
 function hdOfficeBroken(office) { return office.safeMode !== true && office.addins.some(item => item && item.enabled !== false && item.crashes === true); }
@@ -15840,14 +16914,16 @@ function hdOfficeOpenFile(name) {
     const office = hdOfficeState(machine); if (!office) return false;
     const ok = !hdOfficeBroken(office);
     office.last = ok ? 'opened' : 'stopped';
-    hdMachineAction(name, 'excel-open', ok ? `opened ${office.file || 'the workbook'}${office.safeMode === true ? ' in safe mode' : ''}` : `Excel stopped working while opening ${office.file || 'the workbook'}`, { ok, safeMode:office.safeMode === true });
+    const app = hdOfficeApp(office); const thing = hdOfficeThing(office, 'the workbook');
+    hdMachineAction(name, `${app}-open`, ok ? `opened ${thing}${office.safeMode === true ? ' in safe mode' : ''}` : `${HD_OFFICE_NAMES[app]} stopped working while opening ${thing}`, { ok, safeMode:office.safeMode === true });
   });
 }
 function hdOfficeSafeMode(name, on) {
   hdMachineChange(name, machine => {
     const office = hdOfficeState(machine); if (!office || (office.safeMode === true) === !!on) return false;
     office.safeMode = !!on; office.last = '';
-    hdMachineAction(name, on ? 'excel-safe-mode' : 'excel-normal-mode', on ? 'started Excel in safe mode' : 'started Excel normally', { via:'screen' });
+    const app = hdOfficeApp(office);
+    hdMachineAction(name, on ? `${app}-safe-mode` : `${app}-normal-mode`, `started ${HD_OFFICE_NAMES[app]} ${on ? 'in safe mode' : 'normally'}`, { via:'screen' });
   });
 }
 function hdOfficeAddin(name, id, enabled) {
@@ -15862,38 +16938,42 @@ function hdOfficeAddin(name, id, enabled) {
 function hdOfficeCommand(command, normalized, name) {
   const machine = hdFeatureMachine(name); const office = hdOfficeState(machine);
   if (!office) return null;
-  const args = normalized.replace(/^excel(\.exe)?\s*/, '');
+  const app = hdOfficeApp(office); const appName = HD_OFFICE_NAMES[app];
+  const args = normalized.replace(/^(excel|outlook)(\.exe)?\s*/, '');
   // A view-only session changes nothing on the PC, so neither start (safe or normal) runs.
   if ((args === '/safe' || !args) && hdRemoteViewOnly(name, machine)) {
     hdLastCommandResult = HD_VIEW_ONLY_RESULT;
     return HD_PROVE ? 'This session is view-only. Nothing changed.' : 'This session is view-only, so nothing changed. Reads still work. Ask for full control in Quick Assist, then run it again.';
   }
   if (args === '/safe') {
-    if (office.safeMode !== true) { office.safeMode = true; office.last = ''; hdMachineAction(name, 'excel-safe-mode', 'started Excel in safe mode', { via:'command' }); }
-    hdLastCommandResult = 'excel /safe';
-    return 'Microsoft Excel is starting in safe mode.';
+    if (office.safeMode !== true) { office.safeMode = true; office.last = ''; hdMachineAction(name, `${app}-safe-mode`, `started ${appName} in safe mode`, { via:'command' }); }
+    hdLastCommandResult = `${app} /safe`;
+    return `Microsoft ${appName} is starting in safe mode.`;
   }
   if (!args) {
-    if (office.safeMode === true) { office.safeMode = false; office.last = ''; hdMachineAction(name, 'excel-normal-mode', 'started Excel normally', { via:'command' }); }
-    hdLastCommandResult = 'excel';
-    return 'Microsoft Excel is starting.';
+    if (office.safeMode === true) { office.safeMode = false; office.last = ''; hdMachineAction(name, `${app}-normal-mode`, `started ${appName} normally`, { via:'command' }); }
+    hdLastCommandResult = app;
+    return `Microsoft ${appName} is starting.`;
   }
-  hdLastCommandResult = 'excel: switch not recognised';
-  return `Excel did not start: "${args.split(' ')[0]}" is not a switch it knows.`;
+  hdLastCommandResult = `${app}: switch not recognized`;
+  return `${appName} did not start: "${args.split(' ')[0]}" is not a switch it knows.`;
 }
-VIEWS['helpdesk/office-excel'] = () => {
-  const found = hdWinScreen('office-excel'); const office = found && hdOfficeState(found.machine);
-  if (!office) return hdMachineMissing('Excel');
+function hdOfficeView(app) {
+  const appName = HD_OFFICE_NAMES[app];
+  const found = hdWinScreen(`office-${app}`); const office = found && hdOfficeState(found.machine);
+  if (hdOfficeApp(office) !== app) return hdMachineMissing(appName);
   const { computer } = found; const n = `'${hdJsArg(computer.name)}'`;
   const locked = hdProveLocked() ? 'disabled' : '';
-  const status = office.last === 'opened' ? `<div class="callout info" role="status" data-hd-excel="opened">${hdEsc(office.file || 'The workbook')} opened${office.safeMode === true ? ' in safe mode' : ''}.</div>`
-    : office.last === 'stopped' ? '<div class="callout warn" role="alert" data-hd-excel="stopped">Microsoft Excel has stopped working. Windows is closing the program.</div>' : '';
+  const status = office.last === 'opened' ? `<div class="callout info" role="status" data-hd-${app}="opened">${hdEsc(hdOfficeThing(office, 'The workbook'))} opened${office.safeMode === true ? ' in safe mode' : ''}.</div>`
+    : office.last === 'stopped' ? `<div class="callout warn" role="alert" data-hd-${app}="stopped">Microsoft ${appName} has stopped working. Windows is closing the program.</div>` : '';
   const addins = office.addins.filter(Boolean).map(item => `<li data-hd-addin="${hdEsc(item.id)}"><label><input type="checkbox" ${item.enabled !== false ? 'checked' : ''} ${locked} onchange="hdOfficeAddin(${n},'${hdJsArg(item.id)}',this.checked)"> <strong>${hdEsc(item.name)}</strong></label> <span class="muted">${hdEsc(item.publisher || '')}${item.version ? ` · version ${hdEsc(item.version)}` : ''}${item.updated ? ` · updated ${hdEsc(item.updated)}` : ''}</span></li>`).join('');
-  return `${hdPageHeader('Excel', `${computer.name} · ${computer.user || ''}`, hdMachineBack(computer))}
-    <div class="card" data-hd-office="${hdEsc(computer.name)}"><div class="card-header" ${HD_CONSOLE_HEADER}><strong>Microsoft Excel</strong><span class="muted" data-hd-excel-mode="${office.safeMode === true ? 'safe' : 'normal'}">${office.safeMode === true ? 'Safe mode' : 'Normal mode'}</span></div><div class="card-body" style="display:grid;gap:8px">${status}
-      <div style="display:flex;flex-wrap:wrap;gap:6px"><button type="button" class="btn btn-primary" ${locked} onclick="hdOfficeOpenFile(${n})">Open ${hdEsc(office.file || 'the workbook')}</button><button type="button" class="btn btn-secondary" data-hd-excel-safe ${locked} onclick="hdOfficeSafeMode(${n},${office.safeMode === true ? 'false' : 'true'})">${office.safeMode === true ? 'Start Excel normally' : 'Start in safe mode'}</button></div></div></div>
-    <div class="card" data-hd-com-addins><div class="card-header" ${HD_CONSOLE_HEADER}><strong>File › Options › Add-ins › COM Add-ins</strong><span class="muted">Tick an add-in to load it when Excel starts.</span></div><div class="card-body"><ul class="hd-list" style="list-style:none;padding:0">${addins || '<li class="muted">No COM add-ins are installed.</li>'}</ul></div></div>`;
-};
+  return `${hdPageHeader(appName, `${computer.name} · ${computer.user || ''}`, hdMachineBack(computer))}
+    <div class="card" data-hd-office="${hdEsc(computer.name)}"><div class="card-header" ${HD_CONSOLE_HEADER}><strong>Microsoft ${appName}</strong><span class="muted" data-hd-${app}-mode="${office.safeMode === true ? 'safe' : 'normal'}">${office.safeMode === true ? 'Safe mode' : 'Normal mode'}</span></div><div class="card-body" style="display:grid;gap:8px">${status}
+      <div style="display:flex;flex-wrap:wrap;gap:6px"><button type="button" class="btn btn-primary" ${locked} onclick="hdOfficeOpenFile(${n})">Open ${hdEsc(hdOfficeThing(office, 'the workbook'))}</button><button type="button" class="btn btn-secondary" data-hd-${app}-safe ${locked} onclick="hdOfficeSafeMode(${n},${office.safeMode === true ? 'false' : 'true'})">${office.safeMode === true ? (app === 'excel' ? 'Start Excel normally' : 'Start Outlook Normally') : (app === 'excel' ? 'Start in safe mode' : 'Start in Safe Mode')}</button></div></div></div>
+    <div class="card" data-hd-com-addins><div class="card-header" ${HD_CONSOLE_HEADER}><strong>File › Options › Add-ins › COM Add-ins</strong><span class="muted">Tick an add-in to load it when ${appName} starts.</span></div><div class="card-body"><ul class="hd-list" style="list-style:none;padding:0">${addins || '<li class="muted">No COM add-ins are installed.</li>'}</ul></div></div>`;
+}
+VIEWS['helpdesk/office-excel'] = () => hdOfficeView('excel');
+VIEWS['helpdesk/office-outlook'] = () => hdOfficeView('outlook');
 window.hdOfficeOpenFile=hdOfficeOpenFile; window.hdOfficeSafeMode=hdOfficeSafeMode; window.hdOfficeAddin=hdOfficeAddin;
 
 /* ---------- Laptop cloud apps (Module 8, console D, 2026-12-28) ----------
@@ -16560,7 +17640,11 @@ function hdProvePrefillNetwork(summary, machine, name) {
 function hdProvePrinterSummary(name) {
   const machine = hdMachine(name) || {};
   const queues = hdPrintQueues(machine) || {};
-  return { printQueues:Object.fromEntries(Object.keys(queues).slice(0, 8).map(printer => {
+  // With the printer's own record (atPrinter): its state, and whether a
+  // full-size label with a stripe printed from this computer.
+  const record = hdAtPrinter();
+  const atPrinter = record ? { labelPrinter:{ ...record, stripedLabel:!!(queues[HD_PROVE.shift.atPrinter.printer] || {}).stripedLabel } } : {};
+  return { ...atPrinter, printQueues:Object.fromEntries(Object.keys(queues).slice(0, 8).map(printer => {
     const queue = queues[printer];
     const printed = Array.isArray(queue.printed) ? queue.printed : [];
     return [printer, {
@@ -16569,6 +17653,33 @@ function hdProvePrinterSummary(name) {
       testPages:printed.filter(job => job && job.document === 'Test Page').length,
     }];
   })) };
+}
+// A returned attempt's printer record back, with the queue's two label marks,
+// so Theo's replies return.
+function hdProvePrefillAtPrinter(summary, machine) {
+  const saved = summary && summary.labelPrinter; const record = hdState.prove.atPrinter;
+  if (!saved || typeof saved !== 'object' || !record) return;
+  if (['On', 'Off'].includes(saved.power)) record.power = saved.power;
+  ['cooled', 'debris', 'wiped', 'wipedHot', 'cleanLabel'].forEach(key => { if (typeof saved[key] === 'boolean') record[key] = saved[key]; });
+  const queue = (hdPrintQueues(machine) || {})[HD_PROVE.shift.atPrinter.printer];
+  if (queue) { queue.stripedLabel = saved.stripedLabel === true; queue.cleanLabel = saved.cleanLabel === true; }
+}
+// A returned attempt whose record says wipedHot starts the printer steps over:
+// the record, the queue's clean-label mark and the reply that came from it.
+function hdAtPrinterStartOver(machine) {
+  const record = hdState.prove && hdState.prove.atPrinter;
+  if (!record || !record.wipedHot) return false;
+  const spec = HD_PROVE.shift.atPrinter;
+  Object.assign(record, spec.state);
+  const queue = (hdPrintQueues(machine) || {})[spec.printer];
+  if (queue) queue.cleanLabel = false;
+  hdState.tickets.forEach(ticket => {
+    // There is work left again, so a closed ticket reopens.
+    if (Object.values(HD_PROVE_CLOSE).includes(ticket.status)) ticket.status = 'In Progress';
+    const state = ticket.consoleState;
+    if (state && state.arrived) state.arrived = state.arrived.filter(entry => entry.id !== spec.done);
+  });
+  return true;
 }
 // A returned attempt's printer summary back onto the selected computer: each
 // queue's port, driver and paper size, only where this computer offers them.
@@ -16862,7 +17973,15 @@ function hdProvePrefillActions(work, prove, ticket) {
       if (Array.isArray(fixture[key]) && Array.isArray(value)) machine[key] = value.filter(item => typeof item === 'string');
       else if (typeof fixture[key] === typeof value && typeof value !== 'object') machine[key] = value;
     });
-    if (HD_PROVE.shift.printerSummary === true) hdProvePrefillPrinters(work.machine, machine);
+    // Work from before the printer's own record isn't put back at all: its
+    // fixed queue would never bring the replies that come from printing.
+    const oldPrinter = !!HD_PROVE.shift.atPrinter && !work.machine.labelPrinter;
+    if (oldPrinter) oldLaptop = true;
+    else if (HD_PROVE.shift.printerSummary === true) hdProvePrefillPrinters(work.machine, machine);
+    if (HD_PROVE.shift.atPrinter && !oldPrinter) {
+      hdProvePrefillAtPrinter(work.machine, machine);
+      if (hdAtPrinterStartOver(machine)) oldLaptop = true;
+    }
     if (HD_PROVE.shift.windowsSummary === true) oldLaptop = hdProvePrefillWindows(work.machine, machine, fixture) === false;
     if (HD_PROVE.shift.networkSummary === true) hdProvePrefillNetwork(work.machine, machine, name);
     if (HD_PROVE.shift.remoteSummary === true) hdProvePrefillRemote(work.machine, machine);
@@ -16900,10 +18019,13 @@ function hdProveFreshLog(returnedAt) {
   // The typed lines of the earlier attempt are cleared from the shell screen
   // too (the recorded events were already empty), in every module.
   hdState.powershell = [{ type:'system', text:'Northstar Enterprise Support Shell · training subset\nType Get-Help to list supported commands.' }];
+  if (prove.atPrinter) hdAtPrinterStartOver(hdMachine(HD_PROVE.shift.selectedComputer));
   hdState.tickets.forEach(ticket => {
     const state = ticket && ticket.consoleState;
     if (!state) return;
     state.chat = []; state.kbQuery = ''; state.kbOpen = ''; state.kbSearches = []; state.kbOpened = [];
+    // Module 4: the steps asked at the printer are actions too.
+    if (Array.isArray(state.actions)) state.actions = state.actions.filter(entry => !String(entry.id).startsWith('at-printer-'));
     // Module 8: a request and the team messages are actions, earned again.
     state.teamMessages = []; delete state.convert; delete ticket.request;
     // Module 10: a remote session is an action too. The active session, a
@@ -17155,7 +18277,7 @@ function hdProveTicketView(ticket) {
       <div class="hd-ticket-main">
         <div class="card"><div class="card-header" ${HD_PROVE_HEADER}><strong>Requester statement</strong>${hdBadge(ticket.status)}</div><div class="card-body"><blockquote class="hd-request">${hdEsc(ticket.description)}</blockquote><div class="hd-field-grid"><div><span>Requester</span><strong>${hdEsc(ticket.requester)}</strong></div><div><span>Title</span><strong>${hdEsc(ticket.requesterTitle)}</strong></div><div><span>Department</span><strong>${hdEsc(ticket.department)}</strong></div><div><span>Device</span><strong>${hdEsc(ticket.device)}</strong></div>${ticket.contactType ? `<div><span>Contact type</span><strong>${hdEsc(ticket.contactType)}</strong></div>` : ''}${ticket.cc || !ticket.contactType ? `<div><span>CC</span><strong>${hdEsc(ticket.cc)}</strong></div>` : ''}<div><span>Created</span><strong>${hdEsc(created)}</strong></div>${clock ? `<div><span>Now</span><strong>${hdEsc(hdShiftTimeText(hdShiftNow()))}</strong></div>` : ''}<div><span>Assigned technician</span><strong>${hdEsc(ticket.assignedTechnician)}</strong></div></div></div></div>
         ${hdProveRepliesCard(ticket)}
-        ${hdConsoleChatCard(ticket)}
+        ${hdConsoleChatCard(ticket)}${hdAtPrinterCard(ticket, locked)}
         ${hdProveOpenList('history', 'Earlier calls on this ticket', 'Open an entry to read it.', ticket.history, locked)}
         ${hdProveOpenList('card', 'Evidence', 'Open a card to see it.', ticket.evidence, locked)}
         ${hdConsoleKbCard(ticket)}${hdConsoleCloudCard(ticket)}${hdConvertCard(ticket)}${hdTeamMessagesCard(ticket)}${hdCapstone() ? `${hdMajorCard(ticket)}${hdCapstoneCommentsCard(ticket, locked)}${hdCapstoneSystemsCard()}` : ''}

@@ -6425,16 +6425,22 @@ const HD_PROVE_SHIFTS = {
    * package carries each queue's port, driver and paper size on the selected
    * computer (ui/helpdesk.js hdProvePrinterSummary). Theo's reply arrives once
    * the first job prints from his queue. Only what the student sees lives
-   * here: no expected values. */
+   * here: no expected values.
+   * Version 2 (2026-12-28) adds the label printer itself (atPrinter, shared by
+   * both stations): steps Theo carries out at it, two more replies from him,
+   * three chat questions and KB-0138. */
   'its-02': {
     title: 'Prove It: Independent Ticket',
     labKey: 'lab-its-02-prove-it',
-    rubricVersion: 'hdesk-its-02-prove-v1',
+    rubricVersion: 'hdesk-its-02-prove-v2',
     now: '2026-08-19T09:40:00Z',
     timeBoxMinutes: 20,
     selectedComputer: 'NS-WH-PC07',
     machineTools: true,
     printerSummary: true,
+    // How the printer starts. address and labelSize are on the asset record.
+    atPrinter: { name: 'Theo', printer: 'NS-WH-LABEL02', address: '10.20.30.15', labelSize: '4 × 6 in', after: 'theo-stripe', done: 'theo-scan', state: { power: 'On', cooled: false, debris: true, wiped: false, wipedHot: false, cleanLabel: false } },
+    kbArticles: HD_ITS02_KB_ARTICLES.filter(article => article.id === 'KB-0138'),
     tickets: [{
       id: 'HD-2136', number: 'INC0010499', title: 'Label printer says Offline',
       requester: 'Theo Grant', requesterTitle: 'Logistics Coordinator', department: 'Logistics',
@@ -6444,25 +6450,33 @@ const HD_PROVE_SHIFTS = {
       conversation: [],
       matrix: true,
       categoryOptions: ['Account / access', 'Docking station', 'Network', 'Printer', 'Software'],
-      // The knowledge base search, and Theo's reply once a job prints from
-      // his queue while the paper is still the size the update set (the only
-      // console features a Prove ticket can turn on).
+      // The knowledge base search, Theo's replies as labels print from his
+      // queue, and three questions offered once the second reply is in.
       console: {
         kb: true,
         arrivals: [{ id: 'theo-printed', from: 'Theo Grant', text: 'It printed! But the barcode is cut off at the bottom.',
           when: { all: [
             { machine: { computer: 'NS-WH-PC07', path: ['printQueues', 'NS-WH-LABEL02', 'printed', '0', 'owner'], value: 'Theo Grant' } },
             { machine: { computer: 'NS-WH-PC07', path: ['printQueues', 'NS-WH-LABEL02', 'media'], value: '4 × 3 in' } },
-          ] } }],
+          ] } },
+          { id: 'theo-stripe', from: 'Theo Grant', text: 'Full label now. But there’s a thin white stripe through every barcode, and the scanner won’t read them.',
+            when: { machine: { computer: 'NS-WH-PC07', path: ['printQueues', 'NS-WH-LABEL02', 'stripedLabel'], value: true } } },
+          { id: 'theo-scan', from: 'Theo Grant', text: 'They scan.',
+            when: { machine: { computer: 'NS-WH-PC07', path: ['printQueues', 'NS-WH-LABEL02', 'cleanLabel'], value: true } } }],
+        caller: { name: 'Theo Grant', style: 'phone', questions: [
+          { id: 'q1', afterArrival: 'theo-stripe', text: 'Where does the stripe fall on each label?', reply: 'It’s in the same place on every label.' },
+          { id: 'q2', afterArrival: 'theo-stripe', text: 'Has the print head been cleaned before?', reply: 'Never, as far as I know.' },
+          { id: 'q3', afterArrival: 'theo-stripe', text: 'Is there a cleaning pen at dock B?', reply: 'Yes, in the supplies drawer under the printer.' },
+        ] },
       },
       // Read-only evidence cards. Each opens on its own and is recorded.
       evidence: [
         { id: 'windows-update', title: 'Windows Update history on NS-WH-PC07', lines: ['ZetaLabel ZT driver 5.1: installed today 02:10'], notes: ['Windows Update can install a newer printer driver by itself.'] },
         { id: 'software-catalog', title: 'Software Catalog: label printer drivers', lines: ['NS-WH-LABEL02: approved driver ZetaLabel ZT 4.6'], notes: ['Install printer drivers only from the catalog.'] },
-        { id: 'asset-record', title: 'Asset record: NS-WH-LABEL02', lines: ['Location: warehouse dock B', 'Connection: direct IP, Standard TCP/IP port, address 10.20.30.15', 'Labels: 4 × 6 in'] },
+        { id: 'asset-record', title: 'Asset record: NS-WH-LABEL02', lines: ['Location: warehouse dock B', 'Connection: direct IP, Standard TCP/IP port, address 10.20.30.15', 'Labels: 4 × 6 in', 'Head cleaning: no record'] },
         { id: 'label-stock', title: 'Label stock at dock B', lines: ['Loaded roll: about half full', '3 spare rolls of 4 × 6 in labels on the shelf'] },
       ],
-      diagnosisOptions: ['Driver update changed the printer port', 'Network outage on dock B', 'Print server spooler crash', 'Printer out of labels'],
+      diagnosisOptions: ['Driver update changed the printer port', 'Network outage on dock B', 'Print server spooler crash', 'Printer out of labels', 'Worn-out print head'],
       // Ids are this ticket's own, so no other Prove It's steps land on them.
       pathPool: [
         // Action-level wording with no values, so the list never states the fix.
@@ -6480,6 +6494,13 @@ const HD_PROVE_SHIFTS = {
         { id: 'w12', text: 'Install a driver downloaded from the manufacturer’s website' },
         { id: 'w13', text: 'Restart Theo’s computer' },
         { id: 'w14', text: 'Update the printer’s driver to the newest version' },
+        { id: 'w15', text: 'Ask Theo where the stripe falls on each label' },
+        { id: 'w16', text: 'Search the knowledge base for label printer care' },
+        { id: 'w17', text: 'Have Theo switch the printer off and let it cool' },
+        { id: 'w18', text: 'Guide Theo to clean the print head' },
+        { id: 'w19', text: 'Ask the print vendor to replace the print head' },
+        { id: 'w20', text: 'Have Theo clean the print head while it is printing' },
+        { id: 'w21', text: 'Turn the print darkness down' },
       ],
     }],
     computers: [
