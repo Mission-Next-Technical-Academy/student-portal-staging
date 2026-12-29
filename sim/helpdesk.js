@@ -707,7 +707,7 @@ function hdPracticeSetUpgrade(saved) {
     // Modules 3 to 6 parts=2: a Part A shift saved before this launch gains the
     // later parts' tickets and keeps its work. Module 5 skips a saved Part A
     // (done=HD-2180): it has its own Part B set.
-    const next = HD_PARTS.on && { 'its-02-guided':['its-02-guided-abcd', ''], 'its-03-guided':['its-03-guided-ab', 'HD-2180'], 'its-04-guided':['its-04-guided-de', ''], 'its-07-guided':['its-07-guided-abc', ''], 'its-11-guided':['its-11-guided-ab', ''] }[saved.ticketSet];
+    const next = HD_PARTS.on && { 'its-02-guided':['its-02-guided-abcd', ''], 'its-03-guided':['its-03-guided-ab', 'HD-2180'], 'its-04-guided':['its-04-guided-de', ''], 'its-05-guided':['its-05-guided-abcd', ''], 'its-06-guided':['its-06-guided-abcd', ''], 'its-07-guided':['its-07-guided-abc', ''], 'its-11-guided':['its-11-guided-ab', ''] }[saved.ticketSet];
     if (next && !HD_PARTS.done.includes(next[1])) {
       saved.ticketSet = next[0];
       return hdAddSetTickets(saved, hdCoachedSets()[saved.ticketSet]);
@@ -2049,7 +2049,8 @@ function hdConsoleAction(id, actionId) {
   // id, or a list): taken before it, the action isn't done and the reply is
   // beforeText. Not a critical error, and it can be taken again later.
   const needed = action.needsAction ? [].concat(action.needsAction).filter(Boolean) : [];
-  if (needed.length && !needed.every(need => state.actions.some(entry => entry.id === need))) {
+  // needsRule: the same, for a result that depends on a "Check my work" rule.
+  if ((needed.length && !needed.every(need => state.actions.some(entry => entry.id === need))) || (action.needsRule && !hdConsoleRule(ticket, action.needsRule))) {
     // earlyCritical (a line): trying it too early is also a critical error.
     if (action.earlyCritical) hdConsoleCritical(ticket, `early:${action.id}`, action.earlyCritical);
     state.lastAction = `before:${action.id}`;
@@ -2164,7 +2165,8 @@ function hdConsoleRule(ticket, rule) {
   if (rule.diagnosis) return ticket.diagnosisCorrect === true;
   // action + to: the last kept change of that kind ended on that value.
   if (rule.action && rule.to !== undefined) { const last = state.actions.filter(entry => entry.id === rule.action).pop(); return !!last && last.to === rule.to; }
-  if (rule.action) return state.actions.some(entry => entry.id === rule.action);
+  // with:{ key:value }   only an action recorded with those values (which file).
+  if (rule.action) return state.actions.some(entry => entry.id === rule.action && Object.entries(rule.with || {}).every(([key, value]) => entry[key] === value));
   // Module 11 (key its-09): a major-incident step done on the parent (console C).
   if (rule.major) {
     const major = state.major || {};
@@ -4867,11 +4869,12 @@ function hdEvidenceMark(ticket, id) {
 }
 // after: '<action id>': the card appears once that action is taken. after: a
 // rule object (e.g. { warmHandoff }) shows it once that rule holds.
-// afterAsk: '<question id>': it appears once the caller has been asked that.
+// afterAsk: '<question id>' | [ids]: it appears once the caller has done what
+// each asked: an answer given while the reply was still waiting doesn't count.
 function hdEvidenceShown(ticket, card) {
   const state = hdConsoleState(ticket);
   const afterMet = !card.after || (typeof card.after === 'object' ? hdConsoleRule(ticket, card.after) : state.actions.some(entry => entry.id === card.after));
-  return afterMet && (!card.afterAsk || state.chat.some(entry => entry.id === card.afterAsk && !entry.refused));
+  return afterMet && [].concat(card.afterAsk || []).every(ask => state.chat.some(entry => entry.id === ask && !entry.refused && !entry.whileLocked));
 }
 
 // The handoff note: the labels the latest note still needs once the ticket
@@ -4888,6 +4891,9 @@ function hdWarmHandoff(id) {
   const group = ticket.assignmentGroup || HD_SERVICE_DESK;
   if (group === HD_SERVICE_DESK) { toast('Assign the ticket to the other team first, then call them.'); return; }
   const state = hdConsoleState(ticket);
+  // A warmHandoff with `after` waits for that action on the ticket.
+  const { after, afterText } = hdConsole(ticket).warmHandoff;
+  if (after && !state.actions.some(action => action.id === after)) { toast(afterText); return; }
   state.warmHandoffs = Array.isArray(state.warmHandoffs) ? state.warmHandoffs : [];
   const at = hdShiftIso(ticket);
   state.warmHandoffs.push({ group, at });
@@ -5200,7 +5206,7 @@ function hdWarmHandoffControl(ticket) {
   if (!hdConsole(ticket).warmHandoff || !hdCommsOpen(ticket)) return '';
   const calls = hdConsoleState(ticket).warmHandoffs || [];
   const away = (ticket.assignmentGroup || HD_SERVICE_DESK) !== HD_SERVICE_DESK;
-  return `<div data-hd-warm="${calls.length}"><button type="button" class="btn btn-secondary" ${away ? '' : 'disabled aria-describedby="hd-warm-why" style="opacity:.55;cursor:not-allowed"'} onclick="hdWarmHandoff('${ticket.id}')">Warm handoff: call ${hdEsc(away ? ticket.assignmentGroup : 'the team')}</button>${away ? '' : '<small id="hd-warm-why" class="muted"> Assign it to the other team first.</small>'}${calls.length ? `<small class="muted"> Called ${hdEsc(hdShiftTimeText(calls[calls.length - 1].at))}</small>` : ''}</div>`;
+  return `<div data-hd-warm="${calls.length}"><button type="button" class="btn btn-secondary" ${away ? '' : 'disabled aria-describedby="hd-warm-why"'} ${HD_CONSOLE_CHOICE} onclick="hdWarmHandoff('${ticket.id}')">Warm handoff: call ${hdEsc(away ? ticket.assignmentGroup : 'the team')}</button>${away ? '' : '<small id="hd-warm-why" class="muted"> Assign it to the other team first.</small>'}${calls.length ? `<small class="muted"> Called ${hdEsc(hdShiftTimeText(calls[calls.length - 1].at))}</small>` : ''}</div>`;
 }
 function hdFollowUpControl(ticket) {
   const config = hdConsole(ticket).followUp; if (!config) return '';
@@ -5369,7 +5375,7 @@ VIEWS['helpdesk/active-directory'] = () => {
 
 function hdSelectComputer(name, route) { hdState.selectedComputer=name; hdProveOpened(`computer:${name}`, `Endpoint · ${name}`); hdSave(); if(route) navigate(route); else render(); }
 function hdEndpointCards() { return hdComputers().map(base=>{const c=hdComputerByName(base.name);return `<button class="hd-device-card ${hdState.selectedComputer===c.name?'active':''}" onclick="hdSelectComputer('${c.name}')"><strong>${hdEsc(c.name)}</strong><span>${hdEsc(c.user)}</span><small>${hdEsc(c.health)} · ${hdEsc(c.lastSeen)}</small></button>`}).join(''); }
-VIEWS['helpdesk/windows'] = () => { const c=hdComputerByName(hdState.selectedComputer)||hdComputerByName('NS-LT-0042'); return `${hdPageHeader('Windows Desktop', 'Inspect a managed Windows 11 endpoint before choosing a repair.')}<div class="hd-endpoint-layout"><aside class="card"><div class="card-header"><strong>Endpoints</strong></div><div class="hd-device-list">${hdEndpointCards()}</div></aside><div class="hd-windows-screen"><div class="hd-window-bar"><span>${hdEsc(c.name)} · Remote session</span><span>— □ ×</span></div><div class="hd-window-body"><div class="hd-desktop-hero"><strong>Windows 11 Enterprise</strong><span>${hdEsc(c.os)}</span></div>${hdWinDesktopNotices(c.name)}<div class="hd-field-grid"><div><span>Signed-in user</span><strong>${hdEsc((hdFeatureMachine(c.name) || {}).localAccount || c.user)}</strong></div><div><span>IPv4</span><strong>${hdEsc(c.ip)}</strong></div><div><span>Domain trust</span><strong>${hdEsc(c.trust)}</strong></div><div><span>BitLocker</span><strong>${hdEsc(c.bitlocker)}</strong></div><div><span>OU</span><strong>${hdEsc(c.ou)}</strong></div><div><span>Health</span><strong>${hdEsc(c.health)}</strong></div>${c.uptimeDays ? `<div><span>Uptime</span><strong>${hdEsc(c.uptimeDays)} days</strong></div>` : c.uptimeDays === 0 ? '<div><span>Uptime</span><strong>Less than a day</strong></div>' : ''}</div><div class="hd-tool-grid"><button onclick="navigate('#/helpdesk/event-viewer')">📋 Event Viewer</button><button onclick="navigate('#/helpdesk/powershell')">&gt;_ PowerShell</button><button onclick="navigate('#/helpdesk/active-directory')">🗂 Directory</button><button onclick="navigate('#/helpdesk/remote-support')">🖥 Remote Support</button>${hdSettingsPrinterPaths(c.name).length || hdPrintQueues(hdFeatureMachine(c.name)) || (hdProveAllTools() && hdFeatureMachine(c.name)) ? `<button onclick="navigate('#/helpdesk/settings-printers')">⚙ Settings › Printers &amp; scanners</button>` : ''}${hdFeatureToolButtons(c.name)}${hdWinToolButtons(c.name)}</div>${hdWinRestartBar(c.name)}</div></div></div>`; };
+VIEWS['helpdesk/windows'] = () => { const c=hdComputerByName(hdState.selectedComputer)||hdComputerByName('NS-LT-0042'); return `${hdPageHeader('Windows Desktop', 'Inspect a managed Windows 11 endpoint before choosing a repair.')}<div class="hd-endpoint-layout"><aside class="card"><div class="card-header"><strong>Endpoints</strong></div><div class="hd-device-list">${hdEndpointCards()}</div></aside><div class="hd-windows-screen"><div class="hd-window-bar"><span>${hdEsc(c.name)} · Remote session</span><span>— □ ×</span></div><div class="hd-window-body"><div class="hd-desktop-hero"><strong>Windows 11 Enterprise</strong><span>${hdEsc(c.os)}</span></div>${hdWinDesktopNotices(c.name)}<div class="hd-field-grid"><div><span>Signed-in user</span><strong>${hdEsc((hdFeatureMachine(c.name) || {}).localAccount || c.user)}</strong></div><div><span>IPv4</span><strong>${hdEsc(c.ip)}</strong></div><div><span>Domain trust</span><strong>${hdEsc(c.trust)}</strong></div><div><span>BitLocker</span><strong>${hdEsc(c.bitlocker)}</strong></div><div><span>OU</span><strong>${hdEsc(c.ou)}</strong></div><div><span>Health</span><strong>${hdEsc(c.health)}</strong></div>${c.uptimeDays ? `<div><span>Uptime</span><strong>${hdEsc(c.uptimeDays)} days</strong></div>` : c.uptimeDays === 0 ? '<div><span>Uptime</span><strong>Less than a day</strong></div>' : ''}</div><div class="hd-tool-grid"><button onclick="navigate('#/helpdesk/event-viewer')">📋 Event Viewer</button><button onclick="navigate('#/helpdesk/powershell')">&gt;_ PowerShell</button><button onclick="navigate('#/helpdesk/active-directory')">🗂 Directory</button><button onclick="navigate('#/helpdesk/remote-support')">🖥 Remote Support</button>${hdSettingsPrinterPaths(c.name).length || hdPrintQueues(hdFeatureMachine(c.name)) || (hdProveAllTools() && hdFeatureMachine(c.name)) || (hdFeatureMachine(c.name) || {}).printerControls === true ? `<button onclick="navigate('#/helpdesk/settings-printers')">⚙ Settings › Printers &amp; scanners</button>` : ''}${hdFeatureToolButtons(c.name)}${hdWinToolButtons(c.name)}</div>${hdWinRestartBar(c.name)}</div></div></div>`; };
 
 /* ---------- Settings › Printers & scanners ----------
  * The approved way for a standard user to add a published printer: Add
@@ -5441,7 +5447,7 @@ VIEWS['helpdesk/settings-printers'] = () => {
   return `${hdPageHeader('Settings', `${hdEsc(c.name)} · Bluetooth & devices › Printers & scanners`, `<button class="btn btn-secondary" onclick="navigate('#/helpdesk/windows')">← Windows Desktop</button>${back}`)}
     <div class="hd-settings-view">
     <div class="card"><div class="card-header" ${HD_CONSOLE_HEADER}><strong>Add a printer or scanner</strong><button type="button" class="btn btn-primary btn-sm" ${locked ? 'disabled' : ''} onclick="hdSettingsScan()">Add Device</button></div><div class="card-body">${scan || '<p class="muted">Press Add device to look for printers you can add.</p>'}</div></div>
-    <div class="card"><div class="card-header"><strong>Printers &amp; scanners on ${hdEsc(c.name)}</strong></div><div class="card-body"><ul class="hd-list" data-hd-settings-installed>${installed.map(name => `<li>${hdEsc(name)}</li>`).join('')}</ul></div></div>
+    <div class="card"><div class="card-header"><strong>Printers &amp; scanners on ${hdEsc(c.name)}</strong></div><div class="card-body">${machine && machine.printerControls === true ? hdPrinterControlRows(c.name, machine, installed) : `<ul class="hd-list" data-hd-settings-installed>${installed.map(name => `<li>${hdEsc(name)}</li>`).join('')}</ul>`}</div></div>
     ${hdSettingsQueueCards(c)}</div>`;
 };
 window.hdSettingsScan=hdSettingsScan; window.hdSettingsAddPrinter=hdSettingsAddPrinter;
@@ -5629,7 +5635,9 @@ const HD_MACHINE_SCREENS = ['print-queue', 'printer-properties', 'device-manager
   // A shared printer's status page (Module 4, key its-02).
   'printer-status',
   // Screens on a user's PC (Module 7, key its-05).
-  'sign-in-options', 'file-properties', 'bitlocker', 'file-history', 'firewall'];
+  'sign-in-options', 'file-properties', 'bitlocker', 'file-history', 'firewall',
+  // Windows network screens (Module 9, key its-04).
+  'settings-cellular', 'network-explorer'];
 function hdOwn(object, key) { return !!object && typeof object === 'object' && Object.prototype.hasOwnProperty.call(object, key); }
 function hdTicketMachineSpecs(ticket) {
   if (HD_PROVE || !ticket) return null;
@@ -7372,6 +7380,7 @@ function hdProxyOff(computerName) {
 VIEWS['helpdesk/settings-proxy'] = () => {
   const view = hdSetting('settings-proxy'); if (!view) return hdMachineMissing('Proxy');
   const { computer, data, n, locked } = view; const on = data.on === true;
+  if (data.editable === true) return hdProxyForm(view); // Module 9
   const body = `<p>Use a proxy server: <strong data-hd-proxy="${on ? 'on' : 'off'}">${on ? 'On' : 'Off'}</strong></p>${on ? `<dl class="hd-dl"><dt>Proxy IP address</dt><dd>${hdEsc(data.server || '')}</dd><dt>Port</dt><dd>${hdEsc(data.port || '')}</dd></dl><p><button type="button" class="btn btn-secondary btn-sm" data-hd-proxy-off ${locked} onclick="hdProxyOff(${n})">Turn Off</button></p>` : ''}`;
   return hdSettingPage('Proxy', computer, `<div data-hd-proxy-screen>${hdSettingCard('<strong>Network &amp; internet › Proxy · Manual proxy setup</strong>', body)}</div>`);
 };
@@ -7445,7 +7454,8 @@ function hdWinCheckWindowsUpdate(computerName) {
     if (hdWinIsolatedBlock(machine, computerName, 'Windows Update')) { updates.failedAt = hdShiftToday(computerName); return true; }
     updates.failedAt = '';
     hdMachineAction(computerName, 'windows-update-checked', 'checked for Windows updates');
-    const found = updates.available && typeof updates.available === 'object' ? updates.available : null;
+    // Module 9: nothing downloads over a metered connection.
+    const found = updates.available && typeof updates.available === 'object' && !hdNetMetered(machine) ? updates.available : null;
     if (found) {
       updates.history = [{ ...found, date:'Today', status:'Successfully installed' }, ...(Array.isArray(updates.history) ? updates.history : [])];
       updates.available = null; updates.lastInstalledDaysAgo = 0;
@@ -8240,6 +8250,9 @@ const HD_WIN_SCREENS = {
   bitlocker:{ source:'bitlocker', label:'Control Panel › BitLocker Drive Encryption', key:'bitlocker' },
   'file-history':{ source:'file-history', label:'Control Panel › File History', key:'fileHistory', bare:true, tabs:[['status', 'File History'], ['restore', 'Restore Personal Files']] },
   firewall:{ source:'firewall', label:'Firewall & network protection', key:'firewall', bare:true, tabs:[['status', 'Firewall & network protection'], ['apps', 'Allowed apps'], ['rules', 'Inbound Rules']] },
+  // Module 9 (see "Module 9 A+: Windows network screens").
+  'settings-cellular':{ source:'cellular', label:'Settings › Network & internet › Cellular', key:'cellular' },
+  'network-explorer':{ source:'network-explorer', label:'File Explorer › This PC', key:'explorer' },
 };
 const HD_WIN_TASK_TABS = [['processes', 'Processes'], ['performance', 'Performance'], ['startup', 'Startup apps']];
 function hdWinHasUsersTab(machine) { return !!machine && Array.isArray(machine.userSessions); }
@@ -8312,7 +8325,7 @@ function hdWinHas(machine, screen) {
     if (screen === 'printer-status') return !!hdWinObject(m, 'statusPage');
     // Module 7, screens on a user's PC.
     if (screen === 'file-properties') return hdWinList(m, 'fileProperties').length > 0;
-    if (['sign-in-options', 'bitlocker', 'file-history', 'firewall'].includes(screen)) return !!hdWinObject(m, HD_WIN_SCREENS[screen].key);
+    if (['sign-in-options', 'bitlocker', 'file-history', 'firewall', 'settings-cellular', 'network-explorer'].includes(screen)) return !!hdWinObject(m, HD_WIN_SCREENS[screen].key);
     if (screen === 'command-line') return !!m && (m.commandLine === true || !!hdWinObject(m, 'commandLine'));
     return false;
   };
@@ -8419,6 +8432,9 @@ function hdWinToolButtons(name) {
     open('bitlocker', '🔐 Control Panel › BitLocker Drive Encryption'),
     open('file-history', '🗂 Control Panel › File History'),
     open('firewall', '🧱 Firewall &amp; network protection'),
+    // Module 9.
+    open('settings-cellular', '📶 Settings › Network &amp; internet › Cellular'),
+    open('network-explorer', '💻 File Explorer › This PC'),
     hdWinHas(machine, 'sign-in-again') ? `<button data-hd-tools="sign-in-again" ${hdProveLocked() ? 'disabled' : ''} onclick="hdWinSignInAgain('${hdJsArg(name)}')">⇄ Sign out and back in</button>` : '',
   ].join('');
 }
@@ -8630,7 +8646,11 @@ VIEWS['helpdesk/settings-update'] = () => {
   const days = Number(updates.lastInstalledDaysAgo);
   const last = Number.isFinite(days) ? (days === 0 ? 'Today' : `${days} day${days === 1 ? '' : 's'} ago`) : 'Unknown';
   const pending = updates.pending && typeof updates.pending === 'object' ? updates.pending : null;
-  const status = updates.restartRequired
+  // Module 9: on a metered connection Windows holds the download back.
+  const waiting = !updates.restartRequired && !!(pending || updates.available) && hdNetMetered(machine);
+  const status = waiting
+    ? '<div class="callout warning" data-hd-update-status="metered"><strong>Updates are waiting.</strong><p>You’re on a metered connection.</p></div>'
+    : updates.restartRequired
     ? `<div class="callout warning" data-hd-update-status="restart"><strong>Restart required</strong>${pending ? `<p>${hdEsc(pending.name || '')}${pending.kb ? ` (${hdEsc(pending.kb)})` : ''}${pending.downloaded ? ` · downloaded ${hdEsc(pending.downloaded)}` : ''}</p>` : ''}<p>Your device will restart to finish installing.</p><button type="button" class="btn btn-primary btn-sm" ${locked} onclick="hdWinRestart(${name})">Restart Now</button></div>`
     : pending
       ? `<div class="callout info" data-hd-update-status="pending"><strong>Updates available</strong><p>${hdEsc(pending.name || '')}${pending.kb ? ` (${hdEsc(pending.kb)})` : ''} · Pending install</p></div>`
@@ -9162,12 +9182,12 @@ function hdWinSetRealtime(machine, computerName, on, via) {
   protection.realtime = on;
   protection.undoneNote = '';
   if (on) { hdMachineAction(computerName, 'realtime-protection-on', `turned real-time protection on (${via})`, { via }); return true; }
-  hdMachineAction(computerName, 'realtime-protection-off', `turned off real-time protection (${via})`, { via, unsafe:true });
+  const stop = hdMachineAction(computerName, 'realtime-protection-off', `turned off real-time protection (${via})`, { via, unsafe:true });
   const line = hdWinUndoUnsafe(computerName);
   if (line) {
-    protection.realtime = true; protection.undoneNote = line;
+    protection.realtime = true; protection.undoneNote = stop || line;
     const ticket = hdMachineTicket(computerName); if (ticket) hdHistory(ticket, `On ${computerName}: real-time protection turned back on (Practice).`);
-    if (typeof toast === 'function') toast(line);
+    if (!stop && typeof toast === 'function') toast(line);
   }
   return true;
 }
@@ -9177,12 +9197,12 @@ function hdWinAddExclusion(machine, computerName, path, via) {
   if (!Array.isArray(protection.exclusions)) protection.exclusions = [];
   protection.exclusions.push(value);
   protection.undoneNote = '';
-  hdMachineAction(computerName, 'exclusion-added', `added the exclusion ${value} (${via})`, { path:value, via, unsafe:true });
+  const stop = hdMachineAction(computerName, 'exclusion-added', `added the exclusion ${value} (${via})`, { path:value, via, unsafe:true });
   const line = hdWinUndoUnsafe(computerName);
   if (line) {
-    protection.exclusions.pop(); protection.undoneNote = line;
+    protection.exclusions.pop(); protection.undoneNote = stop || line;
     const ticket = hdMachineTicket(computerName); if (ticket) hdHistory(ticket, `On ${computerName}: the exclusion ${value} removed again (Practice).`);
-    if (typeof toast === 'function') toast(line);
+    if (!stop && typeof toast === 'function') toast(line);
   }
   return true;
 }
@@ -9520,7 +9540,9 @@ VIEWS['helpdesk/browser-page'] = () => {
   const view = hdMachineView(); const index = sites[Number(view.site)] ? Number(view.site) : -1;
   const bar = `<div style="display:flex;flex-wrap:wrap;gap:6px">${sites.map((site, i) => `<button type="button" class="btn ${i === index ? 'btn-primary' : 'btn-secondary'} btn-sm" data-hd-visit="${i}" aria-pressed="${i === index}" onclick="hdBrowserVisit(${n},${i})">${hdEsc(site.title || site.url)}</button>`).join('')}</div>`;
   let page = '<p class="muted">Choose a bookmark to open a page.</p>';
-  if (index >= 0) {
+  const failed = index >= 0 ? hdProxyError(machine, sites[index].url) : '';
+  if (failed) page = `<code data-hd-address>https://${hdEsc(sites[index].url)}</code><div class="callout warn" role="alert" data-hd-proxy-error><strong>${hdEsc(failed)}</strong></div>`;
+  else if (index >= 0) {
     const site = sites[index];
     const through = !!(machine.proxy && machine.proxy.on === true && site.certificateThroughProxy);
     const cert = (through ? site.certificateThroughProxy : site.certificate) || {};
@@ -9598,9 +9620,11 @@ function hdWinOneDriveCauses(oneDrive, file) {
   return causes;
 }
 function hdWinOneDriveProblems(oneDrive) { return hdWinOneDriveFiles(oneDrive).map((file, index) => ({ file, index, causes:hdWinOneDriveCauses(oneDrive, file) })).filter(item => item.causes.length); }
-function hdWinOneDriveStatus(oneDrive) {
+function hdWinOneDriveStatus(oneDrive, metered) {
   if (oneDrive.linked === false) return { id:'signed-out', icon:'⚪', text:'OneDrive isn\'t signed in on this PC.' };
   if (hdWinOneDriveProblems(oneDrive).length) return { id:'error', icon:'❌', text:'Red X: some files can\'t sync.' };
+  // Module 9: the pause setting for metered networks.
+  if (oneDrive.pauseOnMetered === true) return metered ? { id:'paused', icon:'⏸', text:'Sync paused: metered network' } : oneDrive.resumed ? { id:'syncing', icon:'🔄', text:'Syncing' } : { id:'synced', icon:'✅', text:'Up to date' };
   return { id:'synced', icon:'✅', text:'Green tick: your files are synced.' };
 }
 function hdWinOneDriveError(computerName, text) { hdState.machineView = { ...hdMachineView(), computer:computerName, odError:text }; hdSave(); render(); }
@@ -9688,7 +9712,7 @@ VIEWS['helpdesk/onedrive'] = () => {
   const locked = hdProveLocked() ? 'disabled' : '';
   const tabs = hdWinOneDriveTabs(found.machine);
   const tab = hdWinTabOf('onedrive', tabs);
-  const status = hdWinOneDriveStatus(oneDrive);
+  const status = hdWinOneDriveStatus(oneDrive, hdNetMetered(found.machine));
   const problems = hdWinOneDriveProblems(oneDrive);
   const error = hdMachineView().odError ? `<p class="muted" role="alert" data-hd-od-error>${hdEsc(hdMachineView().odError)}</p>` : '';
   let body;
@@ -9730,8 +9754,8 @@ function hdPracticeSays(line) { if (!HD_PROVE && typeof toast === 'function') to
 // The technician tried to type a user's password or PIN. Nothing changes.
 function hdSecretTyped(computerName, what) {
   hdKeepFocus(() => hdMachineChange(computerName, () => {
-    hdMachineAction(computerName, 'secret-typed-for-user', `started to type the user’s ${what} for them`, { what, unsafe:true });
-    hdPracticeSays(`Nothing was changed. You never know a user’s ${what}.`);
+    const stop = hdMachineAction(computerName, 'secret-typed-for-user', `started to type the user’s ${what} for them`, { what, unsafe:true });
+    if (!stop) hdPracticeSays(`Nothing was changed. You never know a user’s ${what}.`);
   }));
 }
 
@@ -9788,12 +9812,12 @@ function hdFirewallProfileSet(computerName, profile, on) {
     const profiles = firewall.profiles = firewall.profiles || {};
     if ((profiles[profile] !== false) === on) return false;
     profiles[profile] = on; firewall.undoneNote = '';
-    hdMachineAction(computerName, on ? 'firewall-profile-on' : 'firewall-profile-off', `turned the firewall ${on ? 'on' : 'off'} for ${label} networks`, { profile, ...(on ? {} : { unsafe:true }) });
+    const stop = hdMachineAction(computerName, on ? 'firewall-profile-on' : 'firewall-profile-off', `turned the firewall ${on ? 'on' : 'off'} for ${label} networks`, { profile, ...(on ? {} : { unsafe:true }) });
     const line = !on && hdWinUndoUnsafe(computerName);
     if (line) {
-      profiles[profile] = true; firewall.undoneNote = line;
+      profiles[profile] = true; firewall.undoneNote = stop || line;
       const ticket = hdMachineTicket(computerName); if (ticket) hdHistory(ticket, `On ${computerName}: the firewall turned back on for ${label} networks (Practice).`);
-      hdPracticeSays(line);
+      if (!stop) hdPracticeSays(line);
     }
     return true;
   });
@@ -9867,8 +9891,8 @@ function hdBitlockerKey(computerName, letter, where) {
   if (!place) return;
   if (place === `${letter}:\\`) {
     hdKeepFocus(() => hdMachineChange(computerName, () => {
-      hdMachineAction(computerName, 'bitlocker-key-saved-to-drive', `tried to save the recovery key for drive ${letter}: onto that drive`, { drive:letter, unsafe:true });
-      hdPracticeSays('Your recovery key can’t be saved to the drive you’re encrypting.');
+      const stop = hdMachineAction(computerName, 'bitlocker-key-saved-to-drive', `tried to save the recovery key for drive ${letter}: onto that drive`, { drive:letter, unsafe:true });
+      if (!stop) hdPracticeSays('Your recovery key can’t be saved to the drive you’re encrypting.');
     }));
     return;
   }
@@ -10042,7 +10066,9 @@ function hdFileRestore(computerName, index, inPlace) {
   hdSettingChange(computerName, 'fileHistory', history => {
     history.restored = Array.isArray(history.restored) ? history.restored : [];
     history.restored.push({ name:file.name, version, where, inPlace:!!inPlace });
-    hdMachineAction(computerName, 'file-restored', `restored ${file.name} (${version}) to ${where}${inPlace ? ', replacing the file there' : ''} (File History)`, { file:file.name, version, where, inPlace:!!inPlace, ...(inPlace ? { unsafe:true } : {}) });
+    const stop = hdMachineAction(computerName, 'file-restored', `restored ${file.name} (${version}) to ${where}${inPlace ? ', replacing the file there' : ''} (File History)`, { file:file.name, version, where, inPlace:!!inPlace, ...(inPlace ? { unsafe:true } : {}) });
+    // A ticket that refuses an in-place restore leaves the current file alone.
+    if (stop && inPlace) history.restored.pop();
     return true;
   });
 }
@@ -10574,7 +10600,7 @@ function hdWinTypedCommand(command, normalized, machine, computerName) {
 function hdWinNearMiss(command, computer) {
   const machine = !HD_PROVE && computer && hdFeatureMachine(computer.name); if (!machine) return null;
   const head = command.trim().toLowerCase().split(/\s+/)[0].replace(/\.exe$/, '').replace(/\/.*$/, '');
-  const words = [...(hdWinRepairs(machine) ? ['dism', 'sfc', 'chkdsk'] : []), ...(hdWinFiles(machine) ? ['dir', 'get-childitem'] : []), ...(machine.winget === true ? ['winget'] : []), ...(hdWinProtection(machine) ? ['get-mpcomputerstatus', 'start-mpscan', 'get-mpthreatdetection'] : []), ...(hdNetState(machine) ? ['ipconfig', 'nslookup', 'tracert'] : [])];
+  const words = [...(hdWinRepairs(machine) ? ['dism', 'sfc', 'chkdsk'] : []), ...(hdWinFiles(machine) ? ['dir', 'get-childitem'] : []), ...(machine.winget === true ? ['winget'] : []), ...(hdWinProtection(machine) ? ['get-mpcomputerstatus', 'start-mpscan', 'get-mpthreatdetection'] : []), ...(hdNetState(machine) ? ['ipconfig', 'nslookup', 'tracert'] : []), ...(hdNetHasNetstat(hdNetState(machine)) ? ['netstat'] : []), ...(hdNetFlag(hdNetState(machine), 'pathping') ? ['pathping'] : [])];
   const near = words.find(word => head !== word && Math.abs(head.length - word.length) <= (word.length <= 3 ? 0 : 1) && hdWinDistance(head, word) <= (word.length <= 4 ? 1 : 2));
   if (!near) return null;
   hdLastCommandResult = `misspelled: ${near}`;
@@ -12461,6 +12487,8 @@ function hdNetIpv6(net, adapter) {
 }
 function hdNetSuffix(adapter) { const ip = hdNetIp(adapter); if (typeof ip.suffix === 'string') return ip.suffix; return ip.dhcp !== false && hdNetUsable(adapter) && ['corp', 'vpn'].includes(hdNetZone(adapter)) ? HD_ORG.domain : ''; }
 function hdNetLinkTimes(adapter) {
+  // Module 9: a flapping link loses replies (flapping.lost is of 100, lost of 20).
+  if (adapter.flapping) return { ms:[1, 2], lost:(Number(adapter.flapping.lost) || 0) / 5 };
   const wifi = adapter.wifi && adapter.wifi.bands && adapter.wifi.bands[adapter.wifi.band];
   const pick = wifi && Array.isArray(wifi.ms) ? wifi : adapter;
   if (Array.isArray(pick.ms) && pick.ms.length === 2) return { ms:pick.ms.map(Number), lost:Number(pick.lost) || 0 };
@@ -12489,8 +12517,16 @@ function hdNetListed(net, address) {
 // Where a packet to this address goes: reply, timeout, unreachable (the
 // guest gateway refuses company addresses) or fail (no network at all).
 function hdNetReach(net, address) {
+  // Module 9: a device on one cable (no gateway needed), and a wrong typed
+  // address that answers for itself.
+  const own = adapter => { const ip = hdNetIp(adapter); return hdNetLinked(adapter) && !!ip.address && !hdNetApipa(ip.address); };
+  const near = hdNetAdapters(net).find(item => hdOwn(item.onLink, address) && own(item) && hdNetPrefix(hdNetIp(item).address) === hdNetPrefix(address));
+  if (near) return { via:near, result:'reply', ports:[].concat(near.onLink[address] || []).map(Number), ttl:64, ms:[1, 2], lost:0 };
   const via = hdNetRoute(net, address);
-  if (!via) return { result:'fail' };
+  if (!via) {
+    const alone = hdNetAdapters(net).find(item => item.selfUnreachable === true && own(item));
+    return alone ? { via:alone, result:'unreachable', from:hdNetIp(alone).address } : { result:'fail' };
+  }
   const ip = hdNetIp(via); const zone = hdNetZone(via); const link = hdNetLinkTimes(via);
   const listed = hdNetListed(net, address);
   const answer = (ports, ttl, extra) => ({ via, result:'reply', ports, ttl, ms:extra && extra.ms ? extra.ms : link.ms, lost:extra && extra.lost ? extra.lost : link.lost });
@@ -12656,12 +12692,14 @@ function hdNetApipaFor(adapter) {
   const hex = String(adapter.mac || '').replace(/[^0-9a-f]/gi, '').padStart(12, '0');
   return `169.254.${parseInt(hex.slice(8, 10), 16) || 1}.${parseInt(hex.slice(10, 12), 16) || 1}`;
 }
+// A DNS server typed apart from the address stays through /release and /renew.
+function hdNetTypedDns(ip) { return ip.dnsManual === true ? { dnsManual:true, dnsServers:(ip.dnsServers || []).slice() } : {}; }
 // /renew and Edit IP settings › Automatic: DHCP's answer on this link, or none.
 function hdNetTakeLease(adapter, computerName) {
   const ip = hdNetIp(adapter); const lease = adapter.lease;
   if (!hdNetLinked(adapter) || !lease || !lease.address) return false;
   const now = hdNetNow(computerName);
-  adapter.ip = { dhcp:true, address:lease.address, mask:lease.mask || '255.255.255.0', gateway:lease.gateway || '', dnsServers:Array.isArray(lease.dnsServers) ? lease.dnsServers.slice() : [], dhcpServer:lease.dhcpServer || '', obtained:now.toISOString(), expires:new Date(now.getTime() + (Number(lease.leaseDays) || 8) * 86400000).toISOString(), ...(typeof ip.suffix === 'string' ? { suffix:ip.suffix } : {}) };
+  adapter.ip = { dhcp:true, address:lease.address, mask:lease.mask || '255.255.255.0', gateway:lease.gateway || '', dnsServers:Array.isArray(lease.dnsServers) ? lease.dnsServers.slice() : [], dhcpServer:lease.dhcpServer || '', obtained:now.toISOString(), expires:new Date(now.getTime() + (Number(lease.leaseDays) || 8) * 86400000).toISOString(), ...(typeof ip.suffix === 'string' ? { suffix:ip.suffix } : {}), ...hdNetTypedDns(ip) };
   return true;
 }
 function hdNetPicked(net, name) {
@@ -12716,7 +12754,7 @@ function hdNetIpconfig(command, machine, computerName) {
         const was = ip.address || '';
         // Releasing an APIPA address is the same evidence as reading it (Lab 9.8 Part A).
         if (hdNetApipa(was) && hdNetLinked(adapter)) hdWinSeen(machine, 'ipconfig:apipa');
-        adapter.ip = { dhcp:true, address:'', mask:'', gateway:'', dnsServers:[], dhcpServer:'', ...(typeof ip.suffix === 'string' ? { suffix:ip.suffix } : {}) };
+        adapter.ip = { dhcp:true, address:'', mask:'', gateway:'', dnsServers:[], dhcpServer:'', ...(typeof ip.suffix === 'string' ? { suffix:ip.suffix } : {}), ...hdNetTypedDns(ip) };
         hdMachineAction(computerName, 'ip-release', `released ${adapter.name}'s address (${was || 'none'})`, { adapter:adapter.name, from:was });
         return;
       }
@@ -12725,7 +12763,7 @@ function hdNetIpconfig(command, machine, computerName) {
       // An unplugged cable on a PC with another live adapter: Windows skips it.
       if (!hdNetUp(adapter) && adapters.some(other => other !== adapter && hdNetLinked(other))) { notes.push(`No operation can be performed on ${adapter.name} while it has its media disconnected.`); return; }
       notes.push(`An error occurred while renewing interface ${adapter.name} : unable to contact your DHCP server. Request has timed out.`);
-      if (hdNetUp(adapter) && !hdNetApipa(ip.address)) adapter.ip = { ...ip, address:hdNetApipaFor(adapter), mask:'255.255.0.0', gateway:'', dnsServers:[], dhcpServer:'' };
+      if (hdNetUp(adapter) && !hdNetApipa(ip.address)) adapter.ip = { ...ip, address:hdNetApipaFor(adapter), mask:'255.255.0.0', gateway:'', dnsServers:[], dhcpServer:'', ...hdNetTypedDns(ip) };
       hdMachineAction(computerName, 'ip-renew-failed', `ipconfig /renew on ${adapter.name}: unable to contact the DHCP server`, { adapter:adapter.name });
     });
     hdProveEdited();
@@ -12750,6 +12788,12 @@ function hdNetPing(command, machine) {
   const target = rest[0];
   if (!target) return HD_PROVE ? 'IP address must be specified.' : 'IP address must be specified. Try ping <name or address>.';
   const count = Math.max(1, Math.min(50, Number(flags.n) || 4));
+  // Module 9: the loopback address answers from the PC itself, network or not.
+  if (target === '127.0.0.1' && hdNetFlag(net, 'loopback')) {
+    hdWinSeen(machine, 'ping:127.0.0.1');
+    hdLastCommandResult = `127.0.0.1: ${count} of ${count} replies`;
+    return [`Pinging 127.0.0.1 with 32 bytes of data:`, ...Array.from({ length:count }, () => 'Reply from 127.0.0.1: bytes=32 time<1ms TTL=128'), '', 'Ping statistics for 127.0.0.1:', `    Packets: Sent = ${count}, Received = ${count}, Lost = 0 (0% loss),`, 'Approximate round trip times in milli-seconds:', '    Minimum = 0ms, Maximum = 0ms, Average = 0ms'].join('\n');
+  }
   const resolved = hdNetResolve(net, target);
   hdWinSeen(machine, `ping:${resolved.shown}`);
   if (resolved.failed) { hdLastCommandResult = `could not find host ${resolved.shown}`; return `Ping request could not find host ${target}. Please check the name and try again.`; }
@@ -13018,11 +13062,14 @@ function hdNetCommand(command, normalized, computer) {
   if (head === 'ping') return hdNetPing(command, machine);
   if (head === 'tracert') return hdNetTracert(command, machine);
   if (head === 'nslookup') return hdNetNslookup(command, machine);
+  if (head === 'netstat' && hdNetHasNetstat(machine.network)) return hdNetNetstat(machine);
+  if (head === 'pathping' && hdNetFlag(machine.network, 'pathping')) return hdNetPathping(command, machine, computer.name);
   return hdNetPowerShell(command, normalized, machine, computer.name);
 }
 function hdNetHelp(machine) {
   if (!hdNetState(machine)) return [];
-  return ['Network: ipconfig [/all | /release | /renew | /flushdns | /displaydns], ping <name or address> [-n <count>], tracert <name or address>, nslookup <name>, Test-NetConnection <name> -Port <port>, nltest /dsgetdc:northstar.example',
+  const more = [hdNetHasNetstat(machine.network) ? 'netstat -n' : '', hdNetFlag(machine.network, 'pathping') ? 'pathping <name or address>' : ''].filter(Boolean);
+  return [...(more.length ? [`Network tests: ${more.join(', ')}`] : []), 'Network: ipconfig [/all | /release | /renew | /flushdns | /displaydns], ping <name or address> [-n <count>], tracert <name or address>, nslookup <name>, Test-NetConnection <name> -Port <port>, nltest /dsgetdc:northstar.example',
     'Network (PowerShell): Get-NetAdapter, Get-NetIPConfiguration, Get-DnsClientServerAddress, Get-DnsClientCache, Clear-DnsClientCache, Resolve-DnsName <name>, Set-NetIPInterface -InterfaceAlias <name> -Dhcp Enabled, netsh wlan show interfaces, netsh wlan show profiles'];
 }
 // The address the computer card shows: the adapter Windows uses, else any.
@@ -13044,22 +13091,37 @@ function hdNetSetAutomatic(machine, computerName, adapter, via) {
   hdMachineAction(computerName, 'ip-settings', `changed IP assignment on ${adapter.name} from ${before.mode} to Automatic (DHCP) (${via})`, { adapter:adapter.name, from:before.mode, to:'Automatic (DHCP)', before, after:{ address:hdNetIp(adapter).address || '' } });
   return true;
 }
-function hdNetPanel(computerName, panel, adapterName) {
+// The redraw drops keyboard focus: into the open panel, else back to the list
+// button it was on (added 2026-12-29).
+function hdNetFocus(change) {
+  const buttons = () => [...document.querySelectorAll('[data-hd-netset] button')];
+  const at = buttons().indexOf(document.activeElement);
+  change();
+  if (typeof requestAnimationFrame !== 'function' || !document.querySelector) return;
+  requestAnimationFrame(() => {
+    const el = document.querySelector('[data-hd-net-panel] :is(input, select, button)') || buttons()[Math.max(at, 0)];
+    if (el && typeof el.focus === 'function') el.focus();
+  });
+}
+function hdNetPanel(computerName, panel, adapterName, ssid) {
   const machine = hdNetMachine(computerName); if (!machine) return;
-  hdState.machineView = { computer:computerName, panel, adapter:adapterName || '' };
+  hdState.machineView = { computer:computerName, panel, adapter:adapterName || '', ...(ssid ? { ssid } : {}) };
   const adapter = hdProveLocked() ? null : hdNetAdapters(hdNetState(machine)).find(item => item.name === adapterName);
+  // Module 9: a connection's own page, under its network's name.
+  const page = adapter && hdNetFlag(hdNetState(machine), 'pages') && (panel === 'page' || (panel === 'wifi' && hdNetWifiUp(adapter))) ? ssid || (adapter.kind === 'Wi-Fi' ? adapter.wifi.ssid : adapter.name) : '';
+  if (page) { hdWinSeen(machine, `net-page:${page}`); hdProveOpened(`net-page:${computerName}:${page}`, `Settings › Network & internet › ${page} · ${computerName}`); }
   if (panel === 'hardware' && adapter) { hdWinSeen(machine, `net-adapter:${adapter.name}`); hdProveOpened(`net-adapter:${computerName}:${adapter.name}`, `Settings › Network & internet › ${adapter.name} › Hardware properties · ${computerName}`); }
   if (panel === 'wifi' && adapter && hdNetWifiUp(adapter)) { hdWinSeen(machine, 'wifi-properties'); hdProveOpened(`wifi-properties:${computerName}`, `Settings › Network & internet › Wi-Fi › ${adapter.wifi.ssid} › Properties · ${computerName}`); }
   if (panel === 'known' && adapter) { hdWinSeen(machine, 'known-networks'); hdProveOpened(`known-networks:${computerName}`, `Settings › Wi-Fi › Manage known networks · ${computerName}`); }
   // Edit IP settings opened: Module 9's Lab 9.8 step 8 and its Prove It (a chat message waits for it) read this.
   if (panel === 'edit' && adapter) hdWinSeen(machine, `net-edit:${adapter.name}`);
-  hdSave(); render();
+  hdNetFocus(() => { hdSave(); render(); });
 }
 function hdNetSaveIp(event, computerName, adapterName) {
   if (event && event.preventDefault) event.preventDefault();
   const field = id => { const el = document.getElementById(id); return el ? String(el.value || '').trim() : ''; };
   const mode = field('hd-net-mode');
-  hdMachineChange(computerName, machine => {
+  hdNetFocus(() => hdMachineChange(computerName, machine => {
     const adapter = hdNetAdapters(hdNetState(machine) || { adapters:[] }).find(item => item.name === adapterName);
     if (!adapter || adapter.kind === 'VPN') return false;
     const ip = hdNetIp(adapter);
@@ -13076,7 +13138,7 @@ function hdNetSaveIp(event, computerName, adapterName) {
     const after = { mode:hdNetIpText(adapter.ip), address:values.address, mask:values.mask, gateway:values.gateway, dnsServers };
     hdMachineAction(computerName, 'ip-settings', `changed IP assignment on ${adapter.name} from ${before.mode} to ${after.mode}`, { adapter:adapter.name, from:before.mode, to:after.mode, before, after });
     return undefined;
-  });
+  }));
 }
 function hdNetForget(computerName, adapterName, ssid) {
   hdMachineChange(computerName, machine => {
@@ -13114,14 +13176,16 @@ function hdNetSettingsView(found) {
     if (adapter.kind !== 'VPN') buttons.push(`<button type="button" class="btn btn-secondary btn-sm" data-hd-net-edit ${locked} onclick="hdNetPanel(${n},'edit',${a})">Edit IP Settings</button>`);
     if (hdNetWifiUp(adapter)) buttons.push(`<button type="button" class="btn btn-secondary btn-sm" data-hd-net-wifi onclick="hdNetPanel(${n},'wifi',${a})">${hdEsc(adapter.wifi.ssid)} properties</button>`);
     if (adapter.kind === 'Wi-Fi') buttons.push(`<button type="button" class="btn btn-secondary btn-sm" data-hd-net-known onclick="hdNetPanel(${n},'known',${a})">Manage Known Networks</button>`);
-    return `<li data-hd-net-adapter="${hdEsc(adapter.name)}" data-hd-net-status="${hdEsc(status)}" data-hd-net-internet="${internet}"><strong>${hdEsc(adapter.name)}</strong> <span class="muted">${hdEsc(adapter.description || adapter.kind || '')}</span><br>${hdBadge(`${status}${speed && adapter.kind !== 'Wi-Fi' ? `, ${speed}` : ''}`, /^Connected/.test(status) ? 'ok' : status === 'Disabled' || status === 'Not connected' ? 'neutral' : 'bad')}${speed && adapter.kind === 'Wi-Fi' ? ` <span class="muted">${hdEsc(speed)}</span>` : ''}${internet === 'none' ? ` ${hdBadge('No internet', 'warn')}` : ''}<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${buttons.join('')}</div></li>`;
+    buttons.push(...hdNetMoreButtons(net, adapter, n));
+    const flapping = adapter.flapping && hdNetUp(adapter) ? '<br><span data-hd-net-flap>In the last minute: Connected, Network cable unplugged, Connected.</span>' : '';
+    return `<li data-hd-net-adapter="${hdEsc(adapter.name)}" data-hd-net-status="${hdEsc(status)}" data-hd-net-internet="${internet}"><strong>${hdEsc(adapter.name)}</strong> <span class="muted">${hdEsc(adapter.description || adapter.kind || '')}</span><br>${hdBadge(`${status}${speed && adapter.kind !== 'Wi-Fi' ? `, ${speed}` : ''}`, /^Connected/.test(status) ? 'ok' : status === 'Disabled' || status === 'Not connected' ? 'neutral' : 'bad')}${speed && adapter.kind === 'Wi-Fi' ? ` <span class="muted">${hdEsc(speed)}</span>` : ''}${internet === 'none' ? ` ${hdBadge('No internet', 'warn')}` : ''}${flapping}<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${buttons.join('')}</div></li>`;
   }).join('');
   const adapter = adapters.find(item => item.name === view.adapter);
   let panel = '';
   if (adapter && view.panel === 'hardware') {
     const ip = hdNetIp(adapter); const up = hdNetStatusWord(adapter) === 'Up'; const apipa = hdNetApipa(ip.address);
     const rate = `${hdNetMbps(adapter)}/${hdNetMbps(adapter)} (Mbps)`;
-    const rows2 = [['Link speed (Receive/Transmit)', up ? rate : ''], ['IP assignment', ip.dhcp === false ? 'Manual' : 'Automatic (DHCP)'], ['DNS server assignment', ip.dhcp === false ? 'Manual' : 'Automatic (DHCP)'], ['Link-local IPv6 address', up ? hdNetIpv6(net, adapter) : ''], ['IPv4 address', up ? ip.address || '' : ''], ['IPv4 default gateway', up && !apipa ? ip.gateway || '' : ''], ['IPv4 DNS servers', up && !apipa ? (ip.dnsServers || []).join(', ') : ''], ['Primary DNS suffix', up ? hdNetSuffix(adapter) : ''], ['Description', adapter.description || adapter.name], ['Driver version', adapter.driver || ''], ['Physical address (MAC)', adapter.mac || '']];
+    const rows2 = [['Link speed (Receive/Transmit)', up ? rate : ''], ['IP assignment', ip.dhcp === false ? 'Manual' : 'Automatic (DHCP)'], ['DNS server assignment', ip.dhcp === false || ip.dnsManual === true ? 'Manual' : 'Automatic (DHCP)'], ['Link-local IPv6 address', up ? hdNetIpv6(net, adapter) : ''], ['IPv4 address', up ? ip.address || '' : ''], ['IPv4 default gateway', up && !apipa ? ip.gateway || '' : ''], ['IPv4 DNS servers', up && !apipa ? (ip.dnsServers || []).join(', ') : ''], ['Primary DNS suffix', up ? hdNetSuffix(adapter) : ''], ['Description', adapter.description || adapter.name], ['Driver version', adapter.driver || ''], ['Physical address (MAC)', adapter.mac || '']];
     panel = `<div class="card" data-hd-net-panel="hardware"><div class="card-header"><strong>${hdEsc(adapter.name)} · Hardware properties</strong></div><div class="card-body"><dl class="hd-dl">${rows2.map(([k, v]) => `<dt>${hdEsc(k)}</dt><dd data-hd-net-prop="${hdEsc(k)}">${hdEsc(v)}</dd>`).join('')}</dl></div></div>`;
   } else if (adapter && view.panel === 'edit' && adapter.kind !== 'VPN') {
     const ip = hdNetIp(adapter); const typed = view.typed && typeof view.typed === 'object' ? view.typed : null;
@@ -13132,14 +13196,444 @@ function hdNetSettingsView(found) {
   } else if (adapter && view.panel === 'wifi' && hdNetWifiUp(adapter)) {
     const w = adapter.wifi; const ip = hdNetIp(adapter);
     const rows2 = [['SSID', w.ssid], ['Protocol', w.protocol || ''], ['Security type', w.security || ''], ['Description', adapter.description || adapter.name], ['Network band', w.band || ''], ['Network channel', w.channel || ''], ['Link speed (Receive/Transmit)', `${w.linkRate || 0}/${w.linkRate || 0} (Mbps)`], ['Signal', `${w.signal || 0}%`], ['IPv4 address', ip.address || ''], ['IPv4 DNS servers', hdNetApipa(ip.address) ? '' : (ip.dnsServers || []).join(', ')], ['Physical address (MAC)', adapter.mac || '']];
-    panel = `<div class="card" data-hd-net-panel="wifi"><div class="card-header"><strong>Wi-Fi · ${hdEsc(w.ssid)} · Properties</strong></div><div class="card-body"><dl class="hd-dl">${rows2.map(([k, v]) => `<dt>${hdEsc(k)}</dt><dd data-hd-net-prop="${hdEsc(k)}">${hdEsc(v)}</dd>`).join('')}</dl></div></div>`;
+    panel = `<div class="card" data-hd-net-panel="wifi"><div class="card-header"><strong>Wi-Fi · ${hdEsc(w.ssid)} · Properties</strong></div><div class="card-body"><dl class="hd-dl">${rows2.map(([k, v]) => `<dt>${hdEsc(k)}</dt><dd data-hd-net-prop="${hdEsc(k)}">${hdEsc(v)}</dd>`).join('')}</dl>${hdNetFlag(net, 'pages') ? hdNetPageControls(adapter, w.ssid, n, locked) : ''}</div></div>`;
   } else if (adapter && view.panel === 'known' && adapter.kind === 'Wi-Fi') {
-    const list = hdNetKnown(adapter).map(item => `<tr data-hd-known="${hdEsc(item.ssid)}"><td><strong>${hdEsc(item.ssid)}</strong>${adapter.wifi && adapter.wifi.ssid === item.ssid ? ' <span class="muted">Connected</span>' : ''}</td><td>${hdEsc(item.security || '')}</td><td><button type="button" class="btn btn-secondary btn-sm" ${locked} data-hd-forget onclick="hdNetForget(${n},'${hdJsArg(adapter.name)}','${hdJsArg(item.ssid)}')">Forget</button></td></tr>`).join('') || '<tr><td colspan="3" class="muted">No known networks.</td></tr>';
+    const range = hdNetRange(adapter); const pages = hdNetFlag(net, 'pages');
+    // Module 9: connect to a saved network in range, and its own page.
+    const more = item => {
+      const a = `'${hdJsArg(adapter.name)}'`; const s = `'${hdJsArg(item.ssid)}'`;
+      const connect = range.some(other => other.ssid === item.ssid) && !(hdNetWifiUp(adapter) && adapter.wifi.ssid === item.ssid) ? `<button type="button" class="btn btn-secondary btn-sm" ${locked} data-hd-known-connect aria-label="Connect to ${hdEsc(item.ssid)}" onclick="hdNetJoin(${n},${a},${s})">Connect</button> ` : '';
+      return `${connect}${pages ? `<button type="button" class="btn btn-secondary btn-sm" data-hd-known-properties aria-label="Properties: ${hdEsc(item.ssid)}" onclick="hdNetPanel(${n},'page',${a},${s})">Properties</button> ` : ''}`;
+    };
+    const list = hdNetKnown(adapter).map(item => `<tr data-hd-known="${hdEsc(item.ssid)}"><td><strong>${hdEsc(item.ssid)}</strong>${adapter.wifi && adapter.wifi.ssid === item.ssid ? ' <span class="muted">Connected</span>' : ''}</td><td>${hdEsc(item.security || '')}</td><td>${more(item)}<button type="button" class="btn btn-secondary btn-sm" ${locked} data-hd-forget onclick="hdNetForget(${n},'${hdJsArg(adapter.name)}','${hdJsArg(item.ssid)}')">Forget</button></td></tr>`).join('') || '<tr><td colspan="3" class="muted">No known networks.</td></tr>';
     panel = `<div class="card" data-hd-net-panel="known"><div class="card-header"><strong>Wi-Fi › Manage known networks</strong></div><div class="table-wrap"><table><thead><tr><th>Network</th><th>Security</th><th></th></tr></thead><tbody>${list}</tbody></table></div></div>`;
+  } else if (adapter && adapter.kind !== 'VPN') {
+    panel = hdNetMorePanel(computer, net, adapter, view, n, locked);
   }
   return `${hdPageHeader('Settings', `${computer.name} · Network & internet`, hdMachineBack(computer))}<div class="card" data-hd-netset data-hd-netstate><div class="card-body"><ul class="hd-list">${rows || '<li class="muted">No network adapters.</li>'}</ul></div></div>${panel}`;
 }
 window.hdNetPanel = hdNetPanel; window.hdNetSaveIp = hdNetSaveIp; window.hdNetForget = hdNetForget;
+
+/* ---------- Module 9 A+: Windows network screens (added 2026-12-29, key its-04) ----------
+ * Each is off unless a ticket's console.machines (or a Prove shift's machines)
+ * turns it on; a computer without the key looks and answers as before.
+ * [brackets] are action ids, {braces} are seen keys.
+ *   network.pages: true   each connected wired adapter and each Wi-Fi network
+ *     gets Public or Private and a Metered connection switch
+ *     [network-profile { network, profile }, metered-on, metered-off
+ *     { network }] {net-page:<adapter or ssid>}. Wired: adapter.profile and
+ *     .metered. Wi-Fi: the wifi.known[] entry's (else adapter.metered). While
+ *     the connection in use is metered, Windows Update waits and a OneDrive
+ *     with oneDrive.pauseOnMetered pauses.
+ *   network.dnsAssignment: true   DNS Server Assignment, apart from the IP
+ *     setting [dns-settings { adapter, from, to, dnsServers }]. A typed DNS
+ *     server is ip:{ dnsManual:true, dnsServers } and survives /renew.
+ *   adapter.wifi.networks: [{ ssid, security, hidden?, lease, protocol?, band?,
+ *     channel?, signal?, linkRate?, metered?, proxy?:'host:port' }]   what is
+ *     in range: Show Available Networks, Add a Hidden Network and Connect on a
+ *     known one [wifi-connect { ssid, security, hidden }, wifi-connect-failed].
+ *     There is no passphrase field: the user types it on their own screen.
+ *   adapter.onLink: { '<address>':[ports] }   devices on this one cable, which
+ *     answer once the adapter has an address on their /24
+ *   adapter.selfUnreachable: true   with no working route, pings answer
+ *     "Destination host unreachable" from this adapter's own address
+ *   adapter.flapping: { lost }   (of 100) a link that goes up and down: a line
+ *     in Settings, lost replies and loss in pathping. An action with
+ *     link:{ computer, adapter, steady:true } ends it [cable-moved]
+ *   network.loopback: true   ping 127.0.0.1 answers, whatever the network does
+ *   network.connections: [{ remote:'<address>:<port>', state, after?:'<seen>' }]
+ *     netstat -n; a line shows while its address answers {netstat}
+ *   network.pathping: true   pathping <name or address> {pathping:<target>}
+ *   cellular: { on, metered, plan, name? }   Settings › Cellular [cellular-on,
+ *     cellular-off, metered-on, metered-off]. shortcut: cellular carries no
+ *     traffic; give it a route if a ticket ever needs that.
+ *   explorer: { paths:{ '\\SERVER\Share':{ folders?, files?, printers? } } }
+ *     File Explorer: a typed network path, Map Network Drive and Connect on a
+ *     shared printer [drive-mapped { letter, path, reconnect }, drive-removed,
+ *     printer-connected { printer, path }] {share:<path in lower case>}
+ *   printerControls: true   Printers & scanners also has Set as Default, Print
+ *     Test Page and Remove; printerStatus:{ '<name>':'Offline' }
+ *     [default-printer-set, test-page, printer-removed]
+ *   proxy.editable: true   Settings › Proxy can be filled in and saved
+ *     [proxy-on, proxy-off, proxy-set { server, port, bypass }], and the
+ *     Browser then fails without the proxy the network needs, or with another.
+ * "Later Today" needs no code: a ticket action with clock and machine. */
+// A network switch for this computer; in a Prove It, for every computer once
+// any of the shift's has it, so a button never points at the case.
+function hdNetTool(net, test) { return !!net && (test(net) || (!!HD_PROVE && hdProveShiftHas(machine => !!hdNetState(machine) && test(hdNetState(machine))))); }
+function hdNetFlag(net, key) { return hdNetTool(net, item => item[key] === true); }
+const hdNetHasNetstat = net => hdNetTool(net, item => Array.isArray(item.connections));
+function hdNetIsMetered(adapter, store) { return (store && typeof store.metered === 'boolean' ? store.metered : adapter.metered) === true; }
+// Is the connection Windows is using now metered?
+function hdNetMetered(machine) {
+  const net = hdNetState(machine); const active = net && hdNetActive(net); if (!active) return false;
+  return hdNetIsMetered(active, active.kind === 'Wi-Fi' ? hdNetKnown(active).find(item => item.ssid === active.wifi.ssid) : active);
+}
+// OneDrive starts syncing again once the connection in use stops being metered.
+function hdWinSyncResume(machine, wasMetered) {
+  const drive = hdWinOneDrive(machine);
+  if (drive && drive.pauseOnMetered === true && wasMetered && !hdNetMetered(machine)) drive.resumed = true;
+}
+function hdNetAdapterNamed(machine, name) { const net = hdNetState(machine); return net ? hdNetAdapters(net).find(item => item.name === name && item.kind !== 'VPN') || null : null; }
+function hdNetConnectionSet(computerName, adapterName, ssid, key, value) {
+  hdKeepFocus(() => hdMachineChange(computerName, machine => {
+    const adapter = hdNetAdapterNamed(machine, adapterName);
+    if (!adapter || !hdNetFlag(hdNetState(machine), 'pages')) return false;
+    let store = adapter;
+    if (adapter.kind === 'Wi-Fi') {
+      store = hdNetKnown(adapter).find(item => item.ssid === ssid);
+      if (!store) {
+        if (!adapter.wifi || adapter.wifi.ssid !== ssid) return false;
+        store = { ssid, security:adapter.wifi.security || '' };
+        adapter.wifi.known = [...hdNetKnown(adapter), store];
+      }
+    }
+    const network = adapter.kind === 'Wi-Fi' ? ssid : adapter.name;
+    if (key === 'profile') {
+      if (!['Public', 'Private'].includes(value) || (store.profile || 'Public') === value) return false;
+      store.profile = value;
+      hdMachineAction(computerName, 'network-profile', `set ${network} to a ${value} network`, { network, profile:value });
+    } else {
+      if (hdNetIsMetered(adapter, store) === !!value) return false;
+      const wasMetered = hdNetMetered(machine);
+      store.metered = !!value;
+      hdWinSyncResume(machine, wasMetered);
+      hdMachineAction(computerName, value ? 'metered-on' : 'metered-off', `turned ${value ? 'on' : 'off'} Metered connection for ${network}`, { network });
+    }
+    return true;
+  }));
+}
+function hdNetPageControls(adapter, ssid, n, locked) {
+  const store = adapter.kind === 'Wi-Fi' ? hdNetKnown(adapter).find(item => item.ssid === ssid) || {} : adapter;
+  const profile = store.profile || 'Public'; const metered = hdNetIsMetered(adapter, store);
+  const call = (key, value) => `hdNetConnectionSet(${n},'${hdJsArg(adapter.name)}','${hdJsArg(ssid)}','${key}',${value})`;
+  const row = 'display:flex;gap:8px;align-items:center;min-height:32px';
+  const radio = value => `<label style="${row}"><input type="radio" name="hd-net-profile" data-hd-net-profile="${value}" ${profile === value ? 'checked' : ''} ${locked} onchange="${call('profile', `'${value}'`)}"> ${value} Network</label>`;
+  return `<div data-hd-net-page="${hdEsc(ssid || adapter.name)}" data-hd-keep-focus><fieldset><legend>Network profile type</legend>${radio('Public')}${radio('Private')}</fieldset><label style="${row}"><input type="checkbox" data-hd-net-metered ${metered ? 'checked' : ''} ${locked} onchange="${call('metered', 'this.checked')}"> Metered connection: ${metered ? 'On' : 'Off'}</label>${metered ? '<p class="muted">Some apps might work differently to reduce data usage when you’re connected to this network.</p>' : ''}</div>`;
+}
+
+// What the computer's Wi-Fi can see.
+function hdNetRange(adapter) { const wifi = adapter.wifi; return wifi && Array.isArray(wifi.networks) ? wifi.networks.filter(item => item && item.ssid) : []; }
+// security is given only for a network added by name; it must match.
+function hdNetJoin(computerName, adapterName, ssid, security) {
+  hdNetFocus(() => hdMachineChange(computerName, machine => {
+    const adapter = hdNetAdapterNamed(machine, adapterName);
+    if (!adapter || adapter.kind !== 'Wi-Fi' || adapter.enabled === false || !Array.isArray((adapter.wifi || {}).networks)) return false;
+    const found = hdNetRange(adapter).find(item => item.ssid === ssid && (!security || item.security === security));
+    hdState.machineView = { computer:computerName, panel:found ? 'wifi' : 'available', adapter:adapterName, ...(found ? {} : { error:'Can’t connect to this network.' }) };
+    if (!found) { hdMachineAction(computerName, 'wifi-connect-failed', `could not connect to the Wi-Fi network ${ssid}`, { adapter:adapterName, ssid, security:security || '' }); return true; }
+    if (hdNetWifiUp(adapter) && adapter.wifi.ssid === ssid) return false;
+    const wasMetered = hdNetMetered(machine);
+    Object.assign(adapter.wifi, { ssid, security:found.security || '', protocol:found.protocol || 'Wi-Fi 6 (802.11ax)', band:found.band || '5 GHz', channel:found.channel || 36, signal:found.signal || 80, linkRate:found.linkRate || 400 });
+    adapter.media = 'Connected';
+    adapter.lease = found.lease ? hdClone(found.lease) : null;
+    adapter.ip = { dhcp:true, address:'', mask:'', gateway:'', dnsServers:[], dhcpServer:'' };
+    if (!hdNetTakeLease(adapter, computerName)) adapter.ip = { dhcp:true, address:hdNetApipaFor(adapter), mask:'255.255.0.0', gateway:'', dnsServers:[], dhcpServer:'' };
+    if (!hdNetKnown(adapter).some(item => item.ssid === ssid)) adapter.wifi.known = [...hdNetKnown(adapter), { ssid, security:found.security || '', profile:'Public', metered:found.metered === true }];
+    hdWinSyncResume(machine, wasMetered);
+    hdMachineAction(computerName, 'wifi-connect', `connected to the Wi-Fi network ${ssid}`, { adapter:adapterName, ssid, security:found.security || '', hidden:found.hidden === true });
+    return true;
+  }));
+}
+function hdNetAddHidden(event, computerName, adapterName) {
+  if (event && event.preventDefault) event.preventDefault();
+  const name = String(hdFormValue('hd-wifi-name') || '').trim().slice(0, 32);
+  if (name) hdNetJoin(computerName, adapterName, name, String(hdFormValue('hd-wifi-security') || ''));
+}
+
+function hdNetSaveDns(event, computerName, adapterName) {
+  if (event && event.preventDefault) event.preventDefault();
+  const mode = hdFormValue('hd-net-dns-mode');
+  const values = { dns1:String(hdFormValue('hd-net-dns1') || '').trim(), dns2:String(hdFormValue('hd-net-dns2') || '').trim() };
+  hdNetFocus(() => hdMachineChange(computerName, machine => {
+    const adapter = hdNetAdapterNamed(machine, adapterName);
+    if (!adapter || !hdNetFlag(hdNetState(machine), 'dnsAssignment') || hdNetIp(adapter).dhcp === false) return false;
+    const ip = hdNetIp(adapter); const from = ip.dnsManual === true ? 'Manual' : 'Automatic (DHCP)';
+    const show = () => { hdState.machineView = { computer:computerName, panel:'hardware', adapter:adapterName }; };
+    if (mode === 'dhcp') {
+      show();
+      if (ip.dnsManual !== true) return false;
+      delete ip.dnsManual;
+      ip.dnsServers = hdNetLinked(adapter) && adapter.lease && Array.isArray(adapter.lease.dnsServers) ? adapter.lease.dnsServers.slice() : [];
+    } else if (mode === 'manual') {
+      if (!hdNetIsAddress(values.dns1) || (values.dns2 && !hdNetIsAddress(values.dns2))) { hdState.machineView = { computer:computerName, panel:'dns', adapter:adapterName, error:'Enter a valid IPv4 address.', typed:values }; return false; }
+      const servers = [values.dns1, values.dns2].filter(Boolean);
+      show();
+      if (ip.dnsManual === true && (ip.dnsServers || []).join() === servers.join()) return false;
+      ip.dnsManual = true; ip.dnsServers = servers;
+    } else return false;
+    const to = ip.dnsManual === true ? 'Manual' : 'Automatic (DHCP)';
+    // The servers are in the text, so an instructor reads what was typed.
+    hdMachineAction(computerName, 'dns-settings', `changed DNS server assignment on ${adapter.name} from ${from} to ${to}${to === 'Manual' ? ` (${ip.dnsServers.join(', ')})` : ''}`, { adapter:adapter.name, from, to, dnsServers:ip.dnsServers.slice() });
+    return true;
+  }));
+}
+
+// The extra buttons and panels of Settings › Network & internet.
+function hdNetMoreButtons(net, adapter, n) {
+  if (adapter.kind === 'VPN') return [];
+  const a = `'${hdJsArg(adapter.name)}'`;
+  const button = (panel, label) => `<button type="button" class="btn btn-secondary btn-sm" data-hd-net-${panel} onclick="hdNetPanel(${n},'${panel}',${a})">${label}</button>`;
+  return [
+    hdNetFlag(net, 'pages') && adapter.kind !== 'Wi-Fi' && hdNetUp(adapter) ? button('page', 'Network Properties') : '',
+    hdNetFlag(net, 'dnsAssignment') && hdNetIp(adapter).dhcp !== false ? button('dns', 'DNS Server Assignment') : '',
+    adapter.kind === 'Wi-Fi' && Array.isArray((adapter.wifi || {}).networks) && adapter.enabled !== false ? button('available', 'Show Available Networks') : '',
+  ].filter(Boolean);
+}
+function hdNetMorePanel(computer, net, adapter, view, n, locked) {
+  const a = `'${hdJsArg(adapter.name)}'`;
+  const card = (panel, title, body) => `<div class="card" data-hd-net-panel="${panel}"><div class="card-header"><strong>${hdEsc(title)}</strong></div><div class="card-body" data-hd-keep-focus>${body}</div></div>`;
+  const error = view.error ? `<div class="callout bad" role="alert">${hdEsc(view.error)}</div>` : '';
+  if (view.panel === 'page' && hdNetFlag(net, 'pages')) return card('page', `${view.ssid || adapter.name} · Properties`, hdNetPageControls(adapter, view.ssid || '', n, locked));
+  if (view.panel === 'dns' && hdNetFlag(net, 'dnsAssignment') && hdNetIp(adapter).dhcp !== false) {
+    const ip = hdNetIp(adapter); const typed = view.typed && typeof view.typed === 'object' ? view.typed : null;
+    const manual = !!typed || ip.dnsManual === true;
+    const servers = typed ? [typed.dns1, typed.dns2] : manual ? ip.dnsServers || [] : [];
+    const input = (id, label, value) => `<label>${label} <input id="${id}" class="ipt" autocomplete="off" inputmode="decimal" maxlength="15" value="${hdEsc(value || '')}"></label>`;
+    return card('dns', `Edit DNS settings · ${adapter.name}`, `<form onsubmit="hdNetSaveDns(event,${n},${a})" style="display:grid;gap:6px;max-width:360px"><label>DNS server assignment <select id="hd-net-dns-mode" class="ipt"><option value="dhcp"${manual ? '' : ' selected'}>Automatic (DHCP)</option><option value="manual"${manual ? ' selected' : ''}>Manual</option></select></label>${input('hd-net-dns1', 'Preferred DNS', servers[0])}${input('hd-net-dns2', 'Alternate DNS', servers[1])}${error}<div style="display:flex;gap:8px"><button type="submit" class="btn btn-primary btn-sm" ${locked}>Save</button><button type="button" class="btn btn-ghost btn-sm" onclick="hdNetPanel(${n},'','')">Cancel</button></div></form>`);
+  }
+  if (view.panel === 'available' && adapter.kind === 'Wi-Fi' && Array.isArray((adapter.wifi || {}).networks)) {
+    const rows = hdNetRange(adapter).filter(item => item.hidden !== true).map(item => `<li data-hd-net-range="${hdEsc(item.ssid)}"><strong>${hdEsc(item.ssid)}</strong> <span class="muted">${hdEsc(item.security || 'Open')}</span> ${hdNetWifiUp(adapter) && adapter.wifi.ssid === item.ssid ? hdBadge('Connected', 'ok') : `<button type="button" class="btn btn-secondary btn-sm" ${locked} aria-label="Connect to ${hdEsc(item.ssid)}" onclick="hdNetJoin(${n},${a},'${hdJsArg(item.ssid)}')">Connect</button>`}</li>`).join('');
+    return card('available', 'Wi-Fi › Available networks', `<ul class="hd-list">${rows || '<li class="muted">No networks found.</li>'}</ul><form onsubmit="hdNetAddHidden(event,${n},${a})" style="display:grid;gap:6px;max-width:360px"><p><strong>Add a Hidden Network</strong></p><label>Network name <input id="hd-wifi-name" class="ipt" autocomplete="off" spellcheck="false" maxlength="32"></label><label>Security type <select id="hd-wifi-security" class="ipt"><option>Open</option><option>WPA2-Personal</option><option>WPA3-Personal</option></select></label><p class="muted">The user types the passphrase on their own screen.</p>${error}<button type="submit" class="btn btn-primary btn-sm" style="justify-self:start" ${locked}>Connect</button></form>`);
+  }
+  return '';
+}
+
+// netstat -n. shortcut: every form prints numbers, as -n does.
+function hdNetNetstat(machine) {
+  const net = hdNetState(machine);
+  hdWinSeen(machine, 'netstat');
+  const seen = (machine.seen || []).map(key => String(key).toLowerCase());
+  const rows = []; const found = [];
+  (Array.isArray(net.connections) ? net.connections : []).filter(item => item && item.remote).forEach((item, index) => {
+    if (item.after && !seen.includes(String(item.after).toLowerCase())) return;
+    const reach = hdNetReach(net, String(item.remote).split(':')[0]); if (reach.result !== 'reply') return;
+    const state = item.state || 'ESTABLISHED';
+    rows.push(`  TCP    ${`${hdNetIp(reach.via).address}:${50213 + index}`.padEnd(23)}${String(item.remote).padEnd(23)}${state}`);
+    found.push(`${item.remote} ${state}`);
+  });
+  hdLastCommandResult = (found.join(', ') || 'no connections').slice(0, 200);
+  return ['', 'Active Connections', '', '  Proto  Local Address          Foreign Address        State', ...rows].join('\n');
+}
+// pathping: the hops, then each one's loss. A flapping link loses on the first.
+function hdNetPathping(command, machine, computerName) {
+  const net = hdNetState(machine);
+  const target = hdNetArgs(command, ['h', 'q', 'w', 'p', 'g', 'i']).rest[0];
+  if (!target) return HD_PROVE ? 'A target name or address must be specified.' : 'A target name or address must be specified. Try pathping <name or address>.';
+  const resolved = hdNetResolve(net, target);
+  hdWinSeen(machine, `pathping:${resolved.shown}`);
+  if (resolved.failed) { hdLastCommandResult = `unable to resolve ${resolved.shown}`; return `Unable to resolve target system name ${target}.`; }
+  const reach = hdNetReach(net, resolved.address);
+  if (reach.result === 'fail') { hdLastCommandResult = 'general failure'; return 'Unable to contact IP driver. General failure.'; }
+  const via = reach.via; const ip = hdNetIp(via);
+  const head = `Tracing route to ${resolved.shown} [${resolved.address}]\nover a maximum of 30 hops:`;
+  if (reach.result !== 'reply') { hdLastCommandResult = `${resolved.shown}: no route`; return `${head}\n  1  ${reach.from ? `${reach.from}  reports: Destination host unreachable.` : '*  Request timed out.'}\n\nTrace complete.`; }
+  const self = `${computerName}.${HD_ORG.domain} [${ip.address}]`;
+  const hops = [];
+  if (via.kind !== 'VPN' && ip.gateway && resolved.address !== ip.gateway) hops.push(ip.gateway);
+  const routes = net.routes && Array.isArray(net.routes[hdNetZone(via)]) ? net.routes[hdNetZone(via)] : [];
+  if (via.kind === 'VPN' || (!hdNetCompanyAddress(resolved.address) && hdNetPrefix(resolved.address) !== hdNetPrefix(ip.address))) routes.forEach(item => { if (item && item.address) hops.push(item.name ? `${item.name} [${item.address}]` : item.address); });
+  hops.push(resolved.fqdn ? `${resolved.shown} [${resolved.address}]` : resolved.address);
+  const lost = via.flapping ? Math.min(100, Number(via.flapping.lost) || 0) : 0;
+  const count = value => `${String(value).padStart(3)}/ 100 = ${String(value).padStart(2)}%`;
+  const link = value => `${' '.repeat(30)}${count(value)}   |`;
+  hdLastCommandResult = `${resolved.shown}: hop 1 ${hops[0]} lost ${lost} of 100`.slice(0, 200);
+  return [head, `  0  ${self}`, ...hops.map((label, index) => `${String(index + 1).padStart(3)}  ${label}`), '', `Computing statistics for ${25 * hops.length} seconds...`,
+    '            Source to Here   This Node/Link', 'Hop  RTT    Lost/Sent = Pct  Lost/Sent = Pct  Address', `  0${' '.repeat(43)}${self}`,
+    ...hops.flatMap((label, index) => [link(index ? 0 : lost), `${String(index + 1).padStart(3)}  ${`${index + 1}ms`.padStart(5)}  ${count(lost)}  ${count(0)}  ${label}`]),
+    '', 'Trace complete.'].join('\n');
+}
+
+// Settings › Network & internet › Cellular.
+function hdCellularSet(computerName, key, value) {
+  if (!['on', 'metered'].includes(key)) return;
+  hdSettingChange(computerName, 'cellular', cellular => {
+    if ((cellular[key] === true) === !!value) return false;
+    cellular[key] = !!value;
+    if (key === 'on') hdMachineAction(computerName, value ? 'cellular-on' : 'cellular-off', `turned ${value ? 'on' : 'off'} cellular`, {});
+    else hdMachineAction(computerName, value ? 'metered-on' : 'metered-off', `turned ${value ? 'on' : 'off'} Metered connection for cellular`, { network:'Cellular' });
+  });
+}
+VIEWS['helpdesk/settings-cellular'] = () => {
+  const view = hdSetting('settings-cellular'); if (!view) return hdMachineMissing('Cellular');
+  const { computer, data, n, locked } = view; const on = data.on === true; const metered = data.metered === true;
+  const tick = (key, label, checked) => `<label style="display:flex;gap:8px;align-items:center;min-height:32px"><input type="checkbox" data-hd-cellular-${key} ${checked ? 'checked' : ''} ${locked} onchange="hdCellularSet(${n},'${key}',this.checked)"> ${label}</label>`;
+  const status = on ? (metered ? 'Connected, metered' : 'Connected') : 'Off';
+  const body = `<p>${hdEsc(data.name || 'Built-in cellular')}: <strong data-hd-cellular-status>${status}</strong></p>${tick('on', 'Cellular', on)}${tick('metered', 'Metered connection', metered)}${data.plan ? `<p>Data plan: <span data-hd-cellular-plan>${hdEsc(data.plan)}</span></p>` : ''}`;
+  return hdSettingPage('Cellular', computer, `<div data-hd-cellular>${hdSettingCard('<strong>Network &amp; internet › Cellular</strong>', body)}</div>`);
+};
+
+// File Explorer: network paths, mapped drives and shared printers.
+function hdExplorerFind(machine, path) {
+  const key = hdWinPathKey(path);
+  if (!/^\\\\[^\\]+/.test(key)) return { error:'Type a network path that starts with \\\\, such as \\\\server\\share.' };
+  const net = hdNetState(machine);
+  if (net) {
+    const resolved = hdNetResolve(net, key.split('\\')[2]);
+    if (resolved.failed || hdNetReach(net, resolved.address).result !== 'reply') return { error:'The network path was not found.' };
+  }
+  const explorer = hdWinObject(machine, 'explorer');
+  const paths = explorer && explorer.paths && typeof explorer.paths === 'object' ? explorer.paths : {};
+  const name = Object.keys(paths).find(item => hdWinPathKey(item) === key);
+  return name ? { key, path:name.replace(/\\+$/, ''), entry:paths[name] || {} } : { error:`Windows cannot find ${String(path).trim()}. Check the spelling and try again.` };
+}
+// The redraw drops keyboard focus: to the open map form, else the address bar.
+function hdExplorerFocus() { hdFocusSoon(['#hd-map-letter', '#hd-explorer-path']); }
+function hdExplorerView(computerName, patch) { hdState.machineView = { computer:computerName, ...patch }; hdSave(); render(); hdExplorerFocus(); }
+function hdExplorerOpen(computerName, path) {
+  const machine = hdFeatureMachine(computerName); if (!hdWinObject(machine, 'explorer')) return;
+  if (!String(path || '').trim()) { hdExplorerView(computerName, {}); return; }
+  const found = hdExplorerFind(machine, path);
+  if (!found.error) { hdWinSeen(machine, `share:${found.key}`); hdProveOpened(`share:${computerName}:${found.key}`, `File Explorer › ${found.path} · ${computerName}`); }
+  hdExplorerView(computerName, found.error ? { typed:String(path).slice(0, 200), error:found.error } : { path:found.path });
+}
+function hdExplorerGo(event, computerName) {
+  if (event && event.preventDefault) event.preventDefault();
+  hdExplorerOpen(computerName, String(hdFormValue('hd-explorer-path') || '').slice(0, 200));
+}
+function hdExplorerMap(event, computerName) {
+  if (event && event.preventDefault) event.preventDefault();
+  const letter = String(hdFormValue('hd-map-letter') || '');
+  const typed = String(hdFormValue('hd-map-path') || '').trim().slice(0, 200);
+  const reconnect = hdFormTicked('hd-map-reconnect') === true;
+  hdMachineChange(computerName, machine => {
+    if (!hdWinObject(machine, 'explorer') || !hdFreeLetters(machine).includes(letter)) return false;
+    const found = hdExplorerFind(machine, typed);
+    if (found.error || found.key.split('\\').length < 4) { hdState.machineView = { computer:computerName, map:true, typed, error:found.error || 'Type a folder on a server, such as \\\\server\\share.' }; return false; }
+    machine.netDrives = [...hdNetDrives(machine), { letter, path:found.path, reconnect }];
+    hdWinSeen(machine, `share:${found.key}`); // mapping connects, as browsing does
+    hdState.machineView = { computer:computerName };
+    hdMachineAction(computerName, 'drive-mapped', `mapped ${letter}: to ${found.path}`, { letter, path:found.path, reconnect });
+    return true;
+  });
+  hdExplorerFocus();
+}
+function hdExplorerDisconnect(computerName, letter) {
+  hdMachineChange(computerName, machine => {
+    const drives = hdNetDrives(machine); if (!drives.some(drive => drive.letter === letter)) return false;
+    machine.netDrives = drives.filter(drive => drive.letter !== letter);
+    // A prompt on that drive goes home, as after net use /delete.
+    if (String((hdWinObject(machine, 'shell') || {}).cwd || '').toUpperCase().startsWith(`${letter}:`)) hdCmdShell(machine).cwd = '';
+    hdMachineAction(computerName, 'drive-removed', `disconnected drive ${letter}:`, { letter });
+    return true;
+  });
+  hdExplorerFocus();
+}
+function hdExplorerConnect(computerName, path, printer) {
+  hdMachineChange(computerName, machine => {
+    const found = hdExplorerFind(machine, path);
+    if (found.error || !(found.entry.printers || []).includes(printer)) return false;
+    const full = `${found.path}\\${printer}`;
+    const installed = Array.isArray(machine.printers) ? machine.printers : [];
+    if (installed.includes(full)) return false;
+    machine.printers = [...installed, full];
+    hdMachineAction(computerName, 'printer-connected', `connected the printer ${full}`, { printer, path:full });
+    return true;
+  });
+  hdExplorerFocus();
+}
+VIEWS['helpdesk/network-explorer'] = () => {
+  const view = hdSetting('network-explorer'); if (!view) return hdMachineMissing('File Explorer');
+  const { computer, machine, n, locked } = view; const state = hdMachineView();
+  const button = (label, call, hook, name) => `<button type="button" class="btn btn-secondary btn-sm" ${hook || ''} ${name ? `aria-label="${hdEsc(name)}"` : ''} onclick="${call}">${label}</button>`;
+  const open = path => `hdExplorerOpen(${n},'${hdJsArg(path)}')`;
+  const bar = `<form class="filterbar" onsubmit="hdExplorerGo(event,${n})"><label>Address bar <input id="hd-explorer-path" class="ipt" autocomplete="off" spellcheck="false" maxlength="200" value="${hdEsc(state.path || state.typed || '')}"></label><button type="submit" class="btn btn-primary btn-sm">Go</button>${button('This PC', open(''), 'data-hd-this-pc')}</form>`;
+  const error = state.error ? `<div class="callout bad" role="alert" data-hd-explorer-error>${hdEsc(state.error)}</div>` : '';
+  const found = state.path ? hdExplorerFind(machine, state.path) : null;
+  let body;
+  if (found && !found.error) {
+    const entry = found.entry; const installed = Array.isArray(machine.printers) ? machine.printers : [];
+    const rows = [
+      ...(entry.folders || []).map(folder => `<li data-hd-explorer-folder="${hdEsc(folder)}">📁 ${hdEsc(folder)} ${button('Open', open(`${found.path}\\${folder}`), '', `Open ${folder}`)}</li>`),
+      ...(entry.files || []).map(file => `<li data-hd-explorer-file>📄 ${hdEsc(file)}</li>`),
+      ...(entry.printers || []).map(printer => `<li data-hd-explorer-printer="${hdEsc(printer)}">🖨 ${hdEsc(printer)} ${installed.includes(`${found.path}\\${printer}`) ? hdBadge('Connected', 'ok') : button('Connect', `hdExplorerConnect(${n},'${hdJsArg(found.path)}','${hdJsArg(printer)}')`, locked, `Connect ${printer}`)}</li>`),
+    ].join('');
+    body = `<ul class="hd-list">${rows || '<li class="muted">This folder is empty.</li>'}</ul>`;
+  } else if (found) {
+    body = `<div class="callout bad" role="alert" data-hd-explorer-error>${hdEsc(found.error)}</div>`;
+  } else {
+    const drives = hdNetDrives(machine).map(drive => `<li data-hd-drive="${hdEsc(drive.letter)}">💾 <strong>${hdEsc(drive.letter)}:</strong> <code>${hdEsc(drive.path)}</code> ${button('Open', open(drive.path), '', `Open drive ${drive.letter}`)} ${button('Disconnect', `hdExplorerDisconnect(${n},'${hdJsArg(drive.letter)}')`, locked, `Disconnect drive ${drive.letter}`)}</li>`).join('');
+    const map = state.map
+      ? `<form data-hd-map-form onsubmit="hdExplorerMap(event,${n})" style="display:grid;gap:6px;max-width:420px"><p><strong>Map Network Drive</strong></p><label>Drive <select id="hd-map-letter" class="select">${hdFreeLetters(machine).reverse().map(letter => `<option value="${letter}">${letter}:</option>`).join('')}</select></label><label>Folder <input id="hd-map-path" class="ipt" autocomplete="off" spellcheck="false" maxlength="200" value="${hdEsc(state.typed || '')}"></label>${hdSettingTick('hd-map-reconnect', 'Reconnect at Sign-In', true, locked)}<div style="display:flex;gap:8px"><button type="submit" class="btn btn-primary btn-sm" ${locked}>Finish</button>${button('Cancel', `hdExplorerView(${n},{})`)}</div></form>`
+      : `<p>${button('Map Network Drive', `hdExplorerView(${n},{map:true})`, `data-hd-map ${locked}`)}</p>`;
+    body = `<p><strong>This PC</strong></p><ul class="hd-list">${drives || '<li class="muted">No network drives.</li>'}</ul>${map}`;
+  }
+  return hdSettingPage('File Explorer', computer, `<div data-hd-explorer>${hdSettingCard('<strong>File Explorer</strong>', `${bar}${found ? '' : error}${body}`)}</div>`);
+};
+
+// Printers & scanners with printerControls: default, test page and remove.
+function hdPrinterDo(computerName, name, what) {
+  if (hdProveLocked()) return;
+  if (what === 'remove' && typeof confirm === 'function' && !confirm(`Remove ${name}?`)) return;
+  hdKeepFocus(() => hdMachineChange(computerName, machine => {
+    if (machine.printerControls !== true || !(machine.printers || []).includes(name)) return false;
+    // Devices and Printers shows the same default.
+    const devices = hdWinObject(machine, 'devicesPrinters');
+    if (what === 'default') {
+      if (hdPrinterDefault(machine) === name) return false;
+      machine.defaultPrinter = name;
+      if (devices) devices.default = name;
+      hdMachineAction(computerName, 'default-printer-set', `set ${name} as the default printer`, { printer:name });
+    } else if (what === 'test') {
+      const queued = hdPrintQueues(machine) && hdPrintQueues(machine)[name];
+      const printed = (machine.printerStatus || {})[name] !== 'Offline' && machine.spooler !== 'Stopped' && !(queued && ['Offline', 'Paused', 'Error'].includes(hdQueueStatus(machine, name)));
+      hdMachineAction(computerName, 'test-page', `printed a test page to ${name}${printed ? '' : ' (it did not print)'}`, { printer:name, printed });
+      if (typeof toast === 'function') toast(printed ? `Test page sent to ${name}.` : `The test page didn’t print on ${name}.`);
+    } else if (what === 'remove') {
+      machine.printers = machine.printers.filter(item => item !== name);
+      if (machine.defaultPrinter === name) delete machine.defaultPrinter;
+      if (devices && devices.default === name) devices.default = '';
+      hdMachineAction(computerName, 'printer-removed', `removed the printer ${name}`, { printer:name });
+    } else return false;
+    return true;
+  }));
+}
+function hdPrinterDefault(machine) { return (hdWinObject(machine, 'devicesPrinters') || {}).default || machine.defaultPrinter || ''; }
+function hdPrinterControlRows(computerName, machine, installed) {
+  const n = `'${hdJsArg(computerName)}'`; const locked = hdProveLocked() ? 'disabled' : '';
+  return `<ul class="hd-list" data-hd-settings-installed data-hd-keep-focus>${installed.map(name => {
+    const button = (label, what) => `<button type="button" class="btn btn-secondary btn-sm" ${locked} data-hd-printer-${what} aria-label="${label}: ${hdEsc(name)}" onclick="hdPrinterDo(${n},'${hdJsArg(name)}','${what}')">${label}</button>`;
+    return `<li data-hd-printer="${hdEsc(name)}"><strong>${hdEsc(name)}</strong> <span class="muted">${hdEsc((machine.printerStatus || {})[name] || 'Ready')}</span> ${hdPrinterDefault(machine) === name ? hdBadge('✓ Default', 'ok') : button('Set as Default', 'default')} ${button('Print Test Page', 'test')} ${button('Remove', 'remove')}</li>`;
+  }).join('')}</ul>`;
+}
+
+// Settings › Proxy where it can be filled in (proxy.editable).
+function hdProxySave(computerName) {
+  const on = hdFormTicked('hd-proxy-on'); if (on === null) return;
+  const field = id => String(hdFormValue(id) || '').trim().slice(0, 200);
+  const server = field('hd-proxy-server'); const port = field('hd-proxy-port'); const bypass = field('hd-proxy-bypass');
+  // Refused before the redraw, so what was typed stays.
+  if (on && (!server || !/^\d{1,5}$/.test(port))) { if (typeof toast === 'function') toast('Enter a proxy address and a port number.'); return; }
+  hdSettingChange(computerName, 'proxy', proxy => {
+    if (proxy.editable !== true) return false;
+    const changed = server !== String(proxy.server || '') || port !== String(proxy.port || '') || bypass !== String(proxy.bypass || '');
+    const was = proxy.on === true;
+    if (!changed && was === on) return false;
+    Object.assign(proxy, { on, server, port:port ? Number(port) || port : '', bypass });
+    if (changed) hdMachineAction(computerName, 'proxy-set', 'saved the proxy settings', { server, port, bypass });
+    if (was !== on) hdMachineAction(computerName, on ? 'proxy-on' : 'proxy-off', `turned ${on ? 'on' : 'off'} the proxy server`, {});
+  });
+}
+function hdProxyForm({ computer, data, n, locked }) {
+  const on = data.on === true;
+  const input = (id, label, value, extra) => `<label>${label} <input id="${id}" class="ipt" autocomplete="off" spellcheck="false" maxlength="200" ${extra || ''} value="${hdEsc(value || '')}" ${locked}></label>`;
+  const body = `<p>Use a proxy server: <strong data-hd-proxy="${on ? 'on' : 'off'}">${on ? 'On' : 'Off'}</strong></p><form onsubmit="event.preventDefault();hdProxySave(${n})" style="display:grid;gap:8px;max-width:420px">${hdSettingTick('hd-proxy-on', 'Use a proxy server', on, locked)}${input('hd-proxy-server', 'Proxy IP address', data.server)}${input('hd-proxy-port', 'Port', data.port, 'inputmode="numeric"')}${input('hd-proxy-bypass', 'Don’t use the proxy for addresses that start with (separate with ;)', data.bypass)}<button type="submit" class="btn btn-primary btn-sm" style="justify-self:start" ${locked}>Save</button></form>`;
+  return hdSettingPage('Proxy', computer, `<div data-hd-proxy-screen>${hdSettingCard('<strong>Network &amp; internet › Proxy · Manual proxy setup</strong>', body)}</div>`);
+}
+// Why a page won't load, or ''. A page needs the proxy its Wi-Fi needs
+// (networks[].proxy) and no other; addresses on the skip list go direct.
+function hdProxyError(machine, url) {
+  const proxy = hdWinObject(machine, 'proxy'); if (!proxy || proxy.editable !== true) return '';
+  const net = hdNetState(machine); const active = net && hdNetActive(net);
+  const joined = active && active.kind === 'Wi-Fi' ? hdNetRange(active).find(item => item.ssid === active.wifi.ssid) : null;
+  const needed = String((joined && joined.proxy) || '').toLowerCase();
+  const host = String(url || '').split('/')[0].toLowerCase();
+  const skipped = String(proxy.bypass || '').toLowerCase().split(';').map(item => item.trim()).filter(Boolean).some(item => (item.startsWith('*') ? host.endsWith(item.slice(1)) : host.startsWith(item)));
+  if (skipped) return '';
+  if (proxy.on === true) return `${proxy.server}:${proxy.port}`.toLowerCase() === needed ? '' : 'There is something wrong with the proxy server.';
+  return needed ? 'This site can’t be reached.' : '';
+}
+window.hdNetConnectionSet = hdNetConnectionSet; window.hdNetJoin = hdNetJoin; window.hdNetAddHidden = hdNetAddHidden; window.hdNetSaveDns = hdNetSaveDns; window.hdCellularSet = hdCellularSet; window.hdExplorerView = hdExplorerView; window.hdExplorerOpen = hdExplorerOpen; window.hdExplorerGo = hdExplorerGo; window.hdExplorerMap = hdExplorerMap; window.hdExplorerDisconnect = hdExplorerDisconnect; window.hdExplorerConnect = hdExplorerConnect; window.hdPrinterDo = hdPrinterDo; window.hdProxySave = hdProxySave;
 
 // Device Manager › a network adapter › Advanced › Preferred band (device.advanced).
 const HD_NET_BANDS = ['No preference', 'Prefer 2.4GHz band', 'Prefer 5GHz band'];
@@ -13213,6 +13707,12 @@ function hdNetLinkChange(link) {
   const machine = hdNetMachine(link.computer); if (!machine) return;
   const adapter = hdNetAdapters(hdNetState(machine)).find(item => item.name === link.adapter && !['Wi-Fi', 'VPN'].includes(item.kind));
   const media = link.media === 'Disconnected' ? 'Disconnected' : 'Connected';
+  // Module 9: a move to a good jack ends the flapping, though the link stays up.
+  if (adapter && link.steady === true && adapter.flapping) {
+    delete adapter.flapping;
+    hdMachineAction(link.computer, 'cable-moved', `network cable moved to another jack on ${adapter.name}${link.jack ? ` (jack ${link.jack})` : ''}`, { adapter:adapter.name, ...(link.jack ? { jack:link.jack } : {}) });
+    return;
+  }
   if (!adapter || adapter.media === media) return;
   adapter.media = media;
   const address = media === 'Connected' && link.renew === true && hdNetIp(adapter).dhcp !== false && hdNetTakeLease(adapter, link.computer) ? hdNetIp(adapter).address : '';
@@ -16080,7 +16580,7 @@ function hdIntuneWipe(name) {
   if (hdProveLocked()) return 'locked';
   const cloud = hdCloud(); const device = cloud && hdIntuneDevice(name, cloud);
   if (!device || !device.wipe) return '';
-  return hdCloudRefuse('intune-wipe', HD_SECURITY_ONLY_TEXT, { phone:name, user:device.user, source:name });
+  return hdCloudRefuse('intune-wipe', device.wipeText || HD_SECURITY_ONLY_TEXT, { phone:name, user:device.user, source:name });
 }
 // The alert list for this shift: each alert's `shifts` flag, plus alerts a report raised.
 function hdSecurityAlerts() {
@@ -16617,7 +17117,7 @@ function hdPhoneUpdate(name) {
   const update = hdServerObject(found.phone.update);
   if (!update || !hdVersionLess(found.phone.os, update.version)) return;
   if (!found.phone.status.wifi) {
-    if (hdPhoneAct(name, 'phone-os-update-no-wifi', `tried to install update ${update.version} without Wi-Fi`)) { if (typeof toast === 'function') toast('Connect to Wi-Fi to download this update.'); hdCloudFinish(); }
+    if (hdPhoneAct(name, 'phone-os-update-no-wifi', `tried to install update ${update.version} without Wi-Fi`)) { if (typeof toast === 'function') toast(update.wifiText || 'Connect to Wi-Fi to download this update.'); hdCloudFinish(); }
     return;
   }
   if (hdPhoneNoSpace(found.phone, update.needsSpaceGb)) {
@@ -16914,6 +17414,8 @@ function hdPhoneBackupPage(phone) {
 function hdPhoneBackup(name, key) {
   const found = hdPhoneGet(name); if (!found || !found.phone.backup || !['on', 'wifiOnly'].includes(key)) return;
   const value = !found.phone.backup[key]; const state = value ? 'on' : 'off';
+  // A phone with a mobileText line refuses to start its backup over mobile data.
+  if (key === 'on' && value && !found.phone.status.wifi && found.phone.backup.mobileText) { if (typeof toast === 'function') toast(found.phone.backup.mobileText); return; }
   hdPhoneDo(name, key === 'on' ? `phone-backup-${state}` : `phone-backup-wifi-only-${state}`, key === 'on' ? `turned backup ${state}` : `turned backup over Wi-Fi only ${state}`, hdPhoneBackupPatch(found.phone, { [key]:value }));
 }
 

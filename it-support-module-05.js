@@ -234,7 +234,7 @@ const ITS05_LESSONS = [
         ],
       } },
     ],
-    comingUp: 'Read a server’s services, its System log and the change log in the guided lab (Lab 7.8), and work the Print Spooler and disk space tickets in Lab 7.9.',
+    comingUp: 'Read a server’s services, its System log and the change log in the guided lab (Lab 7.8), and work the Print Spooler ticket in Lab 7.9.',
   },
   {
     id: 'its-05-lesson-04', number: '7.4', icon: 'ri-organization-chart',
@@ -759,7 +759,7 @@ function its05Lab1() {
   </section>`;
 }
 
-// Lab 7.9, the module's five unguided tickets, not graded: the simulator opens
+// Lab 7.9, the module's four unguided tickets, not graded: the simulator opens
 // just these tickets in their own saved shift (?practice=its-05,
 // ui/helpdesk.js), with feedback but no score. Opened with an opener, so once
 // all five are done the simulator can report it (its05ReceivePracticeCompletion).
@@ -771,12 +771,12 @@ function its05PracticeTickets() {
   const user = its05Learn.user;
   return `<section class="its01-section its01-lab-section" id="its05-lab-7-9" aria-labelledby="its05-lab-7-9-title">
     <div class="its01-section-heading"><span>2</span><div><p class="its01-kicker">Practice It · on your own</p><h2 id="its05-lab-7-9-title">${esc(itsLabTitle(ITS05_PRACTICE_KEY))}</h2></div></div>
-    <p class="its01-instruction">Five tickets to work on your own, each a different issue: a laptop missing its O: drive after a rebuild (7-A), the Print Spooler stopped on the print server (7-B), a file server volume filling fast (7-C), the Finance drive gone for a whole team (7-D), and a warehouse time clock that changed address (7-E). On each one, set the Category, CI, Impact, and Urgency yourself, use the tool screens and the knowledge base, and press Check my work for feedback.</p>
-    <p class="its01-instruction">Practice: not graded. Your answers aren’t sent. Finish all five tickets: each one ends resolved, assigned to the team that owns it, or converted to its request, and each one gets your work note. Check my work shows what is still missing. The simulator then tells this page, and your account records that you completed Lab 7.9.</p>
+    <p class="its01-instruction">Four tickets to work on your own, each a different issue: a laptop missing its O: drive after a rebuild (7-A), the Print Spooler stopped on the print server (7-B), the Finance drive gone for a whole team (7-D), and a warehouse time clock that changed address (7-E). On each one, set the Category, CI, Impact, and Urgency yourself, use the tool screens and the knowledge base, and press Check my work for feedback.</p>
+    <p class="its01-instruction">Practice: not graded. Your answers aren’t sent. Finish all four tickets: each one ends resolved, assigned to the team that owns it, or converted to its request, and each one gets your work note. Check my work shows what is still missing. The simulator then tells this page, and your account records that you completed Lab 7.9.</p>
     <a class="itsw-evidence-button" data-its05-practice-launch href="${esc(its05PracticeTicketsHref(user))}" target="_blank" rel="opener">
       <i class="ri-play-list-line" aria-hidden="true"></i> Open the practice tickets
     </a>
-    ${itsLabStatusHtml(user, ITS05_PRACTICE_KEY, { label: 'Lab 7.9', prefix: 'its01', pendingText: 'Finish all five tickets: resolve each one, assign it to the team that owns it, or convert it to its request.' })}
+    ${itsLabStatusHtml(user, ITS05_PRACTICE_KEY, { label: 'Lab 7.9', prefix: 'its01', pendingText: 'Finish all four tickets: resolve each one, assign it to the team that owns it, or convert it to its request.' })}
   </section>`;
 }
 
@@ -899,12 +899,12 @@ async function its05ReceiveCoachCompletion(event) {
   if (section) section.scrollIntoView({ block: 'start' });
 }
 
-// Lab 7.9's completion: the simulator's practice set says its five tickets
+// Lab 7.9's completion: the simulator's practice set says its four tickets
 // are done (ui/helpdesk.js hdPracticeReport; the set's `complete` and `done`
 // rules in ui/helpdesk-data.js). Saved once, as a lab attempt with no score
 // and no answers: completion, its time and the ticket ids. Every message gets
 // an answer, so the simulator can say whether it was saved.
-const ITS05_PRACTICE_TICKETS = ['HD-2191', 'HD-2192', 'HD-2193', 'HD-2194', 'HD-2195'];
+const ITS05_PRACTICE_TICKETS = ['HD-2191', 'HD-2192', 'HD-2194', 'HD-2195'];
 const ITS05_PRACTICE_LOCK_MS = 15000;
 function its05StorageGet(key) { try { return localStorage.getItem(key); } catch (_) { return null; } }
 function its05StorageSet(key, value) { try { localStorage.setItem(key, value); } catch (_) { /* storage blocked: no lock */ } }

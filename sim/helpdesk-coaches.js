@@ -51,11 +51,12 @@
     'hd-m04': ['HD-2212', 'HD-2213', 'SR-2222'],
     // Module 7 (key its-05) Lab 7.8. Older attempts keep HD-2108 and HD-2117
     // on their sheet (portal/admin-sheets/hdesk.js).
-    'hd-m05': ['HD-2189', 'HD-2190'],
+    // With parts=2 Parts B and C's tickets are sent too. Part D has none.
+    'hd-m05': typeof HD_PARTS === 'undefined' || !HD_PARTS.on ? ['HD-2189', 'HD-2190'] : ['HD-2189', 'HD-2190', 'HD-2324', 'HD-2325'],
     // Module 8 (key its-06) Lab 8.7. Older attempts keep SR-2107 and HD-2118
     // on their sheet (portal/admin-sheets/hdesk.js). The optional extension
     // (hd-m06-ext) sends nothing, so it has no entry.
-    'hd-m06': ['HD-2196', 'HD-2197', 'SR-2207'],
+    'hd-m06': typeof HD_PARTS === 'undefined' || !HD_PARTS.on ? ['HD-2196', 'HD-2197', 'SR-2207'] : ['HD-2196', 'HD-2197', 'SR-2207', 'HD-2348', 'HD-2349'],
     // Module 6 (key its-07) Lab 6.13. Older attempts keep HD-2119 on their
     // sheet (portal/admin-sheets/hdesk.js).
     // With parts=2 Part B's HD-2312 and Part C's HD-2313 are sent too.
@@ -1625,19 +1626,207 @@
     const note = t && typeof hdConsoleCompleteNote === 'function' ? hdConsoleCompleteNote(t) : null;
     return Boolean(note) && /HD-2190|INC0010501/i.test(String(note.text || ''));
   };
-  hd2ForgetStale('hd-m05', 'its-05-guided');
+  hd2ForgetStale('hd-m05', ['its-05-guided', 'its-05-guided-abcd']);
+
+  /* Module 7 Parts B, C and D (added 2026-12-29), only with parts=2: a travel
+   * check (HD-2324), a change request (HD-2325) and the Training Domain. Every
+   * check reads saved state, so a step done early passes when it comes up. A
+   * part's letter is saved (hdFinishPart) when its last step passes; the
+   * Training Domain saves D itself. */
+  // A block of its own: Module 6's section above also uses HD7_ names.
+  {
+  const HD7_PARTS = typeof HD_PARTS !== 'undefined' && HD_PARTS.on;
+  const HD7_B = 'HD-2324';
+  const HD7_C = 'HD-2325';
+  const HD7_LAPTOP = 'NS-LT-0476';
+  const hd7LaptopSeen = (...keys) => { const m = hd2Machine(HD7_LAPTOP); return Boolean(m && Array.isArray(m.seen)) && keys.every((key) => m.seen.includes(key)); };
+  const hd7Typed = (pattern) => hd2Typed(HD7_LAPTOP, pattern);
+  const hd7Did = (action, test) => hd2Did(HD7_B, action, test);
+  const hd7Change = () => { const t = hd2Ticket(HD7_C); return (t && t.request && t.request.change) || { values: {} }; };
+  const hd7Value = (id) => String((hd7Change().values || {})[id] || '').trim();
+  // Text the change form itself would accept: not blank, "none" or "n/a".
+  const hd7Written = (id) => { const v = hd7Value(id); return v !== '' && !/^(none|n\/?a|no|nothing|-)\.?$/i.test(v); };
+  const hd7NoteHasNeeds = (id) => {
+    const t = hd2Ticket(id);
+    const needs = t && typeof hdConsole === 'function' && hdConsole(t).notes && hdConsole(t).notes.needs ? hdConsole(t).notes.needs : [];
+    const note = t && typeof hdConsoleCompleteNote === 'function' ? hdConsoleCompleteNote(t) : null;
+    return Boolean(note) && needs.every((item) => new RegExp(item.pattern, 'i').test(note.text));
+  };
+  const hd7Part = (letter, done) => {
+    if (done && typeof hdFinishPart === 'function' && !(hdState.labParts || []).includes(letter)) { hdFinishPart(letter); hdSave(); }
+    return done;
+  };
+  const hd7Step = (route, target, title, instruction, why, success, waitLabel, check) => ({ route, target, title, instruction, body: `Why: ${why} Success looks like: ${success}`, waitLabel: `Next Step: ${waitLabel}`, check });
+  const hd7Command = (line) => ` <details><summary>Show me the command</summary><code>${line}</code></details>`;
+  const hd7Desk = (screen) => ['#/helpdesk/windows', `[data-hd-tools="${screen}"], .hd-settings-view`];
+  const HD7_PS = ['#/helpdesk/powershell', '#hd-ps-input'];
+  const HD7_FORM = ['#/helpdesk/ticket', '[data-hd-change-form], [data-hd-change-field]'];
+
+  const HD7_B_STEPS = !HD7_PARTS ? [] : [
+    hd7Step('#/helpdesk/tickets', 'select[data-hd-field="category"], [data-hd-machines]', 'Part B: Travel Readiness for an Auditor’s Laptop',
+      'Open Marguerite Oyelaran’s ticket (INC0010609). Set <strong>Category</strong> Hardware › Laptop, <strong>Configuration item</strong> NS-LT-0476, <strong>Impact</strong> 3 and <strong>Urgency</strong> 2, and assign it to yourself. Marguerite is on a remote session and stays at the keyboard.',
+      'One person, with five days before she leaves.', 'P4, assigned to you.', 'Triaged and Assigned',
+      () => { const t = hd2Ticket(HD7_B); return hd2Triaged(HD7_B, 'Hardware', 'Laptop', HD7_LAPTOP, 'P4') && Boolean(t) && t.assignedTechnician === 'Riley Morgan'; }),
+    hd7Step('#/helpdesk/ticket', '[data-hd-machines], #hd-ps-input', 'Check You Are on the Right Laptop',
+      `Open <strong>NS-LT-0476</strong> from the ticket, then open PowerShell. Check the computer’s name.${hd7Command('hostname')}`,
+      'Prove you are on the right laptop.', 'NS-LT-0476.', 'Computer Name Checked',
+      () => hd7Typed(/^hostname(\.exe)?$/i)),
+    hd7Step(...HD7_PS, 'See Which Kind of Account She Uses',
+      `Check which account is signed in.${hd7Command('whoami')}`,
+      'The kind of account decides what she can change.', 'northstar\\moyelaran: a domain account.', 'Account Checked',
+      () => hd7Typed(/^whoami(\.exe)?$/i)),
+    hd7Step(...hd7Desk('local-users'), 'Read the Local Groups',
+      'Open <strong>Local Users and Groups</strong>. Read the members of <strong>Administrators</strong> and <strong>Power Users</strong> under Groups, then read <strong>Guest</strong> under Users.',
+      'A traveling laptop should give its user no more than the work needs.', 'she is in neither group. Power Users is empty. Guest is disabled.', 'Local Accounts Read',
+      () => hd7LaptopSeen('local-users', 'local-users:groups')),
+    hd7Step(...hd7Desk('sign-in-options'), 'Set Up Her Fingerprint',
+      'Open <strong>Settings › Accounts › Sign-in options</strong>. A PIN is already set. Ask her to set up <strong>Fingerprint recognition (Windows Hello)</strong> and touch the reader. Read the line under <strong>Facial recognition</strong>.',
+      'A fingerprint is quicker than a password in a public place. The PIN is the fallback. She enrolls: you never do it for her.', 'Fingerprint: set up. Facial recognition: “This option is currently unavailable”.', 'Fingerprint Set Up',
+      () => hd7Did('fingerprint-enrolled')),
+    hd7Step(...hd7Desk('bitlocker'), 'Approve the BitLocker Prompt',
+      'Open <strong>Control Panel › BitLocker Drive Encryption</strong> and choose to manage it. A User Account Control prompt asks for an administrator. Read the program and the publisher, then approve it with the support account.',
+      'She is a standard user, so she cannot approve it. You started it, and it is signed.', 'Publisher: Microsoft Windows, verified. The window opens.', 'BitLocker Open',
+      () => hd7Did('uac-approved', (a) => a.what === 'bitlocker')),
+    hd7Step('#/helpdesk/active-directory', '[data-hd-ad-computers], [data-hd-ad-computer-pane], [data-hd-bitlocker]', 'Match the Recovery Key ID',
+      'Read drive C: on the BitLocker screen. Then open <strong>Active Directory › Computers › NS-LT-0476 › BitLocker Recovery</strong> and match the Key ID. Don’t read the key.',
+      'If she is locked out abroad, the key must already be on file.', 'C: BitLocker on. The Key ID matches.', 'Key ID Matched',
+      () => hd7LaptopSeen('bitlocker', 'ad-bitlocker')),
+    hd7Step(...hd7Desk('bitlocker'), 'Encrypt the USB Drive',
+      'Under <strong>BitLocker To Go</strong>, turn on BitLocker for drive <strong>E:</strong>. Ask her to type a password. Save the recovery key to <strong>Active Directory</strong>.',
+      'The files on the USB drive are the easiest thing to lose. The password is hers.', 'E: BitLocker on. The key is stored in Active Directory.', 'E: Encrypted, Key Saved',
+      () => hd7Did('bitlocker-to-go-on') && hd7Did('bitlocker-key-backed-up', (a) => a.where === 'Active Directory')),
+    hd7Step(...hd7Desk('windows-security'), 'Turn Real-time Protection On',
+      'Open <strong>Windows Security › Virus &amp; threat protection › Manage settings</strong>. Real-time protection is Off. Turn it on.',
+      'Nothing checks new files while it is off. The screen says the support account switched it off at 08:50 today, during an install.', 'Real-time protection: On.', 'Real-time Protection On',
+      () => hd7Did('realtime-protection-on')),
+    hd7Step(...hd7Desk('windows-security'), 'Update Protection and Scan',
+      'Open <strong>Protection updates</strong> and choose <strong>Check for updates</strong>. Then run a <strong>Quick scan</strong>.',
+      'Definitions six days old miss six days of new malware.', '“Last update: today”. The scan finds 0 threats.', 'Updated and Scanned',
+      () => hd7Did('definitions-updated') && hd7Did('quick-scan')),
+    hd7Step(...hd7Desk('firewall'), 'Read the Firewall',
+      'Open <strong>Firewall &amp; network protection</strong>. Read the three profiles, then <strong>Allowed apps</strong>, then <strong>Advanced settings › Inbound Rules</strong>. Change nothing.',
+      'Hotel Wi-Fi uses the Public profile, so it must be on.', 'Domain, Private and Public: On. No unknown app and no unexpected port rule.', 'Firewall Read',
+      () => hd7LaptopSeen('firewall', 'firewall:apps', 'firewall:rules')),
+    hd7Step(...hd7Desk('file-properties'), 'Let Her Save the Checklist',
+      'Open <strong>File Explorer</strong>, then <strong>Audit-Checklist.xlsx › Properties › General</strong>. Untick <strong>Read-only</strong> and choose OK. Ask her to save it.',
+      'Her permissions allow changes. The attribute was stopping them.', 'she saves with the same name.', 'Read-only Cleared',
+      () => hd7Did('file-attribute-cleared', (a) => a.file === 'Audit-Checklist.xlsx')),
+    hd7Step(...hd7Desk('file-history'), 'Run a Backup Now',
+      'Open <strong>Control Panel › File History</strong>. The last copy ran nine days ago. Choose <strong>Run now</strong>.',
+      'Nine days without a copy means nine days of work can be lost.', '“Files last copied: today”.', 'Backup Run',
+      () => hd7Did('file-history-run')),
+    hd7Step(...hd7Desk('file-history'), 'Test a Restore',
+      'Choose <strong>Restore personal files</strong>. Pick today’s copy of <code>Fieldwork-Plan.docx</code>, choose <strong>Restore to</strong>, and pick <code>Documents\\Restore-Test</code>. Open the restored file.',
+      'A backup is proved only by a restore. Another location leaves her current file alone.', 'the restored file opens.', 'Restore Tested',
+      () => hd7Did('file-restored', (a) => a.file === 'Fieldwork-Plan.docx' && !a.inPlace && a.where === 'Documents\\Restore-Test' && a.version !== '9 days ago')
+        && hd7Did('file-opened', (a) => a.file === 'Fieldwork-Plan.docx' && a.where === 'Documents\\Restore-Test')),
+    {
+      route: '#/helpdesk/windows', target: '[data-hd-tools="onedrive"], [data-hd-tools="file-history"], .hd-settings-view', title: 'Count the Copies',
+      instruction: 'Count the copies of her Documents: which are on-site, and which is off-site? Read <strong>File History</strong> and <strong>OneDrive</strong>.',
+      body: 'Why: check it against the 3-2-1 rule. Success looks like: three copies: the laptop, NS-FILE01 (on-site), OneDrive (off-site).',
+      continueLabel: 'I counted the copies',
+    },
+    hd7Step(...HD7_PS, 'Prove Company Policy Reaches the Laptop',
+      `Ask the laptop which policies reached it.${hd7Command('gpresult /r')}`,
+      'Prove that company policy reaches this laptop before it leaves.', 'Workstation Security Baseline is under Applied Group Policy Objects.', 'Policy Checked',
+      () => hd7Typed(/^gpresult(\.exe)?\s+\/r$/i) && hd5Seen('gp-results:NS-LT-0476')),
+    hd7Step('#/helpdesk/tickets', 'tr[onclick*="HD-2324"], #hd-note-input, .hd-comments, #hd-resolution-code', 'Note It and Resolve',
+      'Write the <strong>work note</strong> (Reported:, Tried:, Result:) and the <strong>customer note</strong>. Resolve with Resolution code <strong>Solution provided</strong>.',
+      'The next technician may be helping her from another time zone.', 'the checker finds the encryption, the protection and the restore test in the note.', 'Noted and Resolved',
+      () => hd7Part('B', hd2Rule(HD7_B, { note: true }) && hd7NoteHasNeeds(HD7_B) && hd2Rule(HD7_B, { comment: true })
+        && hd2Rule(HD7_B, { code: 'Solution provided' }) && hd2Rule(HD7_B, { status: 'Resolved' }))),
+  ];
+
+  const HD7_C_STEPS = !HD7_PARTS ? [] : [
+    hd7Step('#/helpdesk/tickets', 'select[data-hd-field="category"], [data-hd-change-form]', 'Part C: A Change Request, Start to Finish',
+      'Open Ben Ortiz’s ticket (INC0010610). Set <strong>Category</strong> Hardware › Network device, <strong>Configuration item</strong> NS-DHCP01, <strong>Impact</strong> 3 and <strong>Urgency</strong> 3. Convert the ticket to the catalog item <strong>Network device reservation</strong>.',
+      'Planned work with nobody waiting. The request form is where a change starts.', 'P5, and the change form opens.', 'Triaged and Converted',
+      () => hd2Triaged(HD7_C, 'Hardware', 'Network device', 'NS-DHCP01', 'P5') && hd2Rule(HD7_C, { requestItem: 'Network device reservation' })),
+    hd7Step(...HD7_FORM, 'Set the Change Type',
+      'Open <strong>KB-0149</strong>, then set <strong>Change type</strong> on the form.',
+      'The article is the written process. It says which kind of change this is.', 'the Change type matches the article.', 'Change Type Set',
+      () => hd2Rule(HD7_C, { kb: 'KB-0149' }) && hd7Value('type') === 'Standard'),
+    hd7Step(...HD7_FORM, 'Write the Purpose and Scope',
+      'Write the <strong>Purpose</strong> and the <strong>Scope</strong>.',
+      'Purpose is why. Scope is how much.', 'for example, “The shipping system prints to this printer by address.” and “One new printer on the Warehouse network”.', 'Purpose and Scope Written',
+      () => hd7Written('purpose') && hd7Written('scope')),
+    hd7Step(...HD7_FORM, 'Say What It Affects',
+      'Choose the <strong>Affected systems</strong> and the <strong>Impact of the change</strong>.',
+      'Anyone who looks after them needs to know.', 'the two systems that change, and no outage.', 'Systems and Impact Chosen',
+      () => hd7Value('systems') === 'NS-DHCP01 and the DNS zone' && hd7Value('impact') === 'No outage'),
+    hd7Step('#/helpdesk/ticket', '[data-hd-change-calendar-open], [data-hd-change-field="date"]', 'Choose the Window',
+      'Open the <strong>change calendar</strong>. Monday, August 31, is inside the change freeze. Choose the next maintenance window.',
+      'No planned change is made in a freeze, routine ones included.', 'a maintenance window that is open and outside the freeze.', 'Window Chosen',
+      () => hd5Seen('change-calendar') && hd7Value('date') === 'Thursday, August 20, 22:00 to 22:10'),
+    hd7Step(...HD7_FORM, 'Set the Risk',
+      'Set the <strong>Risk level</strong> and choose the reason.',
+      'Someone will ask what could go wrong.', 'the risk level and a reason that fits it.', 'Risk Set',
+      () => hd7Value('risk') === 'Low' && hd7Value('reason') === 'Easy to undo. No existing device is touched.'),
+    hd7Step(...HD7_FORM, 'Plan the Way Back',
+      'Write the <strong>Rollback plan</strong>. Read the <strong>Backup plan</strong>.',
+      'The rollback says how to go back. The backup is what you go back to.', 'your plan undoes what the change adds. The backup plan reads “The scope is exported first”.', 'Rollback Written',
+      () => hd7Written('rollback')),
+    {
+      route: '#/helpdesk/ticket', target: '[data-hd-change-form]', title: 'Read the Testing Line',
+      instruction: 'Read the <strong>Sandbox testing</strong> line on the form.',
+      body: 'Why: the steps were tried where a mistake hurts nobody. Success looks like: “Tested as a template when it was approved”.',
+      continueLabel: 'I read it',
+    },
+    hd7Step(...HD7_FORM, 'Name the People',
+      'Fill in <strong>Requested by</strong>, <strong>Carried out by</strong> and <strong>Who answers calls</strong>.',
+      'Three questions: who asked, who does it, who answers calls.', 'the requester, the team that owns the server, and the team that takes the calls.', 'People Named',
+      () => hd7Value('requester') === 'Ben Ortiz' && hd7Value('implementer') === 'Server & Identity' && hd7Value('calls') === 'The Service Desk'),
+    hd7Step(...HD7_FORM, 'Send It for Peer Review',
+      'Send the form for <strong>peer review</strong>. Read the comment, fix the gap, and send it back.',
+      'A reviewer catches what the writer missed. A reservation needs the printer’s hardware address.', 'Peer review: Passed.', 'Review Passed',
+      () => hd7Change().review === 'passed'),
+    hd7Step(...HD7_FORM, 'Submit the Change',
+      '<strong>Submit</strong> the change, and read the approval line.',
+      'A standard change was approved ahead of time.', '“Pre-approved (standard change)”. State: Scheduled.', 'Change Scheduled',
+      () => ['Scheduled', 'Implemented', 'Closed'].includes(hd7Change().state)),
+    // Starts on the ticket: the DNS screen records its records as it draws, so
+    // the coach opening it would pass the step by itself.
+    hd7Step('#/helpdesk/ticket', '[data-hd-change-step], [data-hd-dhcp-scopes], [data-hd-dns-zone], a[href="#/helpdesk/dns"]', 'Prove It Was Done',
+      'Choose <strong>Next Day</strong>. Read the implementation record. Then open <strong>DHCP › Warehouse</strong> and <strong>DNS</strong>, and find the new entries.',
+      '“Completed” is a claim. The two screens are the proof.', 'a reservation for NS-WH-LABEL03, and an A record with the same address.', 'Both Screens Checked',
+      () => ['Implemented', 'Closed'].includes(hd7Change().state) && hd5Seen('dns-record:ns-wh-label03:A')
+        // Read with HD-2325 open: Part A's own look at the scope doesn't count.
+        && hd2Rule(HD7_C, { serverSeen: 'dhcp-scope:Warehouse' })),
+    hd7Step('#/helpdesk/ticket', '[data-hd-change-step], [data-hd-change-form], #hd-note-input, .hd-comments', 'Have the User Test It, Then Close',
+      'Call Ben. Ask him to print a test label from the shipping system. Record his answer, write the <strong>work note</strong> and the <strong>customer note</strong>, and close the change.',
+      'End-user acceptance: it has to work for the people who use it.', '“It printed first time.” State: Closed.', 'Tested, Noted and Closed',
+      () => hd7Part('C', hd7Change().state === 'Closed' && hd2Rule(HD7_C, { note: true }) && hd2Rule(HD7_C, { comment: true }))),
+  ];
+
+  // The Training Domain (Part D) has no ticket. Its own screen holds the
+  // set-up card and the stop lines; these steps follow its D1 to D11.
+  const HD7_D_STEPS = !HD7_PARTS || typeof HD_TRAINING === 'undefined' ? [] : [
+    ['Part D: Join the PC to the Domain', 'On TRAIN-PC01, open <strong>Settings › System › About › Domain or workgroup</strong>. Choose Change, pick Domain, type <code>training.example</code>, approve with the training account and restart.', 'Joining makes the PC a member. It also creates its computer object.', '“Welcome to the training.example domain”.', 'PC Joined'],
+    ['Move the PC to Its OU', 'Open <strong>Active Directory › Computers</strong>. TRAIN-PC01 is in <code>CN=Computers</code>. Move it to the OU where it belongs.', 'No OU’s policies reach the default container.', 'TRAIN-PC01 is listed in OU=Reception PCs.', 'PC Moved'],
+    ['Ask for Policy and Prove It Arrived', `On TRAIN-PC01, ask for the policy now, then check which policies reached it.${hd7Command('gpupdate /force')}${hd7Command('gpresult /r')}`, 'Ask for the policy now, then prove that it arrived.', '“Reception Lock Screen” is under Applied Group Policy Objects.', 'Policy Arrived'],
+    ['Give Pat Access', 'Open <strong>Users › Pat Sample › Member Of › Add</strong>. Choose the right group from three.', 'A group gives access. The OU does not.', 'the Reception files group is listed.', 'Group Added'],
+    ['Set the Logon Script', 'On Pat’s <strong>Profile</strong> tab, set <strong>Logon script</strong> to <code>reception-drives.bat</code>.', 'It runs at every sign-in and maps the R: drive.', 'the field shows the script’s name.', 'Script Set'],
+    ['Give Pat a Home Folder', 'On the same tab, under <strong>Home folder</strong>, choose Connect, pick H:, and type <code>\\\\TRAIN-FILE01\\Home\\%username%</code>.', '<code>%username%</code> becomes <code>psample</code>, so one line works for everyone.', 'the path changes to <code>\\\\TRAIN-FILE01\\Home\\psample</code>.', 'Home Folder Set'],
+    ['Keep Documents on the Server', 'Open <strong>Group Policy › Reception Folders › Edit</strong>. Go to User Configuration › Policies › Windows Settings › Folder Redirection. Open Documents’ properties, choose Basic, then “Create a folder for each user under the root path”, and type <code>\\\\TRAIN-FILE01\\Redirected$</code>.', 'Pat’s documents follow Pat to any PC, and they are backed up with the server.', 'Documents: redirected. The policy is linked to OU=Reception Users, where Pat’s account is.', 'Documents Redirected'],
+    ['See It From Pat’s Side', `Sign in to TRAIN-PC01 as Pat. Open <strong>File Explorer</strong>, then <strong>Documents › Properties › Location</strong>. Check which account is signed in.${hd7Command('whoami')}`, 'See your set-up from the user’s side.', 'R: and H: are there. Location shows <code>\\\\TRAIN-FILE01\\Redirected$\\psample\\Documents</code>. <code>whoami</code> shows <code>training\\psample</code>.', 'Checked as Pat'],
+    ['Make Two Local Accounts', 'Sign back in as the training account. Open <strong>Local Users and Groups</strong>. Make <code>kiosk</code> (Users) and <code>bench-admin</code> (Users and Administrators). Read Guest and Power Users.', 'The group makes the difference, not the name.', 'two accounts, one in Administrators. Guest is disabled. Power Users is empty.', 'Accounts Made'],
+    ['Open One Port', 'Open <strong>Windows Security › Firewall &amp; network protection › Advanced settings › Inbound Rules › New Rule</strong>. Choose Port, TCP, Specific local ports <code>8080</code>, Allow the connection, Domain profile only. Name it “Training TCP 8080”.', 'A port rule opens a number for <em>any</em> program that listens on it. One profile keeps the opening small.', 'the rule is listed, Enabled: Yes, Profile: Domain.', 'Rule Added'],
+    ['Close It Again, Then Finish', 'Disable the rule, then choose <strong>Finish</strong> on the training screen.', 'An opening nobody uses is an opening for someone else.', 'Enabled: No.', 'Training Finished'],
+  ].map(([title, instruction, why, success, waitLabel], index) => hd7Step('#/helpdesk/training-domain', '[data-hd-td-do], [data-hd-td-tab]', title, instruction, why, success, waitLabel,
+    () => typeof hdTrainingStepDone === 'function' && hdTrainingStepDone(`D${index + 1}`)));
 
   MODULE_COACHES.push({
     id: 'hd-m05', module: 7, name: 'Guided Lab: the morning server check', role: 'Tier 1 Help Desk Technician',
     summary: 'It is Wednesday, 08:00, and the daily server check is yours. Read the servers, their services and logs, the change log, a file share’s permissions, Active Directory, Group Policy, DNS and DHCP. You change nothing. When you find something that another team owns, you raise a ticket for it and hand it on. Feedback only, no score.',
     completionToken: 'hd-m05', home: '#/helpdesk/tickets',
     resetState: () => {
-      if (typeof hdUseTicketSet === 'function') hdUseTicketSet('its-05-guided');
+      if (typeof hdUseTicketSet === 'function') hdUseTicketSet(HD7_PARTS ? 'its-05-guided-abcd' : 'its-05-guided');
       if (typeof hdState !== 'undefined' && hdState) hdState.selectedTicketId = null;
     },
     allow: ['#/helpdesk/dashboard', '#/helpdesk/tickets', '#/helpdesk/ticket', '#/helpdesk/windows', '#/helpdesk/powershell', '#/helpdesk/server-manager',
       '#/helpdesk/server-services', '#/helpdesk/server-events', '#/helpdesk/file-server', '#/helpdesk/change-log', '#/helpdesk/active-directory',
-      '#/helpdesk/group-policy', '#/helpdesk/dns', '#/helpdesk/dhcp', '#/helpdesk/knowledge-base'],
+      '#/helpdesk/group-policy', '#/helpdesk/dns', '#/helpdesk/dhcp', '#/helpdesk/knowledge-base',
+      ...(HD7_PARTS ? ['local-users', 'sign-in-options', 'bitlocker', 'windows-security', 'firewall', 'file-properties', 'file-history', 'onedrive', 'software-catalog', 'event-viewer', 'remote-support', 'training-domain'].map((route) => `#/helpdesk/${route}`) : [])],
     steps: [
       {
         route: '#/helpdesk/ticket', target: 'select[data-hd-field="category"], [data-hd-machines]',
@@ -1797,6 +1986,23 @@
       },
     ],
   });
+  // With parts=2 the lab goes on: Parts B, C and D after step 18, then Finish.
+  // A run saved on an earlier step resumes there: the steps are only added.
+  if (HD7_PARTS) {
+    const coach = MODULE_COACHES.find((item) => item.id === 'hd-m05');
+    const finish = coach.steps.pop();
+    finish.instruction = 'All four parts done. Press <strong>Finish</strong> to send your work to your course page.';
+    finish.body = 'Your four tickets and three finished parts count once your course page confirms it saved them. There is no score.';
+    coach.steps = [...coach.steps, ...HD7_B_STEPS, ...HD7_C_STEPS, ...HD7_D_STEPS, finish];
+    // Parts B to D change things, so Part A's read-only wording names Part A.
+    const inPartA = (text) => text.replace('You change nothing.', 'In Part A you change nothing.')
+      .replace('Everything in this lab is read-only. The only record you create is', 'Everything in Part A is read-only. The only record you create there is')
+      .replace('This is the only record you create in the lab.', 'This is the only record you create in Part A.');
+    coach.steps.forEach((step) => { step.body = inPartA(step.body || ''); });
+    coach.summary = inPartA(coach.summary);
+    coach.summary += ' Then make an auditor’s laptop ready to travel, take a change request from start to close, and set up a new user in a training domain.';
+  }
+  }
 
   /* ---------------------------------------------------------- hd-m06 ---- */
   /* Module 8 (key its-06) Lab 8.7, an identity morning (coached set
@@ -1867,21 +2073,161 @@
     const t = hd2Ticket(HD6_R);
     return Boolean(t) && Boolean(t.request) && /^closed/i.test(String(t.request.state || ''));
   };
-  hd2ForgetStale('hd-m06', 'its-06-guided');
+  // With parts=2 (added 2026-12-29) the lab goes on to Part C (HD-2348, a new
+  // starter's cloud tools) and Part D (HD-2349, a new company phone). Their
+  // steps come after Part B's, so a saved step number still fits.
+  const HD6_PARTS = typeof HD_PARTS !== 'undefined' && HD_PARTS.on;
+  const HD6_KEY = HD6_PARTS ? 'its-06-guided-abcd' : 'its-06-guided';
+  hd2ForgetStale('hd-m06', HD6_PARTS && new URLSearchParams(location.search).get('coach') === 'hd-m06' ? [HD6_KEY] : ['its-06-guided', 'its-06-guided-abcd']);
+  const HD6_C = 'HD-2348';
+  const HD6_D = 'HD-2349';
+  const HD6_LT = 'NS-LT-0480';
+  const HD6_P5 = 'NS-PH-0005';
+  const hd6c = (action, test) => hd2Did(HD6_C, action, test);
+  // Part B's phone stays in the shift, so a step counts only on Emeka's phone.
+  const hd6d = (action, test) => hd2Did(HD6_D, action, (a) => a.phone === HD6_P5 && (!test || test(a)));
+  const hd6Closed = (id, ...patterns) => patterns.every((notePattern) => hd2Rule(id, { notePattern })) && hd2Rule(id, { comment: true })
+    && hd2Rule(id, { code: 'Solution provided' }) && hd2Rule(id, { status: 'Resolved' });
+  const hd6Mine = (id) => { const t = hd2Ticket(id); return Boolean(t) && t.assignedTechnician === 'Riley Morgan'; };
+  // ack: a step with something to read on screen (a lookup, a wait, a reload)
+  // waits for I've Read It instead of moving on by itself.
+  const hd6Step = (route, target, title, instruction, why, success, waitLabel, check, ack) => ({ route: `#/helpdesk/${route}`, target, title, instruction, body: `Why: ${why} Success looks like: ${success}`, waitLabel: `Next Step: ${waitLabel}`, check, ack });
+  const HD6_FIELDS = 'select[data-hd-field="category"], select[data-hd-field="impact"], select[data-hd-field="urgency"]';
+  const HD6_MORE_STEPS = !HD6_PARTS ? [] : [
+    /* ---- Part C: HD-2348, "First Day in the Cloud" ---- */
+    hd6Step('ticket', HD6_FIELDS, 'Part C: Triage Saoirse’s First Day',
+      'Open <strong>First day: no email and no Teams</strong> (INC0010617) from <strong>Ticket Queue</strong>. Set Category Request › Software, CI NS-LT-0480, Impact 3, Urgency 2, and assign it to yourself.',
+      'One person, and the call is at 11.', 'P4, assigned to you.', 'Triaged and Assigned',
+      () => hd2Triaged(HD6_C, 'Request', 'Software', HD6_LT, 'P4') && hd6Mine(HD6_C)),
+    hd6Step('ticket', '[data-hd-verify], .hd-verify', 'Verify Saoirse in Person',
+      'Match her badge photo to the directory photo, and ask for her employee ID.',
+      'She is new, so nobody at the desk knows her face.', 'The Verify card shows <strong>In person</strong>.', 'Saoirse Verified',
+      () => hd2Rule(HD6_C, { verified: true })),
+    hd6Step('powershell', '#hd-ps-input', 'Read Her Account',
+      'Type <code>Get-ADUser sbrennan -Properties Enabled, Created, MemberOf</code>',
+      'The cloud copies this account. If it is wrong here, it is wrong everywhere.', 'Enabled: True. Created: today 8:50. No license group.', 'Account Read',
+      () => hd2Rule(HD6_C, { serverSeen: ['ad-user:u-1161', 'ad-user-groups:u-1161'] }), true),
+    hd6Step('entra-admin', '#hd-entra-search, [data-hd-entra-wait]', 'Find Her in the Cloud',
+      'Entra admin center › Users. Search for her: not found. Read “Last sync: 8:45”. Choose <strong>Wait for the next sync</strong>, then search again.',
+      'The account was made five minutes after the last sync.', '9:16: Saoirse Brennan, Enabled, Synced from on-premises: Yes.', 'Found in Entra',
+      () => hd6c('entra-sync-waited') && hd2Rule(HD6_C, { serverSeen: 'entra-search:u-1161' }), true),
+    hd6Step('active-directory', '[data-hd-evidence="HR-8897"], [data-hd-license-wait]', 'License Her Through the Group',
+      'Open HR-8897: “Microsoft 365 E3: Yes”. Add her to <strong>GG-M365-E3-License</strong> in Active Directory. Choose <strong>Wait 15 minutes</strong>, then open Microsoft 365 admin center › Saoirse › Licenses and apps.',
+      'The group gives the license. You never assign it by hand (KB-0106).', 'Microsoft 365 E3: On, by group.', 'Licensed',
+      () => hd2Rule(HD6_C, { evidence: 'HR-8897' }) && hd6c('ad-group-added') && hd6c('m365-license-waited') && hd2Rule(HD6_C, { serverSeen: 'm365-user:u-1161' }), true),
+    hd6Step('ticket', '[data-hd-tools="outlook-app"], [data-hd-app-do="outlook-add"]', 'Set Up Outlook',
+      'Outlook on NS-LT-0480 › Add account. She types her work address and signs in. Send a test message to yourself.',
+      'Outlook finds the server by itself.', 'Her inbox opens. The test arrives.', 'Outlook Working',
+      () => hd6c('outlook-account-added') && hd6c('outlook-test-sent')),
+    hd6Step('onedrive', '[data-hd-app-do="onedrive-sign-in"], [data-hd-backup-on]', 'Set Up OneDrive',
+      'OneDrive › she signs in with her work account. Settings › Manage backup: turn on Desktop, Documents and Pictures.',
+      'A broken laptop should not take her files with it.', '“Backed up” on all three.', 'Backed Up',
+      () => hd6c('onedrive-signed-in') && ['Desktop', 'Documents', 'Pictures'].every((folder) => hd6c('onedrive-backup-on', (a) => a.folder === folder))),
+    hd6Step('onedrive', '[data-hd-win-tab="folders"], [data-hd-od-folder]', 'Leave the Archive Online',
+      'OneDrive › Settings › Choose folders. Untick <strong>Events Archive</strong> (148 GB).',
+      'Her drive has 171 GB free. The archive stays online.', '171 GB still free. The folder shows on the web.', 'Archive Online Only',
+      () => hd6c('onedrive-folder-unsynced', (a) => a.folder === 'Events Archive')),
+    hd6Step('teams-app', '[data-hd-teams], [data-hd-app-do="teams-test"]', 'Test Her Headset and Camera',
+      'Teams › Settings › Devices. Pick the HS-200 headset and the laptop camera. Choose <strong>Make a test call</strong>.',
+      'The first meeting is a bad time to test a microphone.', 'She hears her own message.', 'Test Call Made',
+      () => hd6c('teams-test-call', (a) => a.microphone === 'HS-200 headset' && a.speaker === 'HS-200 headset')),
+    hd6Step('teams-app', '[data-hd-teams-chat], [data-hd-app-do="teams-send"]', 'Send Rosa a Chat',
+      'Teams › Chat. She sends Rosa: “I’m online. See you at 11.”',
+      'A chat is quicker than an email for one line.', 'Rosa answers with a thumbs-up.', 'Chat Sent',
+      () => hd6c('teams-chat-sent')),
+    hd6Step('shared-files', '[data-hd-shared-open="booking"], [data-hd-app-do="shared-row"]', 'Work in the Booking Sheet',
+      'Excel: open “Trade Show Booking” from Rosa’s link. Ask her to type in a free row.',
+      'It proves that she can edit, and that others can work at the same time.', 'Two names show in the file. Her row saves.', 'Row Added',
+      () => hd6c('shared-row-added', (a) => a.file === 'booking')),
+    hd6Step('shared-files', '[data-hd-shared-open="deck"], [data-hd-app-do="shared-ask"], [data-hd-app-do="shared-reload"], [data-hd-app-do="shared-edit"]', 'Fix the View-Only Deck',
+      'PowerPoint: open “Fall Show Deck”. It says <strong>View only</strong>. Ask Rosa to change Saoirse’s link to <strong>Can edit</strong>, then reload.',
+      'The owner decides who may change the file. You don’t copy it.', 'Edit works.', 'Deck Editable',
+      () => hd6c('shared-file-reloaded', (a) => a.file === 'deck'), true),
+    hd6Step('shared-files', '[data-hd-shared-open="checklist"], [data-hd-shared-line]', 'Tick the Checklist in a Browser',
+      'Word on the web: open “Booth Checklist” in the browser and tick one line.',
+      'She can work from any PC, with nothing installed.', 'The tick saves.', 'Line Ticked',
+      () => hd6c('shared-line-ticked', (a) => a.file === 'checklist')),
+    hd6Step('ticket', '#hd-note-input, .hd-comments, #hd-resolution-code', 'Write It Up and Resolve',
+      'Write the work note and the customer note. Resolve with Resolution code Solution provided. The checker finds the sync, the license and the test call in the note.',
+      'The next technician sees what is set up.', 'The checker finds the sync, the license and the test call in the note.', 'Part C Closed',
+      () => hd6Closed(HD6_C, 'sync', 'licen[cs]e|E3', 'test call')),
+    /* ---- Part D: HD-2349, "A Safe Phone for the Road" ---- */
+    hd6Step('ticket', HD6_FIELDS, 'Part D: Triage Emeka’s New Phone',
+      'Open <strong>Set up my new company phone</strong> (INC0010618) from <strong>Ticket Queue</strong>. Set Category Request › Hardware, CI NS-PH-0005, Impact 3, Urgency 2, and assign it to yourself.',
+      'One person, and he leaves tomorrow.', 'P4, assigned to you.', 'Triaged and Assigned',
+      () => hd2Triaged(HD6_D, 'Request', 'Hardware', HD6_P5, 'P4') && hd6Mine(HD6_D)),
+    hd6Step('ticket', '[data-hd-verify], .hd-verify', 'Verify Emeka in Person',
+      'Match his badge photo, and ask for his employee ID.',
+      'A phone set up for the wrong person opens the wrong mailbox.', 'The Verify card shows <strong>In person</strong>.', 'Emeka Verified',
+      () => hd2Rule(HD6_D, { verified: true })),
+    hd6Step('ticket', '[data-hd-cloud-open="phone:NS-PH-0005"], [data-hd-phone-open="company-portal"], [data-hd-cp-enrol]', 'Enroll the Phone',
+      'Company Portal: he signs in and enrolls. Then open Intune › Devices › NS-PH-0005.',
+      'Enrolling puts the whole phone under MDM, because the company owns it.', 'Ownership: Corporate. <strong>Not compliant:</strong> no device PIN.', 'Enrolled',
+      () => hd6d('phone-cp-enrolled') && hd2Rule(HD6_D, { serverSeen: 'intune-device:NS-PH-0005' })),
+    hd6Step('intune', '[data-hd-cloud-tab="configuration"], [data-hd-intune-config]', 'Read the Profile',
+      'Open the <strong>Configuration</strong> tab. Read “Northstar Field Phone”.',
+      'You can explain a rule only if you have read it.', 'PIN: 6 digits or more. Pattern and swipe: not allowed. Failed attempts: wait after 5, erase after 10. Install unknown apps: Blocked. Wi-Fi: Northstar-Corp.', 'Profile Read',
+      () => hd2Rule(HD6_D, { serverSeen: 'intune-config:NS-PH-0005' }), true),
+    hd6Step('phone', '[data-hd-phone-open="screen-lock"], [data-hd-phone-lock], [data-hd-phone-pin]', 'Change the Screen Lock',
+      'Settings › Screen Lock. It says <strong>Swipe</strong>. Tap Pattern: “Not allowed by your company”. Choose PIN. He types it.',
+      'Swipe checks nothing, and a pattern can be read from the glass.', 'Screen lock: PIN.', 'PIN Set',
+      () => hd6d('phone-lock-refused', (a) => a.type === 'Pattern') && hd6d('phone-lock-pin')),
+    hd6Step('phone', '[data-hd-phone-fingerprint], [data-hd-phone-face]', 'Add a Finger and a Face',
+      'Add <strong>Fingerprint</strong>, then <strong>Face</strong>.',
+      'The finger is quick. The face works with gloves on. The PIN is behind both.', 'Fingerprint: 1 added. Face: added.', 'Both Added',
+      () => hd6d('phone-fingerprint-added') && hd6d('phone-face-added')),
+    hd6Step('intune', '[data-hd-cloud-tab="overview"], [data-hd-intune-checks]', 'Check Encryption',
+      'Intune › NS-PH-0005 › Encryption.',
+      'It protects the data if someone takes the phone apart.', 'Encryption: On.', 'Encryption Checked',
+      () => hd2Rule(HD6_D, { serverSeen: 'intune-device:NS-PH-0005' }), true),
+    hd6Step('phone', '[data-hd-phone-open="update"], [data-hd-phone-wifi], [data-hd-phone-plug], [data-hd-phone-install]', 'Install the Update on Wi-Fi',
+      'Settings › Software update. Join Wi-Fi, plug it in, then install.',
+      'The newest fixes, before he leaves good Wi-Fi.', '“Your phone is up to date”.', 'Updated',
+      () => hd6d('phone-wifi-on') && hd6d('phone-plugged-in') && hd6d('phone-os-updated')),
+    hd6Step('phone', '[data-hd-phone-open="apps"], [data-hd-phone-app-update], [data-hd-phone-auto-update]', 'Update the Apps',
+      'Apps › Updates: update all three. Turn on <strong>Update automatically: Wi-Fi only</strong>.',
+      'Old apps keep their weak spots. Wi-Fi only saves his data plan.', '0 updates waiting.', 'Apps Updated',
+      () => ['Outlook', 'Teams', 'Northstar Delivery'].every((app) => hd6d(`phone-app-updated:${app}`)) && hd6d('phone-auto-update-on')),
+    hd6Step('phone', '[data-hd-phone-open="protection"], [data-hd-phone-scan]', 'Scan the Phone',
+      'Phone Protection › Scan now.',
+      'It checks every app that came on the phone.', '0 threats.', 'Scanned',
+      () => hd6d('phone-scanned')),
+    hd6Step('phone', '[data-hd-phone-web-filter], [data-hd-phone-test-page]', 'Test the Web Filter',
+      'Phone Protection › Web filter: On. Open the test page.',
+      'A filter nobody tested is a hope.', '“This site is blocked by Northstar”.', 'Filter Tested',
+      () => hd6d('phone-web-filter-on') && hd6d('phone-test-page-blocked')),
+    hd6Step('phone', '[data-hd-phone-open="backup"], [data-hd-phone-backup], [data-hd-phone-backup-wifi-only]', 'Back Up the Phone',
+      'Backup: On. <strong>Wi-Fi only</strong>.',
+      'If he loses it, his next phone starts where this one stopped.', '“Last backup: just now”.', 'Backed Up',
+      () => hd6d('phone-backup-wifi-only-on') && hd6d('phone-backup-on')),
+    hd6Step('intune', '[data-hd-cloud-tab="locate"], [data-hd-intune-locate]', 'Locate the Phone and Be Open About It',
+      'Intune › Locate device. Then tell him what the company can see.',
+      'He said he loses things. People also have a right to know.', 'A dot on head office. You told him: “We look only if you report it lost.”', 'Emeka Told',
+      () => hd2Rule(HD6_D, { serverSeen: 'intune-locate:NS-PH-0005' }) && hd2Rule(HD6_D, { chat: ['privacy'] })),
+    hd6Step('phone', '[data-hd-phone-open="company-portal"], [data-hd-cp-check]', 'Check Status, Then Read Lock and Wipe',
+      'Company Portal › Check status. In Intune, read the notes under <strong>Lock</strong> and <strong>Wipe</strong>. Press neither.',
+      'Know who does what before it is urgent.', '<strong>Compliant.</strong> Lock: Service Desk. Wipe: Security Operations only.', 'Compliant',
+      () => hd6d('phone-cp-checked', (a) => a.compliance === 'Compliant'), true),
+    hd6Step('ticket', '#hd-note-input, .hd-comments, #hd-resolution-code', 'Write It Up and Resolve the Phone Ticket',
+      'Write both notes. Resolve with Resolution code Solution provided. The checker finds the lock, updates, scan and backup in the note.',
+      'He is on the road tomorrow. The note is all the next technician has.', 'The checker finds the lock, updates, scan and backup in the note.', 'Part D Closed',
+      () => hd6Closed(HD6_D, 'PIN|\\block', 'updat', 'scan', 'backup')),
+  ];
 
   MODULE_COACHES.push({
     id: 'hd-m06', module: 8, name: 'Guided Lab: an identity morning', role: 'Tier 1 Help Desk Technician',
     summary: 'Noah Williams in Sales keeps getting locked out. Find out why and fix the cause, then unlock him once. After that, Sam Rivera walks up with a new work phone: set up his sign-in approvals, enroll the phone, set up Outlook and OneDrive, pair his headset, and give him Send as on the support mailbox. Feedback only, no score.',
     completionToken: 'hd-m06', home: '#/helpdesk/tickets',
     resetState: () => {
-      if (typeof hdUseTicketSet === 'function') hdUseTicketSet('its-06-guided');
+      if (typeof hdUseTicketSet === 'function') hdUseTicketSet(HD6_KEY);
       // HD-2196 starts open: the ticket view shows a ticket before one is
       // opened, and lookups count only for an opened ticket (step 1 waits).
       if (typeof hdState !== 'undefined' && hdState) { hdState.selectedTicketId = HD6_A; hdState.openedTicketId = HD6_A; }
     },
     allow: ['#/helpdesk/dashboard', '#/helpdesk/tickets', '#/helpdesk/ticket', '#/helpdesk/windows', '#/helpdesk/powershell', '#/helpdesk/active-directory',
       '#/helpdesk/directory', '#/helpdesk/credential-manager', '#/helpdesk/file-server', '#/helpdesk/knowledge-base', '#/helpdesk/m365-admin',
-      '#/helpdesk/entra-admin', '#/helpdesk/intune', '#/helpdesk/phone'],
+      '#/helpdesk/entra-admin', '#/helpdesk/intune', '#/helpdesk/phone',
+      ...(HD6_PARTS ? ['#/helpdesk/outlook-app', '#/helpdesk/onedrive', '#/helpdesk/teams-app', '#/helpdesk/shared-files'] : [])],
     steps: [
       /* ---- Part A: HD-2196, Noah Williams, "Locked out AGAIN" ---- */
       {
@@ -2074,6 +2420,7 @@
         check: () => hd2Rule(HD6_B, { attached: 'KB-0065' }) && hd2Rule(HD6_B, { note: true }) && hd2Rule(HD6_B, { comment: true }) && hd2Rule(HD6_B, { status: 'Resolved' })
           && hd2Rule(HD6_R, { note: true }) && hd6RequestClosed(),
       },
+      ...HD6_MORE_STEPS,
       {
         title: 'Finish the Lab',
         instruction: 'Check worked. Press <strong>Finish</strong> to send your work to your course page.',
@@ -2709,6 +3056,24 @@
       },
     ],
   });
+  // With parts=2 the lab goes on to Part C, Practice Connections, before
+  // Finish. Part C's text is HD_PRACTICE_CONN's; the risk answers stay out.
+  if (typeof HD_PARTS !== 'undefined' && HD_PARTS.on && typeof HD_PRACTICE_CONN !== 'undefined') {
+    const coach = MODULE_COACHES.find((item) => item.id === 'hd-m08');
+    const finish = coach.steps.pop();
+    const titles = ['Know Where You Are', 'Remote Desktop to the Server', 'Sign Out', 'SSH to the Kiosk', 'Move a File', 'Read the VNC Warning',
+      'VNC Inside a Tunnel', 'A Virtual Desktop with SPICE', 'Does WinRM Answer?', 'Run Commands on the Server', 'Match Tools to Risks'];
+    coach.allow.push('#/helpdesk/practice-connections');
+    coach.steps = [...coach.steps, ...HD_PRACTICE_CONN.steps.map((step, index) => ({
+      route: '#/helpdesk/practice-connections', target: '[data-hd-pc-step], [data-hd-pc-machine]',
+      title: `Part C: ${titles[index]}`,
+      instruction: hdConnSentence(step.do),
+      body: `Why: ${hdConnSentence(step.why)} Success looks like: ${hdConnSentence(step.success)}`,
+      waitLabel: `Next Step: ${titles[index]}`,
+      check: () => typeof hdConnStepDone === 'function' && hdConnStepDone(step.id),
+    })), finish];
+    coach.summary += ' Then open RDP, SSH, VNC, SPICE and WinRM once each on practice computers.';
+  }
 
   /* ------------------------------------------------------ hd-m09..hd-m11 -
    * (hd-m03, hd-m04, hd-m05, hd-m06, hd-m07 and hd-m08 have their own steps above.)
