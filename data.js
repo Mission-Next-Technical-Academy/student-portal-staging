@@ -2612,13 +2612,13 @@ const LABS = [
     parentAllocations: [allocation('ITHD-101.8', 12)], objective: 'Report a phishing email and hand it to Security Operations, lock a stolen company phone and leave the wipe to Security Operations, and run the Service Desk side of a major incident on one floor.',
     description: 'Three coach-guided tickets in the IT Service Desk simulator, each step with a why and what success looks like: a reported phish, a stolen company phone, and a floor with no network. Feedback only, no score.',
     skills: ['Security Awareness', 'Phishing Recognition', 'Incident Escalation'], portalEntry: '#/program/it-support/module/11' }),
-  // Module 11's five unguided practice tickets: not graded, no score. The
-  // simulator reports when all five are done and the course page saves a
+  // Module 11's four unguided practice tickets: not graded, no score. The
+  // simulator reports when all four are done and the course page saves a
   // completion record (it-support-module-09.js). No course_module_labs row:
   // it never gates completion.
   itsLab({ key: 'lab-its-09-practice-tickets', module: 'its-09', title: 'Lab 11.9 · Practice tickets (not graded)', difficulty: 'Foundational', minutes: 8, phase: 'practice',
-    parentAllocations: [allocation('ITHD-101.8', 8)], objective: 'Work five tickets on your own: a found USB drive, a payroll phish that someone clicked, a tech-support scam, company email bouncing, and the VPN failing for remote staff.',
-    description: 'Five unguided tickets in the IT Service Desk simulator, with "Check my work" feedback and no score. Finish all five and a completion record is saved to your account.',
+    parentAllocations: [allocation('ITHD-101.8', 8)], objective: 'Work four tickets on your own: a found USB drive, a payroll phish that someone clicked, a tech-support scam, and company email bouncing.',
+    description: 'Four unguided tickets in the IT Service Desk simulator, with "Check my work" feedback and no score. Finish all four and a completion record is saved to your account.',
     skills: ['Security Awareness', 'Incident Escalation', 'Major Incident Handling'], portalEntry: '#/program/it-support/module/11' }),
   // Module 11's Prove It: one ticket (?prove=its-09), scored on the server and
   // graded by the instructor. It gates Module 11's completion (the its09

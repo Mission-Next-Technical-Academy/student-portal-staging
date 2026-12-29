@@ -126,7 +126,8 @@ function hdWithParts(set) {
 // unguided practice tickets, not graded. Only its tickets, no coach, and its
 // own saved state per student, so it never replaces the shift a coached lab
 // is using in the same browser. The only thing sent to the portal is that
-// every ticket is closed (hdPracticeReport): no answers, no score.
+// every ticket is closed (hdPracticeReport): no score, and no answers but a
+// saved after-action review (Module 11's parts=2).
 const HD_PRACTICE_SET = (() => {
   if (HD_PROVE || typeof HD_PRACTICE_SETS === 'undefined') return null;
   const params = new URLSearchParams(location.search);
@@ -200,8 +201,11 @@ function hdPracticeClosed() {
 function hdPracticeReport() {
   if (!hdPracticeClosed() || hdState.practiceSaved === true || hdPracticeSending) return;
   const sent = hdPracticeNeeded().slice();
+  const afterAction = hdAfterActionSent();
   const done = reply => {
     hdPracticeSending = false;
+    // The notice claims the review went only when this message carried it.
+    if (reply && reply.saved === true && afterAction) hdState.practiceReviewSent = true;
     if (reply && reply.saved === true) { hdState.practiceSaved = true; hdState.practiceReason = ''; if (HD_PRACTICE_SET.parts) hdState.practiceSavedTickets = [...new Set([...(hdState.practiceSavedTickets || []), ...HD_PARTS.done, ...sent])]; }
     else hdState.practiceReason = (reply && reply.reason) || 'unconfirmed';
     hdSave(); render();
@@ -221,13 +225,13 @@ function hdPracticeReport() {
   timer = setTimeout(() => { window.removeEventListener('message', onReply); done({ reason:'unconfirmed' }); }, HD_PRACTICE_REPLY_MS);
   hdPracticeSending = true;
   render();
-  opener.postMessage({ type:'mnt-practice-complete', id:HD_PRACTICE_SET.key, nonce, student:HD_PRACTICE_SET.student, tickets:sent.slice() }, origin);
+  opener.postMessage({ type:'mnt-practice-complete', id:HD_PRACTICE_SET.key, nonce, student:HD_PRACTICE_SET.student, tickets:sent.slice(), ...(afterAction ? { afterAction } : {}) }, origin);
 }
 function hdPracticeNotice() {
   if (!HD_PRACTICE_SET || !hdState) return '';
   const total = (Array.isArray(HD_PRACTICE_SET.set.complete) ? HD_PRACTICE_SET.set.complete : HD_PRACTICE_SET.set.tickets).length;
   const required = total < HD_PRACTICE_SET.set.tickets.length ? 'required ' : '';
-  if (hdState.practiceSaved === true) return '<div class="callout info" role="status" data-hd-practice-notice="saved"><strong>Practice complete (not graded).</strong> ' + `${total} of ${total} ${required}tickets done.` + ' Your course page saved that you finished this set. No score and no answers were sent. ' + hdBackToModuleLink() + '</div>';
+  if (hdState.practiceSaved === true) return '<div class="callout info" role="status" data-hd-practice-notice="saved"><strong>Practice complete (not graded).</strong> ' + `${total} of ${total} ${required}tickets done.` + ` Your course page saved that you finished this set. ${hdState.practiceReviewSent ? 'No score was sent. Your after-action review was sent to your course page.' : 'No score and no answers were sent.'} ` + hdBackToModuleLink() + '</div>';
   if (!hdPracticeClosed()) return '';
   if (hdPracticeSending) return '<div class="callout info" role="status" data-hd-practice-notice="sending">You’ve finished every ticket. Saving your completion to your course page…</div>';
   const reason = HD_PRACTICE_REASONS[hdState.practiceReason] || HD_PRACTICE_RETRY;
@@ -731,7 +735,17 @@ function hdPracticeSetUpgrade(saved) {
     if (hdPracticeNeeded().some(id => !had.includes(id))) saved.practiceSaved = false;
   }
   if (HD_PRACTICE_SET.parts) hdDropOldCauses(saved, HD_PRACTICE_SET.set);
+  hdDropRemovedTickets(saved);
   return hdAddSetTickets(saved, HD_PRACTICE_SET.set);
+}
+// A ticket removed from the data (Module 11's 11-E, 2026-12-28) leaves a
+// practice set's old save; every other ticket keeps its work.
+function hdDropRemovedTickets(saved) {
+  const gone = saved.tickets.filter(ticket => !ticket.raisedFrom && !HD_TICKET_TEMPLATES.some(template => template.id === ticket.id)).map(ticket => ticket.id);
+  if (!gone.length) return;
+  saved.tickets = saved.tickets.filter(ticket => !gone.includes(ticket.id));
+  saved.tickets.forEach(ticket => { if (gone.includes(ticket.parentId)) ticket.parentId = ''; });
+  if (gone.includes(saved.selectedTicketId)) saved.selectedTicketId = saved.tickets[0] ? saved.tickets[0].id : null;
 }
 // Adds the set's tickets a saved shift doesn't have yet.
 function hdAddSetTickets(saved, set) {
@@ -2147,6 +2161,7 @@ function hdConsoleRule(ticket, rule) {
     const major = state.major || {};
     return { proposed:!!major.state, lead:(major.calls || []).length > 0, problem:!!major.problem, monitoring:!!major.monitoring }[rule.major] === true;
   }
+  if (rule.afterAction) return !!state.afterAction;
   if (rule.verified) return state.verification.passed;
   if (rule.verifyChoice) return state.verification.tries.includes(rule.verifyChoice);
   if (rule.confirmed) return state.chat.some(entry => entry.id === rule.confirmed && !entry.refused && entry.whileLocked === false);
@@ -4677,8 +4692,12 @@ function hdEvidenceMark(ticket, id) {
   state.evidenceOpened.push({ id, time:hdConsoleTime(ticket) });
   if (state.evidenceOpened.length > 60) state.evidenceOpened.splice(0, state.evidenceOpened.length - 60);
 }
-// after: '<action id>': the card appears once that action is taken.
-function hdEvidenceShown(ticket, card) { return !card.after || hdConsoleState(ticket).actions.some(entry => entry.id === card.after); }
+// after: '<action id>': the card appears once that action is taken. after: a
+// rule object (e.g. { warmHandoff }) shows it once that rule holds.
+function hdEvidenceShown(ticket, card) {
+  if (!card.after) return true;
+  return typeof card.after === 'object' ? hdConsoleRule(ticket, card.after) : hdConsoleState(ticket).actions.some(entry => entry.id === card.after);
+}
 
 // The handoff note: the labels the latest note still needs once the ticket
 // is with another group, or null while it is with the Service Desk.
@@ -5001,7 +5020,51 @@ function hdDuplicateControl(ticket) {
   return `<div data-hd-duplicate="${tried ? 'tried' : 'no'}"><button type="button" class="btn btn-secondary" onclick="hdDuplicateMove('${ticket.id}')">${hdEsc(config.text || 'Create new incident')}</button>${tried && config.feedback ? `<div class="callout bad" role="alert" style="margin-top:6px">${hdEsc(config.feedback)}</div>` : ''}</div>`;
 }
 function hdCommsCards(ticket) {
-  return `${hdCallCard(ticket)}${hdIntakeCard(ticket)}${hdHoldCard(ticket)}${hdClosetCard(ticket)}${hdEvidenceCards(ticket)}${hdExplainCard(ticket)}${hdHandoffCard(ticket)}${hdTeamMessagesCard(ticket)}`;
+  return `${hdCallCard(ticket)}${hdIntakeCard(ticket)}${hdHoldCard(ticket)}${hdClosetCard(ticket)}${hdEvidenceCards(ticket)}${hdExplainCard(ticket)}${hdHandoffCard(ticket)}${hdTeamMessagesCard(ticket)}${hdAfterActionCard(ticket)}`;
+}
+
+// After-action review (console.afterAction, Module 11's 11-D, added 2026-12-28):
+// ungraded short answers, asked only where the practice set's done rules name
+// it. It opens once every other finish rule holds, and the model answer shows
+// beside the student's own after Save. Saved answers are not edited.
+const HD_AFTER_ACTION_MAX = 1200;
+function hdAfterActionRules(ticket) {
+  const rules = HD_PRACTICE_SET && (HD_PRACTICE_SET.set.done || {})[ticket.id];
+  return Array.isArray(rules) && rules.some(rule => rule.afterAction) && hdConsole(ticket).afterAction ? rules : null;
+}
+function hdAfterActionReady(ticket) {
+  const rules = hdAfterActionRules(ticket);
+  return !!rules && rules.filter(rule => !rule.afterAction).every(rule => hdConsoleRule(ticket, rule));
+}
+function hdAfterActionCard(ticket) {
+  if (!hdAfterActionRules(ticket)) return '';
+  const config = hdConsole(ticket).afterAction; const saved = hdConsoleState(ticket).afterAction;
+  if (!saved && !hdAfterActionReady(ticket)) return '';
+  const body = saved
+    ? `${config.prompts.map(prompt => `<div><strong>${hdEsc(prompt.label)}</strong><div class="hd-field-grid"><div><span>Your answer</span><p>${hdEsc(saved.answers[prompt.id])}</p></div><div><span>Model answer</span><p>${hdEsc(prompt.model)}</p></div></div></div>`).join('')}<p class="muted">${hdEsc(config.coach)}</p>`
+    : `<p>${hdEsc(config.intro)}</p><p class="muted">${hdEsc(config.coach)}</p>${config.prompts.map(prompt => `<label>${hdEsc(prompt.label)}<textarea id="hd-after-${prompt.id}" class="ipt hd-note-input" rows="3" maxlength="${HD_AFTER_ACTION_MAX}" oninput="hdKeepDraft('${ticket.id}','tool:after-${prompt.id}',this.value)">${hdEsc(hdDraft(ticket, `tool:after-${prompt.id}`))}</textarea></label>`).join('')}<button type="button" class="btn btn-primary" onclick="hdAfterActionSave('${ticket.id}')">Save Review</button>`;
+  return `<div class="card hd-after-action" data-hd-after-action="${saved ? 'saved' : 'open'}"><div class="card-header" ${HD_CONSOLE_HEADER}><strong>After-action review</strong><span class="muted">Not graded.</span></div><div class="card-body" style="display:grid;gap:12px">${body}</div></div>`;
+}
+function hdAfterActionSave(id) {
+  const ticket = hdTicketById(id);
+  if (!ticket || !hdAfterActionReady(ticket) || hdConsoleState(ticket).afterAction) return;
+  const answers = {};
+  for (const prompt of hdConsole(ticket).afterAction.prompts) {
+    const value = String((document.getElementById(`hd-after-${prompt.id}`) || {}).value || '').trim().slice(0, HD_AFTER_ACTION_MAX);
+    if (!value) { toast('Answer all four questions, then save.'); return; }
+    if (hdPasswordInText(value)) { toast(hdRefusePasswordText(ticket, 'after-action review')); return; }
+    answers[prompt.id] = value;
+  }
+  hdConsoleState(ticket).afterAction = { answers, savedAt:hdShiftIso(ticket) };
+  hdConsole(ticket).afterAction.prompts.forEach(prompt => hdClearDraft(ticket, `tool:after-${prompt.id}`));
+  hdHistory(ticket, 'Saved the after-action review.');
+  hdPracticeEvent('after_action_saved', { ticket:ticket.id });
+  hdRerender();
+}
+// The saved review, sent with the completion so the course page can keep it.
+function hdAfterActionSent() {
+  const ticket = hdState.tickets.find(item => hdAfterActionRules(item) && hdConsoleState(item).afterAction);
+  return ticket ? { ticket:ticket.id, answers:{ ...hdConsoleState(ticket).afterAction.answers } } : null;
 }
 // The tick (every second): a caller message that arrived, or a hold that ran
 // past its time, asks for a redraw. The first look only notes what is shown.
