@@ -234,7 +234,7 @@ const ITS05_LESSONS = [
         ],
       } },
     ],
-    comingUp: 'Read a server’s services, its System log and the change log in the guided lab (Lab 7.8), and work the Print Spooler and disk space tickets in Lab 7.9.',
+    comingUp: 'Read a server’s services, its System log and the change log in the guided lab (Lab 7.8), and work the Print Spooler ticket in Lab 7.9.',
   },
   {
     id: 'its-05-lesson-04', number: '7.4', icon: 'ri-organization-chart',
@@ -759,7 +759,7 @@ function its05Lab1() {
   </section>`;
 }
 
-// Lab 7.9, the module's five unguided tickets, not graded: the simulator opens
+// Lab 7.9, the module's four unguided tickets, not graded: the simulator opens
 // just these tickets in their own saved shift (?practice=its-05,
 // ui/helpdesk.js), with feedback but no score. Opened with an opener, so once
 // all five are done the simulator can report it (its05ReceivePracticeCompletion).
