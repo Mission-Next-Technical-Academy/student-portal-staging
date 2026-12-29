@@ -695,9 +695,10 @@ const HD_ITS08_NEW_KB_ARTICLES = [
 ];
 // Ticket 10-E's three camera pictures: original drawings, no maker's name.
 function hdIts08ProjectorPicture(slide, tilted) {
+  // Tilted: the four books are drawn over the air vent's slots.
   const projector = tilted
-    ? '<g fill="#8a94a6"><rect x="120" y="186" width="80" height="6"/><rect x="118" y="193" width="84" height="6"/><rect x="121" y="200" width="79" height="6"/><rect x="117" y="207" width="85" height="6"/></g><path d="M122 176 L198 158 L204 176 L128 194 Z" fill="#2f3a4d"/>'
-    : '<rect x="120" y="180" width="80" height="24" rx="3" fill="#2f3a4d"/>';
+    ? '<path d="M122 170 L198 152 L204 176 L128 194 Z" fill="#2f3a4d"/><path d="M132 176v16M140 174v16M148 172v16M156 170v16" stroke="#e2e8f0" stroke-width="3"/><g fill="#8a94a6"><rect x="120" y="184" width="80" height="6"/><rect x="118" y="191" width="84" height="6"/><rect x="121" y="198" width="79" height="6"/><rect x="117" y="205" width="85" height="7"/></g>'
+    : '<rect x="120" y="188" width="80" height="24" rx="3" fill="#2f3a4d"/>';
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 224"><rect width="320" height="224" fill="#e9edf3"/><rect x="70" y="30" width="180" height="120" fill="#ffffff" stroke="#1f2937" stroke-width="4"/><polygon points="${slide}" fill="#3b82f6" fill-opacity="0.55" stroke="#1d4ed8" stroke-width="2"/><rect y="212" width="320" height="12" fill="#b08968"/>${projector}</svg>`;
 }
 
