@@ -518,8 +518,10 @@
     'HD-2190': { articles: [], questions: [], comment: false, expectedStatus: 'Escalated',
       prompt: 'The student raised this incident from HD-2189 and wrote it: the short description should name the Guest Wi-Fi scope, 95% and the risk; Impact 2 × Urgency 2 is P3; it goes to Server & Identity; the note says nothing was changed.' },
     // Module 7 Lab 7.17 Parts B and C (from 2026-12-30).
-    'HD-2324': { articles: ['KB-0148'], questions: [],
-      prompt: 'Lab 7.17 Part B runs on NS-LT-0476. Look in the ticket history for: the laptop and the account checked by command; the local groups read; the fingerprint the user added; BitLocker read and the Key ID matched; BitLocker To Go on the USB drive; real-time protection turned on, definitions updated and a quick scan; the firewall read; the Read-only attribute cleared; File History run and a test restore to another folder; gpresult /r; a work note and a customer note.' },
+    // No step of Part B names a knowledge article, so none is asked for
+    // (2026-12-30). The history lists changes, not screens or commands read.
+    'HD-2324': { articles: [], questions: [],
+      prompt: 'Lab 7.17 Part B runs on NS-LT-0476. Look in the ticket history for: the fingerprint the user added; BitLocker To Go on the USB drive, with its recovery key saved; real-time protection turned on, definitions updated and a quick scan; the Read-only attribute cleared; File History run and a test restore to another folder. Screens and commands the student only read are not in the history: read the work note for the laptop and account check, the local groups, the Key ID match, the firewall and gpresult /r. Then read the customer note.' },
     // The request ends on its request's state, as SR-2207 does.
     'HD-2325': { articles: ['KB-0149'], questions: [], requestState: 'Closed Complete', changeRequest: true,
       prompt: 'Lab 7.17 Part C, the change request for NS-WH-LABEL03: look for a standard change with its purpose, scope, impact, window, risk, rollback plan and responsible staff, the peer review gap fixed, the result read on the DHCP and DNS screens, and the user’s test print recorded.' },

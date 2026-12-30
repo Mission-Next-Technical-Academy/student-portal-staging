@@ -1822,7 +1822,12 @@
     completionToken: 'hd-m05', home: '#/helpdesk/tickets',
     resetState: () => {
       if (typeof hdUseTicketSet === 'function') hdUseTicketSet(HD7_PARTS ? 'its-05-guided-abcd' : 'its-05-guided');
-      if (typeof hdState !== 'undefined' && hdState) hdState.selectedTicketId = null;
+      if (typeof hdState !== 'undefined' && hdState) {
+        // With parts=2 the tickets load in a random order, so open the one
+        // step 1 names. Saved here, as a reload reads the save.
+        hdState.selectedTicketId = HD7_PARTS ? HD5_ID : null;
+        if (HD7_PARTS && typeof hdSave === 'function') hdSave();
+      }
     },
     allow: ['#/helpdesk/dashboard', '#/helpdesk/tickets', '#/helpdesk/ticket', '#/helpdesk/windows', '#/helpdesk/powershell', '#/helpdesk/server-manager',
       '#/helpdesk/server-services', '#/helpdesk/server-events', '#/helpdesk/file-server', '#/helpdesk/change-log', '#/helpdesk/active-directory',
