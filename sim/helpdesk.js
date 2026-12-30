@@ -1455,7 +1455,10 @@ function hdM01InvestigationCard(scenario) {
  *                                  beforeText; bitlockerKey (a Key ID): taken
  *                                  from Read key on the computer's BitLocker
  *                                  Recovery tab in Active Directory, never
- *                                  shown on the actions card
+ *                                  shown on the actions card;
+ *                                  needsAll: [{ missing, rules }] (2026-12-29):
+ *                                  not done until every item's rules hold, the
+ *                                  reply adding the items still to do
  *   owner: { options:[{ id, text, status, group, code, right?, category?,
  *              subcategory?, caller?, feedback }] }
  *                                  who owns the ticket (resolve at Tier 1,
@@ -2022,6 +2025,18 @@ function hdConsoleCritical(ticket, id, text) {
   const state = hdConsoleState(ticket);
   if (!state.critical.some(entry => entry.id === id)) state.critical.push({ id, text, time:hdConsoleTime(ticket) });
 }
+// Why an action isn't done yet, or '' when nothing holds it back. needsAction:
+// an action id, or a list, taken first. needsRule: the same for a "Check my
+// work" rule. Both reply beforeText. needsAll (Module 9's Later Today) also
+// holds it, and adds the items still to do, by name.
+function hdActionHeld(ticket, action) {
+  const taken = hdConsoleState(ticket).actions;
+  const needed = [].concat(action.needsAction || []).filter(Boolean);
+  const left = (action.needsAll || []).filter(item => !item.rules.every(rule => hdConsoleRule(ticket, rule))).map(item => item.missing);
+  if (left.length) return `${action.beforeText} Still to do: ${hdJoinWords(left)}.`;
+  const early = !needed.every(need => taken.some(entry => entry.id === need)) || (action.needsRule && !hdConsoleRule(ticket, action.needsRule));
+  return early ? action.beforeText || 'Not yet.' : '';
+}
 function hdConsoleAction(id, actionId) {
   const ticket = hdTicketById(id); const actions = ticket && hdConsole(ticket).actions;
   const action = Array.isArray(actions) && actions.find(item => item.id === actionId);
@@ -2045,18 +2060,17 @@ function hdConsoleAction(id, actionId) {
     toast(action.earlyFeedback || 'Verify the caller first (KB-0024).');
     hdRerender(); return;
   }
-  // An action whose result depends on an earlier one (needsAction: an action
-  // id, or a list): taken before it, the action isn't done and the reply is
-  // beforeText. Not a critical error, and it can be taken again later.
-  const needed = action.needsAction ? [].concat(action.needsAction).filter(Boolean) : [];
-  // needsRule: the same, for a result that depends on a "Check my work" rule.
-  if ((needed.length && !needed.every(need => state.actions.some(entry => entry.id === need))) || (action.needsRule && !hdConsoleRule(ticket, action.needsRule))) {
+  // An action whose result depends on an earlier one (hdActionHeld): taken
+  // before it, the action isn't done and the reply says why. Not a critical
+  // error, and it can be taken again later.
+  const held = hdActionHeld(ticket, action);
+  if (held) {
     // earlyCritical (a line): trying it too early is also a critical error.
     if (action.earlyCritical) hdConsoleCritical(ticket, `early:${action.id}`, action.earlyCritical);
     state.lastAction = `before:${action.id}`;
-    hdHistory(ticket, `Action: ${action.text}. Result: ${action.beforeText || 'not yet'}`);
+    hdHistory(ticket, `Action: ${action.text}. Result: ${held}`);
     hdPracticeEvent('action_refused', { ticket:ticket.id, action:action.id, reason:'needs-action' });
-    toast(action.beforeText || 'Not yet.');
+    toast(held);
     hdRerender(); return;
   }
   // needsComment: { since }: refused, like needsAction, until a customer note
@@ -2177,7 +2191,8 @@ function hdConsoleRule(ticket, rule) {
   if (rule.verifyChoice) return state.verification.tries.includes(rule.verifyChoice);
   if (rule.confirmed) return state.chat.some(entry => entry.id === rule.confirmed && !entry.refused && entry.whileLocked === false);
   if (rule.note) return !!hdConsoleCompleteNote(ticket);
-  if (rule.notePattern) return notes.some(note => test(rule.notePattern, note.text));
+  // orDraft (Module 9's 9-F, 2026-12-29): a note typed but not yet added counts.
+  if (rule.notePattern) return notes.some(note => test(rule.notePattern, note.text)) || (rule.orDraft === true && test(rule.notePattern, hdDraft(ticket, 'note')));
   if (rule.comment) return comments.length > 0 && !hdJargonFound(comments[comments.length - 1].text, (config.notes || {}).jargon).length;
   if (rule.commentPattern) return comments.some(comment => test(rule.commentPattern, comment.text));
   // printerInstalled: { computer, printer }: that printer (by its \\server\name
@@ -2490,7 +2505,9 @@ function hdConsoleActionsCard(ticket) {
   const last = state.lastAction.startsWith('early:') ? actions.find(item => `early:${item.id}` === state.lastAction) : before ? actions.find(item => `before:${item.id}` === state.lastAction) : actions.find(item => item.id === state.lastAction);
   const early = state.lastAction.startsWith('early:');
   const earlyBad = early && last && last.earlyCritical !== false;
-  const feedback = !last ? '' : before ? `<div class="callout warn" role="status">${hdEsc(last.beforeText || 'Not yet.')}</div>` : `<div class="callout ${earlyBad || (!early && last.critical) ? 'bad' : early || last.wrong ? 'warn' : 'success'}" role="${earlyBad || (!early && last.critical) ? 'alert' : 'status'}">${hdEsc(early ? hdCoachedFeedback(last.earlyFeedback || (last.needsApproval ? 'Wait for the request to be approved first.' : 'Verify the caller first (KB-0024).'), earlyBad) : hdCoachedFeedback(last.feedback, last.critical))}</div>`;
+  // A needsAll refusal names what is left now, and goes once nothing is.
+  const held = before && last && last.needsAll ? hdActionHeld(ticket, last) : null;
+  const feedback = !last || held === '' ? '' : before ? `<div class="callout warn" role="status">${hdEsc(held || last.beforeText || 'Not yet.')}</div>` :`<div class="callout ${earlyBad || (!early && last.critical) ? 'bad' : early || last.wrong ? 'warn' : 'success'}" role="${earlyBad || (!early && last.critical) ? 'alert' : 'status'}">${hdEsc(early ? hdCoachedFeedback(last.earlyFeedback || (last.needsApproval ? 'Wait for the request to be approved first.' : 'Verify the caller first (KB-0024).'), earlyBad) : hdCoachedFeedback(last.feedback, last.critical))}</div>`;
   // A BitLocker key is read out from the computer's BitLocker Recovery tab in
   // Active Directory (bitlockerKey), never from this card.
   const shown = actions.filter(action => !(action && action.bitlockerKey));
