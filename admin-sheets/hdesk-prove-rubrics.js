@@ -133,7 +133,7 @@
     // the work note and the reply, then the questions asked, the searches,
     // actions, commands and the laptop's state at submit (simulatorWork).
     'lab-its-07-prove-it': {
-      version: 'hdesk-its-07-prove-v1',
+      version: 'hdesk-its-07-prove-v2',
       moduleKey: 'its-07',
       matrixFields: true,
       writing: { keyFinding: 600 },

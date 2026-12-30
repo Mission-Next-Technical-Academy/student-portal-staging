@@ -1753,6 +1753,12 @@ function itsProveWindowsLines(work) {
     if (typeof defender.lastScan === 'string' && defender.lastScan) lines.push(`Last quick scan: ${defender.lastScan}`);
   }
   if (running) lines.push(`Running processes: ${running.join(', ') || '(none)'}`);
+  // Module 6 A+ (2026-12-29): the browser settings at submit.
+  const sites = names(machine.notifySites);
+  if (sites) lines.push(`Sites allowed to send notifications: ${sites.join(', ') || '(none)'}`);
+  if (typeof machine.searchEngineNow === 'string') lines.push(`Search engine: ${machine.searchEngineNow}`);
+  const off = names(machine.extensionsOff);
+  if (off) lines.push(`Extensions turned off: ${off.join(', ') || '(none)'}`);
   return lines;
 }
 // The remote session's prompts and answers, and its start and end lines, as

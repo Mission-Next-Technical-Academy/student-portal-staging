@@ -20032,6 +20032,16 @@ function hdProveWindowsSummary(name) {
     summary.removedExtensions = removed.extensions.slice(0, 20).map(name => String(name).slice(0, 80));
     summary.running = hdWinList(machine, 'processes').slice(0, 20).map(item => String(item.name).slice(0, 80));
   }
+  // Module 6 A+ (2026-12-29): the browser settings at submit, only on a
+  // computer that has them: the sites allowed to notify, the search engine in
+  // use and the extensions switched off. Never a machine key, as above.
+  const browser = hdBrowserSettings(machine);
+  if (browser) {
+    summary.notifySites = hdBrowserNotifySites(browser).slice(0, 10).map(item => String(item.site).slice(0, 80));
+    summary.searchEngineNow = hdBrowserEngine(machine).current.slice(0, 80);
+    const off = hdWinList(machine, 'extensions').filter(item => item.enabled === false).slice(0, 20).map(item => String(item.name).slice(0, 80));
+    if (off.length) summary.extensionsOff = off;
+  }
   return summary;
 }
 // A returned attempt's Windows summary back onto the selected computer:
@@ -20046,6 +20056,7 @@ function hdProvePrefillWindows(summary, machine, fixture) {
   // Work from an earlier version of this ticket (no services in it) leaves the
   // laptop as the current ticket starts it (false): its app names may have changed.
   if (fixture.serviceControl === true && !summary.serviceState) return false;
+  if (hdBrowserSettings(fixture) && !Array.isArray(summary.notifySites)) return false;
   hdProvePrefillAdmin(summary, machine, fixture);
   const startup = summary.startup && typeof summary.startup === 'object' && !Array.isArray(summary.startup) ? summary.startup : null;
   if (startup) hdWinList(machine, 'startupApps').forEach(app => { if (['Enabled', 'Disabled'].includes(startup[app.name])) app.status = startup[app.name]; });
@@ -20127,6 +20138,21 @@ function hdProvePrefillProtection(summary, machine) {
     }
   }
   hdWinSweepGone(machine);
+  hdProvePrefillBrowser(summary, machine);
+}
+// Module 6 A+: a returned attempt's browser settings back, only for sites,
+// extensions and search engines this computer's browser offers.
+function hdProvePrefillBrowser(summary, machine) {
+  const browser = hdBrowserSettings(machine);
+  if (!browser) return;
+  if (Array.isArray(summary.extensionsOff)) hdWinList(machine, 'extensions').forEach(item => { if (summary.extensionsOff.includes(item.name)) item.enabled = false; });
+  if (Array.isArray(summary.notifySites)) browser.siteNotifications = hdBrowserNotifySites(browser).filter(item => summary.notifySites.includes(item.site));
+  // The engine is worked out from the extensions; it is set only where the
+  // saved one differs (after Reset settings, or a choice of their own).
+  const saved = summary.searchEngineNow;
+  const engine = browser.searchEngine;
+  const offered = engine ? [engine.normal, ...(Array.isArray(engine.engines) ? engine.engines : ['Google', 'Bing', 'DuckDuckGo'])] : [];
+  if (offered.includes(saved) && hdBrowserEngine(machine).current !== saved) browser.searchEngine = { ...engine, current:saved, setByExtension:'' };
 }
 function hdProveExtraPackage(prove) {
   if (!hdProveMatrix()) return {};

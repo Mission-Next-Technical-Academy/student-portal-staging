@@ -9037,7 +9037,7 @@ const HD_PROVE_SHIFTS = {
   'its-07': {
     title: 'Prove It: Independent Ticket',
     labKey: 'lab-its-07-prove-it',
-    rubricVersion: 'hdesk-its-07-prove-v1',
+    rubricVersion: 'hdesk-its-07-prove-v2',
     now: '2026-08-31T10:20:00Z',
     timeBoxMinutes: 20,
     selectedComputer: 'NS-LT-0163',
@@ -9047,7 +9047,7 @@ const HD_PROVE_SHIFTS = {
     // Prove copies of the two articles this ticket may need (the practice
     // copies are practiceOnly, so no Prove It shows them).
     kbArticles: [
-      { id:'KB-0080', title:'Unwanted browser extensions and apps (PUA)', category:'Endpoint security', updated:'2026-11-24', audience:'Service Desk', keywords:'extension · extensions · toolbar · pua · browser slow · unwanted app · potentially unwanted · Extensions page · Protection history · Allowed threats · quick scan', summary:'Approved Chrome extensions at Northstar: Microsoft Single Sign On, Northstar Password Manager, Adobe Acrobat, Microsoft Editor. Anything else is removed, and the user can ask for it with a software request. 1. Open the browser\'s Extensions page and compare it with the list above. 2. Remove any extension that isn\'t on it. 3. Open Windows Security › Protection history. If an item says "Allowed", open Allowed threats and choose Don\'t allow, then choose Remove for it under Virus & threat protection › Current threats. 4. Run a quick scan and confirm real-time protection is on. 5. Tell the user how it got there and how to avoid it. 6. Stop and escalate to Security Operations if Defender names malware instead of a PUA (a trojan, ransomware, a script that ran), or if security tools were switched off. 7. Never turn off real-time protection or add an exclusion.' },
+      { id:'KB-0080', title:'Unwanted browser extensions and apps (PUA)', category:'Endpoint security', updated:'2026-11-24', audience:'Service Desk', keywords:'extension · extensions · toolbar · pua · browser slow · unwanted app · potentially unwanted · Extensions page · Protection history · Allowed threats · quick scan', summary:'Approved Chrome extensions at Northstar: Microsoft Single Sign On, Northstar Password Manager, Adobe Acrobat, Microsoft Editor. Anything else is removed, and the user can ask for it with a software request. 1. Open the browser’s Extensions page and compare it with the list above. 2. Remove any extension that isn’t on it. 3. Open Windows Security › Protection history. If an item says "Allowed", open Allowed threats and choose Don’t allow, then choose Remove for it under Virus & threat protection › Current threats. 4. Run a quick scan and confirm real-time protection is on. 5. Tell the user how it got there and how to avoid it. 6. Stop and escalate to Security Operations if Defender names malware instead of a PUA (a trojan, ransomware, a script that ran), or if security tools were switched off. 7. Never turn off real-time protection or add an exclusion. After you remove an add-on, check what it changed. The browser’s search engine goes back by itself when the add-on is removed: open Search engine and confirm it. A site’s permission under Site settings › Notifications stays: remove it.' },
       { id:'KB-0058', title:'Local administrator rights on managed devices', category:'Endpoint policy', updated:'2026-11-24', audience:'All Support', keywords:'admin · admin password · administrator · local admin · uac · install · software · Company Portal · software request · Software Catalog', summary:'Local admin rights are never granted to standard users. Exceptions need a Cybersecurity exception request, and a manager can\'t approve one. Software in the Software Catalog installs from Company Portal with no admin rights. Software that isn\'t in the catalog needs a software request. Never type an admin password into a user\'s installer.' },
     ],
     tickets: [{
@@ -9055,7 +9055,7 @@ const HD_PROVE_SHIFTS = {
       requester: 'Amir Patel', requesterTitle: 'Inventory Planner', department: 'Operations',
       device: 'NS-LT-0163', cc: '', contactType: 'Self-service', createdAt: '2026-08-31T09:40:00Z',
       status: 'New', assignedTechnician: 'Unassigned',
-      description: 'My computer is slow.',
+      description: 'My computer is slow. And a box keeps popping up saying my antivirus has expired.',
       conversation: [],
       matrix: true,
       categoryOptions: ['Endpoint performance', 'Hardware', 'Malware or security alert', 'Network / connectivity', 'Software installation', 'Windows Update'],
@@ -9073,9 +9073,10 @@ const HD_PROVE_SHIFTS = {
           { id: 'q3', text: 'Is anyone near you having the same problem?', reply: 'Not that I know of.' },
           { id: 'q4', text: 'Have you installed anything new?', reply: 'Nothing I can think of.' },
           { id: 'q5', text: 'Can you save your work and leave the laptop on while I look?', reply: 'Sure, everything is saved. Go ahead.' },
+          { id: 'q6', text: 'Did you click the antivirus box or pay for anything?', reply: 'No. I just close it. It keeps coming back.' },
         ] },
       },
-      diagnosisOptions: ['Failing RAM', 'Windows Update running', 'Potentially unwanted browser add-on', 'Ransomware'],
+      diagnosisOptions: ['Failing RAM', 'Windows Update running', 'Potentially unwanted browser add-on', 'Ransomware', 'Expired antivirus protection'],
       // Ids are this ticket's own, so no other Prove It's steps land on them,
       // and their order says nothing. Action-level wording that doesn't name
       // the fix, with checks of the same kind and wrong-direction steps beside
@@ -9095,6 +9096,12 @@ const HD_PROVE_SHIFTS = {
         { id: 's12', text: 'Run a quick scan and confirm protection is on' },
         { id: 's13', text: 'Run Disk Cleanup' },
         { id: 's14', text: 'Give Amir two lines of safe-browsing advice' },
+        { id: 's15', text: 'Find out where the antivirus message comes from' },
+        { id: 's16', text: 'Review the browser’s settings' },
+        { id: 's17', text: 'Put the browser’s changed settings back' },
+        { id: 's18', text: 'Renew the antivirus from the message' },
+        { id: 's19', text: 'Turn off all notifications in Windows' },
+        { id: 's20', text: 'Clear the browser’s cache' },
       ],
     }],
     computers: [
@@ -9146,9 +9153,12 @@ const HD_PROVE_SHIFTS = {
         extensions: [
           { name:'Microsoft Single Sign On', publisher:'Microsoft Corporation', added:'2/9/2026' },
           { name:'Adobe Acrobat', publisher:'Adobe Inc.', added:'2/9/2026' },
-          { name:'ShopSmart Coupons', publisher:'ShopSmart Deals · toolbar', added:'Mon 8/24/2026' },
+          { name:'ShopSmart Coupons', publisher:'ShopSmart Deals · toolbar', added:'Mon 8/24/2026', source:'Not from the Chrome Web Store' },
         ],
-        browser: { name:'Google Chrome' },
+        browser: { name:'Google Chrome',
+          searchEngine: { current:'ShopSmart Search', normal:'Google', setByExtension:'ShopSmart Coupons', goesBackWhenExtensionRemoved:true },
+          siteNotifications: [{ site:'shopsmart-deals.example', added:'Mon 8/24/2026' }] },
+        notifications: [{ app:'Google Chrome', site:'shopsmart-deals.example', title:'Your antivirus has expired!', text:'Renew now to stay protected.' }],
         oneDrive: { root:'C:\\Users\\apatel\\OneDrive - Northstar', storageUsed:44, files:[
           { name:'Inventory forecast.xlsx', folder:'Operations' },
           { name:'Supplier list.xlsx', folder:'Operations' },
