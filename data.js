@@ -2512,22 +2512,22 @@ const LABS = [
     parentAllocations: [allocation('ITHD-101.7', 35)], objective: 'Independently work a new connectivity ticket: run the checklist, find the cause from the evidence, fix what is Tier 1’s, verify it, and write for both the next technician and the user.',
     description: 'An independent Prove It on a ticket you have not seen in practice, with no coach, hints or feedback before you submit. Your instructor reviews it.',
     skills: ['Networking Fundamentals', 'Evidence-Based Diagnosis', 'Documentation'], portalEntry: '#/program/it-support/module/9' }),
-  // Module 7's guided lab. Students see it as Lab 7.8; the key is older than
+  // Module 7's guided lab. Students see it as Lab 7.17; the key is older than
   // that numbering. Since 2026-11-25 Module 7's Prove It gates completion (the
-  // its05 Prove It migration) and Lab 7.8 is Practice It. Its 255 filed
+  // its05 Prove It migration) and Lab 7.17 is Practice It. Its 255 filed
   // minutes are split 120 / 90 / 45 across the three labs; the parents keep
   // ITHD-101.5 165 and ITHD-101.6 90 (90 + 50 + 25 and 30 + 40 + 20).
-  itsLab({ key: 'lab-its-05-server-ad', module: 'its-05', title: 'Lab 7.8 · Guided Lab: the morning server check', difficulty: 'Foundational', minutes: 120, phase: 'practice',
+  itsLab({ key: 'lab-its-05-server-ad', module: 'its-05', title: 'Lab 7.17 · Guided Lab: the morning server check', difficulty: 'Foundational', minutes: 120, phase: 'practice',
     parentAllocations: [allocation('ITHD-101.5', 90), allocation('ITHD-101.6', 30)], objective: 'Work a scheduled server check read-only: servers, services, logs, the change log, a share’s permissions, Active Directory, Group Policy, DNS and DHCP, and raise a ticket for what another team owns.',
     description: 'A coach-guided ticket in the IT Service Desk simulator, each step with a why and what success looks like, and a second ticket you raise yourself. Feedback only, no score.',
     skills: ['Server Manager', 'Active Directory', 'Group Policy', 'DNS and DHCP'], portalEntry: '#/program/it-support/module/7' }),
-  // Module 7's four unguided practice tickets: not graded, no score. The
-  // simulator reports when all four are done and the course page saves a
+  // Module 7's ten unguided practice tickets: not graded, no score. The
+  // simulator reports when all ten are done and the course page saves a
   // completion record (it-support-module-05.js). No course_module_labs row:
   // it never gates completion.
-  itsLab({ key: 'lab-its-05-practice-tickets', module: 'its-05', title: 'Lab 7.9 · Practice tickets (not graded)', difficulty: 'Foundational', minutes: 90, phase: 'practice',
-    parentAllocations: [allocation('ITHD-101.5', 50), allocation('ITHD-101.6', 40)], objective: 'Work four tickets on your own: a computer object in the wrong place, a stopped print service, a file server offline for a department and a device with no DHCP reservation.',
-    description: 'Four unguided tickets in the IT Service Desk simulator, with "Check my work" feedback and no score. Finish all four and a completion record is saved to your account.',
+  itsLab({ key: 'lab-its-05-practice-tickets', module: 'its-05', title: 'Lab 7.18 · Practice tickets (not graded)', difficulty: 'Foundational', minutes: 90, phase: 'practice',
+    parentAllocations: [allocation('ITHD-101.5', 50), allocation('ITHD-101.6', 40)], objective: 'Work ten tickets on your own: servers and shares, permissions, encryption, the firewall, restoring a file, a change asked for in a freeze and the account a person signed in with.',
+    description: 'Ten unguided tickets in the IT Service Desk simulator, with "Check my work" feedback and no score. Finish all ten and a completion record is saved to your account.',
     skills: ['Group Policy', 'Windows Services', 'Escalation Judgment', 'DHCP'], portalEntry: '#/program/it-support/module/7' }),
   // Module 7's Prove It: one ticket (?prove=its-05), scored on the server and
   // graded by the instructor. It gates Module 7's completion. Coaching time

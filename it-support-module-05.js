@@ -2,14 +2,14 @@
  * Fictional org, tickets, and policy text; no real systems are involved.
  *
  * This file holds the Learn It content and Module 7's labs:
- *   - Four filed lessons (7.1 to 7.4) shown as five lessons. Lesson 7.1 is
- *     Reading 1, the filed lesson its-05-lesson-02 holds Reading 2 (shown as
- *     Lesson 7.2) and Reading 3 (shown as Lesson 7.3), the filed lesson
- *     its-05-lesson-03 holds Reading 4 (Lesson 7.4) and its-05-lesson-04
- *     holds Reading 5 (Lesson 7.5). Each reading has its tables and a diagram.
- *   - Two Knowledge Checks, steps 7.6 and 7.7: the program check (six
- *     questions) and the A+ check (eight questions), each with a "why" line
- *     for a right answer and an "if wrong" line for each wrong one.
+ *   - Four filed lessons shown as twelve lessons (2026-12-30). Reading N is
+ *     Lesson 7.N. its-05-lesson-01 holds Reading 1, its-05-lesson-02 holds
+ *     Readings 2, 3, 6 and 8, its-05-lesson-03 holds Readings 4, 10, 11 and
+ *     12, and its-05-lesson-04 holds Readings 5, 7 and 9. New readings go
+ *     after the older ones, so the older readings' block positions never move.
+ *   - Four checks, steps 7.13 to 7.16: the program check (six questions) and
+ *     three A+ checks (twelve questions each), each with a "why" line for a
+ *     right answer and an "if wrong" line for each wrong one.
  *
  * The shared engine (it-support-learn-engine.js) draws Module Home, the
  * lessons one page at a time (pages: it-support-module-05-player.js), the
@@ -26,6 +26,9 @@
  * may put a minutes value right after a title.
  */
 
+// The "Coming up" line for Readings 6 to 12: it names the labs and nothing in them.
+const ITS05_NEXT_LABS = 'The guided lab (Lab 7.17) and the practice tickets (Lab 7.18).';
+
 const ITS05_LESSONS = [
   {
     id: 'its-05-lesson-01', number: '7.1', icon: 'ri-server-line',
@@ -36,7 +39,7 @@ const ITS05_LESSONS = [
       'Say what a Tier 1 technician may and may not do on a server',
     ],
     blocks: [
-      { h: 'Reading 1 · What Servers Do, and Where Your Job Stops' },
+      { h: 'Reading 1 · What Servers Do, and Where Your Job Stops', comingUp: 'Read the servers in Server Manager in the guided lab (Lab 7.17).' },
       { p: 'A server does jobs for everyone. Each job is called a **role**.' },
       { ul: [
         '**AD DS** (Active Directory Domain Services) stores every user, computer and group and checks sign-ins; a server running it is a **domain controller**.',
@@ -97,7 +100,6 @@ const ITS05_LESSONS = [
       { p: 'Restarting a service on a shared server affects everyone using it, so you start a stopped one only when a runbook (a KB article) allows it, after reading the logs, and with a note saying what you did. Otherwise you escalate, with evidence.' },
       { diagram: 'servers' },
     ],
-    comingUp: 'Read the servers in Server Manager in the guided lab (Lab 7.8).',
   },
   {
     id: 'its-05-lesson-02', number: '7.2', icon: 'ri-folder-shared-line',
@@ -141,7 +143,7 @@ const ITS05_LESSONS = [
         '**Everyone** has lost the share: that is the server, the service or the network, and it is an escalation.',
       ] },
       { p: 'The same question answers a missing drive, a name that won’t resolve, and a device with no address.' },
-      { h: 'Reading 3 · DNS and DHCP, as Roles' },
+      { h: 'Reading 3 · DNS and DHCP, as Roles', comingUp: 'Read a file share’s two permission layers in the guided lab (Lab 7.17), then work the Finance drive ticket in Lab 7.18. Read the DNS and DHCP screens in the guided lab (Lab 7.17), and work the time clock ticket in Lab 7.18.' },
       { p: '**DNS** turns names into addresses, and the zone is the list it reads from. You will read five record types.' },
       { ul: [
         'An **A** record maps a name to an IPv4 address (`files` → 10.20.0.30).',
@@ -189,8 +191,123 @@ const ITS05_LESSONS = [
       ] },
       { p: 'The first is a client problem, the second is an escalation, and the third is a request.' },
       { diagram: 'scope' },
+
+      { h: 'Reading 6 · Servers, DNS and DHCP in the Exam’s Words', comingUp: ITS05_NEXT_LABS, learn: [
+        'Put the four DHCP messages in order, and say what a lease carries',
+        'Say when a lease renews, and why a relay agent exists',
+        'Match each server role to the detail the exam asks about',
+        'Read a syslog severity number',
+      ] },
+      { p: 'Lesson 7.3 taught the DHCP screen: scope, lease, reservation, exclusion. This page is what happens on the wire. It explains two tickets you will meet: “the lobby runs out of addresses every afternoon” and “the new branch office gets no addresses at all.”' },
+      { table: {
+        caption: 'DHCP in the exam’s words: The Four Messages',
+        head: ['Term', 'What it means', 'Why it matters at the desk'],
+        rows: [
+          ['Discover', 'The device shouts to the whole network: “Is there a DHCP server?” It is a broadcast', 'A broadcast does not cross a router'],
+          ['Offer', 'A server answers with an address it can lend', 'Two servers can both answer'],
+          ['Request', 'The device asks for the address it was offered', 'This is also a broadcast, so every server hears which offer won'],
+          ['Acknowledge', 'The server confirms. The lease starts', 'No acknowledgment means no address'],
+        ],
+      } },
+      { table: {
+        caption: 'DHCP in the exam’s words: What the Server Is Set Up With',
+        head: ['Term', 'What it means', 'Why it matters at the desk'],
+        rows: [
+          ['Address pool', 'The range the server may lend from', 'An empty pool gives new devices nothing'],
+          ['Scope options', 'What comes with the address: subnet mask, default gateway and DNS server', 'A wrong option breaks every device on that network in the same way'],
+          ['Lease time', 'How long a device may keep the address', 'Many short visits need a short lease, or the pool runs dry'],
+          ['Renewal', 'Halfway through the lease, the device asks its server to extend it', 'A healthy device keeps its address for months'],
+          ['Relay agent', 'A helper on a network with no DHCP server. It passes requests to the server', 'Without it, a network behind a router gets no addresses'],
+        ],
+      } },
+      { p: 'The four messages are remembered by their first letters: **DORA**.' },
+      { p: 'Tier 1 reads all of this and changes none of it. The Guest Wi-Fi scope you found at 95% in the guided lab is a lease time question, and that is why HD-2190 went to Server & Identity.' },
+      { note: { title: 'On the Exam', text: 'CompTIA’s list says “Leases”, “Reservations”, “Scope” and “Exclusions”. Questions about how an address is handed out use the four message names.' } },
+      { p: 'Lesson 7.1 said what each server does. The exam also asks for one detail about each. Module 9 teaches the port numbers as a set. They are shown here once, so the name and the number meet.' },
+      { table: {
+        caption: 'Roles in the exam’s words: Servers You Use',
+        head: ['On the exam', 'The detail to know', 'At Northstar'],
+        rows: [
+          ['Fileshare', 'Shared folders, reached over SMB on port 445', 'NS-FILE01'],
+          ['Print servers', 'They hold the queue and the drivers for shared printers', 'NS-PRINT01'],
+          ['Mail servers', 'SMTP sends mail. IMAP and POP3 are how an app collects it', '`mail.northstar.example`'],
+          ['Web servers', 'They answer on HTTPS, port 443 (and HTTP, port 80)', 'The intranet on NS-APP01'],
+        ],
+      } },
+      { table: {
+        caption: 'Roles in the exam’s words: Servers Behind the Scenes',
+        head: ['On the exam', 'The detail to know', 'At Northstar'],
+        rows: [
+          ['DNS', 'A fully qualified domain name (FQDN) is the whole name, such as `files.northstar.example`. A lookup walks from the root, to the top-level domain, to the domain’s own server', 'NS-DC01 and NS-DC02'],
+          ['Syslog', 'Messages carry a severity from 0 to 7, and they are sent on UDP port 514', 'The network team’s log server'],
+          ['AAA', 'The protocols are RADIUS, TACACS+ and Kerberos. Active Directory uses Kerberos', 'Wi-Fi and VPN sign-ins'],
+          ['NTP', 'Time, on UDP port 123', 'The domain controllers'],
+        ],
+      } },
+      { table: {
+        caption: 'Roles in the exam’s words: At the Edge',
+        head: ['On the exam', 'The detail to know', 'At Northstar'],
+        rows: [
+          ['UTM', 'It can hold an IDS, which detects and alerts, and an IPS, which blocks', '`nsfw01`'],
+        ],
+      } },
+      { p: 'Syslog’s eight severities, most urgent first: 0 Emergency · 1 Alert · 2 Critical · 3 Error · 4 Warning · 5 Notice · 6 Informational · 7 Debug.' },
+      { h5: 'Why You Will See Two Names' },
+      { p: 'The exam sometimes uses a different name from the one on your screen. Windows calls its file role “File and Storage Services”, and CompTIA writes “Fileshare”. When the names differ, this course shows the name on your screen first, then the exam’s name in an **On the Exam** line. Learn both: one gets the job done, the other gets the question right.' },
+      { note: { title: 'On the Exam', text: 'CompTIA writes “Fileshare”, “Print servers” and “Authentication, authorization, and accounting (AAA)”. Server Manager shows “File and Storage Services” and “Print Services”.' } },
+
+      { h: 'Reading 8 · Defender, Firewall and Encryption', comingUp: ITS05_NEXT_LABS, learn: [
+        'Turn Defender’s protection back on and update its definitions',
+        'Name the three firewall profiles, and tell an app rule from a port rule',
+        'Choose among BitLocker, BitLocker To Go and EFS',
+        'Say what Tier 1 never switches off',
+      ] },
+      { p: 'Windows protects itself out of the box. Open Settings › Privacy & security › Windows Security › Virus & threat protection. Module 6 taught the scans and the malware. This page is the two settings behind the tickets “Windows Security shows a red X” and “it says my protection is out of date.”' },
+      { table: {
+        caption: 'Defender settings a Tier 1 technician meets',
+        head: ['Setting', 'What it does', 'Tier 1 move'],
+        rows: [
+          ['Real-time protection', 'Checks every file as it is opened or saved. It can be switched off, and Windows switches it back on after a while', 'Turn it on. Never turn it off, and never for an installer'],
+          ['Protection updates', 'Downloads the newest definitions: the list of what known malware looks like. Windows calls them security intelligence', 'Check for updates, then run a Quick scan'],
+          ['Tamper Protection', 'Stops other programs from changing Defender’s settings', 'Leave it on'],
+          ['Exclusions', 'Folders Defender is told to skip', 'Never add one. That is Security Operations’ call'],
+          ['“This setting is managed by your administrator”', 'A company policy holds the setting', 'Leave it. The policy is doing its job'],
+        ],
+      } },
+      { p: 'A scanner is only as good as its newest definitions. A laptop that sat in a drawer for two weeks is two weeks behind.' },
+      { p: 'An installer that says “turn off your antivirus first” is a warning sign. Approved software from the Software Catalog never needs it.' },
+      { note: { title: 'On the Exam', text: 'CompTIA says “Defender Antivirus: Activate/deactivate” and “Update definitions”. The screen says “Real-time protection” and “Protection updates”.' } },
+      { p: 'A firewall decides which network traffic may reach the PC. Windows Defender Firewall is on by default. It blocks connections coming in unless a rule allows them, and it lets connections going out through. Open Windows Security › Firewall & network protection.' },
+      { table: {
+        caption: 'Profiles and rules',
+        head: ['Term', 'What it means', 'At Northstar'],
+        rows: [
+          ['Domain profile', 'Used when the PC can reach the company’s domain', 'On, set by policy'],
+          ['Private profile', 'Used on a network the user marked as trusted, such as home', 'On'],
+          ['Public profile', 'Used everywhere else: hotels, airports, coffee shops. The strictest', 'On, always'],
+          ['App rule (“Allow an app through firewall”)', 'Lets one program receive connections. The opening exists only for that program', 'Tier 1 may allow an app that is in the Software Catalog, on Domain and Private, when KB-0150 says so'],
+          ['Port rule (an inbound rule for a TCP or UDP port)', 'Opens a numbered port for any program that listens on it', 'Network Operations only. Tier 1 reads port rules and never makes one'],
+        ],
+      } },
+      { p: 'Each profile has its own on and off switch. Switching one off “just to test” removes the protection for everything on the PC, so it is not a Tier 1 step. If you believe the firewall is blocking an approved app, look at its rules.' },
+      { note: { title: 'On the Exam', text: 'CompTIA says “Firewall: Activate/deactivate, Port security, Application security”. The screen says “Firewall & network protection”, “Allow an app through firewall” and, under Advanced settings, “Inbound Rules”.' } },
+      { p: 'Lesson 5.3 taught BitLocker recovery: the 48-digit key, the Key ID and the caller check. This page is the rest of the family. All three scramble data so that it is unreadable without the key. What differs is what they cover.' },
+      { table: {
+        caption: 'Three ways Windows encrypts',
+        head: ['Tool', 'What it encrypts', 'Unlocked by', 'Know this'],
+        rows: [
+          ['BitLocker', 'A whole drive inside the PC, Windows included', 'The TPM chip at start-up. The recovery key when something changed', 'Only an administrator turns it on. Northstar’s laptops have it on, with the key stored in Active Directory'],
+          ['BitLocker To Go', 'A whole removable drive: a USB stick or an external disk', 'A password the user types when it is plugged in', 'It has a recovery key of its own. Never save that key on the same drive'],
+          ['Encrypting File System (EFS)', 'One file or one folder', 'The certificate of the user who encrypted it, kept in that user’s profile', 'Any user can turn it on. Other people get “access denied”, even with full permissions'],
+        ],
+      } },
+      { ul: [
+        '**Suspending BitLocker** pauses protection for a firmware update, so the laptop does not ask for the recovery key at the next start. Desktop Support does it and resumes it afterward.',
+        '**EFS is set** in a file’s Properties › Advanced › “Encrypt contents to secure data”. If the user’s profile is lost and no recovery agent was set up, the file is lost with it. Northstar does not use EFS on shared folders.',
+        '**An encrypted USB drive** opens on another Windows PC with its password. A Mac cannot open it without extra software.',
+      ] },
+      { note: { title: 'On the Exam', text: 'CompTIA writes “BitLocker-To-Go”. Microsoft writes “BitLocker To Go”.' } },
     ],
-    comingUp: 'Read a file share’s two permission layers in the guided lab (Lab 7.8), then work the Finance drive ticket in Lab 7.9. Read the DNS and DHCP screens in the guided lab (Lab 7.8), and work the time clock ticket in Lab 7.9.',
   },
   {
     id: 'its-05-lesson-03', number: '7.3', icon: 'ri-file-list-3-line',
@@ -202,7 +319,7 @@ const ITS05_LESSONS = [
       'Say when to start a service once, and when to escalate',
     ],
     blocks: [
-      { h: 'Reading 4 · Logs, Services and Change Discipline' },
+      { h: 'Reading 4 · Logs, Services and Change Discipline', comingUp: 'Read a server’s services, its System log and the change log in the guided lab (Lab 7.17), and work the Print Spooler ticket in Lab 7.18.' },
       { p: 'Every role runs as one or more **services**: background programs that start with the server and keep running with nobody signed in.' },
       { p: 'On the Services screen you read a service’s name, whether it is Running, whether it starts automatically, and the column that matters most on a server — **Log On As**.' },
       { p: 'Most services sign in as the machine itself. Some sign in as a **service account**: an account created for a program rather than a person, with a password nobody types.' },
@@ -233,8 +350,186 @@ const ITS05_LESSONS = [
           ['Escalate to Server & Identity with evidence', 'Add a user to a group to “make it work”'],
         ],
       } },
+
+      { h: 'Reading 10 · Change Management', comingUp: ITS05_NEXT_LABS, learn: [
+        'Sort a change into standard, normal or emergency',
+        'Fill in a change request: purpose, scope, timing, risk and the way back',
+        'Say what a maintenance window and a change freeze are',
+        'Name the three checks around a change: peer review, approval and end-user acceptance',
+      ] },
+      { p: 'Lesson 7.4 taught you to read the change log before you build a theory. This lesson is how a change gets into that log. **Change management** is the set of steps a company uses so that a change to a shared system is planned, approved and recorded.' },
+      { table: {
+        caption: 'Change types',
+        head: ['Type', 'What it is', 'Approval', 'At Northstar'],
+        rows: [
+          ['Standard change', 'Low risk, done often, done the same way every time', 'Approved ahead of time. No meeting', 'A catalog item, such as “Network device reservation”'],
+          ['Normal change', 'Everything that is neither standard nor an emergency', 'Reviewed, risk-rated and approved by the change board before it is scheduled', 'A new share, a new printer on the print server, a policy change'],
+          ['Emergency change', 'It must happen now, to restore a service or close a serious hole', 'Approved fast, by fewer people. Still recorded, and reviewed afterward', 'Putting back what a failed change broke'],
+        ],
+      } },
+      { p: 'The type decides the timetable. A standard change can be booked today. A normal change waits for the board. An emergency change does not wait, and it is never a way around the wait: “the meeting is at three” makes a request urgent, not an emergency.' },
+      { p: 'Tier 1’s part: read changes, request standard ones, and hand everything else to the team that owns the system. Tier 1 never makes a change on a shared system because someone asked nicely or loudly.' },
+      { note: { title: 'On the Exam', text: 'CompTIA says “Change board approvals”. The board’s full name is the change advisory board (CAB).' } },
+      { p: 'Every change starts as a request form. Its fields are the exam’s list, and each one answers a question someone will ask if the change goes wrong.' },
+      { table: {
+        caption: 'The change request form: What and Why',
+        head: ['Field', 'The question it answers', 'Example: a reservation for a new printer'],
+        rows: [
+          ['Purpose of the change', 'Why are we doing this?', 'The shipping system prints to this printer by address'],
+          ['Scope of the change', 'How much is touched, and how many people?', 'One device, on the Warehouse network'],
+          ['Affected systems/impact', 'Which systems, and what will users notice?', 'NS-DHCP01 and the DNS zone. No outage'],
+        ],
+      } },
+      { table: {
+        caption: 'The change request form: When',
+        head: ['Field', 'The question it answers', 'Example: a reservation for a new printer'],
+        rows: [
+          ['Date and time of change', 'When, and for how long?', 'Thursday, 22:00, ten minutes'],
+          ['Maintenance window', 'A set time for changes, when few people are working', 'Tuesdays and Thursdays, 22:00 to 24:00'],
+          ['Change freeze', 'A period when no changes are allowed, except emergencies', 'The last three business days of each month'],
+        ],
+      } },
+      { table: {
+        caption: 'The change request form: If It Goes Wrong',
+        head: ['Field', 'The question it answers', 'Example: a reservation for a new printer'],
+        rows: [
+          ['Risk analysis and risk level', 'What could go wrong, and how bad would it be? Low, moderate or high', 'Low: easy to undo, not a critical service'],
+          ['Rollback plan', 'The steps that put things back if the change fails', 'Remove the reservation and the record'],
+          ['Backup plan', 'The copy made before the change, so there is something to go back to', 'The scope is exported first'],
+          ['Sandbox testing', 'Trying the change in a safe copy before the real system', 'The template was tested when it was approved'],
+        ],
+      } },
+      { table: {
+        caption: 'The change request form: Who',
+        head: ['Field', 'The question it answers', 'Example: a reservation for a new printer'],
+        rows: [
+          ['Responsible staff members', 'Who asked, who does it, who answers questions', 'Facilities, Server & Identity, the Service Desk'],
+          ['Documented business processes', 'The written description of how the work is done today, so everyone can see what the change touches', 'KB-0149, and the dock’s printing steps'],
+        ],
+      } },
+      { p: 'The rollback plan and the backup plan work as a pair: the plan says how to go back, and the backup is what you go back to. The rollback plan is also called the backout plan.' },
+      { p: 'A change asked for inside a freeze is moved to the next window. Only an emergency change goes ahead during a freeze.' },
+      { note: { title: 'On the Exam', text: 'CompTIA lists the rollback plan, backup plan, sandbox testing and responsible staff members under “Documented business processes”, and the rest under “Change management”.' } },
+      { p: 'Three checks surround a change. Skipping any one of them is how a “completed” change turns into nine phone calls the next morning.' },
+      { table: {
+        caption: 'The checks around a change',
+        head: ['Check', 'When', 'Who', 'What it catches'],
+        rows: [
+          ['Peer review', 'Before the form is submitted', 'Another technician, ideally from a team the change touches', 'What the author could not see from where they sit'],
+          ['Change board approvals', 'Before it is scheduled', 'The change board', 'Clashes with other changes, and risk to the business'],
+          ['Implementation', 'In the window', 'The implementer', 'It follows the approved steps, and what was done is written down'],
+          ['End-user acceptance', 'Right after', 'The people who use the system', 'Whether it works **for them**'],
+        ],
+      } },
+      { p: 'Only what was approved may be done. If the implementer finds something else that needs changing, that is a new request.' },
+      { p: 'End-user acceptance is the check most often skipped. An engineer signed in as an administrator can open almost anything, so “it works for me” proves little. The test that counts is a real user, with their own account, doing their own work.' },
+      { p: 'Tier 1’s part comes at both ends: you request standard changes, and you are often the one who asks the user, “Does it work for you now?” and records the answer.' },
+      { note: { title: 'On the Exam', text: 'CompTIA says “End-user acceptance”. You will also hear “user acceptance testing”.' } },
+
+      { h: 'Reading 11 · Backup and Recovery', comingUp: ITS05_NEXT_LABS, learn: [
+        'Say what each of the four backup types copies, and what a restore needs',
+        'Choose between restoring in place and restoring to another location',
+        'Say why a backup is not proved until a restore is tested',
+        'Explain GFS rotation and the 3-2-1 rule',
+      ] },
+      { p: '“Can you get my file back?” is one of the oldest tickets there is. The answer depends on which backups exist. Windows marks each file that has changed since its last backup with the **Archive** attribute, and backup tools use that mark.' },
+      { table: {
+        caption: 'Backup types',
+        head: ['Type', 'What it copies', 'Time and size', 'To restore, you need'],
+        rows: [
+          ['Full', 'Everything, every time', 'Slowest and largest', 'The full backup alone'],
+          ['Incremental', 'What changed since the **last backup of any kind**', 'Fastest and smallest', 'The last full, plus **every** incremental since, in order'],
+          ['Differential', 'What changed since the **last full**', 'Grows each day until the next full', 'The last full, plus the **latest** differential'],
+          ['Synthetic full', 'A full backup that the backup software builds from the last full and the changes since. The PC or server does no extra work', 'Fast to make', 'The synthetic full alone'],
+        ],
+      } },
+      { h5: 'A Week, Two Ways' },
+      { p: 'A full backup runs on Sunday night. A file is lost on Thursday morning.' },
+      { ul: [
+        'With incrementals on Monday, Tuesday and Wednesday: restore Sunday’s full, then Monday’s, Tuesday’s and Wednesday’s. Four sets. If Tuesday’s is damaged, Wednesday’s changes cannot be trusted.',
+        'With differentials: restore Sunday’s full, then Wednesday’s differential. Two sets.',
+      ] },
+      { p: 'That is the trade: incrementals are quick to make and slow to restore, and differentials are the other way around.' },
+      { p: 'Having a backup is half the job. The other half is deciding where the restored copy goes.' },
+      { table: {
+        caption: 'Two ways to restore',
+        head: ['Recovery', 'What happens', 'Use it when', 'The risk'],
+        rows: [
+          ['In-place/overwrite', 'The old copy goes back where it was and replaces what is there now', 'The current file is gone or ruined, and its owner agrees', 'Everything done since that backup is lost, for everyone who uses the file'],
+          ['Alternative location', 'The old copy is put somewhere else, such as a folder named `Restored-Tuesday`', 'The user wants to compare, or other people have worked on the file since', 'Two copies exist. Label the restored one, so nobody works in the wrong file'],
+        ],
+      } },
+      { h5: 'Where Tier 1 Restores From' },
+      { ul: [
+        '**File History** (Control Panel › File History) backs up a person’s own folders from a PC to another drive or a network location. “Restore personal files” shows each saved version by date. Restore puts it back in place. “Restore to” chooses another location.',
+        '**Previous Versions** (a file’s or folder’s Properties › Previous Versions tab) shows the snapshots a file server keeps of a shared folder. Open looks at one. Copy puts it somewhere else. Restore overwrites.',
+      ] },
+      { p: 'Northstar’s rule (KB-0151): restore to another location first, let the user compare, and let the user replace their own file. An in-place restore on a shared folder needs the folder owner’s yes. A restore from the server’s backup tapes or cloud copy is Server & Identity’s.' },
+      { note: { title: 'On the Exam', text: 'CompTIA says “In-place/overwrite” and “Alternative location”. Windows says “Restore” and “Restore to” (or “Copy”).' } },
+      { table: {
+        caption: 'Keeping backups you can trust',
+        head: ['Term', 'What it means', 'Why it matters'],
+        rows: [
+          ['Backup testing', 'Restoring from a backup on a schedule, to prove it works', 'A job can report “Completed” for months and still hold files that will not open'],
+          ['Frequency', 'How often a backup runs', 'It sets how much work can be lost: a nightly backup can lose a day'],
+          ['On-site vs. off-site', 'A copy in the same building is quick to restore. A copy somewhere else survives a fire, a flood or a theft', 'You want both'],
+          ['Grandfather-father-son (GFS)', 'A rotation: daily backups (sons), weekly ones (fathers) and monthly ones (grandfathers). The older the backup, the longer it is kept', 'You can go back a day, a week or a year without keeping every backup forever'],
+          ['3-2-1 backup rule', '**3** copies of the data, on **2** kinds of storage, with **1** copy off-site', 'No single failure takes every copy'],
+        ],
+      } },
+      { h5: 'Counting to 3-2-1' },
+      { p: 'A user’s report is on her laptop (copy 1). File History saves it to the file server every hour (copy 2, a second kind of storage, on-site). OneDrive keeps it in the cloud (copy 3, off-site). That is 3-2-1.' },
+      { p: 'A file that lives only on a laptop’s Desktop is a 1-1-0. Say so, kindly, before the laptop is lost.' },
+
+      { h: 'Reading 12 · Scripting Basics', comingUp: ITS05_NEXT_LABS, learn: [
+        'Name the six script file types and where each one runs',
+        'Give seven jobs that scripts are used for',
+        'Name three ways a script can do harm, and how each is avoided',
+        'Say what Tier 1 does before it runs a script',
+      ] },
+      { p: 'A **script** is a text file of commands that the computer runs from top to bottom. Every command you have typed in this course could be a line in one. Scripts are read and run as they are (interpreted); they are not built into a program first (compiled). You can open any script in Notepad and read what it will do.' },
+      { table: {
+        caption: 'Script file types',
+        head: ['Extension', 'Language', 'Runs in', 'You meet it as'],
+        rows: [
+          ['`.bat`', 'Windows batch file (`.cmd` works the same way)', 'Command Prompt', 'Logon scripts that map drives'],
+          ['`.ps1`', 'PowerShell', 'PowerShell. A setting called the execution policy decides whether scripts may run at all', 'Most Windows admin work today'],
+          ['`.vbs`', 'VBScript', 'Windows’ script host (`wscript` or `cscript`)', 'Older logon scripts. Microsoft is phasing it out'],
+          ['`.sh`', 'Shell script', 'A Linux or macOS shell. Its first line names the shell: `#!/bin/bash`', 'Jobs on Linux servers and Macs'],
+          ['`.js`', 'JavaScript', 'Web browsers, and on a PC or server with Node.js', 'The code behind web pages'],
+          ['`.py`', 'Python', 'The Python interpreter, which must be installed', 'Reports, data clean-up, automation on any system'],
+        ],
+      } },
+      { h5: 'A Logon Script You Can Already Read' },
+      { ul: [['`@echo off`', '`net use O: \\\\NS-FILE01\\Operations`', '`net use H: \\\\NS-FILE01\\Home\\%username%`']] },
+      { p: 'Three lines: do not show the commands as they run, map the Operations drive, map this person’s home folder. You typed `net use` in Module 5. A script only saves you from typing it for 400 people.' },
+      { p: '**Tier 1’s rule:** read it before you run it. Run a script only when it comes from a KB article or the company’s script share. Never run one from an email, a chat or a website.' },
+      { table: {
+        caption: 'Use cases for scripting',
+        head: ['Group', 'Use', 'Example'],
+        rows: [
+          ['Everyday Jobs', 'Basic automation', 'One file that does five steps you would otherwise type'],
+          ['Everyday Jobs', 'Remapping network drives', 'The logon script on page 1'],
+          ['Everyday Jobs', 'Gathering of information/data', 'List every PC’s free disk space into one file'],
+          ['Jobs Across Many PCs', 'Restarting machines', 'Restart thirty kiosk PCs after hours'],
+          ['Jobs Across Many PCs', 'Installation of applications', 'Install an approved app on a whole department'],
+          ['Jobs Across Many PCs', 'Automated backups', 'Copy a folder to the server every night'],
+          ['Jobs Across Many PCs', 'Initiating updates', 'Tell every PC to check for updates now'],
+        ],
+      } },
+      { p: 'A script does to 400 PCs exactly what it does to one. That is its value, and it is also why a mistake in a script is 400 mistakes.' },
+      { table: {
+        caption: 'Three ways a script can hurt',
+        head: ['Risk', 'How it happens', 'How it is avoided'],
+        rows: [
+          ['Unintentionally introducing malware', 'The script comes from an unknown source, or it downloads a tool or add-on nobody checked', 'Use only reviewed scripts from the company’s share. Never paste one from the web'],
+          ['Inadvertently changing system settings', 'One wrong line changes a setting on every PC it reaches', 'Test on one spare PC or a virtual machine first. Have a way back'],
+          ['Browser or system crashes due to mishandling of resources', 'A loop that never ends, or a script that opens program after program until memory runs out', 'Test it, and watch the first real run'],
+        ],
+      } },
+      { p: 'At Northstar, Tier 1 runs approved scripts and does not write or change them. A change to a script that runs on shared systems is a change, so it goes through Lesson 7.10’s steps.' },
+      { note: { title: 'On the Exam', text: 'CompTIA calls the risks “Other considerations when using scripts”.' } },
     ],
-    comingUp: 'Read a server’s services, its System log and the change log in the guided lab (Lab 7.8), and work the Print Spooler ticket in Lab 7.9.',
   },
   {
     id: 'its-05-lesson-04', number: '7.4', icon: 'ri-organization-chart',
@@ -245,7 +540,7 @@ const ITS05_LESSONS = [
       'Run gpresult /r and gpupdate /force, and say what they show',
     ],
     blocks: [
-      { h: 'Reading 5 · How Active Directory Is Organized' },
+      { h: 'Reading 5 · How Active Directory Is Organized', comingUp: 'Read Active Directory and Group Policy, and run gpresult /r and gpupdate /force, in the guided lab (Lab 7.17).' },
       { p: '`northstar.example` is the **domain**: the whole managed environment of users, computers and groups. Inside it, objects are organized into **organizational units** (OUs), which look like folders and do one job folders don’t: an OU is where **Group Policy Objects** are linked.' },
       { diagram: 'tree' },
       { p: 'A **Group Policy Object** (GPO) is a set of central settings — a drive mapping, a password rule, a security baseline — applied to everything in the OU it is linked to. Northstar has two you will meet:' },
@@ -264,8 +559,119 @@ const ITS05_LESSONS = [
         '`gpupdate /force` re-applies them and is how you check a fix worked.',
       ] },
       { p: 'Reading a `gpresult` result and saying “the drive-mapping policy never reached this machine, and here’s why” is, on its own, a good Tier 1 escalation.' },
+
+      { h: 'Reading 7 · Windows Accounts and Sign-In', comingUp: ITS05_NEXT_LABS, learn: [
+        'Tell a local account from a domain account, and say what each can open',
+        'Say what Administrator, standard, Guest and Power User accounts may do',
+        'Match each sign-in option to what it needs',
+        'Read a UAC prompt and decide whether to approve it',
+      ] },
+      { p: 'Every ticket about access starts with one question: which account is this person signed in with? The answer explains “every drive asks me for a password” in seconds.' },
+      { table: {
+        caption: 'Account types',
+        head: ['Account', 'What it is', 'At Northstar'],
+        rows: [
+          ['Local account', 'It exists on one PC only. `whoami` shows the PC’s name first: `NS-LT-0310\\temp`', 'Only the hidden support account. A user signed in with one gets no drives and no policies'],
+          ['Microsoft account', 'A personal account made with an email address. It syncs settings and signs you in to the Microsoft Store', 'Not used on company PCs'],
+          ['Domain account', 'It lives in Active Directory. `whoami` shows `northstar\\name`. One sign-in opens every share the user’s groups allow', 'Every employee'],
+          ['Administrator', 'A member of the Administrators group. The power comes from the group, not the name', 'Service Desk and Server & Identity accounts'],
+          ['Standard account', 'A member of Users. It can change its own profile, not Windows', 'Every employee, every day'],
+          ['Guest user', 'A built-in account for a visitor, with almost no rights', 'Disabled, and it stays disabled'],
+          ['Power user', 'A member of the Power Users group. Windows keeps the group so old programs still run. By default, on today’s Windows, it gives nothing a standard account lacks', 'Empty. Nobody is added to it'],
+        ],
+      } },
+      { p: '**Least privilege** means each person gets only the rights the work needs. That is why even administrators do daily work as standard users and step up only for the task.' },
+      { note: { title: 'On the Exam', text: 'CompTIA says “Local vs. Microsoft account”. At work you will also meet the third kind, the domain account.' } },
+      { p: 'Windows can sign a person in several ways. They are in Settings › Accounts › Sign-in options. The user sets up their own: you guide, and they type or touch.' },
+      { table: {
+        caption: 'Sign-in options',
+        head: ['Option', 'It is something you…', 'It needs', 'Know this'],
+        rows: [
+          ['User name and password', 'Know', 'Nothing extra', 'Works on any PC in the domain'],
+          ['PIN', 'Know', 'Nothing extra', 'It works **on that one device only**. A stolen PIN is useless without the laptop'],
+          ['Fingerprint', 'Are', 'A fingerprint reader', 'The user enrolls a finger. A PIN is set first as the fallback'],
+          ['Facial recognition', 'Are', 'A camera built for it', 'An ordinary webcam is not enough'],
+          ['Windows Hello', '(the feature that holds all three)', 'A PIN, a fingerprint or a face', 'It unlocks the saved sign-in with something quicker than a password'],
+          ['Single sign-on (SSO)', '(sign in once)', 'An account the other systems trust', 'After the Windows sign-in, shares, mail and apps open without asking again'],
+        ],
+      } },
+      { p: 'A PIN or a fingerprint together with the device itself counts as two factors: something you know or are, and something you have.' },
+      { p: 'When one app keeps asking for a password while everything else opens, think SSO: either the person is signed in with the wrong kind of account, or that app was never set up to trust the sign-in.' },
+      { note: { title: 'On the Exam', text: 'CompTIA says “Log-in OS options” and “Passwordless/Windows Hello”. The screen says “Sign-in options”, and each choice ends in “(Windows Hello)”.' } },
+      { p: '**User Account Control (UAC)** is the prompt that dims the screen when something wants to change Windows. It is why a signed-in administrator still works with standard rights until the moment they approve a change.' },
+      { table: {
+        caption: 'What the prompt means',
+        head: ['You see', 'It means', 'Your move'],
+        rows: [
+          ['A prompt asking Yes or No', 'You are an administrator. Windows wants your consent', 'Read the program’s name and publisher first'],
+          ['A prompt asking for a user name and password', 'The signed-in person is a standard user', 'The user cannot approve it. A technician signs in or connects'],
+          ['“Verified publisher: Microsoft Windows”', 'The program is signed, and Windows checked the signature', 'Approve it if you started it'],
+          ['“Publisher: Unknown”', 'Nobody vouches for the program', 'Stop. Find out what it is'],
+          ['A prompt you did not cause', 'Something else asked for the change', 'Choose No, and find out what asked'],
+        ],
+      } },
+      { p: '**Run as administrator** starts one program with full rights: right-click it and choose Run as administrator. Some repairs need it. `sfc /scannow` in an ordinary window answers that you must be an administrator running a console session (Lesson 5.2).' },
+      { p: 'UAC has a slider with four levels, from “Always notify” to “Never notify”. The default tells you when an app tries to change Windows. Tier 1 never lowers it, and never tells a user how to.' },
+      { note: { title: 'On the Exam', text: 'CompTIA lists “Run as administrator vs. standard user” and “User Account Control (UAC)” as two items. On the PC they meet in one prompt.' } },
+
+      { h: 'Reading 9 · Permissions and Active Directory Settings', comingUp: ITS05_NEXT_LABS, learn: [
+        'Tell an attribute from a permission, and an inherited permission from an explicit one',
+        'Read the Profile tab of a user’s account',
+        'Say what joining, moving and redirecting each change for a user',
+        'Say how long a policy or a group change takes to reach a PC',
+      ] },
+      { p: 'Lesson 7.2 gave you the two layers on a share. Two more things decide what a person can do with a file, and each has its own ticket.' },
+      { table: {
+        caption: 'What else decides access',
+        head: ['Term', 'What it is', 'The ticket it explains'],
+        rows: [
+          ['Read-only attribute', 'A tick box on the file’s Properties › General tab. It blocks changes whatever the permissions say', '“It will only let me Save As”'],
+          ['Hidden attribute', 'A tick box that keeps a file or folder out of the normal view', '“My folder vanished”'],
+          ['Inherited permission', 'A subfolder takes the permissions of the folder above it. The ticks show gray', '“Why can I open every folder in here?”'],
+          ['Explicit permission', 'An entry set on this folder itself. The ticks show black', '“Why is this one folder different?”'],
+          ['Inheritance disabled', 'The link to the folder above is cut. Only the entries listed here apply', '“My team can open the share but not this folder”'],
+          ['Deny', 'An entry that forbids. On the same folder, it beats an Allow', '“I am in the right group and still blocked”'],
+        ],
+      } },
+      { p: 'NTFS permissions come in levels: Full control, Modify, Read & execute, List folder contents, Read and Write. Share permissions have three: Full control, Change and Read. A person in several groups gets all their Allows added together, unless one group is denied.' },
+      { p: 'Two more attributes sit behind the Advanced button: **Compress**, and **Encrypt**, which is EFS from Lesson 7.8.' },
+      { p: 'Copying and moving differ. A **copy** takes the permissions of the folder it lands in. A file **moved** within the same drive keeps the ones it had.' },
+      { p: 'On a server, Tier 1 reads all of this on the folder’s Security tab and its Advanced button, and changes none of it. On a user’s own file, clearing the Read-only tick is yours to do.' },
+      { note: { title: 'On the Exam', text: 'CompTIA lists “File and folder attributes” and “Inheritance” under “NTFS vs. share permissions”.' } },
+      { p: 'Open any user in Active Directory and you will find tabs. Lesson 7.5 used Account and Member Of. The **Profile** tab holds two settings that decide what a person sees at sign-in.' },
+      { table: {
+        caption: 'Settings on a user’s account',
+        head: ['Setting', 'Tab', 'What it does', 'What the user notices when it is wrong'],
+        rows: [
+          ['Logon script', 'Profile', 'A script file that runs at every sign-in. It usually maps drives and printers', '“My drive letters are gone”, for a whole team at once'],
+          ['Home folder', 'Profile', 'A private folder on a file server, connected as a drive letter (H: at Northstar)', '“Everyone else has an H: drive”'],
+          ['Security groups', 'Member Of', 'What the person can open (Lesson 7.2)', '“Access denied” on one share'],
+          ['Logon hours, lockout and expiry', 'Account', 'When and whether the account may sign in (Module 6 named these; Module 8 acts on them)', '“It will not let me sign in”'],
+        ],
+      } },
+      { p: 'A home folder kept on a server is backed up with the server. Files kept only on a laptop are not.' },
+      { p: 'At Northstar, Tier 1 reads these tabs and reports what they say. Server & Identity sets them.' },
+      { note: { title: 'On the Exam', text: 'CompTIA says “Assigning log-in script” and “Assigning home folders”. The tab says “Logon script” and “Home folder”.' } },
+      { p: 'Five set-up jobs decide what a new starter’s first morning looks like. Server & Identity owns two of them. You check all five.' },
+      { table: {
+        caption: 'Active Directory jobs in the exam’s words',
+        head: ['On the exam', 'What it does', 'Who does it at Northstar', 'How you check it'],
+        rows: [
+          ['Joining domain', 'Makes the PC a member of the domain. A computer object is created', 'The Service Desk, with the provisioning account (Module 9)', 'Active Directory › Computers'],
+          ['Moving objects within organizational units', 'Puts a user or computer in the right OU, so that OU’s policies apply', 'Server & Identity', 'The object’s OU, then `gpresult /r`'],
+          ['Applying Group Policy', 'The PC collects its policies: at start-up, at sign-in, and in the background about every 90 minutes, give or take up to 30', 'Automatic. `gpupdate /force` asks now', '`gpresult /r`'],
+          ['Selecting security groups', 'Adds the person to the groups that grant access', 'Module 8, with approval', 'Member Of. A new group counts from the next sign-in'],
+          ['Configuring folder redirection', 'A policy that keeps Documents or Desktop on a file server instead of on the PC', 'Server & Identity', 'The folder’s Location shows a server path'],
+        ],
+      } },
+      { p: 'Two timing facts solve many tickets:' },
+      { ul: [
+        'A new group membership is read **at sign-in**. “I was added ten minutes ago and it still says no” is cured by signing out and back in.',
+        'Folder redirection and logon scripts apply **at sign-in** too. `gpupdate /force` fetches the policy, and the next sign-in puts it to work.',
+      ] },
+      { p: 'With folder redirection, a person’s Documents follow them to any PC and are backed up with the server. Without it, a replaced laptop takes the files with it.' },
+      { note: { title: 'On the Exam', text: 'CompTIA says “Configuring folder redirection”. The setting is named “Folder Redirection” inside a Group Policy Object.' } },
     ],
-    comingUp: 'Read Active Directory and Group Policy, and run gpresult /r and gpupdate /force, in the guided lab (Lab 7.8).',
   },
 ];
 
@@ -597,15 +1003,17 @@ const ITS05_DIAGRAM_DRAW = { servers: its05ServersSvg, permissions: its05Permiss
 
 /* ------------------------------------------------------- Knowledge checks */
 
-/* Steps 7.6 and 7.7, screens of their own (drawn by the engine). The student
+/* Steps 7.13 to 7.16, screens of their own (drawn by the engine). The student
  * answers every question with no right/wrong feedback, submits, then sees
  * every result at once: a right answer shows its why line, a wrong answer its
  * ifWrong line, which never names or hints at the right answer. ifWrong has
  * null on the right answer. Questions and choices are shown in a random order
- * on every attempt; saves keep these written numbers.
- *   - learn (7.6): six program questions. Complete at 5 of 6.
- *   - aplus (7.7): eight questions on A+ Core 1 objectives 2.3 and 2.4.
- *     Complete at 6 of 8. */
+ * on every attempt; saves keep these written numbers. (2026-12-30)
+ *   - learn (7.13): six program questions. Complete at 5 of 6.
+ *   - aplus (7.14): twelve questions on A+ Core 1 objectives 2.3 and 2.4.
+ *   - aplusSecurity (7.15): twelve on A+ Core 2 objective 2.2.
+ *   - aplusChange (7.16): twelve on A+ Core 2 objectives 4.2, 4.3 and 4.8.
+ *     Each A+ check is complete at 9 of 12. */
 const ITS05_CHECKS = {
   learn: {
     title: 'Knowledge Check',
@@ -637,7 +1045,7 @@ const ITS05_CHECKS = {
     ],
   },
   aplus: {
-    title: 'A+ Check (Core 1: 2.3, 2.4)',
+    title: 'A+ Check: Servers, DNS and DHCP',
     questions: [
       { q: 'Which server role automatically gives client computers IP addresses?',
         choices: ['DNS', 'DHCP', 'AD DS', 'Proxy'], answer: 1,
@@ -671,6 +1079,128 @@ const ITS05_CHECKS = {
         choices: ['A reservation', 'An exclusion', 'A shorter lease', 'A second VLAN'], answer: 1,
         why: 'An exclusion removes addresses from the pool entirely. Nothing gets them from DHCP.',
         ifWrong: ['A reservation keeps an address for a named device, which isn’t what a switch with a fixed address needs.', null, 'A shorter lease changes how long an address is held, not which addresses are handed out.', 'A VLAN is a separate network, and one scope serves one VLAN, so a second one doesn’t protect these addresses.'] },
+      { q: 'A laptop is switched on and has no address yet. Which DHCP message does it send first?',
+        choices: ['Offer', 'Acknowledge', 'Discover', 'Request'], answer: 2,
+        why: 'The laptop asks the whole network for a DHCP server.',
+        ifWrong: ['That one comes from a server.', 'That one ends the exchange.', null, 'That one asks for an address already offered.'] },
+      { q: 'A laptop with no reservation has kept the same leased address for three months. What explains it?',
+        choices: ['It renews its lease about halfway through, every time', 'An exclusion holds the address for it', 'The scope is full', 'DNS gives it the same address'], answer: 0,
+        why: 'A device that stays connected keeps extending the same lease.',
+        ifWrong: [null, 'An exclusion keeps addresses out of use.', 'A full scope stops new leases. It does not keep old ones.', 'DNS matches names to addresses. It hands none out.'] },
+      { q: 'Which authentication protocol does Active Directory use when a user signs in to the domain?',
+        choices: ['RADIUS', 'TACACS+', 'SMTP', 'Kerberos'], answer: 3,
+        why: 'Domain sign-ins use it.',
+        ifWrong: ['That one is common for Wi-Fi and VPN sign-ins.', 'That one is common for signing in to network equipment.', 'That one sends email.', null] },
+      { q: 'A UTM appliance spots an attack. One of its parts only raises an alert. Another part stops the traffic. Which part stops it?',
+        choices: ['The IDS', 'The IPS', 'The load balancer', 'The spam gateway'], answer: 1,
+        why: 'It blocks what it detects.',
+        ifWrong: ['It detects and alerts.', null, 'It spreads traffic across servers.', 'It filters email.'] },
+    ],
+  },
+  aplusSecurity: {
+    title: 'A+ Check: Windows Security',
+    questions: [
+      { q: 'Malware often tries to switch antivirus protection off. Which Defender setting stops other programs from changing Defender’s settings?',
+        choices: ['Exclusions', 'Tamper Protection', 'A Quick scan', 'Protection updates'], answer: 1,
+        why: 'It blocks changes to Defender’s own settings.',
+        ifWrong: ['Those tell Defender what to skip.', null, 'That looks for threats. It protects no settings.', 'Those bring new definitions.'] },
+      { q: 'A server team needs TCP port 8443 open on one PC for any program that listens there. Which kind of firewall rule does that?',
+        choices: ['An app rule', 'Turning the Domain profile off', 'An inbound port rule', 'An outbound rule'], answer: 2,
+        why: 'It opens a numbered port.',
+        ifWrong: ['That opens the way for one named program.', 'That removes the firewall instead of opening one port.', null, 'That is about traffic leaving the PC.'] },
+      { q: 'A company wants a lost laptop’s whole drive to be unreadable, with the key held by a chip on the motherboard. Which pair is that?',
+        choices: ['BitLocker and the TPM', 'EFS and a certificate', 'BitLocker To Go and a password', 'NTFS permissions and a security group'], answer: 0,
+        why: 'The whole drive is encrypted, and the chip holds the key.',
+        ifWrong: [null, 'That protects single files, not the drive.', 'That is for removable drives.', 'Permissions do not survive the drive being read in another PC.'] },
+      { q: 'Which built-in Windows account exists for a visitor, has almost no rights, and is disabled by default?',
+        choices: ['Administrator', 'Power user', 'Standard account', 'Guest'], answer: 3,
+        why: 'It is meant for a visitor and starts disabled.',
+        ifWrong: ['That one has every right.', 'That is a group kept for old programs.', 'That is what employees use every day.', null] },
+      { q: 'At home, a new Windows PC asks its owner to sign in with an email address, so that settings sync and the Store works. Which account type is that?',
+        choices: ['A local account', 'A Microsoft account', 'A domain account', 'The Guest account'], answer: 1,
+        why: 'It is tied to an email address.',
+        ifWrong: ['That exists on one PC and syncs nothing.', null, 'That comes from a company’s Active Directory.', 'That is a built-in account with almost no rights.'] },
+      { q: 'A user unlocks her laptop by looking at it. Which sign-in option is she using?',
+        choices: ['A PIN', 'Fingerprint', 'Facial recognition', 'Single sign-on'], answer: 2,
+        why: 'A camera built for it recognizes her face.',
+        ifWrong: ['That is typed.', 'That needs a touch on a reader.', null, 'That is about not signing in twice. It is not a way to unlock.'] },
+      { q: 'After signing in to Windows once, a user opens the HR portal, her mail and the file shares without typing a password again. What is that called?',
+        choices: ['Single sign-on', 'Passwordless sign-in', 'User Account Control', 'Folder redirection'], answer: 0,
+        why: 'One sign-in is trusted by the other systems.',
+        ifWrong: [null, 'That is about how she unlocked Windows.', 'That asks before Windows is changed.', 'That moves where folders are kept.'] },
+      { q: 'An administrator opens Registry Editor. The screen dims and a box asks, “Do you want to allow this app to make changes to your device?” Which feature is this?',
+        choices: ['Windows Defender Firewall', 'BitLocker', 'Tamper Protection', 'User Account Control'], answer: 3,
+        why: 'It asks for consent before a change to Windows.',
+        ifWrong: ['That filters network traffic.', 'That encrypts drives.', 'That guards Defender’s settings.', null] },
+      { q: 'A subfolder’s permissions all show gray ticks. A technician on the server team must remove one group from that subfolder only. What must she do first?',
+        choices: ['Add a Deny for Everyone', 'Disable inheritance on the subfolder', 'Compress the subfolder', 'Set the Hidden attribute'], answer: 1,
+        why: 'Inherited entries cannot be removed until the link is cut.',
+        ifWrong: ['That would lock out the people who should get in.', null, 'Compression changes size, not access.', 'That changes what is shown, not who is allowed.'] },
+      { q: 'A file is copied from a restricted folder into a public folder. Which permissions does the copy have?',
+        choices: ['The restricted folder’s', 'None at all', 'Both sets, added together', 'The public folder’s'], answer: 3,
+        why: 'A copy takes the permissions of where it lands.',
+        ifWrong: ['The copy is a new file in a new place.', 'A new file always gets permissions from somewhere.', 'Permissions are not merged on a copy.', null] },
+      { q: 'Two people share one PC. One wants a folder of notes that the other cannot read, and she is not an administrator. Which feature can she turn on herself?',
+        choices: ['EFS', 'BitLocker', 'The Read-only attribute', 'A firewall rule'], answer: 0,
+        why: 'Any user can encrypt their own files with it.',
+        ifWrong: [null, 'Only an administrator turns that on, and it covers the whole drive.', 'That stops changes. It does not stop reading.', 'That is about network traffic.'] },
+      { q: 'An administrator wants every user’s Documents folder kept on a file server, so it is backed up and follows the user to any PC. Which feature does that?',
+        choices: ['A logon script', 'A security group', 'Folder redirection', 'BitLocker To Go'], answer: 2,
+        why: 'A policy points the folder at a server path.',
+        ifWrong: ['That runs commands at sign-in.', 'That grants access to things.', null, 'That encrypts removable drives.'] },
+    ],
+  },
+  aplusChange: {
+    title: 'A+ Check: Change, Backup and Scripting',
+    questions: [
+      { q: 'Why are planned changes made inside a maintenance window?',
+        choices: ['Few people are using the system, so a problem affects fewer of them', 'Changes made at night need no approval', 'A window makes every change an emergency change', 'No rollback plan is needed inside a window'], answer: 0,
+        why: 'That is what the window is chosen for.',
+        ifWrong: [null, 'Approval does not depend on the hour.', 'The window is for planned work.', 'A way back is needed at any hour.'] },
+      { q: 'Which part of a change request explains why the change is needed?',
+        choices: ['The scope', 'The rollback plan', 'The purpose', 'The risk level'], answer: 2,
+        why: 'It gives the reason for the change.',
+        ifWrong: ['That says how much is touched.', 'That says how to go back.', null, 'That rates how bad a failure would be.'] },
+      { q: 'Before a database upgrade, the team makes a copy of the database so there is something to go back to if the upgrade ruins it. Which part of the plan is that copy?',
+        choices: ['The rollback plan', 'The backup plan', 'Sandbox testing', 'Peer review'], answer: 1,
+        why: 'It is the copy the rollback would use.',
+        ifWrong: ['That is the list of steps for going back.', null, 'That tries the change on a safe copy first.', 'That is another technician reading the plan.'] },
+      { q: 'A network engineer asks a colleague on the server team to read her change request before she submits it. What is that step?',
+        choices: ['Change board approval', 'End-user acceptance', 'Risk analysis', 'Peer review'], answer: 3,
+        why: 'A colleague checks the plan for what the author missed.',
+        ifWrong: ['That comes later, from the board.', 'That is users confirming it works afterward.', 'That rates what could go wrong.', null] },
+      { q: 'Which backup type copies only the files changed since the last backup of any type?',
+        choices: ['Full', 'Differential', 'Incremental', 'Synthetic full'], answer: 2,
+        why: 'Each one holds only what changed since the backup before it.',
+        ifWrong: ['That copies everything.', 'That copies everything changed since the last full.', null, 'That is built from backups already made.'] },
+      { q: 'A company can’t run a full backup every weeknight. It wants a restore that never needs more than two backup sets. Which type runs on weeknights, after Sunday’s full backup?',
+        choices: ['Differential', 'Incremental', 'Full', 'Archive attribute'], answer: 0,
+        why: 'A restore needs the full and the latest differential. That is two sets.',
+        ifWrong: [null, 'By Friday, a restore could need the full and four more sets.', 'That is the backup it can’t run every night.', 'That is a marker on a file. Backups read it.'] },
+      { q: 'A company keeps daily backups for a week, weekly backups for a month and monthly backups for a year. What is this rotation called?',
+        choices: ['The 3-2-1 rule', 'Synthetic full', 'In-place recovery', 'Grandfather-father-son'], answer: 3,
+        why: 'Monthly, weekly and daily backups, kept for different lengths of time.',
+        ifWrong: ['That counts copies and places.', 'That is a kind of backup.', 'That is a way to restore.', null] },
+      { q: 'A photographer keeps her photos on her PC, on an external drive beside it, and in a cloud service. Which rule does that follow?',
+        choices: ['Grandfather-father-son', 'The 3-2-1 backup rule', 'A change freeze', 'Alternative location recovery'], answer: 1,
+        why: 'Three copies, two kinds of storage, one off-site.',
+        ifWrong: ['That is about how long backups are kept.', null, 'That is about changes.', 'That is where a restore is put.'] },
+      { q: 'A data analyst sends you a script that ends in `.py`. It will not run until an interpreter is installed. Which language is it?',
+        choices: ['PowerShell', 'JavaScript', 'VBScript', 'Python'], answer: 3,
+        why: 'It needs the Python interpreter installed.',
+        ifWrong: ['Its scripts end in a different extension, and PowerShell is part of Windows.', 'Its files end in a different extension.', 'Its files end in a different extension, and Windows runs them itself.', null] },
+      { q: 'Which file is a Windows batch file that Command Prompt runs?',
+        choices: ['`cleanup.bat`', '`cleanup.ps1`', '`cleanup.sh`', '`cleanup.js`'], answer: 0,
+        why: 'Batch files end in .bat.',
+        ifWrong: [null, 'That one is for PowerShell.', 'That one is for a Linux or macOS shell.', 'That one is JavaScript.'] },
+      { q: 'An administrator wants every PC in one department to check for patches and install them tonight, without visiting each one. Which use of scripting is that?',
+        choices: ['Remapping network drives', 'Gathering of information', 'Initiating updates', 'Automated backups'], answer: 2,
+        why: 'The script tells each PC to update now.',
+        ifWrong: ['That connects drive letters.', 'That collects data. It installs nothing.', null, 'That copies data.'] },
+      { q: 'After a logon script was edited, every user’s default printer changed to one on the wrong floor. Which risk of scripting is that?',
+        choices: ['Unintentionally introducing malware', 'Inadvertently changing system settings', 'A crash from mishandling resources', 'A change freeze'], answer: 1,
+        why: 'One wrong line changed a setting everywhere.',
+        ifWrong: ['Nothing unknown was installed.', null, 'Nothing ran out of memory.', 'That is a period with no changes, not a risk of scripts.'] },
     ],
   },
 };
@@ -678,7 +1208,7 @@ const ITS05_CHECKS = {
 /* ------------------------------------------------------- Objective, sources */
 
 // The weekly objective, shown in the header card.
-const ITS05_OBJECTIVE = 'By the end of this module you can say what each server role in the northstar.example domain does and what breaks for users when it stops. You can read share permissions, gpresult /r, services, and logs to say what a person can do and which policies reached a machine. You can tell one person’s problem from everyone’s, and fix what the Service Desk may fix or escalate it with what you found. A+ Core 1: 2.3 services provided by networked hosts · 2.4 common network configuration concepts (DNS, DHCP, VLAN).';
+const ITS05_OBJECTIVE = 'By the end of this module you can say what each server role in the northstar.example domain does and what breaks for users when it stops. You can read share permissions, gpresult /r, services, and logs to say what a person can do and which policies reached a machine. You can tell one person’s problem from everyone’s, and fix what the Service Desk may fix or escalate it with what you found. A+ Core 1: 2.3 services provided by networked hosts · 2.4 common network configuration concepts (DNS, DHCP, VLAN). A+ Core 2 (220-1202): 2.2, 4.2, 4.3, 4.8.';
 
 const ITS05_SOURCES = [
   { title: 'Active Directory Domain Services overview', org: 'Microsoft Learn', url: 'https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/ad-ds-getting-started', note: 'Official reference for the directory structure this module introduces.' },
@@ -691,13 +1221,13 @@ const ITS05_SOURCES = [
 /* ----------------------------------------------------------- Page state */
 
 // Saved to the student's account (module_progress.case_state): each check's
-// "complete" and its time, and whether the walkthrough was started. Never
-// answers or a score.
+// "complete" and its time, and whether the walkthrough was started. The two
+// checks added on 2026-12-30 also keep the picks. Never a score.
 const ITS05_STATE_ID = 'its05-page-v1';
-// Students see the guided lab as Lab 7.8 and the practice tickets as Lab 7.9
+// Students see the guided lab as Lab 7.17 and the practice tickets as Lab 7.18
 // (their steps on Module Home); the keys are older than that numbering. Since
 // 2026-11-25 Module 7's Prove It gates completion (the its05 Prove It
-// migration) and Lab 7.8 is Practice It. It keeps its course_module_labs
+// migration) and Lab 7.17 is Practice It. It keeps its course_module_labs
 // row, so its walkthrough record still saves. The practice tickets lab has
 // its own lab key, and so has the Prove It.
 const ITS05_LAB1_KEY = 'lab-its-05-server-ad';
@@ -705,12 +1235,16 @@ const ITS05_PRACTICE_KEY = 'lab-its-05-practice-tickets';
 const ITS05_PROVE_KEY = 'lab-its-05-prove-it';
 const ITS05_LAB_KEYS = [ITS05_LAB1_KEY, ITS05_PRACTICE_KEY, ITS05_PROVE_KEY];
 const ITS05_COACH_ID = 'hd-m05';
-const ITS05_LAB1_START = 'Start Lab 7.8 walkthrough';
+const ITS05_LAB1_START = 'Start Lab 7.17 walkthrough';
+// parts=2 opens Parts B, C and D and the six newer tickets (ui/helpdesk.js HD_PARTS).
+const its05PartsHref = (href) => href.replace('#', '&parts=2#');
 
 const ITS05_DEFAULT_STATE = {
   consoleStarted: false, consoleCompleted: false,
   learnCheckCompleted: false, learnCheckCompletedAt: null,
   aplusCheckCompleted: false, aplusCheckCompletedAt: null,
+  aplusSecurityCheckCompleted: false, aplusSecurityCheckCompletedAt: null, aplusSecurityCheckPicks: null,
+  aplusChangeCheckCompleted: false, aplusChangeCheckCompletedAt: null, aplusChangeCheckPicks: null,
 };
 
 let its05State = null;
@@ -733,7 +1267,7 @@ function its05Save(onResult) {
   if (user && its05State) LabRuntime.saveCaseState(ITS05_STATE_ID, 'its-05', user, its05State, onResult ? { onResult } : {});
 }
 
-// A check is done when a submitted result is 70% or more (5 of 6, 6 of 8):
+// A check is done when a submitted result is 70% or more (5 of 6, 9 of 12):
 // only then is it saved to the account (complete and its time). Not graded: no
 // lab attempt, no score saved, gates nothing. A lower retake saves nothing, so
 // a saved pass stays.
@@ -741,42 +1275,52 @@ const ITS05_CHECK_PASS_TENTHS = 7;
 
 /* ------------------------------------------------------------- Sections */
 
-// Lab 7.8: the hd-m05 coach on the morning server check (HD-2189) in the IT
-// Service Desk simulator (ui/helpdesk-coaches.js). Feedback only: no score.
+// Lab 7.17: the hd-m05 coach in the IT Service Desk simulator
+// (ui/helpdesk-coaches.js): the morning server check (HD-2189), the travel
+// laptop (HD-2324), the change request (HD-2325) and the Training Domain, which
+// has no ticket. Feedback only: no score. parts=2 opens all four.
 function its05Lab1() {
   const user = its05Learn.user;
   const button = itsWalkthroughButton(user, [ITS05_LAB1_KEY]);
   return `<section class="its01-section its01-lab-section" id="its05-lab-7-8" aria-labelledby="its05-lab-7-8-title">
     <div class="its01-section-heading"><span>1</span><div><p class="its01-kicker">Practice It · coached</p><h2 id="its05-lab-7-8-title">${esc(itsLabTitle(ITS05_LAB1_KEY))}</h2></div></div>
-    <p class="its01-instruction">It is Wednesday, 08:00, and the morning server check (HD-2189) is yours. In the IT Service Desk simulator you triage the check, then read the servers in Server Manager, a server’s services and System log, the change log, a file share’s two permission layers, Active Directory, Group Policy, DNS, and DHCP, and run four typed checks. You change nothing on a server. When you find something another team owns, you raise a ticket for it yourself (HD-2190) and hand it on, then resolve the check with a note. A coach guides you through each step.</p>
-    <p class="its01-instruction">The coach names the goal of each typed step; open Show me the command if you need it. Practice: not graded. Feedback only, no score.</p>
-    <a class="itsw-evidence-button" data-its05-console-launch href="${esc(itsCoachLaunchHref(ITS05_COACH_ID, user))}" target="_blank" rel="opener">
+    <p class="its01-instruction"><strong>Part A.</strong> It is Wednesday, 08:00, and the morning server check (HD-2189) is yours. In the IT Service Desk simulator you triage the check, then read the servers in Server Manager, a server’s services and System log, the change log, a file share’s two permission layers, Active Directory, Group Policy, DNS, and DHCP, and run four typed checks. You change nothing on a server. When you find something another team owns, you raise a ticket for it yourself (HD-2190) and hand it on, then resolve the check with a note.</p>
+    <p class="its01-instruction"><strong>Part B.</strong> Marguerite Oyelaran, an internal auditor, leaves Monday for two weeks with sensitive files. You get her laptop ready for travel: her account and sign-in options, encryption, Windows Security and the firewall, and her files and their backups.</p>
+    <p class="its01-instruction"><strong>Part C.</strong> Ben Ortiz is adding a second label printer on the loading dock, and it needs a fixed address. You fill in the change request, send it for peer review, then check the result and confirm it with him.</p>
+    <p class="its01-instruction"><strong>Part D.</strong> In the Training Domain, a practice domain, you set up a practice PC and user: join the domain, move the computer, set a logon script, a home folder and folder redirection, and make local accounts and a port rule. On tickets, this work goes to Server &amp; Identity.</p>
+    <p class="its01-instruction">A coach guides each step of all four parts. It names the goal of each typed step; open Show me the command if you need it. The lab is complete when all four parts are done. Practice: not graded. Feedback only, no score.</p>
+    <a class="itsw-evidence-button" data-its05-console-launch href="${esc(its05PartsHref(itsCoachLaunchHref(ITS05_COACH_ID, user)))}" target="_blank" rel="opener">
       <i class="${button.icon}" aria-hidden="true"></i> ${{ redo: 'Redo the walkthrough', review: 'Review the walkthrough', start: ITS05_LAB1_START }[button.mode]}
     </a>
-    ${itsWalkthroughNoticeHtml(user, ITS05_COACH_ID, [ITS05_LAB1_KEY], ITS05_LAB1_START)}
-    ${itsLabStatusHtml(user, ITS05_LAB1_KEY, { label: 'Lab 7.8', prefix: 'its01', pendingText: 'Complete the guided walkthrough in the simulator to finish this lab.' })}
+    ${itsWalkthroughNoticeHtml(user, ITS05_COACH_ID, [ITS05_LAB1_KEY], ITS05_LAB1_START, ITS05_LAB1_INCOMPLETE)}
+    ${itsLabStatusHtml(user, ITS05_LAB1_KEY, { label: 'Lab 7.17', prefix: 'its01', pendingText: 'Complete all four parts of the guided walkthrough in the simulator to finish this lab.' })}
     ${itsRedoNoticeHtml(user, [{ key: ITS05_LAB1_KEY, action: 'Run the walkthrough again to resubmit this lab.' }])}
   </section>`;
 }
 
-// Lab 7.9, the module's four unguided tickets, not graded: the simulator opens
-// just these tickets in their own saved shift (?practice=its-05,
+// Lab 7.18, Module 7's ten unguided tickets, not graded: the simulator opens
+// just these tickets in their own saved shift (?practice=its-05&parts=2,
 // ui/helpdesk.js), with feedback but no score. Opened with an opener, so once
-// all five are done the simulator can report it (its05ReceivePracticeCompletion).
+// all ten are done the simulator can report it (its05ReceivePracticeCompletion).
 function its05PracticeTicketsHref(user) {
   const student = typeof LabRuntime !== 'undefined' ? LabRuntime.anonymousStudentId(user) : '';
-  return `${SIM_ORIGIN}?practice=its-05&student=${encodeURIComponent(student)}#/helpdesk/tickets`;
+  return its05PartsHref(`${SIM_ORIGIN}?practice=its-05&student=${encodeURIComponent(student)}#/helpdesk/tickets`);
 }
 function its05PracticeTickets() {
   const user = its05Learn.user;
   return `<section class="its01-section its01-lab-section" id="its05-lab-7-9" aria-labelledby="its05-lab-7-9-title">
     <div class="its01-section-heading"><span>2</span><div><p class="its01-kicker">Practice It · on your own</p><h2 id="its05-lab-7-9-title">${esc(itsLabTitle(ITS05_PRACTICE_KEY))}</h2></div></div>
-    <p class="its01-instruction">Four tickets to work on your own, each a different issue: a laptop missing its O: drive after a rebuild (7-A), the Print Spooler stopped on the print server (7-B), the Finance drive gone for a whole team (7-D), and a warehouse time clock that changed address (7-E). On each one, set the Category, CI, Impact, and Urgency yourself, use the tool screens and the knowledge base, and press Check my work for feedback.</p>
-    <p class="its01-instruction">Practice: not graded. Your answers aren’t sent. Finish all four tickets: each one ends resolved, assigned to the team that owns it, or converted to its request, and each one gets your work note. Check my work shows what is still missing. The simulator then tells this page, and your account records that you completed Lab 7.9.</p>
+    <p class="its01-instruction">Ten tickets to work on your own, each a different problem. On each one, set the Category, CI, Impact, and Urgency yourself, use the tool screens and the knowledge base, and press Check my work for feedback.</p>
+    <ul class="its01-instruction">
+      <li>7-A, 7-B, 7-D and 7-E: a laptop is missing its O: drive after a rebuild, the Print Spooler stopped on the print server, the Finance drive is gone for a whole team, and a warehouse time clock changed address.</li>
+      <li>7-F to 7-H: Anneliese Brandt can’t open the Compensation folder, Maya Chen gets access denied on a file a coworker can open, and Gabriel Moss’s softphone is silent at home.</li>
+      <li>7-I to 7-K: Victor Hale saved over the dock schedule, Naomi Fischer wants a printer added before a board meeting, and every drive asks Desmond Achterberg for a password.</li>
+    </ul>
+    <p class="its01-instruction">Practice: not graded. Your answers aren’t sent. Finish all ten tickets: each one ends resolved, assigned to the team that owns it, or converted to its request, and each one gets your work note. Check my work shows what is still missing. The simulator then tells this page, and your account records that you completed Lab 7.18.</p>
     <a class="itsw-evidence-button" data-its05-practice-launch href="${esc(its05PracticeTicketsHref(user))}" target="_blank" rel="opener">
       <i class="ri-play-list-line" aria-hidden="true"></i> Open the practice tickets
     </a>
-    ${itsLabStatusHtml(user, ITS05_PRACTICE_KEY, { label: 'Lab 7.9', prefix: 'its01', pendingText: 'Finish all four tickets: resolve each one, assign it to the team that owns it, or convert it to its request.' })}
+    ${itsLabStatusHtml(user, ITS05_PRACTICE_KEY, { label: 'Lab 7.18', prefix: 'its01', pendingText: 'Finish all ten tickets: resolve each one, assign it to the team that owns it, or convert it to its request.' })}
   </section>`;
 }
 
@@ -800,22 +1344,31 @@ function its05Sources() {
 /* ------------------------------------------------------ Module 7 home */
 
 /* Module Home's rows, in order (the engine draws the header card, path,
- * progress card and step groups; they replaced the left rail). Readings 2 and
- * 3 live in the filed lesson its-05-lesson-02, but students see five lessons.
- * No row shows minutes (no "about"): the filed minutes stay in the lessons and
- * portal/data.js. Lab numbers match their step: the guided lab is Lab 7.8 and
- * the practice tickets Lab 7.9 (their keys never change). */
+ * progress card and step groups; they replaced the left rail). Several readings
+ * share a filed lesson, but students see twelve lessons. No row shows minutes
+ * (no "about"): the filed minutes stay in the lessons and portal/data.js. Lab
+ * numbers match their step: the guided lab is Lab 7.17 and the practice tickets
+ * Lab 7.18 (their keys and element ids never change). (2026-12-30) */
 const ITS05_STEPS = [
   { num: '7.1', section: 'learn', icon: 'ri-server-line', reading: 1, target: 'its05-reading-1', short: 'Server Roles', title: 'What Servers Do, and Where Your Job Stops' },
   { num: '7.2', section: 'learn', icon: 'ri-folder-shared-line', reading: 2, target: 'its05-reading-2', short: 'File Shares', title: 'File Shares, and the Shape of an “access denied”' },
   { num: '7.3', section: 'learn', icon: 'ri-router-line', reading: 3, target: 'its05-reading-3', short: 'DNS and DHCP', title: 'DNS and DHCP, as Roles' },
   { num: '7.4', section: 'learn', icon: 'ri-file-list-3-line', reading: 4, target: 'its05-reading-4', short: 'Logs and Services', title: 'Logs, Services, and Change Discipline' },
   { num: '7.5', section: 'learn', icon: 'ri-organization-chart', reading: 5, target: 'its05-reading-5', short: 'Active Directory', title: 'How Active Directory Is Organized' },
-  { num: '7.6', section: 'learn', icon: 'ri-question-line', check: 'learn', target: 'its05-check-learn', short: 'Knowledge Check', title: 'Knowledge Check' },
-  { num: '7.7', section: 'learn', icon: 'ri-question-line', check: 'aplus', target: 'its05-check-aplus', short: 'A+ Check', title: 'A+ Check (Core 1: 2.3, 2.4)' },
-  { num: '7.8', section: 'practice', icon: 'ri-tools-line', labKey: ITS05_LAB1_KEY, target: 'its05-lab-7-8', short: 'Guided Lab', title: 'Guided Lab' },
-  { num: '7.9', section: 'practice', icon: 'ri-tools-line', labKey: ITS05_PRACTICE_KEY, target: 'its05-lab-7-9', short: 'Practice Tickets', title: 'Practice Tickets' },
-  { num: '7.10', section: 'prove', icon: 'ri-award-line', labKey: ITS05_PROVE_KEY, target: 'its05-prove-it', short: 'Assessment Lab', title: 'Assessment Lab' },
+  { num: '7.6', section: 'learn', icon: 'ri-server-line', reading: 6, target: 'its05-reading-6', short: 'Exam Words', title: 'Servers, DNS and DHCP in the Exam’s Words' },
+  { num: '7.7', section: 'learn', icon: 'ri-user-line', reading: 7, target: 'its05-reading-7', short: 'Accounts', title: 'Windows Accounts and Sign-In' },
+  { num: '7.8', section: 'learn', icon: 'ri-shield-check-line', reading: 8, target: 'its05-reading-8', short: 'Windows Security', title: 'Defender, Firewall and Encryption' },
+  { num: '7.9', section: 'learn', icon: 'ri-folder-settings-line', reading: 9, target: 'its05-reading-9', short: 'Permissions', title: 'Permissions and Active Directory Settings' },
+  { num: '7.10', section: 'learn', icon: 'ri-git-pull-request-line', reading: 10, target: 'its05-reading-10', short: 'Change', title: 'Change Management' },
+  { num: '7.11', section: 'learn', icon: 'ri-hard-drive-2-line', reading: 11, target: 'its05-reading-11', short: 'Backup', title: 'Backup and Recovery' },
+  { num: '7.12', section: 'learn', icon: 'ri-code-s-slash-line', reading: 12, target: 'its05-reading-12', short: 'Scripting', title: 'Scripting Basics' },
+  { num: '7.13', section: 'learn', icon: 'ri-question-line', check: 'learn', target: 'its05-check-learn', short: 'Knowledge Check', title: 'Knowledge Check' },
+  { num: '7.14', section: 'learn', icon: 'ri-question-line', check: 'aplus', target: 'its05-check-aplus', short: 'A+ Servers', title: 'A+ Check: Servers, DNS and DHCP' },
+  { num: '7.15', section: 'learn', icon: 'ri-question-line', check: 'aplusSecurity', target: 'its05-check-aplusSecurity', short: 'A+ Security', title: 'A+ Check: Windows Security' },
+  { num: '7.16', section: 'learn', icon: 'ri-question-line', check: 'aplusChange', target: 'its05-check-aplusChange', short: 'A+ Change', title: 'A+ Check: Change, Backup and Scripting' },
+  { num: '7.17', section: 'practice', icon: 'ri-tools-line', labKey: ITS05_LAB1_KEY, target: 'its05-lab-7-8', short: 'Guided Lab', title: 'Guided Lab' },
+  { num: '7.18', section: 'practice', icon: 'ri-tools-line', labKey: ITS05_PRACTICE_KEY, target: 'its05-lab-7-9', short: 'Practice Tickets', title: 'Practice Tickets' },
+  { num: '7.19', section: 'prove', icon: 'ri-award-line', labKey: ITS05_PROVE_KEY, target: 'its05-prove-it', short: 'Assessment Lab', title: 'Assessment Lab' },
 ];
 // The Prove It card's sentences before this page moved to the engine, word for word.
 const ITS05_PROVE_SUMMARY = 'Work a new ticket on your own in the IT Service Desk simulator: no coach, no hints, and no feedback before you submit. Set the ticket fields, ask the caller the one question you need most, check the evidence you need on the tool screens, decide what happens next, and write a key finding, a work note, and a reply to the user. You don’t need to type any command. Plan on about 45 minutes. Your instructor reviews your work.';
@@ -826,12 +1379,12 @@ function viewItsModuleSevenPage(user, program) {
   return its05Learn.view(user, program, {
     after: () => `${its05Lab1()}
       ${its05PracticeTickets()}
-
+      ${its05Learn.flashcards()}
       <section class="its01-section" id="its05-sources" aria-labelledby="its05-sources-title"><div class="its01-section-heading"><span><i class="ri-book-open-line" aria-hidden="true"></i></span><div><p class="its01-kicker">Reference — not a graded step</p><h2 id="its05-sources-title">Sources &amp; Further Reading</h2></div></div>${its05Sources()}</section>`,
   });
 }
 
-// The engine wires the page; Module 7 adds its Lab 7.8 launch.
+// The engine wires the page; Module 7 adds its Lab 7.17 launch.
 function wireItsModuleSevenPage() {
   its05Learn.wire((event) => {
     const launch = event.target.closest('[data-its05-console-launch]');
@@ -840,25 +1393,33 @@ function wireItsModuleSevenPage() {
         its05State.consoleStarted = true;
         its05Save();
       }
-      itsRefreshWalkthroughNotice(its05Learn.user, ITS05_COACH_ID, [ITS05_LAB1_KEY], ITS05_LAB1_START);
+      itsRefreshWalkthroughNotice(its05Learn.user, ITS05_COACH_ID, [ITS05_LAB1_KEY], ITS05_LAB1_START, ITS05_LAB1_INCOMPLETE);
     }
   });
 }
 
-/* ------------------------------------------- Lab 7.8 and Lab 7.9 saves */
+/* ----------------------------------------- Lab 7.17 and Lab 7.18 saves */
 
-// Lab 7.8's finished work, read from the cleaned snapshot (itsCleanCoachWork):
-// the morning server check HD-2189 resolved, and the ticket the student raised
-// for the finding, HD-2190, raised from HD-2189. The coach checks every step in
-// order before it shows Finish; the saved work keeps no step list, so the page
-// checks the end. An old tab could still send an early message.
+// Lab 7.17's finished work, read from the cleaned snapshot (itsCleanCoachWork):
+// the morning server check HD-2189 resolved, the ticket the student raised for
+// the finding, HD-2190, raised from HD-2189, the tickets of Parts B and C, and
+// the letters of the parts the coach saw finished (hdFinishPart). Part C's
+// ticket ends converted and closed, so the letter is the check, not a status.
+// The saved work keeps no step list, so the page checks the end. An old tab
+// could still send an early message, or a walkthrough without Parts B to D.
 const ITS05_LAB1_TICKET = 'HD-2189';
 const ITS05_LAB1_RAISED = 'HD-2190';
+const ITS05_LAB1_TICKETS = [ITS05_LAB1_TICKET, ITS05_LAB1_RAISED, 'HD-2324', 'HD-2325'];
+const ITS05_LAB1_LETTERS = ['B', 'C', 'D'];
+const ITS05_LAB1_INCOMPLETE = 'Your walkthrough wasn’t saved: all four parts have to be finished. Close the simulator tab, open the walkthrough again from this page, and finish the parts that are left. Your work is still there.';
 function its05Lab1Complete(work) {
   const tickets = work && Array.isArray(work.tickets) ? work.tickets : [];
+  const parts = work && Array.isArray(work.parts) ? work.parts : [];
   const check = tickets.find((entry) => entry.id === ITS05_LAB1_TICKET);
   const raised = tickets.find((entry) => entry.id === ITS05_LAB1_RAISED);
-  return Boolean(check) && check.status === 'Resolved' && Boolean(raised) && raised.raisedFrom === ITS05_LAB1_TICKET;
+  return Boolean(check) && check.status === 'Resolved' && Boolean(raised) && raised.raisedFrom === ITS05_LAB1_TICKET
+    && ITS05_LAB1_TICKETS.every((id) => tickets.some((entry) => entry.id === id))
+    && ITS05_LAB1_LETTERS.every((letter) => parts.includes(letter));
 }
 
 async function its05ReceiveCoachCompletion(event) {
@@ -873,15 +1434,16 @@ async function its05ReceiveCoachCompletion(event) {
   const coachKey = `${user.userId}|${ITS05_COACH_ID}`;
   if (!its05Lab1Complete(work)) {
     itsIncompleteWalkthroughs.add(coachKey);
-    itsRefreshWalkthroughNotice(user, ITS05_COACH_ID, [ITS05_LAB1_KEY], ITS05_LAB1_START);
+    itsRefreshWalkthroughNotice(user, ITS05_COACH_ID, [ITS05_LAB1_KEY], ITS05_LAB1_START, ITS05_LAB1_INCOMPLETE);
     itsConfirmCoachReceipt(event, false, 'incomplete');
     return;
   }
   itsIncompleteWalkthroughs.delete(coachKey);
 
-  // Submit first: Lab 7.8 counts as complete only once the portal has its
-  // attempt (saved now, or already waiting or approved).
-  const received = await itsSubmitWalkthroughLabs(user, 'its-05', [ITS05_LAB1_KEY], work);
+  // Submit first: Lab 7.17 counts as complete only once the portal has its
+  // attempt (saved now, or already waiting or approved). Part D has no ticket,
+  // so it is saved as part-D beside the ticket ids.
+  const received = await itsSubmitWalkthroughLabs(user, 'its-05', [ITS05_LAB1_KEY], work, itsPartIds(ITS05_LAB1_TICKETS, work.parts, ['D']));
   its05Learn.user = user;
   if (received) {
     const saved = LabRuntime.load(ITS05_STATE_ID, user, ITS05_DEFAULT_STATE);
@@ -899,12 +1461,12 @@ async function its05ReceiveCoachCompletion(event) {
   if (section) section.scrollIntoView({ block: 'start' });
 }
 
-// Lab 7.9's completion: the simulator's practice set says its four tickets
+// Lab 7.18's completion: the simulator's practice set says its ten tickets
 // are done (ui/helpdesk.js hdPracticeReport; the set's `complete` and `done`
 // rules in ui/helpdesk-data.js). Saved once, as a lab attempt with no score
 // and no answers: completion, its time and the ticket ids. Every message gets
 // an answer, so the simulator can say whether it was saved.
-const ITS05_PRACTICE_TICKETS = ['HD-2191', 'HD-2192', 'HD-2194', 'HD-2195'];
+const ITS05_PRACTICE_TICKETS = ['HD-2191', 'HD-2192', 'HD-2194', 'HD-2195', 'HD-2326', 'HD-2327', 'HD-2328', 'HD-2329', 'HD-2330', 'HD-2331'];
 const ITS05_PRACTICE_LOCK_MS = 15000;
 function its05StorageGet(key) { try { return localStorage.getItem(key); } catch (_) { return null; } }
 function its05StorageSet(key, value) { try { localStorage.setItem(key, value); } catch (_) { /* storage blocked: no lock */ } }
@@ -945,7 +1507,7 @@ async function its05ReceivePracticeCompletion(event) {
       saved = true;
     } else {
       saved = await itsSubmitLabAttempt(user, 'its-05', ITS05_PRACTICE_KEY, {
-        state: 'complete', result: { source: 'mnt-practice-complete', practiceSet: 'its-05', tickets: ITS05_PRACTICE_TICKETS.slice() },
+        state: 'complete', result: { source: 'mnt-practice-complete', practiceSet: 'its-05', tickets: ITS05_PRACTICE_TICKETS.slice(), parts: ITS05_PRACTICE_TICKETS.slice() },
       });
     }
   } finally {
@@ -957,7 +1519,7 @@ async function its05ReceivePracticeCompletion(event) {
   if (document.querySelector('.its05-shell')) its05Learn.rerender();
 }
 
-// The student's saved Lab 7.9 record, read from the database: the attempt
+// The student's saved Lab 7.18 record, read from the database: the attempt
 // (in the shape latestLabAttemptByKey holds), false when there is none, or
 // null when the read failed. A superseded or returned record doesn't count.
 async function its05SavedPracticeAttempt(user) {
@@ -968,11 +1530,11 @@ async function its05SavedPracticeAttempt(user) {
       .eq('user_id', user.userId).eq('lab_key', ITS05_PRACTICE_KEY)
       .not('completed_at', 'is', null)
       .order('completed_at', { ascending: false });
-    if (error) { console.error('Lab 7.9 completion read failed', error); return null; }
+    if (error) { console.error('Lab 7.18 completion read failed', error); return null; }
     const row = Array.isArray(data) ? data.find((entry) => entry && !entry.superseded_at && entry.redo_requested !== true) : null;
     return row ? { completedAt: row.completed_at, reviewedAt: row.reviewed_at || null, redoRequested: row.redo_requested === true, supersededAt: row.superseded_at || null } : false;
   } catch (error) {
-    console.error('Lab 7.9 completion read threw', error);
+    console.error('Lab 7.18 completion read threw', error);
     return null;
   }
 }
@@ -989,16 +1551,17 @@ const its05Learn = HdeskLearn.register({
   player: ITS05_PLAYER,
   parts: ITS05_PARTS,
   diagrams: { data: ITS05_DIAGRAMS, draw: ITS05_DIAGRAM_DRAW, words: its05DiagramWords },
+  flashcards: ITS05_CARDS,
   steps: ITS05_STEPS,
   objective: ITS05_OBJECTIVE,
-  // Reading 3 ends the filed lesson its-05-lesson-02: its "Coming up" shows on 7.3's Done card only.
-  comingUpOnLast: true,
   checks: {
     learn: { data: ITS05_CHECKS.learn, saved: ['learnCheckCompleted', 'learnCheckCompletedAt'], passTenths: ITS05_CHECK_PASS_TENTHS },
     aplus: { data: ITS05_CHECKS.aplus, saved: ['aplusCheckCompleted', 'aplusCheckCompletedAt'], passTenths: ITS05_CHECK_PASS_TENTHS },
+    aplusSecurity: { data: ITS05_CHECKS.aplusSecurity, saved: ['aplusSecurityCheckCompleted', 'aplusSecurityCheckCompletedAt', 'aplusSecurityCheckPicks'], passTenths: ITS05_CHECK_PASS_TENTHS },
+    aplusChange: { data: ITS05_CHECKS.aplusChange, saved: ['aplusChangeCheckCompleted', 'aplusChangeCheckCompletedAt', 'aplusChangeCheckPicks'], passTenths: ITS05_CHECK_PASS_TENTHS },
   },
   // The engine locks the Prove It until every Practice It lab is done or submitted (2026-12-26).
-  prove: { labKey: ITS05_PROVE_KEY, prepLabKey: ITS05_LAB1_KEY, prepLabName: 'Lab 7.8', summary: ITS05_PROVE_SUMMARY, nextModule: 8, pendingText: 'Press Submit in the simulator when you finish the ticket.' },
+  prove: { labKey: ITS05_PROVE_KEY, prepLabKey: ITS05_LAB1_KEY, prepLabName: 'Lab 7.17', summary: ITS05_PROVE_SUMMARY, nextModule: 8, pendingText: 'Press Submit in the simulator when you finish the ticket.' },
   state: { id: ITS05_STATE_ID, load: its05Load, save: its05Save, get: () => its05State },
 });
 // A saved "done" from elsewhere (itsReadingSet) redraws Module Home.

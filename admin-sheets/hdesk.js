@@ -25,10 +25,11 @@
     // Module 9 (key its-04), from 2026-11-26: Lab 9.8 is HD-2212 (Part A),
     // HD-2213 (Part B) and SR-2222, the request RITM0010164 (Part C).
     'lab-its-04-connectivity': ['HD-2212', 'HD-2213', 'SR-2222'],
-    // Module 7 (key its-05), from 2026-11-25: Lab 7.8 is HD-2189 and the
+    // Module 7 (key its-05), from 2026-11-25: Lab 7.17 is HD-2189 and the
     // incident the student raises from it, HD-2190 (the student writes its
-    // short description, triage and note, so the instructor sees them).
-    'lab-its-05-server-ad': ['HD-2189', 'HD-2190'],
+    // short description, triage and note, so the instructor sees them), and,
+    // since 2026-12-30, HD-2324 (Part B) and HD-2325 (Part C).
+    'lab-its-05-server-ad': ['HD-2189', 'HD-2190', 'HD-2324', 'HD-2325'],
     // Module 8 (key its-06), from 2026-11-26: Lab 8.7 is HD-2196 (Part A),
     // HD-2197 (Part B) and SR-2207, the linked request RITM0010162 the student
     // closes in Part B. The optional HD-2101 extension sends nothing.
@@ -69,8 +70,8 @@
     'lab-its-04-connectivity': 'Module 9 · Lab 9.8 · Guided Lab: the connectivity checklist',
     'lab-its-04-practice-tickets': 'Module 9 · Lab 9.9 · Practice tickets (not graded)',
     'lab-its-04-prove-it': 'Module 9 · Prove It: Independent Ticket',
-    'lab-its-05-server-ad': 'Module 7 · Lab 7.8 · Guided Lab: the morning server check',
-    'lab-its-05-practice-tickets': 'Module 7 · Lab 7.9 · Practice tickets (not graded)',
+    'lab-its-05-server-ad': 'Module 7 · Lab 7.17 · Guided Lab: the morning server check',
+    'lab-its-05-practice-tickets': 'Module 7 · Lab 7.18 · Practice tickets (not graded)',
     'lab-its-05-prove-it': 'Module 7 · Prove It: Independent Ticket',
     'lab-its-06-identity-access': 'Module 8 · Lab 8.7 · Guided Lab: an identity morning',
     'lab-its-06-practice-tickets': 'Module 8 · Lab 8.8 · Practice tickets (not graded)',
@@ -508,14 +509,20 @@
       prompt: 'Lab 6.13 Part B runs on NS-LT-0474. Look in the ticket history for: the symptoms read with nothing changed; restore points removed; protection updated; a full scan, then an offline scan and a quick scan; the proxy off; Security Operations asked to release the laptop; Windows Update and Chrome updated; a clean restore point; and a customer note.' },
     'HD-2313': { articles: ['KB-0143', 'KB-0144'], questions: [],
       prompt: 'Lab 6.13 Part C runs on NS-LT-0475. Look in the ticket history for: encryption read; Guest disabled; the screen lock set; AutoPlay off; the allowed item removed and a quick scan; the personal browser account signed out, data cleared and settings put back; the browser relaunched; RouteBoard checked and installed; the sticky note shredded; and the asset record updated.' },
-    // Module 7 Lab 7.8 (from 2026-11-25): a read-only morning server check on
+    // Module 7 Lab 7.17 (from 2026-11-25): a read-only morning server check on
     // HD-2189, and HD-2190, the incident the student raises and writes. Both
     // end with a note, no customer comment.
     'HD-2189': { articles: [], questions: [], comment: false,
-      prompt: 'Lab 7.8 is read-only on every server. Look in the note for: the servers, NS-DC01’s roles, Purchasing Service and its service account, the NS-FILE01 System log, CHG-7801, the HR share’s two layers and Priya Shah’s effective access, GG-HR-Contributors, Jordan Bell’s account, NS-LT-0215’s OU, gpresult /r and gpupdate /force, the DNS records, both DHCP scopes, the Spooler and port 445 checks, and a pointer to HD-2190.' },
+      prompt: 'Lab 7.17 Part A is read-only on every server. Look in the note for: the servers, NS-DC01’s roles, Purchasing Service and its service account, the NS-FILE01 System log, CHG-7801, the HR share’s two layers and Priya Shah’s effective access, GG-HR-Contributors, Jordan Bell’s account, NS-LT-0215’s OU, gpresult /r and gpupdate /force, the DNS records, both DHCP scopes, the Spooler and port 445 checks, and a pointer to HD-2190.' },
     // expectedStatus: it ends with Server & Identity, not Resolved.
     'HD-2190': { articles: [], questions: [], comment: false, expectedStatus: 'Escalated',
       prompt: 'The student raised this incident from HD-2189 and wrote it: the short description should name the Guest Wi-Fi scope, 95% and the risk; Impact 2 × Urgency 2 is P3; it goes to Server & Identity; the note says nothing was changed.' },
+    // Module 7 Lab 7.17 Parts B and C (from 2026-12-30).
+    'HD-2324': { articles: ['KB-0148'], questions: [],
+      prompt: 'Lab 7.17 Part B runs on NS-LT-0476. Look in the ticket history for: the laptop and the account checked by command; the local groups read; the fingerprint the user added; BitLocker read and the Key ID matched; BitLocker To Go on the USB drive; real-time protection turned on, definitions updated and a quick scan; the firewall read; the Read-only attribute cleared; File History run and a test restore to another folder; gpresult /r; a work note and a customer note.' },
+    // The request ends on its request's state, as SR-2207 does.
+    'HD-2325': { articles: ['KB-0149'], questions: [], requestState: 'Closed Complete', changeRequest: true,
+      prompt: 'Lab 7.17 Part C, the change request for NS-WH-LABEL03: look for a standard change with its purpose, scope, impact, window, risk, rollback plan and responsible staff, the peer review gap fixed, the result read on the DHCP and DNS screens, and the user’s test print recorded.' },
     // Module 8 Lab 8.7 (from 2026-11-26). Part A: Noah's repeat lockout on
     // HD-2196. Part B: Sam's replacement phone on HD-2197, and the approved
     // request SR-2207 (RITM0010162), which ends Closed Complete on its request.
@@ -656,9 +663,10 @@
     // newer Lab 4.21 practice record holds none.
     const savedAny = (list) => list.some((id) => tickets.some((ticket) => ticket.id === id));
     const ids = Array.from(new Set(Object.keys(TICKETS_BY_LAB).filter((labKey) => cardKeys.has(labKey) && (labKey === key || savedAny(ticketsFor(labKey)))).flatMap(ticketsFor)))
-      // Module 5 Part B, Module 4 Part B and Module 6 Parts B and C: an attempt
-      // saved before them has no HD-2256, HD-2300, HD-2312 or HD-2313 to show.
-      .filter((id) => !['HD-2256', 'HD-2300', 'HD-2312', 'HD-2313'].includes(id) || savedAny([id]));
+      // Module 5 Part B, Module 4 Part B, Module 6 Parts B and C and Module 7
+      // Parts B and C: an attempt saved before them has no HD-2256, HD-2300,
+      // HD-2312, HD-2313, HD-2324 or HD-2325 to show.
+      .filter((id) => !['HD-2256', 'HD-2300', 'HD-2312', 'HD-2313', 'HD-2324', 'HD-2325'].includes(id) || savedAny([id]));
     return ids.flatMap((id) => {
       const ticket = tickets.find((entry) => entry.id === id) || null;
       const saved = Boolean(ticket);
@@ -707,6 +715,13 @@
           answer: [['Priority', saved ? text(ticket.priority) : null], ['Assigned technician', saved ? text(ticket.assignedTechnician) : null], ['Current state', saved ? text(ticket.status) : null], ['Linked problem', saved ? text(ticket.linkedProblem) : null]],
           checks: [{ label: 'Ticket details were recorded', test: () => saved ? Boolean(ticket.status) : null, given: () => saved ? `${ticket.priority || 'Priority not changed'} · ${ticket.status || 'No state recorded'}` : null, fix: help.status }],
         },
+        // The change request as the student filled it in (Lab 7.17 Part C).
+        ...(labSpec && labSpec.changeRequest ? [{
+          id: `change-request-${id.toLowerCase()}`, title: `Change request · ${id}`, recordedSince: '2026-12-29',
+          instructorPrompt: 'Read the purpose, scope and rollback plan the student typed, and the choices for the other fields.',
+          answer: saved ? (((ticket.console || {}).request || {}).fields || []).map((field) => [field.label, text(field.value)]) : [['Change request', null]],
+          checks: [],
+        }] : []),
         ...(worked || [{
           id: `troubleshooting-${id.toLowerCase()}`, title: `Troubleshooting path · ${id}`, recordedSince: '2026-10-17',
           instructorPrompt: 'Ask which step produced the most useful evidence and whether any safety or approval check was needed.',
@@ -739,12 +754,17 @@
   }
 
   // Module 4's Guided Lab (from 2026-12-28): Parts C and D run on the Training
-  // Bench and have no ticket, so result.parts is their record.
+  // Bench and have no ticket, so result.parts is their record. Module 7's
+  // Part D (from 2026-12-30) is the same, in the Training Domain.
+  const NO_TICKET_PARTS = {
+    'lab-its-02-device-manager': 'Parts C and D are hands-on work on the Training Bench. They have no ticket.',
+    'lab-its-05-server-ad': 'Part D is hands-on work in the Training Domain. It has no ticket.',
+  };
   function partsSections(key, result) {
-    if (key !== 'lab-its-02-device-manager' || !Array.isArray(result.parts)) return [];
+    if (!NO_TICKET_PARTS[key] || !Array.isArray(result.parts)) return [];
     return [{
       id: 'bench-parts', title: 'Parts finished', required: false,
-      instructorPrompt: 'Parts C and D are hands-on work on the Training Bench. They have no ticket.',
+      instructorPrompt: NO_TICKET_PARTS[key],
       answer: [['Parts', result.parts.filter((part) => typeof part === 'string').join(', ')]],
       checks: [],
     }];

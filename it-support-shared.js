@@ -709,8 +709,9 @@ function itsCleanMatrixWork(input) {
   if ('request' in input) {
     const request = object(input.request);
     out.request = request ? {
-      item: text(request.item, 80), requestedFor: text(request.requestedFor, 80), approval: text(request.approval, 20), state: text(request.state, 30),
-      fields: Array.isArray(request.fields) ? request.fields.slice(0, 6).map((field) => ({ id: text(field && field.id, 30), label: text(field && field.label, 60), value: text(field && field.value, 80) })) : [],
+      item: text(request.item, 80), requestedFor: text(request.requestedFor, 80), approval: text(request.approval, 60), state: text(request.state, 30),
+      // 24 fields of 300 characters: the change request form (Module 7) has 18, typed up to 300.
+      fields: Array.isArray(request.fields) ? request.fields.slice(0, 24).map((field) => ({ id: text(field && field.id, 30), label: text(field && field.label, 60), value: text(field && field.value, 300) })) : [],
     } : null;
   }
   if ('parent' in input) out.parent = text(input.parent, 16);

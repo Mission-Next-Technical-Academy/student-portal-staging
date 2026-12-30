@@ -202,11 +202,11 @@ const HD_ITS05_KB_ARTICLES = [
   { id:'KB-0102', title:'When a device needs the same address every time (DHCP reservations)', category:'Networking', updated:'2026-11-25', audience:'Service Desk', practiceOnly:true, keywords:'reservation · DHCP reservation · printer changed address · device changed IP · time clock · scanner · fixed address · lease · exclusion', summary:'Most devices get a different address now and then, and that is fine. Printers, scanners, time clocks and anything another system connects to by address need the same one every time. 1. Confirm the address changed: open the scope on the DHCP screen and read the device\'s current lease, and compare it with the address the other system is configured with. 2. A reservation keeps one address for one device, by its hardware address. An exclusion is different: it stops addresses being handed out to anyone. 3. The Service Desk does not create reservations. Raise the catalog item Network device reservation with the device name, its hardware address, the address to reserve and the scope, and link it to the incident. 4. Give the user or the system owner the current address so they can keep working until the reservation is in place. 5. Verify after Server & Identity confirms: the device\'s lease shows the reserved address and the other system connects. 6. If a whole area has no addresses, this is not a reservation problem: read the scope\'s free count and escalate.' },
 ];
 
-// Module 7 (key its-05): the servers, directory and change log of Lab 7.8 and
-// Lab 7.9. Every server that older shifts show as faulty (NS-PRINT01, NS-APP01,
+// Module 7 (key its-05): the servers, directory and change log of Lab 7.17 and
+// Lab 7.18. Every server that older shifts show as faulty (NS-PRINT01, NS-APP01,
 // NS-FILE01) is healthy here, and the Practice tickets that need a fault set it
-// in their own console.servers. Lab 7.8 has one warning tile (the Guest Wi-Fi
-// scope on NS-DHCP01); Lab 7.9 has none. NS-DC02 has no state. HD_SERVERS,
+// in their own console.servers. Lab 7.17 has one warning tile (the Guest Wi-Fi
+// scope on NS-DHCP01); Lab 7.18 has none. NS-DC02 has no state. HD_SERVERS,
 // HD_DNS_RECORDS, HD_DHCP_SCOPES and HD_GROUPS are not changed: every older
 // shift's screens stay as they were. Times are shift-clock times.
 function hdIts05BaselineServers(dhcpWarnings) {
@@ -296,7 +296,7 @@ const HD_ITS05_LAB_CHANGES = [
   { number:'CHG-7794', when:'3 days ago 21:15', what:'Install monthly Windows updates on NS-APP01', who:'J. Keller', state:'Completed', ci:'NS-APP01', details:'Monthly updates installed and the server restarted out of hours. Purchasing Service checked after the restart.' },
   { number:'CHG-7788', when:'5 days ago 20:30', what:'Refresh the NS-DHCP01 scope backup job', who:'M. Osei', state:'Completed', ci:'NS-DHCP01', details:'The nightly scope backup now runs at 02:00. A test restore worked.' },
 ];
-// Lab 7.9: the same healthy servers with no warning tile, the same directory
+// Lab 7.18: the same healthy servers with no warning tile, the same directory
 // plus the time clock's lease, and older completed changes only (none on a
 // ticket's server in the last 24 hours).
 const HD_ITS05_PRACTICE_SERVERS = hdIts05BaselineServers();
@@ -1270,7 +1270,7 @@ const HD_PRACTICE_SETS = {
     // the SOC after a warm handoff with a note; the other four when Resolved.
     parts2:{ ...HD_ITS07_PRACTICE_EXTRA, tickets:['HD-2314', 'HD-2315', 'HD-2316', 'HD-2317', 'HD-2318', 'HD-2319'], complete:['HD-2314', 'HD-2315', 'HD-2316', 'HD-2317', 'HD-2318', 'HD-2319'],
       done:{ 'HD-2315':[{ converted:true }, { note:true }], 'HD-2317':[{ group:'Security Operations (SOC)' }, { warmHandoff:true }, { note:true }] } } },
-  // Module 7 Lab 7.9: each ticket runs on its own clock (console.now). 7-B
+  // Module 7 Lab 7.18: each ticket runs on its own clock (console.now). 7-B
   // (HD-2192) counts as done when Resolved. 7-A and 7-D (HD-2191, HD-2194) are
   // done when handed to Server & Identity with a complete note, and 7-E
   // (HD-2195) when it is converted to its request with a complete note.
@@ -1367,14 +1367,14 @@ const HD_COACHED_SETS = {
   // With parts=2: Part A, then the malware cleanup (HD-2312) and the loaner
   // turnaround (HD-2313).
   'its-07-guided-abc': { title:'Lab 6.13 · Guided Lab: Endpoint Check', tickets:['HD-2176', 'HD-2312', 'HD-2313'], now:'2026-08-19T10:30:00Z', ...HD_ITS07_GUIDED_EXTRA },
-  // Module 7: Lab 7.8 (coach hd-m05) on Wednesday 08:00. HD-2190 is the incident
+  // Module 7: Lab 7.17 (coach hd-m05) on Wednesday 08:00. HD-2190 is the incident
   // the student raises from HD-2189; it stays out of the shift until then.
-  'its-05-guided': { title:'Lab 7.8 · Guided Lab: the morning server check', tickets:['HD-2189', 'HD-2190'], now:'2026-08-19T08:00:00Z', kbArticles:HD_ITS05_KB_ARTICLES,
+  'its-05-guided': { title:'Lab 7.17 · Guided Lab: the morning server check', tickets:['HD-2189', 'HD-2190'], now:'2026-08-19T08:00:00Z', kbArticles:HD_ITS05_KB_ARTICLES,
     servers:HD_ITS05_LAB_SERVERS, directory:HD_ITS05_LAB_DIRECTORY, changes:HD_ITS05_LAB_CHANGES },
   // With parts=2 (HD_PARTS, ui/helpdesk.js): Part A, then Parts B (HD-2324) and
   // C (HD-2325), each on its own clock. Part D, the Training Domain, has no
   // ticket (HD_TRAINING).
-  'its-05-guided-abcd': { title:'Guided Lab: the morning server check',tickets:['HD-2189', 'HD-2190', 'HD-2324', 'HD-2325'], now:'2026-08-19T08:00:00Z', kbArticles:HD_ITS05_ALL_KB,
+  'its-05-guided-abcd': { title:'Lab 7.17 · Guided Lab: the morning server check',tickets:['HD-2189', 'HD-2190', 'HD-2324', 'HD-2325'], now:'2026-08-19T08:00:00Z', kbArticles:HD_ITS05_ALL_KB,
     servers:HD_ITS05_LAB_SERVERS, directory:HD_ITS05_LAB_DIRECTORY, changes:HD_ITS05_LAB_CHANGES, users:HD_ITS05_GUIDED_USERS, computers:HD_ITS05_GUIDED_COMPUTERS },
   // Module 8: Lab 8.7 (coach hd-m06) on Wednesday 13:05. Part A is HD-2196, Part B
   // is HD-2197 and the request RITM0010162 (SR-2207) linked to it.
@@ -5162,16 +5162,16 @@ const HD_TICKET_TEMPLATES = [
         { area:'Documentation', checks:[{ note:true, missing:'Write a Reported / Tried / Result note.' }, { notePattern:'next action', missing:'Say what happens next and who does it.' }, { comment:true, missing:'Write Leo a customer note in plain words.' }, { commentPattern:'friday', missing:'Tell Leo when you will update him.' }], good:'A complete note with a next action, and a clear customer note.', fix:'Write the work note with a next action, and tell Leo what happens when.' },
       ],
     } }),
-  // Module 7 (key its-05) Practice It. Lab 7.8 (coach hd-m05, HD_COACHED_SETS
+  // Module 7 (key its-05) Practice It. Lab 7.17 (coach hd-m05, HD_COACHED_SETS
   // 'its-05-guided') is HD-2189 and the incident the student raises from it,
-  // HD-2190; Lab 7.9 (HD_PRACTICE_SETS 'its-05') is tickets 7-A, 7-B, 7-D and
+  // HD-2190; Lab 7.18 (HD_PRACTICE_SETS 'its-05') is tickets 7-A, 7-B, 7-D and
   // 7-E (HD-2191, HD-2192, HD-2194, HD-2195) with the related records HD-2202 to
   // HD-2206. The servers, the
   // directory and the change log are the set's (HD_ITS05_*); a ticket's own
   // console.servers sets its fault. expectedResolution holds the model work
   // note. Practice feedback only, never points: critical errors are feedback
   // here, never a score.
-  // Lab 7.8: a routine morning check of the servers. Everything is read-only
+  // Lab 7.17: a routine morning check of the servers. Everything is read-only
   // except the new incident HD-2190, which the student writes and hands on.
   hdTicket({ id:'HD-2189', ownSet:true, number:'INC0010500', requester:'IT Operations', department:'Information Technology', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-19T08:00:00Z', shortDescription:'Morning server check — Wednesday',
     description:'Daily 08:00 check. Confirm each server’s roles and services are healthy, read what changed overnight, and raise a ticket for anything that needs another team. You read these screens; you don’t change anything on a server. KB-0100 says what the Service Desk may restart, and KB-0101 what to do about server disk space.',
