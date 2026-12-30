@@ -115,7 +115,7 @@ const ITS09_CARDS = (() => {
       ['OTP', 'One-time password: any code that works only once.'],
       ['TOTP', 'Time-based one-time password: a new code every 30 to 60 seconds.'],
       ['Authenticator application', 'A phone app that shows a code or asks you to approve a sign-in.'],
-      ['Hardware token', 'A small device. A security key also refuses fake websites.'],
+      ['Hardware token', 'A small device. A key fob that shows codes is like an authenticator app. A security key you plug in is the strongest: it refuses fake websites.'],
       ['“IT” asks for a code, or sends you a number to type', 'It is an attack. Nobody from IT ever needs it.'],
     ]],
     ['s12', 'One Sign-In, Many Apps', '11.7', [

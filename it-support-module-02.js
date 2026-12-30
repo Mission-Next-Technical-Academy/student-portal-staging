@@ -81,7 +81,7 @@ const ITS02_LESSONS = [
       ] },
       { diagram: 'cloud' },
       { p: '**Public**, **private**, **hybrid** and **community** clouds differ in who shares the infrastructure. Northstar is hybrid: its own on-site servers plus Microsoft 365.' },
-      { p: 'Exam words to know: shared resources, **rapid elasticity** (grows and shrinks with demand), **metered utilization** (pay for what you use), high availability, and **file synchronization** (OneDrive).' },
+      { p: 'Exam words to know: shared resources, **elasticity** (grows and shrinks with demand), **metered utilization** (pay for what you use), **availability** (stays up when a part fails), and **file synchronization** (OneDrive).' },
       { p: 'For support, SaaS means the vendor fixes the service. So your first job is telling a vendor outage from a problem on the user’s own computer.' },
       { cardsort: true },
       { h: 'Reading 4 · Virtual Machines and the Cloud in the Exam’s Words', learn: [
@@ -115,7 +115,7 @@ const ITS02_LESSONS = [
         ['File synchronization', 'Files are kept the same on every device (OneDrive)', '“Will my files be on my new laptop?”'],
       ] } },
       { p: 'Northstar’s Microsoft 365 is one tenant among millions. That is multitenancy on shared resources.' },
-      { note: { title: 'On the Exam', text: 'Lesson 4.1 says “rapid elasticity” and “high availability”. The current exam (220-1201) says “Elasticity” and “Availability”.' } },
+      { note: { title: 'On the Exam', text: 'Other books may say “rapid elasticity” and “high availability”. The current exam (220-1201) says “Elasticity” and “Availability”.' } },
     ],
   },
   {
@@ -854,7 +854,7 @@ const ITS02_CHECKS = {
         ifWrong: ['With IaaS you rent servers and storage and still manage the operating system.', 'PaaS is a ready platform for code you write.', null, 'DaaS is a rented desktop. The question describes email and office apps.'] },
       { q: 'An online store adds servers automatically during holiday traffic and removes them afterwards. Which cloud characteristic is this?',
         choices: ['Metered utilization', 'Elasticity', 'Availability', 'Shared resources'], answer: 1,
-        why: 'Growing and shrinking automatically with demand is elasticity (Lesson 4.1 calls it rapid elasticity).',
+        why: 'Growing and shrinking automatically with demand is elasticity.',
         ifWrong: ['Metered utilization is paying only for what you use. It’s about the bill, not the scaling.', null, 'Availability is staying up when a part fails.', 'Shared resources means many customers use the same pool of hardware.'] },
       { q: 'A user connects a laptop to a desk dock and nothing attached to the dock works, but the laptop does. What should be checked first?',
         choices: ['Monitor drivers', 'The dock’s power and connection', 'Reinstall Windows', 'Replace the monitors'], answer: 1,

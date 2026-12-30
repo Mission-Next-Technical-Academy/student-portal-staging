@@ -86,7 +86,7 @@ const ITS09_PLAYER = {
   ],
   7: [
     {
-      title: 'The Second Proof, Seven Ways', at: [0, 1, 2, 3, 4, 5], after: { 5: 'stolenCode' },
+      title: 'The Second Proof', at: [0, 1, 2, 3, 4, 5], after: { 5: 'stolenCode' },
       warm: its09Q('Which of these is something you **are**?', 1, [
         ['A smart card', 'You carry it.'],
         ['A fingerprint', 'It is part of your body.'],
@@ -154,10 +154,10 @@ const ITS09_PLAYER = {
   8: [
     {
       title: 'Which Trick Is It?', at: [0, 1, 2, 3, 4, 5, 6], after: { 6: 'clues' },
-      warm: its09Q('A user’s email with card numbers in it is blocked. Which system did that?', 2, [
+      warm: its09Q('A stolen company phone is locked from far away. Which system did that?', 2, [
         ['Single sign-on', 'That is about signing in.'],
-        ['A smart card', 'That opens doors and PCs.'],
         ['Data loss prevention', 'It stops private data from leaving.'],
+        ['Mobile device management (MDM)', 'It sets rules on company devices and can lock or wipe them.'],
       ]),
       check: its09Q('A caller says he is from the bank and needs a card number to stop a payment. Which name fits the channel?', 1, [
         ['Smishing', 'That comes as a text message.'],
@@ -191,7 +191,7 @@ const ITS09_PLAYER = {
           ['A denial of service from one source', 'Then blocking that address would have helped.'],
           ['Shoulder surfing', 'That is watching a person type.'],
         ]),
-        its09Q('A sign-in log shows one account tried with “password1”, “welcome1”, “football1” and hundreds more common words. Which attack is it?', 1, [
+        its09Q('The SOC finds an attacker’s tool that tries one account with “password1”, “welcome1”, “football1” and hundreds more common words. Which attack is it?', 1, [
           ['An on-path attack', 'That sits between two sides.'],
           ['A dictionary attack', 'It works through a list of likely passwords.'],
           ['Tailgating', 'That happens at a door.'],
@@ -769,7 +769,7 @@ const ITS09_PLAYER = {
       ],
     },
     {
-      title: 'Step by Step', at: [5, 6], swap: { 5: 'steps' },
+      title: 'Step by Step', at: [5, 6, 7], swap: { 5: 'steps' },
       check: {
         q: 'What do you do before you resolve the parent ticket?',
         answer: 0,

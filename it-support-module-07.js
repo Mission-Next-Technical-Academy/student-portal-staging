@@ -881,9 +881,9 @@ const ITS07_CHECK = {
   title: 'Knowledge Check',
   questions: [
     { q: 'A user edits a file on their laptop and wants the same version on their phone and in the cloud automatically. Which cloud feature provides this?',
-      choices: ['Rapid elasticity', 'File synchronization', 'Metered utilization', 'High availability'], answer: 1,
+      choices: ['Elasticity', 'File synchronization', 'Metered utilization', 'Availability'], answer: 1,
       why: 'File synchronization keeps one file the same on every device and in the cloud, which is what OneDrive does (Lesson 6.3).',
-      ifWrong: ['Rapid elasticity is a cloud service growing or shrinking its capacity quickly.', null, 'Metered utilization means paying for what you use.', 'High availability means the service stays up.'] },
+      ifWrong: ['Elasticity is a cloud service growing or shrinking its capacity quickly.', null, 'Metered utilization means paying for what you use.', 'Availability means the service stays up.'] },
     { q: 'A user asks you to type an admin password so they can install a free tool. What do you do?',
       choices: ['Type it', 'Grant temporary admin rights', 'Decline, and deliver it the approved way', 'Tell them to use a personal laptop'], answer: 2,
       why: 'Local admin rights and admin passwords are never given to users (KB-0058). You decline, then deliver it the approved way: Company Portal if it’s in the Software Catalog, a software request if it isn’t (Lesson 6.2).',

@@ -9685,6 +9685,7 @@ const HD_PROVE_SHIFTS = {
       // Version 2 (2026-12-30). after: the card is listed once that line was said
       // to Noah.
       evidence: [{ id: 'sms-0643', title: 'Screenshot from Noah Williams, received 08:12', after: 'm2',
+        image: { src: 'assets/sec2132-text-screenshot.png', alt: 'Phone screenshot. A text from 202-555-0163, received today at 6:43 AM: \'Northstar IT: to stop the sign-in alerts, enter 47 in your Authenticator app.\' The phone\'s clock shows 8:11 AM.' },
         lines: ['Northstar IT: to stop the sign-in alerts, enter 47 in your Authenticator app.'] }],
       // The knowledge base search and a phone call with Noah. Every question
       // gets a reply in character; m1 and m2 are messages the student may send.
