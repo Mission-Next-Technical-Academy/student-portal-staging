@@ -384,6 +384,7 @@ const AdminSubmissionSheet = (() => {
       title: section.title,
       required,
       collapsed: section.collapsed === true,
+      instructorPrompt: section.instructorPrompt,
       answer: safe(section.answer, args, []),
       response,
       // Narrative = student writing (S6 spelling and any text analyzer run on these).

@@ -13,5 +13,8 @@
 .its05-dg-icon { fill: #f8fafc; stroke: var(--mn-steel-gray); stroke-width: 1.75; }
 /* Lesson 7.9: an inherited entry's tick, faded next to an explicit one. */
 .its05-tick-gray { opacity: .4; }
+/* Lesson 7.10's change flow (2026-12-30): wider columns, so the word
+   "Implementation" stays inside its box. */
+.hdl-pipeline:has(+ [data-live="changeFlow"]) { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 /* A mark on the timeline. */
 .its05-dg-mark { fill: var(--its-accent-wash); stroke: var(--its-accent); stroke-width: 2.5; }
