@@ -885,12 +885,12 @@ const ITS05_PLAYER = {
     {
       title: 'Review, Approval and Proof', at: [13, 14, 15, 16, 17, 18], after: { 18: 'changeFlow' },
       check: {
-        q: 'An engineer changes a share’s permissions, opens the folder with her administrator account, sees the files and closes the change. The next morning a whole team is locked out. Which check was skipped?',
+        q: 'An engineer updates the timesheet app. It opens on her own PC, so she closes the change. The next morning, the warehouse team finds that the new version has no button for night shifts. Which check was skipped?',
         answer: 1,
         options: [
           ['The maintenance window', 'The change ran at an allowed time.'],
-          ['End-user acceptance', 'Nobody tested it as one of the people who use it.'],
-          ['The backup plan', 'A backup does not show whether users can get in.'],
+          ['End-user acceptance', 'Nobody who uses the app tried it.'],
+          ['The backup plan', 'A backup does not show whether the app works for the team.'],
         ],
       },
       more: [
@@ -1385,12 +1385,12 @@ const ITS05_PARTS = {
     return its05Sort('changeKinds', 'Try it: standard, normal or emergency?', ['Standard', 'Normal', 'Emergency'], [
       ['Reserve an address for a new label printer, from the catalog', 'Standard', 'Low risk, routine and approved ahead of time.'],
       ['Move the Finance share to a new server next month', 'Normal', 'It needs review, a risk rating and the board.'],
-      ['Last night’s change locked a department out. Put it back today', 'Emergency', 'Service is down now.'],
+      ['Attackers are using a flaw in the firewall’s software. Install the fix today', 'Emergency', 'A serious hole has to be closed now.'],
       ['Add a second DNS server', 'Normal', 'Not routine, and not urgent.'],
     ]);
   },
-  // CHG-7801 as the guided lab's change log records it. That record holds no
-  // risk level or rollback plan, so there is no step for either.
+  // CHG-7801 as the guided lab's change log records it. The risk level and
+  // rollback plan match that record's plan in ui/helpdesk-data.js (2026-12-30).
   lastNight() {
     const k = its05Kit();
     const form = k.ticket('good', [
@@ -1401,11 +1401,15 @@ const ITS05_PARTS = {
       ['State', 'Completed'],
       ['Server', 'NS-DC01'],
       ['Details', 'Added the A record timeclock-02 (10.20.30.61) for the new warehouse time clock. Completed with no errors. Nothing else on the server was touched.'],
+      ['Risk level', 'Low'],
+      ['Rollback plan', 'Delete the timeclock-02 A record'],
     ]);
     const steps = [
       ['Find the purpose', 'For the new warehouse time clock.'],
       ['Find the scope', 'Add DNS A record for timeclock-02. Nothing else on the server was touched.'],
       ['Find the date and time (inside which window?)', 'Yesterday 22:40, inside a maintenance window: Tuesdays and Thursdays, 22:00 to 24:00.'],
+      ['Find the risk level', 'Low'],
+      ['Find the rollback plan', 'Delete the timeclock-02 A record.'],
       ['Find who implemented it', 'J. Keller'],
     ];
     return form + its05Steps('lastNight', 'Try it: read last night’s change.', steps.map(([name, found], i) => `<strong>Step ${i + 1} · ${name}</strong><br>${k.text(found)}`));

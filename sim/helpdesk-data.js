@@ -292,7 +292,7 @@ const HD_ITS05_LAB_SERVERS = hdIts05BaselineServers(['Guest Wi-Fi scope 95% used
 const HD_ITS05_LAB_DIRECTORY = hdIts05BaselineDirectory();
 // CHG-7801 is a change that worked: nothing this morning relates to it.
 const HD_ITS05_LAB_CHANGES = [
-  { number:'CHG-7801', when:'Yesterday 22:40', what:'Add DNS A record for timeclock-02', who:'J. Keller', state:'Completed', ci:'NS-DC01', details:'Added the A record timeclock-02 (10.20.30.61) for the new warehouse time clock. Completed with no errors. Nothing else on the server was touched.' },
+  { number:'CHG-7801', when:'Yesterday 22:40', what:'Add DNS A record for timeclock-02', who:'J. Keller', state:'Completed', ci:'NS-DC01', details:'Added the A record timeclock-02 (10.20.30.61) for the new warehouse time clock. Completed with no errors. Nothing else on the server was touched.', plan:[['Risk level', 'Low'], ['Rollback plan', 'Delete the timeclock-02 A record']] },
   { number:'CHG-7794', when:'3 days ago 21:15', what:'Install monthly Windows updates on NS-APP01', who:'J. Keller', state:'Completed', ci:'NS-APP01', details:'Monthly updates installed and the server restarted out of hours. Purchasing Service checked after the restart.' },
   { number:'CHG-7788', when:'5 days ago 20:30', what:'Refresh the NS-DHCP01 scope backup job', who:'M. Osei', state:'Completed', ci:'NS-DHCP01', details:'The nightly scope backup now runs at 02:00. A test restore worked.' },
 ];

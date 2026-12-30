@@ -1880,7 +1880,7 @@
         route: '#/helpdesk/change-log', target: '[data-hd-change-log], [data-hd-change-detail]',
         title: 'Read CHG-7801 in the Change Log',
         instruction: 'Open the <strong>Change Log</strong> (the button on Server Manager). Open <strong>CHG-7801</strong>.',
-        body: 'Why: a change that lines up with a symptom is the fastest evidence you’ll ever find. A change with no symptom is just as worth knowing. Success looks like: CHG-7801 was last night at 22:40, “Add DNS A record for timeclock-02”, by J. Keller, Completed. Nothing this morning relates to it.',
+        body: 'Why: a change that lines up with a symptom is the fastest evidence you’ll ever find. A change with no symptom is just as worth knowing. Success looks like: CHG-7801 was last night at 22:40, “Add DNS A record for timeclock-02”, by J. Keller, Completed. The <strong>Plan</strong> tab shows risk level Low and the rollback plan, “Delete the timeclock-02 A record”. Nothing this morning relates to it.',
         waitLabel: 'Next Step: CHG-7801 Opened',
         check: () => hd5Seen('change:CHG-7801'),
       },
