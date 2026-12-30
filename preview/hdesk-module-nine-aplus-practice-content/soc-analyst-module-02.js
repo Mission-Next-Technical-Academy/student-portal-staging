@@ -626,7 +626,7 @@ const MODULE_TWO_SOURCES = [
     note: 'Adversary tactics and techniques related to credential compromise—understand what defenses protect against.'
   },
   {
-    title: 'Security+ public domain overview (supplementary draft reference)',
+    title: 'CompTIA Security+ public domain overview (supplementary draft reference)',
     org: 'CompTIA',
     url: 'https://www.comptia.org/certifications/security',
     note: 'Supplementary public reference only. The §2 crosswalk is a developer draft pending curriculum, compliance, and faculty review; this study aid is not an approval, affiliation, endorsement, or pass guarantee.'

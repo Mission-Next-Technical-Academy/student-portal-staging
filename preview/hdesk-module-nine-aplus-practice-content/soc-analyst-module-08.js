@@ -405,7 +405,7 @@ const MODULE_EIGHT_SOURCES_LIST = [
     note: 'Community-maintained catalog of software and hardware weakness types that underlie CVE-listed vulnerabilities and their classification.',
   },
   {
-    title: 'Supplementary Security+ domain crosswalk (developer draft)',
+    title: 'Supplementary CompTIA Security+ domain crosswalk (developer draft)',
     org: 'CompTIA',
     url: 'https://www.comptia.org/certifications/security',
     note: 'Supplementary public reference only. The §2 crosswalk is a developer draft pending curriculum, compliance, and faculty review; this study aid is not an approval, affiliation, endorsement, or pass guarantee. The core lesson teaches transferable vulnerability-prioritization reasoning.',

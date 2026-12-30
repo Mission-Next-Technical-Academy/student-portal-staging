@@ -326,7 +326,7 @@ const MODULE_THREE_SOURCES = [
     note: 'Standard log field definitions and normalization principles for consistent authentication, authorization, and action logging.'
   },
   {
-    title: 'Security+ (SY0-701) Certification Overview & Objectives Summary',
+    title: 'CompTIA Security+ certification overview (public reference, SY0-701 objectives)',
     org: 'CompTIA',
     url: 'https://www.comptia.org/certifications/security',
     note: 'Supplementary public reference only. The §2 crosswalk is a developer draft pending curriculum, compliance, and faculty review; this study aid is not an approval, affiliation, endorsement, or pass guarantee.'

@@ -3716,7 +3716,7 @@ body.route-sentinel-hunting-network-session .two-col > .card {
 }
 .attack-story-events li {
   display: grid;
-  grid-template-columns: 92px 1fr auto;
+  grid-template-columns: 1fr auto;
   gap: 8px;
   align-items: center;
   border: 1px solid var(--border);
@@ -3724,6 +3724,24 @@ body.route-sentinel-hunting-network-session .two-col > .card {
   padding: 7px 8px;
   cursor: pointer;
   font-size: 12px;
+}
+.attack-story-step-btn {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.attack-story-step-btn:focus-visible {
+  outline: 2px solid var(--workload);
+  outline-offset: 2px;
 }
 .attack-story-events li:hover {
   background: var(--bg-hover);
@@ -6104,3 +6122,15 @@ html.hd-phone-blocked body > :not(.hd-phone-notice), html.hd-phone-blocked body 
 /* A submitted Prove It: everything after the banner reads as read only. */
 .hd-prove-banner ~ :is(input, select, textarea):disabled,
 .hd-prove-banner ~ * :is(input, select, textarea):disabled { background: #E6EDF3; }
+
+/* Keyboard focus ring for simulator rows, chips and cards activated via the
+   shared Enter/Space handler in views.js. */
+[data-kbd-click]:focus-visible {
+  outline: 2px solid var(--workload);
+  outline-offset: -2px;
+}
+.chip[data-kbd-click]:focus-visible,
+div[data-kbd-click]:focus-visible,
+section[data-kbd-click]:focus-visible {
+  outline-offset: 2px;
+}

@@ -28,10 +28,12 @@
   // portal's anonymous id, never an email) and resumes only for that student.
   const RESUME_KEY = 'mnt.coach.resume';
   const FINISH_CONFIRM_MS = 8000;
+  const CLAIM_CONFIRM_MS = 8000;
   let state = null;           // { id, step, student? }
   let lastDeniedAt = 0;
   let finishNotice = '';      // shown in the bar when Finish wasn't confirmed
   let finishing = false;
+  let claim = null;           // { status: 'checking' | 'unconfirmed', retry, startOver }
 
   const coachById = id => (typeof MODULE_COACHES === 'undefined' ? [] : MODULE_COACHES)
     .find(c => c.id === id) || null;
@@ -290,6 +292,14 @@
   // fire at the target, so stopping the event on the way down is what actually
   // blocks them.
   function guardClick(event) {
+    // The work on screen isn't confirmed as this student's yet.
+    if (claim) {
+      const target = event.target.nodeType === 1 ? event.target : event.target.parentElement;
+      if (target && target.closest('#coach-panel, #mnt-exit-btn')) return;
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
     const step = requiredStep();
     if (!step) return;
     const node = event.target.nodeType === 1 ? event.target : event.target.parentElement;
@@ -467,6 +477,7 @@
 
   function renderPanel() {
     if (!panelEl()) return;
+    if (claim) { renderClaim(); return; }
     const open = Boolean(state);
     panelEl().hidden = !open;
     if (!open) return;
@@ -543,6 +554,24 @@
       <div class="coach-foot">
         <button class="coach-btn primary" type="button" data-coach="refresh">Reload the console</button>
       </div>`;
+  }
+
+  function renderClaim() {
+    const checking = claim.status === 'checking';
+    panelEl().hidden = false;
+    panelEl().classList.add('coach-bar');
+    panelEl().classList.add('coach-bar-hd');
+    panelEl().innerHTML = `
+      <div class="coach-bar-main">
+        <p class="coach-bar-instruction" role="status">${checking
+          ? 'Checking your saved work with your course page…'
+          : 'Your course page didn’t confirm that the unfinished lab in this browser is yours. Make sure you’re signed in on your course page, then try again. Starting over erases the unfinished lab.'}</p>
+      </div>
+      <div class="coach-bar-actions">${checking ? '' : `
+        <button class="coach-btn" type="button" data-coach="claim-start-over">Start Over</button>
+        <button class="coach-btn primary" type="button" data-coach="claim-retry">Try Again</button>`}
+      </div>`;
+    mountTopDock(panelEl());
   }
 
   // A plain reload can be answered from cache again. A one-off query parameter
@@ -724,6 +753,8 @@
       if (action === 'next') next();
       if (action === 'finish') finish();
       if (action === 'refresh') hardReload();
+      if (action === 'claim-retry' && claim) claim.retry();
+      if (action === 'claim-start-over' && claim) claim.startOver();
     });
 
     document.body.appendChild(panel);
@@ -772,6 +803,43 @@
     goToStep(index);
   }
 
+  // The portal's anonymous id changed from 8 hex digits (from the email) to 16
+  // (from the account id). A record under an 8-digit id may be the launching
+  // student's own older record, or another student's on a shared browser.
+  const mayBeOlderId = (saved, launched) =>
+    /^student-[0-9a-f]{8}$/.test(saved || '') && /^student-[0-9a-f]{16}$/.test(launched || '');
+
+  // Only the signed-in course page knows which ids belong to one student, and a
+  // link can't prove it. It answers a name request (portal/it-support-shared.js
+  // itsNameReceiveMessage) only when the id asked about belongs to whoever is
+  // signed in, so an answer for both ids means both are the same student's.
+  // A missing reply can just mean a delay. Never reset on a timeout.
+  function confirmSameStudent(saved, launched, done) {
+    const opener = window.opener && !window.opener.closed ? window.opener : null;
+    if (!opener) { done('unconfirmed'); return; }
+    const origin = new URL(portalUrl('')).origin;
+    const waiting = new Set();
+    let timer = 0;
+    const settle = (result) => {
+      clearTimeout(timer);
+      window.removeEventListener('message', onReply);
+      done(result);
+    };
+    function onReply(event) {
+      const data = event.data;
+      if (event.source !== opener || event.origin !== origin) return;
+      if (!data || data.type !== 'mnt-hd-name-reply' || !waiting.delete(data.nonce)) return;
+      if (!waiting.size) settle('own');
+    }
+    window.addEventListener('message', onReply);
+    timer = setTimeout(() => settle('unconfirmed'), CLAIM_CONFIRM_MS);
+    [saved, launched].forEach((student) => {
+      const nonce = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+      waiting.add(nonce);
+      opener.postMessage({ type: 'mnt-hd-name', nonce, student }, origin);
+    });
+  }
+
   function boot() {
     mount();
     const search = new URLSearchParams(location.search);
@@ -781,11 +849,50 @@
     const requested = search.get('coach');
     const restart = search.get('restart') === '1';
     const student = search.get('student') || '';
-    stripLaunchParams();
     const restored = loadState();
     if (requested && coachById(requested)) {
       const requestedCoach = coachById(requested);
       const resume = requestedCoach.resumeAcrossLaunches ? loadResume() : null;
+      const resumeSaved = () => {
+        state = { id: requested, step: Number(resume.step) || 0, student };
+        saveState();
+        rememberCoachModule(requestedCoach);
+        resumeAt(Math.max(0, Math.min(state.step, requestedCoach.steps.length - 1)));
+      };
+      const startFresh = () => {
+        if ((restart || requestedCoach.resumeAcrossLaunches) && typeof requestedCoach.resetState === 'function') {
+          requestedCoach.resetState();
+        }
+        start(requested, student);
+      };
+      if (resume && resume.id === requested && mayBeOlderId(resume.student, student)) {
+        // The launch parameters stay until this settles, so a reload asks
+        // again. Nothing is resumed, reset or written before then.
+        // The simulator may already have rendered another student's notes.
+        const shell = document.getElementById('shell');
+        const display = shell?.style.display;
+        if (shell) shell.style.display = 'none';
+        const settleClaim = (action) => {
+          claim = null;
+          unmountTopDock();
+          stripLaunchParams();
+          action();
+          if (shell) shell.style.display = display;
+          coachAfterRender();
+        };
+        const ask = () => {
+          claim = { status: 'checking', retry: ask, startOver: () => settleClaim(startFresh) };
+          renderPanel();
+          confirmSameStudent(resume.student, student, (result) => {
+            if (result === 'own') { settleClaim(resumeSaved); return; }
+            claim.status = 'unconfirmed';
+            renderPanel();
+          });
+        };
+        ask();
+        return;
+      }
+      stripLaunchParams();
       if (!restart && restored && restored.id === requested) {
         state = restored;
         saveState();
@@ -795,17 +902,15 @@
         // A record with no student came from a tab opened by an older course
         // page that couldn't name one; the next launch of the same lab from a
         // current page claims it, so that work can still be saved.
-        state = { id: requested, step: Number(resume.step) || 0, student };
-        saveState();
-        rememberCoachModule(requestedCoach);
-        resumeAt(Math.max(0, Math.min(state.step, requestedCoach.steps.length - 1)));
+        resumeSaved();
       } else {
-        if ((restart || requestedCoach.resumeAcrossLaunches) && typeof requestedCoach.resetState === 'function') {
-          requestedCoach.resetState();
-        }
-        start(requested, student);
+        startFresh();
       }
-    } else if (restored && !search.has('practice') && !coachById(restored.id).resumeAcrossLaunches) {
+      coachAfterRender();
+      return;
+    }
+    stripLaunchParams();
+    if (restored && !search.has('practice') && !coachById(restored.id).resumeAcrossLaunches) {
       // A tour started inside the simulator has no ?coach, so a reload
       // brings it back from sessionStorage.
       state = restored;

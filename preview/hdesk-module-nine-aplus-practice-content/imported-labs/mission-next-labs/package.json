@@ -4,7 +4,7 @@
   "private": true,
   "description": "Mission Next SOC Analyst Track training web app.",
   "scripts": {
-    "dev": "python3 -m http.server 5173 --bind 127.0.0.1",
+    "dev": "node scripts/dev-server.mjs",
     "check": "node scripts/check.mjs && node scripts/iam-review-check.mjs && node scripts/scenario-fixture-check.mjs && node scripts/linux-log-triage-check.mjs && node scripts/host-integrity-check.mjs && node scripts/powershell-triage-check.mjs && node scripts/powershell-rebuild-check.mjs && node scripts/cloud-incident-check.mjs && node scripts/web-finding-check.mjs",
     "smoke:routes": "node scripts/route-smoke.mjs",
     "visual:smoke": "node scripts/route-smoke.mjs",

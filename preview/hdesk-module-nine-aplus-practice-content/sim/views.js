@@ -8802,9 +8802,11 @@ function renderAttackStory(inc, incAlerts) {
         </div>
         <ol class="attack-story-events">
           ${story.steps.map((step, index) => `
-            <li class="${index === 0 ? 'active' : ''}" data-story-step="${index}" onclick="setAttackStoryStep('${esc(inc.id)}', ${index})">
-              <span>${fmtTime(step.time)}</span>
-              <strong>${esc(step.title)}</strong>
+            <li class="${index === 0 ? 'active' : ''}" data-story-step="${index}">
+              <button type="button" class="attack-story-step-btn" onclick="setAttackStoryStep('${esc(inc.id)}', ${index})">
+                <span>${fmtTime(step.time)}</span>
+                <strong>${esc(step.title)}</strong>
+              </button>
               <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation(); openAlert('${esc(step.alertId)}')">${esc(step.alertId)}</button>
             </li>
           `).join('')}
@@ -11023,3 +11025,57 @@ VIEWS['m365-admin/admin-centers'] = () => `
     <button class="solution-card" onclick="toast('Teams admin center is outside the SC-200 lab scope.')"><strong>Teams</strong><span>Messaging, meetings, voice, teams, and organization-wide settings.</span></button>
     <button class="solution-card" onclick="toast('SharePoint admin center is outside the SC-200 lab scope.')"><strong>SharePoint</strong><span>Sites, sharing, OneDrive, migration, and content-service settings.</span></button>
   </div>`;
+
+// ---------------------------------------------------------------------------
+// Keyboard access for mouse-only clickables (one shared mechanism).
+// Simulator rows, chips and cards declare behaviour with an inline onclick on a
+// non-native element. Rather than hand-wiring each template, every such element
+// inside #content is made focusable (tabindex=0) and activated with Enter/Space
+// by a single delegated handler that simply calls el.click(). Elements that
+// already ship tabindex/onkeydown (the accessible rows) are left untouched, as
+// is the Help Desk track (hd-* markup), which has its own owners.
+// ---------------------------------------------------------------------------
+(function setupClickableKeyboardAccess() {
+  if (typeof document === 'undefined' || typeof MutationObserver === 'undefined' || window.__clickableKbd) return;
+  window.__clickableKbd = true;
+  const SEL = 'tr[onclick], div[onclick], span[onclick], section[onclick], li[onclick], td[onclick]';
+  const NATIVE = 'button, input, select, textarea, a[href], summary, [contenteditable="true"]';
+  const inHelpDesk = el => !!el.closest('[class^="hd-"], [class*=" hd-"]');
+  function enhance(root) {
+    const list = [];
+    if (root.nodeType === 1 && root.matches(SEL)) list.push(root);
+    if (root.querySelectorAll) list.push(...root.querySelectorAll(SEL));
+    for (const el of list) {
+      if (el.hasAttribute('tabindex') || el.hasAttribute('onkeydown')) continue;
+      if (inHelpDesk(el)) continue;
+      el.setAttribute('tabindex', '0');
+      el.setAttribute('data-kbd-click', '');
+      if (el.tagName !== 'TR') {
+        el.setAttribute('role', 'button');
+        if (el.classList.contains('chip')) el.setAttribute('aria-pressed', el.classList.contains('active') ? 'true' : 'false');
+      }
+    }
+  }
+  function syncChips(root) {
+    root.querySelectorAll?.('.chip[data-kbd-click]').forEach(c => c.setAttribute('aria-pressed', c.classList.contains('active') ? 'true' : 'false'));
+  }
+  function start() {
+    const content = document.getElementById('content');
+    if (!content) return;
+    enhance(content); syncChips(content);
+    new MutationObserver(muts => {
+      for (const m of muts) m.addedNodes.forEach(n => { if (n.nodeType === 1) enhance(n); });
+      syncChips(content);
+    }).observe(content, { childList: true, subtree: true });
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+      const el = e.target && e.target.closest ? e.target.closest('[data-kbd-click]') : null;
+      if (!el || e.target !== el) return; // ignore keys from nested buttons/inputs/links
+      if (e.target.matches(NATIVE)) return;
+      e.preventDefault(); // Space must not scroll the page
+      el.click();
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();

@@ -397,7 +397,7 @@ const MODULE_ELEVEN_SOURCES_LIST = [
   },
   {
     id: 'comptia-security-plus',
-    title: `Security+ (SY0-701) Certification Overview & Objectives Summary`,
+    title: `CompTIA Security+ certification overview (public reference, SY0-701 objectives)`,
     org: `CompTIA`,
     url: `https://www.comptia.org/certifications/security`,
     note: `Supplementary public reference only. The §2 crosswalk is a developer draft pending curriculum, compliance, and faculty review; this study aid is not an approval, affiliation, endorsement, or pass guarantee.`,
@@ -1014,7 +1014,7 @@ function moduleElevenScenarioLoops() {
     <article><p class="m11-kicker">Lesson 3 · Theory</p><h4>Closure needs verification and ownership</h4><p>Containment is not closure. Confirm recovery, review monitoring results, record residual uncertainty, and assign a named control owner with a due point.</p></article>
     <article><p class="m11-kicker">Lesson 3 · Knowledge check</p><h4>Test the closure claim</h4><p>Use the lesson material and source list to reject premature closure, unsupported exfiltration claims, and role-only escalation.</p></article>
     <article><p class="m11-kicker">Lesson 3 · Applied task</p><h4>State the decision and next review</h4><p>Translate the same bounded facts into an audience-appropriate closure note with a condition that can be checked on the next review.</p></article>
-    <p class="m11-crosswalk-note"><strong>Supplementary draft crosswalk:</strong> this module primarily relates to Security+ SY0-701 Domain 5 (Security Program Management) with secondary Domain 4 (Security Operations). It is a developer-authored mapping pending curriculum/compliance/faculty review, not an approval, certification, affiliation, or pass guarantee.</p>
+    <p class="m11-crosswalk-note"><strong>Supplementary draft crosswalk:</strong> this module primarily relates to CompTIA Security+ (SY0-701) Domain 5 (Security Program Management) with secondary Domain 4 (Security Operations). It is a developer-authored mapping pending curriculum/compliance/faculty review, not an approval, certification, affiliation, or pass guarantee.</p>
   </section>`;
 }
 
