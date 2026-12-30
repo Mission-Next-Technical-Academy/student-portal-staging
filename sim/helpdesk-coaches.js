@@ -65,7 +65,7 @@
     // Module 10 (key its-08) Lab 10.6. Older attempts keep HD-2110 and HD-2111
     // (the instructor sheet's EARLIER_TICKETS_BY_LAB).
     'hd-m08': ['HD-2255', 'HD-2110'],
-    // Module 11 (key its-09) Lab 11.8. Older attempts keep SEC-2114 and SEC-2115
+    // Module 11 (key its-09) Lab 11.15. Older attempts keep SEC-2114 and SEC-2115
     // (the instructor sheet's EARLIER_TICKETS_BY_LAB).
     'hd-m09': ['SEC-2135', 'SEC-2226', 'HD-2232', 'HD-2233', 'HD-2234', 'HD-2235', 'HD-2236', 'HD-2237', 'HD-2238'],
     'hd-m10': ['HD-2158', 'HD-2159', 'HD-2160', 'SR-2161', 'HD-2162', 'SEC-2163', 'HD-2276'],
@@ -3282,7 +3282,7 @@
     return MODULE_COACHES[MODULE_COACHES.length - 1];
   }
 
-  /* hd-m09 — Module 11 (key its-09) Lab 11.8, report it, lock it, run the major
+  /* hd-m09 — Module 11 (key its-09) Lab 11.15, report it, lock it, run the major
    * incident (coached set its-09-guided). Part A: SEC-2135, a reported phish
    * nobody clicked. Part B: SEC-2226, a stolen company phone. Part C: HD-2232,
    * the floor 4 power drill, with children HD-2233 to HD-2237 and HD-2238 left

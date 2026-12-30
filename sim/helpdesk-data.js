@@ -812,7 +812,7 @@ const HD_ITS09_CATEGORIES = {
 };
 // 11-F to 11-H get their own list, so older Module 11 menus don't change.
 const HD_ITS09_MORE_CATEGORIES = { ...HD_ITS09_CATEGORIES, Security:[...HD_ITS09_CATEGORIES.Security, 'Account compromise', 'Phishing'] };
-// Module 11 (key its-09): the people and computers of Lab 11.8 and Lab 11.9.
+// Module 11 (key its-09): the people and computers of Lab 11.15 and Lab 11.16.
 // Set-level only (a set's users and computers), never in HD_USERS or
 // HD_COMPUTERS, so no older shift sees them. Celia Morales, Alana Kealoha
 // (enabled here: she is back from leave), Bianca Ferreira and Zoe Lin are
@@ -833,7 +833,7 @@ const HD_ITS09_USERS = [
   { id:'u-1043', employeeId:'E-71043', phone:'ext. 4564', name:'Bianca Ferreira', username:'bferreira', email:'bianca.ferreira@northstar.example', department:'Customer Service', title:'Customer Service Team Lead', ou:'OU=Customer Service,OU=Users,DC=northstar,DC=example', enabled:true, locked:false, passwordAge:27, groups:['GG-CustomerService-Users'], manager:'Nadia Flores', mfa:'Registered' },
   { id:'u-1046', employeeId:'E-71046', phone:'ext. 4567', name:'Zoe Lin', username:'zlin', email:'zlin@northstar.example', department:'Sales', title:'Account Executive', ou:'OU=Sales,OU=Users,DC=northstar,DC=example', enabled:true, locked:false, passwordAge:22, groups:['GG-Sales-Users', 'GG-CRM-Users'], manager:'Tara Singh', mfa:'Registered' },
 ];
-// NS-WS-0458 is Riley Morgan's own Service Desk workstation (Lab 11.8 Part A runs
+// NS-WS-0458 is Riley Morgan's own Service Desk workstation (Lab 11.15 Part A runs
 // whoami /groups there). NS-WS-0457 is Celia Morales's desk PC on floor 4.
 const HD_ITS09_COMPUTERS = [
   { name:'NS-WS-0456', user:'Harold Jenkins', os:'Windows 11 Enterprise 24H2', ip:'10.20.20.232', ou:'OU=Finance,OU=Workstations', trust:'Healthy', bitlocker:'Protected', lastSeen:'1 minute ago', health:'Healthy' },
@@ -857,7 +857,7 @@ const HD_ITS09_COMPUTERS_MORE = [
 const HD_ITS09_LAB_SERVERS = hdIts05BaselineServers();
 const HD_ITS09_LAB_DIRECTORY = hdIts05BaselineDirectory();
 
-// Module 11 (key its-09): the servers, directory and change log of Lab 11.9.
+// Module 11 (key its-09): the servers, directory and change log of Lab 11.16.
 // Set-level only, so no older shift sees them. The company zone has no MX
 // record (the baseline directory's only one is left out), and CHG-7803 is last
 // night's DNS clean-up. Sara Ito's account is read by ticket 11-B. Nothing here
@@ -1319,7 +1319,7 @@ const HD_PRACTICE_SETS = {
     parts2:{ tickets:['HD-2372', 'HD-2373', 'HD-2374'], complete:['HD-2372', 'HD-2373', 'HD-2374'], kbArticles:[...HD_ITS08_KB_ARTICLES, ...HD_ITS08_NEW_KB_ARTICLES],
       users:[...HD_ITS08_USERS, ...HD_ITS08_NEW_USERS], computers:[...HD_ITS08_COMPUTERS, ...HD_ITS08_NEW_COMPUTERS],
       done:{ 'HD-2374':[{ group:'Facilities' }, { note:true }, { not:{ status:'Resolved' } }] } } },
-  // Module 11 Lab 11.9: each ticket runs on its own clock (console.now), so the set
+  // Module 11 Lab 11.16: each ticket runs on its own clock (console.now), so the set
   // has none. 11-A, 11-B and 11-C (SEC-2227, SEC-2228, SEC-2231) all count as done
   // when they are with Security Operations (SOC) after a warm handoff and have a
   // complete note (11-B also has its two related reports linked). 11-D (HD-2239)
@@ -1398,11 +1398,11 @@ const HD_COACHED_SETS = {
   // hides the shared NETLOGON row of NS-LT-0131 so the set's own row shows.
   'its-08-guided': { title:'Lab 10.6 · Guided Lab: two remote sessions', tickets:['HD-2255', 'HD-2110'], now:'2026-08-24T09:00:00Z', kbArticles:HD_ITS08_KB_ARTICLES,
     users:HD_ITS08_USERS, computers:HD_ITS08_COMPUTERS, servers:HD_ITS08_LAB_SERVERS, directory:HD_ITS08_LAB_DIRECTORY, hideEventsFrom:['NS-LT-0131'] },
-  // Module 11: Lab 11.8 (coach hd-m09) on Thursday. Part A is SEC-2135 (its own
+  // Module 11: Lab 11.15 (coach hd-m09) on Thursday. Part A is SEC-2135 (its own
   // clock, 08:55), Part B is SEC-2226 (09:10) and Part C is the floor 4 drill
   // HD-2232 to HD-2238 (10:10). The mail, Intune and sign-in screens are each
   // ticket's own cloud block. advance: "Advance 30 minutes" in Part C, twice.
-  'its-09-guided': { title:'Lab 11.8 · Guided Lab: report it, lock it, run the major incident', tickets:['SEC-2135', 'SEC-2226', 'HD-2232', 'HD-2233', 'HD-2234', 'HD-2235', 'HD-2236', 'HD-2237', 'HD-2238'], now:'2026-08-27T08:55:00Z', queue:true, advance:{ minutes:30, max:2 }, kbArticles:HD_ITS09_KB_ARTICLES,
+  'its-09-guided': { title:'Lab 11.15 · Guided Lab: report it, lock it, run the major incident', tickets:['SEC-2135', 'SEC-2226', 'HD-2232', 'HD-2233', 'HD-2234', 'HD-2235', 'HD-2236', 'HD-2237', 'HD-2238'], now:'2026-08-27T08:55:00Z', queue:true, advance:{ minutes:30, max:2 }, kbArticles:HD_ITS09_KB_ARTICLES,
     users:HD_ITS09_USERS, computers:HD_ITS09_COMPUTERS, servers:HD_ITS09_LAB_SERVERS, directory:HD_ITS09_LAB_DIRECTORY },
 };
 
@@ -7204,7 +7204,7 @@ const HD_TICKET_TEMPLATES = [
       diagnosis:[{ notePattern:'hop 1|\\bjack\\b|\\bport\\b|\\blink\\b', missing:'Say in your note where the loss starts.' }],
       action:[{ action:'cable-moved', missing:'He is still on the connection that drops.' }, { any:['10.20.10.1', 'intranet.northstar.example', 'files.northstar.example', '10.20.0.50', '10.20.0.30'].map(to => ({ seen:`ping20:${to}`, computer:'NS-WS-0320', after:'cable-moved' })), missing:'Prove the change with a long test.' },{ teamMessage:'netops-2366', missing:'Send the evidence to the team that owns that equipment.' }, { notePattern:'Next action\\s*:', missing:'Say in your note what another team still has to do, after “Next action:”.' },{ confirmed:'confirm', missing:'Check with him that it has stopped.' }, { status:'Resolved', missing:'Resolve the ticket once it works.' }] },
   ].map(hdM09Practice),
-  // Module 11 (key its-09) Practice It. Lab 11.8 (coach hd-m09, HD_COACHED_SETS
+  // Module 11 (key its-09) Practice It. Lab 11.15 (coach hd-m09, HD_COACHED_SETS
   // 'its-09-guided') is SEC-2135 (Part A), SEC-2226 (Part B) and the floor 4
   // drill HD-2232 to HD-2238 (Part C). The people and computers are the set's
   // (HD_ITS09_*). The mail, Intune, sign-in and alert screens are each ticket's
@@ -7873,7 +7873,7 @@ const HD_TICKET_TEMPLATES = [
         ], good:'The times, what was ruled out, who does what next and a plain-words customer note.', fix:'A customer note could say: "Hi Mirela, your PCs are fine. The power dips for a second when the wrapping machine starts, and that is enough to restart them. Your laptop has its own battery, so it doesn’t notice. The black box used to do that job for your PCs, but its battery is worn out. I’ve asked Facilities to check the power, and a new battery backup is on its way. Until then, please save before the machine starts. Leave the old box where it is, unplugged. It has a heavy battery with lead in it, so it can’t go in the trash, and Facilities will take it. I’ll call you tomorrow at 10:00. – Riley, Northstar Service Desk"' },
       ],
     } }),
-  // Module 11 (key its-09) Practice It, Lab 11.9: tickets 11-A to 11-D (SEC-2227,
+  // Module 11 (key its-09) Practice It, Lab 11.16: tickets 11-A to 11-D (SEC-2227,
   // SEC-2228, SEC-2231, HD-2239) with the related reports SEC-2229 and SEC-2230
   // and the children HD-2240 to HD-2244. Ticket 11-E was removed on 2026-12-28;
   // its IDs (HD-2245 to HD-2251) are never reused. Each ticket runs on its own
@@ -8152,7 +8152,7 @@ const HD_TICKET_TEMPLATES = [
     symptoms:[], logs:[], systemState:[], correctPath:[], plausibleCauses:[],
     console: { now:'2026-08-26T08:47:00Z', matrix:{ impact:'3', urgency:'2' }, link:true, comments:true,
       notes:{ parts:['reported', 'tried', 'result'], nextAction:true, jargon:['MX', 'MX record', 'DNS', 'CHG-7803', 'major incident', 'parent ticket', 'Server & Identity', 'Messaging & Collaboration', 'Tier 1', 'P1', 'SLA'] } } }),
-  // Added 2026-12-28, only in a parts=2 launch of Lab 11.9: 11-F (a caller got a
+  // Added 2026-12-28, only in a parts=2 launch of Lab 11.16: 11-F (a caller got a
   // sign-in code), 11-G (a plug on a keyboard cable) and 11-H (a gift card email).
   // No priorityCoach, and no missing line names the right answer.
   hdTicket({ id:'SEC-2336', ownSet:true, number:'INC0010606', requester:'Philippa Grantham', department:'Operations', category:'Incident', subcategory:'General', priority:'', businessImpact:'', sla:'', createdAt:'2026-08-26T14:10:00Z', shortDescription:'A man from IT needed my code',

@@ -1,4 +1,5 @@
-/* Module 11 (key its-09): the Learn It player's data for Lessons 11.1 to 11.5 (2026-12-17).
+/* Module 11 (key its-09): the Learn It player's data for Lessons 11.1 to 11.10
+ * (2026-12-17; 11.6 to 11.10 added 2026-12-30).
  *
  * The shared engine (it-support-learn-engine.js) draws the player: one page
  * at a time, each ending in one to three ungraded questions. Reading text is
@@ -16,7 +17,332 @@
  * question is right. An unfinished reading's page and picks are also kept in
  * this browser (Sign Out clears them); interactive state is page memory only. */
 
+// One question: the right option's place, then [option, feedback line] rows.
+const its09Q = (q, answer, options) => ({ q, answer, options });
+
 const ITS09_PLAYER = {
+  // Lessons 11.6 to 11.10. Page 1 of each opens with its warm-up.
+  6: [
+    {
+      title: 'Layers Around the Building', at: [0, 1, 2, 3, 4, 5, 6, 7], after: { 7: 'keepsOut' },
+      warm: its09Q('You see a man without a badge waiting by a secure door for someone to open it. What do you do?', 0, [
+        ['Let the door close and offer to call reception', 'Reception can check who he is.'],
+        ['Hold the door, because he looks lost', 'A friendly look is not a badge.'],
+        ['Lend him your badge for one minute', 'Every entry with your badge is recorded as you.'],
+      ]),
+      check: its09Q('A warehouse worries that a car could be driven through its glass front. Which measure is made for that?', 1, [
+        ['Motion sensors', 'They notice movement but stop nothing.'],
+        ['Bollards', 'They are posts built to stop a vehicle.'],
+        ['Lighting', 'It helps people see. It does not stop a car.'],
+      ]),
+      more: [
+        its09Q('At a data center, people keep slipping in behind badge holders. Which change stops that best?', 0, [
+          ['An access control vestibule', 'Only one checked person passes the second door.'],
+          ['A second camera', 'It shows who slipped in, after it happened.'],
+          ['A higher fence', 'They are already past the edge of the site.'],
+        ]),
+        its09Q('A camera went dark at 2:10 PM. The desk phones beside it died at the same time. What does that suggest?', 2, [
+          ['Someone is attacking the camera', 'One cause explains both, and it is simpler.'],
+          ['The camera’s lens is dirty', 'A dirty lens does not stop a phone.'],
+          ['They share a network or power fault', 'Ask what else is down before you decide.'],
+        ]),
+      ],
+    },
+    {
+      title: 'Locks, and What Opens Them', at: [8, 9, 10, 11], swap: { 9: 'locks' },
+      check: its09Q('A manager wants to know who entered the server room last night. Which door gives the best answer?', 2, [
+        ['One with a metal key', 'A key leaves no record of who used it.'],
+        ['One with a shared door code', 'The code does not say which person typed it.'],
+        ['One with a badge reader', 'Every entry is recorded under one person’s badge.'],
+      ]),
+      more: [
+        its09Q('Ottilie lost her key fob on the bus this morning. What matters most right now?', 0, [
+          ['Getting the fob switched off', 'A finder could open doors with it.'],
+          ['Ordering a new one first', 'A new fob does not stop the old one.'],
+          ['Waiting until tonight in case it turns up', 'The doors stay open to a finder all day.'],
+        ]),
+        its09Q('A door asks for a smart card and a PIN. How many factors is that?', 1, [
+          ['One, because both belong to the same person', 'Factors are counted by kind, not by owner.'],
+          ['Two: something you have and something you know', 'The card and the PIN are different kinds of proof.'],
+          ['Three, because a door is involved', 'The door is what opens. It proves nothing.'],
+        ]),
+      ],
+    },
+    {
+      title: 'Biometrics', at: [12, 13, 14, 15, 16, 17], after: { 17: 'factors' },
+      check: its09Q('Which scanner reads the pattern of blood vessels at the back of the eye?', 0, [
+        ['A retina scanner', 'It uses low light to read that pattern.'],
+        ['A facial recognition camera', 'It measures the shape of the face.'],
+        ['A palm print scanner', 'It reads the hand.'],
+      ]),
+      more: [
+        its09Q('A nurse’s fingerprint is refused after a day of wearing gloves and washing her hands. What do you tell her?', 2, [
+          ['Her account has been attacked', 'One refused finger does not point to an attack.'],
+          ['Ask a coworker to scan theirs for her', 'Then the record would name the wrong person.'],
+          ['Use her PIN now, and enroll the finger again', 'The scanner did not match a changed fingertip.'],
+        ]),
+      ],
+    },
+  ],
+  7: [
+    {
+      title: 'The Second Proof, Seven Ways', at: [0, 1, 2, 3, 4, 5], after: { 5: 'stolenCode' },
+      warm: its09Q('Which of these is something you **are**?', 1, [
+        ['A smart card', 'You carry it.'],
+        ['A fingerprint', 'It is part of your body.'],
+        ['A door code', 'You remember it.'],
+      ]),
+      check: its09Q('An app shows a six-digit code that is replaced every 30 seconds. What is it?', 1, [
+        ['An SMS code', 'That arrives as a text message.'],
+        ['A TOTP', 'The current time is part of how the code is made.'],
+        ['A voice call code', 'That is read to you on the phone.'],
+      ]),
+      more: [
+        its09Q('A company wants the method that is hardest to trick with a fake website. Which one fits?', 2, [
+          ['A code by email', 'A person can type it into a fake page.'],
+          ['A code by voice call', 'A person can type that into a fake page too.'],
+          ['A hardware security key', 'It works only with the real site.'],
+        ]),
+        its09Q('Barnaby says, “Someone from IT texted me a number to type into my app, so I did.” What do you hear?', 0, [
+          ['An account that may be in someone else’s hands', 'IT never sends a number to type.'],
+          ['A normal set-up step', 'Set-up never starts with a text he did not ask for.'],
+          ['A broken authenticator app', 'The app did what it was told.'],
+        ]),
+      ],
+    },
+    {
+      title: 'One Sign-In, Many Apps', at: [6, 7, 8, 9, 10], after: { 10: 'travelSite' },
+      check: its09Q('Odalys can open email, Teams and files. Only the outside benefits site refuses her. What does that tell you?', 0, [
+        ['Her account works, so look at that one app or her access to it', 'The other apps already prove the sign-in.'],
+        ['Her password has expired', 'Then the other apps would stop too.'],
+        ['The whole network is down', 'Email and Teams are working.'],
+      ]),
+      more: [
+        its09Q('Which one carries the “yes, this is her” message from the sign-in system to an outside app?', 1, [
+          ['A directory service', 'It stores people, computers and groups.'],
+          ['SAML', 'It is the standard format of that message.'],
+          ['A hardware token', 'It proves the person. It does not talk to the app.'],
+        ]),
+        its09Q('What is the biggest risk of single sign-on?', 2, [
+          ['People must remember more passwords', 'They remember fewer.'],
+          ['It stops MFA from working', 'The two are used together.'],
+          ['One stolen sign-in can open many apps', 'That is why it is protected with MFA.'],
+        ]),
+      ],
+    },
+    {
+      title: 'Only What You Need, Only While You Need It', at: [11, 12, 13], swap: { 12: 'accessRules' },
+      check: its09Q('Emeric’s email to a customer is blocked because the attachment holds Social Security numbers. He asks you to help him send it another way. What do you do?', 1, [
+        ['Suggest his personal email', 'Company data would leave with no protection at all.'],
+        ['Explain the block, and point him to the approved way to share it', 'The rule did its job.'],
+        ['Rename the file and try again', 'That is a way around the rule.'],
+      ]),
+      more: [
+        its09Q('An engineer gets server admin rights for two hours, and then they disappear. What is this called?', 2, [
+          ['Single sign-on', 'That opens many apps with one sign-in.'],
+          ['A directory service', 'That stores the accounts.'],
+          ['Just-in-time access', 'The rights exist only while they are needed.'],
+        ]),
+        its09Q('Which sentence describes Zero Trust?', 0, [
+          ['Check every person and device each time, wherever they are', 'Being inside the office proves nothing.'],
+          ['Trust anyone who is on the office network', 'That is the older way of thinking.'],
+          ['Trust no employee with any access', 'People still get what their job needs.'],
+        ]),
+      ],
+    },
+  ],
+  8: [
+    {
+      title: 'Which Trick Is It?', at: [0, 1, 2, 3, 4, 5, 6], after: { 6: 'clues' },
+      warm: its09Q('A user’s email with card numbers in it is blocked. Which system did that?', 2, [
+        ['Single sign-on', 'That is about signing in.'],
+        ['A smart card', 'That opens doors and PCs.'],
+        ['Data loss prevention', 'It stops private data from leaving.'],
+      ]),
+      check: its09Q('A caller says he is from the bank and needs a card number to stop a payment. Which name fits the channel?', 1, [
+        ['Smishing', 'That comes as a text message.'],
+        ['Vishing', 'It is done by voice.'],
+        ['Dumpster diving', 'Nobody searched the trash.'],
+      ]),
+      more: [
+        its09Q('An attacker learns the names of three projects from paper in a recycling bin. What is this called?', 0, [
+          ['Dumpster diving', 'Information came out of the trash.'],
+          ['Tailgating', 'Nobody followed anyone through a door.'],
+          ['Shoulder surfing', 'Nobody watched a screen.'],
+        ]),
+        its09Q('A fake email uses Rosalind’s name, her team and the trip she booked last week. It went to nobody else. What is it?', 2, [
+          ['Whaling', 'That needs a top executive as the target.'],
+          ['QR code phishing', 'There is no code to scan.'],
+          ['Spear phishing', 'It was built for one chosen person.'],
+        ]),
+      ],
+    },
+    {
+      title: 'Attacks on Passwords and Networks', at: [7, 8, 9, 10, 11, 12, 13, 14],
+      swap: { 9: 'passwordAttacks', 10: 'pretendingAttacks', 11: 'floodingAttacks' },
+      check: its09Q('In a hotel, Leopold sees two Wi-Fi networks with exactly the same name. One is stronger and asks for his work password. What might it be?', 2, [
+        ['A dictionary attack', 'That guesses passwords from a list.'],
+        ['A denial of service', 'That stops a service from working.'],
+        ['An evil twin', 'A fake network is copying the real one’s name.'],
+      ]),
+      more: [
+        its09Q('A shop’s website stops answering. The network team blocks one address, but traffic keeps pouring in from thousands of others. What is this?', 0, [
+          ['A distributed denial of service', 'The flood comes from many places at once.'],
+          ['A denial of service from one source', 'Then blocking that address would have helped.'],
+          ['Shoulder surfing', 'That is watching a person type.'],
+        ]),
+        its09Q('A sign-in log shows one account tried with “password1”, “welcome1”, “football1” and hundreds more common words. Which attack is it?', 1, [
+          ['An on-path attack', 'That sits between two sides.'],
+          ['A dictionary attack', 'It works through a list of likely passwords.'],
+          ['Tailgating', 'That happens at a door.'],
+        ]),
+      ],
+    },
+    {
+      title: 'Attacks Through Software, Suppliers and Insiders', at: [15, 16, 17, 18, 19], after: { 19: 'wayIn' },
+      check: its09Q('Attackers are using a flaw in a PDF reader. Its maker has no fix yet. What is this called?', 0, [
+        ['A zero-day attack', 'The flaw is used before a fix exists.'],
+        ['A dictionary attack', 'That guesses passwords.'],
+        ['An evil twin', 'That is a fake Wi-Fi network.'],
+      ]),
+      more: [
+        its09Q('Which attack makes a website’s database run the attacker’s commands?', 1, [
+          ['Cross-site scripting', 'That one runs in the visitor’s browser.'],
+          ['SQL injection', 'The commands go in through a form or address.'],
+          ['Vishing', 'That is a phone call.'],
+        ]),
+        its09Q('Thaddea brought a wireless router from home and plugged it in under her desk “to get better Wi-Fi”. Why is that an insider threat?', 2, [
+          ['It is not, because she meant well', 'Harm by accident still counts.'],
+          ['Because she must be a spy', 'Nothing here says so, and that is not yours to judge.'],
+          ['Because someone with real access opened a new way in', 'Her reason does not change the risk.'],
+        ]),
+      ],
+    },
+    {
+      title: 'Weak Spots', at: [20, 21, 22, 23, 24], after: { 24: 'weakSpots' },
+      check: its09Q('A PC runs a system whose maker stopped sending fixes last year. Every fix ever made is installed. Which weak spot is it?', 2, [
+        ['Unpatched', 'Every fix that exists is already there.'],
+        ['Unprotected', 'Nothing says antivirus or the firewall is off.'],
+        ['End of life', 'No new fixes will come.'],
+      ]),
+      more: [
+        its09Q('A laptop has every update, but its firewall and antivirus are both off, and the user did not do it. What do you do?', 0, [
+          ['Stop and escalate to Security Operations', 'Protection that turned itself off can be a malware sign.'],
+          ['Turn both on and close the ticket', 'Then nobody asks what turned them off.'],
+          ['Nothing, because it is fully updated', 'Updates and protection are two different things.'],
+        ]),
+      ],
+    },
+  ],
+  9: [
+    {
+      title: 'Who Had It, and When', at: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], after: { 9: 'handOvers' },
+      warm: its09Q('A worker with a valid badge copies customer files to a personal drive. Which kind of threat is that?', 1, [
+        ['An evil twin', 'That is a fake Wi-Fi network.'],
+        ['An insider threat', 'The person already had real access.'],
+        ['A denial of service', 'No service stopped working.'],
+      ]),
+      check: its09Q('A drive was found on Monday. The record says who found it and that the SOC has it on Wednesday. Tuesday is blank. What is the problem?', 1, [
+        ['The drive must be empty', 'A blank day in the record says nothing about the drive.'],
+        ['The chain of custody is broken', 'Nobody can say who had it, or what was done to it.'],
+        ['Nothing, because the SOC has it now', 'Someone could have changed it on Tuesday.'],
+      ]),
+      more: [
+        its09Q('You find signs that a crime may have been committed on a company PC. Who decides whether to call the police?', 0, [
+          ['Management, with Security Operations', 'You tell them at once, and they decide.'],
+          ['You, because you found it', 'Your job is to report it and keep the evidence.'],
+          ['The user whose PC it is', 'The user may be part of the case.'],
+        ]),
+        its09Q('A user shows you a threatening pop-up on her screen. What makes the best evidence?', 2, [
+          ['Your description from memory tomorrow', 'Details fade, and times get lost.'],
+          ['Closing it so nobody is upset', 'Then the original is gone.'],
+          ['A photo now, with the time, and the screen left as it is', 'The original stays, and you have a copy.'],
+        ]),
+      ],
+    },
+    {
+      title: 'What Disappears First', at: [10, 11, 12, 13, 14, 15, 16, 17, 18], after: { 18: 'collectFirst' },
+      check: its09Q('An expert reaches a running PC that was just attacked. Which evidence is collected first?', 2, [
+        ['Last night’s backup', 'It will still be there tomorrow.'],
+        ['The files on the drive', 'They survive a restart.'],
+        ['What is in memory', 'It is gone as soon as the power is.'],
+      ]),
+      more: [
+        its09Q('Why do experts study a copy of the drive?', 0, [
+          ['So the original is never changed', 'They can show that nothing was altered.'],
+          ['Because a copy is faster to read', 'Speed is not the reason.'],
+          ['So the user can keep using the original', 'The original is locked away as evidence.'],
+        ]),
+        its09Q('A coworker offers to drag the user’s folders to a USB drive “as evidence”. Why is that wrong?', 1, [
+          ['USB drives are too small', 'Size is not the problem.'],
+          ['It changes the files’ dates and misses what was deleted', 'Security Operations makes the proper copy.'],
+          ['It is fine if the folder names match', 'Matching names prove nothing.'],
+        ]),
+      ],
+    },
+  ],
+  10: [
+    {
+      title: 'Deleted Is Not Gone', at: [0, 1, 2, 3, 4, 5], after: { 5: 'quickFormat' },
+      warm: its09Q('Why does a PC stay switched on after an attack?', 0, [
+        ['Its memory holds evidence that is lost without power', 'Memory is the first thing to disappear.'],
+        ['Turning it off would break the drive', 'Drives survive being switched off.'],
+        ['The user may want to keep working', 'Nobody should use it.'],
+      ]),
+      check: its09Q('Ignatius quick-formatted a drive full of client files and wants to donate it. What do you tell him?', 2, [
+        ['It is safe, because the folder is empty', 'Only the list of files was removed.'],
+        ['Format it twice to be sure', 'A second quick format removes the same list again.'],
+        ['It must be wiped first', 'The files can still be recovered.'],
+      ]),
+      more: [
+        its09Q('A company wants to give ten good laptops to new staff. Which method fits their drives?', 0, [
+          ['Wiping, then a check that it worked', 'The data is gone, and the drives still work.'],
+          ['Shredding', 'Then there are no drives left to use.'],
+          ['Nothing, because the new staff are employees', 'They would find the last person’s files.'],
+        ]),
+        its09Q('Where does a true low-level format happen today?', 1, [
+          ['In File Explorer, under Format', 'That makes a new file list.'],
+          ['At the factory, when the drive is made', 'Later tools with that name write zeros.'],
+          ['In the user’s cloud storage', 'It is about the physical drive.'],
+        ]),
+      ],
+    },
+    {
+      title: 'Four Ways to Destroy a Drive', at: [6, 7, 8, 9, 10, 11], after: { 11: 'driveGrid' },
+      check: its09Q('A box holds 20 SSDs with medical records. Someone suggests the degausser. What is wrong with that?', 1, [
+        ['It takes too long', 'Time is not the problem.'],
+        ['SSDs are not magnetic, so the data would stay', 'Choose a method that destroys the chips.'],
+        ['Nothing, because it works on every drive', 'It works only on magnetic storage.'],
+      ]),
+      more: [
+        its09Q('A backup tape holds old customer data and will never be used again. Which method works on it?', 0, [
+          ['Degaussing', 'Tape is magnetic.'],
+          ['A quick format', 'That removes a list, not the data.'],
+          ['Putting it in the recycling bin', 'Anyone could take it out and read it.'],
+        ]),
+      ],
+    },
+    {
+      title: 'Proof, Vendors and the Law', at: [12, 13, 14, 15, 16], swap: { 13: 'proofRows' },
+      check: its09Q('An auditor asks for proof that a retired drive was destroyed. What do you look for?', 2, [
+        ['An email that says “all done”', 'It does not name the drive.'],
+        ['The empty shelf where it used to be', 'That shows only that it is not there.'],
+        ['A certificate with its serial number, the method and the date', 'It ties the proof to that one drive.'],
+      ]),
+      more: [
+        its09Q('A driver arrives to collect old PCs. Nobody told the front desk. What comes first?', 0, [
+          ['Check with the person who booked the pickup', 'A uniform and a truck are not proof.'],
+          ['Help him load, because he is in a hurry', 'Hurry is one of the levers from Lesson 11.2.'],
+          ['Give him only half of them', 'Half the drives still hold data.'],
+        ]),
+        its09Q('Why can’t old monitors and PCs go in the office trash?', 1, [
+          ['They are too heavy for the truck', 'Weight is not the main reason.'],
+          ['They hold harmful metals, and many places ban it by law', 'They go to a certified recycler.'],
+          ['The screens might switch on', 'They have no power.'],
+        ]),
+      ],
+    },
+  ],
   1: [
     {
       title: 'Why Attackers Call the Help Desk', at: [0, 1, 2],
@@ -490,6 +816,24 @@ function its09ItemStages(items) {
   });
 }
 
+// A sorter whose buttons show their own values.
+function its09Sort(key, heading, choices, lines) {
+  return its09Kit().sorter(key, heading, lines, choices.map((name) => [name, name]));
+}
+
+// A two-way switch with each side's content; nothing shows until one is picked.
+function its09Switch(key, heading, sides, caption = '') {
+  const k = its09Kit();
+  const side = sides.find(([value]) => value === k.ui(key));
+  return `<div class="hdl-part"><p class="hdl-part-label">${heading}</p>${k.toggle(key, sides.map(([value, name]) => [value, name]), k.ui(key))}
+    <div class="hdl-detail" data-live="${key}" aria-live="polite">${side ? side[2] : ''}</div>${caption ? `<p class="hdl-count">${caption}</p>` : ''}</div>`;
+}
+
+// One group of the attacks table, one button per attack.
+function its09Attacks(key, table) {
+  return its09Kit().explorer(key, table, 'Click each attack to see what the attacker does and what you might see.', '');
+}
+
 // Each takes the reading's blocks, so the text on screen is the reading's own.
 const ITS09_PARTS = {
   // 11.1 page 2: the bold habit on the front, the rest of the bullet on the back.
@@ -601,5 +945,140 @@ const ITS09_PARTS = {
   // 11.5 page 3: Table 6, one button per step.
   steps(blocks) {
     return its09Kit().explorer('steps', blocks[5].table, 'Click each step to see what you do and why.', '');
+  },
+
+  /* Lessons 11.6 to 11.10 (2026-12-30). */
+  // 11.6 page 1.
+  keepsOut() {
+    return its09Sort('keepsOut', 'Try it: does it keep people out, or does it notice them?', ['Keeps Out', 'Notices'], [
+      ['Fence', 'Keeps Out', 'It is a barrier.'],
+      ['Motion sensor', 'Notices', 'It detects movement. It stops nobody.'],
+      ['Access control vestibule', 'Keeps Out', 'The second door stays shut until you are checked.'],
+      ['Video surveillance', 'Notices', 'It records what happened.'],
+    ]);
+  },
+  // 11.6 page 2: the locks table, with a button that highlights each answer.
+  locks(blocks) {
+    return its09Kit().rowFinder(blocks, [9], 'locks', 'Which one fits?', [
+      ['Which one leaves a record of who opened the door?', 'Badge reader'],
+      ['Which one is easy to copy and leaves no record?', 'Keys'],
+      ['What keeps a laptop on a trade-show table?', 'Equipment locks'],
+      ['Which one is gone if the phone is gone?', 'Mobile digital key'],
+    ]);
+  },
+  // 11.6 page 3.
+  factors() {
+    return its09Sort('factors', 'Try it: which factor is it?', ['Something You Know', 'Something You Have', 'Something You Are'], [
+      ['A PIN', 'Something You Know', 'It is in your memory.'],
+      ['A palm scan', 'Something You Are', 'It is part of your body.'],
+      ['A key fob', 'Something You Have', 'You carry it.'],
+      ['A voice check', 'Something You Are', 'It measures how you sound.'],
+    ]);
+  },
+  // 11.7 page 1: the two stolen codes, 40 seconds later.
+  stolenCode() {
+    return its09Switch('stolenCode', 'The code is stolen. Does it still work?', [
+      ['sms', 'Text message code, 40 seconds later', '<p>It may still work until it is used or expires.</p>'],
+      ['totp', 'TOTP code, 40 seconds later', '<p>It has probably been replaced already.</p>'],
+    ], 'Shorter life, smaller risk.');
+  },
+  // 11.7 page 2.
+  travelSite() {
+    const stages = ['She opens the site', 'The site sends her to the sign-in system', 'The sign-in system checks her password and MFA', 'It sends a SAML message: “yes, this is her”', 'The site lets her in'];
+    return its09Kit().pipeline('travelSite', 'How she opens the travel site. Click each stage.', stages.map((name) => ({ name, detail: name })));
+  },
+  // 11.7 page 3: the seven rules, with a button that highlights each answer.
+  accessRules(blocks) {
+    return its09Kit().rowFinder(blocks, [12], 'accessRules', 'Which rule is at work?', [
+      ['“His admin rights ended at 5 PM by themselves”', 'Just-in-time (JIT) access'],
+      ['“An email with 40 card numbers would not send”', 'Data loss prevention (DLP)'],
+      ['“A lost tablet was locked from the office”', 'Mobile device management (MDM)'],
+      ['“The router refuses traffic from one network”', 'Access control list (ACL)'],
+      ['“She must prove who she is again, inside the building”', 'Zero Trust model'],
+    ]);
+  },
+  // 11.8 page 1.
+  clues() {
+    return its09Sort('clues', 'Try it: what does the clue tell you?', ['How It Arrives', 'Who It Targets', 'What They Do'], [
+      ['It came as a text message', 'How It Arrives', 'That makes it smishing.'],
+      ['It was written for the CFO alone', 'Who It Targets', 'That makes it whaling.'],
+      ['They took a bag of old printouts', 'What They Do', 'That is dumpster diving.'],
+      ['They stood behind her as she typed', 'What They Do', 'That is shoulder surfing.'],
+    ]);
+  },
+  // 11.8 page 2: the attacks table's three groups, one button per attack.
+  passwordAttacks(blocks) {
+    return its09Attacks('passwordAttacks', blocks[9].table);
+  },
+  pretendingAttacks(blocks) {
+    return its09Attacks('pretendingAttacks', blocks[10].table);
+  },
+  floodingAttacks(blocks) {
+    return its09Attacks('floodingAttacks', blocks[11].table);
+  },
+  // 11.8 page 3.
+  wayIn() {
+    return its09Sort('wayIn', 'Try it: where was the way in?', ['A Website', 'A Supplier', 'Someone Inside'], [
+      ['A signed update from the software’s maker carried malware', 'A Supplier', 'A supply chain attack.'],
+      ['Typing code in the search box showed every customer', 'A Website', 'SQL injection.'],
+      ['A worker copied the price list the day before he quit', 'Someone Inside', 'An insider threat.'],
+      ['A comment on a forum page ran a script', 'A Website', 'Cross-site scripting.'],
+    ]);
+  },
+  // 11.8 page 4: every branch shows.
+  weakSpots() {
+    return its09Kit().verifyFlow('Which weak spot is it?', [
+      { title: 'Does the maker still send fixes?', text: '**No:** End of life. Report it for replacement.' },
+      { title: 'Yes: Are the fixes installed?', text: '**No:** Unpatched. Get the updates in.' },
+      { title: 'Yes: Are antivirus and the firewall on?', text: '**No:** Unprotected. If nobody knows why, escalate.' },
+      { title: 'Yes: Does it meet the company’s rules?', text: '**No:** Non-compliant. Fix what the rule names.' },
+      { title: 'Yes', text: 'No weak spot from this list.' },
+    ]);
+  },
+  // 11.9 page 1.
+  handOvers() {
+    return its09Kit().order('handOvers', 'Put the hand-overs in order.', [
+      'Tilde finds the drive on the sofa', 'Tilde seals it in an envelope and writes the time',
+      'Tilde gives it to A. Bianchi, and both note the time', 'A. Bianchi locks it in the evidence cabinet',
+    ]);
+  },
+  // 11.9 page 2.
+  collectFirst() {
+    return its09Kit().order('collectFirst', 'What do experts collect first?', ['What is in memory', 'Temporary files', 'Files on the drive', 'Last week’s backup']);
+  },
+  // 11.10 page 1: the same drive, as Windows shows it and as a tool reads it.
+  quickFormat() {
+    return its09Switch('quickFormat', 'After a quick format, what is on the drive?', [
+      ['folder', 'After a Quick Format', '<p><i class="ri-folder-open-line" aria-hidden="true"></i> This folder is empty.</p><p>What Windows shows.</p>'],
+      ['tool', 'What a Recovery Tool Finds', '<ul><li><code class="hdl-code">payroll.xlsx</code></li><li><code class="hdl-code">passport-scan.pdf</code></li><li><code class="hdl-code">clients.docx</code></li></ul><p>What is still there.</p>'],
+    ]);
+  },
+  // 11.10 page 2: each cell opens on a click.
+  driveGrid() {
+    const k = its09Kit();
+    const rows = [
+      ['Shredding', 'Yes', 'Yes, with small enough pieces'],
+      ['Drilling', 'Damages it. Parts may stay readable', 'Weak. It can miss the chips'],
+      ['Degaussing', 'Yes', 'No. Nothing magnetic to erase'],
+      ['Incineration', 'Yes', 'Yes'],
+    ];
+    const open = k.seen('driveGrid');
+    return `<div class="hdl-part"><p class="hdl-part-label">Does it work on this drive? Open each box.</p>
+      <div class="its10-table-wrap" tabindex="0" role="region" aria-label="Does it work on this drive?"><table class="its10-table"><thead><tr><th scope="col">Method</th><th scope="col">HDD</th><th scope="col">SSD</th></tr></thead>
+      <tbody>${rows.map(([method, ...cells], r) => `<tr><th scope="row">${method}</th>${cells.map((cell, c) => {
+    const id = `${r}-${c}`;
+    const shown = open.includes(id);
+    return `<td>${k.button('add', 'driveGrid', id, shown, 'hdl-find', `<span class="its01-sr-only">${method}, ${['HDD', 'SSD'][c]}: </span>${shown ? cell : 'Show'}`, 'aria-expanded')}</td>`;
+  }).join('')}</tr>`).join('')}</tbody></table></div>
+      <p class="hdl-count" data-live="driveGrid" aria-live="polite">${open.length} of 8 boxes opened</p></div>`;
+  },
+  // 11.10 page 3: the proof and rules table, with a button that highlights each answer.
+  proofRows(blocks) {
+    return its09Kit().rowFinder(blocks, [13], 'proofRows', 'Something is wrong. Which row explains it?', [
+      ['“50 drives left, and the paper lists 48”', 'Certificate of destruction or recycling'],
+      ['“A man with no appointment wants to load the old PCs”', 'Third-party vendor'],
+      ['“Someone put three laptops in the dumpster”', 'Environmental requirements'],
+      ['“Legal says these records must stay for six years”', 'Regulatory requirements'],
+    ]);
   },
 };

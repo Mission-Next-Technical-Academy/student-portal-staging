@@ -743,7 +743,7 @@ function itsCleanCoachWork(input, coachId) {
   if (!input || typeof input !== 'object' || input.version !== 1 || !Array.isArray(input.tickets)) return null;
   const vm = ITS_VM_COACHES.includes(coachId) ? itsCleanVmState(input.vm) : null;
   const text = (value, max) => typeof value === 'string' ? value.slice(0, max) : '';
-  // Up to 12 tickets: Module 11's Lab 11.8 sends nine (three tickets and the
+  // Up to 12 tickets: Module 11's Lab 11.15 sends nine (three tickets and the
   // six that belong to its major-incident drill), in the simulator's own order.
   const tickets = input.tickets.slice(0, 12).filter((ticket) => ticket && typeof ticket === 'object' && /^[A-Z]{2,4}-\d{4}$/.test(ticket.id || '')).map((ticket) => ({
     id: text(ticket.id, 16),
@@ -803,7 +803,7 @@ function itsCleanCoachWork(input, coachId) {
   // Keep attempts comfortably below PostgREST's practical JSON payload limits.
   // The investigation's oldest events go first, then every ticket's history,
   // then every ticket's customer comments, and only then the student's notes.
-  // A ticket's last work note stays: Lab 11.8 and Lab 10.6 need one note on
+  // A ticket's last work note stays: Lab 11.15 and Lab 10.6 need one note on
   // some tickets to count as finished (2026-11-30).
   const tooBig = () => JSON.stringify(work).length > 48 * 1024;
   while (tooBig() && work.investigation && work.investigation.events.length) work.investigation.events.shift();

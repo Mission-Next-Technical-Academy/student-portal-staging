@@ -11,13 +11,17 @@
  *     (major incidents, Lesson 11.5). Each reading has its tables and its
  *     diagram, and its own "What You'll Learn" and "Coming up" on its heading
  *     block.
- *   - Two Knowledge Checks, 11.6 Security (eight questions) and 11.7
- *     Escalation (five questions). Each has a "why" line for a right answer and
- *     an "if wrong" line for each wrong one.
+ *   - Lessons 11.6 to 11.10 (2026-12-30), Readings 6 to 10: 6 and 8 are filed
+ *     in its-09-lesson-01, 7, 9 and 10 in its-09-lesson-02.
+ *   - Two Knowledge Checks, 11.11 Security (eight questions) and 11.12
+ *     Escalation (five questions), and two A+ Checks, 11.13 and 11.14 (twelve
+ *     questions each). Each has a "why" line for a right answer and an "if
+ *     wrong" line for each wrong one.
  *
  * The shared engine (it-support-learn-engine.js) draws Module Home, the
  * lessons one page at a time (pages: it-support-module-09-player.js), the
- * Knowledge Checks and the Prove It screens from this data.
+ * checks, the flashcards (it-support-module-09-cards.js) and the Prove It
+ * screens from this data.
  *
  * Block types (HdeskLearn's blocks): h (sub-heading), h5 (a smaller heading
  * under it), p, ul, ol, note ({ title, text }), table ({ caption, head, rows })
@@ -44,7 +48,7 @@ const ITS09_LESSONS = [
           'Make the physical security habits at your desk and in the building (Table 8 on page 3 of this lesson)',
           'Say what to do when you are not sure: escalate',
         ],
-        comingUp: 'You’ll hand a suspicious email to Security Operations without opening or deleting it, in the guided lab (Lab 11.8, Part A).',
+        comingUp: 'You’ll hand a suspicious email to Security Operations without opening or deleting it, in the guided lab (Lab 11.15, Part A).',
       },
       { diagram: 'desk' },
       { p: 'Attackers often call the help desk first, because the help desk can reset passwords, unlock accounts and grant access.' },
@@ -85,7 +89,7 @@ const ITS09_LESSONS = [
           'Say why nobody pays or changes bank details because an email said so',
           'Report a suspicious message the right way: Report phishing, keep it, tell the SOC',
         ],
-        comingUp: 'You’ll read a phishing email’s headers, preview its link, report it and scope it, in the guided lab (Lab 11.8, Part A).',
+        comingUp: 'You’ll read a phishing email’s headers, preview its link, report it and scope it, in the guided lab (Lab 11.15, Part A).',
       },
       { diagram: 'email' },
       { p: 'Social engineering is tricking a person instead of a computer. Table 1, on page 2 of this lesson, lists the forms you’ll meet. They all lean on the same levers:' },
@@ -145,6 +149,176 @@ const ITS09_LESSONS = [
           'Tier 1 reads it in the mail inspector, then scopes it: finds who else got the same message.',
         ],
       ] },
+      // Lessons 11.6 and 11.8 (2026-12-30) are filed here; 11.7, 11.9 and 11.10
+      // in the second lesson. Reading N is step 11.N.
+      {
+        h: 'Reading 6 · Physical Security: Doors, Badges and Biometrics',
+        learn: [
+          'Say what each layer of building security does, from the fence to the front door',
+          'Match a lock to the thing that opens it, and say what to do when that thing is lost',
+          'Compare five kinds of biometrics',
+        ],
+      },
+      { p: 'A caller says, “The camera by the loading dock is dark.” That is a security ticket, even though nothing is wrong with a PC. **Physical security** keeps people away from the equipment. It works in layers: if one layer fails, the next one still stands.' },
+      { h5: 'Security around the building' },
+      { table: {
+        caption: 'Keep Out',
+        head: ['Measure', 'What it does', 'The ticket or your move'],
+        rows: [
+          ['Fences', 'Mark the edge of the site and slow people down', '“There’s a gap in the fence.” Facilities'],
+          ['Bollards', 'Short, strong posts that stop vehicles, not people', '“A truck bent a post by the door.” Facilities'],
+          ['Lighting', 'Takes away dark places to hide and helps cameras see', '“The parking lot lights are out.” Facilities, today'],
+        ],
+      } },
+      { table: {
+        caption: 'Check Who Enters',
+        head: ['Measure', 'What it does', 'The ticket or your move'],
+        rows: [
+          ['Security guards', 'People who check badges and make decisions', 'They call you about a badge that will not work'],
+          ['Access control vestibule', 'A small room with two doors. The second opens only after the first has closed and you are checked', 'It stops tailgating'],
+          ['Magnetometers', 'Metal detectors. They find weapons, or equipment being carried out', 'Used at high-security sites'],
+        ],
+      } },
+      { table: {
+        caption: 'Notice',
+        head: ['Measure', 'What it does', 'The ticket or your move'],
+        rows: [
+          ['Video surveillance', 'Cameras. They show what happened, when and who', '“The camera is offline.” Often a network fault: ask what else is down'],
+          ['Motion sensors', 'Notice movement where nobody should be', 'They feed the alarm'],
+          ['Alarm systems', 'Warn people when a sensor or door is triggered', 'An alarm at night goes to the guards, not to a ticket queue'],
+        ],
+      } },
+      { h5: 'Why You Will See Two Names' },
+      { p: 'The exam and your workplace do not always use the same word. When they differ, this course shows both, with an **On the Exam** line. Learn both: one gets the job done, the other gets the question right.' },
+      { note: { title: 'On the Exam', text: 'CompTIA says “access control vestibule”. Many people still call it a mantrap. CompTIA says “magnetometer” for a metal detector.' } },
+      { p: '“I lost my badge” sounds small. It is not. Whoever finds it can open doors as that person. So the first question is always: **what does it open?**' },
+      { table: {
+        caption: 'Locks and keys',
+        head: ['Item', 'What it is', 'If it is lost'],
+        rows: [
+          ['Door locks', 'A lock worked by a key, a code or a badge', 'A code can be changed. A key lock may need new parts'],
+          ['Equipment locks', 'Cable locks for laptops, locked racks for servers, covers for USB ports', 'They stop theft and stop people plugging things in'],
+          ['Badge reader', 'Reads a badge at the door and **records every entry**', 'The record shows who came in, and when'],
+          ['Key fobs', 'A small tag on a key ring that a reader senses up close', 'Report it now. It can be switched off'],
+          ['Smart cards', 'A card with a chip, often used with a PIN', 'Report it now. The PIN slows a finder down'],
+          ['Mobile digital key', 'The door key lives in a phone app', 'Report the phone. The key can be switched off from far away'],
+          ['Keys', 'Plain metal keys. Easy to copy, and no record of use', 'The lock may have to be changed'],
+        ],
+      } },
+      { p: 'At Northstar, Facilities owns doors and badges. Your job is to verify the person, write down when the item was last seen, and pass it on **now**. A lost phone is also a lost device: follow KB-0099.' },
+      { note: { title: 'On the Exam', text: 'A smart card plus a PIN is **two** factors: something you have and something you know. The card by itself is one.' } },
+      { p: 'A password can be shared. A fingerprint can’t be handed to a coworker. **Biometrics** check something you **are**. The system stores a pattern when you enroll, then compares each new scan with it.' },
+      { table: {
+        caption: 'Five kinds of biometrics',
+        head: ['Type', 'What it reads', 'Where you meet it'],
+        rows: [
+          ['Fingerprint scanner', 'The ridges on a fingertip', 'Laptops and phones. The most common'],
+          ['Facial recognition technology (FRT)', 'The shape and spacing of a face', 'Phones, Windows Hello'],
+          ['Palm print scanner', 'The lines and ridges of the whole palm', 'Some secure doors'],
+          ['Retina scanner', 'The blood vessels at the back of the eye', 'High-security sites. It needs the eye close to the scanner'],
+          ['Voice recognition technology', 'Pitch, tone and rhythm of a voice', 'Some phone services'],
+        ],
+      } },
+      { h5: 'Two Ways It Can Be Wrong' },
+      { ul: [
+        'It **refuses the right person**: a wet or cut finger, a new pair of glasses. This is your ticket.',
+        'It **accepts the wrong person**. This is rare and serious. Report it to Security Operations.',
+      ] },
+      { p: 'That is why a PIN is set up beside a biometric. When the scanner refuses the right person, they use the PIN, then enroll again.' },
+      { note: { title: 'On the Exam', text: 'CompTIA writes “facial recognition technology (FRT)” and “voice recognition technology”. Voice recognition checks **who** is speaking. It is not dictation, which turns speech into text.' } },
+      {
+        h: 'Reading 8 · Attacks and Weak Spots, Compared',
+        learn: [
+          'Tell the social engineering names apart by one clue each',
+          'Compare attacks on passwords, networks, websites and suppliers',
+          'Spot five weak spots in a system before an attacker does',
+        ],
+      },
+      { p: 'Lesson 11.2 showed what these tricks look like at Northstar. The exam asks you to tell them **apart**. Look for one clue: how did it arrive, and who was it aimed at?' },
+      { table: {
+        caption: 'One clue for each name',
+        head: ['Name', 'The clue'],
+        rows: [
+          ['Phishing, vishing, smishing, QR code phishing', '**How it arrives:** email, voice call, text message, a square code to scan'],
+          ['Spear phishing, whaling', '**Who it is aimed at:** one chosen person, or a top executive'],
+          ['Impersonation', '**Who they claim to be:** IT, a manager, a delivery driver. It is part of most other tricks'],
+          ['Shoulder surfing', 'They **watch** a screen or keyboard'],
+          ['Tailgating', 'They **follow** someone through a door'],
+          ['Dumpster diving', 'They **search the trash** for printouts, notes and old drives'],
+        ],
+      } },
+      { h5: 'Two Names Can Both Be True' },
+      { p: 'A text message that says “Northstar IT here, reply with your code” is **smishing**, and the sender is using **impersonation**. On a ticket, write both. On the exam, choose the one the question asks about: the **channel** or the **disguise**.' },
+      { h5: 'What Beats Dumpster Diving' },
+      { p: 'Shred paper with names, numbers or passwords on it. Never put a drive, a badge or a printout with customer data in the trash. Lesson 11.10 covers old drives.' },
+      { note: { title: 'On the Exam', text: 'You may also see “quishing” for QR code phishing, and “piggybacking” for following someone who **knows** you are behind them.' } },
+      { p: 'Some attacks do not need to trick a person first. You will see their marks in tickets: a locked account, a slow website, a strange Wi-Fi name.' },
+      { h5: 'Attacks on passwords and networks' },
+      { table: {
+        caption: 'Passwords',
+        head: ['Attack', 'What the attacker does', 'What you might see'],
+        rows: [
+          ['Brute-force attack', 'Tries every possible password', 'Many failed sign-ins, then a lockout'],
+          ['Dictionary attack', 'Tries a list of common words and passwords', 'The same, but faster. “Summer2026!” falls quickly'],
+        ],
+      } },
+      { table: {
+        caption: 'Pretending',
+        head: ['Attack', 'What the attacker does', 'What you might see'],
+        rows: [
+          ['Spoofing', 'Fakes who or what is sending: an address, a phone number, a website', 'An email or a call that looks like it came from inside'],
+          ['Evil twin', 'Sets up a Wi-Fi network with the same name as a real one', '“Airport Wi-Fi asked me to sign in again”'],
+          ['On-path attack', 'Sits between two sides, and reads or changes what they send', 'Certificate warnings on a public network'],
+        ],
+      } },
+      { table: {
+        caption: 'Flooding',
+        head: ['Attack', 'What the attacker does', 'What you might see'],
+        rows: [
+          ['Denial of service (DoS)', 'Floods a service from **one** place until it stops answering', '“The website is down for everyone”'],
+          ['Distributed denial of service (DDoS)', 'Floods it from **many** places at once, often thousands of infected devices', 'The same, but one blocked address fixes nothing'],
+        ],
+      } },
+      { h5: 'Telling Them Apart' },
+      { ul: [
+        '**Evil twin or on-path?** The evil twin is the fake **network**. On-path is the **position** in the middle. An evil twin is one way to get there.',
+        '**Forgotten password or attack?** One user, a few tries, at her own PC: probably forgotten. Many accounts, or tries at 3 AM from far away: hand it to Security Operations.',
+      ] },
+      { note: { title: 'On the Exam', text: '“On-path attack” is the newer name for a man-in-the-middle attack.' } },
+      { p: 'Sometimes the user did everything right. The way in was a website, an update or a person with a badge.' },
+      { table: {
+        caption: 'Attacks through something you trust',
+        head: ['Attack', 'What happens', 'What Tier 1 does'],
+        rows: [
+          ['Zero-day attack', 'Attackers use a flaw before a fix exists', 'Follow the SOC’s instructions. An app may be switched off for now'],
+          ['SQL injection', 'Database commands are typed into a web form, and the site’s **database** obeys them', 'Report the site. Never test it yourself'],
+          ['Cross-site scripting (XSS)', 'A harmful script is hidden in a normal web page and runs in the **visitor’s browser**', 'Report the page and what the user saw'],
+          ['Supply chain (pipeline) attack', 'A supplier is attacked first, and the harm arrives inside its product or update', 'Do not “just install it anyway”'],
+          ['Insider threat', 'Someone with real access does harm, on purpose **or by accident**', 'Report what you saw, not who you suspect'],
+          ['Business email compromise (BEC)', 'A real or copied business mailbox asks for money or data', 'Lesson 11.2: nobody pays because an email said so'],
+        ],
+      } },
+      { h5: 'Two Pairs the Exam Likes' },
+      { ul: [
+        '**SQL injection** hits the **database**. **XSS** hits the **visitor**.',
+        '**Insider threat** does not mean “bad employee”. A person who plugs in their own Wi-Fi router for a better signal is one too.',
+      ] },
+      { note: { title: 'On the Exam', text: 'CompTIA writes “supply chain/pipeline attack”. The “pipeline” is the path software takes from its maker to you.' } },
+      { p: 'An attack needs a way in. A **vulnerability** is that way in: a weak spot nobody has used yet. You are often the first person to see one.' },
+      { table: {
+        caption: 'Five weak spots',
+        head: ['Weak spot', 'What it means', 'What you see, and do'],
+        rows: [
+          ['Non-compliant systems', 'The device breaks a company rule', 'Entra or Intune shows “Not compliant”. Fix what the rule names'],
+          ['Unpatched systems', 'Updates are missing', '“Restart required”, for weeks. Get it restarted'],
+          ['Unprotected systems', 'Antivirus or the firewall is missing or off', 'A red mark in Windows Security. If nobody knows who turned it off, stop and escalate'],
+          ['End-of-life (EOL) systems', 'The maker no longer sends security fixes', 'Windows 10 on an old PC. Report it: no update will save it'],
+          ['Bring your own device (BYOD)', 'A personal device holds company data', 'The company controls less of it. Work data stays in managed apps'],
+        ],
+      } },
+      { h5: 'Unpatched or End of Life?' },
+      { p: 'Unpatched means a fix **exists** and is not installed. End of life means **no fix is coming**. One needs a restart. The other needs a replacement.' },
+      { note: { title: 'On the Exam', text: 'CompTIA writes “unprotected systems (missing antivirus/missing firewall)”. A PC can be fully patched and still unprotected.' } },
     ],
   },
   {
@@ -159,7 +333,7 @@ const ITS09_LESSONS = [
           'Name the three signs that an account is no longer only the owner’s (diagram 3)',
           'Place a security ticket on the priority matrix (Table 7 on page 5 of this lesson)',
         ],
-        comingUp: 'You’ll read a sign-in log after a stolen phone, and place each ticket on the matrix, in the guided lab (Lab 11.8, Parts A and B).',
+        comingUp: 'You’ll read a sign-in log after a stolen phone, and place each ticket on the matrix, in the guided lab (Lab 11.15, Parts A and B).',
       },
       { diagram: 'account' },
       { p: '**Credentials.** You never ask for, type, read aloud or store anyone’s password; you use the reset flows (KB-0024, KB-0104).' },
@@ -222,7 +396,7 @@ const ITS09_LESSONS = [
           'Say what Tier 1 does, and never does, in each security situation (Table 5 on page 6 of this lesson)',
           'Tell a tech-support scam from Northstar’s own remote support',
         ],
-        comingUp: 'You’ll hand off with KB-0050’s fields in the guided lab (Lab 11.8, Parts A and B), and take more security tickets to their handoff in the practice tickets (Lab 11.9).',
+        comingUp: 'You’ll hand off with KB-0050’s fields in the guided lab (Lab 11.15, Parts A and B), and take more security tickets to their handoff in the practice tickets (Lab 11.16).',
       },
       { diagram: 'first' },
       { p: 'Most security incidents are won or lost in the first few minutes, and most of the damage Tier 1 can do is by trying to fix them. So the first five minutes follow one order (Diagram 4 on page 1 of this lesson). The steps are on the next page.' },
@@ -230,7 +404,7 @@ const ITS09_LESSONS = [
         '**Stop.** Don’t clean, delete, reset, reinstall or power off anything, and ask the user to stop too.',
         '**Keep the evidence.** The email stays in the mailbox, the PC stays as it is, a found drive goes in an envelope with where and when.',
         [
-          '**Contain only as KB-0050 says.** If someone is on the PC right now, or there’s a ransom note: unplug the network cable, turn Wi-Fi off, and **leave the computer on**, because its memory holds evidence the SOC needs.',
+          '**Contain only as KB-0050 says.** If someone is on the PC right now, there’s a ransom note, or you have verified signs of malware: unplug the network cable, turn Wi-Fi off, and **leave the computer on**, because its memory holds evidence the SOC needs.',
           'If a company phone or laptop is lost or stolen: lock it (KB-0099).',
           'Nothing else until the SOC asks.',
         ],
@@ -273,7 +447,7 @@ const ITS09_LESSONS = [
           ['A phish reported, nobody clicked', 'P2 if many got it; P3 for one', 'Check headers and link preview; Report phishing; scope it; KB-0050 handoff', 'Click to “check”; delete or forward it', 'SOC'],
           ['Clicked and typed a password', 'P2', 'Facts and times; Report phishing; warm handoff now', 'Reset it yourself; tell them to just change it', 'SOC'],
           ['Approved an MFA prompt they didn’t start', 'P2', 'Tell them to deny any more; read the alert and sign-in log; leave everything in place; warm handoff now', 'Reset their MFA yourself and close; delete anything', 'SOC'],
-          ['A malware alert or a ransom note', 'P2 or P1', 'Stop; warm handoff now; disconnect from the network **only** if the SOC or KB-0050 says so; leave it powered on', 'Run a cleanup, delete files, reinstall, power off', 'SOC'],
+          ['A malware alert or a ransom note', 'P2 or P1', 'Stop; disconnect it from the network and leave it powered on (KB-0050); warm handoff now', 'Run a cleanup, delete files, reinstall, power off', 'SOC'],
           ['A stranger on the PC right now (tech-support scam)', 'P2 (P1 if it spreads)', 'End the call; unplug the cable and turn Wi-Fi off; leave it on; warm handoff', 'Keep the session going “to see”; power off', 'SOC'],
           ['A lost or stolen company phone or laptop', 'P2', 'Verify, then **Lock** (KB-0099); read the sign-in log since the loss; handoff', 'Wipe it (the SOC or the manager decides)', 'SOC'],
           ['A found USB drive', 'P3', 'Stop anyone plugging it in; bag it; where and when; handoff', 'Plug it in “to find the owner”', 'SOC'],
@@ -287,7 +461,7 @@ const ITS09_LESSONS = [
           'Post an update on the parent every 30 minutes, even with no change',
           'Say the difference between an incident and a problem',
         ],
-        comingUp: 'You’ll run a major incident on floor 4 in the guided lab (Lab 11.8, Part C) and on two more outages in the practice tickets (Lab 11.9).',
+        comingUp: 'You’ll run a major incident on floor 4 in the guided lab (Lab 11.15, Part C) and on two more outages in the practice tickets (Lab 11.16).',
       },
       { diagram: 'major' },
       { p: 'A **major incident** is a P1 with wide business impact: many people, a critical service or a whole site. Email down company-wide, a floor with no network, every remote worker locked out of the VPN.' },
@@ -318,6 +492,171 @@ const ITS09_LESSONS = [
         ],
       } },
       { p: 'You’ll practice this on floor 4 in the guided lab and on two more outages in the practice tickets.' },
+      {
+        h: 'Reading 7 · Logical Security: Who Gets In, and to What',
+        learn: [
+          'Compare seven ways to get a second proof, from weakest to strongest',
+          'Explain how one sign-in can open many apps',
+          'Match seven access rules to the tickets they cause',
+        ],
+      },
+      { p: 'Lesson 11.3 explained why MFA matters. The exam also asks **which kind**. They are not equally safe.' },
+      { table: {
+        caption: 'Ways to get the second proof',
+        head: ['Method', 'How it works', 'How safe'],
+        rows: [
+          ['Email', 'A code is sent to a mailbox', 'Weak. If the mailbox is stolen, so is the code'],
+          ['Short message service (SMS)', 'A code comes by text message', 'Weak. Texts can be stolen, and people read codes out loud'],
+          ['Voice call', 'A phone call reads a code to you', 'Weak, for the same reasons'],
+          ['One-time password (OTP)', 'Any code that works only once. It can come by text, email, app or token', 'Depends on how it reaches you'],
+          ['Time-based one-time password (TOTP)', 'An app or token makes a new code every 30 to 60 seconds', 'Better. Nothing is sent, and an old code is useless'],
+          ['Authenticator application', 'A phone app that shows a code or asks you to approve a sign-in', 'Better, most of all with number matching'],
+          ['Hardware token', 'A small device: a key fob that shows codes, or a security key you plug in', 'Strongest. A security key also refuses fake websites'],
+        ],
+      } },
+      { h5: 'The One Rule for Every Method' },
+      { p: 'A code or a number is a key. **Nobody from IT ever needs it.** Number matching stops a person who taps Approve by habit. So attackers now add a second trick: they call or text, pretend to be IT, and **give** you the number to type or **ask** you for the code.' },
+      { p: 'If a user tells you that happened, treat the account as someone else’s. Hand it to Security Operations now (KB-0050).' },
+      { note: { title: 'On the Exam', text: 'Every TOTP is a one-time password, but not every one-time password is time-based. If the question says the code **changes every 30 seconds**, the answer is TOTP.' } },
+      { p: 'Your user signs in once in the morning. Then email, Teams and the HR site all open without asking again. Four terms explain that.' },
+      { table: {
+        caption: 'Four parts of one sign-in',
+        head: ['Term', 'In plain words', 'The ticket it explains'],
+        rows: [
+          ['Directory services', 'The company’s address book of people, computers and groups. Active Directory is one', '“I’m in the directory with my old department”'],
+          ['Identity and access management (IAM)', 'The whole system that decides who you are and what you may use. Microsoft Entra ID is one', '“I’m a new starter and nothing opens”'],
+          ['Single sign-on (SSO)', 'Sign in once and open many apps', '“Every app asks me to sign in again”'],
+          ['Security Assertion Markup Language (SAML)', 'The message that carries “yes, this is her” from the sign-in system to an outside app', '“Only the travel site refuses me. Everything else works”'],
+        ],
+      } },
+      { h5: 'What Tier 1 Reads From This' },
+      { ul: [
+        '**Every** app fails: look at the account first.',
+        '**One** app fails: the account is fine. Look at that app, or at her access to it.',
+        '**The risk:** one stolen sign-in opens everything. That is why SSO needs MFA.',
+        '**The benefit:** when someone leaves, one disabled account closes every door.',
+      ] },
+      { note: { title: 'On the Exam', text: 'In a SAML question, the **identity provider** checks the person. The **service provider** is the app that trusts the answer.' } },
+      { p: '“Can you just make me an admin?” You know the answer from Lesson 11.1. This page gives you the names of the rules behind it.' },
+      { table: {
+        caption: 'Seven access rules',
+        head: ['Term', 'In plain words', 'The ticket or your move'],
+        rows: [
+          ['Principle of least privilege', 'Give only the access the job needs', '“I can’t see the Payroll folder.” It may be right that she can’t'],
+          ['Zero Trust model', 'Trust nobody because of where they are. Check every person and device, every time', '“I’m in the office. Why does it still ask me to prove who I am?”'],
+          ['Access control list (ACL)', 'A list that says who or what is allowed and who is refused. Files have them, and so do routers', 'A denied folder, or blocked traffic'],
+          ['Just-in-time (JIT) access', 'Extra rights that switch on when needed and switch off again', '“My admin rights are gone.” Check whether the time ran out'],
+          ['Privileged access management (PAM)', 'The system that guards powerful accounts: who used one, when and why', 'An admin account that must be “checked out” first'],
+          ['Mobile device management (MDM)', 'The company sets rules on phones and laptops, and can lock or wipe them. Intune is one', 'Module 8, and the stolen phone in the guided lab'],
+          ['Data loss prevention (DLP)', 'Stops private data from leaving: card numbers in an email, a file sent to a personal address', '“My email was blocked.” Read the reason. Never help someone around it'],
+        ],
+      } },
+      { note: { title: 'On the Exam', text: 'CompTIA lists PAM under just-in-time access. JIT is **when** the rights exist. PAM is the **system** that controls powerful accounts.' } },
+      {
+        h: 'Reading 9 · Evidence and Incident Response',
+        learn: [
+          'Write an evidence record that another person can trust',
+          'Say who decides whether to call the police',
+          'Explain why the PC stays on, and why experts work on a copy of the drive',
+        ],
+      },
+      { p: 'Lesson 11.4 told you to keep the evidence. This page is about **proving you kept it**. If a case goes to Human Resources or to court, someone will ask: “Who had this, every minute, from then until now?” A gap in the answer can make the evidence useless.' },
+      { table: {
+        caption: 'Three terms, and your part',
+        head: ['Term', 'What it means', 'Your part'],
+        rows: [
+          ['Chain of custody', 'A record of everyone who held the evidence, when, and how it was kept', 'Write your link in the chain'],
+          ['Incident documentation', 'The full story: what happened, when, what was done, and by whom', 'Your work note is where it starts. Times and facts, no guesses'],
+          ['Inform management or law enforcement as necessary', 'The right people are told, in the right order', 'Tell your lead and the SOC. **They** decide about the police. You never call them about a ticket on your own'],
+        ],
+      } },
+      { p: 'If someone is in danger right now, that is different: call emergency services first.' },
+      { h5: 'The Evidence Record (KB-0154)' },
+      { p: 'Four parts. Write them under **Tried** in your work note.' },
+      { ol: [
+        '**Item:** what it is, and any label or serial number.',
+        '**Found:** who found it, where and when.',
+        '**Kept:** where it is now, and how it is protected.',
+        '**Passed on:** from whom, to whom, and the time. One line for each hand-over.',
+      ] },
+      { p: 'An example: “Item: black USB drive, label ‘Photos’. Found: by Tilde, on the lobby sofa, 2:15 PM. Kept: sealed envelope, locked reception drawer. Passed on: Tilde to A. Bianchi (SOC), 3:40 PM.”' },
+      { h5: 'When the Evidence Is on a Screen' },
+      { p: 'A message or a pop-up is evidence too. The **original stays where it is**. A photo or screenshot is a **copy**. Record both: who holds the original, and when you got the copy. Don’t ask the user to forward the original, because that changes it.' },
+      { note: { title: 'On the Exam', text: 'If a question describes a gap (“nobody knows who had the laptop overnight”), the answer is **chain of custody**.' } },
+      { p: '“Should I turn it off?” You already know the answer: no. Now you will know why.' },
+      { p: 'Some evidence vanishes when the power goes. Experts collect the **fastest-fading evidence first**. That is the **order of volatility**. “Volatile” means “easily lost”.' },
+      { table: {
+        caption: 'Order of volatility',
+        head: ['Order', 'Evidence', 'When it is lost'],
+        rows: [
+          ['1', 'Memory (RAM): running programs, open connections', 'The moment the power goes'],
+          ['2', 'Temporary files and the page file', 'At a restart, or when Windows needs the space'],
+          ['3', 'The drive: files, logs, deleted items', 'Slowly, as the PC is used'],
+          ['4', 'Backups and logs kept on other systems', 'Last. They are not on this PC'],
+        ],
+      } },
+      { p: 'Some malware, called **fileless** (Module 6), lives only in memory. Turn the PC off and there may be nothing left to find.' },
+      { h5: 'Copy of Drive' },
+      { p: 'Experts do not study the original drive. They make an exact copy of every part of it, even the empty-looking parts, and work on the copy. A **write blocker** lets them read the original without changing it. This protects **data integrity**: proof that nothing was altered.' },
+      { h5: 'What This Means at the Desk' },
+      { ul: [
+        'Leave the PC on. If the signs of malware are verified, or someone else is in control, cut it off the network right away (KB-0050).',
+        'Don’t open files “to have a look”. Opening a file changes it.',
+        'Don’t copy the drive yourself. A normal copy misses deleted files and changes dates. Security Operations does it.',
+      ] },
+      { note: { title: 'On the Exam', text: 'CompTIA writes “copy of drive (data integrity and preservation)”. You may also see “forensic image”. If a question lists several kinds of evidence, **memory comes before the drive**.' } },
+      {
+        h: 'Reading 10 · Destroying and Disposing of Data',
+        learn: [
+          'Say which kinds of formatting really remove data',
+          'Compare four ways to destroy a drive, and match each to HDD or SSD',
+          'Name the proof a company needs when a vendor destroys its drives',
+        ],
+      },
+      { p: '“I formatted it, so it’s safe to give away.” You will hear this often. It is usually wrong. A quick format removes the **list** of files. The files stay until something writes over them, and free tools can bring them back.' },
+      { table: {
+        caption: 'Getting a drive ready to use again',
+        head: ['Method', 'What it does', 'Is the data gone?'],
+        rows: [
+          ['Standard formatting', 'Makes a new, empty file list', '**No**, after a quick format. A full format in today’s Windows also writes zeros, but it is not the proof a company needs'],
+          ['Low-level formatting', 'Sets up the drive’s tracks and sectors. Today that happens at the factory', 'Tools with this name today really write zeros over everything'],
+          ['Erasing/wiping', 'Special software writes over the whole drive, or tells it to erase itself', '**Yes**, when it finishes and is checked'],
+          ['Recycling or repurposing', 'The drive goes to a new user, or its parts are used again', 'Only safe **after** a wipe that was checked'],
+        ],
+      } },
+      { h5: 'HDD or SSD?' },
+      { p: 'Writing over an SSD is less certain, because an SSD moves data around by itself. The maker’s own **secure erase** tool is the right choice. Encryption helps too: if the drive was always encrypted, destroying the key leaves only scrambled data.' },
+      { p: '**Your part.** Tier 1 does not wipe drives. You check the item in, mark it “to be wiped”, and Desktop Support does the rest (Module 2, KB-0128). What you must never do is hand a used device to the next person.' },
+      { note: { title: 'On the Exam', text: 'If the question says “the drive will be **reused**”, think **wipe**. If it says “**nobody** may ever read it”, think **destroy**.' } },
+      { p: 'Some drives must never be read again: payroll, medical records, anything a law protects. Then the drive itself is destroyed.' },
+      { table: {
+        caption: 'Ways to destroy a drive',
+        head: ['Method', 'How it works', 'HDD', 'SSD'],
+        rows: [
+          ['Shredding', 'An industrial machine cuts the drive into small pieces', 'Yes', 'Yes, if the pieces are small enough to break every chip'],
+          ['Drilling', 'Holes are drilled through the drive', 'Damages the disks, but parts may stay readable', 'Weak. A hole can miss the chips'],
+          ['Degaussing', 'A very strong magnet scrambles the magnetic data', 'Yes. The drive never works again', '**No.** An SSD is not magnetic'],
+          ['Incineration', 'The drive is burned at very high heat in a licensed plant', 'Yes', 'Yes'],
+        ],
+      } },
+      { h5: 'The One the Exam Loves' },
+      { p: '**Degaussing does nothing useful to an SSD.** It needs magnetic storage: hard disk drives and backup tapes. SSDs and USB drives store data in chips.' },
+      { p: '**Your part.** You never drill, burn or break a drive. It is dangerous, and it leaves no proof. An old drive on someone’s desk is a ticket: check it in, lock it up, and pass it to Desktop Support.' },
+      { note: { title: 'On the Exam', text: 'CompTIA lists degaussing under physical destruction. The case may look untouched, but the drive will never work again.' } },
+      { p: 'Most companies do not own a drive shredder. They pay someone. Then the question becomes: **how do you know it was done?**' },
+      { table: {
+        caption: 'What proof and rules look like',
+        head: ['Term', 'What it means', 'What you see at the desk'],
+        rows: [
+          ['Third-party vendor', 'An outside company that collects, wipes or destroys equipment', 'A driver at reception asking for “the old computers”. Verify him before anything leaves'],
+          ['Certificate of destruction or recycling', 'A signed paper that lists each item, its serial number, the method and the date', 'Kept with the asset record. No certificate, no proof'],
+          ['Regulatory requirements', 'Laws on how private data must be destroyed, such as those for health and credit records', '“How long do we keep these?” goes to the data’s owner, not to you'],
+          ['Environmental requirements', 'Electronics hold metals such as lead and mercury. Many places ban them from the trash', 'Never put a device in a dumpster. Module 10 covers batteries and toner'],
+        ],
+      } },
+      { h5: 'A Hand-Over Is Also a Chain of Custody' },
+      { p: 'When drives leave with a vendor, the same questions come back: who took them, when, and which serial numbers? If the count on the certificate does not match the count that left, report it at once.' },
+      { note: { title: 'On the Exam', text: 'CompTIA writes “certification of destruction/recycling”. A drive that is only **collected** has no certificate yet. The certificate comes after the work is done.' } },
     ],
   },
 ];
@@ -668,7 +1007,7 @@ const ITS09_DIAGRAM_DRAW = { desk: its09DeskSvg, email: its09EmailSvg, account: 
 
 /* ------------------------------------------------------- Knowledge Checks */
 
-/* Steps 11.6 and 11.7, two screens of their own (drawn by the engine). The
+/* Steps 11.11 to 11.14, four screens of their own (drawn by the engine). The
  * student answers every question with no right/wrong feedback, submits, then
  * sees every result at once: a right answer shows its why line, a wrong answer
  * its ifWrong line, which never names or hints at the right answer. ifWrong
@@ -676,7 +1015,9 @@ const ITS09_DIAGRAM_DRAW = { desk: its09DeskSvg, email: its09EmailSvg, account: 
  * engine, so no line refers to a choice by its place.
  *   - security: eight questions on the five lessons. Complete at 6 of 8.
  *   - escalation: five questions on the first response and the major
- *     incident. Complete at 4 of 5. */
+ *     incident. Complete at 4 of 5.
+ *   - ITS09_APLUS_MEASURES and ITS09_APLUS_THREATS (2026-12-30): twelve A+
+ *     questions each, four choices. Complete at 9 of 12. */
 const ITS09_CHECKS = {
   security: {
     title: 'Knowledge Check: Security',
@@ -744,32 +1085,169 @@ const ITS09_CHECKS = {
   },
 };
 
+// Each row: question, right choice, its why line, then three [wrong choice,
+// if-wrong line]. The engine shuffles the questions and the choices.
+const its09Aplus = (title, rows) => ({
+  title,
+  questions: rows.map(([q, right, why, ...wrong]) => ({
+    q, choices: [right, ...wrong.map(([choice]) => choice)], answer: 0, why, ifWrong: [null, ...wrong.map(([, line]) => line)],
+  })),
+});
+
+const ITS09_APLUS_MEASURES = its09Aplus('A+ Check: Security Measures', [
+  ['A bank’s branch has a small room at the entrance. The inner door opens only after the outer door closes and a guard checks the visitor. What is this room called?',
+    'Access control vestibule', 'Two doors, one at a time, stop tailgating.',
+    ['Badge reader', 'That is the device on the wall that reads a card.'],
+    ['Magnetometer', 'That finds metal.'],
+    ['Server rack', 'That holds equipment, not visitors.']],
+  ['A company wants to know when somebody walks through its warehouse at night. Which measure is designed to notice that?',
+    'Motion sensors', 'They detect movement and can set off an alarm.',
+    ['Bollards', 'They stop vehicles.'],
+    ['Equipment locks', 'They hold a device in place.'],
+    ['Smart cards', 'They open doors for people who carry them.']],
+  ['A consultant works in hotel lobbies and must leave her laptop on the table for a minute. Which measure protects it best against theft?',
+    'An equipment lock with a cable', 'It ties the laptop to something heavy.',
+    ['A privacy screen', 'It blocks the view, not a thief.'],
+    ['A retina scanner', 'It checks a person’s eye.'],
+    ['Single sign-on', 'It opens apps with one sign-in.']],
+  ['An employee’s phone opens the office doors. The phone is stolen. Which advantage does this kind of key have over a metal one?',
+    'It can be switched off remotely', 'A metal key keeps working until the lock is changed.',
+    ['It can never be stolen', 'It has just been stolen.'],
+    ['It needs no battery', 'A phone does.'],
+    ['It works on every door in the city', 'It opens only the doors it was set up for.']],
+  ['A secure lab wants a scanner that reads the whole hand, not one finger. Which one is it?',
+    'A palm print scanner', 'It reads the lines and ridges of the palm.',
+    ['A fingerprint scanner', 'It reads a single fingertip.'],
+    ['Facial recognition technology', 'It measures a face.'],
+    ['Voice recognition technology', 'It measures how a person sounds.']],
+  ['Which pair is true multifactor authentication?',
+    'A password and a hardware token', 'One you know, and one you have.',
+    ['A password and a PIN', 'Both are things you know.'],
+    ['A fingerprint and a face scan', 'Both are things you are.'],
+    ['A key fob and a smart card', 'Both are things you have.']],
+  ['A user has no smartphone and cannot get text messages at her desk. She still needs a second proof. Which method can use her desk phone?',
+    'A voice call', 'An automated call reads the code to her.',
+    ['Short message service', 'She cannot get texts there.'],
+    ['An authenticator application', 'It needs a smartphone.'],
+    ['A mobile digital key', 'It opens doors, and it needs a phone.']],
+  ['Which of these holds a record of every user, computer and group, so that many systems can look a person up in one place?',
+    'Directory services', 'Active Directory is Northstar’s.',
+    ['DLP', 'It stops private data from leaving.'],
+    ['MDM', 'It manages phones and laptops.'],
+    ['ACL', 'It lists who is allowed or refused on one thing.']],
+  ['A new employee’s laptop is on the office network, but each app still checks the user and the device before it opens. Which model is the company using?',
+    'Zero Trust', 'Being inside the network earns no trust.',
+    ['Single sign-on', 'That is one sign-in for many apps.'],
+    ['Just-in-time access', 'That limits how long rights last.'],
+    ['Directory services', 'They store the accounts.']],
+  ['Ten administrators share one powerful account, and nobody can tell who used it on Friday. Which solution is made for this problem?',
+    'Privileged access management', 'It controls and records each use of a powerful account.',
+    ['A second shared password', 'Then two secrets are shared.'],
+    ['Video surveillance', 'A camera does not show what happened inside an account.'],
+    ['Short message service codes', 'They prove a sign-in. They do not manage shared accounts.']],
+  ['A payroll file must open for three people and be refused to everyone else. What on the file holds those rules?',
+    'An access control list', 'It says who is allowed and who is refused.',
+    ['A hardware token', 'It proves who a person is.'],
+    ['An alarm system', 'It warns about a break-in.'],
+    ['A time-based one-time password', 'It is a code that changes.']],
+  ['A salesperson tries to upload a customer list to a personal cloud drive. A message says the action is blocked by policy. Which system most likely blocked it?',
+    'Data loss prevention', 'It stops private data from leaving the company.',
+    ['Identity and access management', 'It decides who may sign in and to what.'],
+    ['Single sign-on', 'It opens many apps with one sign-in.'],
+    ['A badge reader', 'It controls a door.']],
+]);
+
+const ITS09_APLUS_THREATS = its09Aplus('A+ Check: Threats, Evidence and Disposal', [
+  ['A poster in the break room says “Scan here for your free gift card.” The page it opens asks for a work password. What kind of attack is this?',
+    'QR code phishing', 'The code hides where the link really goes.',
+    ['Vishing', 'That uses a voice call.'],
+    ['Shoulder surfing', 'That is watching someone type.'],
+    ['SQL injection', 'That attacks a website’s database.']],
+  ['A sign-in log shows attempts on one account that go “aaaa”, “aaab”, “aaac” and so on, thousands of times. Which attack is this?',
+    'Brute-force', 'It tries every combination in order.',
+    ['Dictionary', 'That uses a list of likely words.'],
+    ['Whaling', 'That targets an executive with a message.'],
+    ['Evil twin', 'That is a fake Wi-Fi network.']],
+  ['On café Wi-Fi, an attacker secretly passes messages between a user and her bank and changes them on the way. Which term describes the attacker’s place in the middle?',
+    'On-path attack', 'The attacker sits between the two sides.',
+    ['Insider threat', 'The attacker does not work for the bank.'],
+    ['Dumpster diving', 'Nobody searched any trash.'],
+    ['Denial of service', 'The service still works.']],
+  ['A forum is safe, but one visitor’s post contains hidden code. Everyone who opens the post has it run in their browser. Which attack is it?',
+    'Cross-site scripting', 'The script runs in each visitor’s browser.',
+    ['SQL injection', 'That makes a database obey commands.'],
+    ['Spoofing', 'That fakes who is sending.'],
+    ['Tailgating', 'That happens at a door.']],
+  ['Hundreds of companies are infected on the same day after they install a normal update from the same accounting software. What happened?',
+    'A supply chain attack', 'The software’s maker was attacked first.',
+    ['Each company had an insider', 'One shared cause explains all of them.'],
+    ['A dictionary attack', 'No passwords were guessed.'],
+    ['A distributed denial of service', 'Nothing was flooded.']],
+  ['An employee reads company email on her own phone. The company cannot install its updates or see its settings. Which vulnerability is this?',
+    'Bring your own device', 'The company has little control over a personal phone.',
+    ['End of life', 'Nothing says the maker stopped sending fixes.'],
+    ['Unpatched system', 'Nothing says that updates are missing.'],
+    ['Cross-site scripting', 'That is an attack on a web page, not a weak spot in a device.']],
+  ['A laptop is kept as evidence. It moves from a technician to a manager to a lawyer. What must be written down at each move?',
+    'Who gave it, who received it, and when', 'That keeps the chain of custody whole.',
+    ['The laptop’s price', 'Its value does not prove who held it.'],
+    ['Each person’s password', 'Nobody records passwords.'],
+    ['Only the last person’s name', 'Then every earlier step is a gap.']],
+  ['Four kinds of evidence are available on one incident. Which must be collected first?',
+    'The list of programs running in memory', 'It is gone when the power goes.',
+    ['A backup from last month', 'It is stored elsewhere and will last.'],
+    ['Documents on the drive', 'They survive a restart.'],
+    ['A printed visitor log', 'Paper does not fade in an hour.']],
+  ['A technician repairing a PC finds files that may be illegal. She has stopped work and touched nothing else. What does she do next?',
+    'Reports it to her manager and the security team, and writes down what she saw', 'They decide what happens next.',
+    ['Deletes the files to protect the company', 'That destroys evidence.'],
+    ['Asks the user to explain them', 'That can warn someone and start a conflict.'],
+    ['Copies them to her own drive', 'That spreads the files and breaks the record.']],
+  ['A locked bin holds a mix of hard disk drives and SSDs. All of them must be destroyed by one method. Which one works on both kinds?',
+    'Shredding into small pieces', 'It breaks the disks and the chips.',
+    ['Degaussing', 'A magnet does nothing to an SSD.'],
+    ['Standard formatting', 'That makes a new file list. It destroys nothing.'],
+    ['Drilling one hole in each', 'A hole can miss an SSD’s chips.']],
+  ['Which drive can a degausser make unreadable?',
+    'A 3.5-inch hard disk drive', 'It stores data magnetically.',
+    ['An M.2 SSD', 'It stores data in chips.'],
+    ['A USB flash drive', 'It stores data in chips.'],
+    ['An SD card', 'It stores data in chips.']],
+  ['A clinic is replacing 40 PCs that held patient records. What decides how those records must be destroyed, whatever the clinic would prefer?',
+    'Regulatory requirements', 'Laws on private data set the rules, and the company follows them.',
+    ['The recycler’s price list', 'Cost does not change the law.'],
+    ['The age of the PCs', 'Old drives can still be read.'],
+    ['The size of the drives', 'The rules follow the data, not the drive.']],
+]);
+
 /* ------------------------------------------------------------- Objective */
 
 // The page objective, shown in the header card.
-const ITS09_OBJECTIVE = 'By the end of this module you can recognize and report a phishing email, a social-engineering attempt, or a business email compromise without opening or deleting anything, and read the signs that an account is no longer only the owner’s. You can run the first five minutes of a security incident: stop, keep the evidence, contain only as KB-0050 says, do a warm handoff to the Security team, and tell the user. You can run the Service Desk side of a major incident: link the children to a parent, use Propose major incident, post an update every 30 minutes, resolve the parent, and raise a problem.';
+const ITS09_OBJECTIVE = 'By the end of this module you can recognize and report a phishing email, a social-engineering attempt, or a business email compromise without opening or deleting anything, and read the signs that an account is no longer only the owner’s. You can run the first five minutes of a security incident: stop, keep the evidence, contain only as KB-0050 says, do a warm handoff to the Security team, and tell the user. You can run the Service Desk side of a major incident: link the children to a parent, use Propose major incident, post an update every 30 minutes, resolve the parent, and raise a problem. A+ Core 2: 2.1 Security measures · 2.5 Social engineering, threats and vulnerabilities · 2.9 Data destruction and disposal · 4.6 Incident response (part).';
 
 /* ----------------------------------------------------------- Page state */
 
 // Saved to the student's account (module_progress.case_state): each check's
-// "complete" and its time, and whether the walkthrough was started. Never
-// answers or a score.
+// "complete" and its time, an A+ Check's own picks (so a reload shows them
+// again), and whether the walkthrough was started. Never a score.
 const ITS09_STATE_ID = 'its09-page-v1';
-// Students see the guided lab as Lab 11.8 and the practice tickets as Lab 11.9
+// Students see the guided lab as Lab 11.15 and the practice tickets as Lab 11.16
 // (their step numbers on Module Home); the keys are older than that numbering
-// and never change. Lab 11.8 is Practice It and keeps its course_module_labs
+// and never change. Lab 11.15 is Practice It and keeps its course_module_labs
 // row, so its walkthrough record saves. The practice tickets lab has its own
 // lab key, and so has the Prove It.
 const ITS09_LAB1_KEY = 'lab-its-09-security-incidents';
 const ITS09_PRACTICE_KEY = 'lab-its-09-practice-tickets';
 const ITS09_PROVE_KEY = 'lab-its-09-prove-it';
 const ITS09_COACH_ID = 'hd-m09';
-const ITS09_LAB1_START = 'Start Lab 11.8 walkthrough';
+const ITS09_LAB1_START = 'Start Lab 11.15 walkthrough';
 
 const ITS09_DEFAULT_STATE = {
   consoleStarted: false, consoleCompleted: false,
   securityCheckCompleted: false, securityCheckCompletedAt: null,
   escalationCheckCompleted: false, escalationCheckCompletedAt: null,
+  aplusMeasuresCheckCompleted: false, aplusMeasuresCheckCompletedAt: null, aplusMeasuresCheckPicks: null,
+  aplusThreatsCheckCompleted: false, aplusThreatsCheckCompletedAt: null, aplusThreatsCheckPicks: null,
 };
 
 let its09State = null;
@@ -792,20 +1270,22 @@ function its09Save(onResult) {
   if (user && its09State) LabRuntime.saveCaseState(ITS09_STATE_ID, 'its-09', user, its09State, onResult ? { onResult } : {});
 }
 
-// A check is done when a submitted result is 70% or more (6 of 8, 4 of 5):
-// only then is its completion saved to the account. Not graded: no lab
-// attempt, no score saved, gates nothing. A lower retake saves nothing, so a
-// saved pass stays.
+// A check is done when a submitted result is 70% or more (6 of 8, 4 of 5,
+// 9 of 12): only then is its completion saved to the account. Not graded: no
+// lab attempt, no score saved. A lower retake saves nothing, so a saved pass
+// stays.
 const ITS09_CHECK_PASS_TENTHS = 7;
 // The saved completion fields for each check.
 const ITS09_CHECK_SAVED = {
   security: ['securityCheckCompleted', 'securityCheckCompletedAt'],
   escalation: ['escalationCheckCompleted', 'escalationCheckCompletedAt'],
+  measures: ['aplusMeasuresCheckCompleted', 'aplusMeasuresCheckCompletedAt', 'aplusMeasuresCheckPicks'],
+  threats: ['aplusThreatsCheckCompleted', 'aplusThreatsCheckCompletedAt', 'aplusThreatsCheckPicks'],
 };
 
 /* ------------------------------------------------------------- Sections */
 
-// Lab 11.8: the hd-m09 coach on three tickets (SEC-2135, SEC-2226 and
+// Lab 11.15: the hd-m09 coach on three tickets (SEC-2135, SEC-2226 and
 // HD-2232) in the IT Service Desk simulator (ui/helpdesk-coaches.js).
 // Feedback only: no score.
 function its09Lab1() {
@@ -819,29 +1299,31 @@ function its09Lab1() {
       <i class="${button.icon}" aria-hidden="true"></i> ${{ redo: 'Redo the walkthrough', review: 'Review the walkthrough', start: ITS09_LAB1_START }[button.mode]}
     </a>
     ${itsWalkthroughNoticeHtml(user, ITS09_COACH_ID, [ITS09_LAB1_KEY], ITS09_LAB1_START)}
-    ${itsLabStatusHtml(user, ITS09_LAB1_KEY, { label: 'Lab 11.8', prefix: 'its01', pendingText: 'Complete the guided walkthrough in the simulator to finish this lab.' })}
+    ${itsLabStatusHtml(user, ITS09_LAB1_KEY, { label: 'Lab 11.15', prefix: 'its01', pendingText: 'Complete the guided walkthrough in the simulator to finish this lab.' })}
     ${itsRedoNoticeHtml(user, [{ key: ITS09_LAB1_KEY, action: 'Run the walkthrough again to resubmit this lab.' }])}
   </section>`;
 }
 
-// Lab 11.9, the module's four unguided tickets, not graded: the simulator
+// Lab 11.16, the module's seven unguided tickets, not graded: the simulator
 // opens just these tickets in their own saved shift (?practice=its-09,
 // ui/helpdesk.js), with feedback but no score. Opened with an opener, so once
-// all four are done the simulator can report it (its09ReceivePracticeCompletion).
+// all seven are done the simulator can report it (its09ReceivePracticeCompletion).
+// parts=2 adds 11-F to 11-H and the after-action review on 11-D (HD_PARTS).
+const its09PartsHref = (href) => href.replace('#', '&parts=2#');
 function its09PracticeTicketsHref(user) {
   const student = typeof LabRuntime !== 'undefined' ? LabRuntime.anonymousStudentId(user) : '';
-  return `${SIM_ORIGIN}?practice=its-09&student=${encodeURIComponent(student)}#/helpdesk/tickets`;
+  return its09PartsHref(`${SIM_ORIGIN}?practice=its-09&student=${encodeURIComponent(student)}#/helpdesk/tickets`);
 }
 function its09PracticeTickets() {
   const user = its09Learn.user;
   return `<section class="its01-section its01-lab-section" id="its09-lab-11-2" aria-labelledby="its09-lab-11-2-title">
     <div class="its01-section-heading"><span>2</span><div><p class="its01-kicker">Practice It · on your own</p><h2 id="its09-lab-11-2-title">${esc(itsLabTitle(ITS09_PRACTICE_KEY))}</h2></div></div>
-    <p class="its01-instruction">Four tickets on your own in the IT Service Desk simulator, in one queue: 11-A, a USB drive found in the parking lot; 11-B, someone clicked a payroll phish and typed her password; 11-C, a tech-support scam with someone on a PC; 11-D, outside email bouncing company-wide (with its linked tickets). Work each to its handoff, with “Check my work” feedback and no score.</p>
-    <p class="its01-instruction">Practice: not graded. Your answers aren’t sent. Finish all four tickets: work each one to its handoff and give it your work note. Check my work shows what is still missing. The simulator then tells this page, and your account records that you completed Lab 11.9.</p>
+    <p class="its01-instruction">Seven tickets on your own in the IT Service Desk simulator, in one queue: 11-A, a USB drive found in the parking lot; 11-B, someone clicked a payroll phish and typed her password; 11-C, a tech-support scam with someone on a PC; 11-D, outside email bouncing company-wide (with its linked tickets); 11-F, a caller says a man from IT needed the code from her phone; 11-G, a little plug found on a keyboard cable; 11-H, someone bought gift cards because her manager emailed. Work each to its handoff, with “Check my work” feedback and no score.</p>
+    <p class="its01-instruction">Practice: not graded. Finish all seven tickets: work each one to its handoff and give it your work note. After 11-D, answer the four short after-action questions and save them. Check my work shows what is still missing. The simulator then tells this page, and your account records that you completed Lab 11.16 and keeps your after-action answers, which your instructor can read.</p>
     <a class="itsw-evidence-button" data-its09-practice-launch href="${esc(its09PracticeTicketsHref(user))}" target="_blank" rel="opener">
       <i class="ri-play-list-line" aria-hidden="true"></i> Open the practice tickets
     </a>
-    ${itsLabStatusHtml(user, ITS09_PRACTICE_KEY, { label: 'Lab 11.9', prefix: 'its01', pendingText: 'Finish all four tickets: work each to its handoff and give it your work note.' })}
+    ${itsLabStatusHtml(user, ITS09_PRACTICE_KEY, { label: 'Lab 11.16', prefix: 'its01', pendingText: 'Finish all seven tickets and the after-action review: work each ticket to its handoff and give it your work note.' })}
   </section>`;
 }
 
@@ -854,22 +1336,29 @@ function its09ProveChanged() {
 
 /* Module Home's rows, in order (the engine draws the header card, path,
  * progress card and step groups; they replaced the left rail and the hero).
- * Five lessons, then the two Knowledge Checks, then the labs. The readings
- * live in two filed lessons, but students see five lessons. No row shows
- * minutes (no "about"): the filed minutes stay in the lessons and
- * portal/data.js. Lab numbers match their step: the guided lab is Lab 11.8 and
- * the practice tickets Lab 11.9 (their keys never change). */
+ * Ten lessons, then the two Knowledge Checks, the two A+ Checks and the labs.
+ * The readings live in two filed lessons, but students see ten lessons. No row
+ * shows minutes (no "about"): the filed minutes stay in the lessons and
+ * portal/data.js. Lab numbers match their step: the guided lab is Lab 11.15 and
+ * the practice tickets Lab 11.16 (their keys and element ids never change). */
 const ITS09_STEPS = [
   { num: '11.1', section: 'learn', icon: 'ri-shield-user-line', reading: 1, target: 'its09-reading-1', short: 'Tier 1 Is a Control', title: 'Tier 1 Is a Security Control' },
   { num: '11.2', section: 'learn', icon: 'ri-mail-warning-line', reading: 2, target: 'its09-reading-2', short: 'Phishing and BEC', title: 'Social Engineering, Phishing, and Business Email Compromise' },
   { num: '11.3', section: 'learn', icon: 'ri-key-2-line', reading: 3, target: 'its09-reading-3', short: 'Credentials and MFA', title: 'Credentials, Least Privilege, MFA, and When an Account Isn’t Theirs Anymore' },
   { num: '11.4', section: 'learn', icon: 'ri-alarm-warning-line', reading: 4, target: 'its09-reading-4', short: 'First Five Minutes', title: 'Escalation: The First Five Minutes of a Security Incident' },
   { num: '11.5', section: 'learn', icon: 'ri-flashlight-line', reading: 5, target: 'its09-reading-5', short: 'Major Incidents', title: 'Major Incidents: The Tier 1 Job' },
-  { num: '11.6', section: 'learn', icon: 'ri-question-line', check: 'security', target: 'its09-check-security', short: 'Knowledge Check', title: 'Knowledge Check: Security' },
-  { num: '11.7', section: 'learn', icon: 'ri-question-line', check: 'escalation', target: 'its09-check-escalation', short: 'Knowledge Check', title: 'Knowledge Check: Escalation' },
-  { num: '11.8', section: 'practice', icon: 'ri-tools-line', labKey: ITS09_LAB1_KEY, target: 'its09-lab-11-1', short: 'Guided Lab', title: 'Guided Lab' },
-  { num: '11.9', section: 'practice', icon: 'ri-tools-line', labKey: ITS09_PRACTICE_KEY, target: 'its09-lab-11-2', short: 'Practice Tickets', title: 'Practice Tickets' },
-  { num: '11.10', section: 'prove', icon: 'ri-award-line', labKey: ITS09_PROVE_KEY, target: 'its09-prove-it', short: 'Assessment Lab', title: 'Assessment Lab' },
+  { num: '11.6', section: 'learn', icon: 'ri-door-lock-line', reading: 6, target: 'its09-reading-6', short: 'Physical Security', title: 'Physical Security: Doors, Badges and Biometrics' },
+  { num: '11.7', section: 'learn', icon: 'ri-lock-password-line', reading: 7, target: 'its09-reading-7', short: 'Logical Security', title: 'Logical Security: Who Gets In, and to What' },
+  { num: '11.8', section: 'learn', icon: 'ri-bug-line', reading: 8, target: 'its09-reading-8', short: 'Attacks and Weak Spots', title: 'Attacks and Weak Spots, Compared' },
+  { num: '11.9', section: 'learn', icon: 'ri-archive-line', reading: 9, target: 'its09-reading-9', short: 'Evidence and Response', title: 'Evidence and Incident Response' },
+  { num: '11.10', section: 'learn', icon: 'ri-delete-bin-line', reading: 10, target: 'its09-reading-10', short: 'Data Disposal', title: 'Destroying and Disposing of Data' },
+  { num: '11.11', section: 'learn', icon: 'ri-question-line', check: 'security', target: 'its09-check-security', short: 'Knowledge Check', title: 'Knowledge Check: Security' },
+  { num: '11.12', section: 'learn', icon: 'ri-question-line', check: 'escalation', target: 'its09-check-escalation', short: 'Knowledge Check', title: 'Knowledge Check: Escalation' },
+  { num: '11.13', section: 'learn', icon: 'ri-question-line', check: 'measures', target: 'its09-check-measures', short: 'A+ Security', title: 'A+ Check: Security Measures' },
+  { num: '11.14', section: 'learn', icon: 'ri-question-line', check: 'threats', target: 'its09-check-threats', short: 'A+ Threats', title: 'A+ Check: Threats, Evidence and Disposal' },
+  { num: '11.15', section: 'practice', icon: 'ri-tools-line', labKey: ITS09_LAB1_KEY, target: 'its09-lab-11-1', short: 'Guided Lab', title: 'Guided Lab' },
+  { num: '11.16', section: 'practice', icon: 'ri-tools-line', labKey: ITS09_PRACTICE_KEY, target: 'its09-lab-11-2', short: 'Practice Tickets', title: 'Practice Tickets' },
+  { num: '11.17', section: 'prove', icon: 'ri-award-line', labKey: ITS09_PROVE_KEY, target: 'its09-prove-it', short: 'Assessment Lab', title: 'Assessment Lab' },
 ];
 // The Prove It card's sentences before this page moved to the engine, word for word.
 const ITS09_PROVE_SUMMARY = 'Work one new security ticket on your own in the IT Service Desk simulator: no coach, no hints, and no feedback before you submit. Set the ticket fields, talk to the user, do what is Tier 1’s to do, and write a key finding, a work note, and a reply. Your work in the simulator, including anything you type, is part of your evidence. Plan on about 20 minutes. Your instructor reviews your work.';
@@ -878,11 +1367,12 @@ const ITS09_PROVE_SUMMARY = 'Work one new security ticket on your own in the IT 
 function viewItsModuleElevenPage(user, program) {
   return its09Learn.view(user, program, {
     after: () => `${its09Lab1()}
-      ${its09PracticeTickets()}`,
+      ${its09PracticeTickets()}
+      ${its09Learn.flashcards()}`,
   });
 }
 
-// The engine wires the page; Module 11 adds its Lab 11.8 launch.
+// The engine wires the page; Module 11 adds its Lab 11.15 launch.
 function wireItsModuleElevenPage() {
   its09Learn.wire((event) => {
     const launch = event.target.closest('[data-its09-console-launch]');
@@ -896,9 +1386,9 @@ function wireItsModuleElevenPage() {
   });
 }
 
-/* ------------------------------------------- Lab 11.8 and Lab 11.9 saves */
+/* ------------------------------------------- Lab 11.15 and Lab 11.16 saves */
 
-// Lab 11.8's finished work, read from the cleaned snapshot (itsCleanCoachWork).
+// Lab 11.15's finished work, read from the cleaned snapshot (itsCleanCoachWork).
 // Parts A and B (SEC-2135 and SEC-2226) end with the ticket handed to
 // Security Operations, so each must be in the snapshot, not Resolved, and
 // carry at least one note; a ticket nobody wrote on is not finished. Part C
@@ -932,9 +1422,9 @@ async function its09ReceiveCoachCompletion(event) {
   }
   itsIncompleteWalkthroughs.delete(coachKey);
 
-  // Submit first: Lab 11.8 counts as complete only once the portal has its
+  // Submit first: Lab 11.15 counts as complete only once the portal has its
   // attempt (saved now, or already waiting or approved).
-  const received = await itsSubmitWalkthroughLabs(user, 'its-09', [ITS09_LAB1_KEY], work);
+  const received = await itsSubmitWalkthroughLabs(user, 'its-09', [ITS09_LAB1_KEY], work, ITS09_LAB1_TICKETS.slice());
   const stillSignedIn = await itsStillSignedIn(user);
   if (stillSignedIn) its09Learn.user = user;
   if (received) {
@@ -954,13 +1444,31 @@ async function its09ReceiveCoachCompletion(event) {
   if (section) section.scrollIntoView({ block: 'start' });
 }
 
-// Lab 11.9's completion: the simulator's practice set says its four parent
+// Lab 11.16's completion: the simulator's practice set says its seven parent
 // tickets are done (ui/helpdesk.js hdPracticeReport; the set's `complete` and
-// `done` rules in ui/helpdesk-data.js). Saved once, as a lab attempt with no
-// score and no answers: completion, its time and the ticket ids. Every
-// message gets an answer, so the simulator can say whether it was saved.
-const ITS09_PRACTICE_TICKETS = ['SEC-2227', 'SEC-2228', 'SEC-2231', 'HD-2239'];
+// `done` rules in ui/helpdesk-data.js), with the after-action review written on
+// 11-D. Saved once, as a lab attempt with no score: completion, its time, the
+// ticket ids and the four after-action answers. Every message gets an answer,
+// so the simulator can say whether it was saved.
+const ITS09_PRACTICE_TICKETS = ['SEC-2227', 'SEC-2228', 'SEC-2231', 'HD-2239', 'SEC-2336', 'SEC-2337', 'SEC-2338'];
 const ITS09_PRACTICE_LOCK_MS = 15000;
+// The review's prompt ids and length cap, as the simulator has them
+// (ui/helpdesk-data.js HD-2239 console.afterAction, HD_AFTER_ACTION_MAX).
+const ITS09_AFTER_ACTION_TICKET = 'HD-2239';
+const ITS09_AFTER_ACTION_PROMPTS = ['well', 'slowed', 'differently', 'change'];
+const ITS09_AFTER_ACTION_MAX = 1200;
+// The record to save, or null unless all four answers are there.
+function its09AfterAction(sent) {
+  const given = sent && sent.ticket === ITS09_AFTER_ACTION_TICKET && sent.answers;
+  if (!given) return null;
+  const answers = {};
+  for (const id of ITS09_AFTER_ACTION_PROMPTS) {
+    const value = typeof given[id] === 'string' ? given[id].trim().slice(0, ITS09_AFTER_ACTION_MAX) : '';
+    if (!value) return null;
+    answers[id] = value;
+  }
+  return { ticket: ITS09_AFTER_ACTION_TICKET, saved: true, answers };
+}
 function its09StorageGet(key) { try { return localStorage.getItem(key); } catch (_) { return null; } }
 function its09StorageSet(key, value) { try { localStorage.setItem(key, value); } catch (_) { /* storage blocked: no lock */ } }
 function its09StorageRemove(key) { try { localStorage.removeItem(key); } catch (_) { /* storage blocked */ } }
@@ -978,7 +1486,8 @@ async function its09ReceivePracticeCompletion(event) {
   const wrongStudent = itsCoachStudentMismatch(event, user);
   if (wrongStudent) { reply(false, wrongStudent); return; }
   const tickets = Array.isArray(data.tickets) ? data.tickets : [];
-  if (tickets.length !== ITS09_PRACTICE_TICKETS.length || !ITS09_PRACTICE_TICKETS.every((id) => tickets.includes(id))) { reply(false, 'incomplete'); return; }
+  const afterAction = its09AfterAction(data.afterAction);
+  if (tickets.length !== ITS09_PRACTICE_TICKETS.length || !ITS09_PRACTICE_TICKETS.every((id) => tickets.includes(id)) || !afterAction) { reply(false, 'incomplete'); return; }
   // Already recorded (as loaded at sign-in, or saved on this page).
   if (itsLabSubmitted(user, ITS09_PRACTICE_KEY)) { reply(true); return; }
   if (itsLabSubmitting(user, ITS09_PRACTICE_KEY)) { reply(false, 'busy'); return; }
@@ -1000,7 +1509,7 @@ async function its09ReceivePracticeCompletion(event) {
       saved = true;
     } else {
       saved = await itsSubmitLabAttempt(user, 'its-09', ITS09_PRACTICE_KEY, {
-        state: 'complete', result: { source: 'mnt-practice-complete', practiceSet: 'its-09', tickets: ITS09_PRACTICE_TICKETS.slice() },
+        state: 'complete', result: { source: 'mnt-practice-complete', practiceSet: 'its-09', tickets: ITS09_PRACTICE_TICKETS.slice(), parts: ITS09_PRACTICE_TICKETS.slice(), afterAction },
       });
     }
   } finally {
@@ -1014,7 +1523,7 @@ async function its09ReceivePracticeCompletion(event) {
   if (document.querySelector('.its09-shell')) its09Learn.rerender();
 }
 
-// The student's saved Lab 11.9 record, read from the database: the attempt
+// The student's saved Lab 11.16 record, read from the database: the attempt
 // (in the shape latestLabAttemptByKey holds), false when there is none, or
 // null when the read failed. A superseded or returned record doesn't count.
 async function its09SavedPracticeAttempt(user) {
@@ -1025,11 +1534,11 @@ async function its09SavedPracticeAttempt(user) {
       .eq('user_id', user.userId).eq('lab_key', ITS09_PRACTICE_KEY)
       .not('completed_at', 'is', null)
       .order('completed_at', { ascending: false });
-    if (error) { console.error('Lab 11.9 completion read failed', error); return null; }
+    if (error) { console.error('Lab 11.16 completion read failed', error); return null; }
     const row = Array.isArray(data) ? data.find((entry) => entry && !entry.superseded_at && entry.redo_requested !== true) : null;
     return row ? { completedAt: row.completed_at, reviewedAt: row.reviewed_at || null, redoRequested: row.redo_requested === true, supersededAt: row.superseded_at || null } : false;
   } catch (error) {
-    console.error('Lab 11.9 completion read threw', error);
+    console.error('Lab 11.16 completion read threw', error);
     return null;
   }
 }
@@ -1046,13 +1555,16 @@ const its09Learn = HdeskLearn.register({
   player: ITS09_PLAYER,
   parts: ITS09_PARTS,
   diagrams: { data: ITS09_DIAGRAMS, draw: ITS09_DIAGRAM_DRAW, words: its09DiagramWords },
+  flashcards: ITS09_CARDS,
   steps: ITS09_STEPS,
   objective: ITS09_OBJECTIVE,
   checks: {
     security: { data: ITS09_CHECKS.security, saved: ITS09_CHECK_SAVED.security, passTenths: ITS09_CHECK_PASS_TENTHS },
     escalation: { data: ITS09_CHECKS.escalation, saved: ITS09_CHECK_SAVED.escalation, passTenths: ITS09_CHECK_PASS_TENTHS },
+    measures: { data: ITS09_APLUS_MEASURES, saved: ITS09_CHECK_SAVED.measures, passTenths: ITS09_CHECK_PASS_TENTHS },
+    threats: { data: ITS09_APLUS_THREATS, saved: ITS09_CHECK_SAVED.threats, passTenths: ITS09_CHECK_PASS_TENTHS },
   },
-  prove: { labKey: ITS09_PROVE_KEY, prepLabKey: ITS09_LAB1_KEY, prepLabName: 'Lab 11.8', summary: ITS09_PROVE_SUMMARY, nextModule: 12, pendingText: 'Press Submit in the simulator when you finish the ticket.' },
+  prove: { labKey: ITS09_PROVE_KEY, prepLabKey: ITS09_LAB1_KEY, prepLabName: 'Lab 11.15', summary: ITS09_PROVE_SUMMARY, nextModule: 12, pendingText: 'Press Submit in the simulator when you finish the ticket.' },
   state: { id: ITS09_STATE_ID, load: its09Load, save: its09Save, get: () => its09State },
 });
 // A saved "done" from elsewhere (itsReadingSet) redraws Module Home.
