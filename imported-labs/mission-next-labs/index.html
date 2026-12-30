@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <!-- Scripts load from this site only (2026-12-09): React, Babel and Motion are vendored in portal/vendor. -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mission Next | SOC Analyst Labs</title>
 
@@ -22,7 +24,7 @@
       },
     };
   </script>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="../../vendor/tailwind.js?v=20260817"></script>
 
   <script>
     (function () {
@@ -83,10 +85,7 @@
               <h1>${escapeHtml(title || 'Failed to load app dependencies')}</h1>
               <p>${escapeHtml(detail || 'One or more required scripts did not load, so the app could not start.')}</p>
               <div class="boot-failure__details">
-                <strong>Next step:</strong> refresh the page or check the network/CDN response in DevTools.
-              </div>
-              <div class="boot-failure__details">
-                <strong>Resilience option:</strong> bundle React, ReactDOM, Babel replacement, and Motion locally with Vite or Webpack instead of loading runtime CDNs.
+                <strong>Next step:</strong> refresh the page. If it happens again, tell your instructor which lab you were opening.
               </div>
             </section>
           </main>
@@ -158,9 +157,9 @@
         }
 
         window.setTimeout(function () {
-          if (!window.React) failDependency('React', 'https://unpkg.com/react@18.3.1/umd/react.development.js');
-          if (!window.ReactDOM) failDependency('ReactDOM', 'https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js');
-          if (!window.Babel) failDependency('Babel', 'https://unpkg.com/@babel/standalone@7.29.0/babel.min.js');
+          if (!window.React) failDependency('React', '../../vendor/react-18.3.1.production.min.js');
+          if (!window.ReactDOM) failDependency('ReactDOM', '../../vendor/react-dom-18.3.1.production.min.js');
+          if (!window.Babel) failDependency('Babel', '../../vendor/babel-standalone-7.29.0.min.js');
         }, 1200);
 
         window.setTimeout(function () {
@@ -171,21 +170,12 @@
       });
     })();
   </script>
-  <script data-boot-name="React" src="https://unpkg.com/react@18.3.1/umd/react.development.js" crossorigin="anonymous" onload="window.__bootScriptLoaded('React')" onerror="window.__bootScriptFailed('React', this.src)"></script>
-  <script data-boot-name="ReactDOM" src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" crossorigin="anonymous" onload="window.__bootScriptLoaded('ReactDOM')" onerror="window.__bootScriptFailed('ReactDOM', this.src)"></script>
-  <script data-boot-name="Babel" src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" crossorigin="anonymous" onload="window.__bootScriptLoaded('Babel')" onerror="window.__bootScriptFailed('Babel', this.src)"></script>
-  <script type="module">
-    import('https://cdn.jsdelivr.net/npm/motion@12.23.24/+esm')
-      .then(({ animate }) => {
-        window.MotionOne = { animate };
-        window.__bootScriptLoaded('Motion');
-        window.dispatchEvent(new CustomEvent('motion-one-ready'));
-      })
-      .catch((error) => {
-        window.__bootScriptFailed('Motion', 'https://cdn.jsdelivr.net/npm/motion@12.23.24/+esm');
-        console.warn('[boot] Motion failed; using WAAPI animation fallback.', error);
-      });
-  </script>
+  <script data-boot-name="React" src="../../vendor/react-18.3.1.production.min.js" onload="window.__bootScriptLoaded('React')" onerror="window.__bootScriptFailed('React', this.src)"></script>
+  <script data-boot-name="ReactDOM" src="../../vendor/react-dom-18.3.1.production.min.js" onload="window.__bootScriptLoaded('ReactDOM')" onerror="window.__bootScriptFailed('ReactDOM', this.src)"></script>
+  <script data-boot-name="Babel" src="../../vendor/babel-standalone-7.29.0.min.js" onload="window.__bootScriptLoaded('Babel')" onerror="window.__bootScriptFailed('Babel', this.src)"></script>
+  <script data-boot-name="Motion" src="../../vendor/motion-12.23.24.umd.min.js"
+    onload="window.MotionOne = { animate: window.Motion.animate }; window.__bootScriptLoaded('Motion'); window.dispatchEvent(new CustomEvent('motion-one-ready'));"
+    onerror="window.__bootScriptFailed('Motion', this.src); console.warn('[boot] Motion failed; using WAAPI animation fallback.');"></script>
 
   <style>
     @keyframes mission-next-takeaway-in {

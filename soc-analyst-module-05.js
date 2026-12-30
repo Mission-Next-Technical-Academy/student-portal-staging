@@ -337,7 +337,7 @@ const MODULE_FIVE_SOURCES = [
     note: 'Current incident response framework (CSF 2.0 community profile) covering detection, analysis, containment, and recovery.',
   },
   {
-    title: 'Security+ (SY0-701) Certification Overview & Objectives Summary',
+    title: 'CompTIA Security+ certification overview (public reference, SY0-701 objectives)',
     org: 'CompTIA',
     url: 'https://www.comptia.org/certifications/security',
     note: 'Supplementary public reference only. The §2 crosswalk is a developer draft pending curriculum, compliance, and faculty review; this study aid is not an approval, affiliation, endorsement, or pass guarantee.',
@@ -1409,7 +1409,7 @@ function moduleFiveLecture() {
       <p><strong>What is endpoint investigation?</strong> An EDR (Endpoint Detection and Response) system watches a workstation: it records process starts, file creation, registry changes, and prevention actions. Your job is not to prevent malware—the sensor prevents individual files. Your job is to read the chain of events, understand what happened, estimate the scope, and hand off to responders with confidence. This lab teaches analysis and triage without reverse-engineering or exploit development.</p>
     </div>
 
-    <aside class="m05-crosswalk"><strong>Supplementary Security+ crosswalk (developer draft)</strong><p>This module practices endpoint behavior analysis, secure response decisions, and evidence-aware communication that are relevant to the draft course crosswalk: threat identification, security operations, and incident response. It is a study aid only, not an endorsement, affiliation, approval, or pass guarantee.</p></aside>
+    <aside class="m05-crosswalk"><strong>Supplementary CompTIA Security+ crosswalk (developer draft)</strong><p>This module practices endpoint behavior analysis, secure response decisions, and evidence-aware communication that are relevant to the draft course crosswalk: threat identification, security operations, and incident response. It is a study aid only, not an endorsement, affiliation, approval, or pass guarantee. CompTIA Security+ is a registered trademark of CompTIA, Inc.</p></aside>
 
     <h3>The investigation foundation</h3>
     <p>Every indicator recorded by EDR—a file, a process, a registry entry—is an observable fact. Before you judge whether it is malicious, ask: Where did it come from? Who (or what) created it? What did it do? A file named "update.exe" running from a user's Download folder is suspicious; the same bytes running from System32 because Windows needed them is benign. Context determines interpretation.</p>

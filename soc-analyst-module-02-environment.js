@@ -197,7 +197,7 @@
     { title: 'Introduction to Public Key Technology and the Federal PKI Infrastructure (SP 800-32)', org: 'NIST', url: 'https://csrc.nist.gov/pubs/sp/800/32/final', note: 'Certificate and PKI fundamentals: subject, issuer, intended use, and validation.' },
     { title: 'Digital Identity Guidelines: Authentication and Authenticator Management (SP 800-63B-4)', org: 'NIST', url: 'https://csrc.nist.gov/pubs/sp/800/63/b/4/final', note: 'Digital identity guidelines covering authentication methods, MFA, and credential management.' },
     { title: 'Authorization Cheat Sheet', org: 'OWASP', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html', note: 'Design and implementation patterns for access control and privilege management.' },
-    { title: 'Security+ public domain overview (supplementary draft reference)', org: 'CompTIA', url: 'https://www.comptia.org/certifications/security', note: 'Supplementary public reference only. Not an approval, affiliation, endorsement, or pass guarantee.' },
+    { title: 'CompTIA Security+ public domain overview (supplementary draft reference)', org: 'CompTIA', url: 'https://www.comptia.org/certifications/security', note: 'Supplementary public reference only. Not an approval, affiliation, endorsement, or pass guarantee.' },
   ];
 
   // null = default: floating while stepping, docked in the header once complete.

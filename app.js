@@ -7453,11 +7453,12 @@ function viewProgram(user, slug) {
           // career readiness one, because m360-entry.js removes that whole section on every program page.
           program.compliance && program.slug === 'soc-analyst'
             ? `<div class="border-t border-gray-100 pt-8 max-w-4xl" data-security-plus-note>
-                 <p class="text-[var(--mn-mission-blue-dark)] font-semibold text-base mb-2">Secondary Security+ Alignment</p>
+                 <p class="text-[var(--mn-mission-blue-dark)] font-semibold text-base mb-2">Secondary CompTIA Security+ Alignment</p>
                  <p class="text-[var(--mn-muted)] text-base leading-relaxed">
-                   Some SOC concepts may overlap with CompTIA Security+ objectives. Any future crosswalk is secondary
-                   metadata only and does not define this syllabus. Mission Next is independent of CompTIA, and
-                   Security+ is not required for program completion.
+                   Some SOC concepts may overlap with CompTIA Security+ certification objectives. Any future crosswalk is secondary
+                   metadata only and does not define this syllabus. Mission Next is independent of CompTIA and is not affiliated
+                   with, endorsed by, or authorized by CompTIA. CompTIA Security+ certification is not required for program completion.
+                   CompTIA and CompTIA Security+ are registered trademarks of CompTIA, Inc.
                  </p>
                </div>`
             : ''

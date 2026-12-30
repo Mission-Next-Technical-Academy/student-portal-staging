@@ -51,7 +51,7 @@ const SocCapstoneTraceability = (() => {
     {
       id: 'intel-verdict-corroborated',
       capstone: { criterion: 'intelligence-preparation', mechanic: 'Record a malicious / benign / unknown verdict per indicator with a rationale that cites corroborating records', tab: 'intelligence', recordedAs: 'intel-decision { indicatorId, decision, rationale }', rubricText: ['An intelligence determination cites corroborating incident evidence or entities.', 'No corroborated intelligence determination.'], checklistStep: ['Judge indicators'], actionTypes: ['intel-decision'] },
-      practice: [P('M04', 'intelligence', 'Judge the reported source'), P('M04', 'intelligence', 'Know when the answer is unknown')],
+      practice: [P('M04', 'intelligence', 'Enrich with threat intelligence'), P('M04', 'intelligence', 'Know when the answer is unknown')],
       prove: [V('M04', 'intelligence-verdicts'), V('M04', 'intelligence-corroboration')],
       code: [...M12, `${TOOLS}#PACKS.m04`, 'portal/soc-m04-intelligence-ui.js', 'portal/soc-m04-assessment-state.js', 'portal/soc-m04-assessment-rubric.js'],
       notes: 'M12 TI-604 is the "unknown is correct" case. M12 records the verdict through its own contextual form (intelligence tab) or through the M04 pack ioc_edit decision, which the bridge projects.',
@@ -69,7 +69,7 @@ const SocCapstoneTraceability = (() => {
     {
       id: 'query-correlated',
       capstone: { criterion: 'queries-detection-scheduling', mechanic: 'Run a reproducible query whose results correlate at least three primary records across sources', tab: 'search', recordedAs: 'query-run { query } (outcome derived by evaluating the query)', rubricText: ['Historical query results correlate incident evidence.', 'No cross-source correlated query outcome.'], checklistStep: ['Build detection'], actionTypes: ['query-run'] },
-      practice: [P('M03', 'search', 'auth'), P('M03', 'search', 'session'), P('M03', 'search', 'scope'), P('M04', 'search', 'Start from the lead', 'generic')],
+      practice: [P('M03', 'search', 'auth'), P('M03', 'search', 'session'), P('M03', 'search', 'scope'), P('M04', 'search', 'Build a detection query', 'generic')],
       prove: [V('M03', 'investigation'), V('M04', 'query-rule-quality'), V('M06', 'query-and-pivots')],
       code: [...M12, 'portal/soc-m12-tool-bridge.js', 'portal/soc-analyst-module-03-environment.js', `${TOOLS}#PACKS.m04`, `${TOOLS}#PACKS.m06`, 'portal/kql-engine.js', 'portal/soc-m04-rules-ui.js'],
       notes: 'Three recorders, all projected by soc-m12-tool-bridge.js: the M03 Log Search history (queryLog, since 2026-10-07), the M04 pack query tester (Analytics Rules tab, query_test) and the M06 pack Hunting tab (query_run).',
@@ -77,7 +77,7 @@ const SocCapstoneTraceability = (() => {
     {
       id: 'rule-saved',
       capstone: { criterion: 'queries-detection-scheduling', mechanic: 'Save a detection rule built from a correlated query', tab: 'rules', recordedAs: 'rule-save { ruleId, query } (from M04 pack rule_change)', rubricText: ['A correlated detection rule is saved.', 'No correlated saved rule.'], checklistStep: ['Build detection'], actionTypes: ['rule-save'] },
-      practice: [P('M04', 'rules', 'Save and schedule the rule', 'generic')],
+      practice: [P('M04', 'rules', 'Turn the query into a rule', 'generic')],
       prove: [V('M04', 'query-rule-quality')],
       code: [...M12, `${TOOLS}#PACKS.m04`, 'portal/soc-m04-rules-ui.js', 'portal/soc-m04-rule-evaluator.js'],
       exposedIn: [{ module: 'M04', lab: 'guided', tab: 'rules' }],
@@ -86,7 +86,7 @@ const SocCapstoneTraceability = (() => {
     {
       id: 'rule-scheduled',
       capstone: { criterion: 'queries-detection-scheduling', mechanic: 'Enable a recurring schedule on the correlated rule', tab: 'rules', recordedAs: 'rule-schedule { ruleId, frequency } (from M04 pack scheduling)', rubricText: ['The correlated rule has a recurring schedule.', 'No recurring correlated rule schedule.'], checklistStep: ['Build detection'], actionTypes: ['rule-schedule'] },
-      practice: [P('M04', 'rules', 'Save and schedule the rule', 'generic')],
+      practice: [P('M04', 'rules', 'Schedule and run the rule', 'generic')],
       prove: [V('M04', 'scheduled-execution')],
       code: [...M12, `${TOOLS}#PACKS.m04`, 'portal/soc-m04-rules-ui.js'],
       exposedIn: [{ module: 'M04', lab: 'guided', tab: 'rules' }],
@@ -152,7 +152,7 @@ const SocCapstoneTraceability = (() => {
     {
       id: 'ticket-priority-scope-justified',
       capstone: { criterion: 'alert-incident-management', mechanic: 'Ticket affected user and device, high or critical severity, and a priority rationale that cites primary evidence', tab: 'case', recordedAs: 'ticketCore on the technical report / scope finding (priorityRationale, severity, affectedUser, affectedDevice)', rubricText: ['Ticket priority and affected entities are justified by cited evidence.', 'Ticket priority/scope is incomplete or unsupported.'], ticketFields: ['priorityRationale', 'severity', 'affectedUser', 'affectedDevice'] },
-      practice: [P('M01', 'case', 'Scope and decide'), P('M03', 'itsm', 'decide'), P('M04', 'case', 'Scope and decide')],
+      practice: [P('M01', 'case', 'Scope and decide'), P('M03', 'itsm', 'decide'), P('M04', 'case', 'Decide, hand off, and submit')],
       prove: [V('M01', 'affected_entity'), V('M01', 'severity'), V('M02', 'affected_entity'), V('M02', 'severity'), V('M03', 'verdict'), V('M03', 'evidence')],
       code: [...M12, 'portal/case-record.js', 'portal/soc-analyst-module-12.js#moduleTwelveCaseSpec'],
       notes: 'The ticket form is the shared case-record pane (caseRecordPane); a ticket-field bug seen in M12 is the same code in every module. M01/M02 score the entity tier and severity but not an evidence-citing priority rationale.',

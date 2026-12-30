@@ -338,7 +338,7 @@ const MODULE_SIX_SOURCES_LIST = [
     note: 'Overview of hypothesis-driven hunting methodology — forming a testable hypothesis from known TTPs, then searching an environment for matching behavior.',
   },
   {
-    title: 'Security+ (SY0-701) supplementary domain reference: Threat Hunting and Monitoring',
+    title: 'CompTIA Security+ supplementary public reference (SY0-701): Threat Hunting and Monitoring',
     org: 'CompTIA',
     url: 'https://www.comptia.org/certifications/security',
     note: 'Supplementary public reference only. The §2 crosswalk is a developer draft pending curriculum, compliance, and faculty review; this study aid is not an approval, affiliation, endorsement, or pass guarantee.',
