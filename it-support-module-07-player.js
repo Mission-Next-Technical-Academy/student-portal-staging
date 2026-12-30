@@ -658,7 +658,7 @@ const ITS07_PLAYER = {
         answer: 1,
         options: [
           ['Turn off real-time protection and delete the file by hand', 'Protection is never turned off, and hand deletion misses what else was changed.'],
-          ['Scan from Safe Mode or a preinstallation environment', 'The malware is not running there.'],
+          ['Scan from Safe Mode or a preinstallation environment', 'Malware is less likely to run in either one.'],
           ['Skip ahead to scheduling scans', 'The PC is not clean yet.'],
         ],
       },

@@ -354,11 +354,12 @@ const ITS07_LESSONS = [
         ],
       } },
       { h5: 'Reading a Certificate Warning' },
-      { p: 'A **certificate** proves a website is who it says it is, and it lets the browser encrypt the connection. The browser warns you when one of three things is wrong:' },
+      { p: 'A **certificate** proves a website is who it says it is, and it lets the browser encrypt the connection. The browser warns you when one of these is wrong:' },
       { ol: [
         'The certificate has **expired**, or the PC’s own clock is wrong.',
         'The **name** on the certificate does not match the address in the bar.',
         'It was **issued by** someone the browser does not trust.',
+        'The issuer has **revoked** (cancelled) it, usually because its private key was exposed.',
       ] },
       { p: 'Never tell a user to click through a warning on a site that asks for a password.' },
       { note: { title: 'On the Exam', text: 'CompTIA writes “redirection”. You may also see “browser redirection”.' } },
@@ -422,7 +423,7 @@ const ITS07_LESSONS = [
         rows: [
           ['4. Remediate infected systems', 'The heading for the next three lines: get the malware off', ''],
           ['5. Update anti-malware software', 'Windows Security › Virus & threat protection › Protection updates › Check for updates', 'If the PC cannot download them, that is a finding too'],
-          ['6. Scan and removal techniques', 'A Full scan first. If the malware cannot be removed while Windows runs, scan from outside it: **Safe Mode** (Windows with the fewest drivers, so most malware does not load), or a **preinstallation environment** (a small Windows that starts in place of the installed one). Microsoft Defender Offline restarts the PC into one. In Scan options it reads “Microsoft Defender Antivirus (offline scan)”', 'Malware that is running can protect itself. From outside, it cannot'],
+          ['6. Scan and removal techniques', 'A Full scan first. If the malware cannot be removed in a normal start, use a start it is less likely to run in: **Safe Mode** (Windows with the fewest drivers and services, so much malware does not load, though some is built to load there too), or a **preinstallation environment** (a small Windows that starts in place of the installed one, so the installed Windows and its malware do not run at all). Microsoft Defender Offline restarts the PC into one. In Scan options it reads “Microsoft Defender Antivirus (offline scan)”', 'Malware that is running can protect itself. In a preinstallation environment, it is not running at all'],
           ['7. Reimage/reinstall', 'Erase the drive and put Windows back from a clean image (Lesson 6.5)', 'When scans cannot remove it, when it comes back, for a rootkit or a boot sector virus, or whenever the SOC says so. Desktop Support does it'],
         ],
       } },
@@ -561,7 +562,7 @@ const ITS07_LESSONS = [
         rows: [
           ['Clearing browsing data', 'Deletes history, cookies, saved form entries and site data, for the time range you choose', 'Before a shared PC changes hands. Clearing cookies signs the user out of websites'],
           ['Clearing cache', 'Deletes only the stored copies of pages and images', '“The site looks old or broken since it was updated.” Nothing personal is lost'],
-          ['Private-browsing mode', 'A window that keeps no history, cookies or form entries once it is closed. Chrome calls it Incognito. Edge calls it InPrivate', 'It hides nothing from the network, the employer or the website'],
+          ['Private-browsing mode', 'A window that keeps no history, cookies or form entries once it is closed. Chrome calls it Incognito. Edge calls it InPrivate', 'It hides nothing from the network, the employer or the website. Files downloaded and bookmarks made in it are kept'],
         ],
       } },
       { table: {
@@ -598,7 +599,7 @@ const ITS07_LESSONS = [
         head: ['On the exam', 'What it means', 'Know this'],
         rows: [
           ['Password managers', 'Browsers offer to save passwords. A separate password manager does the same job with a stronger vault (Lesson 6.8)', 'The company’s rule decides which. At Northstar it is the Northstar Password Manager extension, and the browser’s own “Offer to save passwords” is switched off (KB-0144). Never save a password in a browser on a shared PC'],
-          ['Secure connections/sites – valid certificates', 'A secure site’s address starts with `https`. The connection is encrypted, and the site’s certificate proves who it is', 'Valid means three things: it is in date, it was issued to the address in the bar, and it was issued by an authority the browser trusts (Lesson 6.6)'],
+          ['Secure connections/sites – valid certificates', 'A secure site’s address starts with `https`. The connection is encrypted, and the site’s certificate proves who it is', 'Valid means three things: it is in date, it was issued to the address in the bar, and it was issued by an authority the browser trusts (Lesson 6.6). A certificate its issuer has revoked fails too, whatever its dates say'],
         ],
       } },
       { h5: 'Reading a Certificate' },
