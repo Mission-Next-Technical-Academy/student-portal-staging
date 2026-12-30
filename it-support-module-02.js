@@ -115,7 +115,7 @@ const ITS02_LESSONS = [
         ['File synchronization', 'Files are kept the same on every device (OneDrive)', '“Will my files be on my new laptop?”'],
       ] } },
       { p: 'Northstar’s Microsoft 365 is one tenant among millions. That is multitenancy on shared resources.' },
-      { note: { title: 'On the Exam', text: 'Lesson 4.1 says “rapid elasticity” and “high availability”. The version 15 list says “Elasticity” and “Availability”.' } },
+      { note: { title: 'On the Exam', text: 'Lesson 4.1 says “rapid elasticity” and “high availability”. The current exam (220-1201) says “Elasticity” and “Availability”.' } },
     ],
   },
   {
@@ -182,7 +182,7 @@ const ITS02_LESSONS = [
       ] } },
       { table: { caption: 'Over a Wire', head: ['Boot method', 'What it is', 'Know this'], rows: [
         ['Network (PXE)', 'The PC’s network card asks a deployment server for the installer', 'Needs a wired connection and a server set up for it. Used to install many PCs'],
-        ['Internet-based', 'The PC downloads the installer from the maker', 'A Mac’s Internet Recovery. In Windows, the “Cloud download” choice in Reset this PC'],
+        ['Internet-based', 'The PC downloads the installer from the maker', 'A Mac’s Internet Recovery starts this way. The nearest thing in Windows is the “Cloud download” choice in Reset this PC, which downloads Windows before reinstalling it'],
       ] } },
       { table: { caption: 'Already Inside', head: ['Boot method', 'What it is', 'Know this'], rows: [
         ['Internal hard drive (partition)', 'A hidden section of the PC’s own drive holds what is needed to reinstall', 'That section is the recovery partition (page 2)'],
@@ -222,7 +222,7 @@ const ITS02_LESSONS = [
         '**Primary** partition: drive `C:`, where Windows and your files live.',
         '**Recovery** partition: the repair tools from page 2.',
       ] },
-      { p: '**Drive format.** Formatting puts a file system on a partition and **erases what was there**. Windows installs on **NTFS**. A **quick format** only writes the new file system. A **full format** also checks the whole partition for bad spots, so it takes much longer. The full list of file systems is in Lesson 5.4.' },
+      { p: '**Drive format.** Formatting puts a file system on a partition and **erases what was there**. Windows installs on **NTFS**. A **quick format** only writes the new file system, so the old files can often still be recovered. A **full format** also writes zeros over the whole partition and checks it for bad spots, so it takes much longer. The full list of file systems is in Lesson 5.4.' },
       { note: { title: 'On the Exam', text: 'CompTIA spells GPT out as “GUID [globally unique identifier] Partition Table”.' } },
       { p: 'An upgrade keeps apps, files and settings. That is the plan. Three checks come first, because plans fail.' },
       { table: { caption: 'Upgrade considerations', head: ['Check', 'What to confirm', 'Tier 1 move'], rows: [
@@ -371,7 +371,7 @@ const ITS02_LESSONS = [
       { table: { caption: 'Personal safety and the workplace', head: ['On the exam', 'The rule', 'At the desk'], rows: [
         ['Lifting techniques', 'Check the weight first. Bend your knees, keep your back straight and the load close, and lift with your legs. Don’t twist', 'Use a cart with a second person for anything heavy or awkward, or have Facilities collect it. Follow the limit your workplace sets'],
         ['Cable management', 'Route cables away from where people walk. Tie them, and don’t bend them sharply', 'A cable across a walkway is a trip hazard. Inside a case, loose cables block air'],
-        ['Fire safety', 'An electrical fire needs a **Class C** extinguisher (carbon dioxide or dry chemical). Never water. Know the exits', 'Power strips plugged into each other are a fire risk. If a fire is more than small, leave and raise the alarm'],
+        ['Fire safety', 'An electrical fire needs a **Class C** extinguisher (carbon dioxide or dry chemical). Never water. Know the exits', 'Power strips plugged into each other are a fire risk. For any fire, raise the alarm first. Use an extinguisher only on a small fire, with your way out behind you. Otherwise, leave.'],
         ['Safety goggles', 'Protect your eyes from dust, toner and flying pieces', 'Wear them when blowing out dust or cutting cable ties'],
         ['Air filter mask', 'Keeps dust and toner out of your lungs', 'Wear one when cleaning inside a dusty PC or a printer'],
         ['Compliance with government regulations', 'Safety and disposal are covered by law. In the United States, OSHA sets workplace safety rules, and local codes cover fire and wiring', 'The company’s safety procedures exist to meet those laws. Follow them, and report hazards'],
@@ -507,7 +507,7 @@ const ITS02_LESSONS = [
       { table: { caption: 'Heat and Speed', head: ['Symptom', 'Likely cause', 'Tier 1 first move'], rows: [
         ['Overheating', 'Direct sun or a hot car, one runaway app, heavy use while charging, a case that traps heat', 'Move it out of the heat, close apps, take the case off and let it cool. If it returns, escalate: it may be the battery'],
         ['Degraded performance', 'Storage nearly full, too many apps open, an old system version, a worn battery', 'Free storage, restart, update'],
-        ['Poor battery health', 'The battery holds much less than when new', 'Read battery health in Settings. Below 80% of its original capacity is the usual point to replace it'],
+        ['Poor battery health', 'The battery holds much less than when new', 'Read battery health in Settings, where the device shows it. Below 80% of its original capacity is where makers such as Apple treat a battery as worn and offer a replacement'],
       ] } },
       { table: { caption: 'Touch and Pen', head: ['Symptom', 'Likely cause', 'Tier 1 first move'], rows: [
         ['Cursor drift/touch calibration', 'A dirty or wet screen, a bad screen protector. On a laptop, a trackpad pushed up by a swollen battery', 'Clean and dry the screen, remove the protector, restart, recalibrate. Check for a bulge (Lesson 4.3)'],
@@ -556,7 +556,7 @@ const ITS02_LESSONS = [
       { p: '**Laser printers** make a page in seven steps: **processing**, **charging**, **exposing**, **developing**, **transferring**, **fusing** and **cleaning**.' },
       { ul: [
         'Toner sits on the page as powder until the hot **fuser** melts it on, so smudged pages that rub off point at the fuser.',
-        'A **maintenance kit** (fuser, rollers) is replaced at the page count the printer shows, and after it the printer is **calibrated**.',
+        'A **maintenance kit** (fuser, rollers) is replaced at the page count the printer shows, and then that count is **reset** so the reminder clears.',
       ] },
       { ul: [
         '**Inkjet printers:** replace cartridges; run the **print-head cleaning** and nozzle check when lines are missing; calibrate after a new head; clear jams gently.',
@@ -605,7 +605,7 @@ const ITS02_LESSONS = [
         ['Thermal', 'Feed assembly, special thermal paper', 'Replace the paper, clean the heating element, remove debris', 'The feed assembly pulls the roll past the heating element. **Only one side of thermal paper reacts to heat**, and a fingernail scratch leaves a dark mark on that side. Label glue builds up as debris. Clean with the power off and the head cool'],
         ['Impact', 'Multipart paper', 'Replace the ribbon, the printhead and the paper', 'Pins strike a ribbon hard enough to mark every copy of a multipart form. The printhead gets hot'],
       ] } },
-      { p: 'Lesson 4.5 gave the fix order for a stuck queue, and what smears and faded pages point at. This is the exam’s whole list. Hardware repairs still go to Desktop Support or the print vendor. Your job is to name the symptom the exam’s way and take the right first move.' },
+      { p: 'Lesson 4.5 gave the fix order for a stuck queue, and what smears and faded pages point at. This is the exam’s whole list, plus three that are not on it but come up at work: tray not recognized, frozen print queue and connectivity issues. Hardware repairs still go to Desktop Support or the print vendor. Your job is to name the symptom the exam’s way and take the right first move.' },
       { h5: 'Printer symptoms' },
       { table: { caption: 'On the Page', head: ['Symptom', 'Likely cause', 'Tier 1 first move'], rows: [
         ['Lines down the printed pages', 'Laser: a scratched or dirty drum. Inkjet: a blocked nozzle. On copies only: a mark on the feeder’s scan glass', 'Run the cleaning page or head cleaning. Compare a print with a copy'],
@@ -831,8 +831,8 @@ const ITS02_CHECKS = {
         why: 'It works only while the sharing PC is on.',
         ifWrong: [null, 'A server would keep the queue up when her PC is off.', 'That saves scans to a shared folder.', 'That is signing in at a device with an ID badge.'] },
       { q: 'A laser printer’s maintenance kit has just been fitted. What is done next?',
-        choices: ['Replace the ribbon', 'Clean the heating element with a cleaning pen', 'Calibrate the printer', 'Run a nozzle check'], answer: 2,
-        why: 'It is calibrated after a kit is fitted.',
+        choices: ['Replace the ribbon', 'Clean the heating element with a cleaning pen', 'Reset the maintenance page count', 'Run a nozzle check'], answer: 2,
+        why: 'The printer counts pages to the next kit, so the count starts again.',
         ifWrong: ['Laser printers have no ribbon.', 'That is thermal printer care.', null, 'That is inkjet care.'] },
       { q: 'A copier’s finisher punches its holes along the wrong edge of every page. What do you check first?',
         choices: ['The toner level', 'The Print Spooler', 'The fuser', 'The paper size and orientation settings'], answer: 3,
@@ -853,9 +853,9 @@ const ITS02_CHECKS = {
         why: 'A finished app you just use, with the provider running everything behind it, is SaaS. Microsoft 365 is the example (Lesson 4.1).',
         ifWrong: ['With IaaS you rent servers and storage and still manage the operating system.', 'PaaS is a ready platform for code you write.', null, 'DaaS is a rented desktop. The question describes email and office apps.'] },
       { q: 'An online store adds servers automatically during holiday traffic and removes them afterwards. Which cloud characteristic is this?',
-        choices: ['Metered utilization', 'Rapid elasticity', 'High availability', 'Shared resources'], answer: 1,
-        why: 'Growing and shrinking automatically with demand is rapid elasticity (Lesson 4.1).',
-        ifWrong: ['Metered utilization is paying only for what you use. It’s about the bill, not the scaling.', null, 'High availability is staying up when a part fails.', 'Shared resources means many customers use the same pool of hardware.'] },
+        choices: ['Metered utilization', 'Elasticity', 'Availability', 'Shared resources'], answer: 1,
+        why: 'Growing and shrinking automatically with demand is elasticity (Lesson 4.1 calls it rapid elasticity).',
+        ifWrong: ['Metered utilization is paying only for what you use. It’s about the bill, not the scaling.', null, 'Availability is staying up when a part fails.', 'Shared resources means many customers use the same pool of hardware.'] },
       { q: 'A user connects a laptop to a desk dock and nothing attached to the dock works, but the laptop does. What should be checked first?',
         choices: ['Monitor drivers', 'The dock’s power and connection', 'Reinstall Windows', 'Replace the monitors'], answer: 1,
         why: 'When everything attached to a dock is dead, start with what they all share: the dock’s power and light, then its cable and port (Lesson 4.3).',
