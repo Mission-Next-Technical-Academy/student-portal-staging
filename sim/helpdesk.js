@@ -707,7 +707,7 @@ function hdPracticeSetUpgrade(saved) {
     // Modules 3 to 6 parts=2: a Part A shift saved before this launch gains the
     // later parts' tickets and keeps its work. Module 5 skips a saved Part A
     // (done=HD-2180): it has its own Part B set.
-    const next = HD_PARTS.on && { 'its-02-guided':['its-02-guided-abcd', ''], 'its-03-guided':['its-03-guided-ab', 'HD-2180'], 'its-04-guided':['its-04-guided-de', ''], 'its-05-guided':['its-05-guided-abcd', ''], 'its-06-guided':['its-06-guided-abcd', ''], 'its-07-guided':['its-07-guided-abc', ''], 'its-11-guided':['its-11-guided-ab', ''] }[saved.ticketSet];
+    const next = HD_PARTS.on && { 'its-02-guided':['its-02-guided-abcd', ''], 'its-03-guided':['its-03-guided-ab', 'HD-2180'], 'its-04-guided':['its-04-guided-de', ''], 'its-04-guided-de':['its-04-guided-de', ''],'its-05-guided':['its-05-guided-abcd', ''], 'its-06-guided':['its-06-guided-abcd', ''], 'its-07-guided':['its-07-guided-abc', ''], 'its-11-guided':['its-11-guided-ab', ''] }[saved.ticketSet];
     if (next && !HD_PARTS.done.includes(next[1])) {
       saved.ticketSet = next[0];
       return hdAddSetTickets(saved, hdCoachedSets()[saved.ticketSet]);
@@ -5732,9 +5732,9 @@ function hdMachineAction(computerName, id, label, extra) {
   // Module 6 (console B): a Practice ticket's criticalActions:[{ action, text }]
   // records that machine action as a critical error, whichever route took it
   // (a screen or a typed line). A Prove ticket has no console, so its key
-  // decides instead.
+  // decides instead. when?:rule (Module 9) limits it, as on a stop.
   const rules = ticket ? hdConsole(ticket).criticalActions : null;
-  if (Array.isArray(rules)) rules.filter(rule => rule && rule.action === id).forEach(rule => hdConsoleCritical(ticket, `machine:${id}`, rule.text || label));
+  if (Array.isArray(rules)) rules.filter(rule => rule && rule.action === id && (!rule.when || hdConsoleRule(ticket, rule.when))).forEach(rule => hdConsoleCritical(ticket, `machine:${id}`, rule.text || label));
   // Module 6 A+: a Practice ticket's stops:[{ action, with?:{ key:value },
   // when?:rule, text }] say at once why that move is the wrong one. The move
   // stays recorded and the student carries on.
@@ -13185,7 +13185,7 @@ function hdNetSettingsView(found) {
   if (adapter && view.panel === 'hardware') {
     const ip = hdNetIp(adapter); const up = hdNetStatusWord(adapter) === 'Up'; const apipa = hdNetApipa(ip.address);
     const rate = `${hdNetMbps(adapter)}/${hdNetMbps(adapter)} (Mbps)`;
-    const rows2 = [['Link speed (Receive/Transmit)', up ? rate : ''], ['IP assignment', ip.dhcp === false ? 'Manual' : 'Automatic (DHCP)'], ['DNS server assignment', ip.dhcp === false || ip.dnsManual === true ? 'Manual' : 'Automatic (DHCP)'], ['Link-local IPv6 address', up ? hdNetIpv6(net, adapter) : ''], ['IPv4 address', up ? ip.address || '' : ''], ['IPv4 default gateway', up && !apipa ? ip.gateway || '' : ''], ['IPv4 DNS servers', up && !apipa ? (ip.dnsServers || []).join(', ') : ''], ['Primary DNS suffix', up ? hdNetSuffix(adapter) : ''], ['Description', adapter.description || adapter.name], ['Driver version', adapter.driver || ''], ['Physical address (MAC)', adapter.mac || '']];
+    const rows2 = [['Link speed (Receive/Transmit)', up ? rate : ''], ['IP assignment', ip.dhcp === false ? 'Manual' : 'Automatic (DHCP)'], ['DNS server assignment', ip.dhcp === false || ip.dnsManual === true ? 'Manual' : 'Automatic (DHCP)'], ['Link-local IPv6 address', up ? hdNetIpv6(net, adapter) : ''], ['IPv4 address', up ? ip.address || '' : ''], ...(hdNetFlag(net, 'maskRow') ? [['IPv4 subnet mask', up ? ip.mask || '' : '']] : []), ['IPv4 default gateway', up && !apipa ? ip.gateway || '' : ''], ['IPv4 DNS servers', up && !apipa ? (ip.dnsServers || []).join(', ') : ''], ['Primary DNS suffix', up ? hdNetSuffix(adapter) : ''], ['Description', adapter.description || adapter.name], ['Driver version', adapter.driver || ''], ['Physical address (MAC)', adapter.mac || '']];
     panel = `<div class="card" data-hd-net-panel="hardware"><div class="card-header"><strong>${hdEsc(adapter.name)} · Hardware properties</strong></div><div class="card-body"><dl class="hd-dl">${rows2.map(([k, v]) => `<dt>${hdEsc(k)}</dt><dd data-hd-net-prop="${hdEsc(k)}">${hdEsc(v)}</dd>`).join('')}</dl></div></div>`;
   } else if (adapter && view.panel === 'edit' && adapter.kind !== 'VPN') {
     const ip = hdNetIp(adapter); const typed = view.typed && typeof view.typed === 'object' ? view.typed : null;

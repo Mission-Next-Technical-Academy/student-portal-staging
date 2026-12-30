@@ -515,7 +515,7 @@ const ITS07_PLAYER = {
         ],
       },
       check: {
-        q: 'A box in the corner of Leopold’s screen says “Your antivirus has expired. Renew now.” Northstar’s PCs use Microsoft Defender, which has nothing to renew. How do you find the truth?',
+        q: 'A box in the corner of Gideon’s screen says “Your antivirus has expired. Renew now.” Northstar’s PCs use Microsoft Defender, which has nothing to renew. How do you find the truth?',
         answer: 1,
         options: [
           ['Click the box and read the renewal page', 'That page belongs to whoever sent the alert.'],

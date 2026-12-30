@@ -48,7 +48,8 @@
     'hd-m03': typeof HD_PARTS === 'undefined' || !HD_PARTS.on ? ['HD-2180'] : HD_PARTS.done.includes('HD-2180') ? ['HD-2256'] : ['HD-2180', 'HD-2256'],
     // Module 9 (key its-04) Lab 9.8. Older attempts keep HD-2104 and HD-2105
     // (the instructor sheet's EARLIER_TICKETS_BY_LAB).
-    'hd-m04': ['HD-2212', 'HD-2213', 'SR-2222'],
+    // With parts=2 (2026-12-29) Part D's laptop ticket is sent too.
+    'hd-m04': typeof HD_PARTS === 'undefined' || !HD_PARTS.on ? ['HD-2212', 'HD-2213', 'SR-2222'] : ['HD-2212', 'HD-2213', 'SR-2222', 'HD-2360'],
     // Module 7 (key its-05) Lab 7.8. Older attempts keep HD-2108 and HD-2117
     // on their sheet (portal/admin-sheets/hdesk.js).
     // With parts=2 Parts B and C's tickets are sent too. Part D has none.
@@ -2779,14 +2780,102 @@
       },
     ],
   });
-  // Part E: one coach step per router step, from the same data, before Finish.
-  // They follow today's steps, so a saved run keeps its place.
+  // Part D: "A Laptop for the Lakeland Desk" on HD-2360 (2026-12-29).
+  const HD4_D = 'HD-2360';
+  const HD4_PC_D = 'NS-LT-0482';
+  const hd4D = (rule) => hd2Rule(HD4_D, rule);
+  const hd4Seen = (seen, after) => hd4D(after ? { seen, computer: HD4_PC_D, after } : { seen, computer: HD4_PC_D });
+  const hd4Is = (path, value) => hd4D({ machine: { computer: HD4_PC_D, path, value } });
+  const hd4Acted = (action, values) => hd4D({ action, with: values });
+  // The last Wi-Fi network joined, and whether the proxy was tried before it.
+  const hd4BackOnDesk = () => {
+    const ids = hd2Actions(HD4_D).map((a) => (a.id === 'wifi-connect' ? `wifi:${a.ssid}` : a.id));
+    const joins = ids.filter((id) => id.startsWith('wifi:'));
+    return joins[joins.length - 1] === 'wifi:Bluebird-Desk' && ids.lastIndexOf('wifi:Bluebird-Desk') > ids.lastIndexOf('proxy-on');
+  };
+  const hd4Step = (id, title, target, instruction, why, success, waitLabel, check) => ({
+    route: '#/helpdesk/ticket', target, title: `Part D: ${title}`, instruction, body: `Why: ${why} Success looks like: ${success}`,
+    waitLabel: `Next Step: ${waitLabel}`, check: () => check() === true,
+  });
+  const HD4_D_STEPS = [
+    hd4Step('D1', 'Triage Calista’s Request', 'select[data-hd-field="category"], select[data-hd-field="impact"], select[data-hd-field="urgency"]',
+      'Open <strong>Get my laptop ready for the Lakeland returns desk</strong> (INC0010627) from <strong>Ticket Queue</strong>. Set <strong>Category</strong> Hardware › New device setup, <strong>Configuration item</strong> NS-LT-0482, <strong>Impact</strong> 3, <strong>Urgency</strong> 2. Assign it to yourself. Open <strong>KB-0166</strong>.',
+      'Every ticket starts the same way.', 'P4, assigned to you.', 'Triaged, Assigned, KB-0166 Read',
+      () => hd4Opened(HD4_D) && hd2Triaged(HD4_D, 'Hardware', 'New device setup', HD4_PC_D, 'P4') && hd2Ticket(HD4_D).assignedTechnician === 'Riley Morgan' && hd4D({ kb: 'KB-0166' })),
+    hd4Step('D2', 'Test the Laptop’s Own TCP/IP', '[data-hd-machines], #hd-ps-input',
+      'Before you plug in a cable, open <strong>PowerShell</strong> on NS-LT-0482 and test the laptop’s own TCP/IP. <details><summary>Show me the command</summary><code>ping 127.0.0.1</code></details>',
+      'If this fails, nothing else can work.', 'Four replies, with no cable and no Wi-Fi.', 'The Laptop Answers Itself',
+      () => hd4Seen('ping:127.0.0.1')),
+    hd4Step('D3', 'Plug In and Read the Domain', '[data-hd-tools="settings-about"], [data-hd-machines]',
+      'On INC0010627, press <strong>Plug in the bench cable</strong>. Then open <strong>Settings › System › About</strong> and read whether the laptop is in a domain or a workgroup.',
+      'One work account must open every share.', 'Domain: <code>northstar.example</code>.', 'Cable In, Domain Read',
+      () => hd4Acted('cable-connected', { adapter: 'Ethernet' }) && hd4Seen('settings-about')),
+    hd4Step('D4', 'Open the Returns Folder', '[data-hd-tools="network-explorer"], [data-hd-explorer]',
+      'In <strong>File Explorer</strong>’s address bar, type <code>\\\\NS-FILE01\\Operations</code> and open the <strong>Returns</strong> folder.',
+      'A network path is the quickest test that the share opens for this user.', 'The Returns folder shows three files.', 'Returns Folder Opened',
+      () => hd4Seen('share:\\\\ns-file01\\operations\\returns')),
+    hd4Step('D5', 'Map Drive R', '[data-hd-map], [data-hd-map-form], [data-hd-explorer]',
+      'Choose <strong>Map Network Drive</strong>. Letter <strong>R</strong>, path <code>\\\\NS-FILE01\\Operations\\Returns</code>, <strong>Reconnect at Sign-In</strong> ticked.',
+      'She opens it every day. The tick is what keeps it tomorrow.', 'Drive R shows under This PC.', 'Drive R Mapped',
+      () => hd4Acted('drive-mapped', { letter: 'R', path: '\\\\NS-FILE01\\Operations\\Returns', reconnect: true })),
+    hd4Step('D6', 'Add the Purchasing Printer', '[data-hd-tools="network-explorer"], [data-hd-explorer]',
+      'Type <code>\\\\NS-PRINT01</code> in the address bar. Choose <strong>Connect</strong> on <strong>NS-PUR-LJ01</strong>.',
+      'A printer on the print server works whether or not a coworker’s PC is on.', 'NS-PUR-LJ01 shows in Printers &amp; scanners.', 'Printer Connected',
+      () => hd4D({ printerInstalled: { computer: HD4_PC_D, printer: '\\\\NS-PRINT01\\NS-PUR-LJ01' } })),
+    hd4Step('D7', 'Know What Healthy Looks Like', '[data-hd-tools="settings-network"], [data-hd-machines]',
+      'Open <strong>Settings › Network &amp; internet › Ethernet › Hardware Properties</strong>. Read the IP assignment, the address, the mask, the gateway and the DNS servers.',
+      'Know what healthy looks like before she leaves.', 'Automatic (DHCP), 10.20.10.236, mask 255.255.255.0, gateway 10.20.10.1, DNS 10.20.0.10 and 10.20.0.11.', 'Healthy Settings Read',
+      () => hd4Seen('net-adapter:Ethernet')),
+    hd4Step('D8', 'Give the Label Printer Its Own Address', '[data-hd-tools="settings-network"], [data-hd-machines]',
+      'On INC0010627, press <strong>Connect the label printer to the USB network adapter</strong>. Then edit the IP settings of <strong>Ethernet 3</strong>: Manual, <code>192.168.50.10</code>, mask <code>255.255.255.0</code>, <strong>gateway and DNS blank</strong>. Then type <code>ping 192.168.50.20</code>.',
+      'Nothing on that one cable hands out addresses. A gateway here could pull her internet traffic onto the printer’s cable.', 'Four replies from the printer. The office network still works.', 'Label Printer Answers',
+      () => hd4D({ action: 'plug-label' }) && hd4Is(['network', 'adapters', '1', 'ip', 'address'], '192.168.50.10') && hd4Is(['network', 'adapters', '1', 'ip', 'mask'], '255.255.255.0')
+        && hd4Is(['network', 'adapters', '1', 'ip', 'gateway'], '') && hd4Is(['network', 'adapters', '1', 'ip', 'dnsServers', 'length'], 0) && hd4Seen('ping:192.168.50.20', 'ip-settings')),
+    hd4Step('D9', 'Check the Firewall', '[data-hd-tools="firewall"], .hd-settings-view',
+      'Open <strong>Windows Defender Firewall</strong>. Read the state of each profile, then open <strong>Allow an app or feature</strong>. <strong>Northstar Label Bridge</strong> is ticked for Private <strong>and</strong> Public. Untick Public.',
+      'The app takes scans from the desk’s scanner, on her own Wi-Fi. On a public network it should answer nobody.', 'All three profiles On. Label Bridge: Private only.', 'Label Bridge on Private Only',
+      () => hd4Is(['firewall', 'apps', '0', 'public'], false) && hd4Is(['firewall', 'apps', '0', 'private'], true) && ['domain', 'private', 'public'].every((profile) => hd4Is(['firewall', 'profiles', profile], true))),
+    hd4Step('D10', 'Later Today: Add the Desk’s Hidden Wi-Fi', '.hd-chat, [data-hd-tools="settings-network"], [data-hd-net-range]',
+      'On INC0010627, press <strong>Later Today</strong>. At 14:00 Calista calls from Lakeland: from now on she reads out her screen and clicks what you ask. She can’t see the desk’s Wi-Fi: its name is hidden. Have her add <code>Bluebird-Desk</code> by hand (<strong>Show Available Networks</strong>), security <strong>WPA3-Personal</strong>, and type the passphrase herself. Then set the network’s profile to <strong>Private</strong>.',
+      'Northstar runs this small network, and the desk’s scanner reaches her label app only on Private. Never ask her to read you the passphrase.', 'Connected, secured. Profile: Private.', 'Desk Wi-Fi Added and Private',
+      () => hd4Acted('wifi-connect', { ssid: 'Bluebird-Desk' }) && hd4Acted('network-profile', { network: 'Bluebird-Desk', profile: 'Private' })),
+    hd4Step('D11', 'Use the Visitor Wi-Fi as a Stand-In', '[data-hd-tools="settings-network"], [data-hd-net-range]',
+      'The desk’s line drops for a minute. Have her join <code>Harborview-Visitors</code> as a stand-in. Set the profile to <strong>Public</strong>.',
+      'Many strangers share that Wi-Fi.', 'Connected. Profile: Public.', 'Visitor Wi-Fi Joined and Public',
+      // Joining shows the network's page, already Public: no second click to "open" it.
+      () => hd4Acted('wifi-connect', { ssid: 'Harborview-Visitors' })
+        &&(hd2Actions(HD4_D).filter((a) => a.id === 'network-profile' && a.network === 'Harborview-Visitors').pop() || { profile: 'Public' }).profile === 'Public'),
+    hd4Step('D12', 'Set the Proxy, Then Take It Off', '[data-hd-tools="settings-proxy"], [data-hd-proxy-screen], [data-hd-visit]',
+      'Harborview’s visitor sheet says to use a proxy. Open <strong>Settings › Network &amp; internet › Proxy</strong> › manual setup: address <code>proxy.harborview.example</code>, port <code>8080</code>. Add <code>*.northstar.example</code> to the list that skips it, then <strong>Save</strong>. Test a website in the browser. <strong>Then turn the proxy off</strong> and go back to <code>Bluebird-Desk</code> (<strong>Manage Known Networks</strong>).',
+      'Set it only where it is needed, and take it off when you leave. A proxy left on breaks every website.', 'The site opens through the proxy. At the end: proxy Off, Bluebird-Desk connected.', 'Proxy Off, Back on Bluebird-Desk',
+      () => hd2Did(HD4_D, 'proxy-set', (a) => String(a.server).toLowerCase() === 'proxy.harborview.example' && String(a.port) === '8080' && String(a.bypass).includes('northstar.example'))
+        && hd4Acted('proxy-on') && hd4Is(['proxy', 'on'], false) && hd4BackOnDesk()),
+    hd4Step('D13', 'Turn On Cellular as the Spare', '[data-hd-tools="settings-cellular"], [data-hd-cellular]',
+      'Open <strong>Settings › Cellular</strong>. Turn it on as her spare. Read the <strong>Metered connection</strong> switch and leave it <strong>On</strong>.',
+      'The plan is 10 GB a month. Windows will hold back big downloads for her.', 'Cellular: Connected, metered.', 'Cellular On and Metered',
+      () => hd4Is(['cellular', 'on'], true) && hd4Is(['cellular', 'metered'], true)),
+    hd4Step('D14', 'Connect the VPN', '[data-hd-tools="vpn-client"], [data-hd-vpn]',
+      'Have her open <strong>Northstar VPN Client</strong> and connect. She approves the sign-in on her phone.',
+      'Company shares open only inside Northstar’s network.', 'Connected, 10.20.250.44.', 'VPN Connected',
+      () => hd4Acted('vpn-connect')),
+    hd4Step('D15', 'Prove Which Server the Drive Uses', '[data-hd-tools="network-explorer"], [data-hd-explorer], #hd-ps-input, .hd-chat',
+      'Have her open drive <strong>R</strong>, then list the laptop’s open connections. Then, in the chat on INC0010627, ask her to open drive R and print a test label. <details><summary>Show me the command</summary><code>netstat -n</code></details>',
+      'It proves which server and port the drive is using.', 'A line with 10.20.0.30:445 and ESTABLISHED.', 'The Connection Proved',
+      () => hd4Seen('share:\\\\ns-file01\\operations\\returns', 'vpn-connect') && hd4Seen('netstat', 'vpn-connect') && hd4D({ confirmed: 'drive' })),
+    hd4Step('D16', 'Write the Notes, Then Resolve', '#hd-note-input, .hd-comments, #hd-resolution-code',
+      'Write the <strong>work note</strong> (Reported:, Tried:, Result:) and the <strong>customer note</strong>, then resolve with Resolution code <strong>Solution provided</strong>.',
+      'The next technician needs to know about the static address and the hidden Wi-Fi.', 'The checker finds the drive, the static address, the firewall change and the proxy being off.', 'INC0010627 Noted and Resolved',
+      () => hd4D({ note: true }) && hd4D({ comment: true }) && hd4D({ code: 'Solution provided' }) && hd4D({ status: 'Resolved' })),
+  ];
+  // Parts D and E go before Finish: D's steps are above, E's come from the
+  // router's data. Without parts=2 the lab is as before.
   if (HD4_PARTS && typeof HD_ROUTER !== 'undefined') {
     const coach = MODULE_COACHES.find((item) => item.id === 'hd-m04');
     const finish = coach.steps.pop();
     finish.instruction = 'All parts done. Press <strong>Finish</strong> to send your work to your course page.';
-    finish.body = 'The three records and the practice router count once your course page confirms it saved them. There is no score.';
-    coach.steps = [...coach.steps, ...HD_ROUTER.steps.map((step) => ({
+    finish.body = 'The four records and the practice router count once your course page confirms it saved them. There is no score.';
+    coach.allow.push('#/helpdesk/network-explorer', '#/helpdesk/firewall', '#/helpdesk/settings-cellular', '#/helpdesk/settings-proxy', '#/helpdesk/browser-page', '#/helpdesk/vpn-client', '#/helpdesk/settings-printers');
+    coach.steps = [...coach.steps, ...HD4_D_STEPS, ...HD_ROUTER.steps.map((step) => ({
       route: '#/helpdesk/training-router', target: '[data-hd-router-start], [data-hd-router-step]',
       scroll: false, // the router's controls sit below the step card
       title: `Part E: ${step.title}`,
@@ -2795,7 +2884,7 @@
       waitLabel: `Next Step: ${step.title}`,
       check: () => typeof hdRouterStepDone === 'function' && hdRouterStepDone(step.id),
     })), finish];
-    coach.summary += ' Then set up a practice small-office router.';
+    coach.summary += ' Then make a new laptop ready for a remote desk, and set up a practice small-office router.';
   }
 
   /* ---------------------------------------------------------- hd-m08 ---- */
