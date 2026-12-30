@@ -225,7 +225,7 @@ const ITS02_CARDS = (() => {
       ['Microsoft Reserved partition', 'A small space Windows keeps for itself.'],
       ['Primary partition', 'Drive `C:`, where Windows and your files live.'],
       ['Formatting', 'Puts a file system on a partition and erases what was there. Windows installs on NTFS.'],
-      ['Quick format or full format', 'A quick format only writes the new file system. A full format also writes zeros over the whole partition and checks it for bad spots.'],
+      ['Quick format or full format', 'A quick format only writes the new file system; old files can often be recovered. A full format also writes zeros over the whole partition and checks it for bad spots.'],
     ]],
     ['s23', 'Before an Upgrade, and Feature Updates', '4.7', [
       ['The three checks before an upgrade', 'Backup files and user preferences · application and driver support · hardware compatibility.'],
