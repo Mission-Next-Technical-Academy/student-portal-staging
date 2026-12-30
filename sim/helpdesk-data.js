@@ -9637,7 +9637,7 @@ const HD_PROVE_SHIFTS = {
   'its-09': {
     title: 'Prove It: Independent Ticket',
     labKey: 'lab-its-09-prove-it',
-    rubricVersion: 'hdesk-its-09-prove-v1',
+    rubricVersion: 'hdesk-its-09-prove-v2',
     now: '2026-09-15T08:06:00Z',
     timeBoxMinutes: 20,
     selectedComputer: 'NS-LT-0081',
@@ -9673,7 +9673,7 @@ const HD_PROVE_SHIFTS = {
       requester: 'Noah Williams', requesterTitle: 'Account Executive', department: 'Sales',
       device: 'NS-LT-0081', cc: '', contactType: 'Phone', createdAt: '2026-09-15T08:05:00Z',
       status: 'New', assignedTechnician: 'Unassigned',
-      description: 'I got three of those sign-in approval pop-ups on my phone on the train this morning. I hit Approve on the last one to make them stop. I didn’t sign in to anything. Is that bad?',
+      description: 'I got three of those sign-in approval pop-ups on my phone on the train this morning. Then a text from Northstar IT said to enter 47 to stop them. I hit Approve on the last one to make them stop. I didn’t sign in to anything. Is that bad?',
       conversation: [],
       matrix: true,
       categoryOptions: ['Account / access', 'Security › Account compromise', 'Security › Lost or stolen device', 'Security › Malware', 'Security › Phishing (reported)', 'Security › Suspicious sign-in', 'Software › Email (Outlook)'],
@@ -9682,20 +9682,27 @@ const HD_PROVE_SHIFTS = {
         keyFinding: { label: 'Key finding', hint: 'One or two sentences: what you found and how the pieces connect.', rows: 3, max: 600 },
       },
       warmHandoff: true,
+      // Version 2 (2026-12-30). after: the card is listed once that line was said
+      // to Noah.
+      evidence: [{ id: 'sms-0643', title: 'Screenshot from Noah Williams, received 08:12', after: 'm2',
+        lines: ['Northstar IT: to stop the sign-in alerts, enter 47 in your Authenticator app.'] }],
       // The knowledge base search and a phone call with Noah. Every question
-      // gets a reply in character; m1 is the one message the student may send.
+      // gets a reply in character; m1 and m2 are messages the student may send.
       console: {
         kb: true,
         caller: { name: 'Noah Williams', style: 'phone', questions: [
           { id: 'v1', text: 'Can I call you back on your number in the directory and confirm your employee ID?', reply: 'Sure. I’m on my mobile on the way to my desk; the directory has ext. 4318 and my employee ID is E-32655.' },
-          { id: 'q1', text: 'What time were the pop-ups, and what did you do?', reply: 'Around quarter to seven. Three of them, a minute or two apart. I tapped Approve on the third.' },
+          { id: 'q1', text: 'What time were the pop-ups, and what did you do?', reply: 'Around quarter to seven. Three of them, a minute or two apart. I typed the number from the text and tapped Approve on the third.' },
           { id: 'q2', text: 'Were you using your laptop then?', reply: 'No, it was asleep in my bag the whole way in.' },
-          { id: 'q3', text: 'Have you had any odd emails or calls today?', reply: 'Not that I’ve noticed.' },
-          { id: 'q4', text: 'Can you read me the number on the prompt?', reply: 'There wasn’t a screen to match it to, I just tapped it.' },
+          { id: 'q3', text: 'Have you had any odd emails or calls today?', reply: 'Just that text.' },
+          { id: 'q4', text: 'Can you read me the number on the prompt?', reply: 'There wasn’t a screen to match it to. The number came from the text.' },
+          { id: 'q5', text: 'What did the text say, and who was it from?', reply: 'It says: ‘Northstar IT: to stop the sign-in alerts, enter 47 in your Authenticator app.’ It came at 6:43 from 202-555-0163. I don’t know that number.' },
+          { id: 'q6', text: 'Were you on the train’s Wi-Fi?', reply: 'No, I never use it. I was on mobile data.' },
           { id: 'm1', text: 'If any more of those prompts appear, deny them. Don’t approve any. Our security team will call you in the next few minutes; please don’t change anything until they do.', reply: 'OK. I’ll deny anything that comes up and I won’t touch anything until they call.' },
+          { id: 'm2', text: 'Please keep that text. Don’t delete it and don’t reply. Take a screenshot and send it to me.', reply: 'OK, it’s staying on my phone. The screenshot is on its way.' },
         ] },
       },
-      diagnosisOptions: ['Authenticator app glitch', 'A prompt from his own laptop', 'MFA fatigue attack, account likely compromised', 'Expired password'],
+      diagnosisOptions: ['Authenticator app glitch', 'A prompt from his own laptop', 'MFA fatigue attack, account likely compromised', 'Expired password', 'Evil twin Wi-Fi on the train'],
       // Ids are this ticket's own and their order says nothing. A step that
       // names a command earns nothing when ticked: the command history is what
       // counts.
@@ -9710,6 +9717,10 @@ const HD_PROVE_SHIFTS = {
         { id: 'p8', text: 'Read the alert and the sign-in log' },
         { id: 'p9', text: 'Escalate to Security Operations with the KB-0050 fields' },
         { id: 'p10', text: 'Tell Noah who will contact him next' },
+        { id: 'p11', text: 'Ask him to keep the text and send a screenshot' },
+        { id: 'p12', text: 'Have him reply to the text to find out who sent it' },
+        { id: 'p13', text: 'Record who holds the text and who gets the copy' },
+        { id: 'p14', text: 'Have him connect to the office Wi-Fi and try again' },
       ],
     }],
     // NS-LT-0081 is Noah's laptop in the shared computer list; this shift adds

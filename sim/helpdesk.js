@@ -19678,10 +19678,13 @@ function hdProveOpenCard(kind, id) {
   const spec = hdProveSpec();
   const list = spec && (kind === 'history' ? spec.history : kind === 'card' ? spec.evidence : null);
   const item = Array.isArray(list) ? list.find(entry => entry.id === id) : null;
-  if (hdProveLocked() || !item) return;
+  if (hdProveLocked() || !item || !hdProveCardShown(hdCapstone() ? hdCurrentTicket() : hdState.tickets[0], item)) return;
   hdProveOpened(`${kind}:${id}`, item.title);
   render();
 }
+// A graded card with after: '<question id>' is listed, and opens, once that line
+// was said to the caller. A card without it always shows.
+function hdProveCardShown(ticket, item) { return !item.after || hdEvidenceShown(ticket, { afterAsk:item.after }); }
 // Module 3: a warm handoff, a call to the chosen assignment group, logged in
 // the ticket history on the shift clock. Once per group. Never scored; the
 // instructor sees it.
@@ -20609,7 +20612,7 @@ function hdProveTicketView(ticket) {
         ${hdProveRepliesCard(ticket)}
         ${hdConsoleChatCard(ticket)}${hdAtPrinterCard(ticket, locked)}
         ${hdProveOpenList('history', 'Earlier calls on this ticket', 'Open an entry to read it.', ticket.history, locked)}
-        ${hdProveOpenList('card', 'Evidence', 'Open a card to see it.', ticket.evidence, locked)}
+        ${hdProveOpenList('card', 'Evidence', 'Open a card to see it.', (ticket.evidence || []).filter(item => hdProveCardShown(ticket, item)), locked)}
         ${hdConsoleKbCard(ticket)}${hdConsoleCloudCard(ticket)}${hdConvertCard(ticket)}${hdTeamMessagesCard(ticket)}${hdCapstone() ? `${hdMajorCard(ticket)}${hdCapstoneCommentsCard(ticket, locked)}${hdCapstoneSystemsCard()}` : ''}
         <div class="card"><div class="card-header" ${HD_PROVE_HEADER}><strong>Your diagnosis</strong></div><div class="card-body"><label class="hd-sr-label" for="hd-prove-diagnosis">Your diagnosis</label><select id="hd-prove-diagnosis" class="select" ${off} onchange="hdProveChoose('diagnosis',this.value)"><option value="">Choose what this ticket is…</option>${prove.order.diagnosis.map(value => `<option ${prove.diagnosis === value ? 'selected' : ''}>${hdEsc(value)}</option>`).join('')}</select></div></div>
         ${hdProveWritingCard('keyFinding', prove, off)}

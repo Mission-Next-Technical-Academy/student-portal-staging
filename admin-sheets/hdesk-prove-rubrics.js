@@ -273,7 +273,7 @@
     // PowerShell, a Warm handoff and a chat with the user. The command history
     // is part of the evidence.
     'lab-its-09-prove-it': {
-      version: 'hdesk-its-09-prove-v1',
+      version: 'hdesk-its-09-prove-v2',
       moduleKey: 'its-09',
       matrixFields: true,
       writing: { keyFinding: 600 },
