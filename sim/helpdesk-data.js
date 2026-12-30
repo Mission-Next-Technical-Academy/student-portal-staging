@@ -9193,7 +9193,7 @@ const HD_PROVE_SHIFTS = {
   'its-05': {
     title: 'Prove It: Independent Ticket',
     labKey: 'lab-its-05-prove-it',
-    rubricVersion: 'hdesk-its-05-prove-v1',
+    rubricVersion: 'hdesk-its-05-prove-v2',
     now: '2026-09-02T09:12:00Z',
     timeBoxMinutes: 45,
     selectedComputer: 'NS-WS-0277',
@@ -9203,7 +9203,8 @@ const HD_PROVE_SHIFTS = {
       const servers = hdIts05BaselineServers();
       servers['NS-FILE01'].shares.push({ name:'Sales', path:'\\\\NS-FILE01\\Sales', status:'Healthy',
         share:[{ who:'GG-Sales-Managers', access:'Change' }, { who:'Administrators', access:'Full Control' }],
-        ntfs:[{ who:'GG-Sales-Users', access:'Modify' }, { who:'GG-Sales-Managers', access:'Modify' }, { who:'Administrators', access:'Full Control' }] });
+        ntfs:[{ who:'GG-Sales-Users', access:'Modify' }, { who:'GG-Sales-Managers', access:'Modify' }, { who:'Administrators', access:'Full Control' }],
+        folders:[{ name:'Managers', inheritance:'disabled', ntfs:[{ who:'Administrators', access:'Full Control' }, { who:'SYSTEM', access:'Full Control' }] }] });
       return servers;
     })(),
     directory: (() => {
@@ -9215,7 +9216,7 @@ const HD_PROVE_SHIFTS = {
       { id:'u-1098', employeeId:'E-63110', phone:'ext. 4301', name:'Tara Singh', username:'tsingh', email:'tara.singh@northstar.example', department:'Sales', title:'Sales Manager', ou:'OU=Sales,OU=Users,DC=northstar,DC=example', enabled:true, locked:false, passwordAge:12, groups:['GG-Sales-Managers', 'GG-CRM-Users'], manager:'Dana Whitfield', mfa:'Registered' },
     ],
     changes: [
-      { number:'CHG-4519', when:'Yesterday 22:40', what:'Sales share: add Managers subfolder, update share permissions', who:'J. Keller', state:'Completed', ci:'NS-FILE01', details:'Created the Managers subfolder in \\\\NS-FILE01\\Sales for the sales managers and updated the share permissions on Sales. Completed with no errors reported.' },
+      { number:'CHG-4519', when:'Yesterday 22:40', what:'Sales share: add Managers subfolder, update share permissions', who:'J. Keller', state:'Completed', ci:'NS-FILE01', details:'Created the Managers subfolder in \\\\NS-FILE01\\Sales for the sales managers and updated the share permissions on Sales. Completed with no errors reported.', plan:[['Change type', 'Normal'], ['Window', 'Tuesday 22:00 to 24:00'], ['Risk level', 'Low'], ['Change board', 'Approved'], ['Rollback plan', 'Re-import the share’s saved permission list (Sales-share-before.xml) and remove the Managers folder'], ['Peer review', 'Not recorded'], ['Sandbox testing', 'Not recorded'], ['Implementation', 'Run by script Update-SalesShare.ps1, exit code 0'], ['End-user acceptance', 'Not recorded']] },
       { number:'CHG-4516', when:'Yesterday 21:00', what:'Install monthly Windows updates on NS-PRINT01', who:'M. Osei', state:'Completed', ci:'NS-PRINT01', details:'Monthly updates installed and the server restarted out of hours. Print Spooler checked after the restart.' },
       { number:'CHG-4511', when:'2 days ago 20:15', what:'Renew the web certificate on NS-APP01', who:'J. Keller', state:'Completed', ci:'NS-APP01', details:'The certificate was renewed before it expired. Purchasing Service checked after the change.' },
       { number:'CHG-4507', when:'4 days ago 19:30', what:'Extend the D: volume on NS-FILE01 by 100 GB', who:'M. Osei', state:'Completed', ci:'NS-FILE01', details:'The D: volume was extended out of hours. No share or permission was changed.' },
@@ -9225,7 +9226,7 @@ const HD_PROVE_SHIFTS = {
       requester: 'Noah Williams', requesterTitle: 'Account Executive', department: 'Sales',
       device: 'NS-WS-0277', cc: '', contactType: 'Phone', createdAt: '2026-09-02T09:05:00Z',
       status: 'New', assignedTechnician: 'Unassigned',
-      description: 'Nobody on my team can open the Sales folder since this morning. Tara can. We have a pricing deadline at 2.',
+      description: 'Nobody on my team can open the Sales folder since this morning. Tara can. She says the new Managers folder inside it won’t open for her either. We have a pricing deadline at 2.',
       conversation: [
         { from: 'Service Desk queue', role: 'Queue note', text: '9 calls from Sales about the Sales folder since 08:00.' },
       ],
@@ -9241,13 +9242,13 @@ const HD_PROVE_SHIFTS = {
         kb: true,
         caller: { name: 'Noah Williams', style: 'phone', limit: 1, questions: [
           { id: 'q1', text: 'When did it last work for you?', reply: 'Yesterday afternoon, about five. I saved the price list there before I left.' },
-          { id: 'q2', text: 'Who on your team can open it, and who can’t?', reply: 'None of us can: me, the other account execs, Nina. Tara opened it fine at half eight.' },
+          { id: 'q2', text: 'Who on your team can open it, and who can’t?', reply: 'None of us can: me, the other account execs, Nina. Tara opened it fine at half eight, but not the Managers folder in it.' },
           { id: 'q3', text: 'Have you restarted your computer?', reply: 'Twice. Same thing.' },
           { id: 'q4', text: 'What exactly happens when you open it?', reply: 'It says I don’t have permission to open it. My other drives open fine.' },
           { id: 'q5', text: 'Have you changed your password recently?', reply: 'No, not for a week or so. Outlook and Teams are fine.' },
         ] },
       },
-      diagnosisOptions: ['File server outage', 'Sales accounts locked', 'Last night\'s share-permission change', 'Network outage in Sales'],
+      diagnosisOptions: ['File server outage', 'Sales accounts locked', 'Last night\'s share-permission change', 'Network outage in Sales', 'Tara was removed from the managers\' group'],
       // Ids are this ticket's own and their order says nothing. Action-level
       // wording, with checks of the same kind and wrong-direction steps beside
       // the right ones, so the list isn't a plan of the answer.
@@ -9266,6 +9267,11 @@ const HD_PROVE_SHIFTS = {
         { id: 'v12', text: 'Run gpupdate /force on the caller’s computer' },
         { id: 'v13', text: 'Tell the caller what is happening and when they will hear next' },
         { id: 'v14', text: 'Test the connection to the file server' },
+        { id: 'v15', text: 'Read a subfolder’s Security tab and its inheritance' },
+        { id: 'v16', text: 'Read the plan of a change: its rollback, review and acceptance' },
+        { id: 'v17', text: 'Turn inheritance back on for a subfolder yourself' },
+        { id: 'v18', text: 'Restore the folder from last night’s backup' },
+        { id: 'v19', text: 'Add a user to a security group' },
       ],
     }],
     // END Module 7 Prove It shift.
