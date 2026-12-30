@@ -1203,13 +1203,13 @@ function hdM09Practice({ id, number, requester, department, createdAt, shortDesc
       feedback:hdIts05Areas(article, { category, subcategory, ci:cis[0] }, priority, { investigation, diagnosis, action }) } });
 }
 // Copies, so no other module's KB-0108 or KB-0150 changes.
-const hdM09Amend = (list, id, pairs) => { const article = list.find(item => item.id === id); return { ...article, updated:'2026-12-29', summary:pairs.reduce((text, [before, line]) => text.replace(before, `${line} ${before}`), article.summary) }; };
+const hdM09Amend = (list, id, pairs, more = '') => { const article = list.find(item => item.id === id); return { ...article, updated:'2026-12-29', keywords:`${article.keywords}${more}`, summary:pairs.reduce((text, [before, line]) => text.replace(before, `${line} ${before}`), article.summary) }; };
 const HD_M09_KB_ARTICLES = [
   hdM09Amend(HD_ITS04_KB_ARTICLES, 'KB-0108', [
     ['3) A valid address?', 'Before you blame the cable, ping 127.0.0.1. No reply means the PC’s own TCP/IP is damaged: Desktop Support.'],
     ['5) Names?', 'Some replies are lost? pathping a company server. Loss that starts at hop 1 is the PC’s own link. It takes a few minutes.'],
     ['7) Before you change', 'An app keeps reconnecting? netstat -n lists the open connections with their ports.'],
-  ]),
+  ], ' · pathping · loss · drops'),
   ...HD_ITS04_KB_ARTICLES.filter(article => article.id !== 'KB-0108'),
   hdM09Amend(HD_ITS05_NEW_KB, 'KB-0150', [['2. Find the active profile', 'Northstar Label Bridge: Private only.']]),
   hdIts05Article('KB-0166', 'Networking for a small remote desk', 'Networking', 'lakeland · remote desk · returns desk · label printer · small office', '1) At the bench: ping 127.0.0.1, then check the PC is domain joined. 2) Map the drives with Reconnect at Sign-In ticked. Add printers from \\\\NS-PRINT01. 3) A label printer joined to the laptop by its own cable uses a static address: laptop 192.168.50.10, printer 192.168.50.20, mask 255.255.255.0, gateway and DNS blank. This is the only static address Tier 1 sets on a user’s PC. 4) Firewall: Northstar Label Bridge on Private only (KB-0150). It takes scans from the desk’s scanner over the desk’s own Wi-Fi. 5) On site: the desk’s own Wi-Fi is Private. Anyone else’s is Public. 6) The user types every passphrase. 7) Connect the VPN for company shares. 8) The router at the site belongs to Network Operations.'),
@@ -7106,7 +7106,7 @@ const HD_TICKET_TEMPLATES = [
       jargon:['KB-0167', 'Northstar-Corp', 'metered', 'SSID', 'Intune', 'NS-LT-0487'],
       investigation:[{ seen:'net-page:Northstar-Corp', computer:'NS-LT-0487', missing:'Open the page of the network she is on now.' }, { chat:['switch'], missing:'Ask what she changed.' }],
       diagnosis:[{ notePattern:'metered', missing:'Say in your note which setting was on, and for which network.' }],
-      action:[{ action:'metered-off', with:{ network:'Northstar-Corp' }, missing:'Windows is still holding the updates back.' }, { chat:['hotspot'], missing:'Check what she meant to save, and get her yes.' }, { action:'metered-on', with:{ network:'Signe’s iPhone' }, missing:'Her phone plan isn’t protected yet.' }, { status:'Resolved', missing:'Resolve the ticket once it works.' }] },
+      action:[{ machine:{ computer:'NS-LT-0487', path:['network', 'adapters', '0', 'wifi', 'known', '0', 'metered'], value:false }, missing:'Windows is still holding the updates back.' }, { chat:['hotspot'], missing:'Check what she meant to save, and get her yes.' }, { machine:{ computer:'NS-LT-0487', path:['network', 'adapters', '0', 'wifi', 'known', '1', 'metered'], value:true }, missing:'Her phone plan isn’t protected yet.' },{ status:'Resolved', missing:'Resolve the ticket once it works.' }] },
     // 9-H: a venue's proxy left on.
     { id:'HD-2363', number:'INC0010630', requester:'Tom Becker', department:'Sales', createdAt:'2026-08-20T09:50:00Z', shortDescription:'Every website says the proxy isn’t responding',
       description:'From: Tom Becker, Account Executive, NS-LT-0241 (chat)\n“back from the expo and no website opens. says something about the proxy server not responding. shared drive’s fine, Teams is not”',
@@ -7163,7 +7163,9 @@ const HD_TICKET_TEMPLATES = [
       confirm:[{ computer:'NS-WS-0318', path:['defaultPrinter'], value:'\\\\NS-PRINT01\\NS-PUR-LJ01' }, 'Please print your purchase orders. Do they come out?', 'They’re printing now. Thank you.'],
       machines:{ 'NS-WS-0318':{ network:{
         adapters:[{ name:'Ethernet', kind:'Ethernet', description:'Intel(R) Ethernet Connection I219-V', media:'Connected', speed:'1 Gbps', mac:'3C-52-82-4C-03-18', ip:hdIts04Ip('10.20.10.218'), lease:hdIts04Lease('10.20.10.218') }],
-        publicDns:{ 'www.example.com':'93.184.215.14' } },
+        publicDns:{ 'www.example.com':'93.184.215.14' },
+        // Delroy's PC is still in the name cache and is off: ping times out, as the spec has it.
+        dnsCache:[{ name:'ns-ws-0476.northstar.example', address:'10.20.10.176', ttl:900 }] },
         printerControls:true, printers:['Microsoft Print to PDF', '\\\\NS-WS-0476\\Good printer'], defaultPrinter:'\\\\NS-WS-0476\\Good printer', printerStatus:{ '\\\\NS-WS-0476\\Good printer':'Offline' },
         explorer:{ paths:{ '\\\\NS-PRINT01':{ printers:['NS-CS-PRN02', 'NS-FIN-PRN01', 'NS-HR-MFP01', 'NS-PAY-SECURE', 'NS-PUR-LJ01', 'NS-WH-LABEL01'] } } } } },
       console:{ teamMessages:[{ id:'manager-2365', to:'Caleb Wright', from:'Caleb Wright', text:'Others on your team may print the way Hannah did. Please ask them.', reply:'Thanks. I’ll ask the team who else uses it.' }],
@@ -7200,7 +7202,7 @@ const HD_TICKET_TEMPLATES = [
       jargon:['KB-0108', 'netstat', 'pathping', 'loopback', 'hop', 'NS-SW-2F', 'Gi1/0/22', 'NS-WS-0320', 'flapping'],
       investigation:[{ seen:'ping:127.0.0.1', computer:'NS-WS-0320', missing:'Start at the PC itself.' }, { seen:'netstat', computer:'NS-WS-0320', missing:'Find out what the app is doing when it drops.' }, { any:['intranet.northstar.example', 'files.northstar.example', 'ns-file01.northstar.example', '10.20.0.50', '10.20.0.30', '10.20.10.1'].map(to => ({ seen:`pathping:${to}`, computer:'NS-WS-0320' })), missing:'Find out where on the way the loss starts.' }],
       diagnosis:[{ notePattern:'hop 1|\\bjack\\b|\\bport\\b|\\blink\\b', missing:'Say in your note where the loss starts.' }],
-      action:[{ action:'cable-moved', missing:'He is still on the connection that drops.' }, { any:['10.20.10.1', 'intranet.northstar.example', 'files.northstar.example', '10.20.0.50', '10.20.0.30'].map(to => ({ seen:`ping20:${to}`, computer:'NS-WS-0320', after:'cable-moved' })), missing:'Prove the change with a long test.' },{ teamMessage:'netops-2366', missing:'Send the evidence to the team that owns that equipment.' }, { confirmed:'confirm', missing:'Check with him that it has stopped.' }, { status:'Resolved', missing:'Resolve the ticket once it works.' }] },
+      action:[{ action:'cable-moved', missing:'He is still on the connection that drops.' }, { any:['10.20.10.1', 'intranet.northstar.example', 'files.northstar.example', '10.20.0.50', '10.20.0.30'].map(to => ({ seen:`ping20:${to}`, computer:'NS-WS-0320', after:'cable-moved' })), missing:'Prove the change with a long test.' },{ teamMessage:'netops-2366', missing:'Send the evidence to the team that owns that equipment.' }, { notePattern:'Next action\\s*:', missing:'Say in your note what another team still has to do, after “Next action:”.' },{ confirmed:'confirm', missing:'Check with him that it has stopped.' }, { status:'Resolved', missing:'Resolve the ticket once it works.' }] },
   ].map(hdM09Practice),
   // Module 11 (key its-09) Practice It. Lab 11.8 (coach hd-m09, HD_COACHED_SETS
   // 'its-09-guided') is SEC-2135 (Part A), SEC-2226 (Part B) and the floor 4
