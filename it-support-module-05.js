@@ -169,7 +169,7 @@ const ITS05_LESSONS = [
         'A **reservation** keeps one address for one device, matched by that device’s hardware address — printers, scanners and time clocks need one, because other systems connect to them by address.',
         'An **exclusion** is the opposite: addresses inside the scope that the server must never hand out, usually because servers or switches already use them.',
       ] },
-      { p: 'One scope serves one **VLAN**. A VLAN is a separate network running over the same physical wiring, which is how the warehouse, the guest Wi-Fi and the office can share a building without sharing a network.' },
+      { p: 'A scope serves one network (a subnet). A **VLAN** is a separate network running over the same physical wiring, which is how the warehouse, the guest Wi-Fi and the office can share a building without sharing a network. At Northstar each VLAN is its own subnet, so one scope serves one VLAN.' },
       { p: 'A device plugged into a port on a different VLAN gets its address from that VLAN’s scope, not this one — so “it gets no address here” can mean the device is somewhere else entirely.' },
       { table: {
         caption: 'DHCP words, and what each one means on the screen',
@@ -240,7 +240,7 @@ const ITS05_LESSONS = [
         rows: [
           ['DNS', 'A fully qualified domain name (FQDN) is the whole name, such as `files.northstar.example`. A lookup walks from the root, to the top-level domain, to the domain’s own server', 'NS-DC01 and NS-DC02'],
           ['Syslog', 'Messages carry a severity from 0 to 7, and they are sent on UDP port 514', 'The network team’s log server'],
-          ['AAA', 'The protocols are RADIUS, TACACS+ and Kerberos. Active Directory uses Kerberos', 'Wi-Fi and VPN sign-ins'],
+          ['AAA', 'RADIUS and TACACS+ do all three A’s. Kerberos proves who you are (authentication), and Active Directory uses it', 'Wi-Fi and VPN sign-ins'],
           ['NTP', 'Time, on UDP port 123', 'The domain controllers'],
         ],
       } },
@@ -298,7 +298,7 @@ const ITS05_LESSONS = [
         rows: [
           ['BitLocker', 'A whole drive inside the PC, Windows included', 'The TPM chip at start-up. The recovery key when something changed', 'Only an administrator turns it on. Northstar’s laptops have it on, with the key stored in Active Directory'],
           ['BitLocker To Go', 'A whole removable drive: a USB stick or an external disk', 'A password the user types when it is plugged in', 'It has a recovery key of its own. Never save that key on the same drive'],
-          ['Encrypting File System (EFS)', 'One file or one folder', 'The certificate of the user who encrypted it, kept in that user’s profile', 'Any user can turn it on. Other people get “access denied”, even with full permissions'],
+          ['Encrypting File System (EFS)', 'One file or one folder', 'The certificate of the user who encrypted it, kept in that user’s profile', 'Any user can turn it on, on Pro, Enterprise and Education. Windows Home has no EFS. Other people get “access denied”, even with full permissions'],
         ],
       } },
       { ul: [
@@ -1027,7 +1027,7 @@ const ITS05_CHECKS = {
         why: 'The user gets the more restrictive of the two layers, every time.',
         ifWrong: ['Reading only one layer is how a ticket gets escalated with the wrong evidence. Read both and say what each one says.', null, 'Neither layer takes the group’s access away, so the user isn’t locked out.', 'Neither layer gives full control, so the user can’t have it.'] },
       { q: 'A replaced laptop’s computer object sits in `CN=Computers` instead of its department OU. What is the effect?',
-        choices: ['The user can’t sign in', 'The company policies linked to that OU don’t apply to it', 'The laptop loses its name', 'Nothing'], answer: 1,
+        choices: ['The user can’t sign in to the laptop at all', 'The company policies linked to that OU don’t apply to it', 'The laptop loses its name and its domain membership', 'Nothing'], answer: 1,
         why: 'Policies are linked to OUs, and no OU’s policies are linked to the default Computers container. Only the policies linked to the whole domain still reach it.',
         ifWrong: ['The user can sign in. Think about what depends on where the computer object sits.', null, 'The laptop keeps its name. Only its place in the directory is different.', 'Where a computer object sits does matter. Think about what is linked to an OU.'] },
       { q: 'A new screen-lock rule must reach the HR department’s computers and no others. Where is its policy linked?',
@@ -1084,7 +1084,7 @@ const ITS05_CHECKS = {
         why: 'The laptop asks the whole network for a DHCP server.',
         ifWrong: ['That one comes from a server.', 'That one ends the exchange.', null, 'That one asks for an address already offered.'] },
       { q: 'A laptop with no reservation has kept the same leased address for three months. What explains it?',
-        choices: ['It renews its lease about halfway through, every time', 'An exclusion holds the address for it', 'The scope is full', 'DNS gives it the same address'], answer: 0,
+        choices: ['It renews its lease about halfway through, every time', 'An exclusion keeps that address set aside for it', 'The scope is full', 'DNS hands it the same address each morning'], answer: 0,
         why: 'A device that stays connected keeps extending the same lease.',
         ifWrong: [null, 'An exclusion keeps addresses out of use.', 'A full scope stops new leases. It does not keep old ones.', 'DNS matches names to addresses. It hands none out.'] },
       { q: 'Which authentication protocol does Active Directory use when a user signs in to the domain?',

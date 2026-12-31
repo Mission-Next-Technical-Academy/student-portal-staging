@@ -126,7 +126,7 @@ const ITS05_CARDS = (() => {
       ['The order of a DNS lookup', 'The root, then the top-level domain, then the domain’s own server.'],
     ]],
     ['s16', 'AAA, IDS and IPS', '7.6', [
-      ['Three AAA protocols', 'RADIUS, TACACS+ and Kerberos.'],
+      ['RADIUS, TACACS+ and Kerberos', 'RADIUS and TACACS+: authentication, authorization and accounting. Kerberos: authentication, used by Active Directory.'],
       ['Kerberos', 'The protocol Active Directory uses for sign-ins.'],
       ['IDS', 'Detects and alerts.'],
       ['IPS', 'Blocks.'],
@@ -188,7 +188,7 @@ const ITS05_CARDS = (() => {
       ['BitLocker', 'Encrypts a whole drive inside the PC. The TPM unlocks it at start-up.'],
       ['BitLocker To Go', 'Encrypts a removable drive. A password unlocks it.', 'BitLocker-To-Go'],
       ['Encrypting File System (EFS)', 'Encrypts one file or folder for the user who turned it on.'],
-      ['Who can turn on BitLocker, and who can turn on EFS?', 'BitLocker: only an administrator. EFS: any user.'],
+      ['Who can turn on BitLocker, and who can turn on EFS?', 'BitLocker: only an administrator. EFS: any user, but not on Windows Home.'],
       ['Suspending BitLocker', 'Pauses protection for a firmware update. The drive stays encrypted.'],
       ['Where never to save a USB drive’s recovery key', 'On the same drive.'],
     ]],

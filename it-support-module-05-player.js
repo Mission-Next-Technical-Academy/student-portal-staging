@@ -742,7 +742,7 @@ const ITS05_PLAYER = {
           ],
         },
         {
-          q: 'A user is in one group that is allowed Modify on a folder and another group that is denied. What can he do there?',
+          q: 'A user is in one group that is allowed Modify on a folder, and another group that is denied Full control on the same folder. What can he do there?',
           answer: 2,
           options: [
             ['Modify', 'The Allow does not survive a Deny.'],
