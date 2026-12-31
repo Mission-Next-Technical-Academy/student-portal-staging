@@ -1,4 +1,5 @@
-/* Module 8 (key its-06): the Learn It player's data for Lessons 8.1 to 8.4 (2026-12-17).
+/* Module 8 (key its-06): the Learn It player's data for Lessons 8.1 to 8.9
+ * (8.1 to 8.4: 2026-12-17; 8.5 to 8.9: 2026-12-29).
  *
  * The shared engine (it-support-learn-engine.js) draws the player: one page
  * at a time, each ending in one to three ungraded questions. Reading text is
@@ -8,10 +9,9 @@
  * interactive parts below: `swap` replaces a block, `after` follows one. They
  * draw with the engine's shared parts (its06Kit).
  *
- * Prove It safety: Table 1, the account-status diagram and the expired-account
- * text show as written. No question or part here is about an expired account
- * (its end date, its sponsor, or extending it); the card sort is the lesson's
- * own, kept as it was.
+ * Table 1 and the account-status diagram show as written. Before changing a
+ * question or part about account statuses, check the module's assessment rules
+ * (the addendum, kept out of git). 2026-12-30.
  *
  * Saved to the account: only the reading's done date (itsReadingSet), once every
  * question is right. An unfinished reading's page and picks are also kept in
@@ -332,6 +332,509 @@ const ITS06_PLAYER = {
       },
     },
   ],
+  5: [
+    {
+      title: '3G, 4G and 5G', at: [0, 1, 2, 3, 4], swap: { 1: 'words' },
+      warm: {
+        q: 'You need to know whether a company phone meets Northstar’s rules. Where do you look?',
+        answer: 1,
+        options: [
+          ['The Microsoft 365 admin center', 'That shows users and licenses, not a phone’s rules.'],
+          ['The Intune admin center', 'It shows each company phone, and the rule it fails.'],
+          ['The carrier’s website', 'The carrier knows the plan. It does not know Northstar’s rules.'],
+        ],
+      },
+      check: {
+        q: 'A driver in Florida brings in a phone from 2012. It powers on, but it has shown “No service” everywhere for years. It works on Wi-Fi. What is the likely reason?',
+        answer: 2,
+        options: [
+          ['Its Bluetooth is off', 'Bluetooth connects nearby devices. It does not reach a carrier.'],
+          ['Its data plan is used up', 'A used-up plan slows data. The phone would still show the carrier.'],
+          ['It only knows older networks, and those were switched off', 'The phone needs replacing.'],
+        ],
+      },
+      more: [
+        {
+          q: 'A new phone supports 5G and the area has 5G, but it never shows 5G. What do you check next?',
+          answer: 0,
+          options: [
+            ['The carrier plan', 'The phone, the plan and the area must all support it.'],
+            ['The screen lock', 'A lock has nothing to do with the network.'],
+            ['The headset', 'It uses Bluetooth, not the cell network.'],
+          ],
+        },
+        {
+          q: 'A user works from a parked car. Her phone’s battery is at 9%, and her laptop needs internet for an hour. What helps with both problems?',
+          answer: 1,
+          options: [
+            ['A Wi-Fi hotspot', 'It gives her internet and drains the phone faster.'],
+            ['Tethering by USB cable', 'The laptop gets internet, and the phone charges.'],
+            ['Airplane mode', 'It saves the battery and takes her internet away.'],
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Cloud Words on a Microsoft 365 Ticket', at: [5, 6, 7], after: { 7: 'cloudwords' },
+      check: {
+        q: 'A manager says, “Our mail is on the same system as our competitor’s. Move us off!” What is true?',
+        answer: 2,
+        options: [
+          ['Any user in one company can search the other’s mail', 'No. The spaces are separate.'],
+          ['Sharing a system means sharing passwords', 'Each company has its own accounts.'],
+          ['Each company has its own tenant, and sees only its own data', 'Many customers, separate spaces.'],
+        ],
+      },
+      more: [
+        {
+          q: 'A cloud provider advertises “upload as much as you like, free”. A manager asks where a cost could still hide. What do you tell her to read about?',
+          answer: 1,
+          options: [
+            ['Ingress fees', 'Those are for sending data in, the part they call free.'],
+            ['Egress fees', 'Taking data out again is often charged.'],
+            ['Availability', 'That is about staying up, not about cost.'],
+          ],
+        },
+        {
+          q: 'Which cloud word does Northstar’s price for each user, each month, **not** describe?',
+          answer: 0,
+          options: [
+            ['Metered utilization', 'Metered means paying by the amount used, such as hours or gigabytes.'],
+            ['SaaS', 'A price per user is how most finished cloud apps are sold.'],
+            ['Shared resources', 'Every Microsoft 365 plan runs on shared equipment.'],
+          ],
+        },
+      ],
+    },
+  ],
+  6: [
+    {
+      title: 'Email and Files', at: [0, 1, 2, 3], after: { 3: 'files' },
+      warm: {
+        q: 'A new account was made in Active Directory at 9:00. At 9:05 you can’t find it in Entra. What is most likely?',
+        answer: 0,
+        options: [
+          ['The next sync has not run yet', 'Entra Connect copies accounts about every 30 minutes.'],
+          ['The account is locked', 'A locked account still shows in Entra.'],
+          ['The license is missing', 'An account appears in Entra with or without one.'],
+        ],
+      },
+      check: {
+        q: 'A user unticks a folder in Choose folders. A coworker says, “You just deleted the team’s files!” What really happened?',
+        answer: 2,
+        options: [
+          ['The files went to the Recycle Bin', 'Nothing was deleted.'],
+          ['The files moved to the coworker’s PC', 'This setting changes one PC only.'],
+          ['The folder left this PC and is still online', 'Tick it again, and it comes back.'],
+        ],
+      },
+      more: [
+        {
+          q: 'A user boards a flight with no Wi-Fi. A file in OneDrive has a cloud icon beside it. What will happen when she opens it in the air?',
+          answer: 0,
+          options: [
+            ['It won’t open, because it is online only', 'She should download it before she leaves.'],
+            ['It opens, because every OneDrive file is on the PC', 'A cloud icon says this one is not.'],
+            ['It opens, but only to read', 'With no copy on the PC, there is nothing to read.'],
+          ],
+        },
+        {
+          q: 'You add a new starter’s account in Outlook. What do you type?',
+          answer: 1,
+          options: [
+            ['The mail server’s name and port', 'Outlook looks those up by itself.'],
+            ['Her work email address', 'She signs in, and Outlook does the rest.'],
+            ['Her password, so she can watch', 'The user types her own password. Always.'],
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Working Together', at: [4, 5, 6, 7, 8, 9, 10], after: { 10: 'sharelink' },
+      check: {
+        q: 'A user joins her first Teams meeting in ten minutes and has a new headset. What is the best way to prove it works?',
+        answer: 1,
+        options: [
+          ['Join the meeting and ask who can hear her', 'It works, in front of everyone.'],
+          ['Make a test call in Teams', 'It records a short message and plays it back.'],
+          ['Restart the laptop', 'A restart does not show which microphone Teams uses.'],
+        ],
+      },
+      more: [
+        {
+          q: 'Three people email one spreadsheet back and forth, and their changes keep getting lost. What do you suggest?',
+          answer: 2,
+          options: [
+            ['Take turns, one day each', 'They still end up with several copies.'],
+            ['Send it as a PDF', 'Then nobody can change it.'],
+            ['Save it in OneDrive or a team and share one link', 'They all edit the same file, at the same time.'],
+          ],
+        },
+        {
+          q: 'A user on a borrowed PC has to fix one line in a Word document. Word is not installed. What is quickest?',
+          answer: 0,
+          options: [
+            ['Open the document in the browser', 'Word on the web needs no installation.'],
+            ['Install Word on the borrowed PC', 'That is slow, and it is not her PC.'],
+            ['Retype it in an email', 'The document would still have the wrong line.'],
+          ],
+        },
+      ],
+    },
+    {
+      title: 'From Active Directory to the Cloud', at: [11, 12, 13, 14, 15, 16], after: { 16: 'dayone' },
+      check: {
+        q: 'A new starter is in Active Directory and in Entra. Outlook on the web says she doesn’t have a license. What do you do?',
+        answer: 2,
+        options: [
+          ['Create her account again', 'She would end up with two.'],
+          ['Wait for the next sync', 'She is in Entra, so the sync has already done its work.'],
+          ['Add her to the license group, with the hiring record', 'The group gives the license.'],
+        ],
+      },
+      more: [
+        {
+          q: 'You add a new starter to the license group at 9:00. At 9:05, Teams still says she has no license. What do you do?',
+          answer: 1,
+          options: [
+            ['Reinstall Teams', 'The app is fine. The license has not arrived yet.'],
+            ['Wait, then check again at about 9:15', 'The license follows in about 15 minutes.'],
+            ['Give her a license by hand', 'Northstar gives licenses through the group.'],
+          ],
+        },
+        {
+          q: 'HR creates an account at 8:50. The last sync ran at 8:45. About when should it be in Entra?',
+          answer: 0,
+          options: [
+            ['By about 9:15', 'The sync runs about every 30 minutes.'],
+            ['At 8:52', 'About two minutes is right for a password change, not for a new account.'],
+            ['Tomorrow', 'The sync runs all day.'],
+          ],
+        },
+      ],
+    },
+  ],
+  7: [
+    {
+      title: 'Locking the Screen', at: [0, 1, 2, 3, 4, 5], after: { 5: 'lockpick' },
+      warm: {
+        q: 'A user says, “I can open the plan, but I can’t change it.” What needs to change?',
+        answer: 2,
+        options: [
+          ['Her password', 'She is signed in, because the file opens.'],
+          ['Her license', 'Without one, the app would not open the file.'],
+          ['The sharing link, from view to edit', 'The owner changes it.'],
+        ],
+      },
+      check: {
+        q: 'A warehouse worker wears gloves all day and holds his phone at arm’s length to scan. Which lock suits him, with a PIN behind it?',
+        answer: 1,
+        options: [
+          ['Fingerprint', 'The sensor can’t read a finger through a glove.'],
+          ['Facial recognition', 'It works without a finger on the sensor.'],
+          ['Swipe', 'It is easy with gloves, and it protects nothing.'],
+        ],
+      },
+      more: [
+        {
+          q: 'A thief takes a stolen phone apart to read its storage chip. The owner had set a PIN. What stops him?',
+          answer: 0,
+          options: [
+            ['Device encryption', 'The stored data is scrambled without the key.'],
+            ['Location services', 'They show where a phone is. They do not hide data.'],
+            ['Airplane mode', 'It turns radios off. The chip is still readable.'],
+          ],
+        },
+        {
+          q: 'A user asks you to set his PIN to 123456 “so you can help me later”. What do you say?',
+          answer: 2,
+          options: [
+            ['Set it, and write it in the ticket', 'Now everyone who reads the ticket can open his phone.'],
+            ['Set it, and remind him to change it', 'You would know his PIN, and it is easy to guess.'],
+            ['He picks his own PIN, and types it himself', 'Nobody at the desk needs to know it.'],
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Profiles, Updates and Protection', at: [6, 7, 8, 9, 10], after: { 10: 'profile' },
+      check: {
+        q: 'A company wants all 200 phones to use the same Wi-Fi and to refuse short PINs. What is the best tool?',
+        answer: 1,
+        options: [
+          ['An email asking everyone to do it', 'Some will forget, and nobody will know who.'],
+          ['A configuration profile', 'One set of rules, sent to every phone.'],
+          ['A locator app', 'It finds phones. It doesn’t set them up.'],
+        ],
+      },
+      more: [
+        {
+          q: 'A user taps a link in a text. A page says “This site is blocked by Northstar”. What did its job?',
+          answer: 2,
+          options: [
+            ['The screen lock', 'She was already past it.'],
+            ['An OS update', 'Updates fix weak spots. They don’t judge websites.'],
+            ['Content filtering', 'It blocks sites known to be dangerous.'],
+          ],
+        },
+        {
+          q: 'A user turned off app updates “to save data”. What do you suggest?',
+          answer: 0,
+          options: [
+            ['Turn them on, over Wi-Fi only', 'The apps stay safe, and the data plan is not touched.'],
+            ['Leave them off, because the OS still updates', 'An old app keeps its weak spots.'],
+            ['Update each app once a year', 'A known weak spot stays open for months.'],
+          ],
+        },
+      ],
+    },
+    {
+      title: 'When the Phone Is Gone', at: [11, 12, 13, 14, 15], after: { 15: 'whodoes' },
+      check: {
+        q: 'A user lost her **own** phone. It has Outlook for work on it. She asks you to lock it in Intune. What do you tell her?',
+        answer: 1,
+        options: [
+          ['You will lock it now', 'Her phone is not in Intune’s list.'],
+          ['She can lock it with her own locator app, and you will report it', 'Each of you does your part.'],
+          ['Nothing can be done until it is found', 'Waiting leaves work mail on a lost phone.'],
+        ],
+      },
+      more: [
+        {
+          q: 'A company phone was stolen abroad. It holds contracts and won’t be recovered. Security Operations wants the data gone. Which method is that?',
+          answer: 0,
+          options: [
+            ['A remote wipe', 'It erases the phone from far away.'],
+            ['A remote backup', 'It keeps a copy. The phone still has its own.'],
+            ['A new screen lock', 'It slows a thief down. The data is still there.'],
+          ],
+        },
+        {
+          q: 'A company phone is wiped after a loss, and the user gets a new one. What decides whether his work photos come back?',
+          answer: 2,
+          options: [
+            ['Whether the old phone had a PIN', 'The PIN protected the data. It did not copy it.'],
+            ['Whether the new phone is the same model', 'A backup can go to a different model.'],
+            ['Whether a remote backup was on before the loss', 'No copy, nothing to restore.'],
+          ],
+        },
+      ],
+    },
+  ],
+  8: [
+    {
+      title: 'Apps and Updates That Fail', at: [0, 1, 2, 3, 4], after: { 4: 'apporder' },
+      warm: {
+        q: 'Which of these is a rule that a configuration profile can set on a phone?',
+        answer: 1,
+        options: [
+          ['Which coworkers the user may call', 'Profiles set up the phone, not the phone book.'],
+          ['How many digits the PIN must have', 'PIN rules are a common part of a profile.'],
+          ['How long the battery lasts', 'No setting file can promise that.'],
+        ],
+      },
+      check: {
+        q: 'A phone can’t update its OS, can’t install an app and can’t save a photo. What do you check first?',
+        answer: 0,
+        options: [
+          ['Free storage', 'One cause explains all three.'],
+          ['The app store password', 'That could stop an app. It would not stop a photo.'],
+          ['The screen lock', 'A lock does not stop a photo from saving.'],
+        ],
+      },
+      more: [
+        {
+          q: 'An inspector’s notes app won’t open. His notes from this morning are only in the app. Which step must wait?',
+          answer: 2,
+          options: [
+            ['Restarting the phone', 'A restart keeps the app’s data.'],
+            ['Clearing the cache', 'The cache is temporary. His notes are not in it.'],
+            ['Uninstalling the app', 'It can erase notes that exist nowhere else.'],
+          ],
+        },
+        {
+          q: 'A phone’s OS update won’t start. It has 40 GB free and 12% battery, on mobile data. What do you ask the user to do?',
+          answer: 1,
+          options: [
+            ['Delete photos', 'There is plenty of space.'],
+            ['Join Wi-Fi and plug it in', 'An OS update usually needs both.'],
+            ['Reset the phone', 'That erases it, and nothing is broken.'],
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Slow, Hot and Restarting', at: [5, 6, 7, 8, 9, 10], after: { 10: 'appbattery' },
+      check: {
+        q: 'A weather app has location set to Always and is top of the battery list. What do you change first?',
+        answer: 2,
+        options: [
+          ['The phone’s battery', 'Nothing shows that the battery is worn.'],
+          ['The screen lock', 'It has nothing to do with location.'],
+          ['The app’s location, to “While using the app”', 'It stops asking all day.'],
+        ],
+      },
+      more: [
+        {
+          q: 'A phone restarts three times a day. Storage is 98% full. What do you try first?',
+          answer: 0,
+          options: [
+            ['Free up space, and watch whether it stops', 'A nearly full phone can freeze and restart.'],
+            ['Order a new phone', 'Check the easy cause before you spend money.'],
+            ['Turn off the PIN', 'That removes protection and frees no space.'],
+          ],
+        },
+        {
+          q: 'A user’s phone case no longer fits, because the back of the phone is bulging. What do you say?',
+          answer: 1,
+          options: [
+            ['Charge it fully and test it', 'Charging a swollen battery is dangerous.'],
+            ['Stop using it, don’t charge it, and keep it away from anything that burns', 'A bulge means the battery is swollen.'],
+            ['Press the back until it clicks shut', 'Pressure can start a fire.'],
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Connections and the Screen', at: [11, 12, 13, 14, 15], after: { 15: 'airplane' },
+      check: {
+        q: 'A user’s phone taps the door reader without a problem until she puts it in a new case. The case has a metal plate for a car mount. What do you try?',
+        answer: 1,
+        options: [
+          ['Reset the door reader', 'Everyone else gets in.'],
+          ['Tap without the case', 'Metal can block NFC.'],
+          ['Turn on location services', 'NFC does not use them.'],
+        ],
+      },
+      more: [
+        {
+          q: 'A video app fills the screen sideways, but the calculator stays upright. Rotation lock is off. What is going on?',
+          answer: 0,
+          options: [
+            ['Some apps don’t turn on that phone', 'Rotation works, because the video app turns.'],
+            ['The motion sensor is broken', 'Then no app would turn.'],
+            ['Rotation lock is stuck', 'One app turned, so it is not.'],
+          ],
+        },
+        {
+          q: 'A headset worked on a user’s phone yesterday. Today it says “connected” as soon as she sits down at her laptop, and the phone gets no sound. Why?',
+          answer: 2,
+          options: [
+            ['The headset’s battery is flat', 'Then it would connect to nothing.'],
+            ['Her phone needs an OS update', 'Nothing on the phone changed since yesterday.'],
+            ['It joined the laptop instead', 'Disconnect it there, then connect the phone.'],
+          ],
+        },
+      ],
+    },
+  ],
+  9: [
+    {
+      title: 'Where Bad Apps Come From', at: [0, 1, 2, 3, 4], after: { 4: 'appage' },
+      warm: {
+        q: 'A phone’s battery drains fast. One app used 61% of it. What does that tell you?',
+        answer: 0,
+        options: [
+          ['Start with the app', 'It is doing a lot of work. Find out why.'],
+          ['Start with a new battery', 'Nothing here says that it is worn.'],
+          ['Start with a factory reset', 'That erases the phone before you know the cause.'],
+        ],
+      },
+      check: {
+        q: 'Two banking apps have the same picture and the same name. Which detail tells you which one is real?',
+        answer: 1,
+        options: [
+          ['The color of the picture', 'A copy can use the same colors.'],
+          ['The publisher', 'A copy can’t easily use the bank’s own publisher name.'],
+          ['The size of the app', 'The size says nothing about who made it.'],
+        ],
+      },
+      more: [
+        {
+          q: 'An employee says his iPhone is “jailbroken, so I can change anything”. Why does that matter to the company?',
+          answer: 0,
+          options: [
+            ['The limits that keep apps apart are gone', 'One bad app could reach the work mail.'],
+            ['It uses more mobile data', 'The amount of data is not the point.'],
+            ['It can’t make calls any more', 'It usually still can.'],
+          ],
+        },
+        {
+          q: 'A flashlight app asks to read contacts and text messages. What do you make of that?',
+          answer: 2,
+          options: [
+            ['It is normal, because all apps ask', 'They ask only for what they need.'],
+            ['It needs them to work in the dark', 'It needs the lamp, and nothing else.'],
+            ['It asks for more than its job needs', 'Treat it as unsafe.'],
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Nine Signs on a Phone', at: [5, 6, 7, 8, 9, 10, 11, 12], after: { 12: 'worrying' },
+      check: {
+        q: 'A page on a user’s phone flashes, “13 viruses found! Call this number.” What is the best advice?',
+        answer: 2,
+        options: [
+          ['Call the number, but share nothing', 'The caller’s job is to talk you into it.'],
+          ['Tap Clean, to be safe', 'That is the button the scammer wants pressed.'],
+          ['Close the browser, and tap nothing on the page', 'A web page can’t scan a phone.'],
+        ],
+      },
+      more: [
+        {
+          q: 'A user gets a data-limit text halfway through the month. The data list shows a wallpaper app at 7 GB. What does that suggest?',
+          answer: 0,
+          options: [
+            ['The app is sending or loading far too much', 'A wallpaper app needs almost none.'],
+            ['The carrier’s text is always fake', 'The phone’s own list agrees with it.'],
+            ['The user needs a bigger plan', 'A bigger plan feeds the app. It explains nothing.'],
+          ],
+        },
+        {
+          q: 'A phone is slow and hot, and shows ads on its home screen. All of it began on the day of one install. What do you call that?',
+          answer: 1,
+          options: [
+            ['Three separate faults', 'They began on the same day.'],
+            ['A pattern that points at the new app', 'One start, one cause.'],
+            ['Normal for an older phone', 'Age does not start on a Tuesday.'],
+          ],
+        },
+      ],
+    },
+    {
+      title: 'What You Do, and What the SOC Does', at: [13, 14, 15, 16, 17], after: { 17: 'twoworlds' },
+      check: {
+        q: 'You are sure an app on a company phone is malicious. The user has turned on airplane mode. What is your next move at Northstar?',
+        answer: 2,
+        options: [
+          ['Uninstall it, then close the ticket', 'Then nobody can see what it sent.'],
+          ['Wipe the phone', 'That can’t be undone, and it is not your decision.'],
+          ['Leave it, and call Security Operations', 'They decide the next step.'],
+        ],
+      },
+      more: [
+        {
+          q: 'A user’s rooted personal phone can’t open work mail. He asks you to “allow it just this once”. What do you say?',
+          answer: 0,
+          options: [
+            ['The rule protects everyone’s data, and here is how to get back in', 'You explain, and you offer the way forward.'],
+            ['Yes, because it is his own phone', 'It is his phone, with the company’s mail on it.'],
+            ['Nothing. You just close the ticket', 'He needs to know why, and what to do next.'],
+          ],
+        },
+        {
+          q: 'An exam question describes ads and pop-ups on a phone right after a new app, and mentions no security team. Which answer fits best?',
+          answer: 1,
+          options: [
+            ['Buy a larger data plan', 'That does not touch the cause.'],
+            ['Remove the app, after disconnecting and scanning', 'It is the thing that changed.'],
+            ['Turn the brightness down', 'That saves power. It does not stop ads.'],
+          ],
+        },
+      ],
+    },
+  ],
 };
 
 /* ---------------------------------------------------- Interactive parts */
@@ -479,5 +982,150 @@ const ITS06_PARTS = {
       { name: 'the sign-in log', detail: 'A sign-in log row shows when, which app, where from, and whether it worked or why it didn’t.' },
       { name: 'the app’s account on the phone', detail: 'Check the work account in the app on the phone.' },
     ]);
+  },
+  // Lesson 8.5, page 1: which word fits? Each button highlights its row of the table.
+  words(blocks) {
+    return its06Kit().rowFinder(blocks, [1], 'words', 'Which word fits?', [
+      ['“The carrier wants a number that belongs to this phone only”', 'IMEI'],
+      ['“My laptop gets online through a cable to my phone”', 'Tethering'],
+      ['“This network no longer runs on the big US carriers”', '3G'],
+      ['“The new phone says there is no plan on it”', 'SIM / eSIM'],
+    ]);
+  },
+  // Lesson 8.5, page 2.
+  cloudwords() {
+    return its06Kit().sorter('cloudwords', 'Try it: which cloud word is it?', [
+      ['“A server fails at night and nobody notices”', 'Availability', 'The service stayed up when a part failed.'],
+      ['“Two rival companies use the same mail service”', 'Multitenancy', 'Each one has its own separate space.'],
+      ['“Capacity doubles in December and drops in January”', 'Elasticity', 'It follows the need.'],
+      ['“Our tenant’s name is in the sign-in address”', 'Multitenancy', 'It says which company’s space you are entering.'],
+    ], ['Multitenancy', 'Elasticity', 'Availability'].map((name) => [name, name]));
+  },
+  // Lesson 8.6, page 1.
+  files() {
+    return its06Kit().pipeline('files', 'Set up a new starter’s files.', [
+      { name: 'She signs in to OneDrive with her work address', detail: 'Now files go to the company’s storage.' },
+      { name: 'You turn on folder backup', detail: 'Her Desktop and Documents are safe if the laptop breaks.' },
+      { name: 'You open Choose folders and untick a huge archive', detail: 'It stays online. It just stops filling this PC.' },
+      { name: 'You make a test file and look for it on the web', detail: 'Seeing it there proves the sync works.' },
+    ]);
+  },
+  // Lesson 8.6, page 2.
+  sharelink() {
+    const who = 'Who It Works For';
+    const what = 'What They Can Do';
+    return its06Kit().sorter('sharelink', 'Try it: which setting do you change?', [
+      ['“I open the deck, but I can’t type in it”', what, 'The link is set to view.'],
+      ['“It says I don’t have access”', who, 'The link does not include this person.'],
+      ['“A supplier gets a Northstar sign-in page”', who, 'The link works for people at Northstar only.'],
+      ['“Everyone keeps changing my final version”', what, 'Set the link to view.'],
+    ], [who, what].map((name) => [name, name]));
+  },
+  // Lesson 8.6, page 3.
+  dayone() {
+    return its06Kit().sorter('dayone', 'Where did day one stop?', [
+      ['“She is in Active Directory. Entra has never heard of her.”', 'Sync', 'Look at the last sync time, then wait for the next one.'],
+      ['“She is in Entra. Teams says she has no license.”', 'License', 'Add her to the license group.'],
+      ['“Get-ADUser finds nobody by that name”', 'Account', 'Nothing can sync until it exists.'],
+    ], ['Account', 'Sync', 'License'].map((name) => [name, name]));
+  },
+  // Lesson 8.7, page 1: pick a lock, see what a stranger who finds the phone gets.
+  lockpick() {
+    return its06Kit().explorer('lockpick', {
+      caption: 'Pick a lock and see who gets in',
+      head: ['Lock', 'A stranger who finds the phone'],
+      rows: [
+        ['Swipe', 'They are in. Nothing was checked.'],
+        ['Pattern', 'They tilt the glass, see the smear, and try it.'],
+        ['PIN', 'They guess. After a few tries the phone makes them wait.'],
+        ['Fingerprint or face', 'They are stopped. The phone asks for the PIN.'],
+      ],
+    }, '', 'locks');
+  },
+  // Lesson 8.7, page 2.
+  profile() {
+    return its06Kit().explorer('profile', {
+      caption: 'Open the profile',
+      head: ['Rule', 'What it does'],
+      rows: [
+        ['PIN: 6 digits or more', 'Stops short, easy PINs.'],
+        ['Failed attempts: wait after 5, erase after 10', 'Stops someone from guessing all day.'],
+        ['Install unknown apps: Blocked', 'Apps come from the approved store only.'],
+        ['Wi-Fi: Northstar-Corp', 'Joins by itself. Nobody shares a password.'],
+      ],
+    }, 'Pick a rule.', 'rules');
+  },
+  // Lesson 8.7, page 3: a two-by-two grid the student fills.
+  whodoes() {
+    const k = its06Kit();
+    const answers = ['You, in Intune', 'The owner, with their own app', 'Security Operations, everything', 'Security Operations, work data only'];
+    const columns = ['Company phone', 'Personal phone'];
+    const rows = [['Lock', [0, 1]], ['Remove data', [2, 3]]];
+    return `<div class="hdl-part"><p class="hdl-part-label">Who does it?</p>
+      <div class="its10-table-wrap" tabindex="0" role="region" aria-label="Who does it?"><table class="its10-table"><thead><tr><th scope="col"></th>${columns.map((name) => `<th scope="col">${name}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map(([row, right], y) => `<tr><th scope="row">${row}</th>${right.map((answer, x) => {
+    const key = `whodoes${y}${x}`;
+    const picked = k.ui(key);
+    return `<td><div class="hdl-finds" role="group" aria-label="${row}, ${columns[x]}">${answers.map((name, i) => k.button('set', key, i, picked === String(i), 'hdl-find', name)).join('')}</div>
+        <p class="hdl-verdict" data-live="${key}" aria-live="polite">${picked === undefined ? '' : `<strong>${picked === String(answer) ? 'Right.' : 'Not quite.'}</strong>`}</p></td>`;
+  }).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+  },
+  // Lesson 8.8, page 1: put the steps in a safe order.
+  apporder() {
+    return its06Kit().order('apporder', 'One app won’t open. Put the steps in a safe order.',
+      ['Force stop the app, then open it again', 'Update the app', 'Restart the phone', 'Clear the cache', 'Uninstall and reinstall'],
+      { after: ['', '', '', '', 'The step that can lose data comes last.'] });
+  },
+  // Lesson 8.8, page 2.
+  appbattery() {
+    return its06Kit().sorter('appbattery', 'Try it: the app or the battery?', [
+      ['“One app used 61% today. Battery health is 94%”', 'Fix the App', 'The battery is fine.'],
+      ['“No app stands out. Battery health is 71%”', 'Replace the Battery', 'It has worn down.'],
+      ['“It drains only on days she opens the map app”', 'Fix the App', 'The pattern follows the app.'],
+      ['“It shuts off at 30%, and the phone is five years old”', 'Replace the Battery', 'An old battery can drop suddenly.'],
+    ], ['Fix the App', 'Replace the Battery'].map((name) => [name, name]));
+  },
+  // Lesson 8.8, page 3: one switch stops every connection.
+  airplane() {
+    const k = its06Kit();
+    const on = k.ui('airplane', 'off') === 'on';
+    return `<div class="hdl-part"><p class="hdl-part-label">Flip airplane mode.</p>
+      <p class="its06-sample" data-live="airplane-bar" aria-live="polite">${on ? '<span class="its06-sample-part is-lit"><i class="ri-plane-line" aria-hidden="true"></i> Airplane mode</span>' : '<span class="its06-sample-part">Wi-Fi</span> · <span class="its06-sample-part">Bluetooth</span> · <span class="its06-sample-part">NFC</span>'}</p>
+      ${k.toggle('airplane', [['off', 'Off'], ['on', 'On']], on ? 'on' : 'off')}
+      <p class="hdl-verdict" data-live="airplane" aria-live="polite">${on ? 'All of them stop at once. That is your clue.' : 'Wi-Fi, Bluetooth and NFC can connect.'}</p></div>`;
+  },
+  // Lesson 8.9, page 1: read one unsafe app's page.
+  appage() {
+    return its06Kit().explorer('appage', {
+      caption: 'Read the app’s page: Office Scan',
+      head: ['Field', 'What it tells you'],
+      rows: [
+        ['Publisher: qx-apps-2291', 'You have never heard of them. The name tells you nothing.'],
+        ['Installed from: web browser', 'It skipped the store’s checks.'],
+        ['Permissions: camera, contacts, text messages, display over other apps', 'A scanner needs the camera. It does not need your texts.'],
+        ['Installed: Tuesday, 6:12 PM', 'Ask what started after that.'],
+      ],
+    }, 'Pick a field.', 'fields');
+  },
+  // Lesson 8.9, page 2.
+  worrying() {
+    return its06Kit().sorter('worrying', 'Try it: ordinary or worrying?', [
+      ['“Slow internet in the basement, fine upstairs”', 'Ordinary', 'That is the signal.'],
+      ['“Ads on the home screen since a new app on Tuesday”', 'Worrying', 'It started with the app.'],
+      ['“Data warning after three hours of video on the train”', 'Ordinary', 'Video uses a lot of data.'],
+      ['“Contacts get texts she never sent”', 'Worrying', 'Something has her contacts and uses them.'],
+    ], ['Ordinary', 'Worrying'].map((name) => [name, name]));
+  },
+  // Lesson 8.9, page 3: the same phone, on the exam and at Northstar.
+  twoworlds() {
+    const k = its06Kit();
+    const worlds = [
+      ['exam', 'On the Exam', 'Airplane mode. Scan. Uninstall. Factory reset if it comes back.'],
+      ['northstar', 'At Northstar', 'Airplane mode. Keep the app. Record it. Call Security Operations.'],
+    ];
+    const current = k.ui('twoworlds', 'exam');
+    return `<div class="hdl-part"><p class="hdl-part-label">The same phone, two worlds.</p>
+      ${k.toggle('twoworlds', worlds.map(([value, name]) => [value, name]), current)}
+      <p class="hdl-verdict" data-live="twoworlds" aria-live="polite">${worlds.find(([value]) => value === current)[2]}</p></div>`;
   },
 };

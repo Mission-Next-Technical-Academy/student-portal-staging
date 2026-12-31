@@ -54,7 +54,7 @@
     // on their sheet (portal/admin-sheets/hdesk.js).
     // With parts=2 Parts B and C's tickets are sent too. Part D has none.
     'hd-m05': typeof HD_PARTS === 'undefined' || !HD_PARTS.on ? ['HD-2189', 'HD-2190'] : ['HD-2189', 'HD-2190', 'HD-2324', 'HD-2325'],
-    // Module 8 (key its-06) Lab 8.7. Older attempts keep SR-2107 and HD-2118
+    // Module 8 (key its-06) Lab 8.14. Older attempts keep SR-2107 and HD-2118
     // on their sheet (portal/admin-sheets/hdesk.js). The optional extension
     // (hd-m06-ext) sends nothing, so it has no entry.
     'hd-m06': typeof HD_PARTS === 'undefined' || !HD_PARTS.on ? ['HD-2196', 'HD-2197', 'SR-2207'] : ['HD-2196', 'HD-2197', 'SR-2207', 'HD-2348', 'HD-2349'],
@@ -2011,12 +2011,12 @@
   }
 
   /* ---------------------------------------------------------- hd-m06 ---- */
-  /* Module 8 (key its-06) Lab 8.7, an identity morning (coached set
+  /* Module 8 (key its-06) Lab 8.14, an identity morning (coached set
    * its-06-guided): Part A on HD-2196 (Noah Williams, a lockout that comes
    * back), Part B on HD-2197 and its request SR-2207 (Sam Rivera, a new work
    * phone). Feedback only, no points. Every check reads saved state (the
    * tickets, the shift's screen list, the command history, the phone), never
-   * a tick box, so a step done early passes when it comes up. Lab 8.7 types
+   * a tick box, so a step done early passes when it comes up. Lab 8.14 types
    * cmdkey /list (required) and Get-ADUser (or reads the same pane); ticket
    * 8-C types the third line, whoami /groups. Every other step passes from its
    * screen or from its optional command, which earn the same evidence key. Phone and cloud changes record on whichever ticket is
@@ -2436,7 +2436,7 @@
     ],
   });
 
-  /* hd-m06-ext: the optional extension of Lab 8.7 (coached set
+  /* hd-m06-ext: the optional extension of Lab 8.14 (coached set
    * its-06-extension), HD-2101 with its lockout source shown as Tier 2 work.
    * It has no completion token and is not in HD_COACH_TICKET_IDS, so nothing
    * is sent and nothing reaches the lab record. Tier 1 reads the source and
@@ -2456,7 +2456,7 @@
     home: '#/helpdesk/tickets',
     resetState: () => {
       if (typeof hdUseTicketSet === 'function') hdUseTicketSet('its-06-extension');
-      // HD-2101 starts open, for the same reason as Lab 8.7's HD-2196.
+      // HD-2101 starts open, for the same reason as Lab 8.14's HD-2196.
       if (typeof hdState !== 'undefined' && hdState) { hdState.selectedTicketId = HD6E_ID; hdState.openedTicketId = HD6E_ID; }
     },
     allow: ['#/helpdesk/dashboard', '#/helpdesk/tickets', '#/helpdesk/ticket', '#/helpdesk/windows', '#/helpdesk/powershell', '#/helpdesk/active-directory',

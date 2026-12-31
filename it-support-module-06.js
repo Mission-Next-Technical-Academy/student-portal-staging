@@ -2,16 +2,17 @@
  * Fictional org, tickets, and policy text; no real systems are involved.
  *
  * This file holds the Learn It content and Module 8's labs:
- *   - Three filed lessons shown as four lessons (8.1 to 8.4). Lesson 8.1 is
- *     Reading 1, Lesson 8.2 is Reading 2, and Lessons 8.3 and 8.4 are Readings
- *     3 and 4 (one filed entry, its-06-lesson-03, so the two share its
- *     minutes). Each reading has its tables and a diagram.
+ *   - Three filed lessons shown as nine lessons (8.1 to 8.9). Lesson 8.1 is
+ *     Reading 1, Lesson 8.2 is Reading 2, and Lessons 8.3 to 8.9 are Readings
+ *     3 to 9 (one filed entry, its-06-lesson-03, so they share its minutes).
+ *     Readings 1 to 4 have their tables and a diagram.
  *   - The account-status card sort, inside Lesson 8.1: four account snapshots,
  *     each put in a box. A wrong box says why and the student tries again. No
  *     score. It keeps its own saved "complete" (cardSortCompleted).
- *   - Two knowledge checks, 8.5 (six program questions) and 8.6 (eight A+
- *     questions). Each has a "why" line for a right answer and an "if wrong"
- *     line for each wrong one.
+ *   - Four checks: 8.10 (six program questions) and the A+ Checks 8.11 to 8.13
+ *     (twelve questions each). Each question has a "why" line for a right answer
+ *     and an "if wrong" line for each wrong one.
+ *   - A flashcard deck (it-support-module-06-cards.js).
  *
  * The shared engine (it-support-learn-engine.js) draws Module Home, the
  * lessons one page at a time (pages and parts: it-support-module-06-player.js),
@@ -101,7 +102,7 @@ const ITS06_LESSONS = [
           { diagram: 'status' },
           { cardsort: true },
         ],
-        comingUp: 'Read Noah’s locked account, find where the wrong passwords come from, and unlock it once, in the guided lab (Lab 8.7, Part A).',
+        comingUp: 'Read Noah’s locked account, find where the wrong passwords come from, and unlock it once, in the guided lab (Lab 8.14, Part A).',
       },
     ],
   },
@@ -150,7 +151,7 @@ const ITS06_LESSONS = [
           ] },
           { p: '**Distribution lists** (such as DL-Finance-Team) copy email to their members. They grant no access to files. A mover changes lists too.' },
         ],
-        comingUp: 'Work a mover who can’t open a folder or Teams in practice ticket 8-C (Lab 8.8).',
+        comingUp: 'Work a mover who can’t open a folder or Teams in practice ticket 8-C (Lab 8.15).',
       },
     ],
   },
@@ -212,7 +213,7 @@ const ITS06_LESSONS = [
             ],
           } },
         ],
-        comingUp: 'Re-register Sam’s MFA in the Entra admin center and give him Send as on support@ in the guided lab (Lab 8.7, Part B). Then work an MFA request from a personal email address in practice ticket 8-B (Lab 8.8).',
+        comingUp: 'Re-register Sam’s MFA in the Entra admin center and give him Send as on support@ in the guided lab (Lab 8.14, Part B). Then work an MFA request from a personal email address in practice ticket 8-B (Lab 8.15).',
       },
       {
         number: 4, icon: 'ri-smartphone-line', heading: 'Phones at Work',
@@ -271,7 +272,317 @@ const ITS06_LESSONS = [
           } },
           { p: 'When work mail stops on a phone but works on the laptop, check in this order: Service health, the phone’s compliance in Intune, the sign-in log, then the app’s account on the phone.' },
         ],
-        comingUp: 'Enroll Sam’s new phone, set up Outlook, set OneDrive to Wi-Fi only and pair his headset in the guided lab (Lab 8.7, Part B). Then find out why a company phone gets no work mail in practice ticket 8-D (Lab 8.8).',
+        comingUp: 'Enroll Sam’s new phone, set up Outlook, set OneDrive to Wi-Fi only and pair his headset in the guided lab (Lab 8.14, Part B). Then find out why a company phone gets no work mail in practice ticket 8-D (Lab 8.15).',
+      },
+      // Lessons 8.5 to 8.9 (2026-12-29).
+      {
+        number: 5, icon: 'ri-signal-tower-line', heading: 'Phone Networks and Cloud Words',
+        learn: [
+          'Tell 3G, 4G and 5G apart, and say what a very old phone runs into',
+          'Pick the right way to share a phone’s internet with a laptop',
+          'Match seven cloud words to the Microsoft 365 question each one answers',
+        ],
+        blocks: [
+          { h: 'Reading 5 · Phone Networks and Cloud Words' },
+          { p: '“My phone says 4G here and 5G at home. Is it broken?” No. A phone moves between networks by itself. This page gives you the words to explain it, and the words a carrier will ask you for.' },
+          { table: {
+            caption: 'Cell networks and the words around them',
+            head: ['Term', 'What it means', 'On a ticket'],
+            rows: [
+              ['3G', 'An older network. The big US carriers switched theirs off in 2022', 'A very old phone shows “No service” in the US. It needs replacing, not fixing'],
+              ['4G (also called LTE)', 'Fast enough for video calls, and it covers most places', 'A phone drops to 4G where 5G is weak. That is normal'],
+              ['5G', 'The newest network. Faster, with less delay', 'It needs a 5G phone, a 5G plan and 5G coverage. Check all three'],
+              ['Tethering', 'A laptop uses the phone’s internet, by cable, Bluetooth or Wi-Fi', 'A cable also charges the phone'],
+              ['Hotspot', 'Tethering over Wi-Fi: the phone makes its own small network', 'Uses the phone’s data plan and its battery'],
+              ['SIM / eSIM', 'The card, or the built-in chip, that ties the phone to a plan', '“No SIM” on the screen: the plan is not active on this phone'],
+              ['IMEI', 'A 15-digit number that belongs to one phone. Dial `*#06#` to see it', 'The carrier asks for it to find or block a phone'],
+            ],
+          } },
+          { h5: 'Why You Will See Two Names' },
+          { p: 'The exam and your workplace do not always use the same word. When they differ, this course shows both, with an **On the Exam** line. Learn both: one gets the job done, the other gets the question right.' },
+          { note: { title: 'On the Exam', text: 'CompTIA writes “3G/4G/5G” and “SIM/eSIM”. Phones often show “LTE” where the exam says 4G.' } },
+          { p: 'You met these seven words in Lesson 4.6. Now you support a real cloud service, so users and managers will ask about each one. This page gives you a short, honest answer.' },
+          { table: {
+            caption: 'Seven cloud words at Northstar',
+            head: ['Term', 'The question you hear', 'Your short answer'],
+            rows: [
+              ['Shared resources vs. dedicated resources', '“Do we have our own Microsoft server?”', 'No. We share Microsoft’s equipment with other customers, and it costs less'],
+              ['Multitenancy', '“Then can they see our files?”', 'No. Each company has its own tenant, a separate space'],
+              ['Metered utilization', '“Why does this service bill by the hour?”', 'Some cloud services charge for what you use. Our Microsoft 365 is a price per user'],
+              ['Ingress/egress', '“Is there a fee to move data?”', 'Ingress is data going in. Egress is data coming out, and it is often the part that costs'],
+              ['Elasticity', '“Forty people start on Monday. Can it cope?”', 'Yes. Capacity grows and shrinks with need'],
+              ['Availability', '“Is it always up?”', 'Nearly. Check Service health before you touch a user’s device'],
+              ['File synchronization', '“Will my file be on my phone too?”', 'Yes, if it is saved in OneDrive'],
+            ],
+          } },
+          { note: { title: 'On the Exam', text: 'Microsoft 365 is a public cloud service, sold as SaaS. Northstar’s **setup** is hybrid, because it keeps Active Directory on-site as well. Read the question closely: is it asking about the service, or about the company?' } },
+        ],
+      },
+      {
+        number: 6, icon: 'ri-cloud-line', heading: 'Cloud Tools for Work',
+        learn: [
+          'Set up Outlook, and choose what OneDrive keeps on a PC',
+          'Match each cloud tool to the job it does, and fix a sharing link',
+          'Say why a brand-new account is not in the cloud yet',
+          'Give a new starter a license the right way',
+        ],
+        blocks: [
+          { h: 'Reading 6 · Cloud Tools for Work' },
+          { p: 'A new starter opens her laptop and says, “Where is my email, and where do I save things?” Those are two of the exam’s cloud tools. Set them up in this order: mail first, then files.' },
+          { table: {
+            caption: 'Setting up mail and files',
+            head: ['Task', 'What you do', 'Why'],
+            rows: [
+              ['Email systems: add the account', 'In Outlook, type the work address. She signs in', 'Outlook finds the server by itself. Nobody types a server name'],
+              ['Email systems: work offline', 'Classic Outlook keeps a copy of recent mail on the PC', 'She can read mail on a plane. New mail waits for a connection'],
+              ['Storage: sign in to OneDrive', 'She signs in with her **work** account', 'Work files belong in the company’s storage'],
+              ['Sync settings: folder backup', 'OneDrive › Settings › Manage backup. Turn on Desktop, Documents and Pictures', 'A broken laptop does not take her files with it'],
+              ['Folder settings: Choose folders', 'Untick a folder she does not need on this PC', 'It saves space. The folder stays online'],
+              ['Files On-Demand', 'Files show in the list and download when opened', 'A cloud icon means “online only”. A green check means “on this PC”'],
+            ],
+          } },
+          { p: '**Work or personal?** One PC can have a work OneDrive and a personal one side by side. They look almost the same. Read the name beside the cloud icon before you save.' },
+          { note: { title: 'On the Exam', text: 'CompTIA writes “Storage” and “Sync/folder settings”. At Northstar both are OneDrive. Other companies use Google Drive or Dropbox. The ideas are the same.' } },
+          { p: '“Which app do I use for this?” is a common question in someone’s first week. Point to the right tool, and show them how to share it.' },
+          { table: {
+            caption: 'Collaboration tools, in the exam’s words',
+            head: ['On the exam', 'At Northstar', 'The ticket'],
+            rows: [
+              ['Spreadsheets', 'Excel: numbers, lists, schedules', '“Two of us can’t edit at once.” It must be saved in OneDrive or a team, not on one PC'],
+              ['Videoconferencing', 'Teams meetings', '“Nobody hears me.” Teams › Settings › Devices, then **Make a test call**'],
+              ['Presentation tools', 'PowerPoint', '“It says view only.” The link they were sent can only view'],
+              ['Word processing tools', 'Word, on the PC or in a browser', '“Word isn’t on this PC.” Open the file in the browser'],
+              ['Instant messaging', 'Teams chat', '“Is there a faster way than email?” Chat, for a short question'],
+            ],
+          } },
+          { h5: 'Fix the Link, Not the File' },
+          { p: 'A shared file has a link, and the link has two settings.' },
+          { ul: [
+            '**Who it works for:** anyone, people at Northstar, or only the people you name.',
+            '**What they can do:** view, or edit.',
+          ] },
+          { p: '“I can’t open it” is usually the first setting. “I can’t change it” is the second. The person who shared the file changes the link. You never copy the file and email it around: then there are two versions.' },
+          { note: { title: 'On the Exam', text: 'CompTIA names the kind of tool, not the product. “Presentation tools” could be PowerPoint or Google Slides.' } },
+          { p: 'A new starter’s Teams won’t open on day one. Nothing may be broken. The cloud needs three things, in order: the account, the sync, the license.' },
+          { table: {
+            caption: 'What the cloud knows, and when',
+            head: ['Step', 'What happens', 'What you check'],
+            rows: [
+              ['1. Account', 'Someone creates the user in Active Directory', '`Get-ADUser <name>`: does it exist, and is it enabled?'],
+              ['2. Identity synchronization', 'Entra Connect copies it to Entra ID, about every 30 minutes', 'Is she listed in Entra? When did the last sync run?'],
+              ['3. Licensing assignment', 'She joins GG-M365-E3-License. The license follows in about 15 minutes', 'Microsoft 365 admin center › the user › Licenses and apps'],
+              ['4. The apps', 'Outlook, Teams and OneDrive work', 'She signs in'],
+            ],
+          } },
+          { h5: 'What Does Not Cross Over' },
+          { ul: [
+            '**Copied to the cloud:** the name, the groups, whether the account is enabled, and password changes.',
+            '**Not copied:** the account’s **end date**. A contractor’s account can expire on-site while Entra still shows it as enabled. He can’t sign in to his PC, and Teams still works on his phone.',
+          ] },
+          { p: 'So when a contractor can sign in to one thing and not another, read `AccountExpirationDate` in Active Directory. The cloud can’t show it to you.' },
+          { note: { title: 'On the Exam', text: 'CompTIA writes “Identity synchronization” and “Licensing assignment”. Some companies give a license to each user by hand. Northstar gives it through a group.' } },
+        ],
+      },
+      {
+        number: 7, icon: 'ri-lock-password-line', heading: 'Securing Phones',
+        learn: [
+          'Choose a screen lock that protects a phone, and name two that do not protect it well',
+          'Read a configuration profile, and say what each rule stops',
+          'Keep a phone patched and scanned',
+          'Say who may lock, locate and wipe a lost phone',
+        ],
+        blocks: [
+          { h: 'Reading 7 · Securing Phones' },
+          { p: 'A phone on a café table is one swipe away from the company’s email. The screen lock is the first thing you set up on a company phone.' },
+          { table: {
+            caption: 'Screen locks',
+            head: ['Lock', 'How it works', 'How good is it?'],
+            rows: [
+              ['Swipe', 'Slide a finger. Nothing is checked', 'No protection. It only stops pocket taps'],
+              ['Pattern', 'Draw a line through dots', 'Weak. People see it, and it leaves a smear on the glass'],
+              ['PIN codes', 'Type a number. Six digits or more', 'Good. It is also the backup for a finger or a face'],
+              ['Fingerprint', 'Touch the sensor', 'Good, and quick. Fails with wet fingers or gloves'],
+              ['Facial recognition', 'Look at the phone', 'Good when the phone measures depth, as an iPhone does. Many Android phones can be fooled by a printed photo'],
+            ],
+          } },
+          { h5: 'Two Things That Work Behind the Lock' },
+          { ul: [
+            '**Device encryption** scrambles everything stored on the phone. Without the PIN, a thief who takes the phone apart reads nothing. New iPhones and Android phones encrypt by themselves. On an iPhone, setting a passcode is what turns full protection on.',
+            '**Failed log-in attempts restrictions** stop guessing. After several wrong tries the phone makes you wait. A company can also have it erase itself after a set number.',
+          ] },
+          { p: '**The PIN belongs to the user.** They choose it and type it. You look away.' },
+          { note: { title: 'On the Exam', text: 'CompTIA lists the five locks as “Facial recognition, PIN codes, Fingerprint, Pattern, Swipe”. A finger or a face always has a PIN or password behind it.' } },
+          { p: 'You can’t visit 200 phones to check their settings. A configuration profile does it for you: one set of rules, sent to every phone.' },
+          { table: {
+            caption: 'What keeps a company phone safe',
+            head: ['Item', 'What it does', 'At Northstar'],
+            rows: [
+              ['Configuration profiles', 'A file of settings sent to the phone: Wi-Fi, PIN rules, what is blocked', 'Intune sends “Northstar Field Phone”. You read it. You don’t edit it'],
+              ['OS updates', 'Fix the phone’s own weak spots', 'On Wi-Fi, charging. An old version makes the phone not compliant'],
+              ['Application updates', 'Fix weak spots in apps', 'Set to automatic, over Wi-Fi'],
+              ['Antivirus and antimalware', 'Look for harmful apps and files', 'Phone Protection scans every new app'],
+              ['Content filtering', 'Blocks dangerous or banned websites', 'Web filter: “This site is blocked by Northstar”'],
+            ],
+          } },
+          { p: '**Profile security requirements** are the rules a phone must meet before it gets work mail: a PIN, encryption, a minimum OS version. Miss one and it is not compliant (Lesson 8.4).' },
+          { p: '**iPhone or Android?** An iPhone app can’t look inside other apps, so a security app there checks websites and the phone’s settings instead of scanning files. On Android it can scan apps too.' },
+          { note: { title: 'On the Exam', text: 'CompTIA groups OS updates and application updates under “Patch management”. It groups antivirus, antimalware and content filtering under “Endpoint security software”.' } },
+          { p: '“I left my phone in a taxi.” The clock is running. What you can do depends on one question: **whose phone is it?**' },
+          { table: {
+            caption: 'Lost phone: who can do what',
+            head: ['Method', 'What it does', 'Company phone', 'Personal phone (BYOD)'],
+            rows: [
+              ['Locator application', 'Shows the phone on a map. Can ring it or lock it', 'Intune › Locate device', 'The owner’s own app: Find My, or Google’s Find Hub'],
+              ['Lock', 'Asks for the PIN and can show a message', 'You press Lock in Intune (KB-0099)', 'The owner locks it'],
+              ['Remote wipes', 'Erases from far away. It can’t be undone', 'Security Operations decides. It erases **everything**', 'Security Operations removes the **work data only**'],
+              ['Remote backup applications', 'Keep a copy of the phone’s data online', 'Turned on when you set it up', 'The owner’s choice'],
+            ],
+          } },
+          { p: '**The order that works:** verify, lock, report, then replace. A backup decides how much hurts later, so it has to be there **before** the loss.' },
+          { p: '**The policy behind it.** With **MDM**, the company manages the whole phone. With **BYOD**, the owner agrees to rules for the work apps only. Say this plainly to a worried user: “We can remove your work mail. We can’t see or erase your photos.”' },
+          { note: { title: 'On the Exam', text: 'CompTIA writes “Locator applications”, “Remote wipes” and “BYOD vs. corporate-owned devices”. A question that says “the data must not be read, and the phone won’t be recovered” is asking for a remote wipe.' } },
+        ],
+      },
+      {
+        number: 8, icon: 'ri-tools-line', heading: 'Phone and App Problems',
+        learn: [
+          'Work through an app that won’t open, close, update or install, in a safe order',
+          'Find what drains a battery or makes a phone restart by itself',
+          'Fix Bluetooth, Wi-Fi, NFC and screen rotation, starting with one shared cause',
+        ],
+        blocks: [
+          { h: 'Reading 8 · Phone and App Problems' },
+          { p: 'A driver calls: “The app won’t open.” Before you delete anything, ask: **one app, or all of them?** One app points at the app. Several apps point at the phone, and most often at its storage.' },
+          { table: {
+            caption: 'App and update problems',
+            head: ['Symptom', 'Common causes', 'First move'],
+            rows: [
+              ['Application fails to launch', 'It stopped badly, or it needs an update', 'Force stop, then open it again. Then update it'],
+              ['Application fails to close or crashes', 'It hangs, or it has a known fault', 'Force stop. Update. Check whether others report the same'],
+              ['Application fails to update', 'No space, or no Wi-Fi', 'Check free storage, then the connection'],
+              ['Application fails to install', 'No space, the OS is too old, or company rules block it', 'Read the message. Check storage and the OS version'],
+              ['OS fails to update', 'No space, no Wi-Fi, low battery, or the phone is too old', 'Free space, join Wi-Fi, plug it in'],
+            ],
+          } },
+          { h5: 'The Safe Order for One App' },
+          { ol: [
+            'Force stop the app, then open it again.',
+            'Update the app.',
+            'Restart the phone.',
+            'Clear its **cache**. That is temporary data, and it is safe to clear.',
+            'Uninstall and install it again. **Ask first what is saved only in the app.** Clearing its **data**, or uninstalling, can erase that.',
+          ] },
+          { note: { title: 'On the Exam', text: 'CompTIA writes “Application fails to launch”, “fails to close/crashes”, “fails to update” and “fails to install”. When a question gives you **several** failures at once and a full phone, choose the storage answer. An iPhone has no “Clear cache” button for most apps: offload the app, or reinstall it.' } },
+          { p: '“My phone is dead by noon” sounds like a bad battery. Look before you order one. The phone keeps a list of what used the power.' },
+          { table: {
+            caption: 'Slow, hot and restarting',
+            head: ['Symptom', 'Common causes', 'Where you look'],
+            rows: [
+              ['Slow to respond', 'Too little free storage, one app working hard, or a phone that is too old for its OS', 'Storage, then the app list'],
+              ['Battery life issues', 'An app running in the background, a bright screen, a weak signal, or a worn battery', 'Battery use by app, then battery health'],
+              ['Random reboots', 'Full storage, heat, a bad app, or a failing battery', 'Storage, then what changed lately'],
+            ],
+          } },
+          { h5: 'Three Questions Before You Blame the Battery' },
+          { ol: [
+            '**Which app used the most?** An app in the background with location set to **Always** is a common answer. “While using the app” is enough for most.',
+            '**What is the battery’s health?** Under about 80% of its first capacity, a battery is worn. Request a replacement.',
+            '**When did it start?** “Since Tuesday’s update” is a better clue than any setting.',
+          ] },
+          { p: '**Heat is a warning.** Take the phone out of the sun and off the charger. If the battery is swollen, stop. Don’t charge it or press on it. Move it away from anything that burns, and tell Desktop Support.' },
+          { note: { title: 'On the Exam', text: 'CompTIA writes “Battery life issues”, “Slow to respond” and “Random reboots”. High use by one app is a software problem. Poor battery health is a hardware problem.' } },
+          { p: 'When Bluetooth, Wi-Fi and tap-to-enter all fail in the same hour, you do not have three problems. Look for one switch.' },
+          { table: {
+            caption: 'Connections and rotation',
+            head: ['Symptom', 'Check first', 'Then'],
+            rows: [
+              ['Bluetooth won’t connect', 'Is it on? Is the headset charged, near, and not joined to another device?', 'Forget the device and pair it again'],
+              ['Wi-Fi won’t connect', 'Is it on? Do other devices work here?', 'Forget the network and join it again'],
+              ['NFC won’t tap', 'Is it on? Is a metal case or a card in the way?', 'Hold the top or the back of the phone against the reader'],
+              ['Screen does not autorotate', 'Is rotation lock on?', 'Try another app. Some apps never turn'],
+            ],
+          } },
+          { p: '**Airplane mode** is the shared switch. On Northstar’s phones it turns off every connection. A user puts it on for a flight and forgets.' },
+          { p: '**NFC** (near-field communication) works within about an inch. You use it to tap a door reader or to pay.' },
+          { note: { title: 'On the Exam', text: 'CompTIA groups Bluetooth, Wi-Fi and NFC under “Connectivity issues”. On the exam, airplane mode turns the radios off. On a real iPhone, Bluetooth can stay on in airplane mode, so check each switch.' } },
+        ],
+      },
+      {
+        number: 9, icon: 'ri-shield-flash-line', heading: 'When a Phone Problem Is a Security Problem',
+        learn: [
+          'Spot an app that is unsafe because of where it came from or whose name it uses',
+          'Read nine signs that something is wrong on a phone',
+          'Say what Tier 1 does, and what Security Operations does',
+        ],
+        blocks: [
+          { h: 'Reading 9 · When a Phone Problem Is a Security Problem' },
+          { p: '“It was free, so I got it from the website.” Most unsafe apps arrive like this. The app store is not perfect, but it checks apps. A web link does not.' },
+          { table: {
+            caption: 'Five ways a phone loses its protection',
+            head: ['On the exam', 'What it means', 'How you see it'],
+            rows: [
+              ['Application source/unofficial application stores', 'The app came from a link or an unknown store, not the approved one', 'The app’s page says “Installed from: web browser”'],
+              ['Developer mode', 'Hidden settings made for people who build apps. They can loosen a phone’s protection', '“Developer options: On” in Settings'],
+              ['Root access/jailbreak', 'The phone’s built-in limits have been removed. **Root** is Android. **Jailbreak** is iPhone', 'Intune, or the work app, says so and blocks the phone'],
+              ['Unauthorized/malicious application', 'An app nobody approved, or one made to do harm', 'It asks for far more than it needs'],
+              ['Application spoofing', 'A fake app that copies a real one’s name and picture', 'The **publisher** is wrong'],
+            ],
+          } },
+          { h5: 'Three Things to Read on an App’s Page' },
+          { ol: [
+            '**Source:** where was it installed from?',
+            '**Publisher:** who made it? A copy can fake the name and the picture. The publisher usually gives it away.',
+            '**Permissions:** does a flashlight need your contacts?',
+          ] },
+          { note: { title: 'On the Exam', text: '“Application spoofing” is an app that pretends to be another app. Lesson 11.2 uses “spoofing” for a faked sender or address. Same idea: something wears another’s name.' } },
+          { p: 'One sign can be harmless. Two or three that started on the same day, right after a new app, are a pattern.' },
+          { h5: 'Nine signs on a phone' },
+          { table: {
+            caption: 'On the Network',
+            head: ['On the exam', 'What the user says'],
+            rows: [
+              ['High network traffic', '“My phone is sending all night”'],
+              ['Data-usage limit notification', '“I got a text that I’ve used 90% of my data”'],
+              ['Limited internet connectivity', '“Pages load, but so slowly”'],
+              ['No internet connectivity', '“Nothing loads at all”'],
+            ],
+          } },
+          { table: {
+            caption: 'On the Screen',
+            head: ['On the exam', 'What the user says'],
+            rows: [
+              ['High number of ads', '“Ads pop up, even on my home screen”'],
+              ['Fake security warnings', '“It says I have 13 viruses. Tap to clean”'],
+              ['Unexpected application behavior', '“Apps open by themselves”'],
+            ],
+          } },
+          { table: {
+            caption: 'In the Background',
+            head: ['On the exam', 'What the user says'],
+            rows: [
+              ['Degraded response time', '“Everything takes forever”'],
+              ['Leaked personal files/data', '“My friends get texts I never sent”'],
+            ],
+          } },
+          { p: '**A real warning or a fake one?** A web page can’t scan your phone. A warning that counts viruses, shows a timer, or gives a phone number to call is fake. A real one comes from the security app you know.' },
+          { p: '**Read the data list.** Settings show data use by app. A scanner app that sent 6 GB is not scanning. It is sending something.' },
+          { note: { title: 'On the Exam', text: 'Slow internet has ordinary causes too: a weak signal, or a carrier that slows you down after the limit. Look for the **other** signs before you say “malware”.' } },
+          { p: 'You have found the app. Your finger is over **Uninstall**. Stop. The app is also the evidence.' },
+          { table: {
+            caption: 'Your move',
+            head: ['What you found', 'What you do at Northstar', 'Why'],
+            rows: [
+              ['A malicious or fake app on a **company** phone', 'Turn on airplane mode with the user. Leave the app installed, and ask the user to stop using the phone. Hand it to Security Operations (KB-0050)', 'It can’t send or spread, and the SOC can still see what it did, and to whom'],
+              ['Personal data may have leaked', 'The same, and write **which** data and **since when**', 'The SOC decides who must be told'],
+              ['A rooted or jailbroken **personal** phone', 'Work apps stay blocked. No exceptions. The owner has it restored', 'You don’t repair it, and you don’t punish anyone'],
+              ['Developer mode on, no strange app', 'Ask why. Turn it off with the user. Note it', 'Someone may have needed it for a real reason'],
+              ['Only a fake web warning', 'Close the page, scan, and explain', 'Nothing was installed'],
+            ],
+          } },
+          { p: '**Cut it off first.** Once you have verified the signs, take the phone off every network: airplane mode on, Wi-Fi and Bluetooth off. Leave the phone on. Then call.' },
+          { p: '**Then the SOC may ask you** to scan the phone, to remove the app, or to reset the phone. When they ask, you do it with the user, and you write it down.' },
+          { note: { title: 'On the Exam', text: 'The steps are in this order: disconnect the phone, scan it, uninstall the app, and reset the phone if that does not help. Northstar starts the same way. The difference is who does the rest: with a security team, you stop after the first step and call them.' } },
+        ],
       },
     ],
   },
@@ -744,16 +1055,18 @@ const ITS06_CARD_SORT = {
 
 /* ------------------------------------------------------- Knowledge checks */
 
-/* Two checks, each a screen of its own drawn by the engine (steps 8.5 and
- * 8.6). The student answers every question with no feedback, submits, then
+/* Four checks, each a screen of its own drawn by the engine (steps 8.10 to
+ * 8.13). The student answers every question with no feedback, submits, then
  * sees every result at once: a right answer shows its why line, a wrong answer
  * its ifWrong line (never the right answer). ifWrong is keyed by the choice's
  * place in the data and has null on the right answer. The engine shuffles the
  * questions and the choices on every attempt, so no line refers to a choice by
  * its place. Saved picks keep the written numbers.
- *   - learn (8.5): six program questions. Complete at 5 of 6.
- *   - aplus (8.6): eight questions on A+ Core 1 objectives 1.3 (six) and 4.2
- *     (two). Complete at 6 of 8. */
+ *   - learn (8.10): six program questions. Complete at 5 of 6.
+ *   - aplus (8.11): twelve questions on A+ Core 1 objectives 1.3 and 4.2.
+ *   - aplusCloud (8.12): twelve on A+ Core 2 1.11 and 2.8.
+ *   - aplusPhone (8.13): twelve on A+ Core 2 3.2 and 3.3.
+ * Each A+ Check is complete at 9 of 12 (70%). */
 const ITS06_CHECKS = {
   learn: {
     title: 'Knowledge Check',
@@ -785,7 +1098,7 @@ const ITS06_CHECKS = {
     ],
   },
   aplus: {
-    title: 'A+ Check',
+    title: 'A+ Check: Phone Networks and Cloud',
     questions: [
       { q: 'A company wants to enforce a PIN on its company phones and be able to wipe one that is lost. What should it use?',
         choices: ['A VPN', 'Mobile device management (MDM)', 'NFC', 'A hotspot'], answer: 1,
@@ -819,6 +1132,130 @@ const ITS06_CHECKS = {
         choices: ['Public', 'Private', 'Hybrid', 'Community'], answer: 2,
         why: 'On-site systems and a public cloud service used together are a hybrid cloud (Lesson 8.3, One identity, two places).',
         ifWrong: ['That name leaves out part of the setup in the question.', 'Private means a cloud run for Northstar alone.', null, 'A community cloud is shared by organizations with the same needs.'] },
+      // Added 2026-12-29 (Lesson 8.5).
+      { q: 'A phone is stolen, and the carrier offers to block the device itself so that no other SIM works in it. Which number does the carrier need?',
+        choices: ['The IMEI', 'The phone number', 'The Wi-Fi password', 'The Bluetooth PIN'], answer: 0,
+        why: 'It belongs to the device, whatever SIM is inside.',
+        ifWrong: [null, 'It moves to the replacement phone with the plan.', 'It lets a device join one network.', 'It pairs two nearby devices.'] },
+      { q: 'A traveler’s phone has no slot for a card, and she wants to add a second carrier’s plan for a trip. What does the phone need to support?',
+        choices: ['NFC', 'eSIM', 'GPS', 'Tethering'], answer: 1,
+        why: 'The plan is loaded onto a chip that is already in the phone.',
+        ifWrong: ['That is for taps at very short range.', null, 'That finds a position.', 'That shares a connection with another device.'] },
+      { q: 'A company rents virtual servers from a cloud provider. The provider runs the hardware, and the company installs and patches the operating systems. Which model is this?',
+        choices: ['SaaS', 'PaaS', 'IaaS', 'Community cloud'], answer: 2,
+        why: 'You rent the machines and manage what runs on them.',
+        ifWrong: ['There the provider runs the finished app.', 'There the provider runs the operating system too.', null, 'That says who shares a cloud, not what you rent.'] },
+      { q: 'A company switches off half of its cloud servers for the holidays, and that month’s bill is much lower. Which cloud characteristic does this show?',
+        choices: ['Multitenancy', 'File synchronization', 'Ingress', 'Metered utilization'], answer: 3,
+        why: 'You pay for what you use.',
+        ifWrong: ['That is about keeping customers apart.', 'That keeps files the same on every device.', 'That is data moving into the cloud.', null] },
+    ],
+  },
+  // Steps 8.12 and 8.13 (2026-12-29).
+  aplusCloud: {
+    title: 'A+ Check: Cloud Tools and Securing Phones',
+    questions: [
+      { q: 'A consultant’s laptop has a small drive. She needs one project folder from the company’s cloud storage on it, and not the other 300 GB. What should be configured?',
+        choices: ['Selective folder sync', 'A larger mailbox', 'A screen lock', 'Videoconferencing'], answer: 0,
+        why: 'Only the folders she picks are kept on the laptop.',
+        ifWrong: [null, 'Mail space does not change what the drive holds.', 'It protects the laptop. It frees no space.', 'That is for meetings.'] },
+      { q: 'A company keeps its user accounts in Active Directory and wants the same names and passwords to work in its cloud apps. What must be set up?',
+        choices: ['Presentation tools', 'A data cap', 'A distribution list', 'Identity synchronization'], answer: 3,
+        why: 'It copies the accounts to the cloud directory.',
+        ifWrong: ['They make slides.', 'It limits a phone plan.', 'It copies mail to a group.', null] },
+      { q: 'A new employee can sign in to the cloud portal, but every app says she has no subscription. What is missing?',
+        choices: ['A second monitor', 'A license assignment', 'Administrator rights', 'A new password'], answer: 1,
+        why: 'The account exists. Nothing has been turned on for it.',
+        ifWrong: ['The apps do not need one.', null, 'She does not need them to use mail.', 'She is already signed in.'] },
+      { q: 'Staff in three cities must see each other, share a screen and talk, all at once. Which type of cloud tool do they need?',
+        choices: ['Spreadsheets', 'Word processing', 'Videoconferencing', 'Email'], answer: 2,
+        why: 'It carries picture, sound and a shared screen.',
+        ifWrong: ['They hold numbers and lists.', 'It is for writing documents.', null, 'It is not live.'] },
+      { q: 'A user saves a report on her PC’s desktop at work. At home, the report is not in her cloud storage. Other files are. What is the most likely reason?',
+        choices: ['Her home internet is too slow', 'The Desktop folder is not included in the backup', 'The report is a spreadsheet', 'Her license has expired'], answer: 1,
+        why: 'Only synced folders reach the cloud.',
+        ifWrong: ['The other files arrived.', null, 'Every type of file can sync.', 'Then no files would show.'] },
+      { q: 'A manager is sure his company phone is somewhere in the building, but it is on silent. What helps him find it without losing any data?',
+        choices: ['A remote wipe', 'An antimalware scan', 'A locator application', 'A new configuration profile'], answer: 2,
+        why: 'It shows the phone on a map and can make it ring.',
+        ifWrong: ['It erases the phone, and it still has to be found.', 'It looks for harmful apps, not for phones.', null, 'It changes settings.'] },
+      { q: 'Which feature slows down a thief who keeps guessing a phone’s PIN?',
+        choices: ['Failed log-in attempts restrictions', 'Patch management', 'A remote backup application', 'Content filtering'], answer: 0,
+        why: 'The phone waits longer after each wrong try, or erases itself.',
+        ifWrong: [null, 'It installs updates.', 'It keeps a copy of the data.', 'It blocks websites.'] },
+      { q: 'Before a phone may open company mail, it must have a PIN, encryption and a current OS version. What does the exam call this list of rules?',
+        choices: ['A locator application', 'Remote backup', 'Content filtering', 'Profile security requirements'], answer: 3,
+        why: 'A phone that fails one of them is refused.',
+        ifWrong: ['It shows where a phone is.', 'It keeps a copy of the phone’s data.', 'It blocks websites.', null] },
+      { q: 'An employee may use her own phone for work mail if she accepts a PIN on the mail app. The company can remove the mail app’s data, but nothing else. Which policy is this?',
+        choices: ['Corporate-owned', 'BYOD', 'Developer mode', 'Screen sharing'], answer: 1,
+        why: 'She brings her own device, and only the work part is managed.',
+        ifWrong: ['Then the company would own and manage the whole phone.', null, 'That is a setting for people who build apps.', 'It shows a screen to others.'] },
+      { q: 'A phone’s maker releases a fix for a serious weakness in the phone’s operating system. What protects the company’s phones?',
+        choices: ['Uninstalling a few apps', 'A stronger pattern lock', 'Turning Bluetooth off at night', 'Installing the OS update'], answer: 3,
+        why: 'It closes the weakness.',
+        ifWrong: ['The weakness is in the operating system.', 'It does not repair software.', 'The weak spot is still there.', null] },
+      { q: 'Which screen lock gives a phone **no** protection from a person who picks it up?',
+        choices: ['A six-digit PIN', 'A fingerprint', 'Swipe', 'Facial recognition with a PIN behind it'], answer: 2,
+        why: 'It opens for anyone.',
+        ifWrong: ['They would have to guess it.', 'They don’t have the finger.', null, 'It checks who is looking.'] },
+      { q: 'A company buys phones for its delivery drivers. It enrolls each one, chooses its apps and can erase the whole phone. What does the exam call this kind of phone?',
+        choices: ['Corporate-owned', 'Bring your own device', 'A work profile', 'A locator application'], answer: 0,
+        why: 'The company owns the phone, so it manages all of it.',
+        ifWrong: [null, 'There, the employee owns the phone.', 'That keeps work apart on a phone someone also uses for private life.', 'It finds a phone. It says nothing about who owns it.'] },
+    ],
+  },
+  aplusPhone: {
+    title: 'A+ Check: Phone Troubleshooting',
+    questions: [
+      { q: 'One app closes by itself a few seconds after it opens. Every other app is fine. What should the technician try first?',
+        choices: ['Replace the battery', 'Factory reset the phone', 'Force stop the app and check for an update', 'Change the carrier'], answer: 2,
+        why: 'The problem is in one app.',
+        ifWrong: ['Other apps run normally.', 'That is the last step, not the first.', null, 'One app’s crash is not a signal problem.'] },
+      { q: 'A user cannot install a new app. The message says there is not enough space. What fixes this?',
+        choices: ['Remove unused files or apps', 'Turn up the brightness', 'Pair the phone again', 'Turn off autorotate'], answer: 0,
+        why: 'The new app then has room.',
+        ifWrong: [null, 'It uses more power and frees nothing.', 'Pairing is for Bluetooth.', 'It has nothing to do with storage.'] },
+      { q: 'A phone gets hot and slow whenever one game runs in the background, and the battery is empty by 3 PM. What is the best first step?',
+        choices: ['Buy a second charger', 'Turn off NFC', 'Replace the SIM card', 'Stop the game from running in the background'], answer: 3,
+        why: 'It is what works the phone hard.',
+        ifWrong: ['It hides the problem.', 'It uses very little power.', 'It has nothing to do with the game.', null] },
+      { q: 'A driver’s phone paired with her truck’s speakers last week. Today it won’t connect, though Bluetooth is on and the speakers are on. What should she try next?',
+        choices: ['Join a different Wi-Fi network', 'Forget the speakers on the phone, and pair them again', 'Update every app', 'Turn on the hotspot'], answer: 1,
+        why: 'It clears a bad pairing.',
+        ifWrong: ['The speakers use Bluetooth.', null, 'The apps are not part of the pairing.', 'It shares internet, not sound.'] },
+      { q: 'A shopper’s phone won’t pay at a tap terminal, but her card works. Wi-Fi and calls work on the phone. What should she check?',
+        choices: ['That NFC is turned on', 'That the hotspot is on', 'That the screen can turn', 'That the headset is charged'], answer: 0,
+        why: 'Tap to pay uses it.',
+        ifWrong: [null, 'Paying does not share internet.', 'The terminal does not mind.', 'It plays no part in paying.'] },
+      { q: 'A user holds a phone sideways, and nothing on it turns: not photos, not the browser. It worked yesterday. What is the most likely cause?',
+        choices: ['The phone needs more storage', 'Every app has crashed', 'The carrier has an outage', 'Rotation lock was turned on'], answer: 3,
+        why: 'One tap in the quick settings does it.',
+        ifWrong: ['Storage does not turn a screen.', 'They still open.', 'Rotation needs no signal.', null] },
+      { q: 'A user finds a “free” copy of a paid app on a website and installs it. Which risk does this describe?',
+        choices: ['A weak signal', 'An unofficial application source', 'A failed OS update', 'Licensing assignment'], answer: 1,
+        why: 'Nobody checked the app before he installed it.',
+        ifWrong: ['The app installed without trouble.', null, 'The operating system did not change.', 'That is how a company gives out apps.'] },
+      { q: 'An Android phone has been changed so that apps can control the whole system. Security software reports it. What is this called?',
+        choices: ['Tethering', 'Enrollment', 'Root access', 'Synchronization'], answer: 2,
+        why: 'The built-in limits have been removed.',
+        ifWrong: ['That shares a connection.', 'That puts a phone under company management.', null, 'That keeps data the same on two devices.'] },
+      { q: 'A banking app looks right, but its publisher is a name nobody knows, and customers report missing money. What is the best name for this?',
+        choices: ['Random reboots', 'Application spoofing', 'Content filtering', 'Degraded response time'], answer: 1,
+        why: 'The app pretends to be the bank’s.',
+        ifWrong: ['The phone is not restarting.', null, 'That blocks websites.', 'That means slow.'] },
+      { q: 'A user gets a text from the carrier: 90% of the month’s data is gone on day four. She mostly uses Wi-Fi. Where should the technician look first?',
+        choices: ['At the screen lock settings', 'At the battery’s health', 'At the SIM tray', 'At the list of data use by app'], answer: 3,
+        why: 'It names what used the data.',
+        ifWrong: ['They use no data.', 'A worn battery sends nothing.', 'The plan works. Something is using it.', null] },
+      { q: 'Several contacts say they got strange links from a user’s phone. She did not send them. What should the technician suspect?',
+        choices: ['A dead battery', 'A screen that won’t rotate', 'A malicious app with access to her contacts and texts', 'A full mailbox'], answer: 2,
+        why: 'Something is sending in her name.',
+        ifWrong: ['A dead phone sends nothing.', 'It has no effect on messages.', null, 'It stops mail from arriving.'] },
+      { q: 'A company phone shows ads outside the browser and redirects searches, one day after an app from a link was installed. The company has no security team. Which steps come first?',
+        choices: ['Disconnect it from networks and scan it', 'Turn on developer mode', 'Install a second app from the same site', 'Lower the screen’s brightness'], answer: 0,
+        why: 'It stops the traffic, and then finds the app.',
+        ifWrong: [null, 'It can loosen the phone’s protection.', 'It brings more of the same.', 'It saves power only.'] },
     ],
   },
 };
@@ -826,7 +1263,7 @@ const ITS06_CHECKS = {
 /* ------------------------------------------------------- Objective, sources */
 
 // The weekly objective, shown in the hero.
-const ITS06_OBJECTIVE = 'By the end of this module you can tell a locked account, a disabled account, and an expired password apart, and find the source of a lockout that keeps coming back: fix it, or escalate it to Tier 2 with what you found. You can reset passwords, enable accounts, and change groups only the approved, least-privilege way. You can also re-register a user’s MFA after strong verification, give Send as on a shared mailbox, and set up a company phone. A+ Core 1: 1.3 mobile device network connectivity and application support · 4.2 cloud models and SaaS (reinforced).';
+const ITS06_OBJECTIVE = 'By the end of this module you can tell a locked account, a disabled account, and an expired password apart, and find the source of a lockout that keeps coming back: fix it, or escalate it to Tier 2 with what you found. You can reset passwords, enable accounts, and change groups only the approved, least-privilege way. You can also re-register a user’s MFA after strong verification, give Send as on a shared mailbox, and set up a company phone. A+ Core 1: 1.3 mobile device network connectivity and application support · 4.2 cloud models and SaaS (reinforced). A+ Core 2 (220-1202): 1.11 cloud-based productivity tools · 2.8 securing mobile devices · 3.2 mobile OS and app problems · 3.3 mobile security problems.';
 
 const ITS06_SOURCES = [
   { title: 'Digital Identity Guidelines: Authentication and Lifecycle Management (SP 800-63B)', org: 'NIST', url: 'https://pages.nist.gov/800-63-3/sp800-63b.html', note: 'Federal guidance on verifying people, passwords and multifactor sign-in.' },
@@ -840,25 +1277,28 @@ const ITS06_SOURCES = [
 
 // Saved to the student's account (module_progress.case_state): each check's
 // and the card sort's "complete" and its time, and whether the walkthrough was
-// started. Never answers or a score.
+// started. Never a score. The A+ Checks for Lessons 8.12 and 8.13 also save the
+// picks of the last try, so their results show after a reload (2026-12-30).
 const ITS06_STATE_ID = 'its06-page-v1';
-// Students see the guided lab as Lab 8.7 and the practice tickets as Lab 8.8
+// Students see the guided lab as Lab 8.14 and the practice tickets as Lab 8.15
 // (their steps on Module Home); the keys are older than that numbering. Since
 // 2026-11-26 Module 8's Prove It gates completion (the its06 Prove It
-// migration) and Lab 8.7 is Practice It. It keeps its course_module_labs
+// migration) and Lab 8.14 is Practice It. It keeps its course_module_labs
 // row, so its walkthrough record still saves. The practice tickets lab has
 // its own lab key, and so has the Prove It.
 const ITS06_LAB1_KEY = 'lab-its-06-identity-access';
 const ITS06_PRACTICE_KEY = 'lab-its-06-practice-tickets';
 const ITS06_PROVE_KEY = 'lab-its-06-prove-it';
 const ITS06_COACH_ID = 'hd-m06';
-const ITS06_LAB1_START = 'Start Lab 8.7 walkthrough';
+const ITS06_LAB1_START = 'Start Lab 8.14 walkthrough';
 
 const ITS06_DEFAULT_STATE = {
   consoleStarted: false, consoleCompleted: false,
   cardSortCompleted: false, cardSortCompletedAt: null,
   learnCheckCompleted: false, learnCheckCompletedAt: null,
   aplusCheckCompleted: false, aplusCheckCompletedAt: null,
+  aplusCloudCheckCompleted: false, aplusCloudCheckCompletedAt: null,
+  aplusPhoneCheckCompleted: false, aplusPhoneCheckCompletedAt: null,
 };
 
 let its06State = null;
@@ -895,7 +1335,7 @@ function its06Day(iso) {
   return date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '';
 }
 
-// Done when a submitted result is 70% or more (5 of 6 on 8.5, 6 of 8 on 8.6):
+// Done when a submitted result is 70% or more (5 of 6 on 8.10, 9 of 12 on each A+ Check):
 // only then is it saved to the account (complete and its time, no answers).
 // Not graded: no lab attempt, no score saved, gates nothing. A lower retake
 // saves nothing, so a saved pass stays.
@@ -973,23 +1413,26 @@ function its06CardSort() {
 
 /* ------------------------------------------------------------- Sections */
 
-// Lab 8.7: the hd-m06 coach on two tickets (HD-2196 and HD-2197, with its
-// request SR-2207) in the IT Service Desk simulator (ui/helpdesk-coaches.js).
-// Feedback only: no score. Its optional extension opens a second coach
-// (hd-m06-ext) by a plain link: it has no lab key, no Module Home row, no
-// message handling and no saved state.
+// The launch links ask the simulator for Parts C and D and tickets 8-E to 8-L.
+const its06PartsHref = (href) => href.replace('#', '&parts=2#');
+
+// Lab 8.14: the hd-m06 coach on four tickets (HD-2196, HD-2197 with its request
+// SR-2207, HD-2348 and HD-2349) in the IT Service Desk simulator
+// (ui/helpdesk-coaches.js). Feedback only: no score. Its optional extension
+// opens a second coach (hd-m06-ext) by a plain link: it has no lab key, no
+// Module Home row, no message handling and no saved state.
 function its06Lab1() {
   const user = its06Learn.user;
   const button = itsWalkthroughButton(user, [ITS06_LAB1_KEY]);
   return `<section class="its01-section its01-lab-section" id="its06-lab-8-1" aria-labelledby="its06-lab-8-1-title">
     <div class="its01-section-heading"><span>1</span><div><p class="its01-kicker">Practice It · coached</p><h2 id="its06-lab-8-1-title">${esc(itsLabTitle(ITS06_LAB1_KEY))}</h2></div></div>
-    <p class="its01-instruction">It is early afternoon at the Service Desk, and two people need you. In the IT Service Desk simulator you work two tickets. Part A is HD-2196: Noah Williams in Sales is locked out again. You read his account, find the source of the wrong passwords on NS-WS-0277, remove the saved password with him, unlock the account once, and check that it stays unlocked. Part B is HD-2197 and its request SR-2207 (RITM0010162): Sam Rivera walks up with a new work phone. You verify him in person, re-register his MFA, enroll the phone, set up Outlook, set OneDrive to upload on Wi-Fi only, pair his headset, and add Send as on support@. A coach guides you through each step.</p>
+    <p class="its01-instruction">Four people need you at the Service Desk. In the IT Service Desk simulator you work four tickets. Part A is HD-2196: Noah Williams in Sales is locked out again. You read his account, find the source of the wrong passwords on NS-WS-0277, remove the saved password with him, unlock the account once, and check that it stays unlocked. Part B is HD-2197 and its request SR-2207 (RITM0010162): Sam Rivera walks up with a new work phone. You verify him in person, re-register his MFA, enroll the phone, set up Outlook, set OneDrive to upload on Wi-Fi only, pair his headset, and add Send as on support@. Part C is HD-2348: it is Saoirse Brennan’s first day, and she has no email and no Teams. Part D is HD-2349: Emeka Obiora needs a new company phone set up safely. A coach guides you through each step.</p>
     <p class="its01-instruction">The coach names the goal of each typed step; open Show me the command if you need it. Practice: not graded. Feedback only, no score.</p>
-    <a class="itsw-evidence-button" data-its06-console-launch href="${esc(itsCoachLaunchHref(ITS06_COACH_ID, user))}" target="_blank" rel="opener">
+    <a class="itsw-evidence-button" data-its06-console-launch href="${esc(its06PartsHref(itsCoachLaunchHref(ITS06_COACH_ID, user)))}" target="_blank" rel="opener">
       <i class="${button.icon}" aria-hidden="true"></i> ${{ redo: 'Redo the walkthrough', review: 'Review the walkthrough', start: ITS06_LAB1_START }[button.mode]}
     </a>
-    ${itsWalkthroughNoticeHtml(user, ITS06_COACH_ID, [ITS06_LAB1_KEY], ITS06_LAB1_START)}
-    ${itsLabStatusHtml(user, ITS06_LAB1_KEY, { label: 'Lab 8.7', prefix: 'its01', pendingText: 'Complete the guided walkthrough in the simulator to finish this lab.' })}
+    ${itsWalkthroughNoticeHtml(user, ITS06_COACH_ID, [ITS06_LAB1_KEY], ITS06_LAB1_START, ITS06_LAB1_INCOMPLETE)}
+    ${itsLabStatusHtml(user, ITS06_LAB1_KEY, { label: 'Lab 8.14', prefix: 'its01', pendingText: 'Complete the guided walkthrough in the simulator to finish this lab.' })}
     ${itsRedoNoticeHtml(user, [{ key: ITS06_LAB1_KEY, action: 'Run the walkthrough again to resubmit this lab.' }])}
     <div class="its06-extension">
       <p class="its01-instruction"><strong>Optional extension (not part of your lab record)</strong></p>
@@ -1001,24 +1444,24 @@ function its06Lab1() {
   </section>`;
 }
 
-// Lab 8.8, the module's four unguided tickets, not graded: the simulator opens
-// just these tickets in their own saved shift (?practice=its-06,
+// Lab 8.15, the module's twelve unguided tickets, not graded: the simulator opens
+// just these tickets in their own saved shift (?practice=its-06&parts=2,
 // ui/helpdesk.js), with feedback but no score. Opened with an opener, so once
-// all four are done the simulator can report it (its06ReceivePracticeCompletion).
+// all are done the simulator can report it (its06ReceivePracticeCompletion).
 function its06PracticeTicketsHref(user) {
   const student = typeof LabRuntime !== 'undefined' ? LabRuntime.anonymousStudentId(user) : '';
-  return `${SIM_ORIGIN}?practice=its-06&student=${encodeURIComponent(student)}#/helpdesk/tickets`;
+  return its06PartsHref(`${SIM_ORIGIN}?practice=its-06&student=${encodeURIComponent(student)}#/helpdesk/tickets`);
 }
 function its06PracticeTickets() {
   const user = its06Learn.user;
   return `<section class="its01-section its01-lab-section" id="its06-lab-8-2" aria-labelledby="its06-lab-8-2-title">
     <div class="its01-section-heading"><span>2</span><div><p class="its01-kicker">Practice It · on your own</p><h2 id="its06-lab-8-2-title">${esc(itsLabTitle(ITS06_PRACTICE_KEY))}</h2></div></div>
-    <p class="its01-instruction">Four tickets to work on your own, each a different issue: someone back from leave who can’t sign in (8-A), an MFA reset asked for from a personal email address (8-B), a mover between departments missing a folder and Teams (8-C), and no work mail on a company phone (8-D). On each one, set the Category, CI, Impact, and Urgency yourself, use the tool screens and the knowledge base, and press Check my work for feedback.</p>
-    <p class="its01-instruction">Practice: not graded. Your answers aren’t sent. Finish all four tickets: resolve each one and give it your work note. Check my work shows what is still missing. The simulator then tells this page, and your account records that you completed Lab 8.8.</p>
+    <p class="its01-instruction">Twelve tickets to work on your own, each a different issue: someone back from leave who can’t sign in (8-A), an MFA reset asked for from a personal email address (8-B), a mover between departments missing a folder and Teams (8-C), no work mail on a company phone (8-D), a delivery app that won’t open (8-E), a phone that is dead by lunch (8-F), connections that stopped after a flight (8-G), a work phone that says it has viruses (8-H), a personal phone that says it is rooted (8-I), a personal phone left in a taxi (8-J), a shared spreadsheet nobody else can open (8-K), and a laptop sign-in that fails while Teams works on the phone (8-L). On each one, set the Category, CI, Impact, and Urgency yourself, use the tool screens and the knowledge base, and press Check my work for feedback.</p>
+    <p class="its01-instruction">Practice: not graded. Your answers aren’t sent. Finish all twelve tickets: resolve or escalate each one and give it your work note. Check my work shows what is still missing. The simulator then tells this page, and your account records that you completed Lab 8.15.</p>
     <a class="itsw-evidence-button" data-its06-practice-launch href="${esc(its06PracticeTicketsHref(user))}" target="_blank" rel="opener">
       <i class="ri-play-list-line" aria-hidden="true"></i> Open the practice tickets
     </a>
-    ${itsLabStatusHtml(user, ITS06_PRACTICE_KEY, { label: 'Lab 8.8', prefix: 'its01', pendingText: 'Finish all four tickets: resolve each one and give it your work note.' })}
+    ${itsLabStatusHtml(user, ITS06_PRACTICE_KEY, { label: 'Lab 8.15', prefix: 'its01', pendingText: 'Finish all twelve tickets: resolve or escalate each one and give it your work note.' })}
   </section>`;
 }
 
@@ -1042,22 +1485,29 @@ function its06Sources() {
 /* ------------------------------------------------------ Module 8 home */
 
 /* Module Home's rows, in order (the engine draws the header card, path,
- * progress card and step groups; they replaced the left rail). Lessons 8.3 and
- * 8.4 live in the filed lesson its-06-lesson-03, but students see four
+ * progress card and step groups; they replaced the left rail). Lessons 8.3 to
+ * 8.9 live in the filed lesson its-06-lesson-03, but students see nine
  * lessons, each with its own done mark. No row shows minutes (no "about"): the
  * filed minutes stay in the lessons and portal/data.js. Lab numbers match
- * their step: the guided lab is Lab 8.7 and the practice tickets Lab 8.8
- * (their keys never change). */
+ * their step: the guided lab is Lab 8.14 and the practice tickets Lab 8.15
+ * (their keys never change, and the element ids keep their old 8-1 and 8-2). */
 const ITS06_STEPS = [
   { num: '8.1', section: 'learn', icon: 'ri-book-open-line', reading: 1, target: 'its06-reading-1', short: 'Account Status', title: 'Read the Account Status Before You Touch It' },
   { num: '8.2', section: 'learn', icon: 'ri-book-open-line', reading: 2, target: 'its06-reading-2', short: 'Groups and Access', title: 'Groups Grant Access; Least Privilege Keeps It Tight' },
   { num: '8.3', section: 'learn', icon: 'ri-book-open-line', reading: 3, target: 'its06-reading-3', short: 'Microsoft 365 and Entra', title: 'Microsoft 365 and Entra ID for Tier 1' },
   { num: '8.4', section: 'learn', icon: 'ri-book-open-line', reading: 4, target: 'its06-reading-4', short: 'Phones at Work', title: 'Phones at Work' },
-  { num: '8.5', section: 'learn', icon: 'ri-question-line', check: 'learn', target: 'its06-checks', short: 'Knowledge Check', title: 'Knowledge Check' },
-  { num: '8.6', section: 'learn', icon: 'ri-question-line', check: 'aplus', target: 'its06-aplus-check', short: 'A+ Check', title: 'A+ Check' },
-  { num: '8.7', section: 'practice', icon: 'ri-tools-line', labKey: ITS06_LAB1_KEY, target: 'its06-lab-8-1', short: 'Guided Lab', title: 'Guided Lab' },
-  { num: '8.8', section: 'practice', icon: 'ri-tools-line', labKey: ITS06_PRACTICE_KEY, target: 'its06-lab-8-2', short: 'Practice Tickets', title: 'Practice Tickets' },
-  { num: '8.9', section: 'prove', icon: 'ri-award-line', labKey: ITS06_PROVE_KEY, target: 'its06-prove-it', short: 'Assessment Lab', title: 'Assessment Lab' },
+  { num: '8.5', section: 'learn', icon: 'ri-book-open-line', reading: 5, target: 'its06-reading-5', short: 'Phones and Cloud', title: 'Phone Networks and Cloud Words' },
+  { num: '8.6', section: 'learn', icon: 'ri-book-open-line', reading: 6, target: 'its06-reading-6', short: 'Cloud Tools', title: 'Cloud Tools for Work' },
+  { num: '8.7', section: 'learn', icon: 'ri-book-open-line', reading: 7, target: 'its06-reading-7', short: 'Securing Phones', title: 'Securing Phones' },
+  { num: '8.8', section: 'learn', icon: 'ri-book-open-line', reading: 8, target: 'its06-reading-8', short: 'Phone Problems', title: 'Phone and App Problems' },
+  { num: '8.9', section: 'learn', icon: 'ri-book-open-line', reading: 9, target: 'its06-reading-9', short: 'Phone Security', title: 'When a Phone Problem Is a Security Problem' },
+  { num: '8.10', section: 'learn', icon: 'ri-question-line', check: 'learn', target: 'its06-checks', short: 'Knowledge Check', title: 'Knowledge Check' },
+  { num: '8.11', section: 'learn', icon: 'ri-question-line', check: 'aplus', target: 'its06-aplus-check', short: 'A+ Networks', title: 'A+ Check: Phone Networks and Cloud' },
+  { num: '8.12', section: 'learn', icon: 'ri-question-line', check: 'aplusCloud', target: 'its06-aplus-cloud', short: 'A+ Cloud Tools', title: 'A+ Check: Cloud Tools and Securing Phones' },
+  { num: '8.13', section: 'learn', icon: 'ri-question-line', check: 'aplusPhone', target: 'its06-aplus-phone', short: 'A+ Phones', title: 'A+ Check: Phone Troubleshooting' },
+  { num: '8.14', section: 'practice', icon: 'ri-tools-line', labKey: ITS06_LAB1_KEY, target: 'its06-lab-8-1', short: 'Guided Lab', title: 'Guided Lab' },
+  { num: '8.15', section: 'practice', icon: 'ri-tools-line', labKey: ITS06_PRACTICE_KEY, target: 'its06-lab-8-2', short: 'Practice Tickets', title: 'Practice Tickets' },
+  { num: '8.16', section: 'prove', icon: 'ri-award-line', labKey: ITS06_PROVE_KEY, target: 'its06-prove-it', short: 'Assessment Lab', title: 'Assessment Lab' },
 ];
 // The Prove It card's sentences before this page moved to the engine, word for word.
 const ITS06_PROVE_SUMMARY = 'Work a new ticket on your own in the IT Service Desk simulator: no coach, no hints, and no feedback before you submit. Set the ticket fields, ask the caller the one question you need most, check the evidence you need on the tool screens, decide what happens next, and write a key finding, a work note, and a reply. You don’t need to type any command. Plan on about 30 minutes. Your instructor reviews your work.';
@@ -1068,7 +1518,7 @@ function viewItsModuleEightPage(user, program) {
   return its06Learn.view(user, program, {
     after: () => `${its06Lab1()}
       ${its06PracticeTickets()}
-
+      ${its06Learn.flashcards()}
       <section class="its01-section" id="its06-sources" aria-labelledby="its06-sources-title"><div class="its01-section-heading"><span><i class="ri-book-open-line" aria-hidden="true"></i></span><div><p class="its01-kicker">Reference — not a graded step</p><h2 id="its06-sources-title">Sources &amp; Further Reading</h2></div></div>${its06Sources()}</section>`,
   });
 }
@@ -1130,7 +1580,7 @@ function its06SortReset() {
   its06Learn.refresh();
 }
 
-// The engine wires the page; Module 8 adds the card sort and its Lab 8.7 launch.
+// The engine wires the page; Module 8 adds the card sort and its Lab 8.14 launch.
 function wireItsModuleEightPage() {
   its06Learn.wire((event) => {
     const sort = event.target.closest('[data-its06-sort]');
@@ -1152,23 +1602,25 @@ function wireItsModuleEightPage() {
         its06State.consoleStarted = true;
         its06Save();
       }
-      itsRefreshWalkthroughNotice(its06Learn.user, ITS06_COACH_ID, [ITS06_LAB1_KEY], ITS06_LAB1_START);
+      itsRefreshWalkthroughNotice(its06Learn.user, ITS06_COACH_ID, [ITS06_LAB1_KEY], ITS06_LAB1_START, ITS06_LAB1_INCOMPLETE);
     }
   });
 }
 
-/* ------------------------------------------- Lab 8.7 and Lab 8.8 saves */
+/* ------------------------------------------- Lab 8.14 and Lab 8.15 saves */
 
-// Lab 8.7's finished work, read from the cleaned snapshot (itsCleanCoachWork):
-// HD-2196 and HD-2197 resolved, and an entry for SR-2207. SR-2207 is the
-// request record whose number is RITM0010162. The cleaned work doesn't keep
+// Lab 8.14's finished work, read from the cleaned snapshot (itsCleanCoachWork):
+// HD-2196, HD-2197, HD-2348 and HD-2349 resolved, and an entry for SR-2207.
+// SR-2207 is the request record whose number is RITM0010162. The cleaned work doesn't keep
 // the request's own state, and the coach closes the request in the same step
 // as it resolves HD-2197, so the entry being there with HD-2197 resolved is
 // the page's check on the request. The coach checks every step in order
 // before it shows Finish; the saved work keeps no step list, so the page
 // checks the end. An old tab could still send an early message.
-const ITS06_LAB1_TICKETS = ['HD-2196', 'HD-2197'];
+const ITS06_LAB1_TICKETS = ['HD-2196', 'HD-2197', 'HD-2348', 'HD-2349'];
 const ITS06_LAB1_REQUEST = 'SR-2207';
+// A tab opened before Parts C and D existed can never send them: say to reopen.
+const ITS06_LAB1_INCOMPLETE = 'Your walkthrough wasn’t saved: all four parts have to be finished. Close the simulator tab, open the walkthrough again from this page, and finish the parts that are left. Your work is still there.';
 function its06Lab1Complete(work) {
   const tickets = work && Array.isArray(work.tickets) ? work.tickets : [];
   const resolved = (id) => tickets.some((entry) => entry.id === id && entry.status === 'Resolved');
@@ -1187,15 +1639,15 @@ async function its06ReceiveCoachCompletion(event) {
   const coachKey = `${user.userId}|${ITS06_COACH_ID}`;
   if (!its06Lab1Complete(work)) {
     itsIncompleteWalkthroughs.add(coachKey);
-    itsRefreshWalkthroughNotice(user, ITS06_COACH_ID, [ITS06_LAB1_KEY], ITS06_LAB1_START);
+    itsRefreshWalkthroughNotice(user, ITS06_COACH_ID, [ITS06_LAB1_KEY], ITS06_LAB1_START, ITS06_LAB1_INCOMPLETE);
     itsConfirmCoachReceipt(event, false, 'incomplete');
     return;
   }
   itsIncompleteWalkthroughs.delete(coachKey);
 
-  // Submit first: Lab 8.7 counts as complete only once the portal has its
+  // Submit first: Lab 8.14 counts as complete only once the portal has its
   // attempt (saved now, or already waiting or approved).
-  const received = await itsSubmitWalkthroughLabs(user, 'its-06', [ITS06_LAB1_KEY], work);
+  const received = await itsSubmitWalkthroughLabs(user, 'its-06', [ITS06_LAB1_KEY], work, ITS06_LAB1_TICKETS.slice());
   its06Learn.user = user;
   if (received) {
     const saved = LabRuntime.load(ITS06_STATE_ID, user, ITS06_DEFAULT_STATE);
@@ -1213,12 +1665,12 @@ async function its06ReceiveCoachCompletion(event) {
   if (section) section.scrollIntoView({ block: 'start' });
 }
 
-// Lab 8.8's completion: the simulator's practice set says its four tickets
+// Lab 8.15's completion: the simulator's practice set says its twelve tickets
 // are done (ui/helpdesk.js hdPracticeReport; the set's `complete` and `done`
 // rules in ui/helpdesk-data.js). Saved once, as a lab attempt with no score
-// and no answers: completion, its time and the ticket ids. Every message gets
-// an answer, so the simulator can say whether it was saved.
-const ITS06_PRACTICE_TICKETS = ['HD-2198', 'HD-2199', 'HD-2200', 'HD-2201'];
+// and no answers: completion, its time, the ticket ids and the parts. Every
+// message gets an answer, so the simulator can say whether it was saved.
+const ITS06_PRACTICE_TICKETS = ['HD-2198', 'HD-2199', 'HD-2200', 'HD-2201', 'HD-2350', 'HD-2351', 'HD-2352', 'HD-2353', 'HD-2354', 'HD-2355', 'HD-2356', 'HD-2357'];
 const ITS06_PRACTICE_LOCK_MS = 15000;
 function its06StorageGet(key) { try { return localStorage.getItem(key); } catch (_) { return null; } }
 function its06StorageSet(key, value) { try { localStorage.setItem(key, value); } catch (_) { /* storage blocked: no lock */ } }
@@ -1259,7 +1711,7 @@ async function its06ReceivePracticeCompletion(event) {
       saved = true;
     } else {
       saved = await itsSubmitLabAttempt(user, 'its-06', ITS06_PRACTICE_KEY, {
-        state: 'complete', result: { source: 'mnt-practice-complete', practiceSet: 'its-06', tickets: ITS06_PRACTICE_TICKETS.slice() },
+        state: 'complete', result: { source: 'mnt-practice-complete', practiceSet: 'its-06', tickets: ITS06_PRACTICE_TICKETS.slice(), parts: ITS06_PRACTICE_TICKETS.slice() },
       });
     }
   } finally {
@@ -1271,7 +1723,7 @@ async function its06ReceivePracticeCompletion(event) {
   if (document.querySelector('.its06-shell')) its06Learn.rerender();
 }
 
-// The student's saved Lab 8.8 record, read from the database: the attempt
+// The student's saved Lab 8.15 record, read from the database: the attempt
 // (in the shape latestLabAttemptByKey holds), false when there is none, or
 // null when the read failed. A superseded or returned record doesn't count.
 async function its06SavedPracticeAttempt(user) {
@@ -1282,11 +1734,11 @@ async function its06SavedPracticeAttempt(user) {
       .eq('user_id', user.userId).eq('lab_key', ITS06_PRACTICE_KEY)
       .not('completed_at', 'is', null)
       .order('completed_at', { ascending: false });
-    if (error) { console.error('Lab 8.8 completion read failed', error); return null; }
+    if (error) { console.error('Lab 8.15 completion read failed', error); return null; }
     const row = Array.isArray(data) ? data.find((entry) => entry && !entry.superseded_at && entry.redo_requested !== true) : null;
     return row ? { completedAt: row.completed_at, reviewedAt: row.reviewed_at || null, redoRequested: row.redo_requested === true, supersededAt: row.superseded_at || null } : false;
   } catch (error) {
-    console.error('Lab 8.8 completion read threw', error);
+    console.error('Lab 8.15 completion read threw', error);
     return null;
   }
 }
@@ -1308,8 +1760,11 @@ const its06Learn = HdeskLearn.register({
   checks: {
     learn: { data: ITS06_CHECKS.learn, saved: ['learnCheckCompleted', 'learnCheckCompletedAt'], passTenths: ITS06_CHECK_PASS_TENTHS },
     aplus: { data: ITS06_CHECKS.aplus, saved: ['aplusCheckCompleted', 'aplusCheckCompletedAt'], passTenths: ITS06_CHECK_PASS_TENTHS },
+    aplusCloud: { data: ITS06_CHECKS.aplusCloud, saved: ['aplusCloudCheckCompleted', 'aplusCloudCheckCompletedAt', 'aplusCloudCheckPicks'], passTenths: ITS06_CHECK_PASS_TENTHS },
+    aplusPhone: { data: ITS06_CHECKS.aplusPhone, saved: ['aplusPhoneCheckCompleted', 'aplusPhoneCheckCompletedAt', 'aplusPhoneCheckPicks'], passTenths: ITS06_CHECK_PASS_TENTHS },
   },
-  prove: { labKey: ITS06_PROVE_KEY, prepLabKey: ITS06_LAB1_KEY, prepLabName: 'Lab 8.7', summary: ITS06_PROVE_SUMMARY, nextModule: 9, pendingText: 'Press Submit in the simulator when you finish the ticket.' },
+  flashcards: ITS06_CARDS,
+  prove: { labKey: ITS06_PROVE_KEY, prepLabKey: ITS06_LAB1_KEY, prepLabName: 'Lab 8.14', summary: ITS06_PROVE_SUMMARY, nextModule: 9, pendingText: 'Press Submit in the simulator when you finish the ticket.' },
   state: { id: ITS06_STATE_ID, load: its06Load, save: its06Save, get: () => its06State },
 });
 // A saved "done" from elsewhere (itsReadingSet) redraws Module Home.
