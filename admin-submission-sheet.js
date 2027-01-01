@@ -215,9 +215,18 @@ const AdminSubmissionSheet = (() => {
 
   // ------------------------------------------------------------ evaluation
 
+  /* Attempts scored only by the database (soc-prove-recommendation.js): the
+   * student's work plus the staff-only recommendation, never a sent score. */
+  function serverViewFor(row, definition, options) {
+    if (!definition.serverRecommendation || typeof socProveServerView !== 'function') return null;
+    return safe(socProveServerView, [row, { student: options.student === true }]);
+  }
+
   function context(row, definition, options = {}) {
-    const result = row.result && typeof row.result === 'object' ? row.result : {};
+    const server = serverViewFor(row, definition, options);
+    const result = server ? server.result : row.result && typeof row.result === 'object' ? row.result : {};
     const ctx = {
+      server,
       row,
       item: options.item || null,
       rows: (options.item && Array.isArray(options.item.rows) && options.item.rows.length) ? options.item.rows : [row],
@@ -393,6 +402,7 @@ const AdminSubmissionSheet = (() => {
       status,
       notes: rows.filter((entry) => entry.outcome === 'fail' || entry.outcome === 'partial').map((entry) => entry.fix).filter(Boolean),
       notRecorded: recordedNote(section, ctx.row),
+      noServerResult: Boolean(ctx.server) && ctx.server.state !== 'scored',
     };
   }
 
@@ -423,10 +433,14 @@ const AdminSubmissionSheet = (() => {
       : definition.sections || [];
     const sections = sectionDefinitions.map((section) => evaluateSection(section, ctx));
     const threshold = Number(row.pass_threshold ?? 70);
-    const hasScore = row.score !== null && row.score !== undefined && row.score !== '';
-    const score = hasScore ? Number(row.score) : null;
+    const server = ctx.server;
+    // Before review a work-only attempt has the recommendation and no score of
+    // its own. A score on the row then can only have come from the browser.
+    const own = row.score !== null && row.score !== undefined && row.score !== '' && (!server || Boolean(row.reviewed_at));
+    const score = own ? Number(row.score) : server ? server.score : null;
+    const hasScore = score !== null;
     const belowMark = hasScore && score < threshold;
-    const critical = criticalFailures(ctx.result, ctx.scorerResult);
+    const critical = ctx.server ? ctx.server.critical : criticalFailures(ctx.result, ctx.scorerResult);
     const needsWork = sections.filter((section) => section.required && section.status === 'fail');
     const partly = sections.filter((section) => section.status === 'partial');
     const advisory = sections.filter((section) => !section.required && section.status === 'fail');
@@ -532,6 +546,8 @@ const AdminSubmissionSheet = (() => {
   }
 
   function rubricHtml(sheet) {
+    // The "Server recommendation" box is this attempt's rubric.
+    if (sheet.ctx.server) return '';
     const { result } = sheet.ctx;
     const spec = sheet.definition.rubric;
     const rows = rubricRows(result, spec, sheet.ctx);
@@ -603,7 +619,7 @@ const AdminSubmissionSheet = (() => {
   function chipHtml(section) {
     const status = STATUS[section.status];
     const reference = !section.required && section.status === 'judgment';
-    return `<span class="ass-chip ${status.tone}" data-sheet-chip="${esc(section.status)}">${reference ? 'For reference' : esc(status.chip)}${!section.required && section.status === 'fail' ? ' · advisory' : ''}</span>`;
+    return `<span class="ass-chip ${status.tone}" data-sheet-chip="${esc(section.status)}">${reference ? 'For reference' : esc(section.status === 'missing' && section.noServerResult ? 'Judgment' : status.chip)}${!section.required && section.status === 'fail' ? ' · advisory' : ''}</span>`;
   }
 
   function valueHtml(value, notRecorded) {
@@ -639,7 +655,8 @@ const AdminSubmissionSheet = (() => {
       const mark = MARK[check.outcome];
       const expected = isBlank(check.expected) || check.label.includes(String(check.expected)) ? '' : `<span class="ass-expected">Answer key: ${esc(check.expected)}</span>`;
       const word = check.kind === 'mechanics' ? (check.outcome === 'pass' ? 'Reads cleanly' : 'Worth a proofread')
-        : check.found ? mark.foundWord : mark.word;
+        : check.outcome === 'missing' && section.noServerResult ? 'No automatic result'
+          : check.found ? mark.foundWord : mark.word;
       const given = check.outcome === 'missing' || (check.kind === 'mechanics' && check.outcome === 'pass') ? ''
         : check.given ? ` <span class="ass-given">${check.outcome === 'pass' || check.found || check.kind === 'mechanics' ? '' : 'Student gave: '}${esc(check.given)}</span>` : '';
       return `<tr class="ass-row--${esc(check.kind || 'check')}" data-sheet-check="${esc(check.outcome)}" data-sheet-check-kind="${esc(check.kind || 'check')}"><td>${esc(check.label)}${expected}</td><td><span class="ass-mark ${mark.tone}" aria-hidden="true">${mark.symbol}</span> <strong>${esc(word)}</strong>${given}</td></tr>`;
@@ -687,7 +704,8 @@ const AdminSubmissionSheet = (() => {
     const n = needsWork.length;
     const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
     const names = (list) => list.map((section) => section.title).join(', ');
-    const scoreLine = sheet.score === null ? 'The system did not record a score.' : `System score ${sheet.score}% against a ${sheet.threshold}% pass mark.`;
+    const scoreLine = sheet.score === null ? (sheet.ctx.server ? serverWaiting(sheet) : 'The system did not record a score.')
+      : `${sheet.ctx.server ? 'The server recommends' : 'System score'} ${sheet.score}% against a ${sheet.threshold}% pass mark.`;
     const heading = kind === 'pass' ? (n ? `Recommend PASS — with corrections (${plural(n, 'section')} to fix)` : 'Recommend PASS')
       : kind === 'judgment' ? (emptyRecord ? 'Instructor judgment needed — the record is empty' : 'Instructor judgment needed')
         : critical.length ? 'Recommend RETURN — a critical safety issue was flagged'
@@ -717,6 +735,19 @@ const AdminSubmissionSheet = (() => {
     return name ? `${id} · ${name}` : id;
   }
 
+  function serverWaiting(sheet) {
+    return sheet.ctx.server.state === 'loading' ? 'The server\u2019s recommendation is loading.' : 'There is no server score for this attempt.';
+  }
+
+  // One score, named for where it came from.
+  function scoreFact(sheet) {
+    const { row, server } = sheet.ctx;
+    const mark = `${sheet.score}% (pass mark ${sheet.threshold}%)`;
+    if (server) return [row.reviewed_at && row.score !== null && row.score !== undefined ? 'Score' : 'Server recommendation', sheet.score === null ? (server.state === 'loading' ? 'Loading…' : 'No score') : mark];
+    if (sheet.score === null) return ['System score', 'No score'];
+    return ['System score', sheet.definition.serverRecommendation ? `${mark}, calculated in the student\u2019s browser` : mark];
+  }
+
   function headerHtml(sheet, options) {
     const { row } = sheet.ctx;
     const attempt = row.attempt && row.attempt.number ? `Attempt ${row.attempt.number} of ${row.attempt.of}` : '';
@@ -727,7 +758,7 @@ const AdminSubmissionSheet = (() => {
       ['Attempt', attempt || '—'],
       ['Submitted', when(row.completed_at)],
       ...(options.readOnly && row.reviewed_at ? [['Reviewed', when(row.reviewed_at)]] : []),
-      ['System score', sheet.score === null ? 'No score' : `${sheet.score}% (pass mark ${sheet.threshold}%)`],
+      scoreFact(sheet),
     ];
     return `<header class="ass-header">
       <p class="ass-eyebrow">Submission sheet</p>
@@ -758,6 +789,41 @@ const AdminSubmissionSheet = (() => {
     return `<details class="ass-debug" data-sheet-debug><summary>Technical record (for debugging)</summary><pre>${esc(json)}</pre></details>`;
   }
 
+  // Sheets on the page whose checks wait for the database's recommendation.
+  const rendered = new Map(); // attempt id -> { row, options }
+  function forgetRendered() { rendered.clear(); }
+
+  /* Redraws the sheet around `node` now that its recommendation has loaded.
+   * Keeps every note the instructor has changed, the decision block with its
+   * wired buttons, and the cursor. Returns the new sheet, or null when this
+   * sheet doesn't wait for a recommendation. */
+  function refresh(node) {
+    const old = node && typeof node.closest === 'function' ? node.closest('[data-submission-sheet]') : null;
+    const entry = old && node.dataset ? rendered.get(String(node.dataset.sheetServerRec)) : null;
+    if (!entry || !serverViewFor(entry.row, definitionFor(entry.row), {})) return null;
+    const holder = old.ownerDocument.createElement('template');
+    holder.innerHTML = render(entry.row, entry.options);
+    const next = holder.content.firstElementChild;
+    if (!next) return null;
+    const active = old.ownerDocument.activeElement;
+    old.querySelectorAll('[data-section-note] [data-feedback-comment]').forEach((field) => {
+      if (field.value === field.defaultValue) return;
+      const match = Array.from(next.querySelectorAll('[data-section-note] [data-feedback-comment]')).find((other) => other.id === field.id);
+      if (match) match.value = field.value;
+    });
+    const focused = active && old.contains(active) ? { id: active.id, start: active.selectionStart, end: active.selectionEnd } : null;
+    const decision = old.querySelector('[data-sheet-notes]');
+    const place = next.querySelector('[data-sheet-notes]');
+    if (decision && place) place.replaceWith(decision);
+    old.replaceWith(next);
+    if (focused && focused.id) {
+      const field = Array.from(next.querySelectorAll('textarea')).find((other) => other.id === focused.id);
+      if (field) { field.focus(); if (typeof focused.start === 'number') field.setSelectionRange(focused.start, focused.end); }
+    }
+    runTextAnalyzers(next);
+    return next;
+  }
+
   /* render(row, { item, readOnly, sentFeedback, notesHtml })
    *   item         — the grouped grading item (item.lead === row, item.rows = siblings)
    *   readOnly     — decided attempt: show sentFeedback instead of notesHtml
@@ -768,6 +834,7 @@ const AdminSubmissionSheet = (() => {
   function render(row, options = {}) {
     const sheet = evaluate(row, options);
     if (!sheet) return '';
+    if (sheet.definition.serverRecommendation && row.id) rendered.set(String(row.id), { row, options });
     const editable = !options.readOnly && Boolean(options.notesHtml);
     const sent = options.readOnly && Array.isArray(options.sentFeedback) ? notesBySection(sheet.sections, options.sentFeedback) : null;
     const notesFor = (section) => (editable ? { editable: true } : sent ? { sent: sent.bySection.get(section.id) || [] } : {});
@@ -822,7 +889,7 @@ const AdminSubmissionSheet = (() => {
    *   feedback — [{ item_label, comment }] sent with the instructor's decision
    * Returns '' when no definition is registered for the row. */
   function renderStudent(row, options = {}) {
-    const sheet = evaluate(row, options);
+    const sheet = evaluate(row, { ...options, student: true });
     if (!sheet) return '';
     const { bySection, overall } = notesBySection(sheet.sections, options.feedback);
     const when = (value) => (value ? new Date(value).toLocaleString() : '—');
@@ -979,5 +1046,5 @@ const AdminSubmissionSheet = (() => {
     return ran;
   }
 
-  return Object.freeze({ register, has, render, renderStudent, evaluate, suggestedFeedback, notesBySection, readableHtml, rubricRows, matchesText, matchesAny, writingMechanics, minLengthCheck, narrativeFields, addTextAnalyzer, runTextAnalyzers, NOT_RECORDED, _registry: registry, _analyzers: analyzers });
+  return Object.freeze({ register, has, render, refresh, forgetRendered, renderStudent, evaluate, suggestedFeedback, notesBySection, readableHtml, rubricRows, matchesText, matchesAny, writingMechanics, minLengthCheck, narrativeFields, addTextAnalyzer, runTextAnalyzers, NOT_RECORDED, _registry: registry, _analyzers: analyzers });
 })();

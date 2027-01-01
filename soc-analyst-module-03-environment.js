@@ -1557,7 +1557,6 @@ function m03eSubmitAssessment() {
     m03eSave(); moduleThreeRefreshLabPanels(); return;
   }
   st.submitMessage = '';
-  const performance = moduleThreeScoreAssessment({ determination: d, pins: st.pins, queryLog: st.queryLog, incidentLinks: st.incidentLinks, incidentResolutions: st.incidentResolutions });
   st.attempts = (st.attempts || 0) + 1;
   st.submittedAt = new Date().toISOString();
   d.submitted = true;
@@ -1565,10 +1564,7 @@ function m03eSubmitAssessment() {
   moduleThreeState.completed = true;
   moduleThreeState.attempts = st.attempts;
   moduleThreeState.lastSubmittedAt = st.submittedAt;
-  moduleThreeState.score = performance.score;
-  moduleThreeState.bestScore = Math.max(moduleThreeState.bestScore || 0, performance.score);
   moduleThreeState.notes = [d.handoff.observations, d.handoff.analysis, d.handoff.scope, d.handoff.nextAction].join('\n\n');
-  moduleThreeState.feedback = ['Submitted. Your ITSM ticket, pinned evidence and handoff are recorded for instructor review.'];
   if (Array.isArray(moduleThreeState.flags) && !moduleThreeState.flags.includes(MODULE_THREE_FLAG)) moduleThreeState.flags.push(MODULE_THREE_FLAG);
 
   const data = M03E_PROVE;
@@ -1581,9 +1577,8 @@ function m03eSubmitAssessment() {
   // (case_record.handoff still carries the 4-part structured handoff —
   // adminCaseTicketSubmissionPanel() in app.js renders both), plus
   // case_display/case_summary for the standard grading view.
-  // simulator_performance/breakdown/feedback feed the existing competency
-  // and score-explanation panels; recommended response and pinned evidence
-  // (not part of the standard ticket fields) go in `assessment` below.
+  // Recommended response and pinned evidence (not part of the standard ticket
+  // fields) go in `assessment` below.
   // kind 'soc-prove' (2026-11-19): the database scores this work package
   // (case_record, assessment.selected_evidence, assessment.query_summary)
   // against the lab's answer key at submit, as a staff-only recommendation
@@ -1593,20 +1588,8 @@ function m03eSubmitAssessment() {
     case_record: { ...m03eSyncFindingsView(d), alertIncidentLinks: st.incidentLinks.map(({ alertId, incidentId, at }) => ({ alertId, incidentId, at })), incidentResolutions: st.incidentResolutions },
     case_display: [...caseRecordDisplay(d, caseSpec), ['Alert-to-incident links', st.incidentLinks.length ? st.incidentLinks.map((link) => `${link.alertId} → ${link.incidentId}`).join('; ') : 'None recorded']],
     case_summary: caseRecordSummary(d, caseSpec),
-    simulator_performance: {
-      competencies: performance.competencies.map((c) => ({ label: `${c.label} (${c.earned}/${c.max} pts)`, percentage: c.percentage, passed: c.passed, completed: c.completed, required: c.required })),
-      requirements: performance.competencies.flatMap((c) => [...c.evidence.map((e) => ({ label: e, completed: true })), ...c.misses.map((m) => ({ label: m, completed: false }))]),
-      missed_actions: [...performance.criticalMisses.map((m) => `CRITICAL: ${m}`), ...performance.competencies.flatMap((c) => c.misses)],
-      unsafe_actions: performance.competencies.flatMap((c) => c.unsafe),
-      generated_recommendations: performance.competencies.filter((c) => !c.passed).map((c) => `${c.label}: ${c.misses.slice(0, 3).join('; ') || 'review deductions'}.`),
-    },
-    breakdown: Object.fromEntries([...performance.competencies.map((c) => [c.label, `${c.earned} / ${c.max}`]), ['Automated total', `${performance.total} / 100`], ['Recommended score', `${performance.score} / 100${performance.criticalMisses.length ? ' (capped: critical miss)' : ''}`]]),
-    feedback: [
-      ...performance.criticalMisses.map((m) => `Critical competency missed: ${m}.`),
-      ...performance.competencies.flatMap((c) => [...c.evidence.map((e) => `${c.label} ✓ ${e}`), ...c.deductions.map((e) => `${c.label} ✗ ${e}`), ...c.misses.map((m) => `${c.label} — missed: ${m}`)]),
-    ],
     assessment: {
-      rubric_version: performance.rubricVersion, parent_case_status: st.incidentResolutions.parentClosed ? 'closed' : 'open', child_incident_resolutions: st.incidentResolutions.children,
+      rubric_version: 2, parent_case_status: st.incidentResolutions.parentClosed ? 'closed' : 'open', child_incident_resolutions: st.incidentResolutions.children,
       case_id: data.caseId, attempt: st.attempts, started_at: st.startedAt || st.submittedAt, submitted_at: st.submittedAt,
       selected_evidence: evidence.map((r) => r.__rid),
       alert_incident_links: st.incidentLinks.map(({ alertId, incidentId, at }) => ({ alert_id: alertId, incident_id: incidentId, recorded_at: at })),
@@ -1619,7 +1602,7 @@ function m03eSubmitAssessment() {
     },
   };
   if (typeof recordProveItAttempt === 'function') {
-    recordProveItAttempt(moduleThreeUser, MODULE_THREE_CATALOG_LAB_KEY, { state: 'complete', submittedAt: st.submittedAt, score: performance.score, rubricVersion: M03E_PROVE_RUBRIC_VERSION, result }, () => {
+    recordProveItAttempt(moduleThreeUser, MODULE_THREE_CATALOG_LAB_KEY, { state: 'complete', submittedAt: st.submittedAt, rubricVersion: M03E_PROVE_RUBRIC_VERSION, scoringEngineVersion: SocProveWork.ENGINE_VERSION, result }, () => {
       m03eReopenUnsavedAssessment();
       const status = document.getElementById('m03-status');
       if (status) status.textContent = 'In progress';

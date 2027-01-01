@@ -593,8 +593,8 @@ let moduleSevenQuizForceRetake = false;
 function moduleSevenFreshState() {
   return {
     practiceComplete: false, practiceNotes: '',
-    attempts: 0, score: 0, bestScore: 0, flags: [], completed: false,
-    feedback: [], validationError: '', lastSubmittedAt: '', notes: '',
+    attempts: 0, flags: [], completed: false,
+    validationError: '', lastSubmittedAt: '', notes: '',
     evidenceDesk: { exposure: '', correlation: '', action: '', note: '', checked: false, complete: false, feedback: '' },
     labProgress: {},
     caseRecord: { status: '', affectedUser: '', affectedDevice: '', severity: '', disposition: '', escalation: '', escalateTo: '', notes: '', findings: {}, submitted: false, submittedAt: '', actionHistory: [] },
@@ -719,9 +719,7 @@ function moduleSevenLoad(user) {
   const defaults = moduleSevenFreshState();
   moduleSevenState = LabRuntime.loadCaseState(MODULE_SEVEN_LAB_ID, 'soc-07', user, defaults);
   moduleSevenState.learnItStep = Number.isInteger(moduleSevenState.learnItStep) ? Math.max(0, Math.min(moduleSevenState.learnItStep, LearnItDecks['soc-07'].length)) : 0;
-  ['feedback', 'flags'].forEach((key) => {
-    if (!Array.isArray(moduleSevenState[key])) moduleSevenState[key] = [];
-  });
+  if (!Array.isArray(moduleSevenState.flags)) moduleSevenState.flags = [];
   if (typeof moduleSevenState.notes !== 'string') moduleSevenState.notes = '';
   if (typeof moduleSevenState.practiceNotes !== 'string') moduleSevenState.practiceNotes = '';
   if (!moduleSevenState.evidenceDesk || typeof moduleSevenState.evidenceDesk !== 'object') {
@@ -747,6 +745,7 @@ function moduleSevenLoad(user) {
   if (!Array.isArray(moduleSevenState.caseRecord.actionHistory)) moduleSevenState.caseRecord.actionHistory = [];
   if (typeof moduleSevenState.caseRecord.submitted !== 'boolean') moduleSevenState.caseRecord.submitted = Boolean(moduleSevenState.completed);
   // A returned attempt must not stay permanently unsubmittable.
+  if (SocProveWork.stripDraft(moduleSevenState)) moduleSevenSave();
   if (moduleSevenProveItRedoRequested() && moduleSevenState.caseRecord.submitted === true) {
     moduleSevenState.caseRecord.submitted = false;
     moduleSevenState.caseRecord.submittedAt = '';
@@ -1603,9 +1602,7 @@ function moduleSevenFinalizeProveIt() {
   if (moduleSevenState.caseRecord.submitted) return;
   const missing = caseRecordMissing(moduleSevenState.caseRecord, moduleSevenProveItSpec());
   const huntState = SocM07AssessmentState.load(moduleSevenUser, SocM07AssessmentData);
-  const scored = SocM07AssessmentScorer.score(huntState, SocM07AssessmentData);
-  const performance = { missing, score: scored.score, breakdown: scored.criteria, feedback: scored.review.feedback, criticalErrors: scored.criticalMisses || [] };
-  if (performance.missing.length) {
+  if (missing.length) {
     moduleSevenProveItShowMissing = true;
     moduleSevenRenderAssessmentPanel('m07-review-submission');
     return;
@@ -1616,8 +1613,7 @@ function moduleSevenFinalizeProveIt() {
   moduleSevenState.caseRecord.submittedAt = now;
   moduleSevenState.caseRecord.caseId = MODULE_SEVEN_CASE_ID;
   moduleSevenState.caseRecord.scenarioId = SocM07AssessmentData.scenario.id;
-  moduleSevenState.caseRecord.reviewPayload = { ...JSON.parse(JSON.stringify(scored)), caseId: MODULE_SEVEN_CASE_ID, scenarioId: SocM07AssessmentData.scenario.id };
-  moduleSevenState.score = scored.score;
+  moduleSevenState.caseRecord.reviewPayload = { caseId: MODULE_SEVEN_CASE_ID, scenarioId: SocM07AssessmentData.scenario.id };
   moduleSevenState.caseRecord.actionHistory.push({ action: 'Submitted case for faculty review', at: now });
   moduleSevenState.attempts = (moduleSevenState.attempts || 0) + 1;
   moduleSevenState.lastSubmittedAt = now;
@@ -1629,14 +1625,13 @@ function moduleSevenFinalizeProveIt() {
     const caseSpec = moduleSevenProveItSpec();
     const attemptFields = {
       state: 'complete',
-      score: performance.score,
+      rubricVersion: 'soc-m07-prove-v1',
+      scoringEngineVersion: SocProveWork.ENGINE_VERSION,
       submittedAt: now,
       result: {
-        rubric_version: scored.rubricVersion,
-        breakdown: performance.breakdown,
-        feedback: performance.feedback,
+        kind: 'soc-prove',
+        work: SocProveWork.copyWork(huntState),
         review_payload: moduleSevenState.caseRecord.reviewPayload,
-        critical_errors: performance.criticalErrors,
         case_record: moduleSevenState.caseRecord,
         case_display: caseRecordDisplay(moduleSevenState.caseRecord, caseSpec),
         case_summary: caseRecordSummary(moduleSevenState.caseRecord, caseSpec),

@@ -319,6 +319,7 @@
     .replace(/\bAssessment fixture truth\b/g, 'The answer key');
 
   AdminSubmissionSheet.register(['lab-endpoint-investigation'], {
+    serverRecommendation: true,
     title: 'Module 05 · PROVE IT — Infected Workstation Investigation',
     fixture: data,
     caseId: () => {

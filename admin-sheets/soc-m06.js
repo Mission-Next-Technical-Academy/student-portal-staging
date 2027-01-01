@@ -579,6 +579,7 @@
   }
 
   AdminSubmissionSheet.register(['lab-threat-hunt-independent'], {
+    serverRecommendation: true,
     title: 'Module 06 · PROVE IT — Independent Dormant Task Backdoor Review',
     fixture,
     caseId: (result) => {

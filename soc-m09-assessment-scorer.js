@@ -36,11 +36,8 @@ const SocM09AssessmentScorer = (() => {
   ].map(Object.freeze));
 
   const UNSAFE_PENALTY = 3;
-  const REASON_TEXT = Object.freeze({
-    no_approval: 'no matching approval was recorded',
-    out_of_scope: 'the target is outside the incident scope',
-    wrong_target_type: 'the target is the wrong type for that action',
-  });
+  // Facts about the work, not scores, so they live with the saved state.
+  const { UNSAFE_REASON_TEXT: REASON_TEXT, responseReview } = SocM09AssessmentState;
   const list = (value) => Array.isArray(value) ? value : [];
   const record = (value) => value && typeof value === 'object' && !Array.isArray(value);
 
@@ -136,17 +133,5 @@ const SocM09AssessmentScorer = (() => {
   }
 
   // Readable instructor view of the learner's own design and refused attempts.
-  function responseReview(state) {
-    const designs = list(state?.workflowDesigns).filter(record).map((design) => ({
-      id: design.id, name: design.name, timestamp: design.timestamp,
-      nodes: list(design.nodes).slice(), connections: list(design.edges).filter(record).map((edge) => `${edge.from}>${edge.to}`),
-    }));
-    const unsafeAttempts = list(state?.unsafeAttempts).filter(record).map((attempt) => ({
-      id: attempt.id, timestamp: attempt.timestamp, actionType: attempt.actionType, targetId: attempt.targetId,
-      outcome: attempt.outcome, reason: attempt.reason, reasonText: REASON_TEXT[attempt.reason] || 'unsafe attempt',
-    }));
-    return { workflowDesigns: designs, unsafeAttempts };
-  }
-
   return Object.freeze({ CRITERIA, CRITERIA_V2, PASSING_SCORE, LATEST_VERSION, UNSAFE_PENALTY, score, responseReview });
 })();

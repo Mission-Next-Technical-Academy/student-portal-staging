@@ -660,11 +660,11 @@ let moduleTenUser = null;
 
 const MODULE_TEN_GUIDED_DEFAULT_STATE = { practiceComplete: false, practiceNotes: '', lastQuizQuestionIds: [], labProgress: {}, learnItStep: 0, caseRecord: { status: '', affectedUser: '', affectedDevice: '', severity: '', disposition: '', escalation: '', escalateTo: '', notes: '', findings: {}, submitted: false, submittedAt: '', actionHistory: [] } };
 const MODULE_TEN_ASSESSMENT_DEFAULT_STATE = {
-  completed: false, attempts: 0, feedback: [], validationError: '', lastSubmittedAt: '', notes: '', flags: [], labProgress: {},
+  completed: false, attempts: 0, validationError: '', lastSubmittedAt: '', notes: '', flags: [], labProgress: {},
   // Standard case-record ticket fields (docs/specs/MODULE_STANDARD.md §7.2).
   submitted: false, status: '', severity: '', affectedUser: '', affectedDevice: '',
   disposition: '', escalation: '', escalateTo: '', findings: {}, actionHistory: [],
-  score: null, breakdown: null, showMissing: false,
+  showMissing: false,
 };
 
 const MODULE_TEN_GUIDED_LAB_IDS = ['guided-1', 'guided-2'];
@@ -696,7 +696,7 @@ function moduleTenLoad(user) {
   if (typeof moduleTenGuidedState.practiceNotes !== 'string') moduleTenGuidedState.practiceNotes = '';
   if (!Array.isArray(moduleTenGuidedState.lastQuizQuestionIds)) moduleTenGuidedState.lastQuizQuestionIds = [];
   if (typeof moduleTenAssessmentState.notes !== 'string') moduleTenAssessmentState.notes = '';
-  if (!Array.isArray(moduleTenAssessmentState.feedback)) moduleTenAssessmentState.feedback = [];
+  if (SocProveWork.stripDraft(moduleTenAssessmentState)) moduleTenSaveAssessment();
   if (!Array.isArray(moduleTenAssessmentState.flags)) moduleTenAssessmentState.flags = [];
   if (!moduleTenGuidedState.labProgress || typeof moduleTenGuidedState.labProgress !== 'object') moduleTenGuidedState.labProgress = {};
   if (!moduleTenAssessmentState.labProgress || typeof moduleTenAssessmentState.labProgress !== 'object') moduleTenAssessmentState.labProgress = {};
@@ -1617,9 +1617,7 @@ function moduleTenFinalizeCase(root) {
   // Evidence locker + reconstruction live in their own case state (not in moduleTenAssessmentState); keep a copy for the instructor sheet.
   const evidenceRecord = SocM10AssessmentState.load(moduleTenUser, SocM10AssessmentData);
   const attackMappings = moduleTenAttackMappings();
-  const scored = SocM10AssessmentScorer.score(evidenceRecord, SocM10AssessmentData, { mappings: attackMappings });
-  const performance = { missing: caseRecordMissing(moduleTenAssessmentState, moduleTenCaseSpec()), score: scored.score, breakdown: scored.criteria, feedback: scored.review.feedback, criticalErrors: scored.criticalMisses };
-  if (performance.missing.length) {
+  if (caseRecordMissing(moduleTenAssessmentState, moduleTenCaseSpec()).length) {
     moduleTenAssessmentState.showMissing = true;
     moduleTenSaveAssessment();
     moduleTenRenderAssessment();
@@ -1630,11 +1628,9 @@ function moduleTenFinalizeCase(root) {
   moduleTenAssessmentState.completed = true;
   moduleTenAssessmentState.attempts = (moduleTenAssessmentState.attempts || 0) + 1;
   moduleTenAssessmentState.lastSubmittedAt = new Date().toISOString();
-  moduleTenAssessmentState.score = performance.score;
-  moduleTenAssessmentState.breakdown = performance.breakdown;
   moduleTenAssessmentState.caseId = SocM10AssessmentData.scenario.caseId;
   moduleTenAssessmentState.scenarioId = SocM10AssessmentData.scenario.id;
-  moduleTenAssessmentState.reviewPayload = { ...JSON.parse(JSON.stringify(scored)), caseId: SocM10AssessmentData.scenario.caseId, scenarioId: SocM10AssessmentData.scenario.id };
+  moduleTenAssessmentState.reviewPayload = { caseId: SocM10AssessmentData.scenario.caseId, scenarioId: SocM10AssessmentData.scenario.id };
   moduleTenAssessmentState.actionHistory.push({ action: 'Submitted case for faculty review', at: moduleTenAssessmentState.lastSubmittedAt });
   if (!moduleTenAssessmentState.flags.includes('M10-ASSESSMENT-LAB-COMPLETE')) moduleTenAssessmentState.flags.push('M10-ASSESSMENT-LAB-COMPLETE');
   moduleTenSaveAssessment();
@@ -1643,17 +1639,15 @@ function moduleTenFinalizeCase(root) {
     recordProveItAttempt(moduleTenUser, MODULE_TEN_ASSESSMENT_KEY, {
       state: 'complete',
       submittedAt: moduleTenAssessmentState.lastSubmittedAt,
-      score: performance.score,
+      rubricVersion: 'soc-m10-prove-v1',
+      scoringEngineVersion: SocProveWork.ENGINE_VERSION,
       result: {
-        rubric_version: scored.rubricVersion,
-        breakdown: performance.breakdown,
-        feedback: performance.feedback,
+        kind: 'soc-prove',
         review_payload: moduleTenAssessmentState.reviewPayload,
-        critical_errors: performance.criticalErrors,
         case_record: moduleTenAssessmentState,
         case_display: caseRecordDisplay(moduleTenAssessmentState, spec),
         // Additive (2026-10-17, admin Submission Sheet): what the student built in the evidence locker and the ATT&CK workspace.
-        evidence_record: JSON.parse(JSON.stringify(evidenceRecord)),
+        evidence_record: SocProveWork.copyWork(evidenceRecord),
         attack_mappings: JSON.parse(JSON.stringify(attackMappings)),
         case_summary: caseRecordSummary(moduleTenAssessmentState, spec),
         notes: moduleTenAssessmentState.notes,

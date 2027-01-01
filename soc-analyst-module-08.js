@@ -428,9 +428,6 @@ const MODULE_EIGHT_DEFAULT_STATE = {
   practiceComplete: false,
   practiceNotes: '',
   attempts: 0,
-  score: 0,
-  bestScore: 0,
-  feedback: [],
   validationError: '',
   lastSubmittedAt: '',
   notes: '',
@@ -571,7 +568,6 @@ function moduleEightLoad(user) {
   });
   if (moduleEightGuidedState.completed === true && !moduleEightGuidedState.caseRecord.submitted) { moduleEightGuidedState.caseRecord.submitted = true; moduleEightGuidedState.caseRecord.submittedAt ||= new Date().toISOString(); }
   moduleEightGuidedAssessmentState = SocM08AssessmentState.load(user, MODULE_EIGHT_GUIDED_FIXTURE);
-  if (!Array.isArray(moduleEightState.feedback)) moduleEightState.feedback = [];
   if (!Array.isArray(moduleEightState.flags)) moduleEightState.flags = [];
   if (!moduleEightState.lessonWork || typeof moduleEightState.lessonWork !== 'object') moduleEightState.lessonWork = {};
   if (typeof moduleEightState.notes !== 'string') moduleEightState.notes = '';
@@ -594,6 +590,7 @@ function moduleEightLoad(user) {
   if (!Array.isArray(moduleEightState.caseRecord.actionHistory)) moduleEightState.caseRecord.actionHistory = [];
   if (typeof moduleEightState.caseRecord.submitted !== 'boolean') moduleEightState.caseRecord.submitted = Boolean(moduleEightState.completed);
   // A returned attempt must not stay permanently unsubmittable.
+  if (SocProveWork.stripDraft(moduleEightState)) moduleEightSave();
   if (moduleEightProveItRedoRequested() && moduleEightState.caseRecord.submitted === true) {
     moduleEightState.caseRecord.submitted = false;
     moduleEightState.caseRecord.submittedAt = '';
@@ -1554,9 +1551,7 @@ function moduleEightFinalizeProveIt() {
   if (moduleEightState.caseRecord.submitted) return;
   const missing = caseRecordMissing(moduleEightState.caseRecord, moduleEightProveItSpec());
   const huntState = SocM08AssessmentState.load(moduleEightUser, SocM08AssessmentData);
-  const scored = SocM08AssessmentScorer.score(huntState, SocM08AssessmentData);
-  const performance = { missing, score: scored.score, breakdown: scored.criteria, feedback: scored.review.feedback, criticalErrors: scored.criticalMisses || [] };
-  if (performance.missing.length) {
+  if (missing.length) {
     moduleEightProveItShowMissing = true;
     moduleEightRender('m08-review-submission');
     return;
@@ -1567,8 +1562,7 @@ function moduleEightFinalizeProveIt() {
   moduleEightState.caseRecord.submittedAt = now;
   moduleEightState.caseRecord.caseId = MODULE_EIGHT_CASE_ID;
   moduleEightState.caseRecord.scenarioId = SocM08AssessmentData.scenario.id;
-  moduleEightState.caseRecord.reviewPayload = { ...JSON.parse(JSON.stringify(scored)), caseId: MODULE_EIGHT_CASE_ID, scenarioId: SocM08AssessmentData.scenario.id };
-  moduleEightState.score = scored.score;
+  moduleEightState.caseRecord.reviewPayload = { caseId: MODULE_EIGHT_CASE_ID, scenarioId: SocM08AssessmentData.scenario.id };
   moduleEightState.caseRecord.actionHistory.push({ action: 'Submitted case for faculty review', at: now });
   moduleEightState.attempts = (moduleEightState.attempts || 0) + 1;
   moduleEightState.lastSubmittedAt = now;
@@ -1580,14 +1574,13 @@ function moduleEightFinalizeProveIt() {
     const caseSpec = moduleEightProveItSpec();
     const attemptFields = {
       state: 'complete',
-      score: performance.score,
+      rubricVersion: 'soc-m08-prove-v1',
+      scoringEngineVersion: SocProveWork.ENGINE_VERSION,
       submittedAt: now,
       result: {
-        rubric_version: scored.rubricVersion,
-        breakdown: performance.breakdown,
-        feedback: performance.feedback,
+        kind: 'soc-prove',
+        work: SocProveWork.copyWork(huntState),
         review_payload: moduleEightState.caseRecord.reviewPayload,
-        critical_errors: performance.criticalErrors,
         case_record: moduleEightState.caseRecord,
         case_display: caseRecordDisplay(moduleEightState.caseRecord, caseSpec),
         case_summary: caseRecordSummary(moduleEightState.caseRecord, caseSpec),

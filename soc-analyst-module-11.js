@@ -749,11 +749,11 @@ function moduleElevenMetricsFreshDefaults() {
 
 function moduleElevenReportFreshDefaults() {
   return {
-    notes: '', attempts: 0, completed: false, feedback: [], validationError: '', lastSubmittedAt: '', labProgress: {},
+    notes: '', attempts: 0, completed: false, validationError: '', lastSubmittedAt: '', labProgress: {},
     // Standard case-record ticket fields (docs/specs/MODULE_STANDARD.md §7.2).
     submitted: false, status: '', severity: '', affectedUser: '', affectedDevice: '',
     disposition: '', escalation: '', escalateTo: '', findings: {}, actionHistory: [],
-    score: null, breakdown: null, showMissing: false,
+    showMissing: false,
   };
 }
 
@@ -780,9 +780,8 @@ function moduleElevenLoad(user) {
   ['feedback', 'flags'].forEach((key) => {
     if (!Array.isArray(moduleElevenMetricsState[key])) moduleElevenMetricsState[key] = [];
   });
-  ['feedback', 'flags'].forEach((key) => {
-    if (!Array.isArray(moduleElevenReportState[key])) moduleElevenReportState[key] = [];
-  });
+  if (!Array.isArray(moduleElevenReportState.flags)) moduleElevenReportState.flags = [];
+  if (SocProveWork.stripDraft(moduleElevenReportState)) moduleElevenSaveReport();
   if (typeof moduleElevenMetricsState.practiceNotes !== 'string') moduleElevenMetricsState.practiceNotes = '';
   if (typeof moduleElevenReportState.notes !== 'string') moduleElevenReportState.notes = '';
   if (!moduleElevenMetricsState.labProgress || typeof moduleElevenMetricsState.labProgress !== 'object') moduleElevenMetricsState.labProgress = {};
@@ -1591,15 +1590,11 @@ function wireModuleElevenGuidedLab() {
 
 function moduleElevenFinalizeCase(root) {
   if (moduleElevenReportState.submitted && !moduleElevenCaseRedoRequested()) return;
-  const scored = SocM11AssessmentScorer.score(moduleElevenOpsState, SocM11AssessmentData);
   moduleElevenReportState.showMissing = false;
   moduleElevenReportState.submitted = true;
   moduleElevenReportState.completed = true;
   moduleElevenReportState.attempts = (moduleElevenReportState.attempts || 0) + 1;
   moduleElevenReportState.lastSubmittedAt = new Date().toISOString();
-  moduleElevenReportState.score = scored.score;
-  moduleElevenReportState.assessmentScore = scored;
-  moduleElevenReportState.breakdown = scored.criteria;
   moduleElevenReportState.actionHistory.push({ action: 'Submitted case for faculty review', at: moduleElevenReportState.lastSubmittedAt });
   if (!moduleElevenReportState.flags.includes(MODULE_ELEVEN_REPORT_FLAG)) moduleElevenReportState.flags.push(MODULE_ELEVEN_REPORT_FLAG);
   moduleElevenSaveReport();
@@ -1611,8 +1606,14 @@ function moduleElevenFinalizeCase(root) {
     recordProveItAttempt(moduleElevenUser, MODULE_ELEVEN_REPORT_CATALOG_KEY, {
       state: 'complete',
       submittedAt: moduleElevenReportState.lastSubmittedAt,
-      score: scored.score,
-      result: { ...scored, action_history: moduleElevenOpsState.actionHistory },
+      rubricVersion: 'soc-m11-prove-v2',
+      scoringEngineVersion: SocProveWork.ENGINE_VERSION,
+      result: {
+        kind: 'soc-prove',
+        rubricVersion: 2, // the instructor sheet reads this: 2 has a disposition for each alert
+        work: SocProveWork.copyWork(moduleElevenOpsState),
+        action_history: moduleElevenOpsState.actionHistory,
+      },
     }, () => {
       if (openRedo) moduleElevenUser.openLabRedosByModuleKey['soc-11'] = openRedo;
       moduleElevenReopenUnsavedReport();

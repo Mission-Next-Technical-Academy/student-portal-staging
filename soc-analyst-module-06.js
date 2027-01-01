@@ -737,7 +737,7 @@ function moduleSixBackdoorCaseScore() {
 const MODULE_SIX_DEFAULT_STATE = {
   lessonWork: {},
   independentLab: {
-    task: '', owner: '', scope: '', disposition: '', rationale: '', completed: false, score: 0,
+    task: '', owner: '', scope: '', disposition: '', rationale: '', completed: false,
     // Standard ITSM Incident Ticket for the m06-independent-form Prove It
     // submission (docs/specs/MODULE_STANDARD.md §7.2).
     caseRecord: { status: '', severity: '', affectedUser: '', affectedDevice: '', disposition: '', escalation: '', escalateTo: '', notes: '', findings: {}, submitted: false, submittedAt: '', actionHistory: [] },
@@ -859,6 +859,8 @@ function moduleSixLoad(user) {
   // The returned attempt remains immutable in lab_attempts; its saved
   // case-state latch must not make the working case permanently unsubmitable.
   // Scope this reset to an open redo for the exact lab (see Module 01).
+  // After the check above, which reads an old saved score as "submitted".
+  if (SocProveWork.stripDraft(moduleSixState.independentLab)) moduleSixSave();
   if (moduleSixProveItRedoRequested() && moduleSixState.caseRecord.submitted === true) {
     moduleSixState.caseRecord.submitted = false;
     moduleSixState.caseRecord.submittedAt = '';
@@ -1933,15 +1935,13 @@ function wireModuleSixAssessmentLab() {
       }
       moduleSixIndependentProveItShowMissing = false;
       const huntState = SocM06AssessmentState.load(moduleSixUser, SocM06AssessmentData);
-      const result = SocM06AssessmentScorer.score(huntState, SocM06AssessmentData);
       const submittedAt = new Date().toISOString();
       lab.caseRecord.submitted = true;
       lab.caseRecord.submittedAt = submittedAt;
       lab.caseRecord.caseId = MODULE_SIX_BACKDOOR_CASE_ID;
       lab.caseRecord.scenarioId = SocM06AssessmentData.scenario.id;
-      lab.caseRecord.reviewPayload = { ...JSON.parse(JSON.stringify(result)), caseId: MODULE_SIX_BACKDOOR_CASE_ID, scenarioId: SocM06AssessmentData.scenario.id };
+      lab.caseRecord.reviewPayload = { caseId: MODULE_SIX_BACKDOOR_CASE_ID, scenarioId: SocM06AssessmentData.scenario.id };
       lab.caseRecord.actionHistory.push({ action: 'Submitted case for faculty review', at: submittedAt });
-      lab.score = result.score;
       // Submitted = complete pending faculty review (Module 01 model); the
       // 70% bar is applied by instructor review, not by locking the student out.
       lab.completed = true;
@@ -1950,13 +1950,12 @@ function wireModuleSixAssessmentLab() {
         recordProveItAttempt(moduleSixUser, MODULE_SIX_INDEPENDENT_CATALOG_LAB_KEY, {
           state: 'complete',
           submittedAt,
-          score: result.score,
+          rubricVersion: 'soc-m06-prove-v1',
+          scoringEngineVersion: SocProveWork.ENGINE_VERSION,
           result: {
-            rubric_version: result.rubricVersion,
-            breakdown: result.criteria,
-            feedback: result.review.feedback,
+            kind: 'soc-prove',
+            work: SocProveWork.copyWork(huntState),
             review_payload: lab.caseRecord.reviewPayload,
-            critical_errors: result.criticalMisses,
             case_record: lab.caseRecord,
             case_display: caseRecordDisplay(lab.caseRecord, spec),
             case_summary: caseRecordSummary(lab.caseRecord, spec),

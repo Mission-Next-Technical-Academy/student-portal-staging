@@ -634,7 +634,7 @@ function moduleNineLoad(user) {
   });
   if (moduleNineGuidedState.completed === true && !moduleNineGuidedState.caseRecord.submitted) { moduleNineGuidedState.caseRecord.submitted = true; moduleNineGuidedState.caseRecord.submittedAt ||= new Date().toISOString(); }
   moduleNineGuidedActionState = SocM09AssessmentState.load(user, MODULE_NINE_GUIDED_FIXTURE);
-  ['reviewedSources', 'selectedEvidence', 'hintsOpened', 'feedback', 'flags'].forEach((key) => {
+  ['reviewedSources', 'selectedEvidence', 'hintsOpened', 'flags'].forEach((key) => {
     if (!Array.isArray(moduleNineState[key])) moduleNineState[key] = [];
   });
   moduleNineState.responsePlan = { ...defaults.responsePlan, ...(moduleNineState.responsePlan || {}) };
@@ -670,6 +670,7 @@ function moduleNineLoad(user) {
   if (!Array.isArray(moduleNineState.caseRecord.actionHistory)) moduleNineState.caseRecord.actionHistory = [];
   if (typeof moduleNineState.caseRecord.submitted !== 'boolean') moduleNineState.caseRecord.submitted = Boolean(moduleNineState.completed);
   // A returned attempt must not stay permanently unsubmittable.
+  if (SocProveWork.stripDraft(moduleNineState)) moduleNineSave();
   if (moduleNineProveItRedoRequested() && moduleNineState.caseRecord.submitted === true) {
     moduleNineState.caseRecord.submitted = false;
     moduleNineState.caseRecord.submittedAt = '';
@@ -1844,9 +1845,7 @@ function moduleNineFinalizeProveIt() {
   if (moduleNineState.caseRecord.submitted) return;
   const missing = caseRecordMissing(moduleNineState.caseRecord, moduleNineProveItSpec());
   const huntState = SocM09AssessmentState.load(moduleNineUser, SocM09AssessmentData);
-  const scored = SocM09AssessmentScorer.score(huntState, SocM09AssessmentData);
-  const performance = { missing, score: scored.score, breakdown: scored.criteria, feedback: scored.review.feedback, criticalErrors: scored.criticalMisses };
-  if (performance.missing.length) {
+  if (missing.length) {
     moduleNineProveItShowMissing = true;
     moduleNineRender('m09-review-submission');
     return;
@@ -1857,8 +1856,7 @@ function moduleNineFinalizeProveIt() {
   moduleNineState.caseRecord.submittedAt = now;
   moduleNineState.caseRecord.caseId = 'INC-4937';
   moduleNineState.caseRecord.scenarioId = SocM09AssessmentData.scenario.id;
-  moduleNineState.caseRecord.reviewPayload = { ...JSON.parse(JSON.stringify(scored)), caseId: 'INC-4937', scenarioId: SocM09AssessmentData.scenario.id };
-  moduleNineState.score = scored.score;
+  moduleNineState.caseRecord.reviewPayload = { caseId: 'INC-4937', scenarioId: SocM09AssessmentData.scenario.id, responseReview: SocM09AssessmentState.responseReview(huntState) };
   moduleNineState.caseRecord.actionHistory.push({ action: 'Submitted case for faculty review', at: now });
   moduleNineState.attempts = (moduleNineState.attempts || 0) + 1;
   moduleNineState.lastSubmittedAt = now;
@@ -1871,13 +1869,12 @@ function moduleNineFinalizeProveIt() {
     recordProveItAttempt(moduleNineUser, MODULE_NINE_CATALOG_LAB_KEY, {
       state: 'complete',
       submittedAt: now,
-      score: performance.score,
+      rubricVersion: 'soc-m09-prove-v3',
+      scoringEngineVersion: SocProveWork.ENGINE_VERSION,
       result: {
-        rubric_version: scored.rubricVersion,
-        breakdown: performance.breakdown,
-        feedback: performance.feedback,
+        kind: 'soc-prove',
+        work: SocProveWork.copyWork(huntState),
         review_payload: moduleNineState.caseRecord.reviewPayload,
-        critical_errors: performance.criticalErrors,
         case_record: moduleNineState.caseRecord,
         case_display: caseRecordDisplay(moduleNineState.caseRecord, caseSpec),
         case_summary: caseRecordSummary(moduleNineState.caseRecord, caseSpec),

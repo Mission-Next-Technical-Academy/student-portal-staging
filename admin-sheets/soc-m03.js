@@ -91,6 +91,40 @@
       incidentResolutions: r.incidentResolutions,
     });
   }
+  /* The database's recommendation as this sheet's checks read a score: which
+   * rubric items were credited, deducted or missed. The key lists a
+   * competency's criteria in rubric order (without the partial-credit
+   * variants, which it scores inside the full item). If the two ever stop
+   * lining up, that competency has no per-item marks. */
+  function fromServer(server) {
+    if (!server.rec || !rubric()) return null;
+    const competencies = server.result.breakdown.map((comp) => {
+      const base = { id: comp.id, label: comp.label, earned: comp.points, max: comp.max, evidence: [], deductions: [], misses: [] };
+      if (comp.id === 'incident-resolution') {
+        const met = (id) => comp.parts.some((c) => c.id === id && c.met === 'met');
+        children().forEach((incident) => { if (met(`${incident.id.toLowerCase()}-resolved`)) base.evidence.push(`${incident.id} resolved with supported disposition`); });
+        if (met('children-resolved')) base.evidence.push('Parent case left open until both child incidents were resolved');
+        base.deductions = comp.deductions.map((d) => d.reason);
+        base.misses = comp.misses;
+        return base;
+      }
+      const own = rubric().competencies.find((c) => c.id === comp.id);
+      const items = own ? own.items.filter((item) => !item.variant) : [];
+      if (!items.length || items.length !== comp.parts.length || !items.every((item, index) => item.pts === Number(comp.parts[index].points))) return null;
+      items.forEach((item, index) => {
+        const { met, earned } = comp.parts[index];
+        if (met === 'met') (item.pts > 0 ? base.evidence : base.deductions).push(tagOf(item));
+        else if (item.pts > 0) {
+          base.misses.push(item.label);
+          const next = own.items[own.items.indexOf(item) + 1];
+          if (met === 'partial' && next && next.variant && next.pts === Number(earned)) base.evidence.push(tagOf(next));
+        }
+      });
+      return base;
+    }).filter(Boolean);
+    const flagged = (server.rec.critical_reasons || []).map((c) => c.id);
+    return { competencies, criticalMisses: rubric().critical.filter((c) => flagged.includes(c.id)).map((c) => c.label) };
+  }
   const hasAssessment = (result) => Boolean(result.assessment && typeof result.assessment === 'object' && Array.isArray(result.assessment.selected_evidence));
 
   const itemsOf = (compId, predicate = () => true) => {
@@ -203,7 +237,8 @@
     title: 'Module 03 · PROVE IT — SIEM Alert Triage',
     serverRecommendation: true,
     fixture: prove,
-    scorer: (result) => rescore(result),
+    // Older attempts are read with the module's scorer; the database scored the rest.
+    scorer: (result, ctx) => (ctx.server ? fromServer(ctx.server) : rescore(result)),
     caseId: () => `${(prove() && prove().caseId) || 'CASE-MN-517'} · ${linkRule().incidentId}`,
     rubric: (result, ctx) => {
       const scored = ctx.scorerResult;

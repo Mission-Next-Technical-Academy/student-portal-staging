@@ -167,6 +167,9 @@
   // this module's own, proportioned the same way Module 01 folds domain
   // findings into its total — entity scope, severity, disposition, routing
   // quality, one domain finding, and the analyst note all contribute.
+  // The portal no longer calls this: the database scores the submission. It stays
+  // only so the server's scores can be compared with it, until Sprint 5 of
+  // docs/workstreams/SOC_SERVER_ONLY_SCORING_SPRINT.md.
   function caseScore(caseRecord) {
     const department = CASE_DEPARTMENT_OPTIONS.find((option) => option.id === caseRecord.escalateTo) || null;
     const escalationOk = caseRecord.escalation === 'required';
@@ -839,7 +842,6 @@
       return;
     }
     state.practice.showMissing = false;
-    const performance = caseScore(cr);
     state.practice.complete = true;
     state.completed = true;
     cr.submitted = true;
@@ -855,9 +857,6 @@
     // recommendation (migration 20261119204423).
     const result = {
       kind: 'soc-prove',
-      breakdown: performance.breakdown,
-      feedback: performance.feedback,
-      critical_errors: performance.criticalErrors,
       case_record: cr,
       case_display: caseRecordDisplay(cr, spec),
       case_summary: caseRecordSummary(cr, spec),
@@ -865,7 +864,7 @@
     };
 
     if (typeof recordProveItAttempt === 'function') {
-      recordProveItAttempt(user, LAB_KEY, { state: 'complete', score: performance.score, rubricVersion: PROVE_RUBRIC_VERSION, result }, () => {
+      recordProveItAttempt(user, LAB_KEY, { state: 'complete', rubricVersion: PROVE_RUBRIC_VERSION, scoringEngineVersion: SocProveWork.ENGINE_VERSION, result }, () => {
         state.practice.caseRecord.submitted = false;
         state.practice.complete = false;
         state.completed = false;

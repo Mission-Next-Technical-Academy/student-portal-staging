@@ -5,8 +5,6 @@
 
 const MODULE_TWELVE_LAB_ID = 'm12-integrated-capstone-v1';
 const MODULE_TWELVE_CATALOG_KEY = 'lab-capstone';
-const MODULE_TWELVE_FLAG = 'M12-CAPSTONE-INVESTIGATION-PASSED';
-const MODULE_TWELVE_PASSING_SCORE = 70;
 
 // These are orientation materials for the independent range, not scored
 // stages. The capstone deliberately keeps its single integrated assessment
@@ -113,12 +111,12 @@ const MODULE_TWELVE_CASE = {
 function moduleTwelveFreshDefaults() {
   return {
     learnItStep: 0,
-    stageVisits: [], notes: '', breakdown: null, feedback: [],
-    criticalErrors: [], validationError: '', lastSubmittedAt: '',
+    stageVisits: [], notes: '',
+    validationError: '', lastSubmittedAt: '',
     // Standard case-record ticket fields (docs/specs/MODULE_STANDARD.md §7.2).
     submitted: false, status: '', severity: '', affectedUser: '', affectedDevice: '',
     disposition: '', escalation: '', escalateTo: '', findings: {}, actionHistory: [],
-    showMissing: false, tools: {}, assessmentState: null, reviewPayload: null, checklist: [],
+    showMissing: false, tools: {}, assessmentState: null, checklist: [],
   };
 }
 
@@ -168,7 +166,7 @@ function moduleTwelveLoad(user, program) {
   moduleTwelveState.assessmentState = SocM12AssessmentState.load(user, SocM12AssessmentData);
   if (!moduleTwelveState.submitted) moduleTwelveState.assessmentState.rubricVersion = 3;
   if (!moduleTwelveState.tools || typeof moduleTwelveState.tools !== 'object') moduleTwelveState.tools = {};
-  ['stageVisits', 'feedback', 'criticalErrors', 'flags'].forEach((key) => {
+  ['stageVisits', 'flags'].forEach((key) => {
     if (!Array.isArray(moduleTwelveState[key])) moduleTwelveState[key] = [];
   });
   // Case-record migration: default any field an older saved attempt never
@@ -204,6 +202,11 @@ function moduleTwelveLoad(user, program) {
   // The old form answers are only needed for the one-time ticket backfill.
   // Do not carry the retired answer-key-shaped object into future saves.
   delete moduleTwelveState.answers;
+  // Nor the scores older versions saved in the student's own draft.
+  const savedErrors = Array.isArray(moduleTwelveState.criticalErrors) && moduleTwelveState.criticalErrors.length > 0;
+  delete moduleTwelveState.criticalErrors;
+  if (moduleTwelveState.reviewPayload === null) delete moduleTwelveState.reviewPayload;
+  if (SocProveWork.stripDraft(moduleTwelveState) || savedErrors) moduleTwelveSave();
   // A returned capstone, or a submit whose attempt never reached the database
   // (proveItLatchIsStale), re-opens the case so it can be sent again.
   const latest = user?.latestLabAttemptByKey?.[MODULE_TWELVE_CATALOG_KEY];
@@ -253,16 +256,6 @@ async function moduleTwelvePracticeReset() { try { await LabRuntime.flushAllCase
 function moduleTwelveWirePractice() { const root=document.getElementById('m12-learn-practice'); if(!root||!moduleTwelvePracticeState)return; root.addEventListener('change',e=>{const i=e.target.closest('[data-m12-practice-answer]');if(!i||moduleTwelvePracticeChecking)return;moduleTwelvePracticeState.answers[i.dataset.m12PracticeAnswer]=Number(i.value);delete moduleTwelvePracticeState.checks[i.dataset.m12PracticeAnswer];moduleTwelvePracticeSave();}); root.addEventListener('click',async e=>{if(e.target.closest('[data-m12-practice-reset]')){if(moduleTwelvePracticeChecking)return;const b=document.createElement('div');b.className='m01-reset-backdrop';b.innerHTML='<div class="m01-reset-dialog" role="dialog" aria-modal="true" aria-labelledby="m12-reset-title"><h3 id="m12-reset-title">Reset unfinished practice?</h3><p>Passed questions stay complete; unfinished answers and feedback are cleared.</p><button type="button" data-m12-reset-confirm>Reset practice</button><button type="button" data-m12-reset-cancel>Cancel</button></div>';let busy=false;let layer;const t=e.target.closest('[data-m12-practice-reset]');const close=()=>{if(busy)return;b.remove();layer?.close(false);t?.focus();};b.addEventListener('click',async x=>{if(x.target.closest('[data-m12-reset-cancel]')||x.target===b)return close();if(!x.target.closest('[data-m12-reset-confirm]')||busy)return;busy=true;b.querySelector('[data-m12-reset-confirm]').disabled=true;b.querySelector('[data-m12-reset-cancel]').disabled=true;let ok=false;try{ok=await moduleTwelvePracticeReset();}catch(_){}busy=false;close();moduleTwelvePracticeNote=ok?'Practice reset.':'The reset could not be saved; your earlier work was restored.';document.getElementById('m12-learn-practice').outerHTML=moduleTwelvePracticePanel();moduleTwelveWirePractice();});document.body.appendChild(b);layer=MntModal.open(b.querySelector('[role="dialog"]'),{onEscape:close,initialFocus:b.querySelector('[data-m12-reset-cancel]'),restoreFocus:null});return;}if(!e.target.closest('[data-m12-practice-check]')||moduleTwelvePracticeChecking)return;if(MODULE_TWELVE_PRACTICE.some(q=>moduleTwelvePracticeState.answers[q.id]===undefined))moduleTwelvePracticeNote='Answer every question before checking.';else{moduleTwelvePracticeChecking=true;const before=JSON.parse(JSON.stringify(moduleTwelvePracticeState));moduleTwelvePracticeState.checks=Object.fromEntries(MODULE_TWELVE_PRACTICE.map(q=>[q.id,{ok:Number(moduleTwelvePracticeState.answers[q.id])===q.correct}]));let saved=false;try{saved=await new Promise(resolve=>moduleTwelvePracticeSave(resolve));await LabRuntime.flushAllCaseStateWrites();}catch(_){saved=false;}if(saved!==true){moduleTwelvePracticeState=before;moduleTwelvePracticeNote='Check could not be saved; your answers were kept. Try again.';}else moduleTwelvePracticeNote='';moduleTwelvePracticeChecking=false;}root.outerHTML=moduleTwelvePracticePanel();moduleTwelveWirePractice();}); }
 function moduleTwelveLearnItHtml() { const deck = LearnItDecks['soc-12']; return LearnItCards.render({ deck, step: moduleTwelveState.learnItStep || 0, viewed: moduleTwelveLearnViewed, done: (moduleTwelveState.learnItStep || 0) >= deck.length, prefix: 'm12', id: 'm12-learn-it', headingId: 'm12-learn-title', heading: 'Integrate the investigation', intro: 'Six reminders for the independent capstone.', readyHeading: 'Capstone recap, in six ideas', readyText: 'Review the course skills before opening the integrated range.', readyActionLabel: 'LEARN IT', finalActionLabel: 'Finish', doneHeading: 'Capstone recap complete', doneIntro: 'Use these skills in the independent capstone.' }); }
 function moduleTwelveWireLearnIt() { const shell = document.querySelector('.m12-shell'); if (!shell || shell.dataset.learnItWired) return; shell.dataset.learnItWired = 'true'; LearnItCards.wire(shell, { prefix: 'm12', onStep: (step) => { moduleTwelveState.learnItStep = step; moduleTwelveLearnViewed = null; moduleTwelveSave(); document.getElementById('m12-learn-it').outerHTML = moduleTwelveLearnItHtml(); }, onView: (index) => { moduleTwelveLearnViewed = index; document.getElementById('m12-learn-it').outerHTML = moduleTwelveLearnItHtml(); shell.querySelector(`[data-m12-learn-view="${index}"]`)?.focus(); } }); }
-
-function moduleTwelveScore() {
-  const score = SocM12AssessmentScorer.score(moduleTwelveState.assessmentState, SocM12AssessmentData);
-  const criticalErrors = score.unsafeExecution ? ['An unsafe state-changing action executed outside approved scope.'] : [];
-  return {
-    score: score.score, raw: score.rawScore, criticalErrors, scorePayload: score,
-    breakdown: score.criteria.map((item) => ({ label: item.label, score: item.points, max: item.max, evidence: item.supportingEvidence, misses: item.misses })),
-    feedback: score.review.feedback, hintPenalty: 0,
-  };
-}
 
 function moduleTwelveHeader(user, program) {
   return moduleTopbar(user, program);
@@ -455,7 +448,8 @@ function moduleTwelveGetQuickNavItems() {
 }
 
 function moduleTwelveGetSections() {
-  const complete = Boolean(moduleTwelveState.completed);
+  // Complete once an instructor has approved a pass, or for an older saved pass.
+  const complete = Boolean(moduleTwelveState.completed) || (moduleTwelveUser?.remoteVerifiedModuleProgress || {})['soc-12'] === true;
   return [
     // This is an integrated capstone, not a sequential course flow. Keep all
     // sections reachable while the single cumulative assessment is in progress.
@@ -564,33 +558,23 @@ function wireModuleTwelveLab() {
     moduleTwelveSyncTicket(); moduleTwelveSave();
     const spec = moduleTwelveCaseSpec();
     if (!moduleTwelveState.stageVisits.includes('submission')) moduleTwelveState.stageVisits.push('submission');
-    const result = moduleTwelveScore();
     moduleTwelveState.attempts = (moduleTwelveState.attempts || 0) + 1;
-    moduleTwelveState.score = result.score;
-    moduleTwelveState.bestScore = Math.max(moduleTwelveState.bestScore || 0, result.score);
-    moduleTwelveState.breakdown = result.breakdown;
-    moduleTwelveState.feedback = result.feedback;
-    moduleTwelveState.criticalErrors = result.criticalErrors;
-    moduleTwelveState.reviewPayload = result.scorePayload;
     moduleTwelveState.lastSubmittedAt = new Date().toISOString();
-    moduleTwelveState.completed = result.score >= MODULE_TWELVE_PASSING_SCORE && result.criticalErrors.length === 0;
-    // Every capstone Submit is a faculty submission. The internal rubric
-    // recommendation remains in the instructor payload, never the student UI.
+    moduleTwelveState.completed = false;
+    // Every capstone Submit is a faculty submission of work only. The database
+    // scores it for staff, and records the pass when the instructor approves.
     moduleTwelveState.submitted = true;
     moduleTwelveState.actionHistory.push({ action: 'Submitted capstone for faculty review', at: moduleTwelveState.lastSubmittedAt });
     if (typeof recordProveItAttempt === 'function') {
       recordProveItAttempt(moduleTwelveUser, MODULE_TWELVE_CATALOG_KEY, {
         state: 'complete',
         submittedAt: moduleTwelveState.lastSubmittedAt,
-        score: result.score,
+        rubricVersion: 'soc-m12-prove-v3',
+        scoringEngineVersion: SocProveWork.ENGINE_VERSION,
         result: {
-          breakdown: result.breakdown,
-          feedback: result.feedback,
-          criticalErrors: result.criticalErrors,
-          critical_errors: result.criticalErrors,
-          hintPenalty: result.hintPenalty,
+          kind: 'soc-prove',
           attempts: moduleTwelveState.attempts,
-          case_record: moduleTwelveState,
+          case_record: SocProveWork.copyWork(moduleTwelveState),
           case_display: caseRecordDisplay(moduleTwelveState, spec),
           case_summary: caseRecordSummary(moduleTwelveState, spec),
           // Practice is not scored, but preserve the learner's saved shift
@@ -606,7 +590,6 @@ function wireModuleTwelveLab() {
           studentResponses: moduleTwelveState.assessmentState.reports,
           selectedEvidence: moduleTwelveState.assessmentState.selectedEvidence,
           actionHistory: moduleTwelveState.assessmentState.actionHistory,
-          reviewPayload: result.scorePayload,
         },
       }, () => {
         moduleTwelveReopenCapstone({ unsaved: true });
@@ -624,40 +607,15 @@ function wireModuleTwelveLab() {
       analystNarrative: moduleTwelveState.assessmentState.reports.technical?.text || '',
       closureNote: moduleTwelveState.assessmentState.closure?.rationale || '',
       caseRecord: { status: moduleTwelveState.status, severity: moduleTwelveState.severity, affectedUser: moduleTwelveState.affectedUser, affectedDevice: moduleTwelveState.affectedDevice, disposition: moduleTwelveState.disposition, escalation: moduleTwelveState.escalation, escalateTo: moduleTwelveState.escalateTo },
-      score: result.score,
-      breakdown: result.breakdown,
-      reviewPayload: result.scorePayload,
-      feedback: result.feedback,
-      criticalErrors: result.criticalErrors,
-      hintPenalty: result.hintPenalty,
       attemptNumber: moduleTwelveState.attempts,
-      passedAutomatedGate: moduleTwelveState.completed,
     };
     if (typeof persistPortfolioArtifact === 'function') {
       persistPortfolioArtifact(moduleTwelveUser, {
         moduleKey: 'soc-12', labKey: MODULE_TWELVE_CATALOG_KEY,
         kind: 'capstone_report', title: `SOC Analyst Capstone — attempt ${moduleTwelveState.attempts}`,
-        content: artifactContent, rubricVersion: `m12-cumulative-capstone-v${result.scorePayload.rubricVersion}`,
+        content: artifactContent, rubricVersion: `m12-cumulative-capstone-v${moduleTwelveState.assessmentState.rubricVersion}`,
+        scoringEngineVersion: SocProveWork.ENGINE_VERSION,
       });
-    }
-    if (moduleTwelveState.completed) {
-      if (!moduleTwelveState.flags.includes(MODULE_TWELVE_FLAG)) moduleTwelveState.flags.push(MODULE_TWELVE_FLAG);
-      if (typeof markModuleLabComplete === 'function') markModuleLabComplete(moduleTwelveUser, 'soc-analyst', 'soc-12', MODULE_TWELVE_CATALOG_KEY);
-      // docs/specs/architecture.md §3 Sprint 4 / docs/specs/CURRICULUM_ALIGNMENT_ARCHITECTURE.md §5:
-      // Module 12 IS the capstone (one Prove assessment, not a 12-stage flow),
-      // so this writes the student's single capstone_submissions row (stage
-      // is always the constant 12) only on an actual pass — a failed attempt
-      // is already captured by the recordLabAttempt() call above and does not
-      // get a capstone_submissions row (that table has no in-progress state).
-      if (typeof recordCapstoneSubmission === 'function') {
-        recordCapstoneSubmission(moduleTwelveUser, {
-          score: result.score,
-          answers: artifactContent,
-          criticalErrorCount: result.criticalErrors.length,
-        });
-      }
-    } else if (typeof markModuleLabComplete === 'function') {
-      markModuleLabComplete(moduleTwelveUser, 'soc-analyst', 'soc-12', MODULE_TWELVE_CATALOG_KEY, false);
     }
     moduleTwelveSave(); moduleTwelveRender('m12-case-panel');
   }

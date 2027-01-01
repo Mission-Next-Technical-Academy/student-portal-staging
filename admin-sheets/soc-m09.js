@@ -691,6 +691,7 @@
   }
 
   AdminSubmissionSheet.register(['lab-active-incident'], {
+    serverRecommendation: true,
     title: 'Module 09 · PROVE IT — Active Ransomware Response · Operation Cedar Lock',
     fixture,
     caseId: () => incidentId(),

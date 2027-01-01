@@ -535,10 +535,11 @@
       prompt: 'Lab 8.14 Part B. Look in the ticket history for: Sam verified in person (KB-0065), the hardware request read, Service health read, MFA re-registration required, Authenticator added on NS-PH-0001 and a test sign-in approved, the phone enrolled in Company Portal and Compliant in Intune, Outlook mail, calendar and contacts on, OneDrive on Wi-Fi only, and the HS-200 headset paired and tested.' },
     'SR-2207': { articles: [], questions: [], comment: false, requestState: 'Closed Complete',
       prompt: 'Lab 8.14 Part B, the request: Send as on support@ for Sam Rivera, approved by the mailbox owner. Look for Send as added (Full Access was already there), a close note that says it can take up to an hour, and the request closed.' },
-    // Parts C and D (2026-12-29).
-    'HD-2348': { articles: ['KB-0160'], questions: [],
+    // Parts C and D (2026-12-29). No coach step asks for an article here, so
+    // the sheet expects none (2026-12-31).
+    'HD-2348': { articles: [], questions: [],
       prompt: 'Lab 8.14 Part C. Look in the ticket history for: Saoirse verified in person (KB-0024), the account read and not yet in Entra, the wait for the sync, GG-M365-E3-License added from HR-8897, Outlook set up, OneDrive signed in with the work account and folder backup on, a Teams test call, and the view-only deck link changed by its owner.' },
-    'HD-2349': { articles: ['KB-0161', 'KB-0099'], questions: ['privacy'],
+    'HD-2349': { articles: [], questions: ['privacy'],
       prompt: 'Lab 8.14 Part D. Look in the ticket history for: Emeka verified in person (KB-0024), the phone enrolled, the profile applied, a PIN he chose, updates on Wi-Fi, a scan, the web filter tested, backup on over Wi-Fi only, Locate checked, and what the company can see explained to him.' },
     // Module 9 Lab 9.8 (from 2026-11-26). Part A: Jonah's unpatched wall jack on
     // HD-2212. Part B: Farah's old cached intranet address on HD-2213. Part C:

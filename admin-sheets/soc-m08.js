@@ -508,6 +508,7 @@
   }
 
   AdminSubmissionSheet.register(['lab-vuln-prioritization', 'lab-vuln-queue'], {
+    serverRecommendation: true,
     title: 'Module 08 · PROVE IT — Vulnerability Prioritization',
     fixture,
     caseId: (result) => {

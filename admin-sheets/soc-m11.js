@@ -125,6 +125,7 @@
   };
 
   AdminSubmissionSheet.register(['lab-exec-report'], {
+    serverRecommendation: true,
     title: 'Module 11 · PROVE IT — SOC Operations Shift',
     fixture: data,
     caseId: () => [scenario().caseId, scenario().incident && scenario().incident.id].filter(Boolean).join(' · ') || 'OPS-5511',

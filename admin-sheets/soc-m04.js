@@ -105,6 +105,23 @@
     const payload = result.review_payload && typeof result.review_payload === 'object' ? result.review_payload : null;
     return payload && Array.isArray(payload.intelligenceVerdicts) ? payload.intelligenceVerdicts : null;
   };
+  // The verdicts once they have been judged: by the older scorer's own row, or
+  // by the database's criteria for that indicator. null = not judged.
+  const judged = (result) => {
+    const rows = verdicts(result);
+    if (!rows) return null;
+    const comp = criterion(result, 'intelligence-verdicts');
+    if (!comp || !comp.server) return rows.every((row) => row.assessment) ? rows : null;
+    const part = (row, name) => comp.parts.find((c) => c.id === `${String(row.indicatorId).toLowerCase()}-${name}`);
+    if (!rows.every((row) => part(row, 'verdict') && part(row, 'reasoning'))) return null;
+    return rows.map((row) => {
+      const verdict = part(row, 'verdict');
+      const reasoning = part(row, 'reasoning');
+      const wrong = part(row, 'contradicted');
+      return { ...row, points: Number(verdict.earned) + Number(reasoning.earned), max: Number(verdict.points) + Number(reasoning.points),
+        assessment: wrong && wrong.met === 'met' ? 'contradicted' : verdict.met === 'met' ? 'correct' : row.decision ? 'undecided' : 'missing' };
+    });
+  };
   // The verdict select shows the raw words malicious / benign / unknown (soc-m04-intelligence-ui.js).
   const decisionText = (decision) => decision || 'No verdict recorded';
   const tierTest = (list, key) => (result) => {
@@ -153,7 +170,9 @@
     };
   }
   const missesOf = (c) => (c && Array.isArray(c.misses) ? c.misses.filter(Boolean).map(String) : []);
-  const missed = (c, pattern) => missesOf(c).some((miss) => pattern.test(miss));
+  // Patterns match the older scorer's own wording. The database words its
+  // reasons per criterion, so on those attempts the notes go by the saved work.
+  const missed = (c, pattern) => !(c && c.server) && missesOf(c).some((miss) => pattern.test(miss));
   const list = (value) => (Array.isArray(value) ? value : null);
   const arr = (value) => (Array.isArray(value) ? value : []);
 
@@ -193,11 +212,12 @@
   const EXPLAIN = {
     'intelligence-corroboration': (result, c) => {
       const ioc = mainIoc(result);
-      if (missed(c, /No IOC matching/)) {
+      const byWork = c.server && work(result);
+      if (missed(c, /No IOC matching/) || (byWork && !ioc)) {
         const values = iocsOf(result).map((item) => item.value).filter(Boolean);
         return `add an IOC for ${ip()} with Type ip and set its Source report to the threat report that names it${youDid(result, values.length ? `your indicators: ${values.join(', ')}` : 'you added no indicators')}`;
       }
-      if (missed(c, /lacks a linked, dated report/)) return `set the Source report on the ${ip()} IOC to the dated threat report that rates it, so a reviewer can see who reported it, when and how confident they were${youDid(result, `Source report: ${ioc && ioc.sourceReportId ? quoted(ioc.sourceReportId) : 'none'}`)}`;
+      if (missed(c, /lacks a linked, dated report/) || (byWork && !ioc.sourceReportId)) return `set the Source report on the ${ip()} IOC to the dated threat report that rates it, so a reviewer can see who reported it, when and how confident they were${youDid(result, `Source report: ${ioc && ioc.sourceReportId ? quoted(ioc.sourceReportId) : 'none'}`)}`;
       if (missed(c, /enrichment/i)) return `run Enrich indicator on the ${ip()} IOC so it is matched against this incident’s sign-in records${youDid(result, `simulated actions you ran: ${arr(automationOf(result).actions).map((a) => AUTOMATION_LABELS[a.type] || a.type).join(', ') || 'none'}`)}`;
       return '';
     },
@@ -218,7 +238,7 @@
       const rule = gradedRule(result);
       const parts = [];
       if (missed(c, /query-test/)) parts.push('run Test query on your detection query before you turn it into a rule (no successful test was recorded)');
-      if (missed(c, /No saved rule/)) parts.push(rule ? `finish the settings on ${ruleName(rule)}: it needs a query, a Grouping field, a Threshold (matches) and a Lookback window (minutes)` : 'save your query as a rule (none was saved)');
+      if (missed(c, /No saved rule/) || (c.server && work(result) && !rule)) parts.push(rule ? `finish the settings on ${ruleName(rule)}: it needs a query, a Grouping field, a Threshold (matches) and a Lookback window (minutes)` : 'save your query as a rule (none was saved)');
       if (missed(c, /compatible source grouping/)) {
         parts.push(`set Grouping field to SourceIp, Threshold (matches) to ${key.threshold} or fewer and Lookback window (minutes) to ${key.windowMinutes} or more, then run the rule${rule ? youDid(result, `${ruleName(rule)} groups by ${quoted(rule.groupingField || 'blank')} and alerts at ${rule.threshold} matches over ${rule.windowMinutes} minutes`) : ''}`);
       }
@@ -251,8 +271,8 @@
         const rule = gradedRule(result);
         parts.push(`turn on an exclusion or suppression for the harmless retries (${r.account} from ${r.sourceIp} after the password rotation)${rule ? youDid(result, `${ruleName(rule)} has neither enabled`) : ''}`);
       }
-      if (missed(c, /benign retry/)) {
-        const noisy = alertsOf(result).filter((alert) => benignIn(alert).length);
+      const noisy = alertsOf(result).filter((alert) => benignIn(alert).length);
+      if (missed(c, /benign retry/) || (c.server && noisy.length)) {
         parts.push(`${noisy.length ? `alert ${andList(noisy.map((alert) => alert.id))} still includes` : 'an alert still includes'} the harmless retries from ${r.sourceIp} (${r.account}); tune the rule so they drop out while the spray still alerts`);
       }
       if (!parts.length && missed(c, /qualifying malicious alert/)) parts.push(`the rule also has to alert on the real spray from ${ip()} (see Alerts raised)`);
@@ -502,15 +522,15 @@
           label: 'No indicator was called the opposite of what the case records show',
           expected: 'No contradicted verdicts',
           test: (result) => {
-            const rows = verdicts(result);
+            const rows = judged(result);
             return rows ? !rows.some((row) => row.assessment === 'contradicted') : null;
           },
           given: (result) => {
-            const rows = verdicts(result) || [];
+            const rows = judged(result) || [];
             const bad = rows.filter((row) => row.assessment === 'contradicted').map((row) => `${row.value}: ${decisionText(row.decision)}`);
             return bad.length ? bad.join('; ') : 'None';
           },
-          fix: (result) => (verdicts(result) || []).filter((row) => row.assessment === 'contradicted').map((row) => {
+          fix: (result) => (judged(result) || []).filter((row) => row.assessment === 'contradicted').map((row) => {
             const expected = ((truth() || {}).indicatorDecisions || {})[row.indicatorId];
             const refs = ((truth() || {}).indicatorEvidence || {})[row.indicatorId] || [];
             return expected === 'unknown'
@@ -521,7 +541,7 @@
         evidence: {
           label: 'Each indicator judged correctly with a reason that cites the case',
           text: (result) => {
-            const rows = verdicts(result);
+            const rows = judged(result);
             if (!rows) return null;
             return rows.map((row, index) => (row.assessment === 'correct' && row.points >= row.max ? `v${index}` : '')).join(' ');
           },
@@ -533,7 +553,7 @@
           // One point per indicator that lost credit, quoting the student's verdict.
           // Contradicted verdicts are already named by the check above.
           fix: (missing, result) => {
-            const notes = (verdicts(result) || []).filter((row) => !(row.assessment === 'correct' && row.points >= row.max) && row.assessment !== 'contradicted').map((row) => {
+            const notes = (judged(result) || []).filter((row) => !(row.assessment === 'correct' && row.points >= row.max) && row.assessment !== 'contradicted').map((row) => {
               const expected = ((truth() || {}).indicatorDecisions || {})[row.indicatorId];
               const refs = ((truth() || {}).indicatorEvidence || {})[row.indicatorId] || [];
               if (!row.decision) return `record a verdict and reasoning for ${row.value} (you left it blank)`;

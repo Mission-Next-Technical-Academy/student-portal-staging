@@ -351,9 +351,6 @@ const MODULE_THREE_DEFAULT_STATE = {
   importedLabComplete: false,
   practiceNotes: '',
   attempts: 0,
-  score: 0,
-  bestScore: 0,
-  feedback: [],
   validationError: '',
   lastSubmittedAt: '',
   notes: '',
@@ -411,7 +408,7 @@ function moduleThreeLoad(user) {
       || Boolean(completion && completion.user === user?.username && completion.labId === 'lap-4')
       || Boolean(user?.remoteCaseState?.['soc-03']?.['imported-lab-progress:lap-4']?.completedAt);
   } catch (_) { moduleThreeState.importedLabComplete = false; }
-  if (!Array.isArray(moduleThreeState.feedback)) moduleThreeState.feedback = [];
+  if (SocProveWork.stripDraft(moduleThreeState)) moduleThreeSave();
   if (!Array.isArray(moduleThreeState.flags)) moduleThreeState.flags = [];
   if (!moduleThreeState.lessonWork || typeof moduleThreeState.lessonWork !== 'object') moduleThreeState.lessonWork = {};
   if (!Number.isInteger(moduleThreeState.learnItStep) || moduleThreeState.learnItStep < 0) moduleThreeState.learnItStep = 0;

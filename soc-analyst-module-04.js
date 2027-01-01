@@ -357,8 +357,6 @@ const MODULE_FOUR_DEFAULT_STATE = {
   automationRan: false,
   automationLog: [],
   hintsOpened: [],
-  breakdown: null,
-  feedback: [],
   validationError: '',
   lastSubmittedAt: '',
   notes: '',
@@ -719,11 +717,24 @@ function moduleFourReopenUnsavedAssessment() {
   moduleFourSave();
 }
 
+// The student's verdict and reasoning for each indicator, for the instructor.
+// It never says whether a verdict is right: the database judges that.
+function moduleFourSubmittedVerdicts(assessment) {
+  const saved = assessment?.intelVerdicts && typeof assessment.intelVerdicts === 'object' ? assessment.intelVerdicts : {};
+  return (SocM04AssessmentData.scenario.verdictIndicators || []).map((indicator) => {
+    const entry = saved[indicator.id] || {};
+    return {
+      indicatorId: indicator.id, value: indicator.value, type: indicator.type || '', origin: indicator.origin || '',
+      decision: String(entry.decision || ''), rationale: String(entry.rationale || ''), recordedAt: String(entry.recordedAt || ''),
+    };
+  });
+}
+
 function moduleFourLoad(user) {
   if (moduleFourUser?.email !== user?.email) { moduleFourQuizForceRetake = false; moduleFourLearnView = null; }
   moduleFourUser = user;
   moduleFourState = SocM04AssessmentState.load(user, MODULE_FOUR_DEFAULT_STATE, SocM04AssessmentData);
-  ['reviewedStations', 'selectedEvidence', 'ruleRunResults', 'automationLog', 'hintsOpened', 'feedback', 'flags'].forEach((key) => {
+  ['reviewedStations', 'selectedEvidence', 'ruleRunResults', 'automationLog', 'hintsOpened', 'flags'].forEach((key) => {
     if (!Array.isArray(moduleFourState[key])) moduleFourState[key] = [];
   });
   if (!moduleFourState.lessonWork || typeof moduleFourState.lessonWork !== 'object') moduleFourState.lessonWork = {};
@@ -756,6 +767,7 @@ function moduleFourLoad(user) {
   // `completed` on the old free-form m04-assessment. Treat any such attempt
   // as already submitted so the student sees Lab Under Review / Lab Graded
   // instead of a blank ticket — never re-open work already sent to faculty.
+  if (SocProveWork.stripDraft(moduleFourState)) moduleFourSave();
   if (!moduleFourState.caseRecord.submitted && Number(moduleFourState.attempts) > 0) {
     moduleFourState.caseRecord.submitted = true;
     moduleFourState.caseRecord.submittedAt = moduleFourState.lastSubmittedAt || new Date().toISOString();
@@ -2003,24 +2015,18 @@ function wireModuleFourAssessmentLab() {
         return;
       }
       moduleFourProveItShowMissing = false;
-      const result = SocM04AssessmentScorer.score(moduleFourState, SocM04AssessmentData);
       const submittedAt = new Date().toISOString();
       moduleFourState.caseRecord.caseId = MODULE_FOUR_CASE_ID;
       moduleFourState.caseRecord.scenarioId = SocM04AssessmentData.scenario.id;
       moduleFourState.caseRecord.submitted = true;
       moduleFourState.caseRecord.submittedAt = submittedAt;
-      moduleFourState.caseRecord.score = result.score;
       moduleFourState.caseRecord.reviewPayload = {
-        ...JSON.parse(JSON.stringify(result)),
         caseId: MODULE_FOUR_CASE_ID,
         scenarioId: SocM04AssessmentData.scenario.id,
+        intelligenceVerdicts: moduleFourSubmittedVerdicts(moduleFourState.assessment),
       };
       moduleFourState.caseRecord.actionHistory.push({ action: 'Submitted case for faculty review', at: submittedAt });
       moduleFourState.attempts = (moduleFourState.attempts || 0) + 1;
-      moduleFourState.score = result.score;
-      moduleFourState.bestScore = Math.max(moduleFourState.bestScore || 0, result.score);
-      moduleFourState.breakdown = result.criteria.map((criterion) => ({ id: criterion.id, score: criterion.points, max: criterion.max }));
-      moduleFourState.feedback = result.review.feedback.slice();
       moduleFourState.lastSubmittedAt = submittedAt;
       // Submitted = complete pending faculty review (Module 01 model); the
       // 70% bar is applied by instructor review, not by locking the student out.
@@ -2031,18 +2037,14 @@ function wireModuleFourAssessmentLab() {
         recordProveItAttempt(moduleFourUser, MODULE_FOUR_CATALOG_LAB_KEY, {
           state: 'complete',
           submittedAt,
-          score: result.score,
           rubricVersion: MODULE_FOUR_PROVE_RUBRIC_VERSION,
+          scoringEngineVersion: SocProveWork.ENGINE_VERSION,
           // kind 'soc-prove' (2026-11-19): the database scores this work
           // package (work + case_record) against the lab's answer key at
           // submit, as a staff-only recommendation (migration 20261119204423).
           result: {
             kind: 'soc-prove',
-            rubric_version: result.rubricVersion,
-            breakdown: result.criteria,
-            feedback: result.review.feedback,
             review_payload: moduleFourState.caseRecord.reviewPayload,
-            critical_errors: result.criticalMisses,
             case_record: moduleFourState.caseRecord,
             case_display: caseRecordDisplay(moduleFourState.caseRecord, spec),
             case_summary: caseRecordSummary(moduleFourState.caseRecord, spec),

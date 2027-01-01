@@ -65,7 +65,7 @@ const MODULE_ONE_DEFAULT_STATE = {
     status: '', affectedUser: '', affectedDevice: '', escalation: '', escalateTo: '',
     notes: '', actionHistory: [], viewedLogIds: [], expandedLogId: null, logPage: 1,
     handoff: { observations: '', analysis: '', scope: '', nextAction: '' },
-    validationError: '', attempts: 0, score: null, breakdown: null,
+    validationError: '', attempts: 0,
   },
 };
 
@@ -117,9 +117,8 @@ function moduleOneProveItRedoFeedback() {
 // case-console interface as Practice It, minimal guidance, submitted to the
 // instructor. No live score is shown to the student — confirmation only.
 function moduleOneFinalizeProveIt() {
-  const performance = moduleOneProveItPerformance();
   if (moduleOneState.lab2.submitted) return;
-  if (performance.missing.length) {
+  if (moduleOneProveItMissing().length) {
     moduleOneProveItShowMissing = true;
     moduleOneRenderReviewDynamic('m01-review-submission');
     return;
@@ -129,8 +128,6 @@ function moduleOneFinalizeProveIt() {
   moduleOneState.lab2.submitted = true;
   moduleOneState.lab2.submittedAt = new Date().toISOString();
   moduleOneState.lab2.completed = true;
-  moduleOneState.lab2.score = performance.score;
-  moduleOneState.lab2.breakdown = performance.breakdown;
   moduleOneState.lab2.actionHistory.push({ action: 'Submitted case for faculty review', at: moduleOneState.lab2.submittedAt });
   moduleOneSave();
   if (typeof recordProveItAttempt === 'function') {
@@ -146,7 +143,7 @@ function moduleOneFinalizeProveIt() {
     // key it is scored with. recordProveItAttempt() (PR #79) passes these
     // fields to recordLabAttempt() unchanged and rolls the latch back on a
     // failed save.
-    recordProveItAttempt(moduleOneUser, 'lab-soc-escalation', { state: 'complete', submittedAt: moduleOneState.lab2.submittedAt, score: performance.score, rubricVersion: MODULE_ONE_PROVE_RUBRIC_VERSION, result: { kind: 'soc-prove', breakdown: performance.breakdown, feedback: performance.feedback, critical_errors: performance.criticalErrors, case_record: moduleOneState.lab2, case_display: caseDisplay } }, () => {
+    recordProveItAttempt(moduleOneUser, 'lab-soc-escalation', { state: 'complete', submittedAt: moduleOneState.lab2.submittedAt, rubricVersion: MODULE_ONE_PROVE_RUBRIC_VERSION, scoringEngineVersion: SocProveWork.ENGINE_VERSION, result: { kind: 'soc-prove', case_record: moduleOneState.lab2, case_display: caseDisplay } }, () => {
       moduleOneState.lab2.submitted = false;
       moduleOneState.lab2.completed = false;
       moduleOneState.lab2.submittedAt = '';
@@ -214,6 +211,7 @@ function moduleOneLoad(user) {
   if (typeof moduleOneState.lab2.submitted !== 'boolean') moduleOneState.lab2.submitted = false;
   // Local storage can retain an optimistic submission after its database
   // insert failed. Sign-in data is the database truth, so let the learner retry.
+  if (SocProveWork.stripDraft(moduleOneState.lab2)) moduleOneSave();
   if (moduleOneUnstickMissingAttempt(moduleOneState, user)) moduleOneSave();
   if (!Array.isArray(moduleOneState.lab2.reviewedEvidence)) moduleOneState.lab2.reviewedEvidence = [];
   if (!Array.isArray(moduleOneState.lab2.viewedLogIds)) moduleOneState.lab2.viewedLogIds = [];
@@ -862,38 +860,46 @@ function moduleOneSyncCompletion() {
   }
 }
 
-// Prove It scoring: MODULE_ONE_ESCALATION_LAB (NST-2407 / a.chen / LAP-442) —
-// a fresh case from Practice It's ALT-1001/j.santos, worked with minimal
-// guidance in the same case-console UI. `missing` gates the submit button;
-// `score`/`breakdown` are always computed (for the instructor) but the
-// student never sees them — no live score, per the program's Day-1 model.
-function moduleOneProveItPerformance() {
-  const lab = MODULE_ONE_ESCALATION_LAB;
-  const state = moduleOneState.lab2;
-  const roster = lab.scenario.entityRoster;
-  const department = (lab.departmentOptions || []).find((option) => option.id === state.escalateTo) || null;
-  const escalationRequiredOk = state.escalation === 'required';
-  const bounced = escalationRequiredOk && department && department.fit < MODULE_ONE_DEPARTMENT_BOUNCE_THRESHOLD;
+function moduleOneProveItDepartment() {
+  return (MODULE_ONE_ESCALATION_LAB.departmentOptions || []).find((option) => option.id === moduleOneState.lab2.escalateTo) || null;
+}
 
+// What the student still has to fill in before Submit Lab works. It never says
+// whether an answer is right.
+function moduleOneProveItMissing() {
+  const state = moduleOneState.lab2;
   const missing = [];
-  if ((state.reviewedEvidence || []).length < lab.scenario.evidence.length) missing.push('Review every piece of evidence');
+  if ((state.reviewedEvidence || []).length < MODULE_ONE_ESCALATION_LAB.scenario.evidence.length) missing.push('Review every piece of evidence');
   if (!state.status) missing.push('Set the status');
   if (!state.affectedUser || !state.affectedDevice) missing.push('Add the affected user and device');
   if (!state.priority) missing.push('Set the severity');
   if (!state.verdict) missing.push('Record a disposition');
   if (!state.escalation) missing.push('Set whether escalation is required');
-  // Check `department` (resolved against the current departmentOptions),
+  // Check the department resolved against the current departmentOptions,
   // not just state.escalateTo's truthiness — a stale value saved under an
   // older option set (e.g. a since-removed department id) must still read
   // as unrouted, not silently pass with zero escalation credit.
-  if (escalationRequiredOk && !department) missing.push('Route the case to a department');
-  // A low-fit department is NOT added to `missing` — per the program's
-  // no-live-score Prove It model, submission is never blocked by routing
-  // quality. `bounced`/`routingFeedback` below still reach the instructor
-  // through the stored breakdown, and faculty can return the case with the
-  // department's remediation note if a redo is warranted. Live per-choice
-  // accept/partial/bounce feedback is Practice It's job, not Prove It's.
+  if (state.escalation === 'required' && !moduleOneProveItDepartment()) missing.push('Route the case to a department');
+  // A low-fit department is not listed: routing quality never blocks a submit,
+  // and live per-choice feedback is Practice It's job, not Prove It's.
   if ((state.notes || '').trim().length < 80) missing.push('Write an analyst work note');
+  return missing;
+}
+
+// Prove It scoring: MODULE_ONE_ESCALATION_LAB (NST-2407 / a.chen / LAP-442),
+// a fresh case from Practice It's ALT-1001/j.santos. The portal no longer calls
+// this: the database scores the submission. It stays only so the server's
+// scores can be compared with it, until Sprint 5 of
+// docs/workstreams/SOC_SERVER_ONLY_SCORING_SPRINT.md.
+function moduleOneProveItPerformance() {
+  const lab = MODULE_ONE_ESCALATION_LAB;
+  const state = moduleOneState.lab2;
+  const roster = lab.scenario.entityRoster;
+  const department = moduleOneProveItDepartment();
+  const escalationRequiredOk = state.escalation === 'required';
+  const bounced = escalationRequiredOk && department && department.fit < MODULE_ONE_DEPARTMENT_BOUNCE_THRESHOLD;
+
+  const missing = moduleOneProveItMissing();
 
   // Percentage-based, tiered scope credit: naming the confirmed entity earns
   // full credit, naming a supported pivot (touches the case's evidence but
@@ -956,7 +962,7 @@ function moduleOneProveItSaveFailedHtml() {
 function moduleOneProveItSubmissionPanel() {
   return caseRecordPanel({
     panelId: 'm01-review-submission',
-    missing: moduleOneProveItPerformance().missing,
+    missing: moduleOneProveItMissing(),
     submitted: moduleOneState.lab2.submitted,
     reviewStatus: moduleOneProveItReviewStatus(),
     lockedMessage: 'Waiting for your instructor\u2019s review. You can\u2019t change it while it\u2019s being reviewed. If your instructor sends it back, you can edit and resubmit. Module 2 opens when it\u2019s approved.',
@@ -1311,7 +1317,7 @@ function moduleOneProveItCaseConsolePane() {
   const scenario = lab.scenario;
   const state = moduleOneState.lab2;
   const submitted = state.submitted;
-  const requirements = moduleOneProveItPerformance().missing;
+  const requirements = moduleOneProveItMissing();
   const reviewStatus = moduleOneProveItReviewStatus();
   const phoneNote = scenario.evidence.find((item) => item.id === 'owner');
 

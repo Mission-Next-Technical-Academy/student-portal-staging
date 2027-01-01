@@ -628,6 +628,7 @@
   }
 
   AdminSubmissionSheet.register(['lab-email-triage', 'lab-network-investigation', 'lab-network-email-independent'], {
+    serverRecommendation: true,
     title: 'Module 07 · PROVE IT — QR Invoice Email & Network Investigation',
     fixture,
     caseId: (result) => {

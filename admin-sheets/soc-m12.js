@@ -241,6 +241,7 @@
   };
 
   AdminSubmissionSheet.register(['lab-capstone'], {
+    serverRecommendation: true,
     title: 'Module 12 · PROVE IT — Integrated SOC Capstone',
     fixture: data,
     caseId: () => {

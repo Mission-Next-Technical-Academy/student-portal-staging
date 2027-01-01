@@ -348,9 +348,6 @@ const MODULE_FIVE_DEFAULT_STATE = {
   practiceComplete: false,
   practiceNotes: '',
   attempts: 0,
-  score: 0,
-  bestScore: 0,
-  feedback: [],
   validationError: '',
   lastSubmittedAt: '',
   notes: '',
@@ -681,7 +678,6 @@ function moduleFiveLoad(user) {
   moduleFiveUser = user;
   moduleFiveState = LabRuntime.loadCaseState(MODULE_FIVE_LAB_ID, 'soc-05', user, MODULE_FIVE_DEFAULT_STATE);
   moduleFiveState.learnItStep = Number.isInteger(moduleFiveState.learnItStep) ? Math.max(0, Math.min(moduleFiveState.learnItStep, LearnItDecks['soc-05'].length)) : 0;
-  if (!Array.isArray(moduleFiveState.feedback)) moduleFiveState.feedback = [];
   if (!Array.isArray(moduleFiveState.flags)) moduleFiveState.flags = [];
   if (!moduleFiveState.lessonWork || typeof moduleFiveState.lessonWork !== 'object') moduleFiveState.lessonWork = {};
   if (typeof moduleFiveState.notes !== 'string') moduleFiveState.notes = '';
@@ -698,7 +694,7 @@ function moduleFiveLoad(user) {
   if (!moduleFiveState.caseRecord.findings || typeof moduleFiveState.caseRecord.findings !== 'object') moduleFiveState.caseRecord.findings = {};
   if (!Array.isArray(moduleFiveState.caseRecord.actionHistory)) moduleFiveState.caseRecord.actionHistory = [];
   if (!Array.isArray(moduleFiveState.assessmentAttempts)) moduleFiveState.assessmentAttempts = [];
-  let caseIdentityMigrated = false;
+  let draftChanged = SocProveWork.stripDraft(moduleFiveState);
   if (moduleFiveState.caseRecord.caseId !== MODULE_FIVE_CASE_ID
     || moduleFiveState.caseRecord.scenarioId !== SocM05AssessmentData.scenario.id) {
     if (moduleFiveState.caseRecord.caseId && moduleFiveState.caseRecord.caseId !== MODULE_FIVE_LEGACY_CASE_ID
@@ -721,9 +717,9 @@ function moduleFiveLoad(user) {
     }
     moduleFiveState.caseRecord.caseId = MODULE_FIVE_CASE_ID;
     moduleFiveState.caseRecord.scenarioId = SocM05AssessmentData.scenario.id;
-    caseIdentityMigrated = true;
+    draftChanged = true;
   }
-  if (moduleFiveCanonicalCaseEntities(moduleFiveState.caseRecord, SocM05AssessmentData)) caseIdentityMigrated = true;
+  if (moduleFiveCanonicalCaseEntities(moduleFiveState.caseRecord, SocM05AssessmentData)) draftChanged = true;
   if (typeof moduleFiveState.caseRecord.submitted !== 'boolean') moduleFiveState.caseRecord.submitted = false;
   // Backward compat: the pre-migration m05-assessment-form only recorded
   // `attempts`/`completed` and a free-text `notes`. Treat any such
@@ -745,7 +741,7 @@ function moduleFiveLoad(user) {
   } else if (moduleFiveState.caseRecord.submitted === true && (typeof proveItLatchIsStale === 'function' && proveItLatchIsStale(moduleFiveUser, MODULE_FIVE_CATALOG_LAB_KEY))) {
     // The submit's attempt never reached the database: reopen it to resend.
     moduleFiveReopenUnsavedAssessment();
-  } else if (caseIdentityMigrated) {
+  } else if (draftChanged) {
     moduleFiveSave();
   }
 
@@ -1716,27 +1712,12 @@ function wireModuleFiveAssessmentLab() {
       }
       moduleFiveProveItShowMissing = false;
       const assessmentState = SocM05AssessmentState.load(moduleFiveUser, SocM05AssessmentData);
-      const scored = SocM05AssessmentScorer.score(assessmentState, SocM05AssessmentData);
       const submittedAt = new Date().toISOString();
       const attemptNumber = Math.max(Number(moduleFiveState.attempts) || 0, moduleFiveState.assessmentAttempts.length) + 1;
       const revision = (Number(moduleFiveState.caseRecord.revision) || 0) + 1;
-      const truth = SocM05AssessmentData.scenario.expectedTruth;
       const reviewPayload = {
-        score: scored.score,
-        rawScore: scored.rawScore,
-        maxScore: scored.maxScore,
-        passed: scored.passed,
-        criticalMisses: scored.criticalMisses,
-        criteria: scored.criteria,
-        rubricVersion: scored.rubricVersion,
         scenarioId: SocM05AssessmentData.scenario.id,
         caseId: SocM05AssessmentData.scenario.caseId,
-        entityIdentity: {
-          affectedUser: truth.confirmedUser.value,
-          affectedDevice: truth.confirmedDevice.value,
-          hostname: SocM05AssessmentData.scenario.devices.find((device) => device.id === truth.confirmedDevice.value)?.hostname || '',
-          assetId: truth.confirmedDevice.assetId || '',
-        },
         revision,
         attemptNumber,
         submittedAt,
@@ -1752,8 +1733,6 @@ function wireModuleFiveAssessmentLab() {
       moduleFiveState.attempts = (moduleFiveState.attempts || 0) + 1;
       moduleFiveState.assessmentAttempts.push(JSON.parse(JSON.stringify({ ...reviewPayload, caseRecord: moduleFiveState.caseRecord })));
       moduleFiveState.lastSubmittedAt = submittedAt;
-      moduleFiveState.score = scored.score;
-      moduleFiveState.bestScore = Math.max(moduleFiveState.bestScore || 0, scored.score);
       // No pass/fail gate existed pre-migration — a submitted case was
       // always complete, instructor-reviewed. Unchanged here.
       moduleFiveState.completed = true;
@@ -1763,8 +1742,11 @@ function wireModuleFiveAssessmentLab() {
         recordProveItAttempt(moduleFiveUser, MODULE_FIVE_CATALOG_LAB_KEY, {
           state: 'complete',
           submittedAt,
-          score: scored.score,
+          rubricVersion: 'soc-m05-prove-v1',
+          scoringEngineVersion: SocProveWork.ENGINE_VERSION,
           result: {
+            kind: 'soc-prove',
+            work: SocProveWork.copyWork(assessmentState),
             case_record: JSON.parse(JSON.stringify(moduleFiveState.caseRecord)),
             review_payload: reviewPayload,
             case_display: caseRecordDisplay(moduleFiveState.caseRecord, spec),

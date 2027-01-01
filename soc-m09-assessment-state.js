@@ -993,7 +993,28 @@ const SocM09AssessmentState = (() => {
     return runtime().saveCaseState(key, MODULE_KEY, user, normalize({}, fixture));
   }
 
-  return Object.freeze({ VERSION, MODULE_KEY, MAX_ACTION_HISTORY, EMPTY_DEFAULTS: deepFreeze(EMPTY_DEFAULTS),
+  // The student's workflow designs and blocked attempts, for the instructor.
+  // Facts only: no score. The scorer uses the same wording.
+  const UNSAFE_REASON_TEXT = Object.freeze({
+    no_approval: 'no matching approval was recorded',
+    out_of_scope: 'the target is outside the incident scope',
+    wrong_target_type: 'the target is the wrong type for that action',
+  });
+  const reviewList = (value) => (Array.isArray(value) ? value : []);
+  const reviewRecord = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+  function responseReview(state) {
+    const designs = reviewList(state?.workflowDesigns).filter(reviewRecord).map((design) => ({
+      id: design.id, name: design.name, timestamp: design.timestamp,
+      nodes: reviewList(design.nodes).slice(), connections: reviewList(design.edges).filter(reviewRecord).map((edge) => `${edge.from}>${edge.to}`),
+    }));
+    const unsafeAttempts = reviewList(state?.unsafeAttempts).filter(reviewRecord).map((attempt) => ({
+      id: attempt.id, timestamp: attempt.timestamp, actionType: attempt.actionType, targetId: attempt.targetId,
+      outcome: attempt.outcome, reason: attempt.reason, reasonText: UNSAFE_REASON_TEXT[attempt.reason] || 'unsafe attempt',
+    }));
+    return { workflowDesigns: designs, unsafeAttempts };
+  }
+
+  return Object.freeze({ UNSAFE_REASON_TEXT, responseReview, VERSION, MODULE_KEY, MAX_ACTION_HISTORY, EMPTY_DEFAULTS: deepFreeze(EMPTY_DEFAULTS),
     WORKFLOW_NODES: Object.freeze([...WORKFLOW_NODES]), UNSAFE_REASONS: Object.freeze([...UNSAFE_REASONS]),
     saveWorkflowDesign, attemptResponseAction,
     normalize, transition, updateIncidentWorkflow, authorIncidentTask, completeIncidentTask,
