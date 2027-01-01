@@ -9185,6 +9185,9 @@ async function render(options = {}) {
       const gradingResult = await gradingQuery;
       if (gradingResult.error) console.error('admin_grading_queue fetch failed', gradingResult.error);
       gradingQueueRows = gradingResult.data || [];
+      if (typeof SocReview !== 'undefined' && (!selectedAdminTrack || selectedAdminTrack === 'SOCAN')) {
+        await SocReview.load(mntSupabase);
+      }
 
       // A sent-back attempt is deliberately absent from the pending queue, but
       // it remains the learner's active state until another attempt replaces

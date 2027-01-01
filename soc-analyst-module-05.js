@@ -372,22 +372,21 @@ const MODULE_FIVE_LEGACY_CASE_ID = 'EDR-5119';
 // Same case, pre-§7.2.1 label — relabelled, never treated as legacy.
 const MODULE_FIVE_PRIOR_CASE_IDS = ['EDR-5127'];
 const MODULE_FIVE_CASE_ID = SocM05AssessmentData.scenario.caseId;
-const MODULE_FIVE_DEPARTMENT_BOUNCE_THRESHOLD = 40;
 
 const MODULE_FIVE_ENTITY_ROSTER = {
   users: [
-    { id: 'j.alvarez', text: 'j.alvarez', tier: 'principal' },
-    { id: 'm.reyes', text: 'm.reyes', tier: 'pivot' },
-    { id: 'p.chen', text: 'p.chen', tier: 'noise' },
-    { id: 'r.diallo', text: 'r.diallo', tier: 'noise' },
-    { id: 'k.osei', text: 'k.osei', tier: 'noise' },
-    { id: 't.nguyen', text: 't.nguyen', tier: 'noise' },
-    { id: 'a.silva', text: 'a.silva', tier: 'noise' },
+    { id: 'j.alvarez', text: 'j.alvarez' },
+    { id: 'm.reyes', text: 'm.reyes' },
+    { id: 'p.chen', text: 'p.chen' },
+    { id: 'r.diallo', text: 'r.diallo' },
+    { id: 'k.osei', text: 'k.osei' },
+    { id: 't.nguyen', text: 't.nguyen' },
+    { id: 'a.silva', text: 'a.silva' },
   ],
   devices: [
-    { id: 'ws-assess-27', text: 'ws-assess-27', tier: 'principal' },
-    { id: 'ws-assess-14', text: 'ws-assess-14', tier: 'pivot' },
-    { id: 'srv-assess-02', text: 'srv-assess-02', tier: 'noise' },
+    { id: 'ws-assess-27', text: 'ws-assess-27' },
+    { id: 'ws-assess-14', text: 'ws-assess-14' },
+    { id: 'srv-assess-02', text: 'srv-assess-02' },
   ],
 };
 
@@ -410,10 +409,10 @@ function moduleFiveCanonicalCaseEntities(caseRecord, fixture) {
 }
 
 const MODULE_FIVE_DEPARTMENT_OPTIONS = [
-  { id: 'endpoint-response', text: 'Endpoint/EDR Response', fit: 100, note: 'Best fit — a persistence mechanism needs to be contained and removed from the endpoint itself.' },
-  { id: 'tier2-soc', text: 'Tier 2 SOC', fit: 65, note: 'Acceptable — Tier 2 can continue monitoring and investigation, but endpoint containment still needs an EDR-focused owner.' },
-  { id: 'identity-response', text: 'Identity Response', fit: 30, note: 'Weak fit — no credential compromise is evidenced here; this is an endpoint execution and persistence chain.', bounce: 'Identity Response cannot remove a Run-key persistence entry; route to Endpoint/EDR Response.' },
-  { id: 'help-desk', text: 'IT Help Desk', fit: 10, note: 'Not a fit — this is confirmed malicious execution with persistence, not a routine help-desk ticket.', bounce: 'Help Desk cannot contain a malware persistence mechanism; this needs Endpoint/EDR Response.' },
+  { id: 'endpoint-response', text: 'Endpoint/EDR Response' },
+  { id: 'tier2-soc', text: 'Tier 2 SOC' },
+  { id: 'identity-response', text: 'Identity Response' },
+  { id: 'help-desk', text: 'IT Help Desk' },
 ];
 
 // Only the assessment itself gates the ticket; the imported projects are
@@ -457,67 +456,6 @@ function moduleFiveProveItRedoFeedback() {
   </div>`;
 }
 
-// Prove It scoring: the Module 01 weight model applied directly (entity 20,
-// severity 15, disposition 20, escalation/routing up to 35, notes 10) —
-// unlike Modules 04/06, the pre-migration m05-assessment-form had no
-// separate graded fieldset to fold in (only the two imported-lab gates and
-// a free-text write-up), so there is no domain-findings block to add. No
-// live score was ever shown to the student and no local pass/fail gate
-// existed before; that is unchanged — submission is unconditional
-// 'complete' once the ticket and both imported labs are done, same as the
-// pre-migration behavior. The score/breakdown are computed for the
-// instructor only, exactly as Module 01 does.
-function moduleFiveCaseScore() {
-  const cr = moduleFiveState.caseRecord;
-  const roster = MODULE_FIVE_ENTITY_ROSTER;
-  const affectedUser = moduleFiveCanonicalAccount(cr.affectedUser);
-  const affectedDevice = SocM05AssessmentState.canonicalDeviceId(cr.affectedDevice, SocM05AssessmentData);
-  const userTier = roster.users.find((entry) => entry.id === affectedUser)?.tier;
-  const deviceTier = roster.devices.find((entry) => entry.id === affectedDevice)?.tier;
-  const tierFit = (tier) => (tier === 'principal' ? 1 : tier === 'pivot' ? 0.5 : 0);
-  const entityPoints = Math.round((tierFit(userTier) + tierFit(deviceTier)) * 10); // 0-20
-
-  const severity = caseRecordSeverity(cr);
-  const severityPoints = severity === 'high' ? 15 : 0;
-
-  const disposition = caseRecordDisposition(cr);
-  const dispositionPoints = disposition === 'true-positive' ? 20 : 0;
-
-  const department = MODULE_FIVE_DEPARTMENT_OPTIONS.find((option) => option.id === cr.escalateTo) || null;
-  const escalationRequiredOk = cr.escalation === 'required';
-  const bounced = escalationRequiredOk && department && department.fit < MODULE_FIVE_DEPARTMENT_BOUNCE_THRESHOLD;
-  const escalationPoints = escalationRequiredOk && department && !bounced ? Math.round((department.fit / 100) * 35) : 0;
-
-  const notesLen = (cr.notes || '').trim().length;
-  const notesPoints = Math.round(Math.min(1, notesLen / CASE_RECORD_NOTES_MIN) * 10);
-
-  const score = entityPoints + severityPoints + dispositionPoints + escalationPoints + notesPoints;
-  const criticalErrors = cr.escalation === 'not-required' ? ['escalation-not-required'] : [];
-
-  const routingFeedback = !escalationRequiredOk
-    ? 'Routing: not applicable — escalation was set to not required.'
-    : !department
-      ? 'Routing: review — this case needs a department routed with the recorded evidence.'
-      : department.fit >= 100
-        ? `Routing: correct — ${department.text} is the best-fit department for this case.`
-        : department.fit >= MODULE_FIVE_DEPARTMENT_BOUNCE_THRESHOLD
-          ? `Routing: accepted, but not the best fit — ${department.note}`
-          : `Routing: returned — ${department.bounce || department.note}`;
-
-  return {
-    score,
-    breakdown: { affected_entity: entityPoints, severity: severityPoints, disposition: dispositionPoints, escalation: escalationPoints, analyst_notes: notesPoints },
-    department, bounced,
-    feedback: [
-      entityPoints >= 20 ? 'Affected entity/scope: correct — j.alvarez and ws-assess-27 are the confirmed affected user and device.' : entityPoints > 0 ? 'Affected entity/scope: partial credit — a related account or device is supported by the evidence, but j.alvarez/ws-assess-27 is the confirmed pair.' : 'Affected entity/scope: review — j.alvarez and ws-assess-27 are the confirmed affected user and device.',
-      severityPoints ? 'Severity: correct — High.' : 'Severity: review — an execution chain with a persistence entry on one endpoint is High severity.',
-      dispositionPoints ? 'Disposition: correct — confirmed malicious activity.' : 'Disposition: review — the fake-CAPTCHA → PowerShell → persistence chain is confirmed malicious activity.',
-      routingFeedback,
-    ],
-    criticalErrors,
-  };
-}
-
 const MODULE_FIVE_LESSONS = [
   { icon: 'ri-computer-line', title: 'Read endpoint telemetry', summary: 'EDR records behavior, not intent.', detail: 'Process starts, file writes, registry changes, and prevention actions are observable facts. Treat a product verdict as context, then verify it against the behavior around it. In the lab, compare the execution record with the file and persistence events on the same endpoint. Note the source and time of each observation, then distinguish a sensor label from the behavior it reports.', takeaway: 'A detection starts an investigation; surrounding behavior supports the conclusion.' },
   { icon: 'ri-node-tree', title: 'Follow parent and child processes', summary: 'Relationships reveal how execution began.', detail: 'A process tree connects each program to what launched it. Office software starting a shell is usually more informative than either process name viewed alone. Follow the parent to the child and check the account and timing of both. In the fictional chain, relate the user-facing prompt to the later shell execution; a familiar process name alone does not establish that the activity is safe.', takeaway: 'Ask whether the parent-child relationship fits the user’s task.' },
@@ -531,7 +469,6 @@ const MODULE_FIVE_LESSONS = [
   { icon: 'ri-file-text-line', title: 'Write a useful handoff', summary: 'A responder needs facts and a next action.', detail: 'Name the affected endpoint, summarize the execution chain, cite decisive file or persistence evidence, and recommend a proportionate action. Separate observed events from your interpretation and name any missing evidence. Give the receiving team enough context to locate the records and decide the next authorized response.', takeaway: 'Observation, interpretation, and recommendation should be distinguishable.' },
 ];
 
-// Lesson checks are formative feedback, with no instructor answer key.
 // A version travels with the work so saved option indexes retain their meaning.
 const MODULE_FIVE_LESSON_QUESTIONS_V2 = [
   [
@@ -628,7 +565,7 @@ const MODULE_FIVE_LESSON_LOOPS = MODULE_FIVE_LESSONS.map((lesson, index) => ({
 
 // Readable copy of the student's console work (analysis notes, reviewed
 // records, evidence package, EDR handoffs, response requests) for the
-// instructor Submission Sheet (admin-sheets/soc-m05.js). Additive only: the
+// instructor Submission Sheet (private SOC review package). Additive only: the
 // scorer reads the full assessment state, never this summary.
 function moduleFiveWorkSummary(assessment) {
   const a = assessment && typeof assessment === 'object' ? assessment : {};
@@ -995,11 +932,9 @@ function moduleFiveConfirmReset(trigger) {
   layer = MntModal.open(backdrop.querySelector('[role="dialog"]'), { onEscape: close, initialFocus: backdrop.querySelector('[data-m05-reset-cancel]'), restoreFocus: null });
 }
 
-
 function moduleFiveLessonGrid() {
   return `<section class="m05-lesson-loops" id="m05-lesson-loops" aria-labelledby="m05-lesson-loops-title"><div class="m05-panel-heading"><div><p class="m05-kicker">Four-part lesson loops</p><h3 id="m05-lesson-loops-title" tabindex="-1">Practice the fake-CAPTCHA execution chain</h3></div><span>10 lessons · embedded in existing theory minutes</span></div>${moduleFiveResetBar()}<div class="m05-lesson-grid mf-lesson-grid">${MODULE_FIVE_LESSON_LOOPS.map(moduleFiveLessonLoop).join('')}</div></section>`;
 }
-
 
 function moduleFiveGuidedLabPanel() {
   const complete = moduleFiveGuidedState.caseRecord.submitted === true;
@@ -1105,6 +1040,9 @@ MODULE_FIVE_GUIDED_FIXTURE.scenario.telemetry[10].time = '2026-09-27T13:22:43Z';
 MODULE_FIVE_GUIDED_FIXTURE.scenario.telemetry.slice(13).forEach((event) => {
   if (event.sha256 && event.sha256 !== 'd'.repeat(64)) event.sha256 = event.sha256.replace(/[0-9a-f]/g, (digit) => ((parseInt(digit, 16) + 5) % 16).toString(16));
 });
+MODULE_FIVE_GUIDED_FIXTURE.scenario.expectedTruth = {
+  confirmedDevice: {}, confirmedUser: {}, processAncestry: {}, maliciousFile: {}, persistence: {}, endpointControl: {},
+};
 MODULE_FIVE_GUIDED_FIXTURE.scenario.expectedTruth.confirmedDevice.value = 'ws-practice-41';
 MODULE_FIVE_GUIDED_FIXTURE.scenario.expectedTruth.confirmedUser.value = 'r.patel';
 MODULE_FIVE_GUIDED_FIXTURE.scenario.expectedTruth.processAncestry.chain = ['7100', '7172', '7224'];

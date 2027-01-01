@@ -1,4 +1,4 @@
-/* Independent Module 07 assessment identity and incident-chain truth contract. */
+/* Independent Module 07 assessment identity. */
 const SocM07AssessmentData = (() => {
   'use strict';
 
@@ -8,7 +8,6 @@ const SocM07AssessmentData = (() => {
     Object.values(value).forEach(freeze);
     return value;
   }
-
 
   /* ------------------------------------------------------------------
    * Background mail / network / endpoint telemetry (SIEM console only).
@@ -32,145 +31,124 @@ const SocM07AssessmentData = (() => {
    *                     key=value firewall flows, proxy access log -> Domain, DestinationIp,
    *                     Url, Result (NXDOMAIN / allow / deny / HTTP status kept native).
    *   DeviceProcessEvents native: EDR process telemetry -> Image, CommandLine, ParentProcess.
-   * Every row has a purpose (kept in `purpose`, never rendered as an answer label):
-   *   background | hypothesis-test | alternate-explanation | tuning | scope-check |
-   *   evidence-quality. `classification` is instructor-side only.
    * ------------------------------------------------------------------ */
   function buildBackground(w) {
     const events = [];
     const counters = {};
-    const add = (table, tag, mmss, classification, purpose, fields) => {
+    const add = (table, tag, mmss, fields) => {
       counters[tag] = (counters[tag] || 0) + 1;
       const id = `${w.p}-${tag}-${String(counters[tag]).padStart(3, '0')}`;
-      events.push({ id, table, timestamp: `${w.day}T${w.hh}:${mmss}Z`, classification, purpose, fields });
+      events.push({ id, table, timestamp: `${w.day}T${w.hh}:${mmss}Z`, fields });
       return id;
     };
-    const BEN = 'benign_background';
     const msg = (key, subject, from, returnPath, replyTo, spf, dkim, dmarc) => ({ nmid: `${w.p}-NMID-${key}`, subject, from, returnPath, replyTo, spf, dkim, dmarc });
-    const mailRow = (mmss, m, rcpt, type, result, cls, purpose, extra = {}) => add('EmailEvents', 'MAIL', mmss, cls, purpose, {
+    const mailRow = (mmss, m, rcpt, type, result, extra = {}) => add('EmailEvents', 'MAIL', mmss, {
       EventType: type, Account: rcpt, Subject: m.subject, Sender: m.from, ReturnPath: m.returnPath, ReplyTo: m.replyTo,
       Spf: m.spf, Dkim: m.dkim, Dmarc: m.dmarc, Result: result, NetworkMessageId: m.nmid, Detail: `${m.subject} from ${m.from}`, ...extra,
     });
-    const inter = (mmss, m, user, type, urlKey, purpose) => add('EmailInteractionEvents', 'INT', mmss, BEN, purpose, {
+    const inter = (mmss, m, user, type, urlKey) => add('EmailInteractionEvents', 'INT', mmss, {
       EventType: type, Account: user.acct, Host: user.dev, DeviceId: user.dev, NetworkMessageId: m.nmid, UrlId: urlKey || '', Result: 'observed', Detail: `${type} on ${user.dev}`,
     });
-    // Entity identity contract: EmailUrlEvents always carry the recipient Account. A click-time
-    // verdict names the clicking user; a delivery-time scan (user = null) takes the first
-    // recipient of the same NetworkMessageId from the EmailEvents rows authored above it.
     const urlRecipient = (m) => {
       const delivery = events.find((e) => e.table === 'EmailEvents' && e.fields.NetworkMessageId === m.nmid);
       if (!delivery) throw new Error(`M07 background: no EmailEvents recipient for ${m.nmid}`);
       return delivery.fields.Account;
     };
-    const urlRow = (mmss, m, user, type, url, verdict, category, purpose) => add('EmailUrlEvents', 'URL', mmss, BEN, purpose, {
+    const urlRow = (mmss, m, user, type, url, verdict, category) => add('EmailUrlEvents', 'URL', mmss, {
       EventType: type, Account: user ? user.acct : urlRecipient(m), Url: url, Verdict: verdict, Category: category, NetworkMessageId: m.nmid, Result: verdict, Detail: `${type}: ${url} -> ${verdict} (${category})`,
     });
-    const attRow = (mmss, m, rcpt, fileName, purpose) => add('EmailAttachmentEvents', 'ATT', mmss, BEN, purpose, {
+    const attRow = (mmss, m, rcpt, fileName) => add('EmailAttachmentEvents', 'ATT', mmss, {
       EventType: 'attachment_scan', Account: rcpt, FileName: fileName, Verdict: 'clean', NetworkMessageId: m.nmid, Result: 'clean', Detail: `${fileName} scanned: clean`,
     });
-    const dns = (mmss, user, domain, answers, result, purpose, extra = {}) => add('DnsEvents', 'DNS', mmss, BEN, purpose, {
+    const dns = (mmss, user, domain, answers, result, extra = {}) => add('DnsEvents', 'DNS', mmss, {
       EventType: 'dns_query', Account: user.acct, Host: user.dev, DeviceId: user.dev, Domain: domain, Answers: answers, SourceIp: '', DestinationIp: '', DestinationPort: '', Url: '', Result: result,
       RelatedEventIds: [], Detail: `${domain} → ${answers}`, ...extra,
     });
-    const tls = (mmss, user, ip, sni, cert, dnsId, purpose) => add('TlsEvents', 'TLS', mmss, BEN, purpose, {
+    const tls = (mmss, user, ip, sni, cert, dnsId) => add('TlsEvents', 'TLS', mmss, {
       EventType: 'tls_session', Account: user.acct, Host: user.dev, DeviceId: user.dev, Domain: sni, Answers: '', SourceIp: '', DestinationIp: ip, DestinationPort: 443, Url: '', Result: 'observed',
       CertificateSha256: cert, RelatedEventIds: [dnsId], Detail: `${ip}:443`,
     });
-    const fw = (mmss, user, srcIp, ip, port, action, tlsId, purpose, host) => add('FirewallEvents', 'FW', mmss, BEN, purpose, {
+    const fw = (mmss, user, srcIp, ip, port, action, tlsId, host) => add('FirewallEvents', 'FW', mmss, {
       EventType: 'firewall_flow', Account: user ? user.acct : '', Host: user ? user.dev : host, DeviceId: user ? user.dev : host, Domain: '', Answers: '', SourceIp: srcIp, DestinationIp: ip, DestinationPort: port, Url: '', Result: action,
       RelatedEventIds: tlsId ? [tlsId] : [], Detail: `${ip}:${port}`,
     });
-    const proxy = (mmss, user, url, status, tlsId, purpose, extra = {}) => add('ProxyEvents', 'PRX', mmss, BEN, purpose, {
+    const proxy = (mmss, user, url, status, tlsId, extra = {}) => add('ProxyEvents', 'PRX', mmss, {
       EventType: 'proxy_request', Account: user.acct, Host: user.dev, DeviceId: user.dev, Domain: '', Answers: '', SourceIp: '', DestinationIp: '', DestinationPort: '', Url: url, Result: status,
       RelatedEventIds: tlsId ? [tlsId] : [], Detail: url, ...extra,
     });
-    const proc = (mmss, user, image, cmd, parent, proxyId, purpose, extra = {}) => add('DeviceProcessEvents', 'PRC', mmss, BEN, purpose, {
+    const proc = (mmss, user, image, cmd, parent, proxyId, extra = {}) => add('DeviceProcessEvents', 'PRC', mmss, {
       EventType: 'process_start', Account: user.acct, Host: user.dev, DeviceId: user.dev, Image: image, CommandLine: cmd, ParentProcess: parent,
       ProcessId: image.split('\\').pop(), ParentProcessId: parent, Result: 'success', RelatedEventIds: proxyId ? [proxyId] : [], Detail: cmd, ...extra,
     });
 
     const { victim, clicker, retry, noise, finance, lookalike, d } = w;
 
-    // 1. Legitimate marketing newsletter: authenticated, many recipients, one click.
-    //    Same open -> click -> DNS -> TLS -> proxy -> browser SHAPE as the incident, but
-    //    SPF/DKIM/DMARC pass and aligned, destination is a known marketing service.
     const nl = msg('NL', d.nlSubject, `news@${d.nlMail}`, `bounce@${d.nlMail}`, `news@${d.nlMail}`, 'pass', 'pass', 'pass');
-    [['01:10', clicker], ['01:11', retry], ['01:12', noise], ['01:13', victim], ['01:14', lookalike]].forEach(([t, u]) => mailRow(t, nl, u.acct, 'message_delivery', 'delivered', BEN, 'background: bulk marketing delivered to many recipients'));
-    urlRow('01:20', nl, null, 'delivery_scan', `https://${d.nlTrack}/c/9a1`, 'clean', 'marketing', 'evidence-quality: URL protection scanned the bulk link before delivery');
-    inter('03:15', nl, retry, 'open', '', 'background: newsletter opened, no click');
-    inter('03:40', nl, clicker, 'open', '', 'hypothesis-test: opens alone are not compromise');
-    inter('04:10', nl, noise, 'open', '', 'background: newsletter opened, no click');
-    inter('09:20', nl, clicker, 'open_and_link_click', `${w.p}-URL-NL`, 'hypothesis-test: click on authenticated marketing link');
-    urlRow('09:19', nl, clicker, 'click_time_verdict', `https://${d.nlTrack}/c/9a1`, 'allowed', 'marketing', 'evidence-quality: click-time verdict is a discriminator');
-    const nlDns = dns('09:21', clicker, d.nlTrack, d.ipTrack, 'NOERROR', 'alternate-explanation: first-seen-style domain with benign mail context');
-    const nlTls = tls('09:23', clicker, d.ipTrack, d.nlTrack, w.certs.a, nlDns, 'alternate-explanation: TLS to marketing tracker');
-    fw('09:23', clicker, clicker.ip, d.ipTrack, 443, 'allow', nlTls, 'background: allowed flow');
-    proxy('09:24', clicker, `https://${d.nlTrack}/c/9a1`, 302, nlTls, 'alternate-explanation: tracker redirect');
-    const nlP2 = proxy('09:25', clicker, `https://${d.nlSite}/catalog`, 200, nlTls, 'alternate-explanation: redirect lands on the sender\'s own site');
-    proc('09:26', clicker, 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', `chrome.exe https://${d.nlSite}/catalog`, 'explorer.exe', nlP2, 'background: ordinary browser launch');
+    [['01:10', clicker], ['01:11', retry], ['01:12', noise], ['01:13', victim], ['01:14', lookalike]].forEach(([t, u]) => mailRow(t, nl, u.acct, 'message_delivery', 'delivered'));
+    urlRow('01:20', nl, null, 'delivery_scan', `https://${d.nlTrack}/c/9a1`, 'clean', 'marketing');
+    inter('03:15', nl, retry, 'open', '');
+    inter('03:40', nl, clicker, 'open', '');
+    inter('04:10', nl, noise, 'open', '');
+    inter('09:20', nl, clicker, 'open_and_link_click', `${w.p}-URL-NL`);
+    urlRow('09:19', nl, clicker, 'click_time_verdict', `https://${d.nlTrack}/c/9a1`, 'allowed', 'marketing');
+    const nlDns = dns('09:21', clicker, d.nlTrack, d.ipTrack, 'NOERROR');
+    const nlTls = tls('09:23', clicker, d.ipTrack, d.nlTrack, w.certs.a, nlDns);
+    fw('09:23', clicker, clicker.ip, d.ipTrack, 443, 'allow', nlTls);
+    proxy('09:24', clicker, `https://${d.nlTrack}/c/9a1`, 302, nlTls);
+    const nlP2 = proxy('09:25', clicker, `https://${d.nlSite}/catalog`, 200, nlTls);
+    proc('09:26', clicker, 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', `chrome.exe https://${d.nlSite}/catalog`, 'explorer.exe', nlP2);
 
-    // 2. Internal HR notice (aligned, internal sender) with an intranet link.
     const hr = msg('HR', d.hrSubject, `hr@${d.org}`, `bounce@${d.org}`, `hr@${d.org}`, 'pass', 'pass', 'pass');
-    mailRow('04:30', hr, lookalike.acct, 'message_delivery', 'delivered', BEN, 'background: internal business mail');
-    attRow('04:35', hr, lookalike.acct, 'enrollment-guide.pdf', 'evidence-quality: attachment verdict recorded');
-    urlRow('04:36', hr, null, 'delivery_scan', `https://${d.intranet}/benefits`, 'clean', 'internal', 'evidence-quality: internal URL scan');
-    inter('05:12', hr, lookalike, 'open_and_link_click', `${w.p}-URL-HR`, 'background: ordinary intranet click');
-    const hrDns = dns('05:14', lookalike, d.intranet, d.ipIntranet, 'NOERROR', 'background: internal name resolution');
-    fw('05:15', lookalike, lookalike.ip, d.ipIntranet, 443, 'allow', hrDns, 'background: internal allowed flow');
-    proxy('05:16', lookalike, `https://${d.intranet}/benefits`, 200, hrDns, 'background: intranet page');
+    mailRow('04:30', hr, lookalike.acct, 'message_delivery', 'delivered');
+    attRow('04:35', hr, lookalike.acct, 'enrollment-guide.pdf');
+    urlRow('04:36', hr, null, 'delivery_scan', `https://${d.intranet}/benefits`, 'clean', 'internal');
+    inter('05:12', hr, lookalike, 'open_and_link_click', `${w.p}-URL-HR`);
+    const hrDns = dns('05:14', lookalike, d.intranet, d.ipIntranet, 'NOERROR');
+    fw('05:15', lookalike, lookalike.ip, d.ipIntranet, 443, 'allow', hrDns);
+    proxy('05:16', lookalike, `https://${d.intranet}/benefits`, 200, hrDns);
 
-    // 3. Related-but-not-matching vendor: shares the brand token of the phishing sender
-    //    but is authenticated/aligned and has a documented relationship.
     const vs = msg('VS', d.vsSubject, `accounts@${d.vendor}`, `bounce@${d.vendor}`, `accounts@${d.vendor}`, 'pass', 'pass', 'pass');
-    mailRow('06:15', vs, lookalike.acct, 'message_delivery', 'delivered', BEN, 'alternate-explanation: similar-brand vendor sender, authentication aligned');
-    attRow('06:20', vs, lookalike.acct, 'statement.pdf', 'evidence-quality: attachment verdict recorded');
-    urlRow('06:21', vs, null, 'delivery_scan', `https://${d.vendorPortal}/statements`, 'clean', 'vendor-portal', 'evidence-quality: URL scan for vendor portal link');
-    inter('12:30', vs, lookalike, 'open_and_link_click', `${w.p}-URL-VS`, 'hypothesis-test: click on similar-brand vendor link');
-    urlRow('12:56', vs, lookalike, 'click_time_verdict', `https://${d.vendorPortal}/statements`, 'allowed', 'vendor-portal', 'evidence-quality: click-time verdict');
-    const vsDns = dns('12:57', lookalike, d.vendorPortal, d.ipVendor, 'NOERROR', 'alternate-explanation: vendor domain, known business service');
-    const vsTls = tls('12:59', lookalike, d.ipVendor, d.vendorPortal, w.certs.b, vsDns, 'alternate-explanation: vendor TLS');
-    fw('12:59', lookalike, lookalike.ip, d.ipVendor, 443, 'allow', vsTls, 'background: allowed flow');
-    const vsP = proxy('13:00', lookalike, `https://${d.vendorPortal}/statements`, 200, vsTls, 'alternate-explanation: vendor portal page');
-    proc('13:02', lookalike, 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe', `msedge.exe https://${d.vendorPortal}/statements`, 'explorer.exe', vsP, 'background: ordinary browser launch');
+    mailRow('06:15', vs, lookalike.acct, 'message_delivery', 'delivered');
+    attRow('06:20', vs, lookalike.acct, 'statement.pdf');
+    urlRow('06:21', vs, null, 'delivery_scan', `https://${d.vendorPortal}/statements`, 'clean', 'vendor-portal');
+    inter('12:30', vs, lookalike, 'open_and_link_click', `${w.p}-URL-VS`);
+    urlRow('12:56', vs, lookalike, 'click_time_verdict', `https://${d.vendorPortal}/statements`, 'allowed', 'vendor-portal');
+    const vsDns = dns('12:57', lookalike, d.vendorPortal, d.ipVendor, 'NOERROR');
+    const vsTls = tls('12:59', lookalike, d.ipVendor, d.vendorPortal, w.certs.b, vsDns);
+    fw('12:59', lookalike, lookalike.ip, d.ipVendor, 443, 'allow', vsTls);
+    const vsP = proxy('13:00', lookalike, `https://${d.vendorPortal}/statements`, 200, vsTls);
+    proc('13:02', lookalike, 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe', `msedge.exe https://${d.vendorPortal}/statements`, 'explorer.exe', vsP);
 
-    // 4. Delivery retry: first attempt deferred (greylisting), retry delivered. Two rows, one message.
     const pc = msg('PC', d.pcSubject, `ship@${d.parcel}`, `bounce@${d.parcel}`, `ship@${d.parcel}`, 'pass', 'pass', 'pass');
-    mailRow('05:02', pc, retry.acct, 'message_deferral', 'deferred', BEN, 'tuning: retries are one message, not repeated delivery', { Attempt: 1, Detail: `${pc.subject} from ${pc.from} (451 greylisted, retry later)` });
-    mailRow('10:03', pc, retry.acct, 'message_delivery', 'delivered', BEN, 'tuning: retry succeeds', { Attempt: 2 });
+    mailRow('05:02', pc, retry.acct, 'message_deferral', 'deferred', { Attempt: 1, Detail: `${pc.subject} from ${pc.from} (451 greylisted, retry later)` });
+    mailRow('10:03', pc, retry.acct, 'message_delivery', 'delivered', { Attempt: 2 });
 
-    // 5. Third-party survey tool sending on behalf of HR: DMARC fail (misaligned) but delivered,
-    //    never clicked, known vendor. Matches the DMARC alert query without being an incident.
     const sv = msg('SV', d.svSubject, `noreply@${d.survey}`, `bounce@send.${d.survey}`, `hr@${d.org}`, 'softfail', 'pass', 'fail');
-    mailRow('07:40', sv, finance.acct, 'message_delivery', 'delivered', BEN, 'alternate-explanation: DMARC fail from an HR-sanctioned survey vendor, no interaction');
-    urlRow('07:45', sv, null, 'delivery_scan', `https://${d.survey}/s/pulse`, 'clean', 'survey-vendor', 'evidence-quality: URL verdict clean, known vendor');
+    mailRow('07:40', sv, finance.acct, 'message_delivery', 'delivered');
+    urlRow('07:45', sv, null, 'delivery_scan', `https://${d.survey}/s/pulse`, 'clean', 'survey-vendor');
 
-    // 6. Internal AP notification with an invoice-like subject (subject lookalike, aligned sender).
     const ap = msg('AP', d.apSubject, `ap-notify@${d.org}`, `bounce@${d.org}`, `ap-notify@${d.org}`, 'pass', 'pass', 'pass');
-    mailRow('12:20', ap, finance.acct, 'message_delivery', 'delivered', BEN, 'alternate-explanation: legitimate invoice-themed internal mail');
-    attRow('12:22', ap, finance.acct, 'invoice-20418.pdf', 'evidence-quality: attachment verdict recorded');
-    urlRow('12:23', ap, null, 'delivery_scan', `https://${d.intranet}/ap/20418`, 'clean', 'internal', 'evidence-quality: internal URL scan');
-    inter('13:05', ap, finance, 'open', '', 'background: opened, no link click');
+    mailRow('12:20', ap, finance.acct, 'message_delivery', 'delivered');
+    attRow('12:22', ap, finance.acct, 'invoice-20418.pdf');
+    urlRow('12:23', ap, null, 'delivery_scan', `https://${d.intranet}/ap/20418`, 'clean', 'internal');
+    inter('13:05', ap, finance, 'open', '');
 
-    // 7. Spam quarantined at the gateway (DMARC fail, never delivered).
     const sp = msg('SP', d.spSubject, `promo@${d.spam}`, `bounce@${d.spam}`, `promo@${d.spam}`, 'fail', 'none', 'fail');
-    mailRow('14:05', sp, noise.acct, 'message_quarantine', 'quarantined_spam', BEN, 'background: gateway spam handling (DMARC fail, not delivered)');
+    mailRow('14:05', sp, noise.acct, 'message_quarantine', 'quarantined_spam');
 
-    // 8. Periodic software-update check (3 x ~6 min): beacon-like cadence, explained by a signed updater.
     ['02', '08', '14'].forEach((min) => {
-      proc(`${min}:04`, retry, 'C:\\Program Files\\VendorSoft\\updater.exe', 'updater.exe --check', 'services.exe', null, 'tuning: periodic signed updater explains the cadence', { Signer: d.signer });
-      const q = dns(`${min}:05`, retry, d.updater, d.ipUpdater, 'NOERROR', 'tuning: periodic lookups for a known update service');
-      const t = tls(`${min}:07`, retry, d.ipUpdater, d.updater, w.certs.c, q, 'tuning: periodic TLS to update service');
-      fw(`${min}:07`, retry, retry.ip, d.ipUpdater, 443, 'allow', t, 'tuning: allowed update flow');
-      proxy(`${min}:08`, retry, `https://${d.updater}/v2/check`, 200, t, 'tuning: update check returns 200', { UserAgent: 'VendorUpdater/4.2' });
+      proc(`${min}:04`, retry, 'C:\\Program Files\\VendorSoft\\updater.exe', 'updater.exe --check', 'services.exe', null, { Signer: d.signer });
+      const q = dns(`${min}:05`, retry, d.updater, d.ipUpdater, 'NOERROR');
+      const t = tls(`${min}:07`, retry, d.ipUpdater, d.updater, w.certs.c, q);
+      fw(`${min}:07`, retry, retry.ip, d.ipUpdater, 443, 'allow', t);
+      proxy(`${min}:08`, retry, `https://${d.updater}/v2/check`, 200, t, { UserAgent: 'VendorUpdater/4.2' });
     });
 
-    // 9. Resolver noise: NXDOMAIN retries for a proxy auto-config name.
-    dns('02:00', noise, `wpad.${d.org}`, '', 'NXDOMAIN', 'background: failed auto-proxy discovery', { Detail: `wpad.${d.org} → NXDOMAIN` });
-    dns('02:30', noise, `wpad.${d.org}`, '', 'NXDOMAIN', 'background: client retry of the same failed lookup', { Detail: `wpad.${d.org} → NXDOMAIN` });
+    dns('02:00', noise, `wpad.${d.org}`, '', 'NXDOMAIN', { Detail: `wpad.${d.org} → NXDOMAIN` });
+    dns('02:30', noise, `wpad.${d.org}`, '', 'NXDOMAIN', { Detail: `wpad.${d.org} → NXDOMAIN` });
 
-    // 10. Internet background noise at the edge: blocked scans.
-    fw('06:40', null, d.scanA, d.edge, 3389, 'deny', null, 'background: blocked internet scan', d.edgeHost);
-    fw('15:12', null, d.scanB, d.edge, 22, 'deny', null, 'background: blocked internet scan', d.edgeHost);
+    fw('06:40', null, d.scanA, d.edge, 3389, 'deny', null, d.edgeHost);
+    fw('15:12', null, d.scanB, d.edge, 22, 'deny', null, d.edgeHost);
 
     const accounts = [clicker, retry, noise, finance].map((u) => u.acct);
     const alerts = [
@@ -180,17 +158,7 @@ const SocM07AssessmentData = (() => {
       { id: w.alerts.deferral, time: `${w.day}T${w.hh}:10:05Z`, severity: 'Low', title: 'Repeated delivery attempts for one recipient', entities: [retry.acct], rule: 'Mail gateway: more than one delivery attempt for the same message', query: `EmailEvents\n| where Account == "${retry.acct}"` },
       { id: w.alerts.brand, time: `${w.day}T${w.hh}:06:20Z`, severity: 'Medium', title: 'Sender domain resembles the organisation brand', entities: [`accounts@${d.vendor}`], rule: 'Mail gateway: sender domain contains the brand token with a different registrable domain', query: `EmailEvents\n| where Sender contains "${w.brandToken}"` },
     ];
-    const truth = {
-      benignBackgroundEventIds: events.map((e) => e.id),
-      alertDispositions: [
-        { alertId: w.alerts.fsPhish, disposition: 'incident-related', hinge: 'Same rule as the benign first-seen alert; only correlation with a DMARC-failed delivered message, an open-and-click, and an unclassified destination separates them.' },
-        { alertId: w.alerts.fsBenign, disposition: 'benign', hinge: 'Click follows an SPF/DKIM/DMARC-aligned newsletter, click-time verdict allowed, destination in IpIntel as a known marketing service.' },
-        { alertId: w.alerts.periodic, disposition: 'benign', hinge: 'Cadence matches a signed updater process spawned by services.exe; proxy user agent and destination match.' },
-        { alertId: w.alerts.deferral, disposition: 'benign', hinge: 'One deferral (greylisting) and one successful retry of the same NetworkMessageId.' },
-        { alertId: w.alerts.brand, disposition: 'benign', hinge: 'Vendor sender passes SPF/DKIM/DMARC aligned; the incident sender (separate case rows) does not.' },
-      ],
-    };
-    return { events, accounts, truth, alerts, ips: [
+    return { events, accounts, alerts, ips: [
       { SourceIp: d.ipTrack, Type: 'External', Country: '—', Asn: 'Marketing platform', FirstSeen: '2025-03-11 08:00', Reputation: 'Known business service' },
       { SourceIp: d.ipVendor, Type: 'External', Country: '—', Asn: 'Vendor billing portal', FirstSeen: '2025-01-20 08:00', Reputation: 'Known business service' },
       { SourceIp: d.ipUpdater, Type: 'External', Country: '—', Asn: 'Software update service', FirstSeen: '2025-01-05 08:00', Reputation: 'Known business service' },
@@ -218,7 +186,6 @@ const SocM07AssessmentData = (() => {
       ipTrack: '198.51.100.77', ipVendor: '198.51.100.130', ipUpdater: '198.51.100.200', ipIntranet: '198.51.100.40',
     },
   };
-  // Independent Practice It world: different people, devices, domains, addresses, hour and EventIds.
   const WORLD_GUIDED = {
     p: 'M07-GL-BG', day: '2026-09-27', hh: '11', brandToken: 'paperless-',
     victim: { acct: 'acct-91', dev: 'ws-733', ip: '10.20.4.20' },
@@ -299,31 +266,11 @@ const SocM07AssessmentData = (() => {
       { eventId: 'M07-PROXY-001', summary: 'Synthetic HTTP request metadata; payload omitted', capturedBytes: 96, protocol: 'HTTP', sampleHex: '47 45 54 20 2f 69 6e 76 6f 69 63 65', sampleText: 'GET /invoice/7f3a; payload not included' },
     ],
     endpointProcessEvents: [
-      { id: 'M07-PROC-001', type: 'process_start', timestamp: '2026-09-27T10:08:11Z', deviceId: 'ws-517', recipientId: 'acct-63', processName: 'chrome.exe', imagePath: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', commandLine: 'chrome.exe https://invoice-qr.example/invoice/7f3a', parentProcessName: 'explorer.exe', relatedProxyEventId: 'M07-PROXY-001', classification: 'browser_activity', establishesPayloadExecution: false },
-      { id: 'M07-PROC-002', type: 'process_start', timestamp: '2026-09-27T10:11:06Z', deviceId: 'ws-204', recipientId: 'acct-17', processName: 'msedge.exe', imagePath: 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe', commandLine: 'msedge.exe https://payroll.northwind.example/portal', parentProcessName: 'explorer.exe', relatedProxyEventId: 'M07-PROXY-002', classification: 'benign_lookalike_browser_activity', establishesPayloadExecution: false },
+      { id: 'M07-PROC-001', type: 'process_start', timestamp: '2026-09-27T10:08:11Z', deviceId: 'ws-517', recipientId: 'acct-63', processName: 'chrome.exe', imagePath: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', commandLine: 'chrome.exe https://invoice-qr.example/invoice/7f3a', parentProcessName: 'explorer.exe', relatedProxyEventId: 'M07-PROXY-001', establishesPayloadExecution: false },
+      { id: 'M07-PROC-002', type: 'process_start', timestamp: '2026-09-27T10:11:06Z', deviceId: 'ws-204', recipientId: 'acct-17', processName: 'msedge.exe', imagePath: 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe', commandLine: 'msedge.exe https://payroll.northwind.example/portal', parentProcessName: 'explorer.exe', relatedProxyEventId: 'M07-PROXY-002', establishesPayloadExecution: false },
     ],
     backgroundEvents: BACKGROUND.events,
     backgroundContext: { accounts: BACKGROUND.accounts, ips: BACKGROUND.ips, alerts: BACKGROUND.alerts },
-    expectedTruth: {
-      benignBackgroundEventIds: BACKGROUND.truth.benignBackgroundEventIds,
-      alertDispositions: BACKGROUND.truth.alertDispositions,
-      confirmed: [
-        'The QR-invoice message was delivered to acct-63 on ws-517; the copy addressed to acct-82 was blocked at the gateway.',
-        'acct-63 opened the message. A subsequent lookup for invoice-qr.example resolved to 203.0.113.88, followed by a TLS session to that IP with matching SNI.',
-      ],
-      unconfirmed: [
-        'Endpoint process execution is not established by the existing formative case evidence.',
-        'Credential entry, credential compromise, and successful payload execution are not established.',
-      ],
-      incidentChain: [
-        { step: 'message_delivery', status: 'confirmed', recipientIds: ['acct-63'], evidence: 'M07-QR-014' },
-        { step: 'recipient_open', status: 'confirmed', recipientIds: ['acct-63'], evidence: 'M07-QR-014' },
-        { step: 'dns_resolution', status: 'confirmed', domain: 'invoice-qr.example', address: '203.0.113.88', evidence: 'M07-DNS-001' },
-        { step: 'tls_connection', status: 'confirmed', address: '203.0.113.88', sni: 'invoice-qr.example', evidence: 'M07-TLS-001' },
-        { step: 'endpoint_execution', status: 'unverified', evidence: null },
-        { step: 'credential_compromise', status: 'unverified', evidence: null },
-      ],
-    },
   };
 
   return freeze({ schemaVersion: 1, scenario, buildBackground, guidedBackgroundWorld: WORLD_GUIDED });

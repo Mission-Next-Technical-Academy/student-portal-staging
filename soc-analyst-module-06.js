@@ -372,22 +372,22 @@ const MODULE_SIX_LESSONS = [
 ];
 
 const MODULE_SIX_ENDPOINT_ROWS = [
-  { id: 'EP-601', time: '08:31', device: 'WS-214', account: 'acct-27', process: 'doc-reader.exe', parent: 'explorer.exe', fileHash: 'ddd…', remoteIp: 'None', action: 'Opened benefits-guide.pdf', detail: 'The signed document reader opened a locally downloaded PDF. No child process or network action followed.', relevant: false },
-  { id: 'EP-602', time: '08:42', device: 'WS-214', account: 'acct-27', process: 'script-runner.exe', parent: 'doc-reader.exe', fileHash: 'aaa…', remoteIp: '203.0.113.77', action: 'Encoded command and outbound connection', detail: 'An unsigned script host started beneath the document reader, used an encoded argument, and contacted the seed destination.', relevant: true },
-  { id: 'EP-603', time: '08:51', device: 'WS-105', account: 'system', process: 'update-agent.exe', parent: 'services.exe', fileHash: 'bbb…', remoteIp: '198.51.100.20', action: 'Approved updater check', detail: 'The signed update agent contacted its registered test endpoint during the approved maintenance window.', relevant: false },
-  { id: 'EP-604', time: '09:06', device: 'WS-332', account: 'acct-41', process: 'script-runner.exe', parent: 'mail-viewer.exe', fileHash: 'aaa…', remoteIp: '203.0.113.77', action: 'Encoded command and outbound connection', detail: 'The same unsigned file fingerprint and destination appeared beneath a different content-viewing process on a second device.', relevant: true },
-  { id: 'EP-605', time: '09:12', device: 'WS-406', account: 'acct-18', process: 'inventory-script.exe', parent: 'management-agent.exe', fileHash: 'ccc…', remoteIp: 'None', action: 'Hardware inventory collected', detail: 'A signed inventory script ran from the managed tools directory under the expected service parent.', relevant: false },
-  { id: 'EP-606', time: '09:18', device: 'WS-214', account: 'acct-27', process: 'browser.exe', parent: 'explorer.exe', fileHash: 'eee…', remoteIp: '203.0.113.41', action: 'Training site opened', detail: 'The browser visited the organization training site. The destination differs from the seed indicator.', relevant: false },
-  { id: 'EP-607', time: '09:24', device: 'WS-118', account: 'acct-52', process: 'sheet-app.exe', parent: 'explorer.exe', fileHash: 'fff…', remoteIp: 'None', action: 'Quarterly workbook opened', detail: 'A signed productivity application opened a local workbook without spawning unusual children.', relevant: false },
+  { id: 'EP-601', time: '08:31', device: 'WS-214', account: 'acct-27', process: 'doc-reader.exe', parent: 'explorer.exe', fileHash: 'ddd…', remoteIp: 'None', action: 'Opened benefits-guide.pdf', detail: 'The signed document reader opened a locally downloaded PDF. No child process or network action followed.' },
+  { id: 'EP-602', time: '08:42', device: 'WS-214', account: 'acct-27', process: 'script-runner.exe', parent: 'doc-reader.exe', fileHash: 'aaa…', remoteIp: '203.0.113.77', action: 'Encoded command and outbound connection', detail: 'An unsigned script host started beneath the document reader, used an encoded argument, and contacted the seed destination.' },
+  { id: 'EP-603', time: '08:51', device: 'WS-105', account: 'system', process: 'update-agent.exe', parent: 'services.exe', fileHash: 'bbb…', remoteIp: '198.51.100.20', action: 'Approved updater check', detail: 'The signed update agent contacted its registered test endpoint during the approved maintenance window.' },
+  { id: 'EP-604', time: '09:06', device: 'WS-332', account: 'acct-41', process: 'script-runner.exe', parent: 'mail-viewer.exe', fileHash: 'aaa…', remoteIp: '203.0.113.77', action: 'Encoded command and outbound connection', detail: 'The same unsigned file fingerprint and destination appeared beneath a different content-viewing process on a second device.' },
+  { id: 'EP-605', time: '09:12', device: 'WS-406', account: 'acct-18', process: 'inventory-script.exe', parent: 'management-agent.exe', fileHash: 'ccc…', remoteIp: 'None', action: 'Hardware inventory collected', detail: 'A signed inventory script ran from the managed tools directory under the expected service parent.' },
+  { id: 'EP-606', time: '09:18', device: 'WS-214', account: 'acct-27', process: 'browser.exe', parent: 'explorer.exe', fileHash: 'eee…', remoteIp: '203.0.113.41', action: 'Training site opened', detail: 'The browser visited the organization training site. The destination differs from the seed indicator.' },
+  { id: 'EP-607', time: '09:24', device: 'WS-118', account: 'acct-52', process: 'sheet-app.exe', parent: 'explorer.exe', fileHash: 'fff…', remoteIp: 'None', action: 'Quarterly workbook opened', detail: 'A signed productivity application opened a local workbook without spawning unusual children.' },
 ];
 
 const MODULE_SIX_SIGNIN_ROWS = [
-  { id: 'ID-610', time: '08:22', account: 'acct-52', device: 'WS-118', sourceIp: '198.51.100.34', result: 'Success', session: 'Managed browser', detail: 'Normal workday access from the account\'s registered device and office egress range.', relevant: false },
-  { id: 'ID-611', time: '08:39', account: 'acct-27', device: 'WS-214', sourceIp: '192.0.2.44', result: 'Success', session: 'Managed desktop', detail: 'The account signed in from its registered workstation shortly before the endpoint event.', relevant: false },
-  { id: 'ID-612', time: '08:47', account: 'acct-27', device: 'WS-214', sourceIp: '203.0.113.77', result: 'Token refresh', session: 'Unfamiliar client', detail: 'A new client refreshed the account session from the same seed address five minutes after the script activity.', relevant: true },
-  { id: 'ID-613', time: '08:54', account: 'backup-job', device: 'SRV-008', sourceIp: '192.0.2.80', result: 'Success', session: 'Non-interactive', detail: 'The backup identity authenticated from its registered server during the normal archive window.', relevant: false },
-  { id: 'ID-614', time: '09:10', account: 'acct-41', device: 'WS-332', sourceIp: '203.0.113.77', result: 'Token refresh', session: 'Unfamiliar client', detail: 'The same source address refreshed a second account session four minutes after the matching endpoint event.', relevant: true },
-  { id: 'ID-615', time: '09:16', account: 'acct-18', device: 'WS-406', sourceIp: '198.51.100.61', result: 'Success', session: 'Managed desktop', detail: 'Routine access from the inventory operator\'s registered device and office egress range.', relevant: false },
+  { id: 'ID-610', time: '08:22', account: 'acct-52', device: 'WS-118', sourceIp: '198.51.100.34', result: 'Success', session: 'Managed browser', detail: 'Normal workday access from the account\'s registered device and office egress range.' },
+  { id: 'ID-611', time: '08:39', account: 'acct-27', device: 'WS-214', sourceIp: '192.0.2.44', result: 'Success', session: 'Managed desktop', detail: 'The account signed in from its registered workstation shortly before the endpoint event.' },
+  { id: 'ID-612', time: '08:47', account: 'acct-27', device: 'WS-214', sourceIp: '203.0.113.77', result: 'Token refresh', session: 'Unfamiliar client', detail: 'A new client refreshed the account session from the same seed address five minutes after the script activity.' },
+  { id: 'ID-613', time: '08:54', account: 'backup-job', device: 'SRV-008', sourceIp: '192.0.2.80', result: 'Success', session: 'Non-interactive', detail: 'The backup identity authenticated from its registered server during the normal archive window.' },
+  { id: 'ID-614', time: '09:10', account: 'acct-41', device: 'WS-332', sourceIp: '203.0.113.77', result: 'Token refresh', session: 'Unfamiliar client', detail: 'The same source address refreshed a second account session four minutes after the matching endpoint event.' },
+  { id: 'ID-615', time: '09:16', account: 'acct-18', device: 'WS-406', sourceIp: '198.51.100.61', result: 'Success', session: 'Managed desktop', detail: 'Routine access from the inventory operator\'s registered device and office egress range.' },
 ];
 
 const MODULE_SIX_SOURCES = {
@@ -403,8 +403,6 @@ const MODULE_SIX_SOURCES = {
   },
 };
 
-const MODULE_SIX_EXPECTED_BOOKMARKS = ['EP-602', 'EP-604', 'ID-612', 'ID-614'];
-
 // Standard ITSM Incident Ticket (docs/specs/MODULE_STANDARD.md §7.2). Module 06 has
 // two catalog-graded Prove It submissions — `m06-form` (catalog key
 // MODULE_SIX_CATALOG_LAB_KEY, 'lab-threat-hunt') and `m06-independent-form`
@@ -416,60 +414,59 @@ const MODULE_SIX_EXPECTED_BOOKMARKS = ['EP-602', 'EP-604', 'ID-612', 'ID-614'];
 const MODULE_SIX_INDEPENDENT_CATALOG_LAB_KEY = 'lab-threat-hunt-independent';
 const MODULE_SIX_HUNT_CASE_ID = 'CASE-066214';
 const MODULE_SIX_BACKDOOR_CASE_ID = 'CASE-066318';
-const MODULE_SIX_DEPARTMENT_BOUNCE_THRESHOLD = 40;
 
 const MODULE_SIX_HUNT_ENTITY_ROSTER = {
   users: [
-    { id: 'acct-27', text: 'acct-27', tier: 'principal' },
-    { id: 'acct-41', text: 'acct-41', tier: 'pivot' },
-    { id: 'acct-18', text: 'acct-18', tier: 'noise' },
-    { id: 'acct-52', text: 'acct-52', tier: 'noise' },
-    { id: 'backup-job', text: 'backup-job', tier: 'noise' },
-    { id: 'acct-63', text: 'acct-63', tier: 'noise' },
-    { id: 'acct-77', text: 'acct-77', tier: 'noise' },
+    { id: 'acct-27', text: 'acct-27' },
+    { id: 'acct-41', text: 'acct-41' },
+    { id: 'acct-18', text: 'acct-18' },
+    { id: 'acct-52', text: 'acct-52' },
+    { id: 'backup-job', text: 'backup-job' },
+    { id: 'acct-63', text: 'acct-63' },
+    { id: 'acct-77', text: 'acct-77' },
   ],
   devices: [
-    { id: 'WS-214', text: 'WS-214', tier: 'principal' },
-    { id: 'WS-332', text: 'WS-332', tier: 'pivot' },
-    { id: 'WS-105', text: 'WS-105 (approved signed updater)', tier: 'noise' },
-    { id: 'WS-406', text: 'WS-406 (managed inventory script)', tier: 'noise' },
-    { id: 'WS-118', text: 'WS-118', tier: 'noise' },
-    { id: 'SRV-008', text: 'SRV-008 (backup server)', tier: 'noise' },
-    { id: 'WS-020', text: 'WS-020', tier: 'noise' },
+    { id: 'WS-214', text: 'WS-214' },
+    { id: 'WS-332', text: 'WS-332' },
+    { id: 'WS-105', text: 'WS-105 (approved signed updater)' },
+    { id: 'WS-406', text: 'WS-406 (managed inventory script)' },
+    { id: 'WS-118', text: 'WS-118' },
+    { id: 'SRV-008', text: 'SRV-008 (backup server)' },
+    { id: 'WS-020', text: 'WS-020' },
   ],
 };
 
 const MODULE_SIX_HUNT_DEPARTMENT_OPTIONS = [
-  { id: 'detection-engineering', text: 'Detection Engineering', fit: 100, note: 'Best fit — Detection Engineering issued the fleet-wide bulletin and owns the scoped hunt findings.' },
-  { id: 'tier2-soc', text: 'Tier 2 SOC', fit: 65, note: 'Acceptable — Tier 2 can continue monitoring the scoped pairs, but Detection Engineering owns the bulletin follow-up.' },
-  { id: 'identity-response', text: 'Identity Response', fit: 30, note: 'Weak fit — the unfamiliar sessions are a supporting signal, not the primary compromise vector here.', bounce: 'Identity Response is not the primary owner of a scoped script-execution hunt; route to Detection Engineering.' },
-  { id: 'help-desk', text: 'IT Help Desk', fit: 10, note: 'Not a fit — this is a confirmed, scoped malicious pattern, not a routine help-desk ticket.', bounce: 'Help Desk cannot action a cross-device threat-hunt finding; this needs Detection Engineering.' },
+  { id: 'detection-engineering', text: 'Detection Engineering' },
+  { id: 'tier2-soc', text: 'Tier 2 SOC' },
+  { id: 'identity-response', text: 'Identity Response' },
+  { id: 'help-desk', text: 'IT Help Desk' },
 ];
 
 const MODULE_SIX_BACKDOOR_ENTITY_ROSTER = {
   users: [
-    { id: 'acct-184', text: 'acct-184', tier: 'principal' },
-    { id: 'acct-271', text: 'acct-271', tier: 'pivot' },
-    { id: 'acct-27', text: 'acct-27', tier: 'noise' },
-    { id: 'acct-41', text: 'acct-41', tier: 'noise' },
-    { id: 'acct-18', text: 'acct-18', tier: 'noise' },
-    { id: 'acct-52', text: 'acct-52', tier: 'noise' },
+    { id: 'acct-184', text: 'acct-184' },
+    { id: 'acct-271', text: 'acct-271' },
+    { id: 'acct-27', text: 'acct-27' },
+    { id: 'acct-41', text: 'acct-41' },
+    { id: 'acct-18', text: 'acct-18' },
+    { id: 'acct-52', text: 'acct-52' },
   ],
   devices: [
-    { id: 'ws-318', text: 'ws-318', tier: 'principal' },
-    { id: 'ws-355', text: 'ws-355', tier: 'pivot' },
-    { id: 'WS-214', text: 'ws-214', tier: 'noise' },
-    { id: 'WS-332', text: 'ws-332', tier: 'noise' },
-    { id: 'WS-105', text: 'ws-105', tier: 'noise' },
-    { id: 'WS-406', text: 'ws-406', tier: 'noise' },
+    { id: 'ws-318', text: 'ws-318' },
+    { id: 'ws-355', text: 'ws-355' },
+    { id: 'WS-214', text: 'ws-214' },
+    { id: 'WS-332', text: 'ws-332' },
+    { id: 'WS-105', text: 'ws-105' },
+    { id: 'WS-406', text: 'ws-406' },
   ],
 };
 
 const MODULE_SIX_BACKDOOR_DEPARTMENT_OPTIONS = [
-  { id: 'endpoint-response', text: 'Endpoint/EDR Response', fit: 100, note: 'Best fit — a dormant scheduled-task persistence mechanism needs to be contained and removed from the endpoint.' },
-  { id: 'tier2-soc', text: 'Tier 2 SOC', fit: 65, note: 'Acceptable — Tier 2 can continue investigation, but endpoint containment still needs an EDR-focused owner.' },
-  { id: 'identity-response', text: 'Identity Response', fit: 30, note: 'Weak fit — no credential compromise is evidenced; this is a persistence mechanism on one endpoint.', bounce: 'Identity Response cannot remove a scheduled-task persistence entry; route to Endpoint/EDR Response.' },
-  { id: 'help-desk', text: 'IT Help Desk', fit: 10, note: 'Not a fit — this is a suspected dormant backdoor, not a routine help-desk ticket.', bounce: 'Help Desk cannot contain a scheduled-task backdoor; this needs Endpoint/EDR Response.' },
+  { id: 'endpoint-response', text: 'Endpoint/EDR Response' },
+  { id: 'tier2-soc', text: 'Tier 2 SOC' },
+  { id: 'identity-response', text: 'Identity Response' },
+  { id: 'help-desk', text: 'IT Help Desk' },
 ];
 
 const MODULE_SIX_EVIDENCE_PRIORITY_FINDING_OPTIONS = [
@@ -612,125 +609,6 @@ function moduleSixBackdoorCaseSpec() {
     ],
     // Optional Labs never gate the assessment ticket.
     extraMissing: [],
-  };
-}
-
-// Hunt Lab (m06-form) scoring: queries/bookmarks/hypothesis/scope/ioc/attack
-// keep their pre-migration weights (observation 30 + analysis 30 = 60,
-// unchanged); the remaining 40 points now cover the standard ticket fields
-// that did not exist pre-migration (entity, severity, escalation) plus the
-// pre-existing decision/communication content (disposition, next action,
-// notes), rebalanced to fit.
-function moduleSixHuntCaseScore() {
-  const cr = moduleSixState.caseRecord;
-  const queries = (moduleSixState.queryPassed.endpoint ? 5 : 0) + (moduleSixState.queryPassed.signin ? 5 : 0);
-  const bookmarks = moduleSixExactSelection(moduleSixState.bookmarks, MODULE_SIX_EXPECTED_BOOKMARKS, 20);
-  const hypothesis = moduleSixState.hypothesis === 'recurrence' ? 8 : 0;
-  const deviceScope = moduleSixExactSelection(moduleSixState.scopedDevices, ['WS-214', 'WS-332'], 6);
-  const accountScope = moduleSixExactSelection(moduleSixState.scopedAccounts, ['acct-27', 'acct-41'], 6);
-  const scope = deviceScope + accountScope;
-  const ioc = moduleSixState.iocRelationship === 'corroborates' ? 4 : 0;
-  const attack = moduleSixExactSelection(moduleSixState.techniques, ['T1059', 'T1078'], 6);
-  const observation = queries + bookmarks;
-  const analysis = hypothesis + scope + ioc + attack;
-
-  const roster = MODULE_SIX_HUNT_ENTITY_ROSTER;
-  const userTier = roster.users.find((entry) => entry.id === cr.affectedUser)?.tier;
-  const deviceTier = roster.devices.find((entry) => entry.id === cr.affectedDevice)?.tier;
-  const tierFit = (tier) => (tier === 'principal' ? 1 : tier === 'pivot' ? 0.5 : 0);
-  const entityPoints = Math.round((tierFit(userTier) + tierFit(deviceTier)) * 4); // 0-8
-
-  const severity = caseRecordSeverity(cr);
-  const severityPoints = severity === 'high' ? 4 : 0;
-
-  const disposition = caseRecordDisposition(cr);
-  const dispositionPoints = disposition === 'true-positive' ? 8 : 0;
-
-  const department = MODULE_SIX_HUNT_DEPARTMENT_OPTIONS.find((option) => option.id === cr.escalateTo) || null;
-  const escalationRequiredOk = cr.escalation === 'required';
-  const bounced = escalationRequiredOk && department && department.fit < MODULE_SIX_DEPARTMENT_BOUNCE_THRESHOLD;
-  const escalationPoints = escalationRequiredOk && department && !bounced ? Math.round((department.fit / 100) * 8) : 0;
-
-  const action = moduleSixState.nextAction === 'scoped-escalation' ? 6 : 0;
-
-  const notesLen = (cr.notes || '').trim().length;
-  const notesPoints = notesLen >= 120 ? 6 : 0;
-
-  const decision = dispositionPoints + escalationPoints + action;
-  const communication = entityPoints + severityPoints + notesPoints;
-  const score = observation + analysis + decision + communication;
-  const criticalErrors = cr.escalation === 'not-required' ? ['escalation-not-required'] : [];
-
-  return {
-    score,
-    breakdown: { observation, queries, bookmarks, analysis, hypothesis, scope, ioc, attack, entity: entityPoints, severity: severityPoints, disposition: dispositionPoints, escalation: escalationPoints, action, analyst_notes: notesPoints },
-    department, bounced,
-    feedback: [
-      queries === 10 ? 'Queries: Both scoped pivots returned the two chronological matches expected.' : `Queries: ${queries}/10. Run the endpoint fingerprint query and sign-in source-address query with an ascending time sort.`,
-      bookmarks === 20 ? 'Bookmarks: Correct. Four records preserve the two endpoint executions and their two identity-session correlations.' : `Bookmarks: ${bookmarks}/20. Keep EP-602, EP-604, ID-612, and ID-614; unrelated baseline rows weaken the evidence set.`,
-      hypothesis ? 'Hypothesis: Testable and correctly framed around recurrence beyond the seed device.' : 'Hypothesis: Frame the hunt around whether the same suspicious script behavior recurred on another device.',
-      scope === 12 ? 'Scope: Correctly limited to WS-214/acct-27 and WS-332/acct-41.' : `Scope: ${scope}/12. Select only the two device-account pairs supported by matching behavior and timing.`,
-      ioc && attack === 6 ? 'IOC and ATT&CK analysis: Correct. The recurring indicators corroborate the pattern; scripting and valid-account use are directly demonstrated.' : `IOC and ATT&CK analysis: ${ioc + attack}/10. Correlate indicators with context and map only scripting plus valid-account use.`,
-      entityPoints >= 8 ? 'Affected entity/scope: correct — acct-27 and WS-214 are the confirmed seed pair.' : 'Affected entity/scope: review — acct-27 and WS-214 are the confirmed seed pair; acct-41/WS-332 is the second pair, not the seed.',
-      severityPoints ? 'Severity: correct — High.' : 'Severity: review — a recurring cross-device execution pattern with active sessions is High severity.',
-      dispositionPoints ? 'Disposition: correct — confirmed malicious activity.' : 'Disposition: review — the recurring pattern is confirmed malicious activity, not a false positive.',
-      escalationPoints >= 8 ? 'Routing: correct — Detection Engineering is the best-fit department for this bulletin follow-up.' : department ? `Routing: ${department.fit >= MODULE_SIX_DEPARTMENT_BOUNCE_THRESHOLD ? 'accepted, but not the best fit' : 'returned'} — ${department.bounce || department.note}` : 'Routing: review — this case needs a department routed with the recorded evidence.',
-      action ? 'Decision: Proportionate. Escalate the scoped pairs, preserve evidence, and continue the focused hunt.' : 'Decision: Avoid enterprise-wide claims or destructive actions beyond the current evidence.',
-      notesPoints ? 'Handoff: Notes meet the 120-character bar.' : 'Handoff: Include a conclusion, both device-account pairs, one validated indicator, and a proportionate recommendation in at least 120 characters.',
-    ],
-    criticalErrors,
-  };
-}
-
-// Independent Assessment Lab (m06-independent-form) scoring: Module 01
-// weights (entity 20, severity 15, disposition 15... rebalanced to include
-// the three domain findings that replace the old free-form task/scope/
-// disposition selects) — 100 total, unchanged 70% pass bar.
-function moduleSixBackdoorCaseScore() {
-  const cr = moduleSixState.independentLab.caseRecord;
-  const roster = MODULE_SIX_BACKDOOR_ENTITY_ROSTER;
-  const userTier = roster.users.find((entry) => entry.id === cr.affectedUser)?.tier;
-  const deviceTier = roster.devices.find((entry) => entry.id === cr.affectedDevice)?.tier;
-  const tierFit = (tier) => (tier === 'principal' ? 1 : tier === 'pivot' ? 0.5 : 0);
-  const entityPoints = Math.round((tierFit(userTier) + tierFit(deviceTier)) * 10); // 0-20
-
-  const severity = caseRecordSeverity(cr);
-  const severityPoints = severity === 'high' ? 10 : 0;
-
-  const disposition = caseRecordDisposition(cr);
-  const dispositionPoints = disposition === 'true-positive' ? 15 : 0;
-
-  const department = MODULE_SIX_BACKDOOR_DEPARTMENT_OPTIONS.find((option) => option.id === cr.escalateTo) || null;
-  const escalationRequiredOk = cr.escalation === 'required';
-  const bounced = escalationRequiredOk && department && department.fit < MODULE_SIX_DEPARTMENT_BOUNCE_THRESHOLD;
-  const escalationPoints = escalationRequiredOk && department && !bounced ? Math.round((department.fit / 100) * 20) : 0;
-
-  const findings = cr.findings || {};
-  const evidencePoints = findings.evidencePriority === 'task-metadata' ? 5 : 0;
-  const scopePoints = findings.scopeAssessment === 'ws318-only' ? 5 : 0;
-  const responsePoints = findings.responseAction === 'escalate' ? 5 : 0;
-  const domainFindingsPoints = evidencePoints + scopePoints + responsePoints;
-
-  const notesLen = (cr.notes || '').trim().length;
-  const notesPoints = Math.round(Math.min(1, notesLen / 60) * 20);
-
-  const score = entityPoints + severityPoints + dispositionPoints + escalationPoints + domainFindingsPoints + notesPoints;
-  const criticalErrors = cr.escalation === 'not-required' ? ['escalation-not-required'] : [];
-
-  return {
-    score,
-    breakdown: { affected_entity: entityPoints, severity: severityPoints, disposition: dispositionPoints, escalation: escalationPoints, domain_findings: domainFindingsPoints, analyst_notes: notesPoints },
-    department, bounced,
-    feedback: [
-      entityPoints >= 20 ? 'Affected entity/scope: correct — acct-184 and ws-318 are the confirmed pair.' : 'Affected entity/scope: review — acct-184 and ws-318 are the confirmed pair; svc-patch/ws-355 is the signed comparison, not the confirmed pair.',
-      severityPoints ? 'Severity: correct — High.' : 'Severity: review — a dormant backdoor with active persistence is High severity.',
-      dispositionPoints ? 'Disposition: correct — confirmed malicious activity.' : 'Disposition: review — the unsigned, user-writable, weekly-triggered task is confirmed malicious activity, not benign administration.',
-      evidencePoints ? 'Evidence priority: correct.' : 'Evidence priority: prioritize task author, trigger, path, signer, and creation time.',
-      scopePoints ? 'Scope: correct — ws-318 is supported; the signed maintenance host is a comparison, not a second confirmed host.' : 'Scope: review — ws-318 is supported; the signed maintenance host is a benign comparison, not fleet-wide compromise.',
-      responsePoints ? 'Response action: correct — escalate ws-318 for approved containment and preserve evidence.' : 'Response action: escalate ws-318 for approved containment and preserve evidence; do not wipe broadly or close without review.',
-      department ? (escalationPoints >= 20 ? 'Routing: correct — Endpoint/EDR Response is the best-fit department for this case.' : `Routing: ${department.fit >= MODULE_SIX_DEPARTMENT_BOUNCE_THRESHOLD ? 'accepted, but not the best fit' : 'returned'} — ${department.bounce || department.note}`) : 'Routing: review — this case needs a department routed with the recorded evidence.',
-    ],
-    criticalErrors,
   };
 }
 
@@ -1151,7 +1029,6 @@ function moduleSixConcepts() {
   ];
   return `<div class="m06-concept-grid">${concepts.map((item) => `<article><i class="${esc(item[0])}" aria-hidden="true"></i><h3>${esc(item[1])}</h3><p>${esc(item[2])}</p></article>`).join('')}</div>`;
 }
-
 
 function moduleSixHypothesis() {
   const options = [
@@ -1750,13 +1627,6 @@ function moduleSixAssessmentWork(state) {
       statusHistory: list(item.statusHistory).map((entry) => ({ fromStatus: entry.fromStatus, status: entry.status, timestamp: entry.timestamp, note: entry.note || '' })) }))),
     conclusions: copy(list(state.conclusions).map((item) => ({ text: item.text, eventIds: item.eventIds, disposition: item.disposition }))),
   };
-}
-
-function moduleSixExactSelection(selected, expected, points) {
-  const chosen = new Set(selected);
-  const correct = expected.filter((item) => chosen.has(item)).length;
-  const extras = selected.filter((item) => !expected.includes(item)).length;
-  return Math.max(0, Math.round((correct / expected.length) * points) - (extras * Math.ceil(points / expected.length)));
 }
 
 function moduleSixAllRows() {

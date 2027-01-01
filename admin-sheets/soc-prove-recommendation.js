@@ -33,6 +33,7 @@ let socProveCacheEpoch = 0;
 // covers sign-out in another tab, an expired login and a dropped session.
 function socProveResetRecommendations() {
   socProveCacheEpoch += 1;
+  if (typeof SocReview !== 'undefined') SocReview.reset();
   socProveRecommendations.clear();
   socProveEngines.clear();
   if (typeof AdminSubmissionSheet !== 'undefined') AdminSubmissionSheet.forgetRendered();

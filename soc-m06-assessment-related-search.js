@@ -311,7 +311,7 @@ const SocM06AssessmentRelatedSearch = (() => {
 
   const MAPPING_STATUS = Object.freeze({ supported: 'Supported', needs_review: 'Needs review', unsupported: 'Unsupported' });
   // Handoff words the student sees (form options and the saved list); the
-  // instructor Submission Sheet (admin-sheets/soc-m06.js) uses the same ones.
+  // instructor Submission Sheet (private SOC review package) uses the same ones.
   const HANDOFF_DESTINATION = Object.freeze({ alert: 'Alert', incident: 'Incident', rule: 'Detection rule' });
   const HANDOFF_STATUS = Object.freeze({ proposed: 'Proposed', in_review: 'In review', accepted: 'Accepted', rejected: 'Rejected' });
 

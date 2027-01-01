@@ -73,39 +73,31 @@ const MODULE_TWELVE_PREPARATION_REVIEW = [
 const MODULE_TWELVE_CASE = {
   caseId: 'INC-4821',
   userOptions: [
-    { id: 'acct-204', text: 'acct-204', tier: 'principal' },
-    { id: 'system', text: 'system', tier: 'pivot' },
-    { id: 'acct-091', text: 'acct-091', tier: 'noise' },
-    { id: 'backup-job', text: 'backup-job', tier: 'noise' },
-    { id: 'm.alvarez', text: 'm.alvarez', tier: 'noise' },
-    { id: 'svc-mail', text: 'svc-mail', tier: 'noise' },
+    { id: 'acct-204', text: 'acct-204' },
+    { id: 'system', text: 'system' },
+    { id: 'acct-091', text: 'acct-091' },
+    { id: 'backup-job', text: 'backup-job' },
+    { id: 'm.alvarez', text: 'm.alvarez' },
+    { id: 'svc-mail', text: 'svc-mail' },
   ],
   deviceOptions: [
-    { id: 'ws-204', text: 'WS-204', tier: 'principal' },
-    { id: 'ws-118', text: 'WS-118', tier: 'pivot' },
-    { id: 'mail-edge-02', text: 'mail-edge-02', tier: 'noise' },
-    { id: 'srv-file-09', text: 'SRV-FILE-09', tier: 'noise' },
-    { id: 'ws-091', text: 'WS-091', tier: 'noise' },
-    { id: 'lap-233', text: 'LAP-233', tier: 'noise' },
+    { id: 'ws-204', text: 'WS-204' },
+    { id: 'ws-118', text: 'WS-118' },
+    { id: 'mail-edge-02', text: 'mail-edge-02' },
+    { id: 'srv-file-09', text: 'SRV-FILE-09' },
+    { id: 'ws-091', text: 'WS-091' },
+    { id: 'lap-233', text: 'LAP-233' },
   ],
   dispositionOptions: [
     { id: 'true-positive', text: 'True-positive incident' },
     { id: 'benign-close', text: 'Benign — close alert' },
   ],
   departmentOptions: [
-    { id: 'tier2-soc', text: 'Tier 2 SOC — Incident Response', fit: 100 },
-    { id: 'identity-response', text: 'Identity Response', fit: 60,
-      note: 'Identity Response can act on acct-204, but the case also has confirmed endpoint execution on WS-204 it has no authority over — Tier 2 SOC owns both legs together.' },
-    { id: 'endpoint-edr', text: 'Endpoint / EDR Team', fit: 55,
-      note: 'EDR can isolate WS-204, but can’t revoke acct-204’s compromised session on its own — Tier 2 SOC coordinates both actions.' },
-    { id: 'help-desk', text: 'Help Desk', fit: 5,
-      bounce: 'Help Desk can’t act on a confirmed identity compromise with endpoint execution — this needs Tier 2 SOC’s incident-response authority.' },
+    { id: 'tier2-soc', text: 'Tier 2 SOC — Incident Response' },
+    { id: 'identity-response', text: 'Identity Response' },
+    { id: 'endpoint-edr', text: 'Endpoint / EDR Team' },
+    { id: 'help-desk', text: 'Help Desk' },
   ],
-  correctAffectedUser: 'acct-204',
-  correctAffectedDevice: 'ws-204',
-  correctDisposition: 'true-positive',
-  correctSeverity: 'high',
-  correctEscalateTo: 'tier2-soc',
 };
 
 function moduleTwelveFreshDefaults() {
@@ -200,7 +192,6 @@ function moduleTwelveLoad(user, program) {
     if (!moduleTwelveState.escalateTo) moduleTwelveState.escalateTo = 'tier2-soc';
   }
   // The old form answers are only needed for the one-time ticket backfill.
-  // Do not carry the retired answer-key-shaped object into future saves.
   delete moduleTwelveState.answers;
   // Nor the scores older versions saved in the student's own draft.
   const savedErrors = Array.isArray(moduleTwelveState.criticalErrors) && moduleTwelveState.criticalErrors.length > 0;

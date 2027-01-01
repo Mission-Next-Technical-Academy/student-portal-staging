@@ -16,21 +16,21 @@ const MODULE_EIGHT_CATALOG_LAB_KEYS = [MODULE_EIGHT_PRIORITY_CATALOG_KEY, MODULE
 const MODULE_EIGHT_CASE_ID = 'CASE-080842';
 const MODULE_EIGHT_ENTITY_ROSTER = {
   users: [
-    { id: 'p.diallo', tier: 'principal' },
-    { id: 'j.moreau', tier: 'pivot' },
-    { id: 's.klein', tier: 'noise' },
-    { id: 'a.batista', tier: 'noise' },
-    { id: 'n.oyelaran', tier: 'noise' },
-    { id: 'w.tran', tier: 'noise' },
-    { id: 'ops-oncall', tier: 'noise' },
+    { id: 'p.diallo' },
+    { id: 'j.moreau' },
+    { id: 's.klein' },
+    { id: 'a.batista' },
+    { id: 'n.oyelaran' },
+    { id: 'w.tran' },
+    { id: 'ops-oncall' },
   ],
   devices: [
-    { id: 'web-dmz-14', tier: 'principal' },
-    { id: 'app-dmz-22', tier: 'pivot' },
-    { id: 'wks-501', tier: 'noise' },
-    { id: 'db-int-07', tier: 'noise' },
-    { id: 'prt-ofc02', tier: 'noise' },
-    { id: 'lap-330', tier: 'noise' },
+    { id: 'web-dmz-14' },
+    { id: 'app-dmz-22' },
+    { id: 'wks-501' },
+    { id: 'db-int-07' },
+    { id: 'prt-ofc02' },
+    { id: 'lap-330' },
   ],
 };
 const MODULE_EIGHT_DISPOSITION_OPTIONS = [
@@ -40,13 +40,11 @@ const MODULE_EIGHT_DISPOSITION_OPTIONS = [
   { id: 'accepted-risk', text: 'Accepted risk — documented exception with a compensating control' },
 ];
 const MODULE_EIGHT_DEPARTMENT_OPTIONS = [
-  { id: 'patch-ops', text: 'Patch & Remediation Operations', fit: 100, note: 'Owns WSUS remediation and scan-validated patch deployment.' },
-  { id: 'appsec', text: 'Application Security', fit: 55, note: 'Owns app-layer findings, but not scan/patch operations for this host.' },
-  { id: 'exec-risk', text: 'Executive Risk Acceptance Board', fit: 20, note: 'Only relevant for a formal risk-acceptance request, not first response.', bounce: 'Returned — this is an exploitable, reachable finding; route to Patch & Remediation Operations first.' },
-  { id: 'helpdesk', text: 'Help Desk', fit: 10, note: 'Not equipped for vulnerability remediation.', bounce: 'Returned — escalate validated exploitable findings to Patch & Remediation Operations, not Help Desk.' },
+  { id: 'patch-ops', text: 'Patch & Remediation Operations' },
+  { id: 'appsec', text: 'Application Security' },
+  { id: 'exec-risk', text: 'Executive Risk Acceptance Board' },
+  { id: 'helpdesk', text: 'Help Desk' },
 ];
-// Answer key — kept in module data, never shown live in Prove It.
-const MODULE_EIGHT_ANSWER_KEY = { severity: 'critical', disposition: 'validated-exploitable', escalateTo: 'patch-ops' };
 
 const MODULE_EIGHT_QUIZ_BANKS = [
   {
@@ -477,59 +475,6 @@ function moduleEightProveItSpec() {
   };
 }
 
-// Prove It scoring: entity tiers 20, severity 15, disposition 20,
-// escalation/routing up to 35, notes 10 — Module 01's weighting model. No
-// extra domain findings existed on the old m08-assessment-form beyond the
-// write-up, which is now the standard Analyst Work Notes field.
-function moduleEightProveItPerformance() {
-  const state = moduleEightState.caseRecord;
-  const spec = moduleEightProveItSpec();
-  const gateOk = missionNextAllLabsComplete(moduleEightState.labProgress, MODULE_EIGHT_ASSESSMENT_LAB_IDS);
-  const missing = caseRecordMissing(state, { ...spec, extraMissing: gateOk ? [] : ['Mark both assessment labs and the required additional labs complete'] });
-
-  const userTier = MODULE_EIGHT_ENTITY_ROSTER.users.find((entry) => entry.id === state.affectedUser)?.tier;
-  const deviceTier = MODULE_EIGHT_ENTITY_ROSTER.devices.find((entry) => entry.id === state.affectedDevice)?.tier;
-  const tierFit = (tier) => (tier === 'principal' ? 1 : tier === 'pivot' ? 0.5 : 0);
-  const entityPoints = Math.round((tierFit(userTier) + tierFit(deviceTier)) * 10); // 0-20
-
-  const severityOk = caseRecordSeverity(state) === MODULE_EIGHT_ANSWER_KEY.severity;
-  const dispositionOk = caseRecordDisposition(state) === MODULE_EIGHT_ANSWER_KEY.disposition;
-  const department = MODULE_EIGHT_DEPARTMENT_OPTIONS.find((option) => option.id === state.escalateTo) || null;
-  const escalationRequiredOk = state.escalation === 'required';
-  const bounced = escalationRequiredOk && department && department.fit < 40;
-  const escalation = escalationRequiredOk && department && !bounced ? Math.round((department.fit / 100) * 35) : 0;
-  const notesLen = (state.notes || '').trim().length;
-  const notes = Math.round(Math.min(1, notesLen / 80) * 10);
-  const score = entityPoints + (severityOk ? 15 : 0) + (dispositionOk ? 20 : 0) + escalation + notes;
-  const criticalErrors = state.escalation === 'not-required' ? ['escalation-not-required'] : [];
-
-  return {
-    missing,
-    score,
-    breakdown: { affected_entity: entityPoints, severity: severityOk ? 15 : 0, disposition: dispositionOk ? 20 : 0, escalation, analyst_notes: notes },
-    department, bounced,
-    feedback: [
-      entityPoints >= 20
-        ? 'Affected entity/scope: correct — the validated internet-facing host and its owner.'
-        : entityPoints > 0
-          ? 'Affected entity/scope: partial credit — a related host/owner is supported by the evidence, but web-dmz-14 / p.diallo is the confirmed finding.'
-          : 'Affected entity/scope: review the OpenVAS and WSUS evidence for the confirmed affected host and owner.',
-      severityOk ? 'Severity: correct.' : 'Severity: review — a validated, internet-reachable, exploitable finding is Critical.',
-      dispositionOk ? 'Disposition: correct.' : 'Disposition: review — the scan and patch-status evidence together validate an exploitable, reachable finding.',
-      !escalationRequiredOk
-        ? 'Routing: not applicable — escalation was set to not required.'
-        : !department
-          ? 'Routing: review — this case needs a department routed with the recorded evidence.'
-          : department.fit >= 100
-            ? `Routing: correct — ${department.text} is the best-fit department for this case.`
-            : department.fit >= 40
-              ? `Routing: accepted, but not the best fit — ${department.note}`
-              : `Routing: returned — ${department.bounce || department.note}`,
-    ],
-    criticalErrors,
-  };
-}
-
 let moduleEightState = null;
 let moduleEightUser = null;
 let moduleEightLearnItViewed = null;
@@ -876,7 +821,6 @@ function moduleEightReview() {
   </section>`;
 }
 
-
 const MODULE_EIGHT_ASSESSMENT_LAB_IDS = ['assessment-1', 'assessment-2', 'additional-1', 'additional-2'];
 
 function moduleEightGuidedSteps() {
@@ -1105,6 +1049,7 @@ function moduleEightGuidedClone(value) {
 const MODULE_EIGHT_GUIDED_FIXTURE = (() => {
   const fixture = moduleEightGuidedClone(SocM08AssessmentData);
   fixture.scenario.stateKey = 'm08-guided-priority-actions-v1';
+  fixture.scenario.expectedPriority = {};
   fixture.scenario.expectedPriority.findingId = 'M08G-FINDING-001';
   fixture.scenario.expectedPriority.assetId = 'api-edge-31';
   fixture.scenario.expectedPriority.ownerId = 'n.owens';

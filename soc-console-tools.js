@@ -1263,8 +1263,7 @@ const SocConsoleTools = (() => {
     const incident = m09Incident(ctx);
     const designs = (state.workflowDesigns || []).filter((design) => design.incidentId === incident);
     if (!designs.length) return '<p class="m03e-muted" data-workflow-coach>Plan the order before you act: pick the steps you would use and connect each one to the step that follows it.</p>';
-    const rubric = SocM09AssessmentRubric;
-    const all = designs.map(rubric.designFacts);
+    const all = designs.map(SocWorkflowCoach.designFacts);
     const last = all[all.length - 1];
     const checks = [
       [last.evidenceBeforeApproval, 'Evidence is preserved before approval is requested.'],
@@ -1273,7 +1272,8 @@ const SocConsoleTools = (() => {
       [!last.orderingErrors.length, 'No disruptive step feeds back into preserve or approval.'],
     ];
     const done = checks.every(([ok]) => ok);
-    const misses = all.filter((facts) => rubric.designPotential(facts) < rubric.DESIGN_MAX || facts.orderingErrors.length).length;
+    const misses = all.filter((facts) => !facts.evidenceBeforeApproval || !facts.containmentSteps
+      || facts.gatedSteps !== facts.containmentSteps || !facts.verifiedAfterContainment || facts.orderingErrors.length).length;
     const hints = [
       'Think about what you lose if you isolate or restore first. Which step protects that?',
       'Make approval the gate: evidence goes in, approval comes out, and only then the disruptive steps.',

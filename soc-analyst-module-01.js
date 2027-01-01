@@ -6,15 +6,8 @@ const MODULE_ONE_LAB_ID = 'm01-first-soc-alert-v2';
 const MODULE_ONE_FLAG = 'M01-FIRST-ALERT-TRIAGED';
 const MODULE_ONE_CATALOG_LAB_KEY = 'lab-soc-environment';
 const MODULE_ONE_ROUTE = '#/program/soc-analyst/module/1';
-// Sign-in log pagination (moduleOneLogTable()) and the department-routing
-// fit score below which routing is flagged `bounced` in the stored breakdown
-// and the department's remediation note goes to the instructor. Prove It never
-// blocks or kicks back a submit over routing (see moduleOneProveItPerformance()
-// and MODULE_ONE_ESCALATION_LAB.departmentOptions in portal/data.js).
 const MODULE_ONE_LOG_PAGE_SIZE = 10;
-const MODULE_ONE_DEPARTMENT_BOUNCE_THRESHOLD = 40;
 // Saved as lab_attempts.rubric_version on the Prove It; the server-side
-// answer key for 'lab-soc-escalation' is loaded under this version.
 const MODULE_ONE_PROVE_RUBRIC_VERSION = 'soc-m01-prove-v1';
 
 const MODULE_ONE_SOURCES = [
@@ -138,7 +131,6 @@ function moduleOneFinalizeProveIt() {
       ? caseRecordDisplay(moduleOneState.lab2, { caseId: scenario.caseId || scenario.id, incidentIds: scenario.incidentId, dispositionOptions: MODULE_ONE_ESCALATION_LAB.verdictOptions, departmentOptions: MODULE_ONE_ESCALATION_LAB.departmentOptions })
       : undefined;
     // kind 'soc-prove' (2026-11-19): the database scores this work package
-    // (case_record) against the lab's answer key at submit, as a staff-only
     // recommendation (migration 20261119204423). The rubric version names the
     // key it is scored with. recordProveItAttempt() (PR #79) passes these
     // fields to recordLabAttempt() unchanged and rolls the latch back on a
@@ -219,7 +211,6 @@ function moduleOneLoad(user) {
   // The phone-callback fact ('owner') has no log row — it's handed over,
   // not investigated (see MODULE_ONE_ESCALATION_LAB.scenario.evidence) — so
   // it can never be earned through the log-click mechanic below. Credit it
-  // automatically so moduleOneProveItPerformance()'s "review every piece of
   // evidence" gate is actually satisfiable.
   if (!moduleOneState.lab2.reviewedEvidence.includes('owner')) moduleOneState.lab2.reviewedEvidence.push('owner');
   ['status', 'affectedUser', 'affectedDevice', 'escalation', 'escalateTo', 'notes'].forEach((key) => {
@@ -886,72 +877,6 @@ function moduleOneProveItMissing() {
   return missing;
 }
 
-// Prove It scoring: MODULE_ONE_ESCALATION_LAB (NST-2407 / a.chen / LAP-442),
-// a fresh case from Practice It's ALT-1001/j.santos. The portal no longer calls
-// this: the database scores the submission. It stays only so the server's
-// scores can be compared with it, until Sprint 5 of
-// docs/workstreams/SOC_SERVER_ONLY_SCORING_SPRINT.md.
-function moduleOneProveItPerformance() {
-  const lab = MODULE_ONE_ESCALATION_LAB;
-  const state = moduleOneState.lab2;
-  const roster = lab.scenario.entityRoster;
-  const department = moduleOneProveItDepartment();
-  const escalationRequiredOk = state.escalation === 'required';
-  const bounced = escalationRequiredOk && department && department.fit < MODULE_ONE_DEPARTMENT_BOUNCE_THRESHOLD;
-
-  const missing = moduleOneProveItMissing();
-
-  // Percentage-based, tiered scope credit: naming the confirmed entity earns
-  // full credit, naming a supported pivot (touches the case's evidence but
-  // isn't the principal) earns half credit, and an unrelated noise entity
-  // pulled from the log volume earns none. See entityRoster in
-  // portal/data.js and docs/specs/MODULE_01_CASE_CONSOLE_SPEC.md's grading philosophy.
-  const userTier = roster.users.find((entry) => entry.id === state.affectedUser)?.tier;
-  const deviceTier = roster.devices.find((entry) => entry.id === state.affectedDevice)?.tier;
-  const tierFit = (tier) => (tier === 'principal' ? 1 : tier === 'pivot' ? 0.5 : 0);
-  const entityPoints = Math.round((tierFit(userTier) + tierFit(deviceTier)) * 10); // 0-20
-
-  const priority = state.priority === lab.correctPriority ? 15 : 0;
-  const verdict = state.verdict === lab.correctVerdict ? 20 : 0;
-  // Department-routing credit scales with how good a fit the chosen
-  // department actually is for this case — not binary correct/incorrect —
-  // so a plausible-but-not-best department (e.g. IAM instead of Tier 2 SOC)
-  // still earns most of the points, per department.fit in portal/data.js.
-  const escalation = escalationRequiredOk && department && !bounced ? Math.round((department.fit / 100) * 35) : 0;
-  const notesLen = (state.notes || '').trim().length;
-  const notes = Math.round(Math.min(1, notesLen / 80) * 10);
-  const score = entityPoints + priority + verdict + escalation + notes;
-  const criticalErrors = state.escalation === 'not-required' ? ['escalation-not-required'] : [];
-
-  const entityFeedback = entityPoints >= 20
-    ? 'Affected entity/scope: correct — the confirmed user and device.'
-    : entityPoints > 0
-      ? `Affected entity/scope: partial credit — a related entity is supported by the evidence, but ${lab.scenario.entity} is the confirmed affected user/device.`
-      : `Affected entity/scope: review — ${lab.scenario.entity} is the confirmed affected user/device, supported by the log evidence.`;
-  const routingFeedback = !escalationRequiredOk
-    ? 'Routing: not applicable — escalation was set to not required.'
-    : !department
-      ? 'Routing: review — this case needs a department routed with the recorded evidence.'
-      : department.fit >= 100
-        ? `Routing: correct — ${department.text} is the best-fit department for this case.`
-        : department.fit >= MODULE_ONE_DEPARTMENT_BOUNCE_THRESHOLD
-          ? `Routing: accepted, but not the best fit — ${department.note}`
-          : `Routing: returned — ${department.bounce || department.note}`;
-
-  return {
-    missing,
-    score,
-    breakdown: { affected_entity: entityPoints, severity: priority, disposition: verdict, escalation, analyst_notes: notes },
-    department, bounced,
-    feedback: [
-      entityFeedback,
-      priority ? 'Severity: correct.' : `Severity: review — ${lab.priorityOptions.find((o) => o.id === lab.correctPriority)?.text}`,
-      verdict ? 'Disposition: correct.' : `Disposition: review — ${lab.verdictOptions.find((o) => o.id === lab.correctVerdict)?.text}`,
-      routingFeedback,
-    ],
-    criticalErrors,
-  };
-}
 // Shown in the submission panel beside Submit Lab (the page-top banner from
 // app.js sits above the fold once the student has scrolled to the ticket).
 function moduleOneProveItSaveFailedHtml() {

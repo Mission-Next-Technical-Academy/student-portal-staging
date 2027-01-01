@@ -12,7 +12,6 @@
   const LAB_ID = 'm02-console-guide-v1';
   const LAB_KEY = 'lab-identity-investigation';
   // Saved as lab_attempts.rubric_version on the Prove It; the server-side
-  // answer key for LAB_KEY is loaded under this version.
   const PROVE_RUBRIC_VERSION = 'soc-m02-prove-v1';
 
   const DATA = {
@@ -46,25 +45,15 @@
       { id: 'evt-alice-finance', time: '08:14', user: 'alice', device: 'wk17', resource: 'finance', auth: 'Successful', mfa: 'Satisfied', authorization: 'Finance-Read', result: 'ALLOWED', policy: 'finance-policy' },
       { id: 'evt-john-hr-denied', time: '08:17', user: 'john', device: 'wk23', resource: 'hr', auth: 'Successful', mfa: 'Satisfied', authorization: 'None', result: 'DENIED', policy: 'hr-policy' },
       { id: 'evt-cora-db-denied', time: '08:21', user: 'cora', device: 'wk09', resource: 'db', auth: 'Successful', mfa: 'Satisfied', authorization: 'None', result: 'DENIED', policy: 'db-policy' },
-      { id: 'evt-john-hr-allowed', time: '08:27', user: 'john', device: 'wk23', resource: 'hr', auth: 'Successful', mfa: 'Satisfied', authorization: 'HR-Read', result: 'ALLOWED', policy: 'hr-policy', violation: true },
+      { id: 'evt-john-hr-allowed', time: '08:27', user: 'john', device: 'wk23', resource: 'hr', auth: 'Successful', mfa: 'Satisfied', authorization: 'HR-Read', result: 'ALLOWED', policy: 'hr-policy' },
       { id: 'evt-ravi-web', time: '08:31', user: 'ravi', device: 'wk31', resource: 'web', auth: 'Successful', mfa: 'Satisfied', authorization: 'Web-Administrators', result: 'ALLOWED', policy: 'web-policy' },
       { id: 'evt-alice-web', time: '08:36', user: 'alice', device: 'wk17', resource: 'web', auth: 'Successful', mfa: 'Satisfied', authorization: 'None', result: 'DENIED', policy: 'web-policy' },
-      // Sprint 2 context rows (purpose tags in M02_ROW_PURPOSE below; not shown to learners).
       { id: 'evt-helen-hr', time: '08:19', user: 'helen', device: 'wk44', resource: 'hr', auth: 'Successful', mfa: 'Satisfied', authorization: 'HR-Read', result: 'ALLOWED', policy: 'hr-policy' },
       { id: 'evt-cora-finance-device', time: '08:24', user: 'cora', device: 'wk09', resource: 'finance', auth: 'Successful', mfa: 'Satisfied', authorization: 'Finance-Read', result: 'DENIED', policy: 'finance-policy' },
       { id: 'evt-ravi-web-late', time: '08:44', user: 'ravi', device: 'wk31', resource: 'web', auth: 'Successful', mfa: 'Satisfied', authorization: 'Web-Administrators', result: 'ALLOWED', policy: 'web-policy' },
       { id: 'evt-john-finance-denied', time: '08:49', user: 'john', device: 'wk23', resource: 'finance', auth: 'Successful', mfa: 'Satisfied', authorization: 'None', result: 'DENIED', policy: 'finance-policy' },
       { id: 'evt-alice-finance-pm', time: '09:02', user: 'alice', device: 'wk17', resource: 'finance', auth: 'Successful', mfa: 'Satisfied', authorization: 'Finance-Read', result: 'ALLOWED', policy: 'finance-policy' },
     ],
-  };
-
-  // Row-purpose tags for the Sprint 2 context rows (documentation only; never rendered).
-  const M02_ROW_PURPOSE = {
-    'evt-helen-hr': 'baseline: a correct HR-Read allow, for comparison with the confirmed excess',
-    'evt-cora-finance-device': 'alternate explanation: Finance-Read holder denied because wkstn-09 is unmanaged (device record + policy requirement)',
-    'evt-ravi-web-late': 'routine repeat of an authorized administrator allow',
-    'evt-john-finance-denied': 'baseline: policy correctly denies an out-of-scope request (shows deny path works)',
-    'evt-alice-finance-pm': 'routine repeat of an authorized allow',
   };
 
   const TABS = [['map', 'Network Map'], ['activity', 'Access Activity'], ['identities', 'Identities'], ['devices', 'Devices'], ['resources', 'Resources'], ['policies', 'Policies']];
@@ -95,36 +84,28 @@
   ];
   const ASSESSMENT_MIN_NOTE_LENGTH = 80;
 
-  // ---------------------------------------------------------- ITSM Ticket
-  // docs/specs/MODULE_STANDARD.md §7.2: the Assessment Lab's one graded artifact is the
-  // standard ITSM Incident Ticket (portal/case-record.js), not a
-  // bare write-up. Module 02 has no larger identity/device cast to draw a
-  // 6-8 entry roster from — the console's own five identities/devices (DATA
-  // above) are the whole cast, reused here as user/device options. The
-  // confirmed finding is evt-john-hr-allowed: John Smith received HR-Read
-  // authorization with no matching group membership (`violation: true` in
-  // DATA.events) — an access-control excess, not malware or an intrusion.
+  // The ticket reuses the console identities and devices.
   const CASE_ID = 'CASE-025502';
   const INCIDENT_ID = 'INC-025811';
   const CASE_USER_OPTIONS = [
-    { id: 'john', text: 'John Smith (jsmith) — Operations Coordinator', tier: 'principal' },
-    { id: 'cora', text: 'Cora Green (cgreen) — Finance Contractor', tier: 'pivot' },
-    { id: 'alice', text: 'Alice Morgan (amorgan) — Finance Analyst', tier: 'noise' },
-    { id: 'ravi', text: 'Ravi Patel (rpatel) — Web Administrator', tier: 'noise' },
-    { id: 'helen', text: 'Helen Diaz (hdiaz) — HR Specialist', tier: 'noise' },
+    { id: 'john', text: 'John Smith (jsmith) — Operations Coordinator' },
+    { id: 'cora', text: 'Cora Green (cgreen) — Finance Contractor' },
+    { id: 'alice', text: 'Alice Morgan (amorgan) — Finance Analyst' },
+    { id: 'ravi', text: 'Ravi Patel (rpatel) — Web Administrator' },
+    { id: 'helen', text: 'Helen Diaz (hdiaz) — HR Specialist' },
   ];
   const CASE_DEVICE_OPTIONS = [
-    { id: 'wk23', text: 'wkstn-23 (10.20.4.31) — managed, compliant', tier: 'principal' },
-    { id: 'wk09', text: 'wkstn-09 (10.20.4.09) — unmanaged, non-compliant', tier: 'pivot' },
-    { id: 'wk17', text: 'wkstn-17 (10.20.4.22) — managed, compliant', tier: 'noise' },
-    { id: 'wk31', text: 'wkstn-31 (10.20.4.38) — managed, compliant', tier: 'noise' },
-    { id: 'wk44', text: 'wkstn-44 (10.20.4.44) — managed, compliant', tier: 'noise' },
+    { id: 'wk23', text: 'wkstn-23 (10.20.4.31) — managed, compliant' },
+    { id: 'wk09', text: 'wkstn-09 (10.20.4.09) — unmanaged, non-compliant' },
+    { id: 'wk17', text: 'wkstn-17 (10.20.4.22) — managed, compliant' },
+    { id: 'wk31', text: 'wkstn-31 (10.20.4.38) — managed, compliant' },
+    { id: 'wk44', text: 'wkstn-44 (10.20.4.44) — managed, compliant' },
   ];
   const CASE_DEPARTMENT_OPTIONS = [
-    { id: 'identity-response', text: 'Identity Response', fit: 100, note: 'Best fit — the access policy itself needs correction.' },
-    { id: 'tier2-soc', text: 'Tier 2 SOC', fit: 55, note: 'Accepted, but the policy fix belongs to Identity Response.', bounce: 'Tier 2 SOC bounced this — there is no active threat to triage, only a policy gap to correct.' },
-    { id: 'hr-privacy', text: 'HR / Data Privacy', fit: 35, note: 'HR-Read exposure matters to Data Privacy, but they cannot correct the access policy.' },
-    { id: 'it-helpdesk', text: 'IT Helpdesk', fit: 15, note: 'Helpdesk cannot adjudicate a policy exception.', bounce: 'IT Helpdesk bounced this — it needs a policy decision, not a ticket reset.' },
+    { id: 'identity-response', text: 'Identity Response' },
+    { id: 'tier2-soc', text: 'Tier 2 SOC' },
+    { id: 'hr-privacy', text: 'HR / Data Privacy' },
+    { id: 'it-helpdesk', text: 'IT Helpdesk' },
   ];
   const CASE_DISPOSITION_OPTIONS = [
     { id: 'policy-violation', text: 'Confirmed — authorization granted beyond assigned entitlements' },
@@ -138,8 +119,6 @@
       { id: 'device-risk', text: 'Device compliance risk — unmanaged/non-compliant device reached a restricted resource' },
     ] },
   ];
-  // Answer key. Never shown live in the Assessment Lab (docs/specs/MODULE_STANDARD.md §7.2).
-  const CASE_CORRECT = { severity: 'high', disposition: 'policy-violation', escalateTo: 'identity-response', finding: 'excess-auth' };
   const CASE_DEFAULT = { status: '', affectedUser: '', affectedDevice: '', severity: '', disposition: '', escalation: '', escalateTo: '', notes: '', findings: {}, submitted: false, actionHistory: [] };
 
   function caseSpec(disabled) {
@@ -151,47 +130,9 @@
       departmentOptions: CASE_DEPARTMENT_OPTIONS,
       dispositionOptions: CASE_DISPOSITION_OPTIONS,
       findings: CASE_FINDINGS,
-      notesPlaceholder: 'Summarize the identity and HR file access findings, your analysis, and your recommended actions…',
+      notesPlaceholder: 'Summarize your evidence, analysis, and recommended actions…',
       notesMin: ASSESSMENT_MIN_NOTE_LENGTH,
       disabled,
-    };
-  }
-
-  function caseTierPoints(options, id) {
-    const tier = options.find((option) => option.id === id)?.tier;
-    return tier === 'principal' ? 1 : tier === 'pivot' ? 0.5 : 0;
-  }
-
-  // Module 02 has no prior multi-select rubric to fold in (the old Assessment
-  // Lab only gated on lab completion + a free-text note); weights below are
-  // this module's own, proportioned the same way Module 01 folds domain
-  // findings into its total — entity scope, severity, disposition, routing
-  // quality, one domain finding, and the analyst note all contribute.
-  // The portal no longer calls this: the database scores the submission. It stays
-  // only so the server's scores can be compared with it, until Sprint 5 of
-  // docs/workstreams/SOC_SERVER_ONLY_SCORING_SPRINT.md.
-  function caseScore(caseRecord) {
-    const department = CASE_DEPARTMENT_OPTIONS.find((option) => option.id === caseRecord.escalateTo) || null;
-    const escalationOk = caseRecord.escalation === 'required';
-    const bounced = escalationOk && department && department.fit < 40;
-    const entityPoints = Math.round((caseTierPoints(CASE_USER_OPTIONS, caseRecord.affectedUser) + caseTierPoints(CASE_DEVICE_OPTIONS, caseRecord.affectedDevice)) / 2 * 20);
-    const severity = caseRecord.severity === CASE_CORRECT.severity ? 10 : 0;
-    const disposition = caseRecord.disposition === CASE_CORRECT.disposition ? 20 : 0;
-    const escalation = escalationOk && department && !bounced ? Math.round((department.fit / 100) * 30) : 0;
-    const finding = (caseRecord.findings || {})['access-finding'] === CASE_CORRECT.finding ? 10 : 0;
-    const notesLen = (caseRecord.notes || '').trim().length;
-    const notes = Math.round(Math.min(1, notesLen / ASSESSMENT_MIN_NOTE_LENGTH) * 10);
-    const score = entityPoints + severity + disposition + escalation + finding + notes;
-    return {
-      score,
-      breakdown: { affected_entity: entityPoints, severity, disposition, escalation, access_finding: finding, analyst_notes: notes },
-      feedback: [
-        entityPoints >= 20 ? 'Affected entity/scope: correct — John Smith on wkstn-23.' : entityPoints > 0 ? 'Affected entity/scope: partial credit — a related entity is supported by the evidence, but John Smith / wkstn-23 is the confirmed pair.' : 'Affected entity/scope: review — John Smith / wkstn-23 is the confirmed affected user/device.',
-        severity ? 'Severity: correct.' : 'Severity: review — High fits an internal authorization excess into HR data.',
-        disposition ? 'Disposition: correct.' : 'Disposition: review — the log shows an authorization excess, confirmed by evidence.',
-        !escalationOk ? 'Routing: not applicable — escalation was set to not required.' : !department ? 'Routing: review — route the case to a department.' : department.fit >= 100 ? `Routing: correct — ${department.text} is the best-fit department.` : department.fit >= 40 ? `Routing: accepted, but not the best fit — ${department.note}` : `Routing: returned — ${department.bounce || department.note}`,
-      ],
-      criticalErrors: caseRecord.escalation === 'not-required' ? ['escalation-not-required'] : [],
     };
   }
 
@@ -853,7 +794,6 @@
     // `access_review` so adminModuleTwoAccessReviewPanel() (app.js) keeps
     // rendering this module's own review panel too.
     // kind 'soc-prove' (2026-11-19): the database scores this work package
-    // (case_record) against the lab's answer key at submit, as a staff-only
     // recommendation (migration 20261119204423).
     const result = {
       kind: 'soc-prove',
@@ -920,7 +860,6 @@
             <summary class="m01-section-heading"><span>3</span><div><p class="m01-kicker">Prove It · Assessment Lab</p><h2 id="m02e-practice-title">Investigate HR file authorization</h2></div></summary>
             ${practicePanel()}
           </details>
-
 
           ${optionalLabsPanel()}
 

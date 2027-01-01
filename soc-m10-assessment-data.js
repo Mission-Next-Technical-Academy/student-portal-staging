@@ -1,7 +1,7 @@
 /* Independent, immutable Module 10 assessment fixture: a post-containment
  * evidence collection request for case EVD-5510 (j.sanders / wkstn-19). All
  * values are synthetic. The learner builds the evidence locker and case
- * reconstruction from these artifacts; `expectedTruth` is instructor-only. */
+ * reconstruction from these artifacts; */
 const SocM10AssessmentData = (() => {
   'use strict';
 
@@ -48,7 +48,6 @@ const SocM10AssessmentData = (() => {
       { id: 'ART-08', type: 'network_log', time: '2026-09-27T09:07:00Z', host: 'proxy-01', account: 'j.sanders', title: 'Proxy review: no upload from wkstn-19', source: 'Web proxy log export', methods: ['log_export'], sourceHash: H('a7'), verificationHash: H('a7'), detail: 'No outbound upload or large POST from wkstn-19 between 08:40 and 09:20.' },
       { id: 'ART-09', type: 'memory_image', time: '2026-09-27T10:35:00Z', host: 'wkstn-19', account: 'j.sanders', title: 'Memory image of isolated wkstn-19', source: 'Isolated wkstn-19 live memory', methods: ['memory_capture'], sourceHash: H('b8'), verificationHash: H('b8'), detail: 'Captured after containment; analysis requires the Digital Forensics team.' },
       { id: 'ART-10', type: 'system_log', time: '2026-09-27T09:30:00Z', host: 'wkstn-19', account: 'system', accountNative: 'SYSTEM', title: 'Windows Update installed KB-2026-09', source: 'wkstn-19 System event log', methods: ['log_export'], sourceHash: H('c9'), verificationHash: H('c9'), detail: 'Routine patch installation unrelated to the intrusion.' },
-      // ---- Adjacent / unrelated artifacts available for acquisition (decoys and optional context). ----
       { id: 'ART-11', type: 'email_message', time: '2026-09-27T08:33:00Z', host: 'mail-gw-01', account: 'j.sanders', title: 'Inbound message "Q3 payables summary" with attachment', source: 'Mail gateway quarantine export', methods: ['gateway_export'], sourceHash: H('1a'), verificationHash: H('1a'), detail: 'From ap@northwind-supply.example (known vendor, SPF/DKIM pass, clean verdict) to j.sanders; attachment Q3_Payables_Summary.xlsx with no macros. Unrelated to the compromise.' },
       { id: 'ART-12', type: 'file', time: '2026-09-27T08:36:00Z', host: 'wkstn-19', account: 'j.sanders', title: 'Q3_Payables_Summary.xlsx saved to Downloads', source: 'wkstn-19 disk image (Downloads)', methods: ['disk_image', 'triage_collection'], sourceHash: H('1a'), verificationHash: H('1a'), detail: 'Same SHA-256 as the ART-11 vendor attachment; opened in EXCEL.EXE with macros disabled. Benign.' },
       { id: 'ART-13', type: 'process_log', time: '2026-09-27T08:34:00Z', host: 'wkstn-19', account: 'j.sanders', title: 'Routine application launches (Outlook, Teams, Chrome)', source: 'Endpoint sensor process log export', methods: ['log_export'], sourceHash: H('3c'), verificationHash: H('3c'), detail: 'Start-of-day launches 08:31-08:38, all signed and parented by explorer.exe. Baseline only; precedes the document open.' },
@@ -92,7 +91,6 @@ const SocM10AssessmentData = (() => {
 
   // Background source/system events around the artifacts. Not acquirable; they are searchable context that
   // explains routine activity, patching, export-job health and acquisition mechanics. `hashOf` resolves to the
-  // artifact's reported hash at build time. Purposes are instructor-only (expectedTruth.telemetryPurposes).
   const E = (n, t, table, host, account, type, result, detail, extra = {}) => ({ id: `M10-SRC-${String(n).padStart(2, '0')}`, time: `2026-09-27T${t}Z`, table, host, account, type, result, detail, ...extra });
   scenario.sourceEvents = [
     E(1, '08:31:05', 'DeviceProcessEvents', 'wkstn-19', 'j.sanders', 'ProcessStart', 'Allowed', 'OUTLOOK.EXE started by explorer.exe; signed Microsoft binary.', { ingestionTime: '2026-09-27T08:31:35Z' }),
@@ -128,45 +126,5 @@ const SocM10AssessmentData = (() => {
     E(31, '10:36:10', 'SystemLog', 'edr-mgmt-01', 'svc-evidence-export', 'StagingQuota', 'Info', 'Evidence staging share at 62 percent of quota; no action required.'),
   ];
 
-  const expectedTruth = {
-    requiredArtifactIds: ['ART-01', 'ART-02', 'ART-03', 'ART-04', 'ART-05', 'ART-07'],
-    noiseArtifactIds: ['ART-10', 'ART-11', 'ART-12', 'ART-13', 'ART-14', 'ART-15', 'ART-18', 'ART-19', 'ART-20', 'ART-21'],
-    // Optional context: relevant to a hypothesis or the timeline of custody but not required for the reconstruction.
-    optionalSupportingArtifactIds: ['ART-06', 'ART-16', 'ART-17', 'ART-22'],
-    mismatchArtifactId: 'ART-03',
-    specialistArtifactId: 'ART-09',
-    specialistCustodian: 'df-custodian',
-    originalsForHold: ['ART-01', 'ART-02', 'ART-04', 'ART-07'],
-    chain: ['ART-01', 'ART-02', 'ART-03', 'ART-04', 'ART-05', 'ART-07'],
-    rootCauseArtifactIds: ['ART-01', 'ART-02', 'ART-03'],
-    supportedTechniques: [
-      { id: 'T1566.001', evidence: ['ART-01', 'ART-02'] },
-      { id: 'T1204.002', evidence: ['ART-02', 'ART-03'] },
-      { id: 'T1059.001', evidence: ['ART-03'] },
-      { id: 'T1547.001', evidence: ['ART-05'] },
-    ],
-    unsupportedTechniques: ['T1567', 'T1486'],
-    unknowns: ['exfiltration', 'memory'],
-    escalationRoute: 'digital-forensics',
-    // Instructor-only. Why each added background row exists; never rendered to the learner.
-    benignSourceEventIds: ['M10-SRC-01', 'M10-SRC-02', 'M10-SRC-03', 'M10-SRC-04', 'M10-SRC-05', 'M10-SRC-06', 'M10-SRC-07', 'M10-SRC-08', 'M10-SRC-09', 'M10-SRC-10', 'M10-SRC-11',
-      'M10-SRC-12', 'M10-SRC-13', 'M10-SRC-14', 'M10-SRC-15', 'M10-SRC-16', 'M10-SRC-17', 'M10-SRC-18', 'M10-SRC-19', 'M10-SRC-20', 'M10-SRC-21', 'M10-SRC-22', 'M10-SRC-23', 'M10-SRC-24',
-      'M10-SRC-25', 'M10-SRC-26', 'M10-SRC-27', 'M10-SRC-31'],
-    telemetryPurposes: {
-      'M10-SRC-01..07': 'background: routine endpoint process activity before and after the incident chain',
-      'M10-SRC-08..10': 'background: routine file activity (mail cache, collaboration cache, patch payload)',
-      'M10-SRC-11..18': 'scope check: wkstn-19 and wks-desk-07 proxy traffic is ordinary GET/CONNECT with no upload (supports ART-08 absence-of-upload claim)',
-      'M10-SRC-19..22': 'background: unrelated mail gateway traffic and a lookalike clean vendor message (ART-11)',
-      'M10-SRC-23..25': 'alternate explanation: patch installation (ART-10) explains the 09:30 System-log activity',
-      'M10-SRC-26..27': 'provenance: staging export jobs that produced the source copies; completion time is acquisition time not event time',
-      'M10-SRC-28': 'evidence quality: explains why the first ART-03 copy hashes differently (truncated export)',
-      'M10-SRC-29..30': 'provenance: memory image capture and copy (ART-09) for the specialist custody transfer',
-      'M10-SRC-31': 'background: staging share health',
-      'EvidenceCustodyLog': 'provenance: source-side export, hash-verification and release records derived from each artifact so a reviewer can reconstruct custody before the learner acts',
-      'ART-11..15,18..21': 'adjacent unrelated artifacts (decoys); each carries a discriminating fact in its detail (sender/host/account/schedule)',
-      'ART-16,17,22': 'optional supporting context (second recipient never opened; containment time)',
-    },
-  };
-
-  return freeze({ schemaVersion: 1, scenario, expectedTruth });
+  return freeze({ schemaVersion: 1, scenario });
 })();

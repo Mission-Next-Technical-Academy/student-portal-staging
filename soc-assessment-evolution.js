@@ -131,16 +131,11 @@ const SocAssessmentEvolution = (() => {
     return { ok: errors.length === 0, errors };
   }
 
-  function scoreDomains(domains, answers = {}, options = {}) {
-    return SocAssessmentScorer.scoreDomains(domains, answers, options);
-  }
-
   return {
     baselineCapabilities: BASELINE_CAPABILITIES,
     modules: MODULES,
     moduleFor,
     capabilitiesThrough,
     validateProgression,
-    scoreDomains,
   };
 })();

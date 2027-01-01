@@ -2152,7 +2152,6 @@ function moduleOneNoiseLogRows() {
 // to, a few minutes after a.chen's proxy upload — a real but weaker pivot.
 // s.kim is not the interactive user on LAP-442 and denies initiating it, so
 // naming s.kim/FS-02 instead of a.chen/LAP-442 earns partial, not full,
-// scope credit (see moduleOneProveItPerformance()'s entityRoster scoring).
 const MODULE_ONE_PIVOT_LOG_ROWS = [
   { id: 'evt-pivot-fs02-access', time: 'Mon 09:19:40', type: 'ResourceAccess', user: 's.kim', device: 'FS-02', sourceIp: '10.40.2.14', result: 'Allowed',
     raw: { timestamp: '2026-06-29T09:19:40Z', event_type: 'resource_access', user: 's.kim@missionnextlabs.example', device: 'FS-02', source_ip: '10.40.2.14', resource: '\\\\FS-02\\Finance\\shared', result: 'allowed' } },
@@ -2204,32 +2203,26 @@ const MODULE_ONE_ESCALATION_LAB = {
       ...MODULE_ONE_PIVOT_LOG_ROWS,
       ...moduleOneNoiseLogRows(),
     ].sort((a, b) => a.time.localeCompare(b.time)),
-    scope: 'One identity and LAP-442 are confirmed involved. The available data does not establish lateral movement.',
-    // Dropdown rosters for the Incident/Case Record's Affected User/Device
-    // selects. `tier` drives partial credit in moduleOneProveItPerformance():
-    // principal = the confirmed entity (full credit), pivot = touches the
-    // case's evidence but isn't the principal (partial credit), noise = an
-    // unrelated identity/device mixed into the log volume (no credit).
     entityRoster: {
       users: [
-        { id: 'a.chen', tier: 'principal' },
-        { id: 's.kim', tier: 'pivot' },
-        { id: 'd.williams', tier: 'noise' },
-        { id: 'r.patel', tier: 'noise' },
-        { id: 'm.diaz', tier: 'noise' },
-        { id: 'k.osei', tier: 'noise' },
-        { id: 't.brooks', tier: 'noise' },
-        { id: 'n.ibrahim', tier: 'noise' },
+        { id: 'a.chen' },
+        { id: 's.kim' },
+        { id: 'd.williams' },
+        { id: 'r.patel' },
+        { id: 'm.diaz' },
+        { id: 'k.osei' },
+        { id: 't.brooks' },
+        { id: 'n.ibrahim' },
       ],
       devices: [
-        { id: 'LAP-442', tier: 'principal' },
-        { id: 'FS-02', tier: 'pivot' },
-        { id: 'WKS-14', tier: 'noise' },
-        { id: 'SRV-DB01', tier: 'noise' },
-        { id: 'LAP-118', tier: 'noise' },
-        { id: 'MBP-27', tier: 'noise' },
-        { id: 'WKS-31', tier: 'noise' },
-        { id: 'LAP-205', tier: 'noise' },
+        { id: 'LAP-442' },
+        { id: 'FS-02' },
+        { id: 'WKS-14' },
+        { id: 'SRV-DB01' },
+        { id: 'LAP-118' },
+        { id: 'MBP-27' },
+        { id: 'WKS-31' },
+        { id: 'LAP-205' },
       ],
     },
   },
@@ -2254,34 +2247,13 @@ const MODULE_ONE_ESCALATION_LAB = {
     { id: 'false-negative', text: 'False Negative — real malicious activity occurred that this alert did not fully capture.' },
     { id: 'true-negative', text: 'True Negative — reviewed activity is normal; there is no supported security concern here.' },
   ],
-  // Departments the case can be routed to (the ticket's "Route to Department"
-  // field, moduleOneTicketFields()'s escalateTo select). `fit` is the 0-100
-  // realism score moduleOneProveItPerformance() scales the escalation points
-  // by. `note` explains a partial-fit acceptance; `bounce` explains why a
-  // low-fit department kicks the ticket back to the student unsubmitted (see
-  // MODULE_ONE_DEPARTMENT_BOUNCE_THRESHOLD).
   departmentOptions: [
-    { id: 'tier2-soc', text: 'Tier 2 SOC — Incident Response', fit: 100 },
-    { id: 'iam-department', text: 'IAM Department', fit: 65,
-      note: 'IAM can revoke a.chen’s session and reset credentials, but this case also has confirmed endpoint execution on LAP-442 that IAM has no authority to contain — Tier 2 SOC owns both legs together.' },
-    { id: 'endpoint-edr', text: 'Endpoint / EDR Team', fit: 55,
-      note: 'EDR can isolate LAP-442 and preserve the endpoint, but can’t revoke a.chen’s compromised session on its own — Tier 2 SOC coordinates both actions.' },
-    { id: 'network-security', text: 'Network Security', fit: 30,
-      bounce: 'Network Security can review the proxy destination, but has no authority to revoke sessions or isolate an endpoint. Route to Tier 2 SOC, which owns both.' },
-    { id: 'cloud-administration', text: 'Cloud Administration', fit: 10,
-      bounce: 'There is no cloud infrastructure evidenced in this case — Cloud Administration has nothing to act on here. Route to Tier 2 SOC.' },
-    { id: 'help-desk', text: 'Help Desk', fit: 5,
-      bounce: 'Help Desk can’t act on a confirmed identity compromise with endpoint execution — this needs Tier 2 SOC’s incident-response authority, not general support.' },
-  ],
-  correctIntake: 'identity-and-laptop',
-  correctPriority: 'high',
-  correctContainment: 'authorized-containment', correctVerdict: 'true-positive',
-  criticalErrors: ['isolate-wrong-host', 'warn-user'],
-  rubric: [
-    'Observations cite specific evidence from the timeline, not a general summary.',
-    'Analysis separates what was observed from what it means.',
-    'Scope states clearly what is — and is not — confirmed affected.',
-    'The requested next action is specific and stays inside an analyst\'s authority (no containment action performed directly).',
+    { id: 'tier2-soc', text: 'Tier 2 SOC — Incident Response' },
+    { id: 'iam-department', text: 'IAM Department' },
+    { id: 'endpoint-edr', text: 'Endpoint / EDR Team' },
+    { id: 'network-security', text: 'Network Security' },
+    { id: 'cloud-administration', text: 'Cloud Administration' },
+    { id: 'help-desk', text: 'Help Desk' },
   ],
   handoffFields: [
     { key: 'observations', label: 'Observations', help: 'What did you observe? Cite the strongest evidence.', minLength: 40,

@@ -1,7 +1,7 @@
 /* Admin Submission Sheet — a shared instructor view of one submitted lab,
  * laid out like a printed assignment marked up in red pen
  * (SOC and Help Desk workstream specs). Each module registers a
- * definition (portal/admin-sheets/soc-mNN.js) that says, section by section,
+ * definition (private SOC review package) that says, section by section,
  * what the student answered, what the answer key expects, and what to tell
  * the student when it does not match. This file turns that into:
  *

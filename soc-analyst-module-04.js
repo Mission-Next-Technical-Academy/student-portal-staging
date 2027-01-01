@@ -408,30 +408,25 @@ const MODULE_FOUR_LESSON_LOOPS = [
 const MODULE_FOUR_AUTH_EVENTS = [
   { id: 'AE-401', time: '09:01', outcome: 'Success', account: 'acct-06', ip: '10.44.3.18', device: 'Managed', region: 'East office', detail: 'Normal interactive sign-in from the account’s assigned workstation.' },
   { id: 'AE-402', time: '09:02', outcome: 'Failed', account: 'acct-07', ip: '203.0.113.97', device: 'Managed', region: 'West office', detail: 'Stored credential rejected after the account’s approved password rotation.' },
-  { id: 'AE-403', time: '09:03', outcome: 'Failed', account: 'acct-21', ip: '198.51.100.44', device: 'Unknown', region: 'Unresolved', detail: 'First failure from an unrecognized source and device.' , relevant: true },
+  { id: 'AE-403', time: '09:03', outcome: 'Failed', account: 'acct-21', ip: '198.51.100.44', device: 'Unknown', region: 'Unresolved', detail: 'First failure from an unrecognized source and device.'  },
   { id: 'AE-404', time: '09:04', outcome: 'Failed', account: 'acct-07', ip: '203.0.113.97', device: 'Managed', region: 'West office', detail: 'The same managed mail client retried its stored credential.' },
-  { id: 'AE-405', time: '09:05', outcome: 'Failed', account: 'acct-22', ip: '198.51.100.44', device: 'Unknown', region: 'Unresolved', detail: 'A second anonymous account received one password attempt.', relevant: true },
+  { id: 'AE-405', time: '09:05', outcome: 'Failed', account: 'acct-22', ip: '198.51.100.44', device: 'Unknown', region: 'Unresolved', detail: 'A second anonymous account received one password attempt.' },
   { id: 'AE-406', time: '09:06', outcome: 'Failed', account: 'acct-07', ip: '203.0.113.97', device: 'Managed', region: 'West office', detail: 'Repeated stale-client retry on the same account and managed device.' },
-  { id: 'AE-407', time: '09:07', outcome: 'Failed', account: 'acct-23', ip: '198.51.100.44', device: 'Unknown', region: 'Unresolved', detail: 'A third account received one password attempt from the same source.', relevant: true },
+  { id: 'AE-407', time: '09:07', outcome: 'Failed', account: 'acct-23', ip: '198.51.100.44', device: 'Unknown', region: 'Unresolved', detail: 'A third account received one password attempt from the same source.' },
   { id: 'AE-408', time: '09:08', outcome: 'Failed', account: 'acct-07', ip: '203.0.113.97', device: 'Managed', region: 'West office', detail: 'Fourth retry from the registered client; no other accounts were targeted.' },
-  { id: 'AE-409', time: '09:09', outcome: 'Failed', account: 'acct-24', ip: '198.51.100.44', device: 'Unknown', region: 'Unresolved', detail: 'A fourth account received one attempt from the unrecognized source.', relevant: true },
+  { id: 'AE-409', time: '09:09', outcome: 'Failed', account: 'acct-24', ip: '198.51.100.44', device: 'Unknown', region: 'Unresolved', detail: 'A fourth account received one attempt from the unrecognized source.' },
   { id: 'AE-410', time: '09:10', outcome: 'Failed', account: 'acct-07', ip: '203.0.113.97', device: 'Managed', region: 'West office', detail: 'Fifth retry from the known client before its credential cache refreshed.' },
-  { id: 'AE-411', time: '09:11', outcome: 'Failed', account: 'acct-25', ip: '198.51.100.44', device: 'Unknown', region: 'Unresolved', detail: 'A fifth distinct account received one attempt from the same source.', relevant: true },
-  { id: 'AE-412', time: '09:12', outcome: 'Success', account: 'acct-24', ip: '198.51.100.44', device: 'Unknown', region: 'Unresolved', detail: 'One targeted account authenticated successfully after the distributed failures.', relevant: true },
+  { id: 'AE-411', time: '09:11', outcome: 'Failed', account: 'acct-25', ip: '198.51.100.44', device: 'Unknown', region: 'Unresolved', detail: 'A fifth distinct account received one attempt from the same source.' },
+  { id: 'AE-412', time: '09:12', outcome: 'Success', account: 'acct-24', ip: '198.51.100.44', device: 'Unknown', region: 'Unresolved', detail: 'One targeted account authenticated successfully after the distributed failures.' },
   { id: 'AE-413', time: '09:13', outcome: 'Success', account: 'acct-07', ip: '203.0.113.97', device: 'Managed', region: 'West office', detail: 'The registered client succeeded after receiving the updated credential.' },
   { id: 'AE-414', time: '09:14', outcome: 'Success', account: 'acct-08', ip: '10.44.3.22', device: 'Managed', region: 'East office', detail: 'Normal sign-in from a second assigned workstation.' },
 ];
 
 const MODULE_FOUR_INTEL = [
-  { id: 'TI-801', value: '198.51.100.44', type: 'IP address', confidence: 88, status: 'Active', lastSeen: '09:11 today', context: 'Observed in a credential-spraying relay set; activity remains current.', relevant: true },
+  { id: 'TI-801', value: '198.51.100.44', type: 'IP address', confidence: 88, status: 'Active', lastSeen: '09:11 today', context: 'Observed in a credential-spraying relay set; activity remains current.' },
   { id: 'TI-802', value: '192.0.2.91', type: 'IP address', confidence: 61, status: 'Active', lastSeen: '2 days ago', context: 'Associated with a separate phishing-delivery cluster.' },
   { id: 'TI-803', value: '203.0.113.155', type: 'IP address', confidence: 77, status: 'Expired', lastSeen: '94 days ago', context: 'Former malware staging address; the indicator is no longer active.' },
   { id: 'TI-804', value: 'updates-cdn.example', type: 'Domain', confidence: 45, status: 'Active', lastSeen: '6 days ago', context: 'Low-confidence redirect infrastructure with no match in authentication telemetry.' },
-];
-
-const MODULE_FOUR_RELEVANT_EVIDENCE = [
-  ...MODULE_FOUR_AUTH_EVENTS.filter((event) => event.relevant).map((event) => event.id),
-  'TI-801',
 ];
 
 // Standard ITSM Incident Ticket (docs/specs/MODULE_STANDARD.md §7.2) for the Prove It
@@ -439,7 +434,6 @@ const MODULE_FOUR_RELEVANT_EVIDENCE = [
 // recordLabAttempt() for MODULE_FOUR_CATALOG_LAB_KEY.
 const MODULE_FOUR_CASE_ID = SocM04AssessmentData.scenario.caseId;
 // Saved as lab_attempts.rubric_version on the Prove It; the server-side
-// answer key for MODULE_FOUR_CATALOG_LAB_KEY is loaded under this version.
 const MODULE_FOUR_PROVE_RUBRIC_VERSION = 'soc-m04-prove-v1';
 // Each IOC's first/last seen as this browser's Date.parse() reads them (the
 // form takes free text, read in the student's local time zone), in
@@ -457,36 +451,33 @@ function moduleFourIocTimes(assessment) {
     lastSeen: at(ioc?.lastSeen),
   }));
 }
-const MODULE_FOUR_DEPARTMENT_BOUNCE_THRESHOLD = 40;
-
-// Keep the submitted case selections anchored to the immutable assessment truth.
 const MODULE_FOUR_ENTITY_ROSTER = {
   users: [
-    { id: 'acct-44', text: 'acct-44', tier: 'principal' },
-    { id: 'acct-41', text: 'acct-41', tier: 'pivot' },
-    { id: 'acct-42', text: 'acct-42', tier: 'pivot' },
-    { id: 'acct-43', text: 'acct-43', tier: 'pivot' },
-    { id: 'acct-45', text: 'acct-45', tier: 'pivot' },
-    { id: 'acct-46', text: 'acct-46', tier: 'noise' },
-    { id: 'acct-47', text: 'acct-47', tier: 'noise' },
-    { id: 'acct-48', text: 'acct-48', tier: 'noise' },
+    { id: 'acct-44', text: 'acct-44' },
+    { id: 'acct-41', text: 'acct-41' },
+    { id: 'acct-42', text: 'acct-42' },
+    { id: 'acct-43', text: 'acct-43' },
+    { id: 'acct-45', text: 'acct-45' },
+    { id: 'acct-46', text: 'acct-46' },
+    { id: 'acct-47', text: 'acct-47' },
+    { id: 'acct-48', text: 'acct-48' },
   ],
   devices: [
-    { id: '198.51.100.64', text: '198.51.100.64', tier: 'principal' },
-    { id: '203.0.113.77', text: '203.0.113.77', tier: 'pivot' },
-    { id: '10.44.3.18', text: '10.44.3.18 (east office managed)', tier: 'noise' },
-    { id: '10.44.3.22', text: '10.44.3.22 (east office managed)', tier: 'noise' },
-    { id: '192.0.2.91', text: '192.0.2.91 (unrelated phishing cluster)', tier: 'noise' },
-    { id: '203.0.113.155', text: '203.0.113.155 (expired malware-staging ip)', tier: 'noise' },
-    { id: 'updates-cdn.example', text: 'updates-cdn.example (low-confidence redirect domain)', tier: 'noise' },
+    { id: '198.51.100.64', text: '198.51.100.64' },
+    { id: '203.0.113.77', text: '203.0.113.77' },
+    { id: '10.44.3.18', text: '10.44.3.18 (east office managed)' },
+    { id: '10.44.3.22', text: '10.44.3.22 (east office managed)' },
+    { id: '192.0.2.91', text: '192.0.2.91 (unrelated phishing cluster)' },
+    { id: '203.0.113.155', text: '203.0.113.155 (expired malware-staging ip)' },
+    { id: 'updates-cdn.example', text: 'updates-cdn.example (low-confidence redirect domain)' },
   ],
 };
 
 const MODULE_FOUR_DEPARTMENT_OPTIONS = [
-  { id: 'identity-response', text: 'Identity Response', fit: 100, note: 'Best fit — a targeted account authenticated after the distributed spray; Identity Response owns credential reset and containment.' },
-  { id: 'tier2-soc', text: 'Tier 2 SOC', fit: 65, note: 'Acceptable — Tier 2 can continue monitoring and investigation, but identity containment still needs an identity-focused owner.' },
-  { id: 'network-security', text: 'Network Security', fit: 35, note: 'Weak fit — the source IP is worth blocking, but the compromised account needs identity response first.', bounce: 'Network Security cannot reset the compromised account; route to Identity Response.' },
-  { id: 'help-desk', text: 'IT Help Desk', fit: 10, note: 'Not a fit — this is confirmed credential-spray activity with a successful sign-in, not a routine help-desk ticket.', bounce: 'Help Desk cannot contain a credential-spray compromise; this needs Identity Response.' },
+  { id: 'identity-response', text: 'Identity Response' },
+  { id: 'tier2-soc', text: 'Tier 2 SOC' },
+  { id: 'network-security', text: 'Network Security' },
+  { id: 'help-desk', text: 'IT Help Desk' },
 ];
 
 const MODULE_FOUR_INTEL_FINDING_OPTIONS = [
@@ -568,78 +559,8 @@ function moduleFourProveItRedoFeedback() {
   </div>`;
 }
 
-// Prove It scoring, folded from the pre-migration observation/analysis/
-// decision/communication model into the standard ticket fields plus the
-// module's own domain findings. Weights sum to 100; pass threshold (70)
-// and the catalog key are unchanged.
-function moduleFourCaseScore() {
-  const cr = moduleFourState.caseRecord;
-  const roster = MODULE_FOUR_ENTITY_ROSTER;
-  const userTier = roster.users.find((entry) => entry.id === cr.affectedUser)?.tier;
-  const deviceTier = roster.devices.find((entry) => entry.id === cr.affectedDevice)?.tier;
-  const tierFit = (tier) => (tier === 'principal' ? 1 : tier === 'pivot' ? 0.5 : 0);
-  const entityPoints = Math.round((tierFit(userTier) + tierFit(deviceTier)) * 7.5); // 0-15
-
-  const severity = caseRecordSeverity(cr);
-  const severityPoints = severity === 'high' ? 10 : 0; // 0-10
-
-  const disposition = caseRecordDisposition(cr);
-  const dispositionPoints = disposition === 'true-positive' ? 15 : 0; // 0-15
-
-  const department = MODULE_FOUR_DEPARTMENT_OPTIONS.find((option) => option.id === cr.escalateTo) || null;
-  const escalationRequiredOk = cr.escalation === 'required';
-  const bounced = escalationRequiredOk && department && department.fit < MODULE_FOUR_DEPARTMENT_BOUNCE_THRESHOLD;
-  const escalationPoints = escalationRequiredOk && department && !bounced ? Math.round((department.fit / 100) * 20) : 0; // 0-20
-
-  const grouping = moduleFourState.ruleGrouping === 'source-ip' ? 5 : 0;
-  const metric = moduleFourState.ruleMetric === 'distinct-accounts' ? 5 : 0;
-  const threshold = moduleFourState.ruleThreshold === '4' ? 3 : 0;
-  const simulation = moduleFourState.rulePassed ? 2 : 0;
-  const detectionLogicPoints = grouping + metric + threshold + simulation; // 0-15
-
-  const findings = cr.findings || {};
-  const intelPoints = findings.intelAssessment === 'corroborates' ? 5 : 0;
-  const rulePoints = findings.ruleDisposition === 'publish-monitored' ? 5 : 0;
-  const automationPoints = findings.automationChoice === 'enrich-escalate' && moduleFourState.automationRan ? 5 : 0;
-  const domainFindingsPoints = intelPoints + rulePoints + automationPoints; // 0-15
-
-  const notesLen = (cr.notes || '').trim().length;
-  const notesPoints = Math.round(Math.min(1, notesLen / 100) * 10); // 0-10
-
-  const score = entityPoints + severityPoints + dispositionPoints + escalationPoints + detectionLogicPoints + domainFindingsPoints + notesPoints;
-  const criticalErrors = cr.escalation === 'not-required' ? ['escalation-not-required'] : [];
-
-  const routingFeedback = !escalationRequiredOk
-    ? 'Routing: not applicable — escalation was set to not required.'
-    : !department
-      ? 'Routing: review — this case needs a department routed with the recorded evidence.'
-      : department.fit >= 100
-        ? `Routing: correct — ${department.text} is the best-fit department for this case.`
-        : department.fit >= MODULE_FOUR_DEPARTMENT_BOUNCE_THRESHOLD
-          ? `Routing: accepted, but not the best fit — ${department.note}`
-          : `Routing: returned — ${department.bounce || department.note}`;
-
-  return {
-    score,
-    breakdown: { affected_entity: entityPoints, severity: severityPoints, disposition: dispositionPoints, escalation: escalationPoints, detection_logic: detectionLogicPoints, domain_findings: domainFindingsPoints, analyst_notes: notesPoints },
-    department, bounced,
-    feedback: [
-      entityPoints >= 15 ? 'Affected entity/scope: correct — acct-44 and 198.51.100.64 are the confirmed affected user and source.' : entityPoints > 0 ? 'Affected entity/scope: partial credit — a related account or source is supported by the evidence, but acct-44/198.51.100.64 is the confirmed pair.' : 'Affected entity/scope: review — acct-44 and 198.51.100.64 are the confirmed affected user and source, supported by the authentication log.',
-      severityPoints ? 'Severity: correct — High.' : 'Severity: review — a distributed spray with a successful sign-in is High severity.',
-      dispositionPoints ? 'Disposition: correct — confirmed malicious activity.' : 'Disposition: review — the successful sign-in after a distributed spray is confirmed malicious activity, not a false positive.',
-      routingFeedback,
-      grouping && metric && threshold ? 'Rule logic: correct — source IP grouping with a distinct-account count at four or more.' : 'Rule logic: group by source IP, count distinct targeted accounts, and keep the four-or-more threshold.',
-      simulation ? 'Test: correct — the tuned rule produced only 198.51.100.44 as an alert candidate.' : 'Test: re-run the simulation after tuning until the suspicious source is the only candidate.',
-      intelPoints ? 'Enrichment: correct — TI-801 corroborates, but does not prove, the alert.' : 'Enrichment: attach TI-801 and treat it as corroborating context, not standalone proof.',
-      rulePoints ? 'Deployment: correct — publish the tuned rule with monitoring.' : 'Deployment: publish the tuned rule with monitoring and a rollback note.',
-      automationPoints ? 'Automation: correct — enrich, preserve, and escalate with disruptive action approval-gated.' : 'Automation: run the enrich/preserve/escalate playbook and keep disruptive action approval-gated.',
-    ],
-    criticalErrors,
-  };
-}
-
 // Compact, readable copy of the console work for the instructor Submission
-// Sheet (admin-sheets/soc-m04.js). Additive only: scoring reads the full
+// Sheet (private SOC review package). Additive only: scoring reads the full
 // assessment state, never this summary.
 function moduleFourWorkSummary(assessment, fixture = typeof SocM04AssessmentData === 'undefined' ? null : SocM04AssessmentData) {
   const a = assessment && typeof assessment === 'object' ? assessment : {};
@@ -939,7 +860,6 @@ function moduleFourConfirmReset(trigger) {
   document.body.appendChild(backdrop);
   layer = MntModal.open(backdrop.querySelector('[role="dialog"]'), { onEscape: close, initialFocus: backdrop.querySelector('[data-m04-reset-cancel]'), restoreFocus: null });
 }
-
 
 function moduleFourLessonLoopsView() {
   return `<section class="m04-lesson-loops" id="m04-lessons" aria-labelledby="m04-lessons-title"><div class="m04-panel-heading"><div><p class="m04-kicker">Four-part lesson loops</p><h3 id="m04-lessons-title">Practice detection decisions in the Mission Next Labs loader campaign</h3></div><span>4 lessons · embedded in 180 theory minutes</span></div>${moduleFourResetBar()}${MODULE_FOUR_LESSON_LOOPS.map(moduleFourLessonLoop).join('')}</section>`;
@@ -1641,7 +1561,6 @@ const MODULE_FOUR_GUIDED_CONSOLE = SocConsoleTools.mount('m04-guided', {
     caseView: () => { const html = `<section class="m03e-case-view"><p class="m03e-case-attach">${m03eState('m04-guided').pins.length} pinned evidence record(s) and ${m03eState('m04-guided').queryLog.length} query record(s) are available to cite in this case.</p>${caseRecordPane(moduleFourGuidedState.caseRecord, { caseId: 'CASE-044478', incidentIds: ['INC-044790'], ticketType: 'Detection tuning · SOC Detection Queue', userOptions: [{ id: 'acct-61', text: 'acct-61' }, { id: 'acct-62', text: 'acct-62' }, { id: 'acct-63', text: 'acct-63' }, { id: 'acct-64', text: 'acct-64' }, { id: 'acct-65', text: 'acct-65' }], deviceOptions: [{ id: '192.0.2.144', text: '192.0.2.144 · reported source' }, { id: '203.0.113.177', text: '203.0.113.177 · managed client' }], departmentOptions: [{ id: 'soc-detection-queue', text: 'SOC Detection Queue' }, { id: 'identity-operations', text: 'Identity Operations' }], formId: 'm04-guided-case-form', saveAttr: 'data-m04-guided-case-save', submitAttr: 'data-m04-guided-case-submit', panelId: 'm04-guided-case-status', notesPlaceholder: 'Record the alert, query and rule evidence, tuning decision, and safe follow-up.' })}</section>`; return moduleFourGuidedState.caseRecord.submitted ? html.replace('Submitted for faculty review', 'Practice submitted').replace('Lab Under Review', 'Practice submitted') + '<button type="button" class="m01-reset" data-m04-guided-restart>Restart Guided Lab</button>' : html; },
 });
 
-
 function moduleFourAssessmentLabPanel() {
   return `<div class="m03e-panel" id="m04-prove-panel">
     <div class="m03e-brief"><p class="m03e-label">${caseRecordBriefLabel(moduleFourCaseSpec(), 'NORMAL SHIFT')}</p><p>Threat Desk has sent a new intelligence report. Your lead’s request: <em>“Decide what this report means for us, turn it into a detection that works on our telemetry, and put what you did and why in the ticket.”</em> Evaluate the report and its indicators, record a verdict and your reasoning for each indicator under review, test a query in Log Search, save it as an analytics rule, run and schedule it, review what it raises, choose only safe automation, and complete the ITSM ticket.</p></div>
@@ -1656,7 +1575,6 @@ function moduleFourAdditionalLabs() {
     { title: 'Active Directory Monitoring and Alerting with Prometheus', detail: 'Supplementary AD monitoring practice', href: 'imported-labs/mission-next-labs/index.html#/track/active-directory/project/ad-6/lab', labId: 'additional-3', requireNote: true },
   ], moduleFourState.labProgress);
 }
-
 
 function viewModuleFour(user, program) {
   moduleFourLoad(user);
@@ -2040,7 +1958,6 @@ function wireModuleFourAssessmentLab() {
           rubricVersion: MODULE_FOUR_PROVE_RUBRIC_VERSION,
           scoringEngineVersion: SocProveWork.ENGINE_VERSION,
           // kind 'soc-prove' (2026-11-19): the database scores this work
-          // package (work + case_record) against the lab's answer key at
           // submit, as a staff-only recommendation (migration 20261119204423).
           result: {
             kind: 'soc-prove',

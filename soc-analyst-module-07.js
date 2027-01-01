@@ -14,24 +14,18 @@ const MODULE_SEVEN_COMPLETION_LAB_IDS = ['assessment-1', 'assessment-2', 'additi
 // tracked against the last (this module's own independent-assessment key).
 const MODULE_SEVEN_PRIMARY_CATALOG_KEY = MODULE_SEVEN_CATALOG_LAB_KEYS[MODULE_SEVEN_CATALOG_LAB_KEYS.length - 1];
 
-// Prove It case — the QR-invoice phishing chain in soc-m07-assessment-data.js:
-// a spoofed invoice (DMARC fail) delivered to acct-63 and blocked for acct-82;
-// acct-63 opened it and clicked, then ws-517 resolved invoice-qr.example
-// (203.0.113.88) and opened a TLS session to it. Endpoint execution and
-// credential compromise are NOT established (expectedTruth.unconfirmed).
-// (The imported GRE-tunnel / web-shell / FTP labs are separate catalog labs.)
 const MODULE_SEVEN_CASE_ID = 'CASE-070731';
 const MODULE_SEVEN_INCIDENT_ID = 'INC-071042';
 // The ticket's entities are the M07 assessment case's own recipients and devices.
 const MODULE_SEVEN_ENTITY_ROSTER = {
   users: [
-    { id: 'acct-63', tier: 'principal' },
-    { id: 'acct-82', tier: 'pivot' },
-    { id: 'acct-17', tier: 'noise' },
+    { id: 'acct-63' },
+    { id: 'acct-82' },
+    { id: 'acct-17' },
   ],
   devices: [
-    { id: 'ws-517', tier: 'principal' },
-    { id: 'ws-204', tier: 'noise' },
+    { id: 'ws-517' },
+    { id: 'ws-204' },
   ],
 };
 // Entity identity contract: Module 07 hosts are lower-case. State saved before
@@ -44,22 +38,17 @@ function moduleSevenMigrateLegacyHosts(value) {
   if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, moduleSevenMigrateLegacyHosts(item)]));
   return value;
 }
-// Route fit for the QR-invoice case (never shown to the student; the ticket
 // only shows each option's text). The open questions are whether anything ran
 // on ws-517 after the click and whether acct-63 entered credentials, so the
-// follow-up investigation belongs to Tier 2 SOC; Identity Response can act on
 // the account as a precaution but cannot settle the endpoint question.
 const MODULE_SEVEN_DEPARTMENT_OPTIONS = [
-  { id: 'tier2-soc-net', text: 'Tier 2 SOC — Network Intrusion', fit: 100, note: 'Tier 2 SOC owns the follow-up: checking ws-517 for anything that ran after the click and acct-63 for credentials entered at the link domain.' },
-  { id: 'app-sec', text: 'Application Security', fit: 20, note: 'No company application is involved: the link points to an outside site.', bounce: 'Returned — no company application is involved in this phishing case. Route it to Tier 2 SOC — Network Intrusion, who can check ws-517 and acct-63.' },
-  { id: 'identity-response', text: 'Identity Response', fit: 60, note: 'Identity Response can reset acct-63 as a precaution, but stolen credentials are not established yet and nobody would check ws-517 for what ran after the click.' },
-  { id: 'helpdesk', text: 'Help Desk', fit: 10, note: 'Help Desk is not equipped to investigate a clicked phishing link and a possible compromise.', bounce: 'Returned — a clicked phishing link followed by a connection to the phishing site needs Tier 2 SOC — Network Intrusion, not Help Desk.' },
+  { id: 'tier2-soc-net', text: 'Tier 2 SOC — Network Intrusion' },
+  { id: 'app-sec', text: 'Application Security' },
+  { id: 'identity-response', text: 'Identity Response' },
+  { id: 'helpdesk', text: 'Help Desk' },
 ];
-// Answer key — kept in module data, never shown live in Prove It. High, not
 // Critical: the click and the connection to the phishing site are confirmed,
 // but no execution or credential theft is. Critical (over-rated) and Medium
-// (under-rated) are partly right; Low is wrong.
-const MODULE_SEVEN_ANSWER_KEY = { severity: 'high', severityPartial: ['critical', 'medium'], disposition: 'true-positive', escalateTo: 'tier2-soc-net' };
 
 const MODULE_SEVEN_QUIZ_BANKS = [
   {
@@ -642,59 +631,6 @@ function moduleSevenProveItSpec() {
   };
 }
 
-// Prove It scoring: entity tiers 20, severity 15, disposition 20,
-// escalation/routing up to 35, notes 10 — Module 01's weighting model. No
-// extra domain findings existed on the old m07-assessment-form beyond the
-// write-up, which is now the standard Analyst Work Notes field.
-function moduleSevenProveItPerformance() {
-  const state = moduleSevenState.caseRecord;
-  const spec = moduleSevenProveItSpec();
-  const gateOk = missionNextAllLabsComplete(moduleSevenState.labProgress, MODULE_SEVEN_COMPLETION_LAB_IDS);
-  const missing = caseRecordMissing(state, { ...spec, extraMissing: gateOk ? [] : ['Mark both assessment labs and the required FTP log analysis lab complete'] });
-
-  const userTier = MODULE_SEVEN_ENTITY_ROSTER.users.find((entry) => entry.id === state.affectedUser)?.tier;
-  const deviceTier = MODULE_SEVEN_ENTITY_ROSTER.devices.find((entry) => entry.id === String(state.affectedDevice || '').toLowerCase())?.tier;
-  const tierFit = (tier) => (tier === 'principal' ? 1 : tier === 'pivot' ? 0.5 : 0);
-  const entityPoints = Math.round((tierFit(userTier) + tierFit(deviceTier)) * 10); // 0-20
-
-  const severityOk = caseRecordSeverity(state) === MODULE_SEVEN_ANSWER_KEY.severity;
-  const dispositionOk = caseRecordDisposition(state) === MODULE_SEVEN_ANSWER_KEY.disposition;
-  const department = MODULE_SEVEN_DEPARTMENT_OPTIONS.find((option) => option.id === state.escalateTo) || null;
-  const escalationRequiredOk = state.escalation === 'required';
-  const bounced = escalationRequiredOk && department && department.fit < 40;
-  const escalation = escalationRequiredOk && department && !bounced ? Math.round((department.fit / 100) * 35) : 0;
-  const notesLen = (state.notes || '').trim().length;
-  const notes = Math.round(Math.min(1, notesLen / 80) * 10);
-  const score = entityPoints + (severityOk ? 15 : 0) + (dispositionOk ? 20 : 0) + escalation + notes;
-  const criticalErrors = state.escalation === 'not-required' ? ['escalation-not-required'] : [];
-
-  return {
-    missing,
-    score,
-    breakdown: { affected_entity: entityPoints, severity: severityOk ? 15 : 0, disposition: dispositionOk ? 20 : 0, escalation, analyst_notes: notes },
-    department, bounced,
-    feedback: [
-      entityPoints >= 20
-        ? 'Affected entity/scope: correct — acct-63 received and clicked the invoice, and ws-517 contacted the link domain.'
-        : entityPoints > 0
-          ? 'Affected entity/scope: partial credit — acct-82 was a recipient, but its copy was blocked at the gateway; acct-63 on ws-517 received and clicked it.'
-          : 'Affected entity/scope: review the delivery trace and the DNS/TLS records for the recipient and workstation that clicked.',
-      severityOk ? 'Severity: correct.' : 'Severity: review — a confirmed click and connection to the phishing site, with execution and credential theft not yet established, is High.',
-      dispositionOk ? 'Disposition: correct.' : 'Disposition: review — the spoofed invoice was delivered, clicked, and followed by a connection to the phishing site.',
-      !escalationRequiredOk
-        ? 'Routing: not applicable — escalation was set to not required.'
-        : !department
-          ? 'Routing: review — this case needs a department routed with the recorded evidence.'
-          : department.fit >= 100
-            ? `Routing: correct — ${department.text} is the best-fit department for this case.`
-            : department.fit >= 40
-              ? `Routing: accepted, but not the best fit — ${department.note}`
-              : `Routing: returned — ${department.bounce || department.note}`,
-    ],
-    criticalErrors,
-  };
-}
-
 // A Prove It submit whose lab_attempts row never saved (recordProveItAttempt
 // rollback, or proveItLatchIsStale on load): unlock the ticket so the student
 // can send it again.
@@ -963,7 +899,6 @@ function moduleSevenReview() {
   </section>`;
 }
 
-
 function moduleSevenGuidedLabPanel() {
   const complete = moduleSevenGuidedState.caseRecord.submitted === true;
   return `${moduleSevenGuidedGuide()}<div class="m03e-panel" id="m07-guided-prove-panel"><div class="m03e-brief"><p class="m03e-label">CASE-070748 · INC-071056 · PRACTICE IT · SHARED-FILE MESSAGE REVIEW</p><p>A shared-file expiry notice reached two mailboxes with different gateway outcomes. Determine who was exposed, correlate the click with DNS and TLS records, separate the legitimate HR portal, and document what remains unverified.</p></div><div class="m03e-console-host" id="m03e-console-m07-guided">${moduleThreeConsoleHtml('m07-guided')}</div></div><p class="m07-guided-status" role="status">${complete ? 'Guided Lab complete: ticket submitted.' : 'Use the console to establish exposure and correlate the network trail; progress saves as you work.'}</p>`;
@@ -1125,8 +1060,8 @@ MODULE_SEVEN_GUIDED_FIXTURE.scenario.networkEvents.find((event) => event.id === 
 MODULE_SEVEN_GUIDED_FIXTURE.scenario.endpointProcessEvents[0].commandLine = 'chrome.exe https://doc-access.example/shared/c91d';
 MODULE_SEVEN_GUIDED_FIXTURE.scenario.endpointProcessEvents[1].commandLine = 'msedge.exe https://hr.paperless-share.example/portal';
 MODULE_SEVEN_GUIDED_FIXTURE.scenario.packetSamples.forEach((sample) => { sample.sampleText = sample.sampleText.replaceAll('invoice-qr.example', 'doc-access.example').replaceAll('203.0.113.88', '192.0.2.211').replaceAll('/invoice/c91d', '/shared/c91d'); });
+MODULE_SEVEN_GUIDED_FIXTURE.scenario.expectedTruth = {};
 MODULE_SEVEN_GUIDED_FIXTURE.scenario.expectedTruth.confirmed = [
-  'The shared-file expiry notice reached acct-91 on ws-733; the copy addressed to acct-97 was blocked by the gateway.',
   'acct-91 opened the message. The subsequent lookup for doc-access.example resolved to 192.0.2.211, followed by TLS with matching SNI.',
 ];
 MODULE_SEVEN_GUIDED_FIXTURE.scenario.expectedTruth.unconfirmed = [
@@ -1146,9 +1081,6 @@ MODULE_SEVEN_GUIDED_FIXTURE.scenario.expectedTruth.incidentChain = [
 const MODULE_SEVEN_GUIDED_BACKGROUND = SocM07AssessmentData.buildBackground(SocM07AssessmentData.guidedBackgroundWorld);
 MODULE_SEVEN_GUIDED_FIXTURE.scenario.backgroundEvents = MODULE_SEVEN_GUIDED_BACKGROUND.events;
 MODULE_SEVEN_GUIDED_FIXTURE.scenario.backgroundContext = { accounts: MODULE_SEVEN_GUIDED_BACKGROUND.accounts, ips: MODULE_SEVEN_GUIDED_BACKGROUND.ips, alerts: MODULE_SEVEN_GUIDED_BACKGROUND.alerts };
-MODULE_SEVEN_GUIDED_FIXTURE.scenario.expectedTruth.benignBackgroundEventIds = MODULE_SEVEN_GUIDED_BACKGROUND.truth.benignBackgroundEventIds;
-MODULE_SEVEN_GUIDED_FIXTURE.scenario.expectedTruth.alertDispositions = MODULE_SEVEN_GUIDED_BACKGROUND.truth.alertDispositions;
-
 
 function moduleSevenGuidedBuildConsoleData() {
   const s = MODULE_SEVEN_GUIDED_FIXTURE.scenario;

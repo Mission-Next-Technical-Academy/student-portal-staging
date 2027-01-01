@@ -514,101 +514,31 @@ function moduleTenLessonReadings() {
 // intrusion sequence (j.sanders / wkstn-19, failed logons -> success ->
 // PowerShell execution) and wf-5's deleted-file staging on jdoe's desktop
 // (portal/imported-labs/mission-next-labs/src/data/labs/windows-forensics.labs.js).
-// Answer key stays here, never shown live in Prove It.
 const MODULE_TEN_CASE = {
   caseId: 'CASE-105510',
   userOptions: [
-    { id: 'j.sanders', text: 'j.sanders', tier: 'principal' },
-    { id: 'jdoe', text: 'jdoe', tier: 'pivot' },
-    { id: 'm.alvarez', text: 'm.alvarez', tier: 'noise' },
-    { id: 't.nguyen', text: 't.nguyen', tier: 'noise' },
-    { id: 'svc-backup', text: 'svc-backup', tier: 'noise' },
-    { id: 'r.patel', text: 'r.patel', tier: 'noise' },
+    { id: 'j.sanders', text: 'j.sanders' },
+    { id: 'jdoe', text: 'jdoe' },
+    { id: 'm.alvarez', text: 'm.alvarez' },
+    { id: 't.nguyen', text: 't.nguyen' },
+    { id: 'svc-backup', text: 'svc-backup' },
+    { id: 'r.patel', text: 'r.patel' },
   ],
   deviceOptions: [
-    { id: 'wkstn-19', text: 'wkstn-19', tier: 'principal' },
-    { id: 'wks-desk-07', text: 'wks-desk-07 (jdoe desktop)', tier: 'pivot' },
-    { id: 'wkstn-42', text: 'wkstn-42', tier: 'noise' },
-    { id: 'srv-file-02', text: 'srv-file-02', tier: 'noise' },
-    { id: 'lap-233', text: 'lap-233', tier: 'noise' },
-    { id: 'wkstn-08', text: 'wkstn-08', tier: 'noise' },
+    { id: 'wkstn-19', text: 'wkstn-19' },
+    { id: 'wks-desk-07', text: 'wks-desk-07 (jdoe desktop)' },
+    { id: 'wkstn-42', text: 'wkstn-42' },
+    { id: 'srv-file-02', text: 'srv-file-02' },
+    { id: 'lap-233', text: 'lap-233' },
+    { id: 'wkstn-08', text: 'wkstn-08' },
   ],
   departmentOptions: [
-    { id: 'tier2-soc', text: 'Tier 2 SOC — Incident Response', fit: 100 },
-    { id: 'digital-forensics', text: 'Digital Forensics Team', fit: 70,
-      note: 'Forensics can image and preserve wkstn-19 and the recovered files, but this case also needs the account-compromise leg contained — Tier 2 SOC owns both together.' },
-    { id: 'identity-response', text: 'Identity Response', fit: 55,
-      note: 'Identity Response can reset j.sanders, but has no authority over the endpoint evidence and deleted-file staging — Tier 2 SOC coordinates both.' },
-    { id: 'help-desk', text: 'Help Desk', fit: 10,
-      bounce: 'Help Desk can’t act on a confirmed intrusion with evidence-preservation needs — route to Tier 2 SOC.' },
+    { id: 'tier2-soc', text: 'Tier 2 SOC — Incident Response' },
+    { id: 'digital-forensics', text: 'Digital Forensics Team' },
+    { id: 'identity-response', text: 'Identity Response' },
+    { id: 'help-desk', text: 'Help Desk' },
   ],
-  correctStatus: 'in-progress',
-  correctSeverity: 'high',
-  correctAffectedUser: 'j.sanders',
-  correctAffectedDevice: 'wkstn-19',
-  correctDisposition: 'true-positive',
-  correctEscalation: 'required',
-  correctEscalateTo: 'tier2-soc',
-  departmentBounceThreshold: 40,
 };
-
-// Prove It scoring: same weighting model as Module 01 (entity tiers 20,
-// severity 15, disposition 20, escalation/routing up to 35, notes 10).
-// `missing` gates the submit button; score/breakdown are always computed
-// for the instructor.
-function moduleTenCasePerformance() {
-  const state = moduleTenAssessmentState;
-  const lab = MODULE_TEN_CASE;
-  const spec = moduleTenCaseSpec();
-  const department = lab.departmentOptions.find((option) => option.id === state.escalateTo) || null;
-  const escalationRequiredOk = state.escalation === 'required';
-  const bounced = escalationRequiredOk && department && department.fit < lab.departmentBounceThreshold;
-
-  const missing = caseRecordMissing(state, spec);
-
-  const userTier = lab.userOptions.find((entry) => entry.id === state.affectedUser)?.tier;
-  // Hostnames are case-insensitive: a ticket saved before the lower-case host migration (WKSTN-19) scores as wkstn-19.
-  const deviceTier = lab.deviceOptions.find((entry) => entry.id === String(state.affectedDevice || '').toLowerCase())?.tier;
-  const tierFit = (tier) => (tier === 'principal' ? 1 : tier === 'pivot' ? 0.5 : 0);
-  const entityPoints = Math.round((tierFit(userTier) + tierFit(deviceTier)) * 10); // 0-20
-
-  const severity = caseRecordSeverity(state) === lab.correctSeverity ? 15 : 0;
-  const disposition = caseRecordDisposition(state) === lab.correctDisposition ? 20 : 0;
-  const escalation = escalationRequiredOk && department && !bounced ? Math.round((department.fit / 100) * 35) : 0;
-  const notesLen = (state.notes || '').trim().length;
-  const notes = Math.round(Math.min(1, notesLen / 80) * 10);
-  const score = entityPoints + severity + disposition + escalation + notes;
-  const criticalErrors = state.escalation === 'not-required' ? ['escalation-not-required'] : [];
-
-  const entityFeedback = entityPoints >= 20
-    ? 'Affected entity/scope: correct — the confirmed user and device.'
-    : entityPoints > 0
-      ? 'Affected entity/scope: partial credit — a related entity is supported by the evidence, but j.sanders/wkstn-19 is the confirmed affected user/device.'
-      : 'Affected entity/scope: review — j.sanders/wkstn-19 is the confirmed affected user/device, supported by the event-log evidence.';
-  const routingFeedback = !escalationRequiredOk
-    ? 'Routing: not applicable — escalation was set to not required.'
-    : !department
-      ? 'Routing: review — this case needs a department routed with the recorded evidence.'
-      : department.fit >= 100
-        ? `Routing: correct — ${department.text} is the best-fit department for this case.`
-        : department.fit >= lab.departmentBounceThreshold
-          ? `Routing: accepted, but not the best fit — ${department.note}`
-          : `Routing: returned — ${department.bounce || department.note}`;
-
-  return {
-    missing,
-    score,
-    breakdown: { affected_entity: entityPoints, severity, disposition, escalation, analyst_notes: notes },
-    department, bounced,
-    feedback: [
-      entityFeedback,
-      severity ? 'Severity: correct.' : 'Severity: review — this intrusion sequence supports High severity.',
-      disposition ? 'Disposition: correct.' : 'Disposition: review — the evidence supports confirmed malicious activity.',
-      routingFeedback,
-    ],
-    criticalErrors,
-  };
-}
 
 // spec shared by rendering, missing-item, and scoring code. `extraMissing`
 // keeps the "mark both imported labs complete first" gate this module
@@ -771,7 +701,6 @@ function moduleTenWireLearnIt() { const shell = document.querySelector('.m10-she
 function moduleTenSaveGuidedEvidence(next = moduleTenGuidedEvidenceState) { if (moduleTenUser && next) moduleTenGuidedEvidenceState = SocM10AssessmentState.save(moduleTenUser, next, MODULE_TEN_GUIDED_FIXTURE); }
 function moduleTenSaveAssessment() { if (moduleTenUser && moduleTenAssessmentState) LabRuntime.saveCaseState(MODULE_TEN_ASSESSMENT_LAB_ID, 'soc-10', moduleTenUser, moduleTenAssessmentState); }
 
-
 function moduleTenGuidedSteps() {
   return [
     { title: 'Read the ticket', body: 'Review the collection request, incident context, and authorized work boundaries.', lookFor: 'The request asks for defensible evidence handling and a bounded conclusion.', lab: 'Confirm the assigned case and handoff objective.', tab: 'case', target: '.m01-ticket-id' },
@@ -917,6 +846,7 @@ const MODULE_TEN_GUIDED_FIXTURE = (() => {
     artifact.verificationHash = index === 2 ? 'ee'.repeat(32) : artifact.sourceHash;
     if (artifact.reacquiredVerificationHash) artifact.reacquiredVerificationHash = artifact.sourceHash;
   });
+  fixture.expectedTruth = {};
   fixture.expectedTruth.requiredArtifactIds = ['PRACT-01', 'PRACT-02', 'PRACT-03', 'PRACT-04', 'PRACT-05', 'PRACT-07'];
   fixture.expectedTruth.mismatchArtifactId = 'PRACT-03';
   fixture.expectedTruth.specialistArtifactId = 'PRACT-09';
@@ -1057,7 +987,7 @@ const MODULE_TEN_GUIDED_CONSOLE = (() => {
       { id: 'm06', ctx: { ...base, fixture: fx.m06, ...SocConsoleTools.embedded(root, 'm06', SocM06AssessmentState.normalize, fx.m06, save) } },
       { id: 'm07', ctx: { ...base, fixture: fx.m07, ui: {}, ...SocConsoleTools.embeddedBox(root, 'm07', SocM07AssessmentState.normalize, fx.m07, save) } },
       { id: 'm08', ctx: { ...base, fixture: fx.m08, ui: {}, ...SocConsoleTools.embeddedBox(root, 'm08', SocM08AssessmentState.normalize, fx.m08, save) } },
-      { id: 'm09', ctx: { ...base, fixture: fx.m09, evidence: MODULE_TEN_GUIDED_FIXTURE.scenario.artifacts.map((a) => ({ id: a.id, type: a.type, time: a.time, entityId: a.host === 'wkstn-42' ? 'wkstn-42' : 'm.chen', title: a.title, summary: a.detail })), routes: [{ id: 'guided-digital-forensics', text: 'Digital Forensics + Incident Lead', fit: 100 }], ...SocConsoleTools.embedded(root, 'm09', SocM09AssessmentState.normalize, fx.m09, save) } },
+      { id: 'm09', ctx: { ...base, fixture: fx.m09, evidence: MODULE_TEN_GUIDED_FIXTURE.scenario.artifacts.map((a) => ({ id: a.id, type: a.type, time: a.time, entityId: a.host === 'wkstn-42' ? 'wkstn-42' : 'm.chen', title: a.title, summary: a.detail })), routes: [{ id: 'guided-digital-forensics', text: 'Digital Forensics + Incident Lead' }], ...SocConsoleTools.embedded(root, 'm09', SocM09AssessmentState.normalize, fx.m09, save) } },
       { id: 'm10', ctx: { ...base, fixture: MODULE_TEN_GUIDED_FIXTURE, load: () => moduleTenGuidedEvidenceState, store: moduleTenSaveGuidedEvidence } },
     ],
     caseView: () => { const html = caseRecordPane(moduleTenGuidedState.caseRecord, {
