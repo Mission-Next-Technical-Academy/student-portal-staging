@@ -32,6 +32,8 @@
 .itsw-evidence-status time { display: block; margin-top: 2px; color: #5E6B76; font-size: 12px; }
 .itsw-evidence-button { width: fit-content; margin-top: 12px; display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; color: #fff; background: var(--its-navy); border-radius: 9px; font-size: 19px; line-height: 1.35; font-weight: 700; cursor: pointer; }
 .itsw-evidence-button:hover, .itsw-evidence-button:focus-within { background: var(--its-navy-deep); }
+/* The file picker's input is visually hidden, so its label shows the keyboard focus. */
+label.itsw-evidence-button:focus-within { outline: 3px solid var(--its-accent); outline-offset: 2px; }
 .itsw-evidence-button.itsw-evidence-button-second { color: var(--its-navy); background: #fff; border: 1px solid var(--its-navy); cursor: pointer; }
 .itsw-evidence-button.itsw-evidence-button-second:hover, .itsw-evidence-button.itsw-evidence-button-second:focus-visible, .itsw-evidence-button.itsw-evidence-button-second:focus-within { color: #fff; background: var(--its-navy-deep); }
 .itsw-evidence-open { margin-left: 8px; font-size: 12px; }
