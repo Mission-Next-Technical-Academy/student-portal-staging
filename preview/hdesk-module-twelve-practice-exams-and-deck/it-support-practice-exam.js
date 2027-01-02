@@ -17,6 +17,7 @@ const HdPracticeExam = (() => {
   let held = {};
   let warned = false;
   let warnedAt = 0;
+  let openedAt = 0;
   let timer = null;
 
   const keyOf = (id) => `its12-exam-${id}`;
@@ -281,6 +282,7 @@ ${moduleTopbar(current, program, { variant: 'hdesk-v2', moduleNumber: 12 })}
 
   function show(id) {
     open = id;
+    openedAt = Date.now();
     warned = false;
     // One history entry per exam screen: a second click while the page redraws replaces it.
     if (typeof history !== 'undefined' && history.pushState) history[entryOf(history.state) ? 'replaceState' : 'pushState']({ its12exam: id, who: LabRuntime.anonymousStudentId(user) }, '');
@@ -325,6 +327,8 @@ ${moduleTopbar(current, program, { variant: 'hdesk-v2', moduleNumber: 12 })}
     const opener = event.target.closest('[data-px-open]');
     if (opener) { show(opener.dataset.pxOpen); return; }
     if (!open) return;
+    // The second click of a double click on an exam button must not pick an answer.
+    if (Date.now() - openedAt < 700 && event.target.closest('.px-choice')) { event.preventDefault(); return; }
     // The address already says Module 12, so these links close the exam.
     if (event.target.closest(`a[href="${HASH}"]`)) { event.preventDefault(); leave(); return; }
     const control = event.target.closest('[data-px-act]');

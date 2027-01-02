@@ -11,7 +11,7 @@
  * lesson. */
 const ITS12_EXAMS = {
   core1: {
-    title: 'Practice Exam: Core 1',
+    title: 'Practice Exam: Core\u00a01', // the number never wraps alone
     domains: { 1: 'Mobile Devices', 2: 'Networking', 3: 'Hardware', 4: 'Virtualization and Cloud Computing', 5: 'Hardware and Network Troubleshooting' },
     items: [
       { tag: '2.1 9.3', q: 'Match each service to its port. One port is left over.', match: [['Secure Shell (SSH)', '22'], ['Domain Name System (DNS)', '53'], ['Web pages with encryption (HTTPS)', '443'], ['Directory lookups (LDAP)', '389']], extra: '25' },
@@ -539,7 +539,7 @@ const ITS12_EXAMS = {
     ],
   },
   core2: {
-    title: 'Practice Exam: Core 2',
+    title: 'Practice Exam: Core\u00a02',
     domains: { 1: 'Operating Systems', 2: 'Security', 3: 'Software Troubleshooting', 4: 'Operational Procedures' },
     items: [
       { tag: '1.5', q: 'Match each task to its command. One command is left over.', match: [['See this PC’s address and gateway', 'ipconfig /all'], ['Ask DNS for a site’s address', 'nslookup'], ['See which policies were applied', 'gpresult /r'], ['See which connections are open', 'netstat']], extra: 'diskpart' },
