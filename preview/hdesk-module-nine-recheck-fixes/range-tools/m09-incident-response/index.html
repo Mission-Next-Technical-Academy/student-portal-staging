@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <!-- Scripts load from this site only (2026-12-09): React, Babel and Motion are vendored in portal/vendor. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Incident Response Commander — Module 9</title>
+  <style>
+    html, body { margin: 0; padding: 0; background: #111827; color: #f9fafb; font-family: system-ui, sans-serif; }
+    #m09-boot-status { padding: 24px; color: #9ca3af; font-size: 13px; }
+  </style>
+
+    <link rel="stylesheet" href="../../theme.css?v=20261005-theme" />
+    <script src="../../theme.js?v=20261005-theme"></script>
+  <meta name="robots" content="noindex, nofollow" />
+</head>
+<body>
+  <div id="m09-boot-status">Loading Incident Response Console…</div>
+  <div id="m09-root"></div>
+  <script src="../../vendor/react-18.3.1.production.min.js"></script>
+  <script src="../../vendor/react-dom-18.3.1.production.min.js"></script>
+  <script src="../../vendor/babel-standalone-7.29.0.min.js"></script>
+  <script type="text/babel" src="incident-response.jsx"></script>
+  <script type="text/babel">
+    const statusEl = document.getElementById('m09-boot-status');
+    if (!window.React || !window.ReactDOM || !window.IncidentResponseConsole) {
+      statusEl.textContent = 'Failed to load Incident Response dependencies.';
+    } else {
+      const mode = new URLSearchParams(location.search).get('mode') === 'prove' ? 'prove' : 'practice';
+      statusEl.remove();
+      const root = ReactDOM.createRoot(document.getElementById('m09-root'));
+      root.render(<window.IncidentResponseConsole mode={mode} />);
+    }
+  </script>
+<div id="mnt-staging-badge" aria-hidden="true" style="position:fixed;left:12px;bottom:12px;z-index:2147483647;pointer-events:none;padding:6px 10px;border-radius:6px;background:#b45309;color:#fff;font:600 12px/1.2 system-ui,sans-serif;letter-spacing:.04em;box-shadow:0 1px 4px rgba(0,0,0,.25)">STAGING PREVIEW hdesk-module-nine-recheck-fixes · synthetic data only</div>
+</body>
+</html>
