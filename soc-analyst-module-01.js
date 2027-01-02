@@ -6,8 +6,15 @@ const MODULE_ONE_LAB_ID = 'm01-first-soc-alert-v2';
 const MODULE_ONE_FLAG = 'M01-FIRST-ALERT-TRIAGED';
 const MODULE_ONE_CATALOG_LAB_KEY = 'lab-soc-environment';
 const MODULE_ONE_ROUTE = '#/program/soc-analyst/module/1';
+// Sign-in log pagination (moduleOneLogTable()) and the department-routing
+// fit score below which routing is flagged `bounced` in the stored breakdown
+// and the department's remediation note goes to the instructor. Prove It never
+// blocks or kicks back a submit over routing (see moduleOneProveItPerformance()
+// and MODULE_ONE_ESCALATION_LAB.departmentOptions in portal/data.js).
 const MODULE_ONE_LOG_PAGE_SIZE = 10;
+const MODULE_ONE_DEPARTMENT_BOUNCE_THRESHOLD = 40;
 // Saved as lab_attempts.rubric_version on the Prove It; the server-side
+// answer key for 'lab-soc-escalation' is loaded under this version.
 const MODULE_ONE_PROVE_RUBRIC_VERSION = 'soc-m01-prove-v1';
 
 const MODULE_ONE_SOURCES = [
@@ -58,7 +65,7 @@ const MODULE_ONE_DEFAULT_STATE = {
     status: '', affectedUser: '', affectedDevice: '', escalation: '', escalateTo: '',
     notes: '', actionHistory: [], viewedLogIds: [], expandedLogId: null, logPage: 1,
     handoff: { observations: '', analysis: '', scope: '', nextAction: '' },
-    validationError: '', attempts: 0,
+    validationError: '', attempts: 0, score: null, breakdown: null,
   },
 };
 
@@ -110,8 +117,9 @@ function moduleOneProveItRedoFeedback() {
 // case-console interface as Practice It, minimal guidance, submitted to the
 // instructor. No live score is shown to the student — confirmation only.
 function moduleOneFinalizeProveIt() {
+  const performance = moduleOneProveItPerformance();
   if (moduleOneState.lab2.submitted) return;
-  if (moduleOneProveItMissing().length) {
+  if (performance.missing.length) {
     moduleOneProveItShowMissing = true;
     moduleOneRenderReviewDynamic('m01-review-submission');
     return;
@@ -121,6 +129,8 @@ function moduleOneFinalizeProveIt() {
   moduleOneState.lab2.submitted = true;
   moduleOneState.lab2.submittedAt = new Date().toISOString();
   moduleOneState.lab2.completed = true;
+  moduleOneState.lab2.score = performance.score;
+  moduleOneState.lab2.breakdown = performance.breakdown;
   moduleOneState.lab2.actionHistory.push({ action: 'Submitted case for faculty review', at: moduleOneState.lab2.submittedAt });
   moduleOneSave();
   if (typeof recordProveItAttempt === 'function') {
@@ -131,11 +141,12 @@ function moduleOneFinalizeProveIt() {
       ? caseRecordDisplay(moduleOneState.lab2, { caseId: scenario.caseId || scenario.id, incidentIds: scenario.incidentId, dispositionOptions: MODULE_ONE_ESCALATION_LAB.verdictOptions, departmentOptions: MODULE_ONE_ESCALATION_LAB.departmentOptions })
       : undefined;
     // kind 'soc-prove' (2026-11-19): the database scores this work package
+    // (case_record) against the lab's answer key at submit, as a staff-only
     // recommendation (migration 20261119204423). The rubric version names the
     // key it is scored with. recordProveItAttempt() (PR #79) passes these
     // fields to recordLabAttempt() unchanged and rolls the latch back on a
     // failed save.
-    recordProveItAttempt(moduleOneUser, 'lab-soc-escalation', { state: 'complete', submittedAt: moduleOneState.lab2.submittedAt, rubricVersion: MODULE_ONE_PROVE_RUBRIC_VERSION, scoringEngineVersion: SocProveWork.ENGINE_VERSION, result: { kind: 'soc-prove', case_record: moduleOneState.lab2, case_display: caseDisplay } }, () => {
+    recordProveItAttempt(moduleOneUser, 'lab-soc-escalation', { state: 'complete', submittedAt: moduleOneState.lab2.submittedAt, score: performance.score, rubricVersion: MODULE_ONE_PROVE_RUBRIC_VERSION, result: { kind: 'soc-prove', breakdown: performance.breakdown, feedback: performance.feedback, critical_errors: performance.criticalErrors, case_record: moduleOneState.lab2, case_display: caseDisplay } }, () => {
       moduleOneState.lab2.submitted = false;
       moduleOneState.lab2.completed = false;
       moduleOneState.lab2.submittedAt = '';
@@ -203,7 +214,6 @@ function moduleOneLoad(user) {
   if (typeof moduleOneState.lab2.submitted !== 'boolean') moduleOneState.lab2.submitted = false;
   // Local storage can retain an optimistic submission after its database
   // insert failed. Sign-in data is the database truth, so let the learner retry.
-  if (SocProveWork.stripDraft(moduleOneState.lab2)) moduleOneSave();
   if (moduleOneUnstickMissingAttempt(moduleOneState, user)) moduleOneSave();
   if (!Array.isArray(moduleOneState.lab2.reviewedEvidence)) moduleOneState.lab2.reviewedEvidence = [];
   if (!Array.isArray(moduleOneState.lab2.viewedLogIds)) moduleOneState.lab2.viewedLogIds = [];
@@ -211,6 +221,7 @@ function moduleOneLoad(user) {
   // The phone-callback fact ('owner') has no log row — it's handed over,
   // not investigated (see MODULE_ONE_ESCALATION_LAB.scenario.evidence) — so
   // it can never be earned through the log-click mechanic below. Credit it
+  // automatically so moduleOneProveItPerformance()'s "review every piece of
   // evidence" gate is actually satisfiable.
   if (!moduleOneState.lab2.reviewedEvidence.includes('owner')) moduleOneState.lab2.reviewedEvidence.push('owner');
   ['status', 'affectedUser', 'affectedDevice', 'escalation', 'escalateTo', 'notes'].forEach((key) => {
@@ -851,32 +862,90 @@ function moduleOneSyncCompletion() {
   }
 }
 
-function moduleOneProveItDepartment() {
-  return (MODULE_ONE_ESCALATION_LAB.departmentOptions || []).find((option) => option.id === moduleOneState.lab2.escalateTo) || null;
-}
-
-// What the student still has to fill in before Submit Lab works. It never says
-// whether an answer is right.
-function moduleOneProveItMissing() {
+// Prove It scoring: MODULE_ONE_ESCALATION_LAB (NST-2407 / a.chen / LAP-442) —
+// a fresh case from Practice It's ALT-1001/j.santos, worked with minimal
+// guidance in the same case-console UI. `missing` gates the submit button;
+// `score`/`breakdown` are always computed (for the instructor) but the
+// student never sees them — no live score, per the program's Day-1 model.
+function moduleOneProveItPerformance() {
+  const lab = MODULE_ONE_ESCALATION_LAB;
   const state = moduleOneState.lab2;
+  const roster = lab.scenario.entityRoster;
+  const department = (lab.departmentOptions || []).find((option) => option.id === state.escalateTo) || null;
+  const escalationRequiredOk = state.escalation === 'required';
+  const bounced = escalationRequiredOk && department && department.fit < MODULE_ONE_DEPARTMENT_BOUNCE_THRESHOLD;
+
   const missing = [];
-  if ((state.reviewedEvidence || []).length < MODULE_ONE_ESCALATION_LAB.scenario.evidence.length) missing.push('Review every piece of evidence');
+  if ((state.reviewedEvidence || []).length < lab.scenario.evidence.length) missing.push('Review every piece of evidence');
   if (!state.status) missing.push('Set the status');
   if (!state.affectedUser || !state.affectedDevice) missing.push('Add the affected user and device');
   if (!state.priority) missing.push('Set the severity');
   if (!state.verdict) missing.push('Record a disposition');
   if (!state.escalation) missing.push('Set whether escalation is required');
-  // Check the department resolved against the current departmentOptions,
+  // Check `department` (resolved against the current departmentOptions),
   // not just state.escalateTo's truthiness — a stale value saved under an
   // older option set (e.g. a since-removed department id) must still read
   // as unrouted, not silently pass with zero escalation credit.
-  if (state.escalation === 'required' && !moduleOneProveItDepartment()) missing.push('Route the case to a department');
-  // A low-fit department is not listed: routing quality never blocks a submit,
-  // and live per-choice feedback is Practice It's job, not Prove It's.
+  if (escalationRequiredOk && !department) missing.push('Route the case to a department');
+  // A low-fit department is NOT added to `missing` — per the program's
+  // no-live-score Prove It model, submission is never blocked by routing
+  // quality. `bounced`/`routingFeedback` below still reach the instructor
+  // through the stored breakdown, and faculty can return the case with the
+  // department's remediation note if a redo is warranted. Live per-choice
+  // accept/partial/bounce feedback is Practice It's job, not Prove It's.
   if ((state.notes || '').trim().length < 80) missing.push('Write an analyst work note');
-  return missing;
-}
 
+  // Percentage-based, tiered scope credit: naming the confirmed entity earns
+  // full credit, naming a supported pivot (touches the case's evidence but
+  // isn't the principal) earns half credit, and an unrelated noise entity
+  // pulled from the log volume earns none. See entityRoster in
+  // portal/data.js and docs/specs/MODULE_01_CASE_CONSOLE_SPEC.md's grading philosophy.
+  const userTier = roster.users.find((entry) => entry.id === state.affectedUser)?.tier;
+  const deviceTier = roster.devices.find((entry) => entry.id === state.affectedDevice)?.tier;
+  const tierFit = (tier) => (tier === 'principal' ? 1 : tier === 'pivot' ? 0.5 : 0);
+  const entityPoints = Math.round((tierFit(userTier) + tierFit(deviceTier)) * 10); // 0-20
+
+  const priority = state.priority === lab.correctPriority ? 15 : 0;
+  const verdict = state.verdict === lab.correctVerdict ? 20 : 0;
+  // Department-routing credit scales with how good a fit the chosen
+  // department actually is for this case — not binary correct/incorrect —
+  // so a plausible-but-not-best department (e.g. IAM instead of Tier 2 SOC)
+  // still earns most of the points, per department.fit in portal/data.js.
+  const escalation = escalationRequiredOk && department && !bounced ? Math.round((department.fit / 100) * 35) : 0;
+  const notesLen = (state.notes || '').trim().length;
+  const notes = Math.round(Math.min(1, notesLen / 80) * 10);
+  const score = entityPoints + priority + verdict + escalation + notes;
+  const criticalErrors = state.escalation === 'not-required' ? ['escalation-not-required'] : [];
+
+  const entityFeedback = entityPoints >= 20
+    ? 'Affected entity/scope: correct — the confirmed user and device.'
+    : entityPoints > 0
+      ? `Affected entity/scope: partial credit — a related entity is supported by the evidence, but ${lab.scenario.entity} is the confirmed affected user/device.`
+      : `Affected entity/scope: review — ${lab.scenario.entity} is the confirmed affected user/device, supported by the log evidence.`;
+  const routingFeedback = !escalationRequiredOk
+    ? 'Routing: not applicable — escalation was set to not required.'
+    : !department
+      ? 'Routing: review — this case needs a department routed with the recorded evidence.'
+      : department.fit >= 100
+        ? `Routing: correct — ${department.text} is the best-fit department for this case.`
+        : department.fit >= MODULE_ONE_DEPARTMENT_BOUNCE_THRESHOLD
+          ? `Routing: accepted, but not the best fit — ${department.note}`
+          : `Routing: returned — ${department.bounce || department.note}`;
+
+  return {
+    missing,
+    score,
+    breakdown: { affected_entity: entityPoints, severity: priority, disposition: verdict, escalation, analyst_notes: notes },
+    department, bounced,
+    feedback: [
+      entityFeedback,
+      priority ? 'Severity: correct.' : `Severity: review — ${lab.priorityOptions.find((o) => o.id === lab.correctPriority)?.text}`,
+      verdict ? 'Disposition: correct.' : `Disposition: review — ${lab.verdictOptions.find((o) => o.id === lab.correctVerdict)?.text}`,
+      routingFeedback,
+    ],
+    criticalErrors,
+  };
+}
 // Shown in the submission panel beside Submit Lab (the page-top banner from
 // app.js sits above the fold once the student has scrolled to the ticket).
 function moduleOneProveItSaveFailedHtml() {
@@ -887,7 +956,7 @@ function moduleOneProveItSaveFailedHtml() {
 function moduleOneProveItSubmissionPanel() {
   return caseRecordPanel({
     panelId: 'm01-review-submission',
-    missing: moduleOneProveItMissing(),
+    missing: moduleOneProveItPerformance().missing,
     submitted: moduleOneState.lab2.submitted,
     reviewStatus: moduleOneProveItReviewStatus(),
     lockedMessage: 'Waiting for your instructor\u2019s review. You can\u2019t change it while it\u2019s being reviewed. If your instructor sends it back, you can edit and resubmit. Module 2 opens when it\u2019s approved.',
@@ -1242,7 +1311,7 @@ function moduleOneProveItCaseConsolePane() {
   const scenario = lab.scenario;
   const state = moduleOneState.lab2;
   const submitted = state.submitted;
-  const requirements = moduleOneProveItMissing();
+  const requirements = moduleOneProveItPerformance().missing;
   const reviewStatus = moduleOneProveItReviewStatus();
   const phoneNote = scenario.evidence.find((item) => item.id === 'owner');
 

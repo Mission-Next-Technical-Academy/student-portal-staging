@@ -28,7 +28,7 @@ function moduleElevenGuidedClone(value) {
 const MODULE_ELEVEN_GUIDED_FIXTURE = (() => {
   const fixture = moduleElevenGuidedClone(SocM11AssessmentData);
   fixture.scenario.stateKey = 'm11-guided-operations-actions-v1';
-  fixture.expectedTruth = { dueBy: '2026-10-11' };
+  fixture.expectedTruth.dueBy = '2026-10-11';
   return fixture;
 })();
 // Module quiz bank. Not mounted in the page since the 2026-10-03 Learn It
@@ -577,31 +577,43 @@ const MODULE_ELEVEN_SHARED_SLICE_IDS = MODULE_ELEVEN_SHARED_CASE.consumerSlices?
 // Assessment Lab's Prove It submission. Authored from the shared M09
 // evidence contract this module consumes (MODULE_ELEVEN_SHARED_CASE):
 // INC-4937, the ws-173/acct-173 endpoint-and-identity compromise, with
+// fs-02 as the bounded file-server impact. Answer key stays here, never
 // shown live in Prove It.
 const MODULE_ELEVEN_CASE = {
   caseId: 'OPS-5511',
   userOptions: [
-    { id: 'acct-173', text: 'acct-173' },
-    { id: 'svc-fs02', text: 'svc-fs02' },
-    { id: 'acct-091', text: 'acct-091' },
-    { id: 'acct-204', text: 'acct-204' },
-    { id: 'm.reyes', text: 'm.reyes' },
-    { id: 'svc-backup', text: 'svc-backup' },
+    { id: 'acct-173', text: 'acct-173', tier: 'principal' },
+    { id: 'svc-fs02', text: 'svc-fs02', tier: 'pivot' },
+    { id: 'acct-091', text: 'acct-091', tier: 'noise' },
+    { id: 'acct-204', text: 'acct-204', tier: 'noise' },
+    { id: 'm.reyes', text: 'm.reyes', tier: 'noise' },
+    { id: 'svc-backup', text: 'svc-backup', tier: 'noise' },
   ],
   deviceOptions: [
-    { id: 'ws-173', text: 'ws-173' },
-    { id: 'fs-02', text: 'fs-02' },
-    { id: 'ws-118', text: 'ws-118' },
-    { id: 'ws-204', text: 'ws-204' },
-    { id: 'srv-print-01', text: 'srv-print-01' },
-    { id: 'ws-091', text: 'ws-091' },
+    { id: 'ws-173', text: 'ws-173', tier: 'principal' },
+    { id: 'fs-02', text: 'fs-02', tier: 'pivot' },
+    { id: 'ws-118', text: 'ws-118', tier: 'noise' },
+    { id: 'ws-204', text: 'ws-204', tier: 'noise' },
+    { id: 'srv-print-01', text: 'srv-print-01', tier: 'noise' },
+    { id: 'ws-091', text: 'ws-091', tier: 'noise' },
   ],
   departmentOptions: [
-    { id: 'tier2-soc', text: 'Tier 2 SOC — Incident Response' },
-    { id: 'identity-response', text: 'Identity Response' },
-    { id: 'endpoint-edr', text: 'Endpoint / EDR Team' },
-    { id: 'help-desk', text: 'Help Desk' },
+    { id: 'tier2-soc', text: 'Tier 2 SOC — Incident Response', fit: 100 },
+    { id: 'identity-response', text: 'Identity Response', fit: 60,
+      note: 'Identity Response can act on acct-173, but the shared slice also shows fs-02 service disruption it has no authority over — Tier 2 SOC owns both legs together.' },
+    { id: 'endpoint-edr', text: 'Endpoint / EDR Team', fit: 55,
+      note: 'EDR can act on ws-173, but can’t revoke the overlapping acct-173 session on its own — Tier 2 SOC coordinates both actions.' },
+    { id: 'help-desk', text: 'Help Desk', fit: 5,
+      bounce: 'Help Desk can’t act on a confirmed incident with service impact — this needs Tier 2 SOC’s incident-response authority.' },
   ],
+  correctStatus: 'in-progress',
+  correctSeverity: 'high',
+  correctAffectedUser: 'acct-173',
+  correctAffectedDevice: 'ws-173',
+  correctDisposition: 'true-positive',
+  correctEscalation: 'required',
+  correctEscalateTo: 'tier2-soc',
+  departmentBounceThreshold: 40,
 };
 
 function moduleElevenCaseSpec() {
@@ -612,6 +624,61 @@ function moduleElevenCaseSpec() {
     departmentOptions: MODULE_ELEVEN_CASE.departmentOptions,
     notesPlaceholder: 'Summarize the operational-metrics signal, the shared-case evidence it corresponds to, and your recommended escalation/closure…',
     disabled: moduleElevenReportState.submitted === true,
+  };
+}
+
+// Prove It scoring: same weighting model as Module 01/10 (entity tiers 20,
+// severity 15, disposition 20, escalation/routing up to 35, notes 10).
+function moduleElevenCasePerformance() {
+  const state = moduleElevenReportState;
+  const lab = MODULE_ELEVEN_CASE;
+  const spec = moduleElevenCaseSpec();
+  const department = lab.departmentOptions.find((option) => option.id === state.escalateTo) || null;
+  const escalationRequiredOk = state.escalation === 'required';
+  const bounced = escalationRequiredOk && department && department.fit < lab.departmentBounceThreshold;
+
+  const missing = caseRecordMissing(state, spec);
+
+  const userTier = lab.userOptions.find((entry) => entry.id === state.affectedUser)?.tier;
+  const deviceTier = lab.deviceOptions.find((entry) => entry.id === state.affectedDevice)?.tier;
+  const tierFit = (tier) => (tier === 'principal' ? 1 : tier === 'pivot' ? 0.5 : 0);
+  const entityPoints = Math.round((tierFit(userTier) + tierFit(deviceTier)) * 10);
+
+  const severity = caseRecordSeverity(state) === lab.correctSeverity ? 15 : 0;
+  const disposition = caseRecordDisposition(state) === lab.correctDisposition ? 20 : 0;
+  const escalation = escalationRequiredOk && department && !bounced ? Math.round((department.fit / 100) * 35) : 0;
+  const notesLen = (state.notes || '').trim().length;
+  const notes = Math.round(Math.min(1, notesLen / 80) * 10);
+  const score = entityPoints + severity + disposition + escalation + notes;
+  const criticalErrors = state.escalation === 'not-required' ? ['escalation-not-required'] : [];
+
+  const entityFeedback = entityPoints >= 20
+    ? 'Affected entity/scope: correct — the confirmed account and endpoint.'
+    : entityPoints > 0
+      ? 'Affected entity/scope: partial credit — a related entity is supported by the shared case slice, but acct-173/ws-173 is the confirmed affected user/device.'
+      : 'Affected entity/scope: review — acct-173/ws-173 is the confirmed affected user/device, per the shared M09 evidence contract.';
+  const routingFeedback = !escalationRequiredOk
+    ? 'Routing: not applicable — escalation was set to not required.'
+    : !department
+      ? 'Routing: review — this case needs a department routed with the recorded evidence.'
+      : department.fit >= 100
+        ? `Routing: correct — ${department.text} is the best-fit department for this case.`
+        : department.fit >= lab.departmentBounceThreshold
+          ? `Routing: accepted, but not the best fit — ${department.note}`
+          : `Routing: returned — ${department.bounce || department.note}`;
+
+  return {
+    missing,
+    score,
+    breakdown: { affected_entity: entityPoints, severity, disposition, escalation, analyst_notes: notes },
+    department, bounced,
+    feedback: [
+      entityFeedback,
+      severity ? 'Severity: correct.' : 'Severity: review — the bounded impact statement supports High severity.',
+      disposition ? 'Disposition: correct.' : 'Disposition: review — the shared slice supports confirmed malicious activity.',
+      routingFeedback,
+    ],
+    criticalErrors,
   };
 }
 
@@ -682,11 +749,11 @@ function moduleElevenMetricsFreshDefaults() {
 
 function moduleElevenReportFreshDefaults() {
   return {
-    notes: '', attempts: 0, completed: false, validationError: '', lastSubmittedAt: '', labProgress: {},
+    notes: '', attempts: 0, completed: false, feedback: [], validationError: '', lastSubmittedAt: '', labProgress: {},
     // Standard case-record ticket fields (docs/specs/MODULE_STANDARD.md §7.2).
     submitted: false, status: '', severity: '', affectedUser: '', affectedDevice: '',
     disposition: '', escalation: '', escalateTo: '', findings: {}, actionHistory: [],
-    showMissing: false,
+    score: null, breakdown: null, showMissing: false,
   };
 }
 
@@ -713,8 +780,9 @@ function moduleElevenLoad(user) {
   ['feedback', 'flags'].forEach((key) => {
     if (!Array.isArray(moduleElevenMetricsState[key])) moduleElevenMetricsState[key] = [];
   });
-  if (!Array.isArray(moduleElevenReportState.flags)) moduleElevenReportState.flags = [];
-  if (SocProveWork.stripDraft(moduleElevenReportState)) moduleElevenSaveReport();
+  ['feedback', 'flags'].forEach((key) => {
+    if (!Array.isArray(moduleElevenReportState[key])) moduleElevenReportState[key] = [];
+  });
   if (typeof moduleElevenMetricsState.practiceNotes !== 'string') moduleElevenMetricsState.practiceNotes = '';
   if (typeof moduleElevenReportState.notes !== 'string') moduleElevenReportState.notes = '';
   if (!moduleElevenMetricsState.labProgress || typeof moduleElevenMetricsState.labProgress !== 'object') moduleElevenMetricsState.labProgress = {};
@@ -981,6 +1049,7 @@ function moduleElevenGetQuickNavItems() {
     scrollId: section.scrollId,
   }));
 }
+
 
 // Instant Practice It score: each SOC-operations competency counts equally.
 function moduleElevenGuidedScoreItems() {
@@ -1522,11 +1591,15 @@ function wireModuleElevenGuidedLab() {
 
 function moduleElevenFinalizeCase(root) {
   if (moduleElevenReportState.submitted && !moduleElevenCaseRedoRequested()) return;
+  const scored = SocM11AssessmentScorer.score(moduleElevenOpsState, SocM11AssessmentData);
   moduleElevenReportState.showMissing = false;
   moduleElevenReportState.submitted = true;
   moduleElevenReportState.completed = true;
   moduleElevenReportState.attempts = (moduleElevenReportState.attempts || 0) + 1;
   moduleElevenReportState.lastSubmittedAt = new Date().toISOString();
+  moduleElevenReportState.score = scored.score;
+  moduleElevenReportState.assessmentScore = scored;
+  moduleElevenReportState.breakdown = scored.criteria;
   moduleElevenReportState.actionHistory.push({ action: 'Submitted case for faculty review', at: moduleElevenReportState.lastSubmittedAt });
   if (!moduleElevenReportState.flags.includes(MODULE_ELEVEN_REPORT_FLAG)) moduleElevenReportState.flags.push(MODULE_ELEVEN_REPORT_FLAG);
   moduleElevenSaveReport();
@@ -1538,14 +1611,8 @@ function moduleElevenFinalizeCase(root) {
     recordProveItAttempt(moduleElevenUser, MODULE_ELEVEN_REPORT_CATALOG_KEY, {
       state: 'complete',
       submittedAt: moduleElevenReportState.lastSubmittedAt,
-      rubricVersion: 'soc-m11-prove-v2',
-      scoringEngineVersion: SocProveWork.ENGINE_VERSION,
-      result: {
-        kind: 'soc-prove',
-        rubricVersion: 2, // the instructor sheet reads this: 2 has a disposition for each alert
-        work: SocProveWork.copyWork(moduleElevenOpsState),
-        action_history: moduleElevenOpsState.actionHistory,
-      },
+      score: scored.score,
+      result: { ...scored, action_history: moduleElevenOpsState.actionHistory },
     }, () => {
       if (openRedo) moduleElevenUser.openLabRedosByModuleKey['soc-11'] = openRedo;
       moduleElevenReopenUnsavedReport();

@@ -21,7 +21,10 @@ const SocM06AssessmentState = (() => {
     const deviceIds = new Set(scenario.scope.devices);
     const accountIds = new Set(scenario.telemetry.map((event) => event.account).filter(Boolean));
     // Any catalog technique is a valid learner mapping; the rubric decides which are right.
-    const techniqueIds = new Set(typeof SocM06AssessmentRelatedSearch !== 'undefined' ? Object.keys(SocM06AssessmentRelatedSearch.TECHNIQUES) : []);
+    const techniqueIds = new Set([
+      ...scenario.expectedTruth.supportedTechniques,
+      ...scenario.expectedTruth.unsupportedTechniques,
+    ].map((technique) => technique.id).concat(typeof SocM06AssessmentRelatedSearch !== 'undefined' ? Object.keys(SocM06AssessmentRelatedSearch.TECHNIQUES) : []));
     const eventById = new Map(scenario.telemetry.map((event) => [event.id, event]));
 
     function validReferences(value, key = '') {

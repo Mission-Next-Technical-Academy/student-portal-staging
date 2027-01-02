@@ -390,8 +390,8 @@ const PROGRAMS = [
             objective: 'Decline an admin-rights request and route it the approved way, tell an unwanted app from malware, and fix the cause of a OneDrive sync error.' }),
         ],
         skills: ['Software Management', 'Least Privilege', 'Endpoint Hygiene', 'OneDrive Sync'] },
-      // Lessons 10.2 and 10.3 share its-08-lesson-02 on the page; both share
-      // that lesson's filed minutes (it-support-module-08.js).
+      // Lessons 10.1 and 10.4 share its-08-lesson-01 on the page, and 10.2, 10.3,
+      // 10.5 and 10.6 share its-08-lesson-02 and its filed minutes (it-support-module-08.js).
       'its-08': { number: 10, week: 5, title: 'Troubleshooting Methodology & Diagnostics', hours: '2 Hours', durationMinutes: 120, creditMinutes: 120, lessons: 2, labs: 3,
         status: 'authored',
         summary: 'Connect to a user\'s machine responsibly with the right remote tool, apply a consistent method to any problem you haven\'t seen before, and handle power, heat and display tickets at Tier 1.',
@@ -2152,6 +2152,7 @@ function moduleOneNoiseLogRows() {
 // to, a few minutes after a.chen's proxy upload — a real but weaker pivot.
 // s.kim is not the interactive user on LAP-442 and denies initiating it, so
 // naming s.kim/FS-02 instead of a.chen/LAP-442 earns partial, not full,
+// scope credit (see moduleOneProveItPerformance()'s entityRoster scoring).
 const MODULE_ONE_PIVOT_LOG_ROWS = [
   { id: 'evt-pivot-fs02-access', time: 'Mon 09:19:40', type: 'ResourceAccess', user: 's.kim', device: 'FS-02', sourceIp: '10.40.2.14', result: 'Allowed',
     raw: { timestamp: '2026-06-29T09:19:40Z', event_type: 'resource_access', user: 's.kim@missionnextlabs.example', device: 'FS-02', source_ip: '10.40.2.14', resource: '\\\\FS-02\\Finance\\shared', result: 'allowed' } },
@@ -2203,26 +2204,32 @@ const MODULE_ONE_ESCALATION_LAB = {
       ...MODULE_ONE_PIVOT_LOG_ROWS,
       ...moduleOneNoiseLogRows(),
     ].sort((a, b) => a.time.localeCompare(b.time)),
+    scope: 'One identity and LAP-442 are confirmed involved. The available data does not establish lateral movement.',
+    // Dropdown rosters for the Incident/Case Record's Affected User/Device
+    // selects. `tier` drives partial credit in moduleOneProveItPerformance():
+    // principal = the confirmed entity (full credit), pivot = touches the
+    // case's evidence but isn't the principal (partial credit), noise = an
+    // unrelated identity/device mixed into the log volume (no credit).
     entityRoster: {
       users: [
-        { id: 'a.chen' },
-        { id: 's.kim' },
-        { id: 'd.williams' },
-        { id: 'r.patel' },
-        { id: 'm.diaz' },
-        { id: 'k.osei' },
-        { id: 't.brooks' },
-        { id: 'n.ibrahim' },
+        { id: 'a.chen', tier: 'principal' },
+        { id: 's.kim', tier: 'pivot' },
+        { id: 'd.williams', tier: 'noise' },
+        { id: 'r.patel', tier: 'noise' },
+        { id: 'm.diaz', tier: 'noise' },
+        { id: 'k.osei', tier: 'noise' },
+        { id: 't.brooks', tier: 'noise' },
+        { id: 'n.ibrahim', tier: 'noise' },
       ],
       devices: [
-        { id: 'LAP-442' },
-        { id: 'FS-02' },
-        { id: 'WKS-14' },
-        { id: 'SRV-DB01' },
-        { id: 'LAP-118' },
-        { id: 'MBP-27' },
-        { id: 'WKS-31' },
-        { id: 'LAP-205' },
+        { id: 'LAP-442', tier: 'principal' },
+        { id: 'FS-02', tier: 'pivot' },
+        { id: 'WKS-14', tier: 'noise' },
+        { id: 'SRV-DB01', tier: 'noise' },
+        { id: 'LAP-118', tier: 'noise' },
+        { id: 'MBP-27', tier: 'noise' },
+        { id: 'WKS-31', tier: 'noise' },
+        { id: 'LAP-205', tier: 'noise' },
       ],
     },
   },
@@ -2247,13 +2254,34 @@ const MODULE_ONE_ESCALATION_LAB = {
     { id: 'false-negative', text: 'False Negative — real malicious activity occurred that this alert did not fully capture.' },
     { id: 'true-negative', text: 'True Negative — reviewed activity is normal; there is no supported security concern here.' },
   ],
+  // Departments the case can be routed to (the ticket's "Route to Department"
+  // field, moduleOneTicketFields()'s escalateTo select). `fit` is the 0-100
+  // realism score moduleOneProveItPerformance() scales the escalation points
+  // by. `note` explains a partial-fit acceptance; `bounce` explains why a
+  // low-fit department kicks the ticket back to the student unsubmitted (see
+  // MODULE_ONE_DEPARTMENT_BOUNCE_THRESHOLD).
   departmentOptions: [
-    { id: 'tier2-soc', text: 'Tier 2 SOC — Incident Response' },
-    { id: 'iam-department', text: 'IAM Department' },
-    { id: 'endpoint-edr', text: 'Endpoint / EDR Team' },
-    { id: 'network-security', text: 'Network Security' },
-    { id: 'cloud-administration', text: 'Cloud Administration' },
-    { id: 'help-desk', text: 'Help Desk' },
+    { id: 'tier2-soc', text: 'Tier 2 SOC — Incident Response', fit: 100 },
+    { id: 'iam-department', text: 'IAM Department', fit: 65,
+      note: 'IAM can revoke a.chen’s session and reset credentials, but this case also has confirmed endpoint execution on LAP-442 that IAM has no authority to contain — Tier 2 SOC owns both legs together.' },
+    { id: 'endpoint-edr', text: 'Endpoint / EDR Team', fit: 55,
+      note: 'EDR can isolate LAP-442 and preserve the endpoint, but can’t revoke a.chen’s compromised session on its own — Tier 2 SOC coordinates both actions.' },
+    { id: 'network-security', text: 'Network Security', fit: 30,
+      bounce: 'Network Security can review the proxy destination, but has no authority to revoke sessions or isolate an endpoint. Route to Tier 2 SOC, which owns both.' },
+    { id: 'cloud-administration', text: 'Cloud Administration', fit: 10,
+      bounce: 'There is no cloud infrastructure evidenced in this case — Cloud Administration has nothing to act on here. Route to Tier 2 SOC.' },
+    { id: 'help-desk', text: 'Help Desk', fit: 5,
+      bounce: 'Help Desk can’t act on a confirmed identity compromise with endpoint execution — this needs Tier 2 SOC’s incident-response authority, not general support.' },
+  ],
+  correctIntake: 'identity-and-laptop',
+  correctPriority: 'high',
+  correctContainment: 'authorized-containment', correctVerdict: 'true-positive',
+  criticalErrors: ['isolate-wrong-host', 'warn-user'],
+  rubric: [
+    'Observations cite specific evidence from the timeline, not a general summary.',
+    'Analysis separates what was observed from what it means.',
+    'Scope states clearly what is — and is not — confirmed affected.',
+    'The requested next action is specific and stays inside an analyst\'s authority (no containment action performed directly).',
   ],
   handoffFields: [
     { key: 'observations', label: 'Observations', help: 'What did you observe? Cite the strongest evidence.', minLength: 40,
@@ -2460,22 +2488,22 @@ const LABS = [
     parentAllocations: [allocation('ITHD-101.4', 20)], objective: 'Independently work a new Windows ticket: find what is wrong from the tool screens, fix it, verify it, and write for both the next technician and the user.',
     description: 'An independent Prove It on a ticket you have not seen in practice, with no coach, hints or feedback before you submit. Your instructor reviews it.',
     skills: ['Windows Support', 'Evidence-Based Diagnosis', 'Documentation'], portalEntry: '#/program/it-support/module/5' }),
-  // Module 9's guided lab. Students see it as Lab 9.8; the key is older than
+  // Module 9's guided lab. Students see it as Lab 9.14; the key is older than
   // that numbering. Since 2026-11-27 Module 9's Prove It gates completion (the
-  // its04 Prove It migration) and Lab 9.8 is Practice It. Its 180 filed
+  // its04 Prove It migration) and Lab 9.14 is Practice It. Its 180 filed
   // minutes are split 75 / 70 / 35 across the three labs; ITHD-101.7 keeps
   // all 180.
-  itsLab({ key: 'lab-its-04-connectivity', module: 'its-04', title: 'Lab 9.8 · Guided Lab: the connectivity checklist', difficulty: 'Foundational', minutes: 75, phase: 'practice',
-    parentAllocations: [allocation('ITHD-101.7', 75)], objective: 'Work the connectivity checklist on two calls and a request: find a dead wall jack and renew the address it left, clear a stale name lookup after a change, and join a new starter’s laptop to the domain in the right OU.',
-    description: 'Two coach-guided tickets and a request in the IT Service Desk simulator, each step with a why and what success looks like. Feedback only, no score.',
+  itsLab({ key: 'lab-its-04-connectivity', module: 'its-04', title: 'Lab 9.14 · Guided Lab: the connectivity checklist', difficulty: 'Foundational', minutes: 75, phase: 'practice',
+    parentAllocations: [allocation('ITHD-101.7', 75)], objective: 'Work the connectivity checklist on calls and a request: find a dead wall jack and renew the address it left, clear a stale name lookup after a change, join a new starter’s laptop to the domain in the right OU, make a laptop ready for a small office, and set up a small-office router.',
+    description: 'Three coach-guided tickets, a request and a practice router in the IT Service Desk simulator, each step with a why and what success looks like. Feedback only, no score.',
     skills: ['Networking Fundamentals', 'DHCP', 'DNS', 'Domain Join'], portalEntry: '#/program/it-support/module/9' }),
-  // Module 9's five unguided practice tickets: not graded, no score. The
-  // simulator reports when all five are done and the course page saves a
-  // completion record (it-support-module-04.js). No course_module_labs row:
-  // it never gates completion.
-  itsLab({ key: 'lab-its-04-practice-tickets', module: 'its-04', title: 'Lab 9.9 · Practice tickets (not graded)', difficulty: 'Foundational', minutes: 70, phase: 'practice',
-    parentAllocations: [allocation('ITHD-101.7', 70)], objective: 'Work five tickets on your own: Teams calls that keep breaking up, a whole site on slow internet, a new laptop that won’t join the domain, a phone that won’t connect to the work Wi-Fi, and a remote worker who can’t reach company files.',
-    description: 'Five unguided tickets in the IT Service Desk simulator, with "Check my work" feedback and no score. Finish all five and a completion record is saved to your account.',
+  // Module 9's eleven unguided practice tickets (six added 2026-12-30): not
+  // graded, no score. The simulator reports when all are done and the course
+  // page saves a completion record (it-support-module-04.js). No
+  // course_module_labs row: it never gates completion.
+  itsLab({ key: 'lab-its-04-practice-tickets', module: 'its-04', title: 'Lab 9.15 · Practice tickets (not graded)', difficulty: 'Foundational', minutes: 70, phase: 'practice',
+    parentAllocations: [allocation('ITHD-101.7', 70)], objective: 'Work eleven tickets on your own, among them Teams calls that keep breaking up, a new laptop that won’t join the domain, a remote worker who can’t reach company files, updates that won’t download, and a shipping screen that keeps dropping.',
+    description: 'Eleven unguided tickets in the IT Service Desk simulator, with "Check my work" feedback and no score. Finish all eleven and a completion record is saved to your account.',
     skills: ['Networking Fundamentals', 'Wi-Fi', 'VPN', 'Escalation Judgment'], portalEntry: '#/program/it-support/module/9' }),
   // Module 9's Prove It: one ticket (?prove=its-04), scored on the server and
   // graded by the instructor. It gates Module 9's completion. Coaching time
@@ -2553,22 +2581,22 @@ const LABS = [
     parentAllocations: [allocation('ITHD-101.4', 10)], objective: 'Independently work a new software ticket: find the cause from the tool screens, fix it the approved way, verify it, and write for both the next technician and the user.',
     description: 'An independent Prove It on a ticket you have not seen in practice, with no coach, hints or feedback before you submit. Your instructor reviews it.',
     skills: ['Endpoint Hygiene', 'Evidence-Based Diagnosis', 'Documentation'], portalEntry: '#/program/it-support/module/6' }),
-  // Module 10's guided lab. Students see it as Lab 10.6 (its step on Module
+  // Module 10's guided lab. Students see it as Lab 10.10 (its step on Module
   // Home); the key is older than that numbering. Since 2026-11-27 Module 10's
-  // Prove It gates completion (the its08 Prove It migration) and Lab 10.6 is
+  // Prove It gates completion (the its08 Prove It migration) and Lab 10.10 is
   // Practice It. Its 30 filed
   // minutes are split 12 / 8 / 10 across the three labs; ITHD-101.8 keeps all 30.
-  itsLab({ key: 'lab-its-08-unfamiliar-problems', module: 'its-08', title: 'Lab 10.6 · Guided Lab: two remote sessions', difficulty: 'Foundational', minutes: 12, phase: 'practice',
+  itsLab({ key: 'lab-its-08-unfamiliar-problems', module: 'its-08', title: 'Lab 10.10 · Guided Lab: two remote sessions', difficulty: 'Foundational', minutes: 12, phase: 'practice',
     parentAllocations: [allocation('ITHD-101.8', 12)], objective: 'Run two remote sessions: fix a headset that went silent after docking over Quick Assist, then reach a laptop stuck at the sign-in screen with Remote Support, rule things out one at a time and hand it to Desktop Support.',
-    description: 'Two coach-guided tickets in the IT Service Desk simulator, each step with a why and what success looks like. Feedback only, no score.',
+    description: 'Two coach-guided tickets in the IT Service Desk simulator, then Practice Connections on practice computers, each step with a why and what success looks like. Feedback only, no score.',
     skills: ['Remote Support', 'Troubleshooting Methodology', 'Escalation Judgment'], portalEntry: '#/program/it-support/module/10' }),
-  // Module 10's three unguided practice tickets: not graded, no score. The
-  // simulator reports when all three are done and the course page saves a
+  // Module 10's six unguided practice tickets: not graded, no score. The
+  // simulator reports when all six are done and the course page saves a
   // completion record (it-support-module-08.js). No course_module_labs row:
   // it never gates completion.
-  itsLab({ key: 'lab-its-08-practice-tickets', module: 'its-08', title: 'Lab 10.7 · Practice tickets (not graded)', difficulty: 'Foundational', minutes: 8, phase: 'practice',
-    parentAllocations: [allocation('ITHD-101.8', 8)], objective: 'Work three tickets on your own: an Outlook search that finds nothing before a board meeting, a fuzzy and cropped projector picture, and a PC that beeps and stays black.',
-    description: 'Three unguided tickets in the IT Service Desk simulator, with "Check my work" feedback and no score. Finish all three and a completion record is saved to your account.',
+  itsLab({ key: 'lab-its-08-practice-tickets', module: 'its-08', title: 'Lab 10.11 · Practice tickets (not graded)', difficulty: 'Foundational', minutes: 8, phase: 'practice',
+    parentAllocations: [allocation('ITHD-101.8', 8)], objective: 'Work six tickets on your own: an Outlook search that finds nothing before a board meeting, a fuzzy and cropped projector picture, a PC that beeps and stays black, a file server folder that won’t open from home, a picture that is wider at the top, and two PCs that restart together.',
+    description: 'Six unguided tickets in the IT Service Desk simulator, with "Check my work" feedback and no score. Finish all six and a completion record is saved to your account.',
     skills: ['Remote Support', 'Display Troubleshooting', 'Escalation Judgment'], portalEntry: '#/program/it-support/module/10' }),
   // Module 10's Prove It: one ticket (?prove=its-08), scored on the server and
   // graded by the instructor. It gates Module 10's completion (the its08

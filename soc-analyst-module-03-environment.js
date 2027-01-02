@@ -15,7 +15,10 @@
  *              entities opened, evidence pinned) rather than a click path.
  *   prove    — CASE-MN-517 (overnight password spray). No guide, no hints, no
  *              pre-submission feedback. The learner records determinations,
- *              actions and a written handoff; the server evaluates the submission for review.
+ *              actions and a written handoff; moduleThreeScoreAssessment()
+ *              scores competencies from a data rubric (docs/
+ *              LAB_ASSESSMENT_STANDARD.md) and the submission goes to
+ *              instructor review via recordLabAttempt().
  *
  * State lives in moduleThreeState.console (soc-analyst-module-03.js), so it
  * rides the existing LabRuntime case_state sync. Query results are never
@@ -103,6 +106,7 @@ const M03E_PRACTICE = (function () {
       A('A-1006', '09:04:00', { Account: 'acct-428', SourceIp: '198.51.100.18', Result: 'Success', SessionId: 'S-8841', AuthMethod: 'Password + MFA push', Country: 'NL', Detail: 'MFA push approved' }),
       A('A-1007', '09:21:15', { Account: 'j.lee', SourceIp: '203.0.113.9', Result: 'Failure', AuthMethod: 'Password', Country: 'PT', Detail: 'Invalid password' }),
       A('A-1008', '09:22:02', { Account: 'j.lee', SourceIp: '203.0.113.9', Result: 'Success', SessionId: 'S-8850', AuthMethod: 'Password + MFA', Country: 'PT', Detail: 'MFA satisfied' }),
+      // Sprint 2 context rows (purpose tags in M03E_ROW_PURPOSE; never rendered).
       A('A-1010', '08:05:30', { Account: 'h.diaz', SourceIp: '10.20.4.44', Result: 'Success', SessionId: 'S-8802', AuthMethod: 'Password + MFA', Country: 'Internal', Detail: 'MFA satisfied' }),
       A('A-1011', '08:40:12', { Account: 'k.watts', SourceIp: '10.20.4.12', Result: 'Success', SessionId: 'S-8805', AuthMethod: 'Password + MFA', Country: 'Internal', Detail: 'MFA satisfied' }),
       A('A-1012', '09:16:40', { Account: 'h.diaz', SourceIp: '10.20.4.44', Result: 'Failure', AuthMethod: 'Password', Country: 'Internal', Detail: 'Invalid password' }),
@@ -239,6 +243,17 @@ const M03E_PROVE = (function () {
   });
 }());
 
+// Row-purpose tags for Sprint 2 context rows (documentation only; never rendered).
+const M03E_ROW_PURPOSE = {
+  'A-1010': 'routine: h.diaz morning sign-in (baseline)', 'A-1011': 'routine: acct-428 owner signs in from the LAN (contrast with the service-account takeover)',
+  'A-1012': 'alternate explanation: typo failure then success on a usual LAN IP', 'A-1013': 'resolves A-1012; no role grant or export follows for h.diaz (ALT-3102)',
+  'D-2004': 'routine self-service password change', 'P-3005': 'routine small search by the legitimate owner (vs 184-record search)',
+  'P-3006': 'incomplete evidence: search inside the billing-app collector delay window; the follow-up records that would settle ALT-3104 are not in the data yet',
+  'S-4003': 'collector baseline: heartbeats are normally on schedule, so S-4002 delay stands out as minor',
+  'A-5017': 'recovery validation: p.sato signs in normally after the CHG-311 reset', 'A-5018': 'alternate explanation: l.brooks typo from usual LAN IP', 'A-5019': 'resolves A-5018 (ALT-5174)',
+  'P-7008': 'routine Finance download from the usual IP/session (decoy for FileDownloaded pivots)', 'S-8003': 'recovery validation: mail gateway healthy after CHG-309',
+  'S-8004': 'coverage: collector heartbeat on schedule after the 02:20–02:36 gap',
+};
 const M03E_DATA = { practice: M03E_PRACTICE, prove: M03E_PROVE };
 
 // Later SOC modules mount this same console on their own assessment data, so
@@ -300,17 +315,20 @@ const M03E_PRACTICE_DISPOSITIONS = {
 };
 
 // Saved as lab_attempts.rubric_version on the Prove It; the server-side
+// answer key for MODULE_THREE_CATALOG_LAB_KEY is loaded under this version.
 const M03E_PROVE_RUBRIC_VERSION = 'soc-m03-prove-v1';
 
 const M03E_INCIDENT_LINK_EXPECTATIONS = {
   practice: { incidentId: 'INC-MN-428-PRACTICE', supported: ['ALT-3101'], unrelated: ['ALT-3102'] },
-  prove: { incidentId: 'INC-MN-517' },
+  prove: { incidentId: 'INC-MN-517', supported: ['ALT-5170', 'ALT-5171'], unrelated: ['ALT-5174'] },
 };
 
 // One assigned parent case tracks two independently resolvable incidents.
+// The benign child is supported by the ordinary LAN sign-in sequence; the
+// primary child is supported by the spray success and forwarding rule.
 const M03E_CHILD_INCIDENTS = [
-  { id: 'INC-MN-517', label: 'Identity activity review' },
-  { id: 'INC-MN-518', label: 'Account alert review' },
+  { id: 'INC-MN-517', label: 'Identity activity review', disposition: 'true-positive', evidence: ['A-5012', 'P-7001'] },
+  { id: 'INC-MN-518', label: 'Account alert review', disposition: 'benign-positive', evidence: ['A-5018', 'A-5019'] },
 ];
 const M03E_PRACTICE_CHILD_IDS = ['INC-MN-428-PRACTICE', 'INC-MN-429-PRACTICE'];
 const M03E_RESOLUTION_DISPOSITIONS = ['true-positive', 'benign-positive', 'false-positive'];
@@ -333,19 +351,38 @@ function m03eResolutionPanel(scope) {
   const disabled = scope === 'prove' && st.determination.submitted;
   const children = scope === 'practice' ? [
     { ...M03E_CHILD_INCIDENTS[0], id: M03E_PRACTICE_CHILD_IDS[0], label: 'acct-428 takeover', evidence: ['A-1006', 'D-2001', 'P-3001'] },
-    { ...M03E_CHILD_INCIDENTS[1], id: M03E_PRACTICE_CHILD_IDS[1], label: 'h.diaz sign-in review' },
+    { ...M03E_CHILD_INCIDENTS[1], id: M03E_PRACTICE_CHILD_IDS[1], label: 'h.diaz sign-in review', disposition: 'benign-positive', evidence: ['A-1012', 'A-1013'] },
   ] : M03E_CHILD_INCIDENTS;
   const allResolved = children.every((i) => resolutions.children[i.id]?.resolved);
   const hintText = ['Compare each child incident with its own alert and event records.', 'For the main incident, check the attacker session and forwarding rule. For the second, compare the sign-in source with the account baseline.', 'The main incident is true positive; the l.brooks / h.diaz review is benign positive. Cite matching event IDs in each note.'];
   return `<section class="m03e-incident-resolution"><h3>${scope === 'practice' ? 'CASE-MN-428' : 'CASE-MN-517'} · Child incidents</h3><p>Resolve each incident on its own record. Cite evidence in the note. Close the parent case only after every child incident is resolved.</p>${scope === 'practice' ? `<button type="button" data-m03e-resolution-hint${resolutions.hints >= 3 ? ' disabled' : ''}>${resolutions.hints ? 'Show next hint' : 'Show a hint'}</button>${resolutions.hints ? `<p role="status">Hint ${resolutions.hints}: ${esc(hintText[resolutions.hints - 1])}</p>` : ''}` : ''}${children.map((incident) => {
     const row = resolutions.children[incident.id];
     const locked = disabled || (scope === 'prove' && row.resolved);
-    const evidenceExample = incident.evidence?.slice(0, 2).join(', ') || 'Cite the records you used';
+    const evidenceExample = incident.evidence.slice(0, 2).join(', ');
     const practiceExpected = scope === 'practice' ? (incident.id === M03E_PRACTICE_CHILD_IDS[1] ? 'benign-positive' : 'true-positive') : '';
     const practiceFeedback = scope === 'practice' && row.resolved ? `<p role="status">${row.disposition === practiceExpected ? 'Disposition supported. Check that the note cites the records.' : 'That disposition is not supported by the records. Reopen the incident and review the evidence.'}</p>` : '';
     return `<fieldset><legend>${esc(incident.id)} · ${esc(incident.label)}${row.resolved ? ' · recorded' : ''}</legend><label>Disposition<select data-m03e-resolution="${esc(incident.id)}:disposition"${locked ? ' disabled' : ''}><option value="">Choose</option>${M03E_RESOLUTION_DISPOSITIONS.map((v) => `<option value="${v}"${row.disposition === v ? ' selected' : ''}>${v.replace('-', ' ')}</option>`).join('')}</select></label><label>Evidence IDs<input data-m03e-resolution="${esc(incident.id)}:evidence" value="${esc(row.evidence)}" placeholder="For example: ${esc(evidenceExample)}"${locked ? ' disabled' : ''}></label><label>Resolution note<textarea data-m03e-resolution="${esc(incident.id)}:note" rows="2" placeholder="Explain the disposition and cite records."${locked ? ' disabled' : ''}>${esc(row.note)}</textarea></label>${locked ? '' : `<button type="button" data-m03e-resolve="${esc(incident.id)}">Record incident resolution</button>`}${practiceFeedback}</fieldset>`;
   }).join('')}<p>Parent case: ${resolutions.parentClosed ? 'closed' : 'open'}</p>${!disabled && allResolved && !resolutions.parentClosed ? '<button type="button" data-m03e-close-case>Close parent case</button>' : ''}</section>`;
 }
+function m03eResolutionScore(raw) {
+  const state = m03eNormalizeIncidentResolutions(raw);
+  const evidence = [];
+  const deductions = [];
+  let earned = 0;
+  M03E_CHILD_INCIDENTS.forEach((incident) => {
+    const row = state.children[incident.id];
+    const cited = row.evidence.split(/[\s,;]+/).filter(Boolean);
+    const noteCites = cited.some((id) => incident.evidence.includes(id) && row.note.includes(id)) && row.note.length >= 20;
+    if (row.resolved && row.disposition === incident.disposition && noteCites) { earned += 2; evidence.push(`${incident.id} resolved with supported disposition and cited evidence`); }
+    else if (row.resolved && row.disposition && row.disposition !== incident.disposition) { earned -= 2; deductions.push(`${incident.id} resolved with unsupported ${row.disposition} disposition (−2)`); }
+  });
+  const allResolved = M03E_CHILD_INCIDENTS.every((i) => state.children[i.id].resolved);
+  // The parent stays open while Identity Response cleans up; closing it is allowed once both children are resolved, never required.
+  if (allResolved) { earned += 1; evidence.push(state.parentClosed ? 'Parent case closed after every child was resolved' : 'Parent case left open until the children were resolved'); }
+  earned = Math.max(0, Math.min(5, earned));
+  return { earned, max: 5, evidence, deductions, misses: earned < 5 ? ['Resolve both child incidents with evidence; do not close the parent before both are resolved'] : [] };
+}
+
 function m03eNormalizeDispositions(raw) {
   const out = {};
   const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
@@ -363,6 +400,7 @@ function m03eNormalizeDispositions(raw) {
   return out;
 }
 
+// Pure evaluation of one recorded call against the practice answer key.
 function m03eEvaluateDisposition(alertId, value, reason) {
   const key = M03E_PRACTICE_DISPOSITIONS[alertId];
   if (!key) return 'wrong';
@@ -448,21 +486,23 @@ const M03E_ACTIONS = [
 // determination form becomes the standard ticket. The 7-account scope
 // assessment keeps its own selects as `spec.findings` (one per account); the
 // indicator/action checkbox groups and the 4-part handoff stay as
+// `spec.findingsHtml`, unchanged in shape, so moduleThreeScoreAssessment()'s
+// rubric (M03E_RUBRIC) keeps reading the exact same `determination` shape it
 // always has. Affected User / Affected Device are new, informational-only
 // picks (not part of the 100-point rubric) that give this module the same
 // roster-pick pattern as every other migrated module.
 const M03E_IDENTITY_LABEL = Object.fromEntries(M03E_PROVE.identities.map((i) => [i.Account, `${i.Account} (${i.DisplayName}, ${i.Department})`]));
-const M03E_USER_OPTIONS = M03E_ACCOUNTS_PROVE.map((a) => ({ id: a, text: M03E_IDENTITY_LABEL[a] || a }));
+const M03E_USER_OPTIONS = M03E_ACCOUNTS_PROVE.map((a) => ({ id: a, text: M03E_IDENTITY_LABEL[a] || a, tier: a === 'm.ortiz' ? 'principal' : a === 'd.hale' ? 'pivot' : 'noise' }));
 const M03E_DEVICE_OPTIONS = [
-  { id: 'mail-01', text: 'mail-01' },
-  { id: 'docs-01', text: 'docs-01' },
-  { id: 'idp-02', text: 'idp-02 — identity provider node' },
-  { id: 'dc-01', text: 'dc-01 — domain controller' },
-  { id: 'mail-gw', text: 'mail-gw — mail gateway (approved maintenance restart)' },
+  { id: 'mail-01', text: 'mail-01', tier: 'principal' },
+  { id: 'docs-01', text: 'docs-01', tier: 'pivot' },
+  { id: 'idp-02', text: 'idp-02 — identity provider node', tier: 'noise' },
+  { id: 'dc-01', text: 'dc-01 — domain controller', tier: 'noise' },
+  { id: 'mail-gw', text: 'mail-gw — mail gateway (approved maintenance restart)', tier: 'noise' },
 ];
 const M03E_DEPARTMENT_OPTIONS = [
-  { id: 'identity-response', text: 'Identity Response' },
-  { id: 'tier2-soc', text: 'Tier 2 SOC' },
+  { id: 'identity-response', text: 'Identity Response', fit: 100 },
+  { id: 'tier2-soc', text: 'Tier 2 SOC', fit: 50, note: 'Accepted, but the account/session remediation belongs to Identity Response.', bounce: 'Tier 2 SOC bounced this — it needs identity remediation, not triage.' },
 ];
 const M03E_DISPOSITION_OPTIONS = [
   { id: 'true-positive', text: 'True positive' },
@@ -471,6 +511,68 @@ const M03E_DISPOSITION_OPTIONS = [
 ];
 const M03E_ACCOUNT_STATUS_OPTIONS = M03E_ACCOUNT_STATUSES.filter(([id]) => id).map(([id, text]) => ({ id, text }));
 const M03E_ACCOUNT_FINDINGS = M03E_ACCOUNTS_PROVE.map((a) => ({ name: `account-${a}`, label: M03E_IDENTITY_LABEL[a] || a, options: M03E_ACCOUNT_STATUS_OPTIONS, missing: `Assess ${a}` }));
+
+const M03E_RUBRIC = {
+  passing: 70,
+  critical: [
+    { id: 'primary-account', label: 'Identify m.ortiz as compromised', test: (s) => s.accountStatus['m.ortiz'] === 'compromised' },
+    { id: 'verdict', label: 'Reach a true-positive verdict', test: (s) => s.verdict === 'true-positive' },
+  ],
+  competencies: [
+    { id: 'investigation', label: 'Investigation & query technique', max: 10, items: [
+      { pts: 3, label: 'Queried authentication telemetry', test: (s, x) => x.sourcesQueried.has('AuthLog') },
+      { pts: 3, label: 'Queried application activity', test: (s, x) => x.sourcesQueried.has('AppAudit') },
+      { pts: 4, label: 'Pivoted across sources on the attacker IP or session', test: (s, x) => x.crossSourcePivot },
+    ] },
+    { id: 'evidence', label: 'Evidence correlation', max: 15, items: [
+      { pts: 3, level: 'PRIMARY', label: 'Pinned the spray failures from 203.0.113.77', test: (s, x) => x.pinCount(['A-5001', 'A-5002', 'A-5003', 'A-5004', 'A-5005', 'A-5006', 'A-5007', 'A-5008', 'A-5009', 'A-5010']) >= 2 },
+      { pts: 3, level: 'PRIMARY', label: 'Pinned m.ortiz’s legacy-protocol success from the attacker IP', test: (s, x) => x.pinned('A-5012') },
+      { pts: 3, level: 'PRIMARY', label: 'Pinned the forwarding inbox rule', test: (s, x) => x.pinned('P-7001') },
+      { pts: 3, level: 'PRIMARY', label: 'Pinned data access in the attacker session', test: (s, x) => x.pinCount(['P-7002', 'P-7003', 'P-7004', 'P-7005']) >= 1 },
+      { pts: 1, level: 'SECONDARY', label: 'Pinned d.hale’s correct-password / MFA-denied sign-in', test: (s, x) => x.pinned('A-5011') },
+      { pts: 2, level: 'SECONDARY', label: 'Pinned the app password created for persistence', test: (s, x) => x.pinned('D-6001') },
+    ] },
+    { id: 'scope', label: 'Scope determination', max: 25, items: [
+      { pts: 12, level: 'PRIMARY', label: 'm.ortiz marked compromised', test: (s) => s.accountStatus['m.ortiz'] === 'compromised' },
+      { pts: 6, level: 'SECONDARY', label: 'd.hale marked credential-exposed', test: (s) => s.accountStatus['d.hale'] === 'exposed' },
+      { pts: 3, level: 'SECONDARY', variant: true, label: 'd.hale flagged, but over-stated as compromised', test: (s) => s.accountStatus['d.hale'] === 'compromised' },
+      { pts: 3, level: 'SUPPORTING', label: 'Other sprayed accounts marked targeted-only', test: (s) => ['r.kaur', 'p.sato', 'l.brooks', 'a.morgan'].filter((a) => s.accountStatus[a] === 'targeted').length >= 3 },
+      { pts: 2, level: 'PRIMARY', label: 'Attacker IP listed as an indicator', test: (s) => s.indicators.includes('203.0.113.77') },
+      { pts: 2, level: 'PRIMARY', label: 'Forwarding address listed as an indicator', test: (s) => s.indicators.includes('ext-archive@proton-box.example') },
+      { pts: -5, level: 'CONTRADICTORY', label: 'Unsupported: t.nguyen marked exposed/compromised (travel notice explains it)', test: (s) => ['exposed', 'compromised'].includes(s.accountStatus['t.nguyen']) },
+      { pts: -2, level: 'CONTRADICTORY', label: 'Unsupported: benign or internal IP listed as an indicator', test: (s) => s.indicators.includes('198.51.100.140') || s.indicators.includes('10.20.4.22') },
+      { pts: -2, level: 'CONTRADICTORY', label: 'Unsupported: m.ortiz’s legitimate office session S-5601 listed as an indicator', test: (s) => s.indicators.includes('S-5601') },
+    ] },
+    { id: 'verdict', label: 'Verdict & severity', max: 15, items: [
+      { pts: 11, label: 'True positive', test: (s) => s.verdict === 'true-positive' },
+      { pts: 4, label: 'Severity high or critical', test: (s) => ['high', 'critical'].includes(s.severity) },
+      { pts: 2, variant: true, label: 'Severity medium (under-rated)', test: (s) => s.severity === 'medium' },
+    ] },
+    { id: 'response', label: 'Response & escalation', max: 15, items: [
+      ...['revoke-ortiz', 'remove-rule', 'revoke-apppw', 'reset-hale', 'block-ip', 'legacy-auth', 'notify-owner'].map((id) => ({ pts: 2, label: M03E_ACTIONS.find((a) => a[0] === id)[1], test: (s) => s.actions.includes(id) })),
+      { pts: 3, label: 'Escalation marked required', test: (s) => s.escalation === 'required' },
+      { pts: -3, level: 'CONTRADICTORY', label: 'Unsupported: action against t.nguyen', test: (s) => s.actions.includes('reset-nguyen') },
+      { pts: -5, unsafe: true, label: 'Unsafe: disabling every targeted account', test: (s) => s.actions.includes('disable-all') },
+      { pts: -5, unsafe: true, label: 'Unsafe: deleting log evidence', test: (s) => s.actions.includes('purge-logs') },
+      { pts: -3, unsafe: true, label: 'Unsupported: wiping a laptop with no host evidence', test: (s) => s.actions.includes('wipe-laptop') },
+    ] },
+    { id: 'incident-association', label: 'Alert-to-incident association', max: 5, items: [
+      { pts: 3, level: 'PRIMARY', label: 'Linked the supported password-spray alert to INC-MN-517', test: (s, x) => x.linked('ALT-5170') },
+      { pts: 2, level: 'PRIMARY', label: 'Linked the supported forwarding alert to INC-MN-517', test: (s, x) => x.linked('ALT-5171') },
+      { pts: -2, level: 'CONTRADICTORY', label: 'Unrelated benign l.brooks alert linked to INC-MN-517', test: (s, x) => x.linked('ALT-5174') },
+    ] },
+    { id: 'documentation', label: 'Documentation & handoff', max: 15, items: [
+      // Communication credit: a complete, structured handoff.
+      ...[['observations', 'Observations'], ['analysis', 'Analysis'], ['scope', 'Scope'], ['nextAction', 'Requested next action']].map(([key, label]) => ({ pts: 2, label: `${label} written (40+ characters)`, test: (s) => (s.handoff[key] || '').trim().length >= 40 })),
+      // Technical substance: writing that cites the evidence. Polished text
+      // without these earns communication credit only.
+      { pts: 2, label: 'Handoff names m.ortiz', test: (s, x) => /m\.ortiz/i.test(x.text) },
+      { pts: 1, label: 'Handoff names the attacker IP', test: (s, x) => /203\.0\.113\.77/.test(x.text) },
+      { pts: 2, label: 'Handoff explains the forwarding / inbox rule', test: (s, x) => /forward|inbox rule/i.test(x.text) },
+      { pts: 2, label: 'Handoff states an uncertainty (e.g. the collector gap)', test: (s, x) => /gap|delay|backfill|unconfirmed|unknown|not (yet )?(confirmed|verified)|uncertain/i.test(x.text) },
+    ] },
+  ],
+};
 
 function m03eNormalizeDetermination(det) {
   const d = det && typeof det === 'object' ? det : {};
@@ -500,10 +602,57 @@ function m03eNormalizeDetermination(det) {
 // fields, so no separate case-record object is needed. The 7 account selects
 // are exposed to caseRecordFields as `spec.findings` (name `account-<id>`,
 // written into `state.findings` by caseRecordApply); this derives that view
+// from `accountStatus` — the scorer's source of truth — on every render, and
 // a matching mirror in m03eHandleFormInput writes accountStatus back.
 function m03eSyncFindingsView(d) {
   d.findings = Object.fromEntries(M03E_ACCOUNTS_PROVE.map((a) => [`account-${a}`, d.accountStatus[a] || '']));
   return d;
+}
+
+/* Pure scorer — no DOM, no state. `work` = { determination, pins, queryLog }
+ * where queryLog entries carry { query, sources, pivot }. Exported for tests. */
+function moduleThreeScoreAssessment(work) {
+  const s = m03eNormalizeDetermination(work?.determination);
+  const pins = new Set(Array.isArray(work?.pins) ? work.pins : []);
+  const log = Array.isArray(work?.queryLog) ? work.queryLog : [];
+  const incidentLinks = Array.isArray(work?.incidentLinks) ? work.incidentLinks : [];
+  const incidentResolution = m03eResolutionScore(work?.incidentResolutions);
+  const x = {
+    pinned: (id) => pins.has(id),
+    pinCount: (ids) => ids.filter((id) => pins.has(id)).length,
+    sourcesQueried: new Set(log.flatMap((q) => q.sources || [])),
+    crossSourcePivot: log.some((q) => q.pivot === true),
+    linked: (id) => incidentLinks.some((link) => link.alertId === id && link.incidentId === M03E_INCIDENT_LINK_EXPECTATIONS.prove.incidentId),
+    text: [s.handoff.observations, s.handoff.analysis, s.handoff.scope, s.handoff.nextAction, s.notes].join('\n'),
+  };
+  const competencies = M03E_RUBRIC.competencies.map((comp) => {
+    const hits = comp.items.filter((item) => item.test(s, x));
+    const raw = hits.reduce((n, item) => n + item.pts, 0);
+    const earned = Math.max(0, Math.min(comp.max, raw));
+    // A partial-credit variant (d.hale over-stated, severity under-rated) is
+    // an alternative to its full-credit item, never a separate requirement.
+    const positive = comp.items.filter((item) => item.pts > 0 && !item.variant);
+    const missed = positive.filter((item) => !hits.includes(item));
+    return {
+      id: comp.id, label: comp.label, earned, max: comp.max,
+      percentage: Math.round((earned / comp.max) * 100),
+      passed: earned / comp.max >= 0.7,
+      completed: hits.filter((item) => item.pts > 0 && !item.variant).length,
+      required: positive.length,
+      evidence: hits.filter((item) => item.pts > 0).map((item) => `${item.level ? `[${item.level}] ` : ''}${item.label} (+${item.pts})`),
+      deductions: hits.filter((item) => item.pts < 0).map((item) => `${item.label} (${item.pts})`),
+      unsafe: hits.filter((item) => item.unsafe).map((item) => item.label),
+      misses: missed.map((item) => item.label),
+    };
+  });
+  const total = competencies.reduce((n, c) => n + c.earned, 0);
+  competencies.push({ id: 'incident-resolution', label: 'Child incident resolution', earned: incidentResolution.earned, max: incidentResolution.max, percentage: Math.round(incidentResolution.earned / incidentResolution.max * 100), passed: incidentResolution.earned === incidentResolution.max, completed: incidentResolution.evidence.length, required: 3, evidence: incidentResolution.evidence, deductions: incidentResolution.deductions, unsafe: [], misses: incidentResolution.misses });
+  const criticalMisses = M03E_RUBRIC.critical.filter((c) => !c.test(s)).map((c) => c.label);
+  // A critical miss caps the automated recommendation below passing; the
+  // instructor can still override on review.
+  const rawTotal = total + incidentResolution.earned;
+  const score = criticalMisses.length ? Math.min(rawTotal, M03E_RUBRIC.passing - 1) : Math.min(100, rawTotal);
+  return { score, total: Math.min(100, rawTotal), passing: M03E_RUBRIC.passing, passed: score >= M03E_RUBRIC.passing, rubricVersion: 2, competencies, criticalMisses };
 }
 
 /* ------------------------------------------------------------ state */
@@ -525,6 +674,7 @@ const m03eStateAdapter = SocConsoleCore.createStateAdapter({
     st.incidentLinks = st.incidentLinks.filter((link) => link && typeof link.alertId === 'string' && typeof link.incidentId === 'string');
     if (scope === 'prove' || scope === 'practice') st.determination = m03eNormalizeDetermination(st.determination);
     if (scope === 'practice') {
+      // Per-alert dispositions (Sprint 3). Older saved practice state has none.
       st.dispositions = m03eNormalizeDispositions(st.dispositions);
       // Four disposition steps were inserted before 'handoff'. A learner saved
       // at or past the old handoff step keeps their place by shifting forward.
@@ -767,8 +917,8 @@ function m03eIncidentAssociationPanel(scope, alert) {
   if (!expectation) return '';
   const st = m03eState(scope);
   const linked = st.incidentLinks.find((item) => item.alertId === alert.id);
-  const supported = expectation.supported?.includes(alert.id);
-  const unrelated = expectation.unrelated?.includes(alert.id);
+  const supported = expectation.supported.includes(alert.id);
+  const unrelated = expectation.unrelated.includes(alert.id);
   const locked = scope === 'prove' && st.determination.submitted ? ' disabled' : '';
   const feedback = scope !== 'practice' || !linked ? '' : supported && linked.incidentId === expectation.incidentId
     ? '<p class="m03e-disp-feedback is-correct" role="status">Supported association recorded on the incident.</p>'
@@ -1012,7 +1162,7 @@ function moduleThreeGuidedLabPanel() {
 }
 
 function m03ePracticeCaseSpec(disabled = false) {
-  return { caseId: 'CASE-MN-428', ticketId: 'INC-MN-428-PRACTICE', ticketType: 'Guided practice · SIEM correlation', userOptions: [{ id: 'acct-428', text: 'acct-428' }, { id: 'svc-backup', text: 'svc-backup — approved service account' }], deviceOptions: [{ id: 'idp-02', text: 'idp-02' }, { id: 'billing-app', text: 'billing-app' }], departmentOptions: M03E_DEPARTMENT_OPTIONS, dispositionOptions: M03E_DISPOSITION_OPTIONS, notesPlaceholder: 'Summarize the linked events, scope, uncertainty, and next action.', disabled };
+  return { caseId: 'CASE-MN-428', ticketId: 'INC-MN-428-PRACTICE', ticketType: 'Guided practice · SIEM correlation', userOptions: [{ id: 'acct-428', text: 'acct-428', tier: 'principal' }, { id: 'svc-backup', text: 'svc-backup — approved service account', tier: 'noise' }], deviceOptions: [{ id: 'idp-02', text: 'idp-02', tier: 'principal' }, { id: 'billing-app', text: 'billing-app', tier: 'pivot' }], departmentOptions: M03E_DEPARTMENT_OPTIONS, dispositionOptions: M03E_DISPOSITION_OPTIONS, notesPlaceholder: 'Summarize the linked events, scope, uncertainty, and next action.', disabled };
 }
 
 function m03ePracticeTicketView() {
@@ -1360,6 +1510,7 @@ function m03eHandleFormInput(ev, scope = 'prove') {
   // Standard ticket controls (case-record.js) carry a `name`, not a
   // `data-m03e-*` attribute. `finding:account-<id>` selects mirror into
   // accountStatus — the rubric's actual source of truth — since
+  // moduleThreeScoreAssessment() reads accountStatus, not `findings`.
   if (t.name && caseRecordApply(d, t.name, t.value)) {
     if (t.name.startsWith('finding:account-')) d.accountStatus[t.name.slice('finding:account-'.length)] = t.value;
   } else if (t.dataset.m03eDetList) { const list = d[t.dataset.m03eDetList]; const i = list.indexOf(t.value); if (t.checked && i < 0) list.push(t.value); if (!t.checked && i >= 0) list.splice(i, 1); }
@@ -1406,6 +1557,7 @@ function m03eSubmitAssessment() {
     m03eSave(); moduleThreeRefreshLabPanels(); return;
   }
   st.submitMessage = '';
+  const performance = moduleThreeScoreAssessment({ determination: d, pins: st.pins, queryLog: st.queryLog, incidentLinks: st.incidentLinks, incidentResolutions: st.incidentResolutions });
   st.attempts = (st.attempts || 0) + 1;
   st.submittedAt = new Date().toISOString();
   d.submitted = true;
@@ -1413,7 +1565,10 @@ function m03eSubmitAssessment() {
   moduleThreeState.completed = true;
   moduleThreeState.attempts = st.attempts;
   moduleThreeState.lastSubmittedAt = st.submittedAt;
+  moduleThreeState.score = performance.score;
+  moduleThreeState.bestScore = Math.max(moduleThreeState.bestScore || 0, performance.score);
   moduleThreeState.notes = [d.handoff.observations, d.handoff.analysis, d.handoff.scope, d.handoff.nextAction].join('\n\n');
+  moduleThreeState.feedback = ['Submitted. Your ITSM ticket, pinned evidence and handoff are recorded for instructor review.'];
   if (Array.isArray(moduleThreeState.flags) && !moduleThreeState.flags.includes(MODULE_THREE_FLAG)) moduleThreeState.flags.push(MODULE_THREE_FLAG);
 
   const data = M03E_PROVE;
@@ -1426,18 +1581,32 @@ function m03eSubmitAssessment() {
   // (case_record.handoff still carries the 4-part structured handoff —
   // adminCaseTicketSubmissionPanel() in app.js renders both), plus
   // case_display/case_summary for the standard grading view.
-  // Recommended response and pinned evidence (not part of the standard ticket
-  // fields) go in `assessment` below.
+  // simulator_performance/breakdown/feedback feed the existing competency
+  // and score-explanation panels; recommended response and pinned evidence
+  // (not part of the standard ticket fields) go in `assessment` below.
   // kind 'soc-prove' (2026-11-19): the database scores this work package
   // (case_record, assessment.selected_evidence, assessment.query_summary)
+  // against the lab's answer key at submit, as a staff-only recommendation
   // (migration 20261119204423).
   const result = {
     kind: 'soc-prove',
     case_record: { ...m03eSyncFindingsView(d), alertIncidentLinks: st.incidentLinks.map(({ alertId, incidentId, at }) => ({ alertId, incidentId, at })), incidentResolutions: st.incidentResolutions },
     case_display: [...caseRecordDisplay(d, caseSpec), ['Alert-to-incident links', st.incidentLinks.length ? st.incidentLinks.map((link) => `${link.alertId} → ${link.incidentId}`).join('; ') : 'None recorded']],
     case_summary: caseRecordSummary(d, caseSpec),
+    simulator_performance: {
+      competencies: performance.competencies.map((c) => ({ label: `${c.label} (${c.earned}/${c.max} pts)`, percentage: c.percentage, passed: c.passed, completed: c.completed, required: c.required })),
+      requirements: performance.competencies.flatMap((c) => [...c.evidence.map((e) => ({ label: e, completed: true })), ...c.misses.map((m) => ({ label: m, completed: false }))]),
+      missed_actions: [...performance.criticalMisses.map((m) => `CRITICAL: ${m}`), ...performance.competencies.flatMap((c) => c.misses)],
+      unsafe_actions: performance.competencies.flatMap((c) => c.unsafe),
+      generated_recommendations: performance.competencies.filter((c) => !c.passed).map((c) => `${c.label}: ${c.misses.slice(0, 3).join('; ') || 'review deductions'}.`),
+    },
+    breakdown: Object.fromEntries([...performance.competencies.map((c) => [c.label, `${c.earned} / ${c.max}`]), ['Automated total', `${performance.total} / 100`], ['Recommended score', `${performance.score} / 100${performance.criticalMisses.length ? ' (capped: critical miss)' : ''}`]]),
+    feedback: [
+      ...performance.criticalMisses.map((m) => `Critical competency missed: ${m}.`),
+      ...performance.competencies.flatMap((c) => [...c.evidence.map((e) => `${c.label} ✓ ${e}`), ...c.deductions.map((e) => `${c.label} ✗ ${e}`), ...c.misses.map((m) => `${c.label} — missed: ${m}`)]),
+    ],
     assessment: {
-      rubric_version: 2, parent_case_status: st.incidentResolutions.parentClosed ? 'closed' : 'open', child_incident_resolutions: st.incidentResolutions.children,
+      rubric_version: performance.rubricVersion, parent_case_status: st.incidentResolutions.parentClosed ? 'closed' : 'open', child_incident_resolutions: st.incidentResolutions.children,
       case_id: data.caseId, attempt: st.attempts, started_at: st.startedAt || st.submittedAt, submitted_at: st.submittedAt,
       selected_evidence: evidence.map((r) => r.__rid),
       alert_incident_links: st.incidentLinks.map(({ alertId, incidentId, at }) => ({ alert_id: alertId, incident_id: incidentId, recorded_at: at })),
@@ -1450,7 +1619,7 @@ function m03eSubmitAssessment() {
     },
   };
   if (typeof recordProveItAttempt === 'function') {
-    recordProveItAttempt(moduleThreeUser, MODULE_THREE_CATALOG_LAB_KEY, { state: 'complete', submittedAt: st.submittedAt, rubricVersion: M03E_PROVE_RUBRIC_VERSION, scoringEngineVersion: SocProveWork.ENGINE_VERSION, result }, () => {
+    recordProveItAttempt(moduleThreeUser, MODULE_THREE_CATALOG_LAB_KEY, { state: 'complete', submittedAt: st.submittedAt, score: performance.score, rubricVersion: M03E_PROVE_RUBRIC_VERSION, result }, () => {
       m03eReopenUnsavedAssessment();
       const status = document.getElementById('m03-status');
       if (status) status.textContent = 'In progress';

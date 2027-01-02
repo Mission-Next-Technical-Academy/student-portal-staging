@@ -59,9 +59,8 @@ const SocM12AssessmentConsole = (() => {
     const data=dataset(), result=MnKql.evaluate(String(query||''),data.tables,{now:data.now});
     const ids=(result.rows||[]).map(r=>r.__rid).filter(id=>SocM12AssessmentData.scenario.evidence.some(e=>e.id===id));
     const sourceCount=new Set(ids.map(id=>SocM12AssessmentData.scenario.evidence.find(e=>e.id===id)?.source).filter(Boolean)).size;
-    // Describe the shape of the result. The database checks the cited evidence.
-    const correlated = new Set(ids).size >= 3 && sourceCount >= 2;
-    const outcome = ids.length === 0 ? 'no-match' : correlated ? 'correlated' : ids.length > 4 ? 'broad' : 'narrow';
+    const relevant=ids.filter(id=>SocM12AssessmentData.expectedTruth.selectedEvidence.includes(id));
+    const outcome=ids.length===0?'no-match':(relevant.length>=3&&sourceCount>=2?'correlated':ids.length>4?'broad':'narrow');
     return {outcome,matchedEvidence:ids,rows:result.rows||[],errors:result.errors||[]};
   }
   function fixtures(data) {

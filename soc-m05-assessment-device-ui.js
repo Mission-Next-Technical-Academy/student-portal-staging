@@ -7,7 +7,7 @@ const SocM05AssessmentDeviceUi = (() => {
   })[char]);
 
   // What the student sees for stored ids: the same words as the form options
-  // (the instructor Submission Sheet, private SOC review package, uses these too).
+  // (the instructor Submission Sheet, admin-sheets/soc-m05.js, uses these too).
   const REQUEST_ACTION = Object.freeze({ endpoint_isolation_request: 'Request endpoint isolation', endpoint_quarantine_request: 'Request file quarantine' });
   const REQUEST_STATUS = Object.freeze({ pending_approval: 'Pending approval' });
   const HANDOFF_STATUS = Object.freeze({ submitted: 'Submitted', accepted: 'Accepted', in_progress: 'In progress', completed: 'Completed', rejected: 'Rejected' });

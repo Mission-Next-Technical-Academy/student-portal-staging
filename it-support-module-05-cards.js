@@ -62,7 +62,7 @@ const ITS05_CARDS = (() => {
       ['Lease', 'One address, handed to one device, for a set time.'],
       ['Reservation', 'An address kept for one device, by its hardware address.'],
       ['Exclusion', 'Addresses in the scope that the server must not hand out.'],
-      ['VLAN', 'A separate network on the same physical wiring. One scope serves one VLAN.'],
+      ['VLAN', 'A separate network on the same physical wiring. At Northstar, one scope serves one VLAN.'],
       ['Scope at 100%', 'No free addresses. New devices get nothing.'],
       ['`169.254.x.x` on one device', 'It has no lease.'],
     ]],

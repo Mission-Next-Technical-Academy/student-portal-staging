@@ -571,7 +571,7 @@ const ITS05_LESSONS = [
         caption: 'Account types',
         head: ['Account', 'What it is', 'At Northstar'],
         rows: [
-          ['Local account', 'It exists on one PC only. `whoami` shows the PC’s name first: `NS-LT-0310\\temp`', 'Only the hidden support account. A user signed in with one gets no drives and no policies'],
+          ['Local account', 'It exists on one PC only. `whoami` shows the PC’s name first: `NS-LT-0310\\temp`', 'Only the hidden support account. A user signed in with one gets no mapped drives and no user policies. Computer policies still apply to the PC'],
           ['Microsoft account', 'A personal account made with an email address. It syncs settings and signs you in to the Microsoft Store', 'Not used on company PCs'],
           ['Domain account', 'It lives in Active Directory. `whoami` shows `northstar\\name`. One sign-in opens every share the user’s groups allow', 'Every employee'],
           ['Administrator', 'A member of the Administrators group. The power comes from the group, not the name', 'Service Desk and Server & Identity accounts'],
@@ -1142,7 +1142,7 @@ const ITS05_CHECKS = {
         ifWrong: ['The copy is a new file in a new place.', 'A new file always gets permissions from somewhere.', 'Permissions are not merged on a copy.', null] },
       { q: 'Two people share one PC. One wants a folder of notes that the other cannot read, and she is not an administrator. Which feature can she turn on herself?',
         choices: ['EFS', 'BitLocker', 'The Read-only attribute', 'A firewall rule'], answer: 0,
-        why: 'Any user can encrypt their own files with it.',
+        why: 'Any user can encrypt their own files with it, except on Windows Home.',
         ifWrong: [null, 'Only an administrator turns that on, and it covers the whole drive.', 'That stops changes. It does not stop reading.', 'That is about network traffic.'] },
       { q: 'An administrator wants every user’s Documents folder kept on a file server, so it is backed up and follows the user to any PC. Which feature does that?',
         choices: ['A logon script', 'A security group', 'Folder redirection', 'BitLocker To Go'], answer: 2,

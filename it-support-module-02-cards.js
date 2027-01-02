@@ -342,7 +342,7 @@ const ITS02_CARDS = (() => {
       ['Track point', 'The small pointing stick in the middle of some laptop keyboards. It moves the pointer.'],
       ['NFC', 'Works at a tap, within about an inch and a half. Door badges and tap-to-pay.'],
       ['Bluetooth', 'Works across a room, after pairing. Headsets, mice and pens.'],
-      ['Tethering', 'A phone shares its cellular data with a laptop by cable.'],
+      ['Tethering', 'A phone shares its cellular data with a laptop, by cable, Bluetooth or Wi-Fi.'],
       ['Hotspot', 'A phone shares its cellular data as a small Wi-Fi network.'],
       ['Active pen', 'A stylus (touch pen) with a battery. It pairs by Bluetooth.'],
       ['Accessories on the exam’s list', 'Stylus, headsets, speakers, webcam, docking station, port replicator, and trackpad, drawing pad or track point.'],

@@ -493,7 +493,7 @@ const ITS02_LESSONS = [
       { table: { caption: 'Wireless', head: ['Connection', 'What it looks like or does', 'Where you meet it'], rows: [
         ['NFC', 'Works at a tap, within about an inch and a half', 'Door badges and tap-to-pay'],
         ['Bluetooth', 'Works across a room, after pairing', 'Headsets, mice and pens'],
-        ['Tethering/hotspot', 'A phone shares its cellular data with a laptop: by cable (tethering) or as a small Wi-Fi network (hotspot)', 'Working where there is no Wi-Fi. It uses the phone’s data plan (Module 8)'],
+        ['Tethering/hotspot', 'A phone shares its cellular data with a laptop, by cable, Bluetooth or Wi-Fi (tethering). A hotspot is tethering over Wi-Fi: the phone makes a small network', 'Working where there is no Wi-Fi. It uses the phone’s data plan (Module 8)'],
       ] } },
       { p: '**Accessories on the exam’s list:** stylus (an active pen has a battery and pairs by Bluetooth), headsets, speakers, webcam, docking station, port replicator, and trackpad, drawing pad or track point. A **track point** is the small pointing stick in the middle of some laptop keyboards. It moves the pointer.' },
       { p: '**Not on this exam’s list, but you will meet it at work:** a **serial** connection sends one bit at a time, often through a 9-pin plug. It is how network gear is set up, through a USB adapter.' },
@@ -964,8 +964,8 @@ let its02User = null;
 function its02Load(user, options) {
   if (!its02User || !user || its02User.userId !== user.userId) its02SortSaveFailed = false;
   its02User = user;
-  // Saved to the student's account (module_progress.case_state), so added-file
-  // names come back in any browser after sign-in.
+  // Saved to the student's account (module_progress.case_state), so added
+  // files come back in any browser after sign-in.
   its02State = LabRuntime.loadCaseState(ITS02_LAB_ID, 'its-02', user, ITS02_DEFAULT_STATE, options);
   // The simulator's popup message is the only way a walkthrough is recorded;
   // a return by link only shows that it wasn't (see itsNoteCoachReturn).
@@ -974,19 +974,13 @@ function its02Load(user, options) {
   const returnedEvidence = Object.keys(ITS02_EVIDENCE_LABS)
     .filter((labKey) => itsEvidenceRedo(user, its02State, labKey, ITS02_EVIDENCE_LABS[labKey].fields).returned);
   if (returnedEvidence.length) its02Save();
-  // Files added before a reload come back from this browser's copies.
-  itswRestoreDraftFiles(user, its02State, Object.keys(ITS02_EVIDENCE_LABS).map((labKey) => ({ labKey, fields: ITS02_EVIDENCE_LABS[labKey].fields })))
-    .then((changed) => {
-      if (!changed || its02User !== user) return;
-      Object.keys(ITS02_EVIDENCE_LABS).forEach(its02RenderEvidenceLab);
-    });
   if (typeof markModuleContentOpened === 'function') markModuleContentOpened(user, 'it-support', 'its-02');
   return its02State;
 }
 
-// Every file the evidence lab needs is picked on this page.
+// Every file the evidence lab needs is stored in its draft folder.
 function its02EvidenceReady(labKey) {
-  return ITS02_EVIDENCE_LABS[labKey].fields.every((field) => Boolean(its02State[field] && itswPickedFile(its02User, field)));
+  return ITS02_EVIDENCE_LABS[labKey].fields.every((field) => itswEvidenceSaved(its02User, labKey, its02State, field));
 }
 
 // The Resubmit button and return notice under a returned evidence lab.
@@ -1390,8 +1384,8 @@ function its02Lab21() {
     <p class="its01-instruction">In the simulator, build a Windows 11 client VM on a simulated host: 4 GB of memory, 2 CPU cores, a 64 GB dynamically allocated disk, and NAT networking. Then work through Windows Setup and read the version and updates. The VM is simulated: nothing is installed on your computer, and it isn’t a real Windows installation. Your VMs are saved to your account.</p>
     ${its02CoachLaunch('hd-m02-vm')}
     ${itsLabSubmitted(its02User, ITS02_LAB21_KEY) ? '' : its02OlderEvidence(ITS02_LAB21_KEY, `<div class="its02-evidence-grid" id="its02-lab21-grid">
-      ${itswEvidenceTile({ id: 'its02-ev-desktop', user: its02User, field: 'evDesktop', hint: 'A screenshot of the completed Windows desktop.', file: its02State.evDesktop })}
-      ${itswEvidenceTile({ id: 'its02-ev-vmsettings', user: its02User, field: 'evVmSettings', hint: 'A screenshot of the simulator’s VM settings showing memory, CPU cores, disk and network mode.', file: its02State.evVmSettings })}
+      ${itswEvidenceTile({ id: 'its02-ev-desktop', user: its02User, labKey: ITS02_LAB21_KEY, state: its02State, field: 'evDesktop', hint: 'A screenshot of the completed Windows desktop.' })}
+      ${itswEvidenceTile({ id: 'its02-ev-vmsettings', user: its02User, labKey: ITS02_LAB21_KEY, state: its02State, field: 'evVmSettings', hint: 'A screenshot of the simulator’s VM settings showing memory, CPU cores, disk and network mode.' })}
     </div>`)}
     ${its02EvidenceStatus(ITS02_LAB21_KEY)}
     ${its02EvidenceRedoHtml(ITS02_LAB21_KEY)}
@@ -1404,9 +1398,9 @@ function its02Lab22() {
     <p class="its01-instruction">In the simulator, snapshot the client VM you built in Lab 4.18, undo a change with it, install a feature update and run a repair installation. Then build a Windows Server VM, put both on an Internal network, ping both ways, and help a user whose virtual desktop is stuck.</p>
     ${its02CoachLaunch('hd-m02-server')}
     ${itsLabSubmitted(its02User, ITS02_LAB22_KEY) ? '' : its02OlderEvidence(ITS02_LAB22_KEY, `<div class="its02-evidence-grid its02-evidence-grid-3" id="its02-lab22-grid">
-      ${itswEvidenceTile({ id: 'its02-ev-snapshot', user: its02User, field: 'evSnapshot', hint: 'A screenshot of the snapshot list showing "Clean Install."', file: its02State.evSnapshot })}
-      ${itswEvidenceTile({ id: 'its02-ev-ping1', user: its02User, field: 'evPing1', hint: 'A screenshot of a successful ping from the client VM to the server VM.', file: its02State.evPing1 })}
-      ${itswEvidenceTile({ id: 'its02-ev-ping2', user: its02User, field: 'evPing2', hint: 'A screenshot of a successful ping from the server VM to the client VM.', file: its02State.evPing2 })}
+      ${itswEvidenceTile({ id: 'its02-ev-snapshot', user: its02User, labKey: ITS02_LAB22_KEY, state: its02State, field: 'evSnapshot', hint: 'A screenshot of the snapshot list showing "Clean Install."' })}
+      ${itswEvidenceTile({ id: 'its02-ev-ping1', user: its02User, labKey: ITS02_LAB22_KEY, state: its02State, field: 'evPing1', hint: 'A screenshot of a successful ping from the client VM to the server VM.' })}
+      ${itswEvidenceTile({ id: 'its02-ev-ping2', user: its02User, labKey: ITS02_LAB22_KEY, state: its02State, field: 'evPing2', hint: 'A screenshot of a successful ping from the server VM to the client VM.' })}
     </div>`)}
     ${its02EvidenceStatus(ITS02_LAB22_KEY)}
     ${its02EvidenceRedoHtml(ITS02_LAB22_KEY)}
@@ -1429,30 +1423,59 @@ function its02EvidenceStatus(labKey) {
 // Re-render one evidence lab's whole section (tiles, status, Resubmit).
 function its02RenderEvidenceLab(labKey) {
   const section = document.getElementById(labKey === ITS02_LAB21_KEY ? 'its02-lab-2-1' : 'its02-lab-2-2');
-  if (section) section.outerHTML = labKey === ITS02_LAB21_KEY ? its02Lab21() : its02Lab22();
+  if (!section) return;
+  section.outerHTML = labKey === ITS02_LAB21_KEY ? its02Lab21() : its02Lab22();
+  its02WireEvidenceInputs(document.getElementById(section.id));
+}
+
+// Each picker gets its own listener. A redraw while a file dialog is open
+// (another tile's upload ended) detaches that input, and a detached input's
+// change event reaches no parent, so a listener on the page would miss it.
+function its02WireEvidenceInputs(root) {
+  if (!root || !root.querySelectorAll) return;
+  root.querySelectorAll('[data-itsw-evidence-input]').forEach((input) => {
+    input.onchange = () => {
+      const file = itswReadEvidenceFile(input);
+      if (file) its02AddEvidence(input.dataset.itswEvidenceInput, file);
+    };
+  });
 }
 
 function its02EvidenceAttemptFields(labKey) {
   return { state: 'complete', score: 100, result: { evidence: ITS02_EVIDENCE_LABS[labKey].fields.length } };
 }
 
-// Adding a file never submits: the student presses Submit Lab 2.x.
-function its02AddEvidence(inputId, picked) {
+// Adding a file saves it to the student's account at once and never
+// submits: the student presses Submit Lab 4.x. picked: the file read from the
+// tile's picker, or null for Try Again after a failed save. Resolves true
+// once the file is stored.
+function its02AddEvidence(inputId, picked = null) {
   const field = ITS02_EVIDENCE_FIELD_BY_INPUT[inputId];
-  if (!field || !picked || !its02State) return;
+  if (!field || !its02State || !its02User) return Promise.resolve(false);
+  const user = its02User;
   const labKey = Object.keys(ITS02_EVIDENCE_LABS).find((key) => ITS02_EVIDENCE_LABS[key].fields.includes(field));
+  // The upload ends later: only this student's page is saved and redrawn.
+  const getState = () => (its02User === user ? its02State : null);
+  const onChange = () => {
+    if (its02User !== user) return;
+    its02Save();
+    its02RenderEvidenceLab(labKey);
+    // The redraw replaced the control that had focus: put it on this picker.
+    const input = document.querySelector(`[data-itsw-evidence-input="${inputId}"]`);
+    if (input && document.activeElement === document.body) input.focus();
+  };
   // A refused pick empties the field (see itswTakeEvidence).
-  its02State[field] = itswTakeEvidence(its02User, field, picked, its02State[field], labKey);
-  its02Save();
-  its02RenderEvidenceLab(labKey);
+  return picked ? itswTakeEvidence(user, labKey, field, picked, getState, onChange) : itswUploadEvidence(user, labKey, field, getState, onChange);
 }
 
 // The Submit button: the lab's first submission, once every file is added.
 function its02SubmitLab(labKey) {
   if (!ITS02_EVIDENCE_LABS[labKey] || !its02State || !its02EvidenceReady(labKey)) return Promise.resolve(false);
-  return itsSubmitEvidenceLab(its02User, 'its-02', labKey, its02EvidenceAttemptFields(labKey), ITS02_EVIDENCE_LABS[labKey].fields, () => {
+  return itsSubmitEvidenceLab(its02User, 'its-02', labKey, its02EvidenceAttemptFields(labKey), { getState: () => its02State, fields: ITS02_EVIDENCE_LABS[labKey].fields }, () => {
     its02RenderEvidenceLab(labKey);
   }).then((saved) => {
+    // A file found missing from Storage lost its path: keep that.
+    if (!saved) its02Save();
     if (saved && typeof markModuleLabComplete === 'function') markModuleLabComplete(its02User, 'it-support', 'its-02', labKey);
     // Module Home's summary follows the saved attempt; a failed write leaves it.
     if (saved) its02Learn.refreshHome();
@@ -1467,8 +1490,14 @@ function its02ResubmitLab(labKey) {
   if (!lab || !its02State) return Promise.resolve(false);
   const redo = itsEvidenceRedo(its02User, its02State, labKey, lab.fields);
   if (!redo.returned || !redo.allPresent || !redo.changed) return Promise.resolve(false);
-  return itsSubmitLabAttempt(its02User, 'its-02', labKey, its02EvidenceAttemptFields(labKey), lab.fields).then((saved) => {
-    if (!saved) return false;
+  const pending = itsSubmitLabAttempt(its02User, 'its-02', labKey, its02EvidenceAttemptFields(labKey), { getState: () => its02State, fields: lab.fields });
+  its02RenderEvidenceLab(labKey); // the pickers are off while it runs
+  return pending.then((saved) => {
+    if (!saved) {
+      its02Save();
+      its02RenderEvidenceLab(labKey);
+      return false;
+    }
     delete its02State.redoBaseline[labKey];
     its02Save();
     if (typeof markModuleLabComplete === 'function') markModuleLabComplete(its02User, 'it-support', 'its-02', labKey);
@@ -1569,6 +1598,11 @@ function its02OnClick(event) {
     its02SubmitLab(submit.dataset.itsSubmit);
     return;
   }
+  const retry = event.target.closest('[data-itsw-evidence-retry]');
+  if (retry) {
+    its02AddEvidence(retry.dataset.itswEvidenceRetry);
+    return;
+  }
   if (event.target.closest('[data-its02-sort-retry]')) {
     its02SortRetry();
     return;
@@ -1595,15 +1629,7 @@ function wireItsModuleTwoLab() {
   if (!shell || !its02State) return;
   its02Learn.wire(its02OnClick);
 
-  shell.addEventListener('change', (event) => {
-    const evidenceInput = event.target.closest('[data-itsw-evidence-input]');
-    if (evidenceInput) {
-      const file = itswReadEvidenceFile(evidenceInput);
-      if (!file) return;
-      const id = evidenceInput.dataset.itswEvidenceInput;
-      its02AddEvidence(id, file);
-    }
-  });
+  its02WireEvidenceInputs(shell);
 }
 
 // Each lab's finished work, read from the cleaned snapshot

@@ -47,10 +47,10 @@ const MODULE_NINE_SOURCES = {
     icon: 'ri-computer-line',
     prompt: 'Decide which endpoint records establish active impact, containment status, and the affected host.',
     rows: [
-      { id: 'M09-E01', time: '10:02', entity: 'ws-173', title: 'Ransomware encryption activity detected', summary: 'unsigned worker renamed documents; 37 files changed in 90 seconds', detail: 'The endpoint sensor reports rapid file-encryption behavior in the user profile. This is a synthetic behavior record, not a real malware sample or hash.' },
-      { id: 'M09-E02', time: '10:04', entity: 'ws-173', title: 'Recovery service stopped', summary: 'shadow-copy service stop request observed', detail: 'A process on ws-173 requested a recovery-service stop shortly after encryption began. The record supports impact behavior; it does not prove every recovery point was deleted.' },
-      { id: 'M09-E03', time: '10:06', entity: 'ws-173', title: 'Endpoint isolation succeeded', summary: 'network isolation playbook completed; local process remained active', detail: 'Isolation limits network spread but does not itself stop local encryption or prove the host is clean.' },
-      { id: 'M09-E04', time: '10:09', entity: 'ws-173', title: 'Known-good workstation baseline', summary: 'managed backup agent completed before the incident window', detail: 'The signed backup process ran during its approved window and is included as a benign comparison record.' },
+      { id: 'M09-E01', time: '10:02', entity: 'ws-173', title: 'Ransomware encryption activity detected', summary: 'unsigned worker renamed documents; 37 files changed in 90 seconds', detail: 'The endpoint sensor reports rapid file-encryption behavior in the user profile. This is a synthetic behavior record, not a real malware sample or hash.', relevant: true },
+      { id: 'M09-E02', time: '10:04', entity: 'ws-173', title: 'Recovery service stopped', summary: 'shadow-copy service stop request observed', detail: 'A process on ws-173 requested a recovery-service stop shortly after encryption began. The record supports impact behavior; it does not prove every recovery point was deleted.', relevant: true },
+      { id: 'M09-E03', time: '10:06', entity: 'ws-173', title: 'Endpoint isolation succeeded', summary: 'network isolation playbook completed; local process remained active', detail: 'Isolation limits network spread but does not itself stop local encryption or prove the host is clean.', relevant: true },
+      { id: 'M09-E04', time: '10:09', entity: 'ws-173', title: 'Known-good workstation baseline', summary: 'managed backup agent completed before the incident window', detail: 'The signed backup process ran during its approved window and is included as a benign comparison record.', relevant: false },
     ],
   },
   identity: {
@@ -58,9 +58,9 @@ const MODULE_NINE_SOURCES = {
     icon: 'ri-user-shared-line',
     prompt: 'Correlate the account activity to the impact window without treating every successful sign-in as hostile.',
     rows: [
-      { id: 'M09-E05', time: '09:58', entity: 'acct-173', host: 'ws-173', title: 'Interactive sign-in from managed workstation', summary: '192.0.2.173 · ws-173 · MFA satisfied', detail: 'The account authenticated from its registered workstation before the impact behavior.' },
-      { id: 'M09-E06', time: '10:05', entity: 'acct-173', host: 'unmanaged-173', title: 'Unfamiliar remote session overlaps encryption', summary: '203.0.113.173 · unmanaged client', detail: 'The session overlaps the ws-173 encryption window. It is correlation evidence, not proof of operator identity.' },
-      { id: 'M09-E07', time: '10:11', entity: 'acct-173', title: 'Account owner denied the remote session', summary: 'Synthetic service-desk callback SD-4937', detail: 'The account owner confirmed the workstation was in use but denied the unmanaged client session.' },
+      { id: 'M09-E05', time: '09:58', entity: 'acct-173', host: 'ws-173', title: 'Interactive sign-in from managed workstation', summary: '192.0.2.173 · ws-173 · MFA satisfied', detail: 'The account authenticated from its registered workstation before the impact behavior.', relevant: false },
+      { id: 'M09-E06', time: '10:05', entity: 'acct-173', host: 'unmanaged-173', title: 'Unfamiliar remote session overlaps encryption', summary: '203.0.113.173 · unmanaged client', detail: 'The session overlaps the ws-173 encryption window. It is correlation evidence, not proof of operator identity.', relevant: true },
+      { id: 'M09-E07', time: '10:11', entity: 'acct-173', title: 'Account owner denied the remote session', summary: 'Synthetic service-desk callback SD-4937', detail: 'The account owner confirmed the workstation was in use but denied the unmanaged client session.', relevant: true },
     ],
   },
   scope: {
@@ -68,12 +68,14 @@ const MODULE_NINE_SOURCES = {
     icon: 'ri-node-tree',
     prompt: 'Use network and scoping results to bound the response. Absence in this small dataset is not proof of enterprise safety.',
     rows: [
-      { id: 'M09-E08', time: '10:12', entity: 'fs-02', title: 'File-share availability degraded', summary: 'one synthetic share unavailable; no confirmed second host encryption', detail: 'The file server reports a service interruption during the ws-173 incident window. Current data does not establish file-level encryption on fs-02 or broader lateral movement.' },
-      { id: 'M09-E09', time: '10:15', entity: 'Scoped search', title: 'No second endpoint matched the impact behavior', summary: 'encryption pattern searched across the assigned lab slice', detail: 'The bounded search supports one confirmed endpoint. Continue monitoring; do not claim the wider environment is clean.' },
-      { id: 'M09-E10', time: '10:18', entity: 'Data access check', title: 'No exfiltration evidence in assigned slice', summary: 'synthetic egress review returned no matching transfer record', detail: 'Current evidence does not show data exfiltration. This limits demonstrated impact, not attacker intent.' },
+      { id: 'M09-E08', time: '10:12', entity: 'fs-02', title: 'File-share availability degraded', summary: 'one synthetic share unavailable; no confirmed second host encryption', detail: 'The file server reports a service interruption during the ws-173 incident window. Current data does not establish file-level encryption on fs-02 or broader lateral movement.', relevant: true },
+      { id: 'M09-E09', time: '10:15', entity: 'Scoped search', title: 'No second endpoint matched the impact behavior', summary: 'encryption pattern searched across the assigned lab slice', detail: 'The bounded search supports one confirmed endpoint. Continue monitoring; do not claim the wider environment is clean.', relevant: true },
+      { id: 'M09-E10', time: '10:18', entity: 'Data access check', title: 'No exfiltration evidence in assigned slice', summary: 'synthetic egress review returned no matching transfer record', detail: 'Current evidence does not show data exfiltration. This limits demonstrated impact, not attacker intent.', relevant: false },
     ],
   },
 };
+
+const MODULE_NINE_EXPECTED_EVIDENCE = ['M09-E01', 'M09-E02', 'M09-E03', 'M09-E06', 'M09-E07', 'M09-E08', 'M09-E09'];
 
 // Prove It case — the standard ticket for INC-4937, authored from the same
 // evidence contract above (ws-173 / acct-173 / fs-02). Classification and
@@ -83,26 +85,26 @@ const MODULE_NINE_SOURCES = {
 // to Department fields.
 const MODULE_NINE_ENTITY_ROSTER = {
   users: [
-    { id: 'acct-173' },
-    { id: 'svc-backup' },
-    { id: 'acct-045' },
-    { id: 'acct-220' },
-    { id: 'acct-338' },
-    { id: 'guest-311' },
+    { id: 'acct-173', tier: 'principal' },
+    { id: 'svc-backup', tier: 'pivot' },
+    { id: 'acct-045', tier: 'noise' },
+    { id: 'acct-220', tier: 'noise' },
+    { id: 'acct-338', tier: 'noise' },
+    { id: 'guest-311', tier: 'noise' },
   ],
   devices: [
-    { id: 'ws-173' },
-    { id: 'fs-02' },
-    { id: 'ws-054' },
-    { id: 'ws-311' },
-    { id: 'print-08' },
-    { id: 'db-02' },
+    { id: 'ws-173', tier: 'principal' },
+    { id: 'fs-02', tier: 'pivot' },
+    { id: 'ws-054', tier: 'noise' },
+    { id: 'ws-311', tier: 'noise' },
+    { id: 'print-08', tier: 'noise' },
+    { id: 'db-02', tier: 'noise' },
   ],
 };
 const MODULE_NINE_DEPARTMENT_OPTIONS = [
-  { id: 'ir-lead-owners', text: 'Incident Lead + Endpoint/Identity Owners' },
-  { id: 'service-desk', text: 'Service Desk (no incident escalation)' },
-  { id: 'exec-comms', text: 'Executive Communications (public breach notice)' },
+  { id: 'ir-lead-owners', text: 'Incident Lead + Endpoint/Identity Owners', fit: 100, note: 'Authorized to execute eradication and validate recovery.' },
+  { id: 'service-desk', text: 'Service Desk (no incident escalation)', fit: 15, note: 'Not equipped for active ransomware response.', bounce: 'Returned — active encryption and an unauthorized session require incident-lead escalation, not the service desk.' },
+  { id: 'exec-comms', text: 'Executive Communications (public breach notice)', fit: 5, note: 'Exceeds Tier 1 authority before scope is validated.', bounce: 'Returned — a public notice exceeds Tier 1 authority and the currently bounded scope.' },
 ];
 const MODULE_NINE_CLASSIFICATION_OPTIONS = [
   { id: 'ransomware-impact', text: 'Active ransomware impact with identity overlap' },
@@ -114,6 +116,8 @@ const MODULE_NINE_SCOPE_OPTIONS = [
   { id: 'fleet-wide', text: 'The full endpoint fleet and every identity are compromised' },
   { id: 'none', text: 'No affected entities because the second payload was blocked' },
 ];
+// Answer key — kept in module data, never shown live in Prove It.
+const MODULE_NINE_ANSWER_KEY = { severity: 'critical', disposition: 'true-positive', escalateTo: 'ir-lead-owners', classification: 'ransomware-impact', scope: 'bounded-three' };
 
 const MODULE_NINE_QUIZ_BANKS = [
   {
@@ -630,7 +634,7 @@ function moduleNineLoad(user) {
   });
   if (moduleNineGuidedState.completed === true && !moduleNineGuidedState.caseRecord.submitted) { moduleNineGuidedState.caseRecord.submitted = true; moduleNineGuidedState.caseRecord.submittedAt ||= new Date().toISOString(); }
   moduleNineGuidedActionState = SocM09AssessmentState.load(user, MODULE_NINE_GUIDED_FIXTURE);
-  ['reviewedSources', 'selectedEvidence', 'hintsOpened', 'flags'].forEach((key) => {
+  ['reviewedSources', 'selectedEvidence', 'hintsOpened', 'feedback', 'flags'].forEach((key) => {
     if (!Array.isArray(moduleNineState[key])) moduleNineState[key] = [];
   });
   moduleNineState.responsePlan = { ...defaults.responsePlan, ...(moduleNineState.responsePlan || {}) };
@@ -666,7 +670,6 @@ function moduleNineLoad(user) {
   if (!Array.isArray(moduleNineState.caseRecord.actionHistory)) moduleNineState.caseRecord.actionHistory = [];
   if (typeof moduleNineState.caseRecord.submitted !== 'boolean') moduleNineState.caseRecord.submitted = Boolean(moduleNineState.completed);
   // A returned attempt must not stay permanently unsubmittable.
-  if (SocProveWork.stripDraft(moduleNineState)) moduleNineSave();
   if (moduleNineProveItRedoRequested() && moduleNineState.caseRecord.submitted === true) {
     moduleNineState.caseRecord.submitted = false;
     moduleNineState.caseRecord.submittedAt = '';
@@ -1025,12 +1028,88 @@ function moduleNineProveItSpec() {
   };
 }
 
-function moduleNineArtifact() {
+// Prove It scoring: entity tiers 10, severity 8, disposition 10,
+// escalation/routing up to 15, classification finding 10, scope finding 8,
+// contain/eradicate/recover response actions 10/7/8, analyst notes 14 — 100
+// total. Module 01's weighting model, proportionally folded with this
+// module's own classification/scope/response-plan domain findings, which
+// the old m09-form graded directly and are now ticket findings/findingsHtml.
+function moduleNineProveItPerformance() {
+  const state = moduleNineState.caseRecord;
   const spec = moduleNineProveItSpec();
+  const missing = caseRecordMissing(state, spec);
+
+  // Observation: sources reviewed + evidence selected against the expected
+  // set — the part of the old moduleNineScore() this ticket does not gate
+  // through caseRecordMissing's extraMissing alone (reviewing 3 sources and
+  // 4+ records is required to submit; the quality of the selection is
+  // still scored here for the instructor).
+  const sourcesReviewed = moduleNineState.reviewedSources.filter((key) => MODULE_NINE_SOURCES[key]).length;
+  const sources = Math.round((sourcesReviewed / 3) * 5); // 0-5
+  const evidence = moduleNineSelectionScore(moduleNineState.selectedEvidence, MODULE_NINE_EXPECTED_EVIDENCE, 10); // 0-10
+  const observation = sources + evidence;
+
+  const userTier = MODULE_NINE_ENTITY_ROSTER.users.find((entry) => entry.id === state.affectedUser)?.tier;
+  const deviceTier = MODULE_NINE_ENTITY_ROSTER.devices.find((entry) => entry.id === state.affectedDevice)?.tier;
+  const tierFit = (tier) => (tier === 'principal' ? 1 : tier === 'pivot' ? 0.5 : 0);
+  const entityPoints = Math.round((tierFit(userTier) + tierFit(deviceTier)) * 4); // 0-8
+
+  const severityOk = caseRecordSeverity(state) === MODULE_NINE_ANSWER_KEY.severity;
+  const dispositionOk = caseRecordDisposition(state) === MODULE_NINE_ANSWER_KEY.disposition;
+  const department = MODULE_NINE_DEPARTMENT_OPTIONS.find((option) => option.id === state.escalateTo) || null;
+  const escalationRequiredOk = state.escalation === 'required';
+  const bounced = escalationRequiredOk && department && department.fit < 40;
+  const escalation = escalationRequiredOk && department && !bounced ? Math.round((department.fit / 100) * 12) : 0;
+
+  const findings = state.findings || {};
+  const classificationOk = findings.classification === MODULE_NINE_ANSWER_KEY.classification;
+  const scopeOk = findings.scope === MODULE_NINE_ANSWER_KEY.scope;
+
+  const contain = moduleNineSelectionScore(moduleNineState.responsePlan.contain, ['isolate-ws173', 'revoke-disable-acct173', 'segment-fs02'], 8);
+  const eradicate = moduleNineSelectionScore(moduleNineState.responsePlan.eradicate, ['stop-encryption', 'reset-credentials', 'restore-service'], 6);
+  const recover = moduleNineSelectionScore(moduleNineState.responsePlan.recover, ['validate-reconnect', 'monitored-reenable'], 7);
+
+  const note = (state.notes || '').trim().toLowerCase();
+  const noteLength = note.length >= 140 ? 3 : 0;
+  const noteConclusion = /(confirm|compromis|incident|high|critical)/.test(note) ? 3 : 0;
+  const noteEntities = /ws-173/.test(note) && /acct-173/.test(note) && /fs-02/.test(note) ? 3 : 0;
+  const noteEvidence = /(encrypt|ransom|service|session|m09-e0|203\.0\.113\.173)/.test(note) ? 2 : 0;
+  const noteContain = /(isolat|revoke|disable|contain|block)/.test(note) ? 2 : 0;
+  const noteRecover = /(validat|monitor|reconnect|re-enable|reenable|recover)/.test(note) ? 1 : 0;
+  const notes = noteLength + noteConclusion + noteEntities + noteEvidence + noteContain + noteRecover; // 0-14
+
+  const severity = severityOk ? 7 : 0;
+  const disposition = dispositionOk ? 8 : 0;
+  const classification = classificationOk ? 8 : 0;
+  const scope = scopeOk ? 7 : 0;
+  const score = observation + entityPoints + severity + disposition + escalation + classification + scope + contain + eradicate + recover + notes;
+  const criticalErrors = state.escalation === 'not-required' ? ['escalation-not-required'] : [];
+
+  return {
+    missing,
+    score,
+    breakdown: { observation, sources, evidence, affected_entity: entityPoints, severity, disposition, escalation, classification, scope, contain, eradicate, recover, analyst_notes: notes },
+    department, bounced,
+    feedback: [
+      evidence >= 10 && sources >= 5 ? 'Observation: all three sources reviewed; the selected records establish encryption impact, identity overlap, service disruption, and bounded scope.' : `Observation: ${observation}/15. Review all sources and select the M09-E records that establish impact, identity overlap, service disruption, and scope; benign context is not incident proof.`,
+      entityPoints >= 8 ? 'Affected entity/scope: correct — ws-173 and acct-173.' : entityPoints > 0 ? 'Affected entity/scope: partial credit — a related host/account is supported, but ws-173 / acct-173 is the confirmed pair.' : 'Affected entity/scope: review the endpoint and identity evidence for the confirmed affected user and device.',
+      severityOk ? 'Severity: correct.' : 'Severity: review — active encryption with service disruption is Critical.',
+      dispositionOk ? 'Disposition: correct.' : 'Disposition: review — the endpoint, identity, and service evidence together confirm malicious activity.',
+      classificationOk ? 'Classification: correct — active ransomware impact with identity overlap.' : 'Classification: review — connect the endpoint encryption behavior with the overlapping identity session.',
+      scopeOk ? 'Scope: correct — bounded to the confirmed three entities.' : 'Scope: review — state only what this evidence slice supports; do not claim fleet-wide compromise or zero impact.',
+      !escalationRequiredOk ? 'Routing: not applicable — escalation was set to not required.' : !department ? 'Routing: review — this case needs a department routed with the recorded evidence.' : department.fit >= 100 ? `Routing: correct — ${department.text} is the best-fit department for this case.` : department.fit >= 40 ? `Routing: accepted, but not the best fit — ${department.note}` : `Routing: returned — ${department.bounce || department.note}`,
+      contain + eradicate + recover >= 18 ? 'Response plan: proportionate containment, eradication, and recovery selections.' : `Response plan: ${contain + eradicate + recover}/21 — select every justified action in each phase without over- or under-responding.`,
+    ],
+    criticalErrors,
+  };
+}
+
+function moduleNineArtifact() {
+  const performance = moduleNineProveItPerformance();
   return `<div class="m09-panel-heading"><div><p class="m09-kicker">Scored artifact · observation, analysis, decision, communication</p><h3 id="m09-artifact-title">Incident response record</h3></div></div>
     ${caseRecordPane(moduleNineState.caseRecord, {
-      ...spec,
-      missing: caseRecordMissing(moduleNineState.caseRecord, spec),
+      ...moduleNineProveItSpec(),
+      missing: performance.missing,
       reviewStatus: moduleNineProveItReviewStatus(),
       beforeSubmitNote: "Check your answers first. Once you submit, you can't change the ticket until your instructor reviews it.",
       redoRequested: moduleNineProveItRedoRequested(),
@@ -1241,7 +1320,7 @@ const MODULE_NINE_GUIDED_CONSOLE = (() => {
           }
           return '';
         },
-        routes: [{ id: 'guided-ir-lead', text: 'Incident Lead + Endpoint/Identity Owners' }],
+        routes: [{ id: 'guided-ir-lead', text: 'Incident Lead + Endpoint/Identity Owners', fit: 100, note: 'Authorized to execute remediation and validate recovery.' }],
         load: () => moduleNineGuidedActionState,
         store: (next) => { moduleNineGuidedActionState = SocM09AssessmentState.save(moduleNineUser, next, MODULE_NINE_GUIDED_FIXTURE); moduleNineGuidedSave(); },
       } },
@@ -1292,7 +1371,7 @@ function moduleNineGuidedRecoveryComplete() {
 // containment step behind approval (the order the capstone grades).
 function moduleNineGuidedWorkflowSound(state) {
   return (state.workflowDesigns || []).some((design) => {
-    const facts = SocWorkflowCoach.designFacts(design);
+    const facts = SocM09AssessmentRubric.designFacts(design);
     return facts.evidenceBeforeApproval && facts.containmentSteps > 0 && facts.gatedSteps === facts.containmentSteps && !facts.orderingErrors.length;
   });
 }
@@ -1521,6 +1600,13 @@ function viewModuleNine(user, program) {
     </main>
     </div>
   </div>`;
+}
+
+function moduleNineSelectionScore(selected, expected, points) {
+  const chosen = new Set(selected);
+  const correct = expected.filter((id) => chosen.has(id)).length;
+  const extras = selected.filter((id) => !expected.includes(id)).length;
+  return Math.max(0, Math.round((correct / expected.length) * points) - extras * Math.ceil(points / expected.length));
 }
 
 function moduleNineRender(focusId) {
@@ -1758,7 +1844,9 @@ function moduleNineFinalizeProveIt() {
   if (moduleNineState.caseRecord.submitted) return;
   const missing = caseRecordMissing(moduleNineState.caseRecord, moduleNineProveItSpec());
   const huntState = SocM09AssessmentState.load(moduleNineUser, SocM09AssessmentData);
-  if (missing.length) {
+  const scored = SocM09AssessmentScorer.score(huntState, SocM09AssessmentData);
+  const performance = { missing, score: scored.score, breakdown: scored.criteria, feedback: scored.review.feedback, criticalErrors: scored.criticalMisses };
+  if (performance.missing.length) {
     moduleNineProveItShowMissing = true;
     moduleNineRender('m09-review-submission');
     return;
@@ -1769,7 +1857,8 @@ function moduleNineFinalizeProveIt() {
   moduleNineState.caseRecord.submittedAt = now;
   moduleNineState.caseRecord.caseId = 'INC-4937';
   moduleNineState.caseRecord.scenarioId = SocM09AssessmentData.scenario.id;
-  moduleNineState.caseRecord.reviewPayload = { caseId: 'INC-4937', scenarioId: SocM09AssessmentData.scenario.id, responseReview: SocM09AssessmentState.responseReview(huntState) };
+  moduleNineState.caseRecord.reviewPayload = { ...JSON.parse(JSON.stringify(scored)), caseId: 'INC-4937', scenarioId: SocM09AssessmentData.scenario.id };
+  moduleNineState.score = scored.score;
   moduleNineState.caseRecord.actionHistory.push({ action: 'Submitted case for faculty review', at: now });
   moduleNineState.attempts = (moduleNineState.attempts || 0) + 1;
   moduleNineState.lastSubmittedAt = now;
@@ -1782,12 +1871,13 @@ function moduleNineFinalizeProveIt() {
     recordProveItAttempt(moduleNineUser, MODULE_NINE_CATALOG_LAB_KEY, {
       state: 'complete',
       submittedAt: now,
-      rubricVersion: 'soc-m09-prove-v3',
-      scoringEngineVersion: SocProveWork.ENGINE_VERSION,
+      score: performance.score,
       result: {
-        kind: 'soc-prove',
-        work: SocProveWork.copyWork(huntState),
+        rubric_version: scored.rubricVersion,
+        breakdown: performance.breakdown,
+        feedback: performance.feedback,
         review_payload: moduleNineState.caseRecord.reviewPayload,
+        critical_errors: performance.criticalErrors,
         case_record: moduleNineState.caseRecord,
         case_display: caseRecordDisplay(moduleNineState.caseRecord, caseSpec),
         case_summary: caseRecordSummary(moduleNineState.caseRecord, caseSpec),

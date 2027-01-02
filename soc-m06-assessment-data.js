@@ -130,6 +130,73 @@ const SocM06AssessmentData = (() => {
       ev(62, '09:09:02', 'file_indicator', 'ws-402', 'acct-402', { processId: '4090', parentProcessId: null, path: 'C:\\Program Files\\Microsoft Office\\root\\Office16\\EXCEL.EXE', sha256: sha('b52e84'), signer: 'CN=Microsoft Corporation', action: 'file_observed', result: 'signed_binary', source: 'SyntheticFileTelemetry', relatedEventIds: ['M06-EVT-047'] }),
       net(63, '09:17:10', 'ws-402', 'acct-sys', '4060', '4000', 'update.googleapis.com', 'allowed', { relatedEventIds: ['M06-EVT-057'] }),
     ],
+    fixtureNotes: {
+      eventPurposes: {
+        'M06-EVT-010..021': 'background on the lead host: ordinary signed update task, mail/browser activity, unlock, a connection retry pair and sensor heartbeats bounding coverage.',
+        'M06-EVT-044..051': 'alternate explanation and background: periodic signed mail polling on the lead host (regular interval by a signed client), signed browser identity, office work on other hosts.',
+        'M06-EVT-022..031': 'comparison-host baseline: collaboration client, service-account logon tied to CHG-2048, signed binary identity, retry, second signed vendor task.',
+        'M06-EVT-052..063': 'Sprint 7 density: signed binary identity on the lead host plus routine signed scheduled tasks on the comparison and neighbor hosts (scope check: UpdateHealth is not the only task in DeviceTaskEvents, and ws-402 shows other task activity so the bounded no-match stays meaningful), mid-window heartbeats before the ws-402 gap (coverage), and signed Office binary identity on the comparison and neighbor hosts (software inventory).',
+        'M06-EVT-032..043': 'neighbor host: signed scripted maintenance that resembles the lead (alternate explanation), a bounded sensor gap, and absence of the UpdateHealth task.',
+      },
+    },
+    expectedTruth: {
+      hypothesis: 'On ws-318, the UpdateHealth scheduled task launched an unsigned PowerShell script from a user-writable directory and made an outbound TLS-port connection. This is suspicious execution requiring investigation; the fixture does not establish persistence intent, payload transfer, credential theft, or command-and-control.',
+      benignBackground: [
+        { type: 'routine_signed_vendor_tasks_and_browsing_on_lead_host', device: 'ws-318', eventIds: ['M06-EVT-011', 'M06-EVT-012', 'M06-EVT-013', 'M06-EVT-014', 'M06-EVT-015', 'M06-EVT-016', 'M06-EVT-017', 'M06-EVT-018', 'M06-EVT-019', 'M06-EVT-020', 'M06-EVT-044', 'M06-EVT-049', 'M06-EVT-050', 'M06-EVT-052', 'M06-EVT-053', 'M06-EVT-058'] },
+        { type: 'comparison_host_routine_and_signed_maintenance_context', device: 'ws-355', eventIds: ['M06-EVT-023', 'M06-EVT-024', 'M06-EVT-025', 'M06-EVT-026', 'M06-EVT-027', 'M06-EVT-028', 'M06-EVT-029', 'M06-EVT-030', 'M06-EVT-045', 'M06-EVT-046', 'M06-EVT-051', 'M06-EVT-054', 'M06-EVT-055', 'M06-EVT-059', 'M06-EVT-061'] },
+        { type: 'signed_scripted_cache_cleanup_under_change_ticket', device: 'ws-402', eventIds: ['M06-EVT-035', 'M06-EVT-036', 'M06-EVT-037', 'M06-EVT-038'] },
+        { type: 'ordinary_user_activity', device: 'ws-402', eventIds: ['M06-EVT-033', 'M06-EVT-034', 'M06-EVT-039', 'M06-EVT-042', 'M06-EVT-047', 'M06-EVT-048', 'M06-EVT-056', 'M06-EVT-057', 'M06-EVT-060', 'M06-EVT-062', 'M06-EVT-063'] },
+      ],
+      coverageGaps: [
+        { device: 'ws-402', windowStart: '2026-09-27T09:21:00Z', windowEnd: '2026-09-27T09:24:30Z', eventIds: ['M06-EVT-040', 'M06-EVT-041'], note: 'Planned sensor upgrade under CHG-2052: no endpoint telemetry exists for ws-402 in this interval.' },
+        { device: 'all', coverageEventIds: ['M06-EVT-010', 'M06-EVT-021', 'M06-EVT-022', 'M06-EVT-031', 'M06-EVT-032', 'M06-EVT-043'], note: 'Heartbeats at the start and end of the window record Full coverage for ws-318, ws-355 and ws-402 (ws-402 outside its gap).' },
+      ],
+      negativeEvidence: {
+        statement: 'No UpdateHealth scheduled-task execution is recorded on ws-402 between 09:00:00Z and 09:30:00Z, except that ws-402 has no telemetry from 09:21:00Z to 09:24:30Z (sensor upgrade). The finding is bounded to this device, the DeviceTaskEvents source and the covered time; it does not exclude activity inside the gap, on other devices, or before 09:00:00Z.',
+        device: 'ws-402', eventType: 'scheduled_task', taskName: 'UpdateHealth', result: 'no_match',
+        coverageEventIds: ['M06-EVT-032', 'M06-EVT-040', 'M06-EVT-041', 'M06-EVT-043'],
+      },
+      supportedTechniques: [
+        {
+          id: 'T1053.005',
+          name: 'Scheduled Task',
+          evidenceEventIds: ['M06-EVT-001', 'M06-EVT-002', 'M06-EVT-003'],
+          rationale: 'The UpdateHealth task execution is correlated to taskeng.exe and its child script process on ws-318. This supports execution through a scheduled task, but does not prove task creation or persistence intent.',
+        },
+        {
+          id: 'T1059.001',
+          name: 'PowerShell',
+          evidenceEventIds: ['M06-EVT-003'],
+          rationale: 'Process telemetry identifies powershell.exe running UpdateHealth.ps1. The script is unsigned and in a user-writable location (M06-EVT-004), which raises suspicion but does not alone prove maliciousness.',
+        },
+      ],
+      unsupportedTechniques: [
+        {
+          id: 'T1105',
+          name: 'Ingress Tool Transfer',
+          evidenceEventIds: ['M06-EVT-003', 'M06-EVT-005'],
+          missingEvidence: ['No download command, transferred-file event, inbound payload, or file creation attributed to the connection is present.'],
+          contradictoryEvidence: [],
+          rationale: 'PowerShell execution followed by outbound traffic is not evidence that a tool or file was transferred onto the host.',
+        },
+        {
+          id: 'T1071.001',
+          name: 'Web Protocols',
+          evidenceEventIds: ['M06-EVT-005'],
+          missingEvidence: ['No HTTP(S) application-layer protocol, request/response, URL, or command-and-control content is recorded; port 443 and TCP alone do not establish web-protocol use or C2.'],
+          contradictoryEvidence: [],
+          rationale: 'The destination is an unclassified test IP and telemetry records only an allowed TCP connection to port 443.',
+        },
+        {
+          id: 'T1053.005',
+          name: 'Scheduled Task as persistence',
+          evidenceEventIds: ['M06-EVT-001', 'M06-EVT-007', 'M06-EVT-008'],
+          missingEvidence: ['No task creation, task modification, trigger configuration, or recurring execution history is captured.'],
+          contradictoryEvidence: ['M06-EVT-007 and M06-EVT-008 show the same task name on the comparison host during approved maintenance with a signed vendor binary.'],
+          rationale: 'Task execution is supported, but persistence intent on ws-318 is not established; the benign comparison cautions against classifying by task name alone.',
+        },
+      ],
+    },
   };
 
   return freeze({ schemaVersion: 1, scenario });

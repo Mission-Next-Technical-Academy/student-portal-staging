@@ -42,13 +42,9 @@ const SocM06AssessmentActions = (() => {
       scenario,
       events: new Set(scenario.telemetry.map((event) => event.id)),
       devices: new Set(scenario.scope.devices),
-      techniques: new Set(typeof SocM06AssessmentRelatedSearch !== 'undefined' ? Object.keys(SocM06AssessmentRelatedSearch.TECHNIQUES) : []),
+      techniques: new Set([...scenario.expectedTruth.supportedTechniques, ...scenario.expectedTruth.unsupportedTechniques].map((item) => item.id)
+        .concat(typeof SocM06AssessmentRelatedSearch !== 'undefined' ? Object.keys(SocM06AssessmentRelatedSearch.TECHNIQUES) : [])),
     };
-  }
-  // Correction and removal reference an existing pairing, with no new evidence.
-  function validTechnique(techniqueId, tacticId) {
-    return typeof SocM06AssessmentRelatedSearch !== 'undefined'
-      && SocM06AssessmentRelatedSearch.TECHNIQUES[techniqueId]?.tactics.includes(tacticId);
   }
   function validDetails(type, details, fixture) {
     const keys = DETAIL_KEYS[type];
@@ -109,11 +105,22 @@ const SocM06AssessmentActions = (() => {
       if (!mapping) return false;
       if ((details.replacesTacticId === undefined) !== (details.replacesTechniqueId === undefined)) return false;
       if (details.replacesTacticId !== undefined) {
-        if (!validTechnique(details.replacesTechniqueId, details.replacesTacticId)) return false;
+        const priorTruth = refs.scenario.expectedTruth.supportedTechniques.find((item) => item.id === details.replacesTechniqueId)
+          || refs.scenario.expectedTruth.unsupportedTechniques.find((item) => item.id === details.replacesTechniqueId);
+        const prior = typeof SocM06AssessmentRelatedSearch !== 'undefined' && priorTruth
+          && SocM06AssessmentRelatedSearch.validateMapping({ tacticId: details.replacesTacticId,
+            techniqueId: details.replacesTechniqueId, eventIds: priorTruth.evidenceEventIds, confidence: 0,
+            status: 'needs_review', rationale: 'validated correction target' }, fixture);
+        if (!prior) return false;
       }
     }
     if (type === 'attack_mapping_remove') {
-      if (!validTechnique(details.techniqueId, details.tacticId) || typeof details.reason !== 'string' || !details.reason.trim() || details.reason.length > 500) return false;
+      const mapping = typeof SocM06AssessmentRelatedSearch !== 'undefined'
+        && SocM06AssessmentRelatedSearch.validateMapping({ tacticId: details.tacticId, techniqueId: details.techniqueId,
+          eventIds: (refs.scenario.expectedTruth.supportedTechniques.find((item) => item.id === details.techniqueId)
+            || refs.scenario.expectedTruth.unsupportedTechniques.find((item) => item.id === details.techniqueId))?.evidenceEventIds,
+          confidence: 0, status: 'needs_review', rationale: 'validated removal target' }, fixture);
+      if (!mapping || typeof details.reason !== 'string' || !details.reason.trim() || details.reason.length > 500) return false;
     }
     if (type === 'handoff' && !['draft', 'submitted', 'accepted', 'rejected'].includes(details.status)) return false;
     if (type === 'handoff_proposal' && (!/^M06-HANDOFF-\d{6}$/.test(details.handoffId || '')

@@ -156,6 +156,48 @@ const SocM05AssessmentData = (() => {
       heartbeat(51, '09:19:20', 'M05-DEV-005', { action: 'sensor_service_started', result: 'reporting_resumed', coverageStatus: 'Partial', commandLine: 'No telemetry received 09:06:55 to 09:19:20' }),
       row(52, '09:25:05', 'process_start', 'M05-DEV-005', 'CORP\\l.chen', { processId: '3101', image: 'C:\\Windows\\System32\\notepad.exe', commandLine: 'notepad.exe', filePath: 'C:\\Windows\\System32\\notepad.exe' }),
     ],
+    fixtureNotes: {
+      eventPurposes: {
+        'M05-EVT-014..017': 'background: signed collaboration client with a transient connection retry (duplicate-looking pair).',
+        'M05-EVT-018..020': 'background: scheduled signed updater task, ordinary svchost parent.',
+        'M05-EVT-021..022': 'alternate explanation: post-compromise download on the affected host that is a benign document with no child process.',
+        'M05-EVT-023': 'hypothesis test: the signed updater on the affected host uses a vendor domain; the payload has no network record.',
+        'M05-EVT-024..025': 'evidence quality: sensor heartbeats bound the coverage window for negative evidence.',
+        'M05-EVT-026..030': 'background and tuning: repeat updater check with the same hash and parent.',
+        'M05-EVT-031..037': 'alternate explanation: PowerShell with ExecutionPolicy Bypass launched by a scheduled task under a service account with a signed script.',
+        'M05-EVT-038..047': 'alternate explanation: Run-key write by a managed installer with approved signer, high prevalence and a deployment parent chain.',
+        'M05-EVT-048..052': 'coverage: planned sensor upgrade interval with no telemetry.',
+      },
+    },
+    expectedTruth: {
+      confirmedDevice: { value: 'ws-assess-27', assetId: 'M05-DEV-001', eventIds: ['M05-EVT-001', 'M05-EVT-002', 'M05-EVT-003'] },
+      confirmedUser: { value: 'j.alvarez', accountDomain: 'corp', accountNative: 'CORP\\j.alvarez', eventIds: ['M05-EVT-001', 'M05-EVT-002', 'M05-EVT-003', 'M05-EVT-006'] },
+      processAncestry: { chain: ['4100', '4172', '4224'], eventIds: ['M05-EVT-001', 'M05-EVT-002', 'M05-EVT-003'] },
+      maliciousFile: { path: 'C:\\Users\\j.alvarez\\AppData\\Local\\Temp\\syncsvc.exe', sha256: 'a'.repeat(64), signer: 'Unsigned', prevalence: 1, reputation: 'malicious', eventIds: ['M05-EVT-003', 'M05-EVT-004', 'M05-EVT-005'] },
+      persistence: { registryPath: 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\SyncService', outcome: 'created', eventIds: ['M05-EVT-006'] },
+      endpointControl: { outcome: 'detection_only_execution_not_prevented', eventIds: ['M05-EVT-007'] },
+      benignActivity: [
+        { type: 'signed_updater', eventIds: ['M05-EVT-008', 'M05-EVT-009'] },
+        { type: 'same_updater_other_device', eventIds: ['M05-EVT-010', 'M05-EVT-011'] },
+      ],
+      scope: { deviceIds: ['ws-assess-27'], eventIds: ['M05-EVT-001', 'M05-EVT-002', 'M05-EVT-003', 'M05-EVT-004', 'M05-EVT-005', 'M05-EVT-006', 'M05-EVT-007'] },
+      // Sprint 3 additions below are not read by the scorer; they document background and boundary evidence.
+      benignBackground: [
+        { type: 'routine_collaboration_browser_and_edge_update', deviceId: 'ws-assess-27', eventIds: ['M05-EVT-014', 'M05-EVT-015', 'M05-EVT-016', 'M05-EVT-017', 'M05-EVT-018', 'M05-EVT-019', 'M05-EVT-020', 'M05-EVT-021', 'M05-EVT-022', 'M05-EVT-023'] },
+        { type: 'office_work_and_repeat_signed_updater_check', deviceId: 'ws-assess-14', eventIds: ['M05-EVT-026', 'M05-EVT-027', 'M05-EVT-028', 'M05-EVT-029'] },
+        { type: 'scheduled_signed_backup_script_with_policy_bypass_flag', deviceId: 'srv-assess-02', eventIds: ['M05-EVT-031', 'M05-EVT-032', 'M05-EVT-033', 'M05-EVT-034', 'M05-EVT-035', 'M05-EVT-036'] },
+        { type: 'managed_install_with_run_key_and_user_activity', deviceId: 'ws-assess-31', eventIds: ['M05-EVT-038', 'M05-EVT-039', 'M05-EVT-040', 'M05-EVT-041', 'M05-EVT-042', 'M05-EVT-043', 'M05-EVT-044', 'M05-EVT-045', 'M05-EVT-046'] },
+        { type: 'ordinary_office_activity_around_sensor_upgrade', deviceId: 'ws-assess-40', eventIds: ['M05-EVT-049', 'M05-EVT-052'] },
+      ],
+      coverageGaps: [
+        { deviceId: 'ws-assess-40', windowStart: '2026-09-27T09:06:55Z', windowEnd: '2026-09-27T09:19:20Z', eventIds: ['M05-EVT-050', 'M05-EVT-051'], note: 'Planned sensor upgrade: no endpoint telemetry exists for this device in the interval, so absence of records is not evidence of absence of activity.' },
+      ],
+      negativeEvidence: {
+        statement: 'No outbound network connection by syncsvc.exe is recorded on ws-assess-27 between 09:00:00Z and 09:30:00Z. Sensor heartbeats at 09:00:05Z and 09:29:50Z record Full coverage, so the statement is bounded to this device, source (DeviceNetworkEvents) and window; it does not rule out activity on devices or periods without coverage.',
+        deviceId: 'ws-assess-27', table: 'DeviceNetworkEvents', match: 'syncsvc.exe', result: 'no_match',
+        coverageEventIds: ['M05-EVT-024', 'M05-EVT-025'],
+      },
+    },
   };
 
   return freeze({ schemaVersion: 1, scenario });

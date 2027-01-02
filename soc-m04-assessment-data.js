@@ -26,6 +26,7 @@ const SocM04AssessmentData = (() => {
       { id: 'M04-A-007', time: '2026-09-24T09:07:00Z', type: 'AuthFailure', source: 'AuthLog', account: 'acct-17', sourceIp: '203.0.113.77', result: 'Failure', deviceClass: 'Managed mail client' },
       { id: 'M04-A-008', time: '2026-09-24T09:08:00Z', type: 'AuthFailure', source: 'AuthLog', account: 'acct-17', sourceIp: '203.0.113.77', result: 'Failure', deviceClass: 'Managed mail client' },
       { id: 'M04-A-009', time: '2026-09-24T09:09:00Z', type: 'AuthFailure', source: 'AuthLog', account: 'acct-17', sourceIp: '203.0.113.77', result: 'Failure', deviceClass: 'Managed mail client' },
+      // Sprint 2 background and alternate-explanation rows (purposes in truth.rowPurpose).
       { id: 'M04-A-101', source: 'AuthLog', time: '2026-09-24T09:00:20Z', type: 'AuthSuccess', account: 'acct-41', sourceIp: '10.44.3.18', result: 'Success', deviceClass: 'Managed workstation' },
       { id: 'M04-A-102', source: 'AuthLog', time: '2026-09-24T09:00:45Z', type: 'AuthSuccess', account: 'acct-51', sourceIp: '10.44.3.30', result: 'Success', deviceClass: 'Managed workstation' },
       { id: 'M04-A-103', source: 'AuthLog', time: '2026-09-24T09:02:30Z', type: 'AuthSuccess', account: 'acct-52', sourceIp: '10.44.3.31', result: 'Success', deviceClass: 'Managed workstation' },
@@ -65,6 +66,36 @@ const SocM04AssessmentData = (() => {
       { id: 'M04-I-003', type: 'domain', value: 'legacy-drop.example', origin: 'Threat Desk feed · IOC M04-I-003', context: 'Listed as retired infrastructure; status expired.' },
       { id: 'M04-C-001', type: 'ip', value: '203.0.113.77', origin: 'Reputation sweep · not in the Threat Desk feed', context: 'Flagged for analyst review after repeated failed sign-ins from this address.' },
     ],
+    truth: {
+      // Contextual verdicts. `unknown` is the supported answer when this case holds no evidence either way.
+      // indicatorEvidence lists the records and entities a supported rationale can cite; points total 10.
+      indicatorDecisions: { 'M04-I-001': 'malicious', 'M04-I-002': 'unknown', 'M04-I-003': 'unknown', 'M04-C-001': 'benign' },
+      indicatorEvidence: {
+        'M04-I-001': ['M04-A-001', 'M04-A-002', 'M04-A-003', 'M04-A-004', 'M04-A-005', 'M04-A-006', 'M04-R-002', 'acct-41', 'acct-42', 'acct-43', 'acct-44', 'acct-45'],
+        'M04-I-002': [],
+        'M04-I-003': [],
+        'M04-C-001': ['M04-A-007', 'M04-A-008', 'M04-A-009', 'M04-A-121', 'M04-X-001', 'M04-X-002', 'M04-R-001', 'CR-204', 'acct-17'],
+      },
+      indicatorPoints: { 'M04-I-001': 3, 'M04-C-001': 3, 'M04-I-002': 2, 'M04-I-003': 2 },
+      maliciousSourceIp: '198.51.100.64',
+      targetedAccounts: ['acct-41', 'acct-42', 'acct-43', 'acct-44', 'acct-45'],
+      confirmedCompromisedAccounts: ['acct-44'],
+      successfulAuthenticationEventIds: ['M04-A-006'],
+      benignRetry: { sourceIp: '203.0.113.77', account: 'acct-17', eventIds: ['M04-A-007', 'M04-A-008', 'M04-A-009'], explanationReportId: 'M04-R-001' },
+      corroboratingIocIds: ['M04-I-001'],
+      unrelatedIocIds: ['M04-I-002', 'M04-I-003'],
+      // Sprint 2: documented row purposes. Not student-facing, not answer labels; the rule truth below is unchanged.
+      benignBackgroundEventIds: ['M04-A-101', 'M04-A-102', 'M04-A-103', 'M04-A-104', 'M04-A-105', 'M04-A-106', 'M04-A-107', 'M04-A-108', 'M04-A-109', 'M04-A-110', 'M04-A-111', 'M04-A-112', 'M04-A-113', 'M04-A-114', 'M04-A-115', 'M04-A-116', 'M04-A-117', 'M04-A-118', 'M04-A-119', 'M04-A-120', 'M04-A-121', 'M04-X-001', 'M04-X-002', 'M04-X-003', 'M04-X-004', 'M04-X-005', 'M04-X-006', 'M04-X-007'],
+      rowPurpose: {
+        'M04-A-101..108': 'baseline: routine managed-workstation sign-ins from each user\'s usual LAN range (contrast with acct-44 success from an unfamiliar address)',
+        'M04-A-109..114': 'tuning: three shared-egress branch users each mistype once then succeed; trips a distinct-account count of 3, not the threshold of 5; IpIntel and success rows discriminate',
+        'M04-A-115..117': 'tuning: scheduled availability probe with a deliberately invalid test credential (SystemLog + SCH-031 explain it); trips a raw failure count, not distinct accounts',
+        'M04-A-118..120': 'tuning: backup agent retries an expired vault credential then succeeds (SystemLog + SCH-044 explain it)',
+        'M04-X-001..007': 'context (console-only AppAudit/SystemLog/DirectoryAudit rows): mail-client auth error and re-sync corroborate the stale-cache explanation, scheduled backup and probe jobs, collector heartbeat/lag baseline, routine directory change',
+        'M04-A-121': 'recovery validation: acct-17 re-authenticates after the rotation, confirming the earlier retries were a stale client cache',
+      },
+      rule: { groupingField: 'sourceIp', metric: 'distinctAccounts', threshold: 5, windowMinutes: 20, matchEventIds: ['M04-A-001', 'M04-A-002', 'M04-A-003', 'M04-A-004', 'M04-A-005', 'M04-A-006'], excludeEventIds: ['M04-A-007', 'M04-A-008', 'M04-A-009'] },
+    },
   };
 
   return freeze({ schemaVersion: 1, scenario });

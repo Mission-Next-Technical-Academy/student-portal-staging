@@ -3,19 +3,20 @@
  *
  * Its own course page, on Module 8's page pattern. This file holds the Learn
  * It content and the code that draws it:
- *   - Four filed lessons (9.1 to 9.4) shown as five reading cards. Lesson 9.1
- *     is Reading 1 and Reading 2 (one filed entry, its-04-lesson-01, so the two
- *     cards share its minutes); Lessons 9.2, 9.3 and 9.4 are Readings 3, 4 and
- *     5. Each reading has its tables and a diagram.
+ *   - Four filed lessons shown as nine reading cards (lessons 9.1 to 9.9).
+ *     its-04-lesson-01 holds Readings 1, 2 and 6, -02 holds Reading 3, -03
+ *     Readings 4 and 8, and -04 Readings 5, 7 and 9, so the cards of one filed
+ *     lesson share its minutes. Readings 6 to 9 were added 2026-12-30.
  *   - The "Name it" card sort, inside Reading 1: twelve cards, each put in one
  *     of three boxes. A wrong box says why and the student tries again. No
  *     score.
- *   - Two Knowledge Checks (steps 9.6 and 9.7): the Learn It check (six
- *     program questions) and the A+ check (ten questions). Each has a "why"
+ *   - Four checks (steps 9.10 to 9.13): the Knowledge Check (six program
+ *     questions) and three A+ Checks (twelve questions each). Each has a "why"
  *     line for a right answer and an "if wrong" line for each wrong one. The
  *     engine shuffles the questions and choices per attempt.
- *   - Lab 9.8 (the guided lab, coach hd-m04), Lab 9.9 (the practice tickets)
- *     and the Prove It (step 9.10).
+ *   - Lab 9.14 (the guided lab, coach hd-m04), Lab 9.15 (the practice tickets)
+ *     and the Prove It (step 9.16).
+ *   - The flashcard deck (it-support-module-04-cards.js).
  *
  * The shared Help Desk Learn It engine (it-support-learn-engine.js) draws the
  * Module Home, the lesson player, the checks and the Prove It screen. The
@@ -169,7 +170,7 @@ const ITS04_LESSONS = [
           { diagram: 'path' },
           { cardsort: true },
         ],
-        comingUp: 'You’ll work out why a new starter’s desk has no internet, one checklist question at a time, in the guided lab (Lab 9.8, Part A).',
+        comingUp: 'You’ll work out why a new starter’s desk has no internet, one checklist question at a time, in the guided lab (Lab 9.14, Part A).',
       },
       {
         number: 2, icon: 'ri-hashtag', heading: 'Addresses', time: 'about 10 minutes',
@@ -207,7 +208,7 @@ const ITS04_LESSONS = [
           { p: 'In `ipconfig /all`, look at **every** adapter: one will show the stranger’s address and DHCP Enabled: No.' },
           { p: 'The fix is the user’s own adapter, and it’s yours to do:' },
           { ol: [
-            'First, **write down every value that’s there** (the user may need it at home).',
+            'First, **write down every value that’s there** in the ticket’s work note (the user may need it at home).',
             'Next, **tell the user what you’re changing**.',
             'Open Settings › Network & internet › the adapter › **Edit IP Settings** and set it to **Automatic (DHCP)**.',
             'Forget the guest network if it was only a fallback.',
@@ -231,7 +232,154 @@ const ITS04_LESSONS = [
           } },
           { diagram: 'address' },
         ],
-        comingUp: 'You’ll read a PC’s address, mask, gateway and DNS servers on screen, and see what each number is for, in the guided lab (Lab 9.8, Part A).',
+        comingUp: 'You’ll read a PC’s address, mask, gateway and DNS servers on screen, and see what each number is for, in the guided lab (Lab 9.14, Part A).',
+      },
+      // Lesson 9.6 (2026-12-30): filed with 9.1's lesson key.
+      {
+        number: 6, icon: 'ri-speed-line', heading: 'Speeds, Distances and Power', time: 'about 15 minutes',
+        learn: [
+          'Match a cable category to the speed and distance a job needs',
+          'Match each Wi-Fi standard to its band and top speed',
+          'Choose the PoE standard that gives a device enough power',
+          'Test a PC’s own TCP/IP, and name the first move for ten network symptoms',
+        ],
+        blocks: [
+          { h: 'Reading 6 · Speeds, Distances and Power' },
+          // Page 1 · Copper Cable
+          { p: '“The new desk is slow” can be a cable ticket. The category is printed on the cable’s jacket, so ask the user to read it to you. It tells you the most that cable can do.' },
+          { table: {
+            caption: 'Copper cable categories',
+            head: ['Category', 'Top speed', 'How far', 'When you meet it'],
+            rows: [
+              ['Cat 5', '100 Mbps', '100 m', 'Old buildings. A desk stuck at 100 Mbps is a clue. Report it'],
+              ['Cat 5e', '1 Gbps', '100 m', 'Many offices. The lowest you would buy today'],
+              ['Cat 6', '1 Gbps, or 10 Gbps on a short run', '100 m at 1 Gbps. **55 m at 10 Gbps**', 'Newer offices'],
+              ['Cat 6a', '10 Gbps', '100 m', 'New builds and Wi-Fi 6 and 7 access points'],
+              ['Cat 7', '10 Gbps', '100 m', 'Rare. Every pair is shielded'],
+              ['Cat 8', '25 or 40 Gbps', '**30 m**', 'Server rooms. Always shielded'],
+            ],
+          } },
+          { p: 'Two numbers cause most of the mistakes. Copper network cable runs **100 m** at most. And two categories lose distance when they go fast: Cat 6 at 10 Gbps (55 m) and Cat 8 at its top speed (30 m).' },
+          { h5: 'The Wire Order Inside the Plug' },
+          { p: 'An RJ45 plug holds eight wires in a set order. There are two orders. Both work the same, and both ends of a normal cable must match.' },
+          { table: {
+            caption: 'The two wire orders',
+            head: ['Standard', 'Pins 1 to 8'],
+            rows: [
+              ['T568A', 'white/green, green, white/orange, blue, white/blue, orange, white/brown, brown'],
+              ['T568B', 'white/orange, orange, white/green, blue, white/blue, green, white/brown, brown'],
+            ],
+          } },
+          { p: 'Only the orange and green pairs trade places. Blue and brown never move. If a cable tester shows wires 1 and 3 crossed and 2 and 6 crossed, one end was made with each standard. That is a **crossover** cable. Network Operations makes the cables. You read their test result.' },
+          // Page 2 · Fiber, USB and Thunderbolt
+          { p: 'A user says, “The new dock works, but my drive is slow on it.” Look at the port before the drive. Two ports can look the same and run at very different speeds.' },
+          { table: {
+            caption: 'Thunderbolt by version',
+            head: ['Version', 'Top speed', 'Connector'],
+            rows: [
+              ['Thunderbolt 1', '10 Gbps', 'Mini DisplayPort'],
+              ['Thunderbolt 2', '20 Gbps', 'Mini DisplayPort'],
+              ['Thunderbolt 3', '40 Gbps', 'USB-C'],
+              ['Thunderbolt 4', '40 Gbps', 'USB-C'],
+              ['Thunderbolt 5', '80 Gbps, and up to 120 Gbps for displays', 'USB-C'],
+            ],
+          } },
+          { p: 'Version 3 is the turning point: the connector changed to USB-C. Version 4 is no faster than 3. It guarantees more, such as two 4K screens. A **lightning bolt** next to the port means Thunderbolt. A USB-C port with no bolt may be plain USB.' },
+          { p: 'For comparison, from Lesson 9.1: USB 2.0 runs at 480 Mbps and USB 3.0 at 5 Gbps.' },
+          { table: {
+            caption: 'Fiber: Two Kinds',
+            head: ['Kind', 'Light', 'Use it for'],
+            rows: [
+              ['Multimode', 'Many paths of light in a wider core', 'Inside a building or between close ones: hundreds of meters'],
+              ['Single-mode', 'One path of light in a very thin core', 'Between sites: many kilometers'],
+            ],
+          } },
+          { p: 'Fiber carries light, so electrical noise cannot disturb it. Never look into the end of a fiber cable. The light can harm your eyes, and you may not see it.' },
+          // Page 3 · Wi-Fi by Letter, and Power Down the Cable
+          { p: '“Our old scanner can’t see the new Wi-Fi.” The scanner is 2.4 GHz only, and the new network is 5 GHz only. The standard tells you which bands a device can use.' },
+          { h5: 'Why You Will See Two Names' },
+          { p: 'A laptop’s box says “Wi-Fi 6”. The exam says “802.11ax”. They are the same thing: one is the marketing name and one is the engineering name. When the names differ, this course shows the name on your screen first and the exam’s name in an **On the Exam** line.' },
+          { h5: 'Wi-Fi standards by letter' },
+          { table: {
+            caption: 'The Older Ones',
+            head: ['Standard', 'Also called', 'Band', 'Top speed (on paper)'],
+            rows: [
+              ['802.11a', '', '5 GHz', '54 Mbps'],
+              ['802.11b', '', '2.4 GHz', '11 Mbps'],
+              ['802.11g', '', '2.4 GHz', '54 Mbps'],
+              ['802.11n', 'Wi-Fi 4', '2.4 and 5 GHz', '600 Mbps'],
+            ],
+          } },
+          { table: {
+            caption: 'What You See Today',
+            head: ['Standard', 'Also called', 'Band', 'Top speed (on paper)'],
+            rows: [
+              ['802.11ac', 'Wi-Fi 5', '5 GHz', '6.9 Gbps'],
+              ['802.11ax', 'Wi-Fi 6. With 6 GHz added: Wi-Fi 6E', '2.4 and 5 GHz. 6E adds 6 GHz', '9.6 Gbps'],
+              ['802.11be', 'Wi-Fi 7', '2.4, 5 and 6 GHz', '46 Gbps'],
+            ],
+          } },
+          { p: 'Real speeds are much lower than these. A device and an access point must share a **band** to connect. An 802.11a device (5 GHz) can never talk to an 802.11g one (2.4 GHz).' },
+          { p: 'To remember the three oldest: **b** is the slowest at 11. **a** and **g** are both 54, on different bands.' },
+          { note: { title: 'On the Exam', text: 'The exam uses the 802.11 letters. Your screen shows both: “Wi-Fi 6 (802.11ax)”.' } },
+          { table: {
+            caption: 'PoE standards',
+            head: ['Name', 'Standard', 'Most power from the switch port', 'Runs'],
+            rows: [
+              ['PoE', '802.3af', '15.4 W', 'Desk phones, basic access points, fixed cameras'],
+              ['PoE+', '802.3at', '30 W', 'Cameras that turn and zoom, video phones, bigger access points'],
+              ['PoE++ (Type 3)', '802.3bt', '60 W', 'Video meeting equipment, Wi-Fi 6 and 7 access points'],
+              ['PoE++ (Type 4)', '802.3bt', '90 W', 'Screens and laptops'],
+            ],
+          } },
+          { p: 'The device gets a little less than the port sends, because the cable uses some. A newer switch can run an older device. An older switch cannot run a device that needs more than it can give: the device stays dark or keeps restarting.' },
+          { note: { title: 'On the Exam', text: 'Some A+ books print 100 W for Type 4. The standard’s makers print 90 W. If a question offers only one of them, choose it.' } },
+          // Page 4 · Test Yourself First, Then the Network
+          { p: 'Before you blame the network, prove that the PC can talk to itself.' },
+          { h5: 'Loopback: 127.0.0.1' },
+          { p: 'Every device calls itself **127.0.0.1**, the **loopback address**. In IPv6 it is **::1**. Type `ping 127.0.0.1`. The message goes down into the PC’s own TCP/IP software and comes straight back.' },
+          { ul: [
+            '**Four replies:** TCP/IP on this PC works. Move on to the link and the gateway (Lesson 9.3).',
+            '**No reply:** nothing else will work either. The PC’s network software is damaged. That is a Windows repair, not a cable.',
+          ] },
+          { p: 'The reply never touches the cable or the switch. So a good loopback ping does **not** prove the cable is good. (A **loopback plug**, from Lesson 9.1, is different: it is a piece of hardware that tests the port itself.)' },
+          { p: '**Masks in one line each:** 255.0.0.0 is /8, 255.255.0.0 is /16 and 255.255.255.0 is /24. The more 255s, the smaller the network.' },
+          { h5: 'Three Port Pairs People Mix Up' },
+          { ul: [
+            '**20 and 21:** both are FTP. 21 carries the commands and 20 carries the files.',
+            '**110 and 143:** both fetch mail. POP3 (110) downloads it to one device. IMAP (143) leaves it on the server, so a phone and a laptop show the same inbox.',
+            '**67 and 68:** both are DHCP. The server listens on 67 and the PC listens on 68.',
+          ] },
+          { h5: 'Ten symptoms and your first move' },
+          { table: {
+            caption: 'It Comes and Goes',
+            head: ['Symptom', 'What the user says', 'Your first move'],
+            rows: [
+              ['Intermittent wireless connectivity', '“Wi-Fi drops and comes back”', 'Where are they, and which band? Signal and band in Wi-Fi properties'],
+              ['Intermittent internet connectivity', '“The whole internet blinks”', 'One person or many? Inside still works? Then it is the circuit: Network Operations'],
+              ['Port flapping', '“Wired, but it cuts out for a second”', 'Watch the link in Settings. Try a known-good jack. Report the port'],
+              ['External interference', '“Bad at lunch, by the kitchen”', 'Move to 5 GHz, away from the microwave'],
+            ],
+          } },
+          { table: {
+            caption: 'It Is Slow or Uneven',
+            head: ['Symptom', 'What the user says', 'Your first move'],
+            rows: [
+              ['Slow network speeds', '“Everything crawls”', 'One person or many? Then the link speed: 100 Mbps, or 1 Gbps?'],
+              ['High latency', '“I click and wait”', '`ping` the gateway, then a public site. Which one is slow?'],
+              ['Jitter', '“Voices sound like robots”', '`ping -n 20` to the gateway. Do the times jump?'],
+              ['Poor VoIP quality', '“Calls break up, email is fine”', 'The same test. Then wired instead of Wi-Fi'],
+            ],
+          } },
+          { table: {
+            caption: 'It Half Works or Refuses',
+            head: ['Symptom', 'What the user says', 'Your first move'],
+            rows: [
+              ['Limited connectivity', '“Connected, but no internet”', '`ipconfig /all`: 169.254, or an address from another network?'],
+              ['Authentication failures', '“It won’t take my sign-in”', 'Which network? A certificate network has no password to retype'],
+            ],
+          } },
+        ],
       },
     ],
   },
@@ -273,7 +421,7 @@ const ITS04_LESSONS = [
           { p: '**TCP** checks that everything arrived (web, mail, files); **UDP** just sends, which is faster (DNS lookups, DHCP, calls).' },
           { p: 'Two rules sit on top of the checklist:' },
           { ul: [
-            '**Before you change a setting on a user’s PC, write down what it is now and tell them what you’re about to do.**',
+            '**Before you change a setting on a user’s PC, write down what it is now in the ticket’s work note, and tell them what you’re about to do.**',
             '**Never** restart a switch, router, access point or server, or change DHCP or DNS on a server: shared equipment drops everyone on it, and it’s Network Operations’ and Server & Identity’s call.',
           ] },
           { p: 'Your fixes are on the user’s side: a cable, a jack, a fresh address, a cleared cache, one setting, the VPN.' },
@@ -358,7 +506,7 @@ const ITS04_LESSONS = [
             '`nltest /dsgetdc:northstar.example` (finds a domain controller)',
           ] },
         ],
-        comingUp: 'You’ll test the path and the services from a PC in the guided lab (Lab 9.8, Part A). Then you’ll work a ticket where many people have the same slow internet, in the practice tickets (Lab 9.9).',
+        comingUp: 'You’ll test the path and the services from a PC in the guided lab (Lab 9.14, Part A). Then you’ll work a ticket where many people have the same slow internet, in the practice tickets (Lab 9.15).',
       },
     ],
   },
@@ -436,7 +584,60 @@ const ITS04_LESSONS = [
           { p: 'Channels and power are set by regulation in each country, which is why the access points, not the laptops, choose them.' },
           { diagram: 'names' },
         ],
-        comingUp: 'You’ll find out why one laptop can’t open the intranet when the person beside it can, in the guided lab (Lab 9.8, Part B).',
+        comingUp: 'You’ll find out why one laptop can’t open the intranet when the person beside it can, in the guided lab (Lab 9.14, Part B).',
+      },
+      // Lesson 9.8 (2026-12-30): filed with 9.3's lesson key.
+      {
+        number: 8, icon: 'ri-shield-keyhole-line', heading: 'Wireless Security', time: 'about 8 minutes',
+        learn: [
+          'Compare WPA2 and WPA3, and say what TKIP and AES do inside them',
+          'Tell Personal from Enterprise',
+          'Match RADIUS, TACACS+, Kerberos and multifactor to the job each one does',
+        ],
+        blocks: [
+          { h: 'Reading 8 · Wireless Security' },
+          // Page 1 · WPA2, WPA3, TKIP and AES
+          { p: 'Wi-Fi goes through walls, so anyone nearby can record it. Encryption is what makes the recording useless. When a laptop refuses to join a network, the security type is often why.' },
+          { p: 'Two things are easy to mix up. **WPA2 and WPA3** are the rules for joining and protecting a network. **TKIP and AES** are the locks inside: they scramble the data.' },
+          { table: {
+            caption: 'Protocols and encryption',
+            head: ['Term', 'What it is', 'What to do with it'],
+            rows: [
+              ['TKIP', 'The old lock, made in 2003 as a quick patch for even older gear', 'Broken and retired. If a router offers it, don’t choose it'],
+              ['AES', 'The strong lock. A government-grade standard', 'Choose it. WPA2 and WPA3 both use it'],
+              ['WPA2', 'The long-time standard, with AES', 'Fine when a device can’t do WPA3. A weak passphrase can be guessed by someone who records you joining'],
+              ['WPA3', 'The newest, with AES and a safer way to join, called **SAE**', 'Best choice. Recording the join doesn’t let anyone guess the passphrase later'],
+            ],
+          } },
+          { h5: 'Personal or Enterprise' },
+          { ul: [
+            '**Personal:** one passphrase for everybody. The router checks it. If it leaks, everyone needs a new one. Fits a home or a small office.',
+            '**Enterprise:** each person or device proves who it is, and a server checks. Fits a company. Northstar-Corp works this way, with a certificate.',
+          ] },
+          { p: 'A router menu may say “WPA2/WPA3” or “mixed”. New devices then use WPA3, and older ones still connect. A menu that says “TKIP” or “WPA/WPA2 mixed” is keeping the broken lock alive for one old device. Replace the device.' },
+          { note: { title: 'On the Exam', text: 'You may see **PSK** (pre-shared key). That is the Personal passphrase. You may see **CCMP** beside AES. It is how WPA2 uses AES.' } },
+          // Page 2 · Who Checks the Sign-In
+          { p: '“Authentication failed” on Wi-Fi means someone said no. Know who that someone is, and you know which team to send it to.' },
+          { table: {
+            caption: 'Four ways to check',
+            head: ['Term', 'Its job', 'Where you meet it'],
+            rows: [
+              ['RADIUS', 'One central server that says yes or no to people joining the **network**', 'Enterprise Wi-Fi and VPN. The access point asks it for you'],
+              ['TACACS+', 'One central server that checks **administrators** who sign in to routers and switches, and what each may do', 'Network Operations’ equipment. Never a user’s ticket'],
+              ['Kerberos', 'Active Directory’s own check. You sign in once and get a **ticket** that opens each server', 'Every domain sign-in and file share. It needs the clock to be right (Module 5)'],
+              ['Multifactor', 'Two different kinds of proof: something you know, have or are', 'VPN and Microsoft 365. On Wi-Fi: a certificate **and** a sign-in'],
+            ],
+          } },
+          { h5: 'How a Company Laptop Joins Northstar-Corp' },
+          { ol: [
+            'The laptop asks the access point to join.',
+            'The access point does not decide. It passes the laptop’s certificate to the RADIUS server.',
+            'The RADIUS server checks it and answers yes or no.',
+            'On a yes, the access point lets the laptop in.',
+          ] },
+          { p: 'So “everyone’s Wi-Fi sign-in fails” can be the server, not the Wi-Fi. That is a P1 or P2 for Network Operations. “One laptop fails” is usually that laptop’s certificate.' },
+          { note: { title: 'On the Exam', text: 'RADIUS and TACACS+ are the pair to know apart. RADIUS is for users getting **onto** the network, and it scrambles only the password. TACACS+ came from Cisco, is for people who **manage** the equipment, and scrambles the whole message.' } },
+        ],
       },
     ],
   },
@@ -480,7 +681,185 @@ const ITS04_LESSONS = [
           } },
           { diagram: 'inside' },
         ],
-        comingUp: 'You’ll join a new starter’s laptop to the domain in the guided lab (Lab 9.8, Part C), and explain a fix in words the user can follow in Part B.',
+        comingUp: 'You’ll join a new starter’s laptop to the domain in the guided lab (Lab 9.14, Part C), and explain a fix in words the user can follow in Part B.',
+      },
+      // Lessons 9.7 and 9.9 (2026-12-30): filed with 9.4's lesson key.
+      {
+        number: 7, icon: 'ri-computer-line', heading: 'Windows Networking on a Client', time: 'about 15 minutes',
+        learn: [
+          'Tell a domain PC from a workgroup PC, and open what others share',
+          'Set an adapter’s address and DNS, automatically or by hand',
+          'Connect by cable, Wi-Fi, cellular or VPN, and say what a metered connection holds back',
+          'Choose a network profile, a firewall exception and a proxy setting',
+        ],
+        blocks: [
+          { h: 'Reading 7 · Windows Networking on a Client' },
+          // Page 1 · Domain or Workgroup, and What Is Shared
+          { p: '“I can’t see the shared folder” has two different answers. It depends on whether a server or a coworker’s PC is sharing it.' },
+          { table: {
+            caption: 'Domain joined or workgroup',
+            head: ['', 'Domain joined', 'Workgroup'],
+            rows: [
+              ['Who checks the sign-in', 'A domain controller', 'Each PC checks for itself'],
+              ['Accounts', 'One account works on every PC', 'A separate account on each PC'],
+              ['Where files live', 'A file server, always on', 'Someone’s PC, only while it is on'],
+              ['Fits', 'Northstar, and most companies', 'A home, or an office with a few PCs. Windows allows up to 20 connections to one PC'],
+              ['See which one', 'Settings › System › About shows the domain’s name', 'It shows a workgroup, usually named WORKGROUP'],
+            ],
+          } },
+          { h5: 'Network Paths' },
+          { p: 'Everything shared has an address called a **network path**: two backslashes, the computer, one backslash, the share. Type it in File Explorer’s address bar and press Enter.' },
+          { ul: [
+            '`\\\\NS-FILE01\\Operations` opens a folder on the **file server**.',
+            '`\\\\NS-PRINT01` lists every **printer** that server shares. Right-click one and choose Connect.',
+            '`\\\\NS-FILE01` alone lists the shares you may see. It is a quick test that the server answers.',
+          ] },
+          { p: 'A **mapped drive** gives a path a letter. In File Explorer, choose **Map Network Drive**. On some PCs it is under the three dots. Pick a letter, type the path and leave **Reconnect at Sign-In** ticked. If it is not ticked, the drive is gone after the next sign-in.' },
+          { p: '“The network path was not found” means the PC could not find that computer or share. Check the spelling first. Then check that the PC is on the company network.' },
+          { note: { title: 'On the Exam', text: 'The exam writes “File Explorer navigation: network paths”. You may also see the name **UNC path** (Universal Naming Convention). It is the same thing.' } },
+          // Page 2 · The Four Numbers, Set by Hand or Automatically
+          { p: 'Lesson 9.2 taught you to read the four numbers. Now you set them. Open Settings › Network & internet, choose the connection, and find **IP assignment** and **DNS server assignment**. Each has an **Edit** button.' },
+          { table: {
+            caption: 'What each setting does, and how it fails',
+            head: ['Setting', 'Automatic (DHCP)', 'Typed by hand, it fails like this'],
+            rows: [
+              ['IP address', 'DHCP picks a free one', 'From another network: nothing answers. Already in use: two PCs fight over it'],
+              ['Subnet mask', 'Comes with the address', 'Wrong size: some neighbors look far away, or far things look like neighbors'],
+              ['Gateway', 'Comes with the address', 'Wrong or blank: this network works, and everything beyond it fails'],
+              ['DNS servers', 'Come with the address', 'A public DNS server: websites work, and company names fail'],
+            ],
+          } },
+          { h5: 'Static or Dynamic?' },
+          { p: '**Dynamic** means automatic. Every Northstar PC uses it. **Static** means typed. It fits servers, printers and network equipment, and one more case: two devices joined by one cable, with no DHCP between them. Then you type an address on each side from the same small network and leave the gateway **blank**, because there is nothing beyond.' },
+          { p: 'The two settings are separate. A PC can get its address automatically and still have a DNS server someone typed. In `ipconfig /all` it looks healthy at first: DHCP Enabled says **Yes**. Read the **DNS Servers** line too. At Northstar it should say 10.20.0.10 and 10.20.0.11.' },
+          { p: 'Before you change a typed value, write it down and find out who typed it and why (KB-0169).' },
+          { note: { title: 'On the Exam', text: 'The exam says “static” and “dynamic”. Windows says “Manual” and “Automatic (DHCP)”.' } },
+          // Page 3 · Four Ways to Connect, and the Metered Switch
+          { p: 'A field rep says, “I’m on my laptop’s own cellular, and my files stopped syncing.” Nothing is broken. Windows is saving her data.' },
+          { table: {
+            caption: 'Four ways to connect',
+            head: ['Way', 'Where it lives in Settings', 'Know this'],
+            rows: [
+              ['Wired', 'Network & internet › Ethernet', 'The steadiest. A link light shows it works'],
+              ['Wireless', 'Network & internet › Wi-Fi', 'Pick the network, then prove who you are: a passphrase or a certificate'],
+              ['Cellular (WWAN)', 'Network & internet › Cellular', 'A laptop with a SIM or eSIM. The page appears only if the laptop has the hardware. **Metered by default**'],
+              ['VPN', 'Network & internet › VPN, or the company’s app', 'Runs **on top of** one of the other three. No internet, no VPN'],
+            ],
+          } },
+          { h5: 'Metered Connections' },
+          { p: 'A **metered connection** is one where data costs money or has a limit. When the switch is on, Windows holds back:' },
+          { ul: [
+            'Windows Update downloads only priority updates.',
+            'OneDrive and other apps may pause syncing.',
+            'Store apps may wait to update.',
+          ] },
+          { p: 'Cellular is metered from the start. Wi-Fi and Ethernet are not, but anyone can switch it on for one network: open that network’s page and turn on **Metered connection**. It stays on until someone turns it off. So a switch set at home, or by mistake, can hold back updates for months. On Wi-Fi the switch belongs to one network. On Ethernet it belongs to the adapter, so a dock set as metered at home is still metered at the office. Turn it off there: the office’s wired network has no data limit. Then open OneDrive and read its status, to see that syncing is no longer paused.' },
+          { p: 'When it is on for a real reason, leave it. If one update is urgent, Windows Update › Advanced options has “Download updates over metered connections”.' },
+          { note: { title: 'On the Exam', text: 'The exam writes “Wireless wide area network (WWAN)/cellular network”. Windows says **Cellular**.' } },
+          // Page 4 · Trust: Network Profile, Firewall and Proxy
+          { p: 'When a laptop joins a new network, Windows asks one question in different ways: do you trust the others here?' },
+          { table: {
+            caption: 'Three network profiles',
+            head: ['Profile', 'Use it for', 'What it does'],
+            rows: [
+              ['Public', 'Hotels, cafés, airports, a partner’s building', 'Hides the laptop. Sharing is off. The safest choice'],
+              ['Private', 'Your home, or a small office you control', 'Lets devices find each other and share'],
+              ['Domain', 'The company network', 'Windows sets it when it finds a domain controller. You can’t choose it'],
+            ],
+          } },
+          { p: 'If you are not sure, choose **Public**. Change it on the network’s page in Settings.' },
+          { h5: 'The Local Firewall' },
+          { p: 'Windows Defender Firewall follows the profile. An app can be allowed on Private and blocked on Public. Two words from the exam:' },
+          { ul: [
+            'An **exception** lets one app through. Allow the app, not a whole port, and only on the profiles it needs.',
+            'A **restriction** takes that permission away. If an app that shares files is ticked for Public, untick it.',
+          ] },
+          { p: 'Find both in Windows Security › Firewall & network protection › **Allowed apps**. The exam may call it Control Panel › Windows Defender Firewall › **Allow an app or feature**. Tier 1 changes only apps on KB-0150’s list. Never turn the firewall off to test (Module 7).' },
+          { h5: 'Proxy Settings' },
+          { p: 'A **proxy server** fetches web pages for the PC. A company or a venue may use one to filter or log web use. It is under Settings › Network & internet › **Proxy**. A manual proxy has three parts: an **address**, a **port**, and a list of names that **skip** it.' },
+          { ul: [
+            '**Set where one is needed:** websites load through it.',
+            '**Left on after you leave:** every website fails, because that proxy isn’t there. Company shares still open. They do not use it.',
+            '**On, and nobody knows why:** stop. It can be malware (Lesson 6.6). Ask before you turn it off (KB-0168).',
+          ] },
+          { note: { title: 'On the Exam', text: 'The exam says “Local OS firewall settings”. It means the firewall in Windows, not the one at the edge of the network.' } },
+        ],
+      },
+      {
+        number: 9, icon: 'ri-home-wifi-line', heading: 'Securing a Small-Office Network', time: 'about 10 minutes',
+        learn: [
+          'Lock down a small router: its password, its software, its place and who can manage it',
+          'Set up its Wi-Fi: name, encryption and a guest network',
+          'Say what port forwarding opens, and close what nobody uses',
+          'Explain these settings on a call without changing a customer’s router',
+        ],
+        blocks: [
+          { h: 'Reading 9 · Securing a Small-Office Network' },
+          // Page 1 · Router Settings
+          { p: '**SOHO** means small office/home office: one small box that is router, switch, firewall and access point together. Northstar’s network has separate equipment, and Network Operations runs it. But you will talk to people who work from home, and the exam expects you to know every setting on that box.' },
+          { h5: 'Router settings' },
+          { table: {
+            caption: 'Lock the Router Itself',
+            head: ['Setting', 'Do this', 'Why'],
+            rows: [
+              ['Default passwords', 'Change the admin password first. Change the user name too, if it lets you', 'Every model’s default is listed online'],
+              ['Firmware updates', 'Update before you use it, then turn on automatic updates', 'Old firmware has known holes'],
+              ['Secure management access', 'Manage it over **HTTPS**, from inside, by cable. Turn **remote management** off', 'Otherwise the sign-in page faces the whole internet'],
+              ['Physical placement', 'High and central for good Wi-Fi, and in a locked room or cabinet', 'Anyone who can touch it can reset it'],
+            ],
+          } },
+          { table: {
+            caption: 'Control What Passes Through',
+            head: ['Setting', 'Do this', 'Why'],
+            rows: [
+              ['IP filtering', 'Allow or block by IP address', 'A printer has no reason to reach the internet'],
+              ['Content filtering', 'Block kinds of sites: malware, gambling, adult', 'Stops some mistakes before they happen'],
+              ['UPnP (Universal Plug and Play)', 'Turn it off', 'It lets any device or app open a door in the firewall without asking'],
+              ['Screened subnet', 'Put a device the public must reach in its own zone', 'If it is broken into, the rest of the office is still behind a wall'],
+            ],
+          } },
+          { p: 'The **admin password** and the **Wi-Fi passphrase** are two different things. One changes the router’s settings. The other only joins the network. Many people change just one.' },
+          { note: { title: 'On the Exam', text: 'Older books and many router menus call a screened subnet a **DMZ**. Look for both names.' } },
+          // Page 2 · Wireless Settings
+          { p: 'The Wi-Fi page decides who can see the network, who can join it, and what they can reach.' },
+          { table: {
+            caption: 'Wireless settings',
+            head: ['Setting', 'Do this', 'Why'],
+            rows: [
+              ['Change the SSID', 'Give the network a new name. Leave out your name, address and the router’s model', 'The default name tells strangers which model you have, and so which holes to try'],
+              ['Disable SSID broadcast', 'Optional. The name disappears from the list, so people type it in', 'It hides the network from neighbors, not from attackers. It is never the only protection'],
+              ['Encryption settings', 'WPA3 with AES. WPA2 with AES if a device needs it. Turn **WPS** off', 'WPS joins a device with a button or a short PIN, and the PIN can be guessed'],
+              ['Guest access', 'A second network with its own passphrase, kept apart from the office', 'Visitors get the internet and nothing else'],
+            ],
+          } },
+          { h5: 'Hidden Is Not Safe' },
+          { p: 'A hidden network still sends signals, and free tools show its name in seconds. It also makes more tickets: “I can’t see the Wi-Fi.” When a user can’t see a network that a coworker is using, ask if it is hidden. Then add it by hand: Settings › Wi-Fi › **Show Available Networks** › **Add a Hidden Network**. Some PCs have it under Manage Known Networks › **Add Network**.' },
+          { note: { title: 'On the Exam', text: '**SSID** (service set identifier) is just the network’s name.' } },
+          // Page 3 · Firewall Settings: Which Doors Are Open
+          { p: 'A router’s firewall starts out simple. Inside devices can go out. Nothing outside can start a conversation with a device inside. Every change to that is a door.' },
+          { table: {
+            caption: 'Firewall settings',
+            head: ['Setting', 'What it does', 'Watch for'],
+            rows: [
+              ['Port forwarding (also called port mapping)', 'Sends what arrives on one port to **one** inside device. Example: port 443 to 192.168.5.40', 'The whole internet can knock on that door. Open as few as you can, and delete a rule when its job is done'],
+              ['Disable unused ports', 'Turns off services and sockets nobody uses: Telnet, FTP, spare network jacks', 'An unused door is one nobody is watching'],
+            ],
+          } },
+          { h5: 'One Forward You Should Question' },
+          { p: 'Port **3389** is Remote Desktop. A rule that forwards it puts a Windows sign-in page on the internet, and attackers look for exactly that. If a user at home has one, don’t change the router. Tell them what it does, and give them the VPN guide (KB-0109).' },
+          { h5: 'The Order That Works' },
+          { ol: [
+            'Password and firmware: control the box.',
+            'Management access: decide who can reach it.',
+            'Wi-Fi: name, encryption, guests.',
+            'Filters and UPnP: decide what passes.',
+            'Forwards and unused ports: close every door you can.',
+            'Test from outside, and save a copy of the settings.',
+          ] },
+          { h5: 'What You May Do on a Ticket' },
+          { p: 'Explain. Don’t change. At Northstar the equipment is Network Operations’. At home it is the customer’s, and one wrong setting can cut them off while you are on the phone.' },
+          { note: { title: 'On the Exam', text: 'The exam writes “Port forwarding/mapping”. They are the same setting.' } },
+        ],
       },
     ],
   },
@@ -1094,7 +1473,7 @@ const ITS04_SORT_ART = {
 
 /* ------------------------------------------------------- Knowledge checks */
 
-/* Steps 9.6 and 9.7, screens of their own (drawn by the engine). The student
+/* Steps 9.10 to 9.13, screens of their own (drawn by the engine). The student
  * answers every question with no right/wrong feedback, submits, then sees every
  * result at once: a right answer shows its why line, a wrong answer its
  * ifWrong line, which never names or hints at the right answer. ifWrong has
@@ -1102,9 +1481,11 @@ const ITS04_SORT_ART = {
  * question's choices on every attempt, so no line refers to a choice by its
  * place. Answers are tracked by position, so a new question goes in the old
  * one's place.
- *   - learn (9.6): six program questions. Pass at 5 of 6 (70%).
- *   - aplus (9.7): ten questions on A+ Core 1 objectives 2.1, 2.2, 2.4, 2.5,
- *     2.6, 2.7, 2.8 and 3.2 (one each) and 5.5 (two). Pass at 7 of 10. */
+ *   - learn (9.10): six program questions. Pass at 5 of 6 (70%).
+ *   - aplus (9.11): twelve questions on A+ Core 1 networking (two added
+ *     2026-12-30). Pass at 9 of 12.
+ *   - aplusSpeeds (9.12) and aplusWindowsNet (9.13), added 2026-12-30: twelve
+ *     questions each. Pass at 9 of 12. */
 const ITS04_CHECKS = {
   learn: {
     title: 'Knowledge Check',
@@ -1136,7 +1517,7 @@ const ITS04_CHECKS = {
     ],
   },
   aplus: {
-    title: 'Knowledge Check',
+    title: 'A+ Check: Core 1 Networking',
     questions: [
       { q: 'A workstation shows the address 169.254.12.40. What does it mean?',
         choices: ['Someone set a static address', 'The PC couldn’t get an address from DHCP', 'The PC is using IPv6', 'The DNS server is wrong'], answer: 1,
@@ -1178,6 +1559,120 @@ const ITS04_CHECKS = {
         choices: ['A longer password on the Windows account', 'An encrypted VPN tunnel to the company', 'A privacy filter fitted over the screen', 'A shielded network cable to the wall jack'], answer: 1,
         why: 'A VPN builds an encrypted tunnel from the laptop to the company’s VPN gateway, so others on the hotel network cannot read what goes through it (Lesson 9.5).',
         ifWrong: ['That guards the sign-in, not what travels across the network.', null, 'It stops people looking over a shoulder, not reading network traffic.', 'Shielding blocks electrical noise, not other people on a network.'] },
+      { q: 'Three or four times a day, the whole office loses every website for a minute. The file server and printers keep working. Where is the fault most likely?',
+        choices: ['The internet circuit or the provider', 'Each PC’s DNS cache', 'The file server', 'The wall jacks'], answer: 0,
+        why: 'Everything inside keeps working.',
+        ifWrong: [null, 'They would not all fail in the same minute.', 'It keeps working the whole time.', 'Then the printers and the file server would drop too.'] },
+      { q: 'A company wants a separate, very fast network that carries only traffic between its servers and their storage. Which network type is it?',
+        choices: ['PAN', 'MAN', 'WLAN', 'SAN'], answer: 3,
+        why: 'It is built only for storage.',
+        ifWrong: ['That is around one person.', 'That links sites across a city.', 'That is a local network over Wi-Fi.', null] },
+    ],
+  },
+  aplusSpeeds: {
+    title: 'A+ Check: Speeds, Distances and Power',
+    questions: [
+      { q: 'Which standard was the first that could use both 2.4 GHz and 5 GHz, with a top speed of 600 Mbps?',
+        choices: ['802.11g', '802.11n', '802.11ac', '802.11a'], answer: 1,
+        why: 'It is also called Wi-Fi 4.',
+        ifWrong: ['It uses one band and stops at 54 Mbps.', null, 'It uses one band and is far faster.', 'It uses one band and stops at 54 Mbps.'] },
+      { q: 'An old stockroom handheld never gets past 11 Mbps on Wi-Fi, even beside the access point. Which standard does it use?',
+        choices: ['802.11a', '802.11g', '802.11ax', '802.11b'], answer: 3,
+        why: '11 Mbps is the most it can do.',
+        ifWrong: ['That one reaches 54 Mbps.', 'That one reaches 54 Mbps.', 'That one is measured in gigabits.', null] },
+      { q: 'A design team wants the newest Wi-Fi, able to use 2.4, 5 and 6 GHz. Which standard do they ask for?',
+        choices: ['802.11be', '802.11ac', '802.11n', '802.11g'], answer: 0,
+        why: 'It is Wi-Fi 7 and uses all three bands.',
+        ifWrong: [null, 'It uses only one band.', 'It has no 6 GHz.', 'It uses only 2.4 GHz.'] },
+      { q: 'A desk phone needs 12 W at the switch port. Which is the lowest PoE standard that runs it?',
+        choices: ['802.3bt Type 4', '802.3at', '802.3af', '802.11af'], answer: 2,
+        why: 'It gives up to 15.4 W.',
+        ifWrong: ['It works, but it is far more than the phone needs.', 'It works, but a lower one is enough.', null, 'That is a wireless name, not a power standard.'] },
+      { q: 'A new ceiling access point needs 45 W at the switch port. What must the switch support?',
+        choices: ['802.3af', '802.3bt Type 3', '802.3at', 'Any managed switch'], answer: 1,
+        why: 'It gives up to 60 W.',
+        ifWrong: ['It gives up to 15.4 W.', null, 'It gives up to 30 W.', '“Managed” is about settings, not power.'] },
+      { q: 'A quote says “PoE+ switch”. What is the most power one port can send?',
+        choices: ['30 W', '15.4 W', '60 W', '90 W'], answer: 0,
+        why: 'PoE+ is 802.3at.',
+        ifWrong: [null, 'That is the first PoE standard.', 'That needs a newer standard.', 'That is the strongest type.'] },
+      { q: 'Two switches in one server rack, 3 m apart, need a 40 Gbps copper link. Which cable?',
+        choices: ['Cat 6a', 'Cat 7', 'Cat 6', 'Cat 8'], answer: 3,
+        why: 'It carries 25 or 40 Gbps, up to 30 m.',
+        ifWrong: ['It stops at 10 Gbps.', 'It is rated for 10 Gbps.', 'It stops at 10 Gbps, on short runs.', null] },
+      { q: 'An installer will run 10 Gbps over Cat 6. What is the longest run you should accept?',
+        choices: ['100 m', '30 m', '55 m', '328 m'], answer: 2,
+        why: 'Beyond that, 10 Gbps is not dependable.',
+        ifWrong: ['That is this cable’s limit at a lower speed.', 'That limit belongs to another category at its top speed.', null, 'Copper network cable never runs that far.'] },
+      { q: 'Which Thunderbolt version was the first to use the USB-C connector?',
+        choices: ['Thunderbolt 2', 'Thunderbolt 3', 'Thunderbolt 4', 'Thunderbolt 5'], answer: 1,
+        why: 'The change came with it, along with 40 Gbps.',
+        ifWrong: ['It has the older, smaller connector.', null, 'It kept the connector of the version before it.', 'It kept the connector too.'] },
+      { q: 'Which category carries 10 Gbps to 100 m and has a shield around every wire pair?',
+        choices: ['Cat 7', 'Cat 5e', 'Cat 6', 'Cat 5'], answer: 0,
+        why: 'Shielding on each pair is its best-known feature.',
+        ifWrong: [null, 'It stops at 1 Gbps.', 'It does not reach that far at that speed.', 'It stops at 100 Mbps.'] },
+      { q: 'A home router gives a laptop its address. Which of these addresses is private, so it can’t be reached directly from the internet?',
+        choices: ['8.8.8.8', '203.0.113.20', '172.40.1.5', '192.168.1.25'], answer: 3,
+        why: 'Every address that starts with 192.168 is private.',
+        ifWrong: ['That is a public DNS server.', 'That range is not one of the private ones.', 'The private range that starts with 172 ends at 172.31.', null] },
+      { q: 'An FTP server’s log shows that commands arrive but no file is ever sent. Which port carries FTP’s commands?',
+        choices: ['20', '22', '21', '23'], answer: 2,
+        why: 'It is FTP’s control port.',
+        ifWrong: ['That one carries the files.', 'That is SSH.', null, 'That is Telnet.'] },
+    ],
+  },
+  aplusWindowsNet: {
+    title: 'A+ Check: Windows Networking and Network Security',
+    questions: [
+      { q: 'An engineer uses her phone’s hotspot on site, and her laptop used 6 GB of her plan in a day. What do you turn on for that Wi-Fi network?',
+        choices: ['Network discovery', 'A static address', 'Metered connection', 'Reconnect at Sign-In'], answer: 2,
+        why: 'Windows then holds back updates and syncing.',
+        ifWrong: ['It lets other devices see hers. It saves no data.', 'An address has no effect on how much data is used.', null, 'That belongs to mapped drives.'] },
+      { q: 'Which is true of PCs in a domain and not of PCs in a workgroup?',
+        choices: ['One account can sign in at any PC', 'A PC can share a folder', 'A PC can use Wi-Fi', 'Each PC keeps a separate list of its people'], answer: 0,
+        why: 'A domain controller checks it.',
+        ifWrong: [null, 'Both can do that.', 'Both can do that.', 'That is how the other kind works.'] },
+      { q: 'You type a static address on a test PC: 10.20.10.55, mask 255.255.255.0. Which default gateway can work?',
+        choices: ['10.20.30.1', '127.0.0.1', '10.20.10.255', '10.20.10.1'], answer: 3,
+        why: 'It is on the same network as the PC.',
+        ifWrong: ['It is on another network, so the PC can’t reach it directly.', 'That is the PC itself.', 'That address is kept for messages to everyone on the network.', null] },
+      { q: 'In Settings, a user can choose between two network profiles. Which profile can’t she choose, because Windows sets it?',
+        choices: ['Public', 'Domain', 'Private', 'Guest'], answer: 1,
+        why: 'Windows uses it when it finds a domain controller.',
+        ifWrong: ['It is one of her two choices.', null, 'It is one of her two choices.', 'Windows has no profile with that name.'] },
+      { q: 'A partner’s building needs visitors to use its proxy. What must their instruction sheet give you to set it by hand?',
+        choices: ['A drive letter and a path', 'A subnet mask and a gateway', 'An address and a port', 'An SSID and a channel'], answer: 2,
+        why: 'Those two find the proxy server.',
+        ifWrong: ['Those map a network drive.', 'Those belong to the address.', null, 'Those belong to Wi-Fi.'] },
+      { q: 'A router’s menu lists TKIP, AES and “TKIP and AES”. Which should no network use anymore?',
+        choices: ['TKIP', 'AES', 'WPA3', 'WPA2 with AES'], answer: 0,
+        why: 'It is an old patch with known weaknesses.',
+        ifWrong: [null, 'It is the strong one.', 'It is the newest protection for Wi-Fi.', 'It is still acceptable.'] },
+      { q: 'What does WPA3-Personal protect against that WPA2-Personal does not?',
+        choices: ['Someone unplugging the router', 'Someone recording a device joining and guessing the passphrase later', 'Interference from a microwave', 'A user sharing the passphrase with a friend'], answer: 1,
+        why: 'Its safer way to join gives them nothing to test guesses on.',
+        ifWrong: ['No Wi-Fi setting can stop that.', null, 'That is about radio, not security.', 'It is still a shared passphrase.'] },
+      { q: 'Which of these is multifactor authentication for a wireless network?',
+        choices: ['A passphrase and then the same passphrase again', 'A password and a PIN', 'A long passphrase', 'A certificate on the laptop and the user’s password'], answer: 3,
+        why: 'Something you have and something you know.',
+        ifWrong: ['That is one thing, twice.', 'Both are things you know.', 'It is strong, but it is one factor.', null] },
+      { q: 'A clinic’s owner wants gambling and malware sites blocked for everyone on the office network. Which router setting is it?',
+        choices: ['Port forwarding', 'SSID broadcast', 'Content filtering', 'Screened subnet'], answer: 2,
+        why: 'It blocks sites by kind.',
+        ifWrong: ['It lets traffic in.', 'It shows or hides the Wi-Fi name.', null, 'It separates a public server.'] },
+      { q: 'From home, an owner types his office’s public address and sees the router’s sign-in page. What should be changed?',
+        choices: ['The guest network’s passphrase', 'Remote management, turned off', 'The Wi-Fi channel', 'The subnet mask'], answer: 1,
+        why: 'The page should open only from inside.',
+        ifWrong: ['Guests are not the problem here.', null, 'It has no effect on the internet side.', 'A mask does not hide a sign-in page.'] },
+      { q: 'A shop’s router sits on the counter beside the card reader, where customers can touch it. What is the best fix?',
+        choices: ['Hide the SSID', 'Put it on the floor behind a metal filing cabinet', 'Use a longer admin password', 'Move it to a locked cabinet, high and near the middle'], answer: 3,
+        why: 'Nobody can touch it, and the signal still carries.',
+        ifWrong: ['The box can still be reset by hand.', 'Metal blocks Wi-Fi, and it can still be reached.', 'A reset button skips the password.', null] },
+      { q: 'A router comes sealed from the store. Its admin password has just been changed. What comes next, before anyone uses it?',
+        choices: ['Update its firmware', 'Forward the ports people may need', 'Turn on UPnP', 'Hide the network name'], answer: 0,
+        why: 'It may have waited in a warehouse while holes were found.',
+        ifWrong: [null, 'Open a door only when there is a reason.', 'That lets apps open doors by themselves.', 'That is optional, and it keeps nobody out.'] },
     ],
   },
 };
@@ -1185,7 +1680,7 @@ const ITS04_CHECKS = {
 /* ------------------------------------------------------- Objective, sources */
 
 // The weekly objective, shown in the hero.
-const ITS04_OBJECTIVE = 'By the end of this module you can trace a user’s connection from the desk to the internet, check the physical link first, and work any “can’t connect” ticket with the same six-question checklist. You can read `ipconfig`, `ping`, `tracert`, `nslookup`, and `Test-NetConnection` output, spot an APIPA address or a stale DNS answer, and tell one person’s problem from a whole site’s. You can also help with personal phones on Wi-Fi and with the VPN, join a computer to the domain in the right place, and explain all of it in plain language. A+ Core 1: **2.1** TCP and UDP ports and protocols · **2.2** wireless networking technologies · **2.4** network configuration concepts (VPN) · **2.5** networking hardware · **2.6** SOHO network configuration and IP addressing · **2.7** internet connection types and network types · **2.8** networking tools · **3.2** cable types and connectors · **5.5** troubleshoot network issues.';
+const ITS04_OBJECTIVE = 'By the end of this module you can trace a user’s connection from the desk to the internet, check the physical link first, and work any “can’t connect” ticket with the same six-question checklist. You can read `ipconfig`, `ping`, `tracert`, `nslookup`, and `Test-NetConnection` output, spot an APIPA address or a stale DNS answer, and tell one person’s problem from a whole site’s. You can also help with personal phones on Wi-Fi and with the VPN, join a computer to the domain in the right place, and explain all of it in plain language. A+ Core 1: **2.1** TCP and UDP ports and protocols · **2.2** wireless networking technologies · **2.4** network configuration concepts (VPN) · **2.5** networking hardware · **2.6** SOHO network configuration and IP addressing · **2.7** internet connection types and network types · **2.8** networking tools · **3.2** cable types and connectors · **5.5** troubleshoot network issues. A+ Core 2: **1.7** Windows networking on a client · **2.3** wireless security protocols and authentication · **2.10** SOHO network security.';
 
 const ITS04_SOURCES = [
   { title: 'ipconfig', org: 'Microsoft Learn', url: 'https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ipconfig', note: 'Every switch of the command you use most in this module, including /all, /release, /renew and /flushdns.' },
@@ -1200,7 +1695,7 @@ const ITS04_SOURCES = [
 // and the card sort's "complete" and its time, and whether the walkthrough was
 // started. Never answers or a score.
 const ITS04_STATE_ID = 'its04-page-v1';
-// Students see the guided lab as Lab 9.8 and the practice tickets as Lab 9.9
+// Students see the guided lab as Lab 9.14 and the practice tickets as Lab 9.15
 // (their steps on Module Home); the keys are older than that numbering. Since
 // 2026-11-27 Module 9's Prove It gates completion (the its04 Prove It
 // migration) and the guided lab is Practice It. It keeps its course_module_labs
@@ -1211,13 +1706,15 @@ const ITS04_PRACTICE_KEY = 'lab-its-04-practice-tickets';
 const ITS04_PROVE_KEY = 'lab-its-04-prove-it';
 const ITS04_LAB_KEYS = [ITS04_LAB1_KEY, ITS04_PRACTICE_KEY, ITS04_PROVE_KEY];
 const ITS04_COACH_ID = 'hd-m04';
-const ITS04_LAB1_START = 'Start Lab 9.8 walkthrough';
+const ITS04_LAB1_START = 'Start Lab 9.14 walkthrough';
 
 const ITS04_DEFAULT_STATE = {
   consoleStarted: false, consoleCompleted: false,
   cardSortCompleted: false, cardSortCompletedAt: null,
   learnCheckCompleted: false, learnCheckCompletedAt: null,
   aplusCheckCompleted: false, aplusCheckCompletedAt: null,
+  aplusSpeedsCheckCompleted: false, aplusSpeedsCheckCompletedAt: null, aplusSpeedsCheckPicks: null,
+  aplusWindowsNetCheckCompleted: false, aplusWindowsNetCheckCompletedAt: null, aplusWindowsNetCheckPicks: null,
 };
 
 let its04State = null;
@@ -1374,43 +1871,49 @@ function its04ResetSort() {
   its04Learn.draw('sort-reset');
 }
 
-// Lab 9.8: the hd-m04 coach on two tickets (HD-2212 and HD-2213) and a
-// request (SR-2222, RITM0010164) in the IT Service Desk simulator
-// (ui/helpdesk-coaches.js). Feedback only: no score.
+// The simulator's Parts D and E and tickets 9-F to 9-K open only for links
+// with parts=2 (ui/helpdesk.js HD_PARTS, 2026-12-30).
+const its04PartsHref = (href) => href.replace('#', '&parts=2#');
+
+// Lab 9.14: the hd-m04 coach on three tickets (HD-2212, HD-2213 and HD-2360),
+// a request (SR-2222, RITM0010164) and the Training Router in the IT Service
+// Desk simulator (ui/helpdesk-coaches.js). Feedback only: no score.
 function its04Lab1() {
   const user = its04Learn.user;
   const button = itsWalkthroughButton(user, [ITS04_LAB1_KEY]);
   return `<section class="its01-section its01-lab-section" id="its04-lab-9-1" aria-labelledby="its04-lab-9-1-title">
     <div class="its01-section-heading"><span>1</span><div><p class="its01-kicker">Practice It · coached</p><h2 id="its04-lab-9-1-title">${esc(itsLabTitle(ITS04_LAB1_KEY))}</h2></div></div>
-    <p class="its01-instruction">${HdeskLearn.text('It is Thursday morning at the Service Desk. In the IT Service Desk simulator you work two calls and a request with the connectivity checklist. Part A is INC0010523: Jonah Pryce started today in Purchasing, and his desk PC says there’s no internet. You find out whether it is one person or many, check the link, read the floor 2 network closet, move him to a working jack, renew his address, test the path and the services, and hand the dead jack to Network Operations. Part B is INC0010524: Farah Qureshi’s docked laptop can’t open the intranet, though the person beside her can. You read both adapters and the Wi-Fi, compare `ping` with `nslookup`, find this morning’s change, clear the old answer, and prove the fix. Part C is RITM0010164: you join Kenji Watanabe’s new laptop to the domain with the provisioning account, in the Logistics OU, and check it in Active Directory. A coach guides you through each step.')}</p>
-    <p class="its01-instruction">The coach names the goal of each typed step; open Show me the command if you need it. Practice: not graded. Feedback only, no score.</p>
-    <a class="itsw-evidence-button" data-its04-console-launch href="${esc(itsCoachLaunchHref(ITS04_COACH_ID, user))}" target="_blank" rel="opener">
+    <p class="its01-instruction">${HdeskLearn.text('It is Thursday morning at the Service Desk. In the IT Service Desk simulator you work two calls and a request with the connectivity checklist. Part A is INC0010523: Jonah Pryce started today in Purchasing, and his desk PC says there’s no internet. You find out whether it is one person or many, check the link, read the floor 2 network closet, move him to a working jack, renew his address, test the path and the services, and hand the dead jack to Network Operations. Part B is INC0010524: Farah Qureshi’s docked laptop can’t open the intranet, though the person beside her can. You read both adapters and the Wi-Fi, compare `ping` with `nslookup`, find this morning’s change, clear the old answer, and prove the fix. Part C is RITM0010164: you join Kenji Watanabe’s new laptop to the domain with the provisioning account, in the Logistics OU, and check it in Active Directory. Part D is INC0010627: you make Calista Ferrante’s new laptop ready for a returns desk in Lakeland, first at the Service Desk and then over the phone. Part E is the Training Router, a small-office router with factory settings and a setup sheet you work down. It has no ticket. A coach guides you through each step.')}</p>
+    <p class="its01-instruction">The coach names the goal of each typed step; open Show me the command if you need it. The lab is complete when all five parts are done. Practice: not graded. Feedback only, no score.</p>
+    <a class="itsw-evidence-button" data-its04-console-launch href="${esc(its04PartsHref(itsCoachLaunchHref(ITS04_COACH_ID, user)))}" target="_blank" rel="opener">
       <i class="${button.icon}" aria-hidden="true"></i> ${{ redo: 'Redo the walkthrough', review: 'Review the walkthrough', start: ITS04_LAB1_START }[button.mode]}
     </a>
-    ${itsWalkthroughNoticeHtml(user, ITS04_COACH_ID, [ITS04_LAB1_KEY], ITS04_LAB1_START)}
-    ${itsLabStatusHtml(user, ITS04_LAB1_KEY, { label: 'Lab 9.8', prefix: 'its01', pendingText: 'Complete the guided walkthrough in the simulator to finish this lab.' })}
+    ${itsWalkthroughNoticeHtml(user, ITS04_COACH_ID, [ITS04_LAB1_KEY], ITS04_LAB1_START, ITS04_LAB1_INCOMPLETE)}
+    ${itsLabStatusHtml(user, ITS04_LAB1_KEY, { label: 'Lab 9.14', prefix: 'its01', pendingText: 'Complete all five parts of the guided walkthrough in the simulator to finish this lab.' })}
     ${itsRedoNoticeHtml(user, [{ key: ITS04_LAB1_KEY, action: 'Run the walkthrough again to resubmit this lab.' }])}
   </section>`;
 }
 
-// Lab 9.9, the module's five unguided tickets, not graded: the simulator opens
-// just these tickets in their own saved shift (?practice=its-04,
+// Lab 9.15, the module's eleven unguided tickets, not graded: the simulator
+// opens just these tickets in their own saved shift (?practice=its-04,
 // ui/helpdesk.js), with feedback but no score. Opened with an opener, so once
-// all five are done the simulator can report it (its04ReceivePracticeCompletion).
+// all eleven are done the simulator can report it (its04ReceivePracticeCompletion).
 function its04PracticeTicketsHref(user) {
   const student = typeof LabRuntime !== 'undefined' ? LabRuntime.anonymousStudentId(user) : '';
-  return `${SIM_ORIGIN}?practice=its-04&student=${encodeURIComponent(student)}#/helpdesk/tickets`;
+  // done=: a student who already has the completion keeps the five old tickets as worked.
+  const done = itsLabSubmitted(user, ITS04_PRACTICE_KEY) ? `&done=${ITS04_OLD_PRACTICE_TICKETS.join(',')}` : '';
+  return its04PartsHref(`${SIM_ORIGIN}?practice=its-04&student=${encodeURIComponent(student)}${done}#/helpdesk/tickets`);
 }
 function its04PracticeTickets() {
   const user = its04Learn.user;
   return `<section class="its01-section its01-lab-section" id="its04-lab-9-2" aria-labelledby="its04-lab-9-2-title">
     <div class="its01-section-heading"><span>2</span><div><p class="its01-kicker">Practice It · on your own</p><h2 id="its04-lab-9-2-title">${esc(itsLabTitle(ITS04_PRACTICE_KEY))}</h2></div></div>
-    <p class="its01-instruction">Five tickets on your own in the IT Service Desk simulator, in the same queue: 9-A, Teams calls that keep breaking up; 9-B, the internet crawling for a whole site (it arrives with three more tickets about it); 9-C, a new starter’s laptop that won’t join the domain; 9-D, a phone that won’t connect to the work Wi-Fi; 9-E, a remote worker who can’t open the Sales drive from home. Work each to Resolved (or handed to the right team), with “Check my work” feedback and no score.</p>
-    <p class="its01-instruction">Practice: not graded. Your answers aren’t sent. Finish all five tickets: work each one to Resolved, or hand it to the right team, and give it your work note. Check my work shows what is still missing. The simulator then tells this page, and your account records that you completed Lab 9.9.</p>
+    <p class="its01-instruction">Eleven tickets on your own in the IT Service Desk simulator, in the same queue: 9-A, Teams calls that keep breaking up; 9-B, the internet crawling for a whole site (it arrives with three more tickets about it); 9-C, a new starter’s laptop that won’t join the domain; 9-D, a phone that won’t connect to the work Wi-Fi; 9-E, a remote worker who can’t open the Sales drive from home; 9-F, a desk move that leaves nothing working, not even websites; 9-G, updates that won’t download; 9-H, every website saying the proxy isn’t responding; 9-I, websites that open while nothing at work does; 9-J, no way to print when a coworker is out; 9-K, a shipping screen that drops every few minutes. Work each to Resolved (or handed to the right team), with “Check my work” feedback and no score.</p>
+    <p class="its01-instruction">Practice: not graded. Your answers aren’t sent. Finish all eleven tickets: work each one to Resolved, or hand it to the right team, and give it your work note. Check my work shows what is still missing. The simulator then tells this page, and your account records that you completed Lab 9.15.</p>
     <a class="itsw-evidence-button" data-its04-practice-launch href="${esc(its04PracticeTicketsHref(user))}" target="_blank" rel="opener">
       <i class="ri-play-list-line" aria-hidden="true"></i> Open the practice tickets
     </a>
-    ${itsLabStatusHtml(user, ITS04_PRACTICE_KEY, { label: 'Lab 9.9', prefix: 'its01', pendingText: 'Finish all five tickets: work each to Resolved, or hand it to the right team, and give it your work note.' })}
+    ${itsLabStatusHtml(user, ITS04_PRACTICE_KEY, { label: 'Lab 9.15', prefix: 'its01', pendingText: 'Finish all eleven tickets: work each to Resolved, or hand it to the right team, and give it your work note.' })}
   </section>`;
 }
 
@@ -1436,23 +1939,30 @@ function its04Sources() {
 /* ------------------------------------------------------ Module 9 home */
 
 /* Module Home's rows, in order (the engine draws the header card, path,
- * progress card and step groups; they replaced the left rail). Lessons 9.1
- * and 9.2 share the filed lesson its-04-lesson-01, but each is its own step
- * with its own done date (its-04-reading-1 and -2). No row shows minutes (no
- * "about"): the filed minutes stay in the lessons and portal/data.js. Lab
- * numbers match their step: the guided lab is Lab 9.8 and the practice tickets
- * Lab 9.9 (their keys never change). */
+ * progress card and step groups; they replaced the left rail). Some lessons
+ * share a filed lesson (9.1, 9.2 and 9.6 are in its-04-lesson-01), but each is
+ * its own step with its own done date (its-04-reading-<n>). No row shows
+ * minutes (no "about"): the filed minutes stay in the lessons and
+ * portal/data.js. Lab numbers match their step: the guided lab is Lab 9.14 and
+ * the practice tickets Lab 9.15 (their keys and element ids never change).
+ * (2026-12-30) */
 const ITS04_STEPS = [
   { num: '9.1', section: 'learn', icon: 'ri-router-line', reading: 1, target: 'its04-reading-1', short: 'How a Network Fits Together', title: 'How a Network Fits Together' },
   { num: '9.2', section: 'learn', icon: 'ri-hashtag', reading: 2, target: 'its04-reading-2', short: 'Addresses', title: 'Addresses' },
   { num: '9.3', section: 'learn', icon: 'ri-list-check', reading: 3, target: 'its04-reading-3', short: 'The Connectivity Checklist', title: 'The Connectivity Checklist' },
   { num: '9.4', section: 'learn', icon: 'ri-wifi-line', reading: 4, target: 'its04-reading-4', short: 'Wi-Fi, DHCP, and DNS', title: 'Wi-Fi, DHCP, and DNS from the Desk' },
   { num: '9.5', section: 'learn', icon: 'ri-lock-line', reading: 5, target: 'its04-reading-5', short: 'VPN, Domain, and Plain Words', title: 'VPN, Joining the Domain, and Saying It Plainly' },
-  { num: '9.6', section: 'learn', icon: 'ri-question-line', check: 'learn', target: 'its04-checks', short: 'Knowledge Check', title: 'Knowledge Check' },
-  { num: '9.7', section: 'learn', icon: 'ri-question-line', check: 'aplus', target: 'its04-checks-2', short: 'Knowledge Check', title: 'Knowledge Check' },
-  { num: '9.8', section: 'practice', icon: 'ri-tools-line', labKey: ITS04_LAB1_KEY, target: 'its04-lab-9-1', short: 'Guided Lab', title: 'Guided Lab' },
-  { num: '9.9', section: 'practice', icon: 'ri-tools-line', labKey: ITS04_PRACTICE_KEY, target: 'its04-lab-9-2', short: 'Practice Tickets', title: 'Practice Tickets' },
-  { num: '9.10', section: 'prove', icon: 'ri-award-line', labKey: ITS04_PROVE_KEY, target: 'its04-prove-it', short: 'Assessment Lab', title: 'Assessment Lab' },
+  { num: '9.6', section: 'learn', icon: 'ri-speed-line', reading: 6, target: 'its04-reading-6', short: 'Speeds and Power', title: 'Speeds, Distances and Power' },
+  { num: '9.7', section: 'learn', icon: 'ri-computer-line', reading: 7, target: 'its04-reading-7', short: 'Windows Networking', title: 'Windows Networking on a Client' },
+  { num: '9.8', section: 'learn', icon: 'ri-shield-keyhole-line', reading: 8, target: 'its04-reading-8', short: 'Wireless Security', title: 'Wireless Security' },
+  { num: '9.9', section: 'learn', icon: 'ri-home-wifi-line', reading: 9, target: 'its04-reading-9', short: 'Small-Office Network', title: 'Securing a Small-Office Network' },
+  { num: '9.10', section: 'learn', icon: 'ri-question-line', check: 'learn', target: 'its04-checks', short: 'Knowledge Check', title: 'Knowledge Check' },
+  { num: '9.11', section: 'learn', icon: 'ri-question-line', check: 'aplus', target: 'its04-checks-2', short: 'A+ Networking', title: 'A+ Check: Core 1 Networking' },
+  { num: '9.12', section: 'learn', icon: 'ri-question-line', check: 'aplusSpeeds', target: 'its04-aplus-speeds', short: 'A+ Speeds', title: 'A+ Check: Speeds, Distances and Power' },
+  { num: '9.13', section: 'learn', icon: 'ri-question-line', check: 'aplusWindowsNet', target: 'its04-aplus-windows', short: 'A+ Windows Networking', title: 'A+ Check: Windows Networking and Network Security' },
+  { num: '9.14', section: 'practice', icon: 'ri-tools-line', labKey: ITS04_LAB1_KEY, target: 'its04-lab-9-1', short: 'Guided Lab', title: 'Guided Lab' },
+  { num: '9.15', section: 'practice', icon: 'ri-tools-line', labKey: ITS04_PRACTICE_KEY, target: 'its04-lab-9-2', short: 'Practice Tickets', title: 'Practice Tickets' },
+  { num: '9.16', section: 'prove', icon: 'ri-award-line', labKey: ITS04_PROVE_KEY, target: 'its04-prove-it', short: 'Assessment Lab', title: 'Assessment Lab' },
 ];
 // The Prove It card's sentences before this page moved to the engine, word for word.
 const ITS04_PROVE_SUMMARY = 'Work a new ticket on your own in the IT Service Desk simulator: no coach, no hints, and no feedback before you submit. Set the ticket fields, chat with the user, check the laptop with the connectivity checklist, fix what is yours to fix, and write a key finding, a work note, and a reply. Type the checklist’s commands in PowerShell: the commands you type are part of your evidence. Plan on about 35 minutes. Your instructor reviews your work.';
@@ -1463,6 +1973,7 @@ function viewItsModuleNinePage(user, program) {
   return its04Learn.view(user, program, {
     after: () => `${its04Lab1()}
       ${its04PracticeTickets()}
+      ${its04Learn.flashcards()}
 
       <section class="its01-section" id="its04-sources" aria-labelledby="its04-sources-title"><div class="its01-section-heading"><span><i class="ri-book-open-line" aria-hidden="true"></i></span><div><p class="its01-kicker">Reference — not a graded step</p><h2 id="its04-sources-title">Sources &amp; Further Reading</h2></div></div>${its04Sources()}</section>`,
   });
@@ -1490,27 +2001,32 @@ function wireItsModuleNinePage() {
         its04State.consoleStarted = true;
         its04Save();
       }
-      itsRefreshWalkthroughNotice(its04Learn.user, ITS04_COACH_ID, [ITS04_LAB1_KEY], ITS04_LAB1_START);
+      itsRefreshWalkthroughNotice(its04Learn.user, ITS04_COACH_ID, [ITS04_LAB1_KEY], ITS04_LAB1_START, ITS04_LAB1_INCOMPLETE);
     }
   });
 }
 
-/* ------------------------------------------- Lab 9.8 and Lab 9.9 saves */
+/* ----------------------------------------- Lab 9.14 and Lab 9.15 saves */
 
-// Lab 9.8's finished work, read from the cleaned snapshot (itsCleanCoachWork):
-// HD-2212 and HD-2213 resolved, and an entry for SR-2222. SR-2222 is the
-// request record whose number is RITM0010164. The cleaned work doesn't keep
-// the request's own state; the coach checks that the request is Closed
-// Complete before it shows Finish, so the entry being there is the page's
-// check on the request. The coach checks every step in order before it shows
-// Finish; the saved work keeps no step list, so the page checks the end. An
-// old tab could still send an early message.
-const ITS04_LAB1_TICKETS = ['HD-2212', 'HD-2213'];
+// Lab 9.14's finished work, read from the cleaned snapshot (itsCleanCoachWork):
+// HD-2212, HD-2213 and HD-2360 resolved, an entry for SR-2222, and Part E (the
+// Training Router, no ticket) in work.parts. SR-2222 is the request record
+// whose number is RITM0010164. The cleaned work doesn't keep the request's own
+// state; the coach checks that the request is Closed Complete before it shows
+// Finish, so the entry being there is the page's check on the request. The
+// coach checks every step in order before it shows Finish; the saved work
+// keeps no step list, so the page checks the end. An old tab could still send
+// an early message.
+const ITS04_LAB1_TICKETS = ['HD-2212', 'HD-2213', 'HD-2360'];
 const ITS04_LAB1_REQUEST = 'SR-2222';
+const ITS04_LAB1_TICKETLESS = ['E'];
+const ITS04_LAB1_INCOMPLETE = 'Your walkthrough wasn’t saved: all five parts have to be finished. Close the simulator tab, open the walkthrough again from this page, and finish the parts that are left. Your work is still there.';
 function its04Lab1Complete(work) {
   const tickets = work && Array.isArray(work.tickets) ? work.tickets : [];
   const resolved = (id) => tickets.some((entry) => entry.id === id && entry.status === 'Resolved');
-  return ITS04_LAB1_TICKETS.every(resolved) && tickets.some((entry) => entry.id === ITS04_LAB1_REQUEST);
+  const parts = itsCleanPartLetters(work && work.parts);
+  return ITS04_LAB1_TICKETS.every(resolved) && tickets.some((entry) => entry.id === ITS04_LAB1_REQUEST)
+    && ITS04_LAB1_TICKETLESS.every((letter) => parts.includes(letter));
 }
 
 async function its04ReceiveCoachCompletion(event) {
@@ -1525,15 +2041,16 @@ async function its04ReceiveCoachCompletion(event) {
   const coachKey = `${user.userId}|${ITS04_COACH_ID}`;
   if (!its04Lab1Complete(work)) {
     itsIncompleteWalkthroughs.add(coachKey);
-    itsRefreshWalkthroughNotice(user, ITS04_COACH_ID, [ITS04_LAB1_KEY], ITS04_LAB1_START);
+    itsRefreshWalkthroughNotice(user, ITS04_COACH_ID, [ITS04_LAB1_KEY], ITS04_LAB1_START, ITS04_LAB1_INCOMPLETE);
     itsConfirmCoachReceipt(event, false, 'incomplete');
     return;
   }
   itsIncompleteWalkthroughs.delete(coachKey);
 
-  // Submit first: Lab 9.8 counts as complete only once the portal has its
+  // Submit first: Lab 9.14 counts as complete only once the portal has its
   // attempt (saved now, or already waiting or approved).
-  const received = await itsSubmitWalkthroughLabs(user, 'its-04', [ITS04_LAB1_KEY], work);
+  const partIds = itsPartIds(['HD-2212', 'HD-2213', ITS04_LAB1_REQUEST, 'HD-2360'], work.parts, ITS04_LAB1_TICKETLESS);
+  const received = await itsSubmitWalkthroughLabs(user, 'its-04', [ITS04_LAB1_KEY], work, partIds);
   const stillSignedIn = await itsStillSignedIn(user);
   if (stillSignedIn) its04Learn.user = user;
   if (received) {
@@ -1553,12 +2070,13 @@ async function its04ReceiveCoachCompletion(event) {
   if (section) section.scrollIntoView({ block: 'start' });
 }
 
-// Lab 9.9's completion: the simulator's practice set says its five tickets
+// Lab 9.15's completion: the simulator's practice set says its eleven tickets
 // are done (ui/helpdesk.js hdPracticeReport; the set's `complete` and `done`
 // rules in ui/helpdesk-data.js). Saved once, as a lab attempt with no score
 // and no answers: completion, its time and the ticket ids. Every message gets
 // an answer, so the simulator can say whether it was saved.
-const ITS04_PRACTICE_TICKETS = ['HD-2214', 'HD-2215', 'HD-2219', 'HD-2220', 'HD-2221'];
+const ITS04_OLD_PRACTICE_TICKETS = ['HD-2214', 'HD-2215', 'HD-2219', 'HD-2220', 'HD-2221'];
+const ITS04_PRACTICE_TICKETS = [...ITS04_OLD_PRACTICE_TICKETS, 'HD-2361', 'HD-2362', 'HD-2363', 'HD-2364', 'HD-2365', 'HD-2366'];
 const ITS04_PRACTICE_LOCK_MS = 15000;
 function its04StorageGet(key) { try { return localStorage.getItem(key); } catch (_) { return null; } }
 function its04StorageSet(key, value) { try { localStorage.setItem(key, value); } catch (_) { /* storage blocked: no lock */ } }
@@ -1577,9 +2095,10 @@ async function its04ReceivePracticeCompletion(event) {
   const wrongStudent = itsCoachStudentMismatch(event, user);
   if (wrongStudent) { reply(false, wrongStudent); return; }
   const tickets = Array.isArray(data.tickets) ? data.tickets : [];
-  if (tickets.length !== ITS04_PRACTICE_TICKETS.length || !ITS04_PRACTICE_TICKETS.every((id) => tickets.includes(id))) { reply(false, 'incomplete'); return; }
-  // Already recorded (as loaded at sign-in, or saved on this page).
+  // Already recorded (as loaded at sign-in, or saved on this page): confirm,
+  // whatever the set sends (done= leaves the old tickets out).
   if (itsLabSubmitted(user, ITS04_PRACTICE_KEY)) { reply(true); return; }
+  if (tickets.length !== ITS04_PRACTICE_TICKETS.length || !ITS04_PRACTICE_TICKETS.every((id) => tickets.includes(id))) { reply(false, 'incomplete'); return; }
   if (itsLabSubmitting(user, ITS04_PRACTICE_KEY)) { reply(false, 'busy'); return; }
   // lab_attempts allows many rows per lab and this lab has no
   // course_module_labs row, so the database won't refuse a second record.
@@ -1599,7 +2118,7 @@ async function its04ReceivePracticeCompletion(event) {
       saved = true;
     } else {
       saved = await itsSubmitLabAttempt(user, 'its-04', ITS04_PRACTICE_KEY, {
-        state: 'complete', result: { source: 'mnt-practice-complete', practiceSet: 'its-04', tickets: ITS04_PRACTICE_TICKETS.slice() },
+        state: 'complete', result: { source: 'mnt-practice-complete', practiceSet: 'its-04', tickets: ITS04_PRACTICE_TICKETS.slice(), parts: ITS04_PRACTICE_TICKETS.slice() },
       });
     }
   } finally {
@@ -1613,7 +2132,7 @@ async function its04ReceivePracticeCompletion(event) {
   if (document.querySelector('.its04-shell')) its04Learn.rerender();
 }
 
-// The student's saved Lab 9.9 record, read from the database: the attempt
+// The student's saved Lab 9.15 record, read from the database: the attempt
 // (in the shape latestLabAttemptByKey holds), false when there is none, or
 // null when the read failed. A superseded or returned record doesn't count.
 async function its04SavedPracticeAttempt(user) {
@@ -1624,11 +2143,11 @@ async function its04SavedPracticeAttempt(user) {
       .eq('user_id', user.userId).eq('lab_key', ITS04_PRACTICE_KEY)
       .not('completed_at', 'is', null)
       .order('completed_at', { ascending: false });
-    if (error) { console.error('Lab 9.9 completion read failed', error); return null; }
+    if (error) { console.error('Lab 9.15 completion read failed', error); return null; }
     const row = Array.isArray(data) ? data.find((entry) => entry && !entry.superseded_at && entry.redo_requested !== true) : null;
     return row ? { completedAt: row.completed_at, reviewedAt: row.reviewed_at || null, redoRequested: row.redo_requested === true, supersededAt: row.superseded_at || null } : false;
   } catch (error) {
-    console.error('Lab 9.9 completion read threw', error);
+    console.error('Lab 9.15 completion read threw', error);
     return null;
   }
 }
@@ -1647,16 +2166,19 @@ const its04Learn = HdeskLearn.register({
   player: ITS04_PLAYER,
   parts: ITS04_PARTS,
   diagrams: { data: ITS04_DIAGRAM_HEADINGS, draw: ITS04_DIAGRAM_DRAW, words: its04DiagramWords },
+  flashcards: ITS04_CARDS,
   steps: ITS04_STEPS,
   objective: ITS04_OBJECTIVE,
   checks: {
     learn: { data: ITS04_CHECKS.learn, saved: ['learnCheckCompleted', 'learnCheckCompletedAt'], passTenths: ITS04_CHECK_PASS_TENTHS },
     aplus: { data: ITS04_CHECKS.aplus, saved: ['aplusCheckCompleted', 'aplusCheckCompletedAt'], passTenths: ITS04_CHECK_PASS_TENTHS },
+    aplusSpeeds: { data: ITS04_CHECKS.aplusSpeeds, saved: ['aplusSpeedsCheckCompleted', 'aplusSpeedsCheckCompletedAt', 'aplusSpeedsCheckPicks'], passTenths: ITS04_CHECK_PASS_TENTHS },
+    aplusWindowsNet: { data: ITS04_CHECKS.aplusWindowsNet, saved: ['aplusWindowsNetCheckCompleted', 'aplusWindowsNetCheckCompletedAt', 'aplusWindowsNetCheckPicks'], passTenths: ITS04_CHECK_PASS_TENTHS },
   },
   prove: {
     labKey: ITS04_PROVE_KEY,
     prepLabKey: ITS04_LAB1_KEY,
-    prepLabName: 'Lab 9.8',
+    prepLabName: 'Lab 9.14',
     summary: ITS04_PROVE_SUMMARY,
     nextModule: 10,
     pendingText: 'Press Submit in the simulator when you finish the ticket.',

@@ -189,7 +189,7 @@
     // are actions on the ticket, listed with the other actions. Nothing on a
     // computer changes, so the panel has no computer-at-submit section.
     'lab-its-06-prove-it': {
-      version: 'hdesk-its-06-prove-v1',
+      version: 'hdesk-its-06-prove-v2',
       moduleKey: 'its-06',
       matrixFields: true,
       writing: { keyFinding: 600 },
@@ -217,7 +217,7 @@
     // of the evidence. The laptop's adapters at submit are in the package
     // (machine.adapters) for the key; the panel lists the actions instead.
     'lab-its-04-prove-it': {
-      version: 'hdesk-its-04-prove-v1',
+      version: 'hdesk-its-04-prove-v2',
       moduleKey: 'its-04',
       matrixFields: true,
       writing: { keyFinding: 600 },

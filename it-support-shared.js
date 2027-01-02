@@ -26,16 +26,16 @@ function itswFormatTimestamp(iso) {
 }
 
 /* ---------- Evidence files ----------
- * A picked file is kept in this page's memory (itswPickedFiles) and, until
- * Submit, as a copy in this browser's IndexedDB (itswKeepDraftFile below), so
- * a reload or a crashed tab gets it back. The lab's saved state
- * (module_progress.case_state) holds just its name, size and time so the tile
- * can say what was added. Submit uploads the files to the private
- * 'lab-evidence' bucket and only then records the attempt
- * (itsUploadEvidence + itsSubmitLabAttempt below). With no copy in this
- * browser (another browser, or site data cleared) the tile asks for the file
- * again. Nothing is uploaded before Submit. The bucket enforces the same types and size
- * (20261015120000_lab_evidence_storage.sql); this check only explains a
+ * A picked file is uploaded at once to the private 'lab-evidence' bucket, in
+ * the lab's draft folder <track>/<user>/<module>/<lab>/<draft id>/, so it is
+ * on the student's account before any sign-out and on every device. The
+ * lab's saved state (module_progress.case_state) holds the draft id and each
+ * file's name, size, time and path; no file bytes stay in the browser.
+ * Submit inserts the attempt with the draft id, so the files become the
+ * attempt's without a second upload (itsSubmitLabAttempt below). Staff can
+ * read a file only once that attempt exists, and from then on nobody can
+ * add, replace or delete it (20261015120000_lab_evidence_storage.sql). The
+ * bucket enforces the same types and size; this check only explains a
  * refusal before anything is sent. */
 const ITSW_EVIDENCE_TYPES = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
 const ITSW_EVIDENCE_MAX_BYTES = 10 * 1024 * 1024;
@@ -54,12 +54,8 @@ const ITSW_EVIDENCE_LABELS = {
   evPing2: 'Ping: server → client',
 };
 
-const itswPickedFiles = new Map(); // `${userId}|${field}` -> File
+const itswPickedFiles = new Map(); // `${userId}|${field}` -> File not yet stored on the account
 const itswEvidenceErrors = new Map(); // `${userId}|${field}` -> message
-
-function itswPickedFile(user, field) {
-  return (user && itswPickedFiles.get(`${user.userId}|${field}`)) || null;
-}
 
 // Why a file can't be used, or '' when it can.
 function itswEvidenceFileError(file) {
@@ -68,130 +64,147 @@ function itswEvidenceFileError(file) {
   return '';
 }
 
-/* Reads a <input type="file"> change event's selected file: the tile's
- * metadata plus the File itself, or { error } when the file can't be used. */
+/* Reads a <input type="file"> change event's selected file: { file }, or
+ * { error } when the file can't be used. */
 function itswReadEvidenceFile(fileInput) {
   const file = fileInput.files && fileInput.files[0];
   if (!file) return null;
   const error = itswEvidenceFileError(file);
-  if (error) return { error };
-  return { name: file.name, sizeLabel: itswFormatBytes(file.size), uploadedAt: new Date().toISOString(), file };
+  return error ? { error } : { file };
 }
 
-/* ---------- Evidence file copies in this browser (IndexedDB) ----------
- * One record per student, lab and field ("<userId>|<labKey>|<field>"), with
- * the File and the time it was added (its saved metadata's uploadedAt). A
- * copy is put back only for the same student, only while the lab can take an
- * attempt, and only when that time still matches the lab's saved state, so a
- * file replaced in another browser never comes back here. Copies are deleted
- * after a successful submit, on a refused pick, and when anyone signs out
- * (itswWatchSignOut). Without IndexedDB (some private windows) every helper
- * resolves to null and files stay in page memory only, as before. */
-const ITSW_DRAFT_DB = 'mnt-hdesk-evidence-drafts';
-const ITSW_DRAFT_STORE = 'files';
-const itswDraftRestoring = new Set(); // `${userId}|${field}` while its copy is being looked up
-const itswDraftLookedUp = new Set(); // `${userId}|${field}` already looked up on this page load
-let itswDraftDbPromise = null;
+/* ---------- Draft evidence files on the account ----------
+ * state.evidenceDraft[labKey] = { id, after }: the lab's draft folder id and
+ * the newest attempt's completedAt when the folder was made. Once a newer
+ * attempt exists the folder belongs to that attempt, so the draft stops
+ * counting and the next pick starts a new folder; nothing has to be cleared
+ * after Submit. itswPickedFiles holds a File only until it is stored. */
+const itswUploads = new Map(); // `${userId}|${field}` -> the upload running now
 
-function itswDraftDb() {
-  if (typeof indexedDB === 'undefined' || !indexedDB) return Promise.resolve(null);
-  if (itswDraftDbPromise) return itswDraftDbPromise;
-  itswDraftDbPromise = new Promise((resolve) => {
-    const failed = () => { itswDraftDbPromise = null; resolve(null); };
-    try {
-      const request = indexedDB.open(ITSW_DRAFT_DB, 1);
-      request.onupgradeneeded = () => request.result.createObjectStore(ITSW_DRAFT_STORE);
-      request.onsuccess = () => {
-        const db = request.result;
-        // Clearing site data closes this connection: open a new one next time.
-        db.onversionchange = () => { db.close(); itswDraftDbPromise = null; };
-        db.onclose = () => { itswDraftDbPromise = null; };
-        resolve(db);
-      };
-      request.onerror = failed;
-      request.onblocked = failed;
-    } catch (_) {
-      failed();
+// Before 2027-01-01 picked files were copied into this browser's IndexedDB.
+try { if (typeof indexedDB !== 'undefined' && indexedDB) indexedDB.deleteDatabase('mnt-hdesk-evidence-drafts'); } catch (_) { /* nothing to remove */ }
+
+function itswDraftFolder(user, labKey, state) {
+  const draft = state && state.evidenceDraft && state.evidenceDraft[labKey];
+  const lab = typeof LABS !== 'undefined' ? LABS.find((item) => item.key === labKey) : null;
+  const attempt = itsLabAttempt(user, labKey);
+  if (!user || !lab || !draft || !draft.id || draft.after !== ((attempt && attempt.completedAt) || null)) return null;
+  return `${[user.trackCode, user.userId, lab.module, labKey, draft.id].join('/')}/`;
+}
+
+// The field's file is stored in the lab's current draft folder.
+function itswEvidenceSaved(user, labKey, state, field) {
+  const folder = itswDraftFolder(user, labKey, state);
+  const file = state && state[field];
+  return Boolean(folder && file && typeof file.path === 'string' && file.path.startsWith(`${folder}${field}.`));
+}
+
+// What Submit records: { id, files }, or null unless every file is stored.
+function itswDraftFiles(user, labKey, state, fields) {
+  if (!fields.every((field) => itswEvidenceSaved(user, labKey, state, field))) return null;
+  return {
+    id: state.evidenceDraft[labKey].id,
+    files: fields.map((field) => ({ field, label: ITSW_EVIDENCE_LABELS[field] || field, path: state[field].path, name: state[field].name, size: state[field].size, type: state[field].type })),
+  };
+}
+
+/* True when Storage holds every file Submit is about to record. A file
+ * replaced or removed in another tab or on another device is missing: its
+ * path is dropped from the lab's state and its tile asks for it again
+ * (the caller saves the state). A failed check is not a pass. */
+async function itswDraftStored(user, labKey, upload, getState) {
+  try {
+    const folder = upload.files[0].path.split('/').slice(0, -1).join('/');
+    const { data, error } = await mntSupabase.storage.from(ITS_EVIDENCE_BUCKET).list(folder);
+    if (error || !Array.isArray(data)) {
+      console.error('lab evidence check failed', labKey, error);
+      return false;
     }
-  });
-  return itswDraftDbPromise;
-}
-
-// Runs fn(store) in one transaction. Resolves to the request fn returns (its
-// result), true when fn returns none, or null on any failure; never rejects.
-function itswDraftRun(mode, fn) {
-  return itswDraftDb().then((db) => new Promise((resolve) => {
-    if (!db) { resolve(null); return; }
-    try {
-      const tx = db.transaction(ITSW_DRAFT_STORE, mode);
-      const request = fn(tx.objectStore(ITSW_DRAFT_STORE));
-      tx.oncomplete = () => resolve(request ? request.result : true);
-      tx.onerror = () => resolve(null);
-      tx.onabort = () => resolve(null);
-    } catch (_) {
-      itswDraftDbPromise = null;
-      resolve(null);
-    }
-  })).catch(() => null);
-}
-
-const itswDraftKey = (userId, labKey, field) => `${userId}|${labKey}|${field}`;
-
-function itswKeepDraftFile(user, labKey, field, file, addedAt) {
-  if (!user || !user.userId || !labKey || !file) return Promise.resolve(null);
-  return itswDraftRun('readwrite', (store) => store.put({ userId: user.userId, labKey, field, addedAt, file }, itswDraftKey(user.userId, labKey, field)));
-}
-
-function itswForgetDraftFiles(user, labKey, fields) {
-  if (!user || !user.userId || !labKey) return Promise.resolve(null);
-  return itswDraftRun('readwrite', (store) => { fields.forEach((field) => store.delete(itswDraftKey(user.userId, labKey, field))); });
-}
-
-function itswForgetAllDraftFiles() {
-  return itswDraftRun('readwrite', (store) => store.clear());
-}
-
-/* Puts this student's file copies back into page memory after a reload.
- * labs: [{ labKey, fields }] on this page; state: their saved lab state.
- * Deletes copies that can't come back: another student's, a lab already
- * waiting or approved, or one whose time no longer matches the saved state.
- * A field picked again while this runs is left alone. Resolves true when a
- * tile was waiting on it, so the caller re-renders. */
-function itswRestoreDraftFiles(user, state, labs) {
-  if (!user || !user.userId || !state || typeof indexedDB === 'undefined' || !indexedDB) return Promise.resolve(false);
-  const open = labs.filter((lab) => itsLabAcceptsAttempt(user, lab.labKey));
-  const waiting = [];
-  open.forEach((lab) => lab.fields.forEach((field) => {
-    const key = `${user.userId}|${field}`;
-    if (state[field] && !itswPickedFiles.has(key) && !itswDraftLookedUp.has(key)) { itswDraftRestoring.add(key); waiting.push(key); }
-  }));
-  return itswDraftRun('readonly', (store) => store.getAll()).then((records) => {
-    const discard = [];
-    (Array.isArray(records) ? records : []).forEach((record) => {
-      if (!record || typeof record !== 'object') return;
-      if (record.userId !== user.userId) { discard.push(record); return; }
-      const lab = labs.find((item) => item.labKey === record.labKey);
-      if (!lab) return; // another module's lab: its own page decides
-      const key = `${user.userId}|${record.field}`;
-      if (itswPickedFiles.has(key)) return;
-      const saved = state[record.field];
-      const usable = open.includes(lab) && lab.fields.includes(record.field) && saved && saved.uploadedAt === record.addedAt
-        && record.file && !itswEvidenceFileError(record.file);
-      if (usable) itswPickedFiles.set(key, record.file);
-      else discard.push(record);
+    const names = new Set(data.map((item) => item && item.name));
+    const missing = upload.files.filter((file) => !names.has(file.path.split('/').pop()));
+    const state = getState();
+    missing.forEach((file) => {
+      if (state && state[file.field] && state[file.field].path === file.path) {
+        const { path, ...rest } = state[file.field];
+        state[file.field] = rest;
+      }
+      itswEvidenceErrors.set(`${user.userId}|${file.field}`, `“${file.name}” is no longer saved to your account. Choose it again.`);
     });
-    if (discard.length) itswDraftRun('readwrite', (store) => { discard.forEach((record) => store.delete(itswDraftKey(record.userId, record.labKey, record.field))); });
-    waiting.forEach((key) => { itswDraftRestoring.delete(key); itswDraftLookedUp.add(key); });
-    return waiting.length > 0;
-  });
+    return !missing.length;
+  } catch (err) {
+    console.error('lab evidence check failed', labKey, err);
+    return false;
+  }
 }
 
-/* A student's file copies leave the browser when they sign out. The Sign Out
- * button, the idle timeout, a session the portal no longer accepts, and an
- * expired login all end in Supabase Auth's SIGNED_OUT event, which other open
- * tabs receive too; a page that opens with nobody signed in clears them as
- * well. Help Desk listens to the Auth client directly, so app.js's sign-out
- * code needs no change. */
+// This student's screenshots that aren't stored on the account, for the Sign
+// Out box (itsSaveSimulatorDrafts waits for the running uploads first).
+function itswUnsavedEvidence(user) {
+  return [...itswPickedFiles.keys()].filter((key) => key.startsWith(`${user.userId}|`))
+    .map((key) => `Screenshot: ${ITSW_EVIDENCE_LABELS[key.split('|')[1]] || 'evidence file'}`);
+}
+
+/* Uploads the field's picked file into the lab's draft folder. getState
+ * returns the lab's state as it is now (the page loads it again on every
+ * draw), or null once that student has left. Nobody may change a stored
+ * file, so a replacement is delete, then add. onChange saves the state and
+ * re-renders. Resolves true once the file is stored; never rejects. */
+function itswUploadEvidence(user, labKey, field, getState, onChange) {
+  const key = `${user.userId}|${field}`;
+  if (itswUploads.has(key)) return itswUploads.get(key);
+  const file = itswPickedFiles.get(key);
+  const state = getState();
+  // Not while Submit runs: it is about to record the files as they are now.
+  if (!file || !state || itsLabSubmitting(user, labKey)) return Promise.resolve(false);
+  if (!itswDraftFolder(user, labKey, state) && typeof crypto !== 'undefined' && crypto.randomUUID) {
+    const attempt = itsLabAttempt(user, labKey);
+    state.evidenceDraft = { ...(state.evidenceDraft || {}), [labKey]: { id: crypto.randomUUID(), after: (attempt && attempt.completedAt) || null } };
+  }
+  const folder = itswDraftFolder(user, labKey, state);
+  const previous = state[field];
+  const meta = { name: file.name, sizeLabel: itswFormatBytes(file.size), uploadedAt: new Date().toISOString(), size: file.size, type: file.type };
+  state[field] = meta; // its path is added once the file is stored
+  itswEvidenceErrors.delete(key);
+  const upload = (async () => {
+    await null; // so itswUploads holds this upload before it can end
+    const path = `${folder}${field}.${ITSW_EVIDENCE_TYPES[file.type]}`;
+    let error = folder && typeof mntSupabase !== 'undefined' && mntSupabase.storage ? null : new Error('storage unavailable');
+    try {
+      if (!error) {
+        const bucket = mntSupabase.storage.from(ITS_EVIDENCE_BUCKET);
+        const old = previous && typeof previous.path === 'string' && previous.path.startsWith(folder) ? [previous.path] : [];
+        ({ error } = await bucket.remove([...new Set([path, ...old])]));
+        if (!error) ({ error } = await bucket.upload(path, file, { contentType: file.type, upsert: false }));
+      }
+    } catch (err) {
+      error = err;
+    }
+    // Signed out meanwhile (itswWatchSignOut emptied the map): save and
+    // redraw nothing, so no state is written back into the browser.
+    if (itswUploads.get(key) !== upload) return false;
+    itswUploads.delete(key);
+    const now = getState();
+    const current = Boolean(now && now[field] && now[field].uploadedAt === meta.uploadedAt && itswPickedFiles.get(key) === file);
+    if (error) {
+      console.error('lab evidence draft upload failed', labKey, field, error);
+      if (current) itswEvidenceErrors.set(key, `“${file.name}” wasn’t saved to your account. Check your connection, then press Try Again.`);
+    } else if (current) {
+      now[field] = { ...meta, path };
+      itswPickedFiles.delete(key);
+    }
+    onChange();
+    return !error && current;
+  })();
+  itswUploads.set(key, upload);
+  onChange();
+  return upload;
+}
+
+/* A student's picked files leave this page's memory when they sign out. The
+ * Sign Out button, the idle timeout, a session the portal no longer accepts,
+ * and an expired login all end in Supabase Auth's SIGNED_OUT event, which
+ * other open tabs receive too. Help Desk listens to the Auth client directly,
+ * so app.js's sign-out code needs no change. */
 let itswSignOutWatched = false;
 
 function itswWatchSignOut() {
@@ -201,57 +214,76 @@ function itswWatchSignOut() {
     if (event !== 'SIGNED_OUT' && !(event === 'INITIAL_SESSION' && !session)) return;
     itswPickedFiles.clear();
     itswEvidenceErrors.clear();
-    itswDraftRestoring.clear();
-    itswDraftLookedUp.clear();
-    itswForgetAllDraftFiles();
+    itswUploads.clear();
     if (typeof itsProveResetStaffCaches === 'function') itsProveResetStaffCaches();
   });
 }
 
 itswWatchSignOut();
 
-/* Takes a picked file for one field: keeps the File in memory (and a copy in
- * this browser when labKey is given) and returns the metadata to save in the
- * lab's state. A refused pick replaces the field's earlier file too, so the
- * old screenshot can't be submitted in its place: it returns null, the caller
- * saves the field as empty, and the tile shows why. previous: the field's
- * saved metadata, if any. */
-function itswTakeEvidence(user, field, picked, previous = null, labKey = null) {
-  if (!user || !picked) return previous;
+/* Takes a picked file for one field and uploads it (itswUploadEvidence). A
+ * refused pick replaces the field's earlier file too, so the old screenshot
+ * can't be submitted in its place: the field is emptied, its stored draft
+ * file is removed, and the tile shows why. */
+function itswTakeEvidence(user, labKey, field, picked, getState, onChange) {
+  const state = getState();
+  if (!user || !picked || !state) return Promise.resolve(false);
   const key = `${user.userId}|${field}`;
-  itswDraftRestoring.delete(key);
-  if (picked.error || !picked.file) {
-    const hadFile = Boolean(previous || itswPickedFiles.has(key));
-    itswPickedFiles.delete(key);
-    if (labKey) itswForgetDraftFiles(user, labKey, [field]);
-    itswEvidenceErrors.set(key, `${picked.error || 'That file wasn’t added.'} ${hadFile ? 'Your earlier file was removed. ' : ''}Choose a file again.`);
-    return null;
+  // The tile's picker is off while its file is saving or the lab is submitting.
+  if (itswUploads.has(key) || itsLabSubmitting(user, labKey)) return Promise.resolve(false);
+  if (!picked.error && picked.file) {
+    itswPickedFiles.set(key, picked.file);
+    return itswUploadEvidence(user, labKey, field, getState, onChange);
   }
-  itswEvidenceErrors.delete(key);
-  itswPickedFiles.set(key, picked.file);
-  if (labKey) itswKeepDraftFile(user, labKey, field, picked.file, picked.uploadedAt);
-  return { name: picked.name, sizeLabel: picked.sizeLabel, uploadedAt: picked.uploadedAt };
+  const stored = itswEvidenceSaved(user, labKey, state, field) ? state[field].path : null;
+  const hadFile = Boolean(state[field] || itswPickedFiles.has(key));
+  itswPickedFiles.delete(key);
+  state[field] = null;
+  itswEvidenceErrors.set(key, `${picked.error || 'That file wasn’t added.'} ${hadFile ? 'Your earlier file was removed. ' : ''}Choose a file again.`);
+  if (stored && typeof mntSupabase !== 'undefined' && mntSupabase.storage) {
+    // Kept in itswUploads so the picker stays off until the removal ends: a
+    // late removal could otherwise delete the next file picked for this path.
+    const removal = Promise.resolve().then(() => mntSupabase.storage.from(ITS_EVIDENCE_BUCKET).remove([stored]))
+      .then((res) => { if (res && res.error) console.error('lab evidence draft removal failed', labKey, field, res.error); })
+      .catch((err) => console.error('lab evidence draft removal failed', labKey, field, err))
+      .then(() => {
+        if (itswUploads.get(key) !== removal) return false; // signed out meanwhile
+        itswUploads.delete(key);
+        onChange();
+        return false;
+      });
+    itswUploads.set(key, removal);
+  }
+  onChange();
+  return Promise.resolve(false);
 }
 
-// "Added", not "Uploaded": a picked file stays in this page until Submit.
-// Files are shown as uploaded only after the attempt is saved
-// (itsUploadedEvidenceHtml).
-function itswEvidenceTile({ id, user, field, hint, file }) {
+// "Added", not "Uploaded": the file is on the student's account but the
+// instructor gets it only with Submit. Files are shown as uploaded only after
+// the attempt is saved (itsUploadedEvidenceHtml).
+function itswEvidenceTile({ id, user, labKey, state, field, hint }) {
   const label = ITSW_EVIDENCE_LABELS[field];
-  const picked = itswPickedFile(user, field);
-  const error = user ? itswEvidenceErrors.get(`${user.userId}|${field}`) : '';
-  const status = file && picked
-    ? `<div class="itsw-evidence-status itsw-evidence-done"><i class="ri-checkbox-circle-fill" aria-hidden="true"></i><span class="itsw-evidence-file"><strong>Added</strong> — ${esc(file.name)} · ${esc(file.sizeLabel)}<time>${esc(itswFormatTimestamp(file.uploadedAt))}</time></span></div>`
-    : file && user && itswDraftRestoring.has(`${user.userId}|${field}`)
-      ? `<div class="itsw-evidence-status"><i class="ri-loader-4-line" aria-hidden="true"></i><span class="itsw-evidence-file">Looking for “${esc(file.name)}” in this browser…</span></div>`
-    : file
-      ? `<div class="itsw-evidence-status"><i class="ri-refresh-line" aria-hidden="true"></i><span class="itsw-evidence-file">Choose this file again — “${esc(file.name)}” isn’t in this browser any more. Files you add are kept only in the browser you added them in, until you submit or sign out.</span></div>`
+  const key = user ? `${user.userId}|${field}` : '';
+  const file = state && state[field];
+  const error = itswEvidenceErrors.get(key) || '';
+  const saving = itswUploads.has(key);
+  const busy = saving || itsLabSubmitting(user, labKey);
+  const saved = !saving && itswEvidenceSaved(user, labKey, state, field);
+  const failed = !saving && !saved && itswPickedFiles.has(key);
+  const status = saving && file
+    ? `<div class="itsw-evidence-status" role="status"><i class="ri-loader-4-line" aria-hidden="true"></i><span class="itsw-evidence-file">Saving “${esc(file.name)}” to your account…</span></div>`
+    : saved
+      ? `<div class="itsw-evidence-status itsw-evidence-done"><i class="ri-checkbox-circle-fill" aria-hidden="true"></i><span class="itsw-evidence-file"><strong>Added</strong> — ${esc(file.name)} · ${esc(file.sizeLabel)}<time>${esc(itswFormatTimestamp(file.uploadedAt))}</time></span></div>`
+    : file && !failed
+      ? `<div class="itsw-evidence-status"><i class="ri-refresh-line" aria-hidden="true"></i><span class="itsw-evidence-file">Choose “${esc(file.name)}” again. It isn’t saved to your account for this submission.</span></div>`
       : `<div class="itsw-evidence-status"><i class="ri-time-line" aria-hidden="true"></i><span>Not uploaded yet</span></div>`;
   return `<div class="itsw-evidence" data-itsw-evidence="${esc(id)}">
     <div class="itsw-evidence-head"><span class="itsw-evidence-icon"><i class="ri-upload-cloud-2-line" aria-hidden="true"></i></span><div><strong>${esc(label)}</strong><p>${esc(hint)}</p></div></div>
     ${status}
     ${error ? `<p class="itsw-evidence-error" role="alert"><i class="ri-error-warning-line" aria-hidden="true"></i> ${esc(error)}</p>` : ''}
-    <label class="itsw-evidence-button"><i class="ri-upload-2-line" aria-hidden="true"></i> ${file && picked ? 'Replace file' : 'Choose file'}<input type="file" accept="${Object.keys(ITSW_EVIDENCE_TYPES).join(',')}" data-itsw-evidence-input="${esc(id)}" /></label>
+    ${failed ? `<button type="button" class="itsw-evidence-button" data-itsw-evidence-retry="${esc(id)}"><i class="ri-refresh-line" aria-hidden="true"></i> Try Again</button>` : ''}
+    <label class="itsw-evidence-button${failed ? ' itsw-evidence-button-second' : ''}"${busy ? ' aria-disabled="true" style="opacity:.55;cursor:not-allowed"' : ''}><i class="ri-upload-2-line" aria-hidden="true"></i> ${saved ? 'Replace File' : 'Choose File'}<input type="file" accept="${Object.keys(ITSW_EVIDENCE_TYPES).join(',')}" data-itsw-evidence-input="${esc(id)}"${busy ? ' disabled' : ''} /></label>
+    ${saved ? `<span class="itsw-evidence-open"><button type="button" class="itsw-evidence-button itsw-evidence-button-second" data-its-evidence-open="${esc(file.path)}"><i class="ri-external-link-line" aria-hidden="true"></i> Open File</button> <span data-its-evidence-open-status></span></span>` : ''}
   </div>`;
 }
 
@@ -354,6 +386,287 @@ function itsLabTitle(labKey) {
   return lab ? lab.title : labKey;
 }
 
+/* This student's simulator work that exists only in this browser. The keys
+ * and flags are the simulator's own: prove.editedAt (hdProveEdited, removed
+ * once the server has the attempt), practiceSaved (hdPracticeReport) and the
+ * virtual machines' .unsynced mark, all in ui/helpdesk.js, and the guided
+ * lab's in-progress record (RESUME_KEY in ui/coach.js). An opened, untouched
+ * practice set counts: an extra question is better than lost work. */
+const ITS_SIM_STATE_KEY = 'defender-lab.helpdesk.state.v1';
+const ITS_COACH_RESUME_KEY = 'mnt.coach.resume';
+const ITS_COACH_ID = /^hd-m(\d\d)(-[a-z]+)?$/;
+
+function itsReadStored(key) {
+  try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (_) { return null; }
+}
+
+// Coach hd-mNN (and hd-mNN-vm, ...) belongs to module its-NN.
+function itsCoachModuleKey(coachId) {
+  const match = ITS_COACH_ID.exec(coachId || '');
+  return match ? `its-${match[1]}` : '';
+}
+
+function itsSimulatorDrafts(user) {
+  const own = itsOwnStudentIds(user);
+  const program = PROGRAMS.find((item) => item.slug === 'it-support');
+  const numberOf = (moduleKey) => program.modules[moduleKey]?.number || 0;
+  const found = [];
+  Object.keys(localStorage).forEach((key) => {
+    const match = /^defender-lab\.helpdesk\.(prove|practice|vm)\.v1\.([^.]+)\.([^.]+)(\.unsynced)?$/.exec(key);
+    if (!match || !own.includes(match[3])) return;
+    const [, kind, moduleKey, , unsynced] = match;
+    if (kind === 'vm' ? !unsynced : unsynced) return;
+    const base = unsynced ? key.slice(0, -unsynced.length) : key;
+    const draft = itsReadStored(base);
+    if (kind === 'prove' && !(draft && draft.prove && draft.prove.editedAt)) return;
+    if (kind === 'practice' && (!draft || draft.practiceSaved === true)) return;
+    const number = numberOf(moduleKey);
+    const name = { prove: 'Prove It', practice: 'Practice Tickets', vm: 'Virtual Machine Lab' }[kind];
+    found.push({ kind, moduleKey, number, key: base, raw: localStorage.getItem(base), draft, label: number ? `Module ${number} ${name}` : name });
+  });
+  found.sort((a, b) => a.number - b.number);
+  // The in-progress record outlives a sign-out; the work itself (state.v1)
+  // doesn't. An older launch's record names no student.
+  const resume = itsReadStored(ITS_COACH_RESUME_KEY);
+  const state = localStorage.getItem(ITS_SIM_STATE_KEY);
+  if (resume && (!resume.student || own.includes(resume.student)) && state) {
+    found.push({ kind: 'guided', moduleKey: itsCoachModuleKey(resume.id), raw: JSON.stringify({ id: resume.id, step: resume.step, state }), label: 'Guided Lab' });
+  }
+  return found;
+}
+
+// The drafts' labels, for the Sign Out warning.
+function itsUnsubmittedSimulatorWork(user) {
+  return itsSimulatorDrafts(user).map((item) => item.label);
+}
+
+/* ---------- Simulator drafts saved to the account ----------
+ * Signing out deletes the drafts from the browser, so they are first copied to
+ * module_progress.case_state and written back at the next sign-in, on any
+ * device: case_state[module]['hdesk-sim-drafts'] = { labId, prove?,
+ * practice?, practiceAt?, guided?, guidedAt? }, each draft the simulator's own
+ * JSON text. A time is when the simulator was last used in the browser that
+ * saved that kind (a Prove It draft has its own editedAt). The row is
+ * student-writable, so what comes back is checked like any stored draft.
+ * Virtual machines go to the account slot they already have. */
+const ITS_SIM_DRAFTS_ID = 'hdesk-sim-drafts';
+// Untouched drafts measure up to 115,000 characters (2027-01-01).
+const ITS_SIM_DRAFT_MAX_CHARS = 512 * 1024;
+const ITS_SIM_SAVE_MS = 8000;
+let itsSimSave = null;
+
+function itsSavedDrafts(user, moduleKey) {
+  return user.remoteCaseState?.[moduleKey]?.[ITS_SIM_DRAFTS_ID] || null;
+}
+
+// persistModuleCaseState leaves the session's older copy of a slot in place.
+function itsRememberCaseState(user, moduleKey, id, value) {
+  const all = user.remoteCaseState || {};
+  user.remoteCaseState = { ...all, [moduleKey]: { ...all[moduleKey], [id]: value } };
+}
+
+// A stored draft's text as the object the simulator would load, or null.
+function itsParseDraft(raw) {
+  if (typeof raw !== 'string' || raw.length > ITS_SIM_DRAFT_MAX_CHARS) return null;
+  try {
+    const draft = JSON.parse(raw);
+    return draft && draft.version === 1 && Array.isArray(draft.tickets) ? draft : null;
+  } catch (_) { return null; }
+}
+
+function itsProveEditedAt(raw) {
+  const at = Date.parse(itsParseDraft(raw)?.prove?.editedAt);
+  return Number.isNaN(at) ? 0 : at;
+}
+
+function itsProveLabKey(moduleKey) {
+  const rubrics = typeof HDESK_PROVE_RUBRICS !== 'undefined' ? HDESK_PROVE_RUBRICS : {};
+  return Object.keys(rubrics).find((labKey) => rubrics[labKey].moduleKey === moduleKey) || '';
+}
+
+// An attempt sent after the draft's last edit already holds that work.
+function itsProveSubmittedSince(user, moduleKey, raw) {
+  const completedAt = itsLabAttempt(user, itsProveLabKey(moduleKey))?.completedAt;
+  return !!completedAt && Date.parse(completedAt) >= itsProveEditedAt(raw);
+}
+
+// Practice and guided drafts have no time of their own, so this browser's last
+// simulator activity stands in (noted about once a minute; 0 when none).
+function itsSimulatorUsedAt() {
+  return Number(localStorage.getItem(SIMULATOR_ACTIVITY_KEY)) || 0;
+}
+function itsUsedSince(at) {
+  return itsSimulatorUsedAt() + 60000 > (Date.parse(at) || 0);
+}
+
+// Set when a sign-in with no local drafts could not read the saved copies: a
+// practice or guided draft made after that may be a fresh start, so it doesn't
+// replace a saved one.
+function itsDraftsUnreadKey(user) {
+  return `defender-lab.helpdesk.drafts-unread.${LabRuntime.anonymousStudentId(user)}`;
+}
+
+// row: the module's case_state as the server holds it now.
+async function itsSaveVmDraft(user, item, row) {
+  const vm = itsCleanVmState(item.draft);
+  if (!vm || item.moduleKey !== 'its-02') return false;
+  const slot = row[ITS02_VM_STATE_ID];
+  const serverAt = slot?.vm?.savedAt;
+  // The simulator's own rule at launch: the newer save wins.
+  if (serverAt && !(vm.savedAt > serverAt)) return true;
+  const state = { ...LabRuntime.load(ITS02_VM_STATE_ID, user, { vm: null }), ...slot, vm, savedAt: new Date().toISOString() };
+  if (!(await persistModuleCaseState(user, item.moduleKey, ITS02_VM_STATE_ID, state))) return false;
+  itsRememberCaseState(user, item.moduleKey, ITS02_VM_STATE_ID, state);
+  if (localStorage.getItem(`${item.key}.unsynced`) === item.draft.savedAt) localStorage.removeItem(`${item.key}.unsynced`);
+  return true;
+}
+
+// One write per module: what is already saved, plus this browser's drafts,
+// less work this browser shows as finished. A draft that is only missing here
+// stays saved (it may be another device's).
+async function itsSaveModuleDrafts(user, moduleKey, items, unsaved, row) {
+  const mine = items.filter((item) => item.moduleKey === moduleKey);
+  for (const item of mine.filter((entry) => entry.kind === 'vm')) {
+    if (await itsSaveVmDraft(user, item, row)) unsaved.delete(item);
+  }
+  const saved = row[ITS_SIM_DRAFTS_ID] || {};
+  const unread = localStorage.getItem(itsDraftsUnreadKey(user)) !== null;
+  const next = { ...saved, labId: ITS_SIM_DRAFTS_ID };
+  const own = itsOwnStudentIds(user);
+  const local = (kind) => own.map((id) => itsReadStored(`defender-lab.helpdesk.${kind}.v1.${moduleKey}.${id}`)).filter(Boolean);
+  if (next.prove && itsProveSubmittedSince(user, moduleKey, next.prove)) delete next.prove;
+  if (next.practice && !unread && itsUsedSince(saved.practiceAt) && local('practice').some((draft) => draft.practiceSaved === true)) delete next.practice;
+  // Finished or reset: the shift is still here without its in-progress record.
+  // Another module's guided lab: the browser holds only one.
+  const guided = items.find((item) => item.kind === 'guided');
+  if (next.guided && !unread && itsUsedSince(saved.guidedAt) && (guided ? guided.moduleKey && guided.moduleKey !== moduleKey
+    : localStorage.getItem(ITS_SIM_STATE_KEY) && !localStorage.getItem(ITS_COACH_RESUME_KEY))) delete next.guided;
+  const writing = [];
+  const current = LabRuntime.anonymousStudentId(user);
+  mine.filter((item) => item.kind !== 'vm')
+    // Saved under both an older and the current id: the current one wins.
+    .sort((a, b) => Number(String(a.key).endsWith(current)) - Number(String(b.key).endsWith(current)))
+    .forEach((item) => {
+      const { kind, raw } = item;
+      if (raw.length > ITS_SIM_DRAFT_MAX_CHARS) return;
+      // A newer copy saved from another device is kept, and counts as saved.
+      let keep = false;
+      if (kind === 'prove') keep = itsProveEditedAt(saved.prove) > itsProveEditedAt(raw);
+      else if (saved[kind] && saved[kind] !== raw) {
+        if (unread) return;
+        keep = !itsUsedSince(saved[`${kind}At`]);
+      }
+      writing.push(item);
+      if (keep || next[kind] === raw) return;
+      next[kind] = raw;
+      if (kind !== 'prove') next[`${kind}At`] = new Date(itsSimulatorUsedAt()).toISOString();
+    });
+  if (['prove', 'practice', 'guided'].some((kind) => next[kind] !== saved[kind])) {
+    if (!(await persistModuleCaseState(user, moduleKey, ITS_SIM_DRAFTS_ID, next))) return;
+    itsRememberCaseState(user, moduleKey, ITS_SIM_DRAFTS_ID, next);
+  }
+  writing.forEach((item) => unsaved.delete(item));
+}
+
+/* Resolves to the labels of the drafts that did not reach the account within
+ * the time limit; empty means everything landed. Never rejects. */
+function itsSaveSimulatorDrafts(user) {
+  if (itsSimSave && itsSimSave.userId === user.userId) return itsSimSave.done;
+  const done = (async () => {
+    let items = [];
+    let unsaved = new Set();
+    let giveUp;
+    try {
+      items = itsSimulatorDrafts(user);
+      unsaved = new Set(items);
+      if (user.trackCode === 'HDESK' && !user.isAdmin && !user.isInstructor) {
+        const modules = Object.keys(PROGRAMS.find((item) => item.slug === 'it-support').modules);
+        const work = (async () => {
+          // Screenshots still uploading first: each saves its path when it ends.
+          await Promise.all([...itswUploads.values()]);
+          await settlePendingCaseStateWrites();
+          if (!items.length && !modules.some((moduleKey) => itsSavedDrafts(user, moduleKey))) return;
+          // The server's rows, not this session's copy: another device may have
+          // saved since sign-in, and a failed VM save still shows in the copy.
+          const { data, error } = await mntSupabase.from('module_progress')
+            .select('module_key, case_state').eq('user_id', user.userId).eq('track_code', user.trackCode);
+          if (error) { console.error('saving simulator drafts: case_state read failed', error); return; }
+          const rows = Object.fromEntries((data || []).map((row) => [row.module_key, row.case_state || {}]));
+          await Promise.all(modules.map((moduleKey) => itsSaveModuleDrafts(user, moduleKey, items, unsaved, rows[moduleKey] || {})));
+        })();
+        await Promise.race([work, new Promise((resolve) => { giveUp = setTimeout(resolve, ITS_SIM_SAVE_MS); })]);
+      }
+    } catch (err) {
+      console.error('saving simulator drafts failed', err);
+    } finally {
+      clearTimeout(giveUp);
+    }
+    return items.filter((item) => unsaved.has(item)).map((item) => item.label).concat(itswUnsavedEvidence(user));
+  })().finally(() => { itsSimSave = null; });
+  itsSimSave = { userId: user.userId, done };
+  return done;
+}
+
+// A recorded submit, practice completion or finished walkthrough: its saved
+// draft must not come back on another device. Only that kind is removed from
+// the server's slot, which another device may have changed since sign-in.
+async function itsForgetSavedDraft(user, moduleKey, source) {
+  const kind = { [ITS_PROVE_SUBMIT]: 'prove', 'mnt-practice-complete': 'practice', 'mnt-coach-complete': 'guided' }[source];
+  if (!kind) return;
+  try {
+    const { data, error } = await mntSupabase.from('module_progress').select('case_state')
+      .eq('user_id', user.userId).eq('track_code', user.trackCode).eq('module_key', moduleKey).maybeSingle();
+    if (error) { console.error('clearing a saved simulator draft: read failed', moduleKey, error); return; }
+    const saved = data?.case_state?.[ITS_SIM_DRAFTS_ID];
+    if (!saved || !saved[kind]) return;
+    const next = { ...saved };
+    delete next[kind];
+    // First, so the write's merge with the session copy can't bring it back.
+    itsRememberCaseState(user, moduleKey, ITS_SIM_DRAFTS_ID, next);
+    await persistModuleCaseState(user, moduleKey, ITS_SIM_DRAFTS_ID, next);
+  } catch (err) { console.error('clearing a saved simulator draft failed', moduleKey, err); }
+}
+
+/* At sign-in: write each saved draft back where this browser has none, or an
+ * older one. */
+function itsRestoreSimulatorDrafts(user) {
+  const student = LabRuntime.anonymousStudentId(user);
+  // Only an empty browser can go on to hold a fresh start that hides a saved copy.
+  if (!itsSimulatorDrafts(user).length) {
+    if (user.caseStateLoaded === false) localStorage.setItem(itsDraftsUnreadKey(user), '1');
+    else localStorage.removeItem(itsDraftsUnreadKey(user));
+  }
+  const guided = [];
+  Object.keys(PROGRAMS.find((item) => item.slug === 'it-support').modules).forEach((moduleKey) => {
+    const saved = itsSavedDrafts(user, moduleKey);
+    if (!saved) return;
+    if (saved.guided) guided.push({ moduleKey, at: String(saved.guidedAt || ''), raw: saved.guided });
+    const key = (kind) => `defender-lab.helpdesk.${kind}.v1.${moduleKey}.${student}`;
+    const prove = itsParseDraft(saved.prove);
+    const labKey = itsProveLabKey(moduleKey);
+    // Without the attempts, there is no telling whether the lab still takes one.
+    if (prove && prove.mode === 'prove' && prove.moduleKey === moduleKey && itsProveEditedAt(saved.prove)
+      && labKey && user.labAttemptsLoaded && itsLabAcceptsAttempt(user, labKey) && !itsProveSubmittedSince(user, moduleKey, saved.prove)) {
+      const local = itsReadStored(key('prove'));
+      if (!local || (!local.prove?.waiting && (Date.parse(local.prove?.editedAt) || 0) < itsProveEditedAt(saved.prove))) localStorage.setItem(key('prove'), saved.prove);
+    }
+    const practice = itsParseDraft(saved.practice);
+    if (practice && practice.mode !== 'prove' && practice.practiceSet === moduleKey
+      && (localStorage.getItem(key('practice')) === null || !itsUsedSince(saved.practiceAt))) {
+      localStorage.setItem(key('practice'), saved.practice);
+    }
+  });
+  // One slot in the browser: the newest guided lab.
+  const newest = guided.sort((a, b) => b.at.localeCompare(a.at))[0];
+  if (!newest || (localStorage.getItem(ITS_SIM_STATE_KEY) !== null && itsUsedSince(newest.at))) return;
+  let record = null;
+  try { record = JSON.parse(newest.raw); } catch (_) { return; }
+  const state = itsParseDraft(record?.state);
+  if (!state || state.mode === 'prove' || state.practiceSet || itsCoachModuleKey(record.id) !== newest.moduleKey) return;
+  localStorage.setItem(ITS_SIM_STATE_KEY, record.state);
+  localStorage.setItem(ITS_COACH_RESUME_KEY, JSON.stringify({ id: record.id, step: Number(record.step) || 0, student }));
+}
+
 const itsLabSubmissionsInFlight = new Set();
 
 /* Back from the simulator: once a lab's save has worked, scroll the module
@@ -414,30 +727,28 @@ function itsAnnounceLabReturn(source) {
   setTimeout(settle, 500);
 }
 
-/* evidenceFields: an evidence lab's state fields. Their picked files are
- * uploaded first, inside the same in-flight guard, and the attempt is then
- * inserted with the upload folder's id; if the insert is refused, the
- * uploaded files are removed again. */
-function itsSubmitLabAttempt(user, moduleKey, labKey, fields, evidenceFields = null) {
+/* evidence: { getState, fields } for an evidence lab. Its files are already
+ * in the lab's draft folder (itswUploadEvidence), so nothing is uploaded
+ * here: once Storage confirms every file is there (itswDraftStored), the
+ * attempt is inserted with that folder's id. If the insert is refused the
+ * files stay as the draft, for another try. */
+function itsSubmitLabAttempt(user, moduleKey, labKey, fields, evidence = null) {
   if (!user || typeof recordLabAttempt !== 'function') return Promise.resolve(false);
   const inFlightKey = `${user.userId}|${labKey}`;
   if (itsLabSubmissionsInFlight.has(inFlightKey) || !itsLabAcceptsAttempt(user, labKey)) return Promise.resolve(false);
+  const upload = evidence ? itswDraftFiles(user, labKey, evidence.getState(), evidence.fields) : null;
+  if (evidence && !upload) return Promise.resolve(false);
   itsLabSubmissionsInFlight.add(inFlightKey);
   // Help Desk defaults; a caller's own versions (the capstone's) win.
   const attemptMetadata = { rubricVersion: ITS_ATTEMPT_RUBRIC_VERSION, scoringEngineVersion: ITS_ATTEMPT_ENGINE_VERSION };
-  const send = !evidenceFields
+  const send = !upload
     ? recordLabAttempt(user, labKey, { ...attemptMetadata, ...fields })
-    : itsUploadEvidence(user, moduleKey, labKey, evidenceFields).then((upload) => {
-      if (!upload) return false;
-      return recordLabAttempt(user, labKey, { ...attemptMetadata, ...fields, id: upload.id, result: { ...(fields.result || {}), evidence_files: upload.files } })
-        .then((saved) => {
-          if (!saved) return upload.discard().then(() => false);
-          itsUploadedEvidence.set(inFlightKey, upload.files);
-          evidenceFields.forEach((field) => itswPickedFiles.delete(`${user.userId}|${field}`));
-          itswForgetDraftFiles(user, labKey, evidenceFields);
-          return true;
-        });
-    }).catch((err) => { console.error('lab evidence submit threw', labKey, err); return false; });
+    : itswDraftStored(user, labKey, upload, evidence.getState)
+      .then((stored) => stored && recordLabAttempt(user, labKey, { ...attemptMetadata, ...fields, id: upload.id, result: { ...(fields.result || {}), evidence_files: upload.files } }))
+      .then((saved) => {
+        if (saved) itsUploadedEvidence.set(inFlightKey, upload.files);
+        return saved;
+      });
   return send
     .then((saved) => {
       if (saved && fields.state === 'complete') {
@@ -448,50 +759,13 @@ function itsSubmitLabAttempt(user, moduleKey, labKey, fields, evidenceFields = n
         if (open && open.labKey === labKey) delete user.openLabRedosByModuleKey[moduleKey];
       }
       const source = saved && fields.result && fields.result.source;
-      if (source) itsAnnounceLabReturn(source);
+      if (source) {
+        itsForgetSavedDraft(user, moduleKey, source);
+        itsAnnounceLabReturn(source);
+      }
       return saved;
     })
     .finally(() => itsLabSubmissionsInFlight.delete(inFlightKey));
-}
-
-/* Uploads one evidence lab's picked files to
- * <track>/<user>/<module>/<lab>/<attempt id>/<field>.<ext>. Resolves to
- * { id, files, discard } once every file is stored, or null (after removing
- * whatever was stored) when a file is missing, refused or fails. */
-async function itsUploadEvidence(user, moduleKey, labKey, evidenceFields) {
-  if (typeof mntSupabase === 'undefined' || !mntSupabase.storage || typeof crypto === 'undefined' || !crypto.randomUUID) return null;
-  const id = crypto.randomUUID();
-  const folder = [user.trackCode, user.userId, moduleKey, labKey, id].join('/');
-  const bucket = mntSupabase.storage.from(ITS_EVIDENCE_BUCKET);
-  const tried = [];
-  const files = [];
-  // Removes every path tried, in case a failed upload was stored anyway.
-  // Best effort: Storage reports most failures as a returned error, so log
-  // those as well as a thrown one; the submit has already failed either way.
-  const discard = () => (tried.length
-    ? Promise.resolve().then(() => bucket.remove(tried.slice()))
-      .then((res) => { if (res && res.error) console.error('lab evidence cleanup failed', labKey, res.error); })
-      .catch((err) => console.error('lab evidence cleanup failed', labKey, err))
-    : Promise.resolve());
-  for (const field of evidenceFields) {
-    const file = itswPickedFile(user, field);
-    if (!file || itswEvidenceFileError(file)) { await discard(); return null; }
-    const path = `${folder}/${field}.${ITSW_EVIDENCE_TYPES[file.type]}`;
-    tried.push(path);
-    let error = null;
-    try {
-      ({ error } = await bucket.upload(path, file, { contentType: file.type, upsert: false }));
-    } catch (err) {
-      error = err;
-    }
-    if (error) {
-      console.error('lab evidence upload failed', labKey, field, error);
-      await discard();
-      return null;
-    }
-    files.push({ field, label: ITSW_EVIDENCE_LABELS[field] || field, path, name: file.name, size: file.size, type: file.type });
-  }
-  return { id, files, discard };
 }
 
 // Files saved with an attempt on this page load, shown under the lab's status.
@@ -804,7 +1078,7 @@ function itsCleanCoachWork(input, coachId) {
   // Keep attempts comfortably below PostgREST's practical JSON payload limits.
   // The investigation's oldest events go first, then every ticket's history,
   // then every ticket's customer comments, and only then the student's notes.
-  // A ticket's last work note stays: Lab 11.15 and Lab 10.6 need one note on
+  // A ticket's last work note stays: Lab 11.15 and Lab 10.10 need one note on
   // some tickets to count as finished (2026-11-30).
   const tooBig = () => JSON.stringify(work).length > 48 * 1024;
   while (tooBig() && work.investigation && work.investigation.events.length) work.investigation.events.shift();
@@ -2164,6 +2438,7 @@ function itsProveGradingCard(item, olderAttempt) {
         </label></div>
       </div>
       <p class="mt-3 text-base font-bold text-[var(--mn-mission-blue)]" data-its-prove-total aria-live="polite">Total: not scored yet</p>
+      ${itsProveCapHtml(scored)}
       <label class="mt-3 block ${label}">Notes to the student (a return needs at least one note)
         <textarea rows="3" data-its-prove-note ${box}></textarea>
       </label>
@@ -2192,6 +2467,15 @@ function itsProveReadSheet(sheet) {
     parts: fromRecommendation ? pick('data-its-prove-part') : {},
     acknowledged: fromRecommendation && !!sheet.querySelector('[data-its-prove-writing-ack]')?.checked,
   };
+}
+
+// Shown whenever a cap rule in the key fired. The points the instructor enters
+// aren't capped, so the card has to say it.
+function itsProveCapHtml(rec) {
+  const caps = ((rec && rec.critical_reasons) || []).filter((c) => c.effect === 'cap');
+  if (!caps.length) return '';
+  const cap = esc(String(Math.min(...caps.map((c) => c.cap))));
+  return `<p class="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" data-its-prove-rec-cap><strong>Recommended score cap: ${cap}.</strong> ${esc(caps.map((c) => c.reason).join(' '))} The total above isn’t capped. To follow the cap, lower the points to ${cap} or less, then use Return.</p>`;
 }
 
 // The recommendation a card was drawn with (status 'scored'), or null.
@@ -2441,8 +2725,8 @@ function itsProveMarkedLabHtml(row, grade, feedback) {
 }
 
 /* Evidence labs: Resubmit stays disabled until the student has added or
- * replaced at least one file since the return, and every file is picked on
- * this page (a resubmission uploads its own full set). The files' upload times when
+ * replaced at least one file since the return, and every file is stored in
+ * the lab's new draft folder (a resubmission has its own full set). The files' upload times when
  * the student first sees the return are kept as a baseline in the lab's own
  * state (state.redoBaseline), so this only ever compares the student's clock
  * with itself, never with the reviewer's. Callers save state afterwards. */
@@ -2457,7 +2741,7 @@ function itsEvidenceRedo(user, state, labKey, fileFields) {
   }
   return {
     returned: true,
-    allPresent: fileFields.every((field) => state[field] && itswPickedFile(user, field)),
+    allPresent: fileFields.every((field) => itswEvidenceSaved(user, labKey, state, field)),
     changed: fileFields.some((field) => state[field] && state[field].uploadedAt !== baseline.files[field]),
   };
 }
@@ -2470,8 +2754,8 @@ function itsEvidenceRedo(user, state, labKey, fileFields) {
  * saved attempt reads 'practice' instead of 'waiting' (or 'passed', for an
  * attempt an instructor approved before Practice It stopped being reviewed).
  * A Return made before then still reads 'returned', with its notes.
- * The lab's saved state (module_progress.case_state) and this browser's file
- * copies hold only work not yet sent (files added, the policy checkbox), so
+ * The lab's saved state (module_progress.case_state) and its draft files
+ * hold only work not yet sent (files added, the policy checkbox), so
  * clearing site data never changes what a lab shows. */
 
 function itsLabIsPractice(labKey) {
@@ -2630,11 +2914,11 @@ function itsRefreshWalkthroughNotice(user, coachId, labKeys, startLabel, incompl
 /* An evidence lab's first submission, from its Submit button: its files,
  * then one attempt, only when never submitted and every file is added.
  * onChange re-renders the lab (once for "Submitting…", once for the result). */
-function itsSubmitEvidenceLab(user, moduleKey, labKey, fields, evidenceFields, onChange) {
+function itsSubmitEvidenceLab(user, moduleKey, labKey, fields, evidence, onChange) {
   if (!user || itsLabSubmitting(user, labKey) || itsLabStatus(user, labKey) !== 'not_submitted') return Promise.resolve(false);
   const failureKey = `${user.userId}|${labKey}`;
   itsLabSubmitFailures.delete(failureKey);
-  const pending = itsSubmitLabAttempt(user, moduleKey, labKey, fields, evidenceFields);
+  const pending = itsSubmitLabAttempt(user, moduleKey, labKey, fields, evidence);
   onChange();
   return pending.then((saved) => {
     if (!saved) itsLabSubmitFailures.add(failureKey);

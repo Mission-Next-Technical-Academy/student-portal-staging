@@ -1,4 +1,5 @@
-/* Module 9 (key its-04): the Learn It player's data for Lessons 9.1 to 9.5 (2026-12-17).
+/* Module 9 (key its-04): the Learn It player's data for Lessons 9.1 to 9.5 (2026-12-17)
+ * and 9.6 to 9.9 (2026-12-30).
  *
  * The shared engine (it-support-learn-engine.js) draws the player: one page
  * at a time, each ending in one to three ungraded questions. Reading text is
@@ -9,10 +10,9 @@
  * draw with the engine's shared parts (its04Kit). Every part shows all of the
  * text it covers, word for word, on the page or after clicks.
  *
- * Prove It safety: no question or part here teaches static addresses, DHCP
- * Enabled: No, Edit IP settings or a guest Wi-Fi fallback, and none names the
- * cause of the Prove It ticket. That reading text shows as written, with no
- * practice on it.
+ * Prove It safety: some reading text in Lessons 9.1 to 9.5 is shown as written,
+ * with no question or part on it (tests/hdesk-m09-player.test.js holds the
+ * rule; keep it that way). Lessons 9.6 to 9.9 (2026-12-30) are separate.
  *
  * Saved to the account: only the reading's done date (itsReadingSet), once every
  * question is right. An unfinished reading's page and picks are also kept in
@@ -291,6 +291,230 @@ const ITS04_PLAYER = {
         '✓ No domain controller can be found — Home DNS cannot point the laptop to one.')),
     },
   ],
+  6: [
+    {
+      title: 'Copper Cable: How Fast, How Far', at: [0, 1, 2, 3, 4, 5, 6], swap: { 1: 'copper' },
+      warm: its04Q('A PC at Northstar shows the address 169.254.33.10. What happened?',
+        '✓ It asked DHCP for an address and got no answer — Windows then gave itself one.',
+        '✗ Someone typed that address in — Nobody types an address from that range.',
+        '✗ It is using a public address — That range never appears on the internet.'),
+      ...its04Checks(its04Q('A 70 m run of Cat 6 must carry 10 Gbps. What do you tell the project lead?',
+        '✓ It is too long for that speed — At 10 Gbps, this cable is good only to about 55 m.',
+        '✗ It will work, because any run under 100 m is fine — The 100 m limit is for its slower speed.',
+        '✗ It will work if both ends are T568B — The wire order does not change the distance.'),
+      its04Q('One desk always connects at 100 Mbps. Every other desk gets 1 Gbps. Which is the most likely reason?',
+        '✗ The desk is on Cat 6a — That cable is far faster than 100 Mbps.',
+        '✗ The PC has a static address — An address does not change the link speed.',
+        '✓ The desk’s cable is Cat 5 — 100 Mbps is the most it carries.'),
+      its04Q('A cable tester shows that one end of a patch cable is T568A and the other is T568B. What kind of cable is it?',
+        '✗ Plenum-rated — That describes the jacket, not the wires.',
+        '✓ Crossover — The orange and green pairs swap places between the ends.',
+        '✗ Direct burial — That describes where it can be laid.')),
+    },
+    {
+      title: 'Fiber, USB and Thunderbolt', at: [7, 8, 9, 10, 11, 12], parts: ['thunderbolt'],
+      ...its04Checks(its04Q('A user has a Thunderbolt 2 drive and a new laptop with only USB-C ports. Why won’t the drive’s cable plug in?',
+        '✗ The laptop’s driver is out of date — A driver does not change the shape of a plug.',
+        '✓ Thunderbolt 2 uses a different connector — It has the Mini DisplayPort shape.',
+        '✗ The drive needs more power — The plug has to fit before power matters.'),
+      its04Q('What does Thunderbolt 4 give you over Thunderbolt 3?',
+        '✓ The same top speed, with more guaranteed — Two 4K screens, for example.',
+        '✗ Twice the top speed — Both versions run at 40 Gbps.',
+        '✗ A new connector — Both use the same one.'),
+      its04Q('How fast is Thunderbolt 1?',
+        '✓ 10 Gbps — It is the first and slowest version.',
+        '✗ 20 Gbps — That is version 2.',
+        '✗ 40 Gbps — Versions 3 and 4 run at that speed.',
+        '✗ 80 Gbps — That is version 5.'),
+      its04Q('Two offices 8 km apart need a fiber link. Which kind fits?',
+        '✗ Multimode — It is made for runs inside or near a building.',
+        '✗ Coaxial — That is copper, not fiber.',
+        '✓ Single-mode — One path of light carries for many kilometers.')),
+    },
+    {
+      title: 'Wi-Fi by Letter, and Power Down the Cable', at: [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24], parts: ['poe'],
+      ...its04Checks(its04Q('A warehouse scanner is 802.11g. Which network can it join?',
+        '✗ One that uses only 5 GHz — The scanner has no radio for that band.',
+        '✓ One that uses 2.4 GHz — That is the only band it has.',
+        '✗ One that uses only 6 GHz — Only the newest devices use that band.'),
+      its04Q('A new camera needs 25 W. It stays dark on an 802.3af switch. Why?',
+        '✗ The camera needs its own IP address first — It has no power, so it cannot ask for one.',
+        '✗ The cable is too short — A short cable loses less power, not more.',
+        '✓ That switch port gives at most 15.4 W — The camera needs a stronger standard.'),
+      its04Q('Which pair of standards has the same top speed on different bands?',
+        '✓ 802.11a and 802.11g — Both reach 54 Mbps.',
+        '✗ 802.11b and 802.11g — These two share a band.',
+        '✗ 802.11n and 802.11ac — Their top speeds are far apart.')),
+    },
+    {
+      title: 'Test Yourself First, Then the Network', at: [25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36], swap: { 34: 'symptoms', 35: 'shown', 36: 'shown' },
+      ...its04Checks(its04Q('`ping 127.0.0.1` gets four replies. `ping 10.20.10.1` times out. What do you know?',
+        '✗ The cable is good — That first test never uses the cable.',
+        '✓ The PC’s own TCP/IP works, so look at the link next — The first ping stayed inside the PC.',
+        '✗ The internet circuit is down — Nothing here tested the internet.'),
+      its04Q('A user reads mail on a phone and a laptop, and both show the same inbox. Which protocol fits?',
+        '✗ POP3 — It downloads mail to one device.',
+        '✗ SMTP — It sends mail.',
+        '✓ IMAP — The mail stays on the server.'),
+      its04Q('A wired PC loses its connection for a second, many times an hour. In Settings, the link shows Connected, then unplugged, then Connected. Which symptom is it?',
+        '✓ Port flapping — The port keeps going up and down.',
+        '✗ High latency — Then the link would stay up and replies would be slow.',
+        '✗ Authentication failure — Then it would refuse the connection from the start.')),
+    },
+  ],
+  7: [
+    {
+      title: 'Domain or Workgroup, and What Is Shared', at: [0, 1, 2, 3, 4, 5, 6, 7], parts: ['whose'],
+      warm: its04Q('You want to know whether a PC’s own TCP/IP works before you look at any cable. What do you ping?',
+        '✗ The default gateway — That one needs a working cable or Wi-Fi.',
+        '✓ 127.0.0.1 — The reply never leaves the PC.',
+        '✗ A public website — That one tests the whole path.'),
+      ...its04Checks(its04Q('A mapped drive works today and is missing every morning. What was most likely left out?',
+        '✗ The server’s IP address — The path uses the server’s name, and it works today.',
+        '✓ Reconnect at Sign-In — Without it, the drive lasts only until sign-out.',
+        '✗ A workgroup name — The drive already opens, so the PC is on the right network.'),
+      its04Q('What do you type in File Explorer to list the printers a print server shares?',
+        '✓ `\\\\NS-PRINT01` — The server’s name alone shows what it shares.',
+        '✗ `C:\\NS-PRINT01` — That looks on this PC’s own drive.',
+        '✗ `ping NS-PRINT01` — That tests whether the server answers. It lists nothing.'),
+      its04Q('Four PCs in a small shop have no server. Each has its own user accounts. What is this?',
+        '✗ A domain — That needs a server that checks every sign-in.',
+        '✗ A screened subnet — That is a part of a network for public servers.',
+        '✓ A workgroup — Each PC looks after its own accounts and shares.')),
+    },
+    {
+      title: 'The Four Numbers, Set by Hand or Automatically', at: [8, 9, 10, 11, 12, 13, 14], swap: { 9: 'settings' },
+      ...its04Checks(its04Q('A PC opens every website. No company name works. DHCP Enabled says Yes. Which line do you read next?',
+        '✓ DNS Servers — Someone may have typed a public one.',
+        '✗ Physical Address — That is the network card’s own number.',
+        '✗ Lease Expires — A lease that ran out would stop websites too.'),
+      its04Q('A laptop and a label printer are joined by one cable, with nothing else on it. How do you set the laptop’s adapter?',
+        '✗ Automatic (DHCP) — Nothing on that cable hands out addresses.',
+        '✗ Static, with the office gateway — That could pull other traffic onto the wrong cable.',
+        '✓ Static, with the gateway left blank — There is nothing beyond that cable.'),
+      its04Q('A PC reaches the PC beside it but nothing outside its own network. Its address and mask are right. Which setting is the suspect?',
+        '✗ The computer name — A name does not block traffic.',
+        '✓ The default gateway — It is the way out of the local network.',
+        '✗ The Wi-Fi channel — The connection itself is working.')),
+    },
+    {
+      title: 'Four Ways to Connect, and the Metered Switch', at: [15, 16, 17, 18, 19, 20, 21, 22], parts: ['metered'],
+      ...its04Checks(its04Q('A laptop on office Wi-Fi shows “Updates paused: metered connection”. What do you check?',
+        '✗ The laptop’s SIM card — It is on Wi-Fi, not cellular.',
+        '✓ The Metered connection switch on that Wi-Fi network — Someone turned it on.',
+        '✗ The access point’s channel — A channel does not pause updates.'),
+      its04Q('A user’s VPN will not connect from a café. What do you check first?',
+        '✓ That the café’s Wi-Fi has internet — A VPN runs on top of another connection.',
+        '✗ That her PC is in a workgroup — That is about sign-ins, not the tunnel.',
+        '✗ That Windows is up to date — One missing update rarely stops a connection.'),
+      its04Q('A laptop’s Settings has no Cellular page. What does that tell you?',
+        '✗ The data plan ran out — The page would still be there.',
+        '✗ Airplane mode is on — The page would still be there, switched off.',
+        '✓ The laptop has no cellular hardware — The page shows only when it does.')),
+    },
+    {
+      title: 'Trust: Network Profile, Firewall and Proxy', at: [23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33], parts: ['proxy'],
+      ...its04Checks(its04Q('Calista connects at a partner’s building. Many visitors share that Wi-Fi. Which profile?',
+        '✗ Private — That lets the others find her laptop.',
+        '✗ Domain — Windows picks that one, and only on the company network.',
+        '✓ Public — It hides her laptop from the other visitors.'),
+      its04Q('Back from a trade show, every website fails and the file server opens. What is the first setting to read?',
+        '✓ Proxy — The venue’s proxy may still be on.',
+        '✗ Subnet mask — A wrong mask would hurt the file server too.',
+        '✗ Mapped drives — They have nothing to do with websites.'),
+      its04Q('A label app needs connections from one scanner at a small office. It is ticked for Private and Public. What do you change?',
+        '✗ Turn the firewall off — That removes the protection for every app.',
+        '✓ Untick Public — The app keeps only the permission it needs.',
+        '✗ Tick Domain too — Nothing says it is needed there.')),
+    },
+  ],
+  8: [
+    {
+      title: 'WPA2, WPA3, TKIP and AES', at: [0, 1, 2, 3, 4, 5, 6], parts: ['wifiGrid'],
+      warm: its04Q('Signe’s PC worked at her old desk. At her new desk nothing opens, and Settings shows an IP address that somebody typed in. Every Northstar PC should use which setting?',
+        '✗ A new static address — It would fail again at the next desk.',
+        '✗ No default gateway — Then nothing outside her own network opens.',
+        '✓ Automatic (DHCP) — Each network gives the PC an address that fits.'),
+      ...its04Checks(its04Q('A small router offers four choices. Every device in the office is new. Which do you pick?',
+        '✗ WPA/WPA2 mixed (TKIP) — That keeps a broken lock in use.',
+        '✓ WPA3-Personal (AES) — It is the strongest one that needs no server.',
+        '✗ Open — Then nothing is scrambled at all.'),
+      its04Q('What is the difference between WPA2 and AES?',
+        '✓ WPA2 is the rules for the network, and AES is the lock inside it — One uses the other.',
+        '✗ They are two names for the same thing — Then WPA3 could not use AES too.',
+        '✗ AES is older and weaker — It is the strong one, and still in use.'),
+      its04Q('A company Wi-Fi passphrase leaked, and 200 people must type a new one. Which kind of network avoids that?',
+        '✗ Personal, with a longer passphrase — A long shared secret can still leak.',
+        '✗ Personal, with a hidden name — A hidden name is still one shared passphrase.',
+        '✓ Enterprise — Each person has a separate sign-in, so only one is replaced.')),
+    },
+    {
+      title: 'Who Checks the Sign-In', at: [7, 8, 9, 10, 11, 12], after: { 10: 'radius' },
+      ...its04Checks(its04Q('At 8:05, nobody in the building can sign in to Northstar-Corp. Northstar-Guest works. What is the best suspect?',
+        '✗ Every laptop’s Wi-Fi adapter — They would not all fail in one minute.',
+        '✗ The access points’ power — Then the guest network would be down too.',
+        '✓ The RADIUS server — Every company sign-in is checked there.'),
+      its04Q('Which one controls who may sign in to a switch and which commands they may run?',
+        '✓ TACACS+ — It is made for people who manage network equipment.',
+        '✗ Kerberos — It opens servers and shares inside a domain.',
+        '✗ WPA3 — It protects Wi-Fi.'),
+      its04Q('After one sign-in, a user opens three servers and is never asked again. Which one makes that work?',
+        '✗ TKIP — That scrambled old Wi-Fi traffic.',
+        '✓ Kerberos — It gives a ticket at sign-in that opens each server.',
+        '✗ SAE — That is how a device joins WPA3.')),
+    },
+  ],
+  9: [
+    {
+      title: 'Router Settings', at: [0, 1, 2, 3, 4, 5], parts: ['routerSort'],
+      warm: its04Q('A small office has no authentication server. Which kind of WPA3 fits it?',
+        '✓ WPA3-Personal — The router checks one shared passphrase itself.',
+        '✗ WPA3-Enterprise — That kind sends each sign-in to a server.',
+        '✗ WPA3 with TKIP — Those two do not go together.'),
+      ...its04Checks(its04Q('You are setting up a new small router. What do you change first?',
+        '✗ The Wi-Fi channel — It affects speed, not who controls the box.',
+        '✓ The admin password — The default is public knowledge.',
+        '✗ The screened subnet — There is nothing to put in it yet.'),
+      its04Q('A game on a home PC opened a port on the router by itself. Which feature allowed that?',
+        '✗ Content filtering — It blocks sites. It opens nothing.',
+        '✗ HTTPS management — It protects the settings page.',
+        '✓ UPnP — It lets apps open ports without asking anyone.'),
+      its04Q('A small shop runs one web server for customers. Where does it belong?',
+        '✓ In a screened subnet — The public reaches it without reaching the office PCs.',
+        '✗ On the office network, beside the PCs — A break-in there reaches everything.',
+        '✗ On the guest Wi-Fi — Guests come and go, and that network is for browsing.')),
+    },
+    {
+      title: 'Wireless Settings', at: [6, 7, 8, 9, 10], parts: ['factory'],
+      ...its04Checks(its04Q('A shop hid its Wi-Fi name and removed the passphrase, “because nobody can see it.” What is wrong?',
+        '✗ Nothing, if the name is hard to guess — The name can be read from the air.',
+        '✓ Hiding the name does not keep anyone out — Without a passphrase, anyone who finds it can join.',
+        '✗ Hidden networks need WPS — That would make it weaker.'),
+      its04Q('Visitors need the internet, and the office PCs must stay out of reach. What do you set up?',
+        '✓ A guest network — It is kept apart from the office devices.',
+        '✗ A longer office passphrase — Visitors would still be on the office network.',
+        '✗ Port forwarding — That lets the internet in.'),
+      its04Q('Which network name is the best choice?',
+        '✗ `NETGATE-R7000` — It gives away the router’s model.',
+        '✗ `14OakStreet-Smith` — It says who and where.',
+        '✓ `Bluebird-Desk` — It tells a stranger nothing useful.')),
+    },
+    {
+      title: 'Firewall Settings: Which Doors Are Open', at: [11, 12, 13, 14, 15, 16, 17, 18, 19], parts: ['routerOrder'],
+      ...its04Checks(its04Q('A router forwards port 3389 to a PC that was replaced last year. What should happen to the rule?',
+        '✗ Leave it, because the PC is gone — Another PC may get that address later.',
+        '✗ Point it at the new PC — That puts its sign-in page on the internet.',
+        '✓ Delete it — Its job is over, and it is an open door.'),
+      its04Q('What does forwarding port 443 to 192.168.5.40 do?',
+        '✓ Secure web requests from outside reach that one device — The rule names one port and one device.',
+        '✗ It blocks secure websites for everyone inside — A forward is about traffic coming in.',
+        '✗ It gives every device a public address — They keep sharing one.'),
+      its04Q('A remote worker asks you to open a port on her home router “just for today.” What do you do?',
+        '✗ Walk her through it — You can’t see what else is on her network.',
+        '✓ Explain what it would expose, and set her up with the VPN — She gets her files with no open door.',
+        '✗ Ask for the router’s password and do it yourself — Never ask for a password.')),
+    },
+  ],
 };
 
 /* ---------------------------------------------------- Interactive parts */
@@ -323,6 +547,16 @@ function its04Hub(key, heading, hubName, hubText, spokes, places) {
   const k = its04Kit();
   const group = ([name, owns], i) => ({ name, owns, label: '', row: places[i][0], col: places[i][1], hub: i === 0 });
   return k.hub(key, heading, [[hubName, hubText], ...spokes].map(group));
+}
+
+// Pick one situation; its answer shows below. items: [situation, answer].
+function its04Picker(key, heading, items) {
+  const k = its04Kit();
+  const current = k.ui(key);
+  const item = items[Number(current)];
+  return `<div class="hdl-part"><p class="hdl-part-label">${heading}</p>
+      <div class="hdl-finds">${items.map(([label], i) => k.button('set', key, String(i), current === String(i), 'hdl-find', label)).join('')}</div>
+      <div class="hdl-detail" data-live="${key}" aria-live="polite">${item ? `<p>${k.text(item[1])}</p>` : ''}</div></div>`;
 }
 
 const ITS04_PARTS = {
@@ -433,6 +667,128 @@ const ITS04_PARTS = {
   },
   errors(blocks) {
     return its04Kit().explorer('errors', blocks[12].table, 'Click each error to see the usual cause and what to do.', 'errors');
+  },
+  // Lessons 9.6 to 9.9 (2026-12-30).
+  copper(blocks) {
+    return its04Kit().rowFinder(blocks, [1], 'copper', 'Which cable does this job need?', [
+      ['1 Gbps to a desk 90 m away, lowest cost', 'Cat 5e'],
+      ['10 Gbps, 40 m, and the cable is already in the wall', 'Cat 6'],
+      ['10 Gbps over 95 m', 'Cat 6a'],
+      ['40 Gbps between two racks, 10 m apart', 'Cat 8'],
+    ]);
+  },
+  thunderbolt() {
+    const older = 'Versions 1 and 2 share the older connector.';
+    const newer = 'Every version from 3 onward uses it.';
+    return its04Kit().sorter('thunder', 'Try it: which connector does it use?', [
+      ['Thunderbolt 2', 'Mini DisplayPort', older],
+      ['Thunderbolt 4', 'USB-C', newer],
+      ['Thunderbolt 1', 'Mini DisplayPort', older],
+      ['Thunderbolt 5', 'USB-C', newer],
+    ], [['Mini DisplayPort', 'Mini DisplayPort'], ['USB-C', 'USB-C']]);
+  },
+  poe() {
+    return its04Picker('poe', 'Pick a device to see the lowest standard that runs it.', [
+      ['A desk phone that needs 7 W', 'PoE (802.3af)'],
+      ['A turning camera that needs 24 W', 'PoE+ (802.3at)'],
+      ['A meeting-room screen bar that needs 50 W', 'PoE++ Type 3 (802.3bt)'],
+      ['A display that needs 70 W', 'PoE++ Type 4 (802.3bt)'],
+    ]);
+  },
+  symptoms(blocks) {
+    return its04Kit().rowFinder(blocks, [34, 35, 36], 'symptom', 'Which symptom is this?', [
+      ['The link light goes off and on by itself', 'Port flapping'],
+      ['Replies take 2 ms, then 180 ms, then 4 ms', 'Jitter'],
+      ['The address starts with 169.254', 'Limited connectivity'],
+      ['Every reply takes 210 ms', 'High latency'],
+    ]);
+  },
+  whose() {
+    return its04Kit().sorter('whose', 'Try it: whose is it?', [
+      ['One account works at every desk', 'Domain', 'A domain controller checks it.'],
+      ['The shared printer stops when Sam’s PC is off', 'Workgroup', 'The printer lives on one person’s PC.'],
+      ['About shows northstar.example', 'Domain', 'That is the domain’s name.'],
+      ['A dentist’s office with four PCs and no server', 'Workgroup', 'Each PC keeps separate accounts.'],
+    ], [['Domain', 'Domain'], ['Workgroup', 'Workgroup']]);
+  },
+  // The settings table, with one ticket for each setting.
+  settings(blocks) {
+    const table = blocks[9].table;
+    const tickets = [
+      '“I moved desks and nothing works.”',
+      '“I can print to one printer and not the one beside it.”',
+      '“The file server opens. No website does.”',
+      '“Google opens. The intranet can’t be found.”',
+    ];
+    return its04Kit().explorer('settings', {
+      caption: table.caption,
+      head: [...table.head, 'The ticket'],
+      rows: table.rows.map((row, i) => [...row, tickets[i]]),
+    }, 'Click a setting to see how it fails and one ticket it causes.', 'settings');
+  },
+  metered() {
+    return its04Picker('metered', 'Pick a situation to see what the metered switch should be.', [
+      ['Built-in cellular, 10 GB a month', '**On.** Data has a limit.'],
+      ['Office Wi-Fi at Northstar', '**Off.** Updates should arrive on time.'],
+      ['A phone’s hotspot on a train', '**On.** It uses the phone’s data.'],
+      ['Home internet with no limit', '**Off.** Nothing to save.'],
+    ]);
+  },
+  proxy() {
+    return its04Kit().verifyFlow('Every website fails. Is it the proxy?', [
+      { title: 'Do company shares still open?', text: '**No:** It is not the proxy. Start the checklist at question 2.' },
+      { title: 'Yes: Is a manual proxy on?', text: '**No:** Check DNS and the browser.' },
+      { title: 'Yes: Does the user know who set it, and why?', text: '**Yes, and it is no longer needed:** Write it down and turn it off.', tone: 'go' },
+      { text: '**No:** Stop, and send it to Security Operations.', tone: 'stop' },
+    ]);
+  },
+  // Three kinds of sign-in check; each box opens on a click.
+  wifiGrid() {
+    const k = its04Kit();
+    const columns = ['Who checks', 'What you need to join'];
+    const rows = [
+      ['WPA2-Personal', ['The router', 'One shared passphrase']],
+      ['WPA3-Personal', ['The router', 'One shared passphrase, joined the safer way']],
+      ['WPA3-Enterprise', ['An authentication server', 'Your own sign-in or certificate']],
+    ];
+    const open = k.seen('wpa');
+    return `<div class="hdl-part"><p class="hdl-part-label">Compare them. Open each box.</p>
+      <div class="its10-table-wrap" tabindex="0" role="region" aria-label="Compare them"><table class="its10-table"><thead><tr><th scope="col">Kind</th>${columns.map((name) => `<th scope="col">${name}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map(([kind, cells], r) => `<tr><th scope="row">${kind}</th>${cells.map((cell, c) => {
+    const id = `${r}-${c}`;
+    const shown = open.includes(id);
+    return `<td>${k.button('add', 'wpa', id, shown, 'hdl-find', shown ? k.text(cell) : `Show<span class="its01-sr-only"> ${columns[c]} for ${kind}</span>`, 'aria-expanded')}</td>`;
+  }).join('')}</tr>`).join('')}</tbody></table></div>
+      <p class="hdl-count" data-live="wpa" aria-live="polite">${open.length} of 6 boxes opened</p></div>`;
+  },
+  // Follows the four numbered lines: each step shows its own line again.
+  radius(blocks) {
+    const names = ['Laptop asks', 'Access point passes it on', 'RADIUS server checks', 'Access point opens the door'];
+    return its04Kit().pipeline('radius', 'A laptop joins Northstar-Corp. Click each step.', blocks[10].ol.map((detail, i) => ({ name: names[i], detail })));
+  },
+  routerSort() {
+    return its04Kit().sorter('router', 'Try it: turn it on, or turn it off?', [
+      ['UPnP', 'Off', 'Apps could open doors without asking.'],
+      ['Automatic firmware updates', 'On', 'Holes get closed on time.'],
+      ['Remote management from the internet', 'Off', 'Nobody outside should see the sign-in page.'],
+      ['HTTPS for the settings page', 'On', 'The admin password travels scrambled.'],
+    ], [['On', 'On'], ['Off', 'Off']]);
+  },
+  factory() {
+    const k = its04Kit();
+    const which = k.ui('setup', 'factory');
+    const lines = which === 'factory'
+      ? ['Name `ROUTER-5F20`', 'Security WPA/WPA2 (TKIP)', 'Guest off', 'WPS on']
+      : ['Name `Bluebird-Desk`', 'Security WPA3 (AES)', 'Guest on, kept apart', 'WPS off'];
+    return `<div class="hdl-part"><p class="hdl-part-label">What does each line tell a stranger in the parking lot?</p>
+      ${k.toggle('setup', [['factory', 'Factory settings'], ['after', 'After setup']], which)}
+      <div class="hdl-detail" data-live="setup" aria-live="polite"><ul>${lines.map((line) => `<li>${k.text(line)}</li>`).join('')}</ul></div></div>`;
+  },
+  routerOrder() {
+    return its04Kit().order('routerorder', 'Try it: put the setup in order.', [
+      'Change the admin password', 'Update the firmware', 'Turn off remote management',
+      'Set the Wi-Fi name and WPA3', 'Turn off UPnP', 'Close unused ports',
+    ]);
   },
   // A block another part on its page already shows.
   shown() {

@@ -396,12 +396,12 @@ const ITS06_PLAYER = {
           ],
         },
         {
-          q: 'Which cloud word does Northstar’s price for each user, each month, **not** describe?',
+          q: 'Northstar pays the same price for each user every month, however much each one uses. Which cloud word describes the **opposite** way of paying?',
           answer: 0,
           options: [
             ['Metered utilization', 'Metered means paying by the amount used, such as hours or gigabytes.'],
             ['SaaS', 'A price per user is how most finished cloud apps are sold.'],
-            ['Shared resources', 'Every Microsoft 365 plan runs on shared equipment.'],
+            ['Shared resources', 'That is about equipment, not about how you pay.'],
           ],
         },
       ],

@@ -136,7 +136,7 @@ const SocM04IntelligenceUi = (() => {
   // Practice It only: instant, specific feedback on a recorded verdict. Never rendered in Prove It.
   function verdictFeedback(fixture, indicatorId, entry) {
     const note = fixture?.scenario?.verdictFeedback?.[indicatorId] || {};
-    const result = SocVerdictCoach.evaluateVerdict(fixture.scenario.truth, indicatorId, entry);
+    const result = SocM04AssessmentRubric.evaluateVerdict(fixture.scenario.truth, indicatorId, entry);
     if (result.verdict === 'correct' && result.reasoning) return { tone: 'good', text: `Supported. ${note.why || ''}`.trim() };
     if (result.verdict === 'correct') return { tone: 'close', text: result.decidable ? 'Right verdict. Now name a specific record or entity from this case that supports it, so a reviewer can check your reasoning.' : `Right verdict. Say in a sentence what is missing from this case. ${note.why || ''}`.trim() };
     if (result.verdict === 'undecided') return { tone: 'close', text: `This case does hold evidence either way. ${note.nudge || ''}`.trim() };

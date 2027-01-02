@@ -31,10 +31,6 @@ const SIM_ORIGIN = ['127.0.0.1', 'localhost'].includes(location.hostname)
   ? 'http://127.0.0.1:8767/'
   : location.origin + location.pathname.replace(/[^/]*$/, '') + 'sim/';
 
-// Every column but content, which can hold unreviewed scores and is read only
-// through read_portfolio_artifact_content().
-const PORTFOLIO_ARTIFACT_COLUMNS = 'id, user_id, track_code, kind, title, storage_path, created_at, module_key, lab_key, submitted_by, submitted_at, artifact_version, supersedes_artifact_id, content_sha256, rubric_version, scoring_engine_version, pass_threshold';
-
 /* ---------------------------------------------------------------- session */
 
 function loginIdToEmail(loginId) {
@@ -316,6 +312,8 @@ async function fetchUserDetails(userId, trackCode) {
   let remoteModuleEvidence = {};
   let remoteModuleDetail = {};
   let remoteCaseState = {};
+  // False when the module_progress read failed: remoteCaseState is then unknown.
+  let caseStateLoaded = false;
   let openLabRedosByModuleKey = {};
   // Most recent attempt per lab, so a lab's submit control can tell
   // "under review" (reviewed_at null) from "graded" without another query.
@@ -335,7 +333,7 @@ async function fetchUserDetails(userId, trackCode) {
   // Help Desk only: what is left before Module 12 opens (see hasModuleAccess).
   let capstoneGate = { loaded: false, items: [] };
   if (!trackCode) {
-    return { remoteModuleProgress, remoteVerifiedModuleProgress, remoteModuleEvidence, remoteModuleDetail, remoteCaseState, openLabRedosByModuleKey, openLabRedoFeedbackByLabKey, latestLabAttemptByKey, labAttemptsLoaded, reviewedLabFeedbackByLabKey, requiredLabsByModuleKey, studentMessages, capstoneGate };
+    return { remoteModuleProgress, remoteVerifiedModuleProgress, remoteModuleEvidence, remoteModuleDetail, remoteCaseState, caseStateLoaded, openLabRedosByModuleKey, openLabRedoFeedbackByLabKey, latestLabAttemptByKey, labAttemptsLoaded, reviewedLabFeedbackByLabKey, requiredLabsByModuleKey, studentMessages, capstoneGate };
   }
 
   const [
@@ -390,7 +388,7 @@ async function fetchUserDetails(userId, trackCode) {
     remoteModuleProgress = Object.fromEntries((progressRows || []).map((r) => [r.module_key, r.state]));
     remoteModuleDetail = Object.fromEntries((progressRows || []).map((r) => [r.module_key, r.detail || {}]));
     remoteCaseState = Object.fromEntries((progressRows || []).map((r) => [r.module_key, r.case_state || {}]));
-    seedCaseStateBases(userId, trackCode, progressRows);
+    caseStateLoaded = true;
   }
   if (verifiedResult.error) {
     console.error('fetchUserDetails: verified module progress fetch failed', verifiedResult.error);
@@ -480,7 +478,7 @@ async function fetchUserDetails(userId, trackCode) {
     });
   }
 
-  return { remoteModuleProgress, remoteVerifiedModuleProgress, remoteModuleEvidence, remoteModuleDetail, remoteCaseState, openLabRedosByModuleKey, openLabRedoFeedbackByLabKey, latestLabAttemptByKey, labAttemptsLoaded, reviewedLabFeedbackByLabKey, requiredLabsByModuleKey, studentMessages, capstoneGate };
+  return { remoteModuleProgress, remoteVerifiedModuleProgress, remoteModuleEvidence, remoteModuleDetail, remoteCaseState, caseStateLoaded, openLabRedosByModuleKey, openLabRedoFeedbackByLabKey, latestLabAttemptByKey, labAttemptsLoaded, reviewedLabFeedbackByLabKey, requiredLabsByModuleKey, studentMessages, capstoneGate };
 }
 
 async function buildUserFromSession(session) {
@@ -492,7 +490,9 @@ async function buildUserFromSession(session) {
   // this test account since this browser last saw it.
   await applyPendingProgressReset(core);
   const details = await fetchUserDetails(core.userId, core.trackCode);
-  return { ...core, ...details };
+  const user = { ...core, ...details };
+  restoreSimulatorDrafts(user);
+  return user;
 }
 
 async function currentUser() {
@@ -575,8 +575,16 @@ async function signIn(identifier, password) {
     ? Promise.resolve({})
     : fetchUserDetails(core.userId, core.trackCode);
   const user = { ...core, ...(await detailsPromise) };
+  restoreSimulatorDrafts(user);
   _cachedUser = user;
   return user;
+}
+
+// Simulator drafts saved at the last sign-out come back to this browser, after
+// either way of signing in. A failure here must not fail the sign-in.
+function restoreSimulatorDrafts(user) {
+  if (user.trackCode !== 'HDESK' || user.isAdmin || user.isInstructor || typeof itsRestoreSimulatorDrafts !== 'function') return;
+  try { itsRestoreSimulatorDrafts(user); } catch (err) { console.error('restoring simulator drafts failed', err); }
 }
 
 /* Location enrichment for the event secure-login just inserted (supabase/
@@ -607,12 +615,13 @@ function recordLoginGeo(loginEventId) {
     .catch((err) => console.error('record-login-geo threw', err));
 }
 
-async function signOut(reason = 'user_signed_out') {
+async function signOut(reason = 'user_signed_out', draftsSaved = false) {
   // A tour card left open would keep #app inert (and Tab trapped) on the login page.
   if (typeof AcademyOrientation !== 'undefined') AcademyOrientation.close();
   // The same for the admin dialogs: a diploma preview or reset modal would keep the login page inert.
   closeDiplomaCertificate();
   document.getElementById('test-reset-modal')?.remove();
+  document.getElementById('signout-warning')?.remove();
   // Close this JWT session's open site_sessions row before sign-out invalidates
   // the identity the database policy uses. Best-effort,
   // non-blocking: wrapped so a failed/erroring close can never stop the real
@@ -632,6 +641,9 @@ async function signOut(reason = 'user_signed_out') {
     await Promise.race([settlePendingCaseStateWrites(), new Promise((resolve) => { giveUp = setTimeout(resolve, 3000); })])
       .finally(() => clearTimeout(giveUp));
   } catch (err) { console.error('pending case_state flush before sign-out failed', err); }
+  // The purge below deletes the simulator's drafts: copy them to the account
+  // first, unless requestSignOut() just did. Bounded, and it never rejects.
+  if (!draftsSaved && signingOutUser && typeof itsSaveSimulatorDrafts === 'function') await itsSaveSimulatorDrafts(signingOutUser);
   // Shared PC: remove this student's server-synced cached lab answers (keeps
   // any lab whose unsynced marker is still set).
   if (signingOutUser) {
@@ -681,6 +693,84 @@ async function signOut(reason = 'user_signed_out') {
   render();
 }
 
+/* The Sign Out buttons. Signing out deletes the Help Desk simulator's drafts
+ * (the defender-lab.* purge above), so they are saved to the account first and
+ * the student is asked only about what could not be saved. The idle timer
+ * calls signOut() directly: nobody is there to answer. A failed check never
+ * blocks signing out. */
+let signOutRequestRunning = false;
+
+// control: the button clicked, when focus returns elsewhere (the Menu).
+async function requestSignOut(trigger, control) {
+  if (signOutRequestRunning) return;
+  signOutRequestRunning = true;
+  // The save can take seconds: say so on the control.
+  const busy = [...new Set([trigger, control])].filter(Boolean).map((el) => {
+    const html = el.innerHTML;
+    el.setAttribute('aria-busy', 'true');
+    el.textContent = 'Signing Out…';
+    return () => { el.innerHTML = html; el.removeAttribute('aria-busy'); };
+  });
+  const done = () => { busy.forEach((restore) => restore()); signOutRequestRunning = false; };
+  try {
+    let unsaved = [];
+    let user = null;
+    try {
+      user = await currentUser();
+      if (user && typeof itsSaveSimulatorDrafts === 'function') unsaved = await itsSaveSimulatorDrafts(user);
+    } catch (err) {
+      console.error('saving unsubmitted work failed', err);
+      try { if (user) unsaved = itsUnsubmittedSimulatorWork(user); } catch (listError) { console.error('unsubmitted work check failed', listError); }
+    }
+    if (!unsaved.length) { await signOut(undefined, true); return; }
+    done(); // before the box, which returns focus to the control
+    openSignOutWarning(unsaved, trigger);
+  } finally {
+    done();
+  }
+}
+
+function openSignOutWarning(drafts, trigger) {
+  document.getElementById('signout-warning')?.remove();
+  const pane = document.createElement('div');
+  pane.id = 'signout-warning';
+  pane.className = 'fixed inset-0 flex items-center justify-center p-4 bg-slate-950/50';
+  pane.style.zIndex = '2100'; // above the orientation tour (2000-2002), like the message pane
+  pane.innerHTML = `
+    <section role="alertdialog" aria-modal="true" aria-labelledby="signout-warning-title" aria-describedby="signout-warning-text" class="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white shadow-2xl">
+      <div class="border-b border-gray-200 px-6 py-4">
+        <h2 id="signout-warning-title" class="text-xl font-bold text-[var(--mn-mission-blue-dark)]">You Have Unfinished Lab Work</h2>
+      </div>
+      <div class="space-y-4 px-6 py-5">
+        <div id="signout-warning-text" class="space-y-3 text-sm leading-relaxed text-gray-800">
+          <p>This work is not confirmed as saved to your account. Signing out removes it from this browser:</p>
+          <ul class="list-disc pl-5 font-semibold">${drafts.map((label) => `<li>${esc(label)}</li>`).join('')}</ul>
+          <p>To keep working on it, stay signed in.</p>
+        </div>
+        <div class="flex flex-wrap justify-end gap-3">
+          <button type="button" data-signout-anyway class="min-h-[44px] rounded-lg border border-[var(--mn-mission-blue)] bg-white px-4 py-2 text-sm font-semibold text-[var(--mn-mission-blue)] hover:bg-gray-50">Sign Out Anyway</button>
+          <button type="button" data-signout-stay class="min-h-[44px] rounded-lg bg-[var(--mn-mission-blue)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--mn-mission-blue-dark)]">Stay Signed In</button>
+        </div>
+      </div>
+    </section>`;
+  let layer = null;
+  const close = () => {
+    pane.remove();
+    if (layer) layer.close(false);
+    trigger?.focus();
+  };
+  const stay = pane.querySelector('[data-signout-stay]');
+  stay.addEventListener('click', close);
+  pane.querySelector('[data-signout-anyway]').addEventListener('click', () => signOut(undefined, true)); // removes this pane first
+  pane.addEventListener('click', (event) => { if (event.target === pane) close(); });
+  document.body.appendChild(pane);
+  if (typeof MntModal !== 'undefined') layer = MntModal.open(pane.querySelector('[role="alertdialog"]'), { onEscape: close, initialFocus: stay, restoreFocus: null });
+  else {
+    layer = plainEscapeLayer(pane, close);
+    stay.focus();
+  }
+}
+
 /* Auto sign-out after MNT_IDLE_TIMEOUT_MS of no mouse/keyboard/touch/scroll
  * activity — site-owner request: previously signOut() only ever fired from
  * an explicit click (or an admin's admin_force_sign_out()), so a browser
@@ -692,13 +782,28 @@ async function signOut(reason = 'user_signed_out') {
  * screen itself is a no-op beyond resetting a timer nothing is watching. */
 const MNT_IDLE_TIMEOUT_MS = 60 * 60 * 1000;
 let _idleTimer = null;
+// The simulator runs in its own tab, where the listeners below can't see it.
+// It writes the time of the student's last action here (hdActivityMark in
+// ui/helpdesk.js), and every open portal tab gets a storage event.
+const SIMULATOR_ACTIVITY_KEY = 'defender-lab.activity';
 
-function resetIdleTimer() {
+// How long ago the simulator was last used; Infinity when unknown.
+function simulatorIdleMs() {
+  let at = 0;
+  try { at = Number(localStorage.getItem(SIMULATOR_ACTIVITY_KEY)); } catch (_) { /* storage blocked */ }
+  const age = Date.now() - at;
+  return at > 0 && age >= 0 ? age : Infinity;
+}
+
+function resetIdleTimer(delay = MNT_IDLE_TIMEOUT_MS) {
   if (_idleTimer) clearTimeout(_idleTimer);
   _idleTimer = setTimeout(async () => {
+    // A tab the browser had paused can run this before the storage event lands.
+    const idle = simulatorIdleMs();
+    if (idle < MNT_IDLE_TIMEOUT_MS) { resetIdleTimer(MNT_IDLE_TIMEOUT_MS - idle); maybeSendHeartbeat(); return; }
     const user = await currentUser();
     if (user) await signOut('idle_timeout');
-  }, MNT_IDLE_TIMEOUT_MS);
+  }, delay);
 }
 
 /* Server-side backstop for the timer above (supabase/migrations/20260901150000_
@@ -737,6 +842,12 @@ function wireIdleSignOut() {
       resetIdleTimer();
       maybeSendHeartbeat();
     }, { passive: true });
+  });
+  // newValue is null when signing out clears the key: not activity.
+  window.addEventListener('storage', (event) => {
+    if (event.key !== SIMULATOR_ACTIVITY_KEY || !event.newValue) return;
+    resetIdleTimer();
+    maybeSendHeartbeat();
   });
   resetIdleTimer();
   maybeSendHeartbeat();
@@ -1437,8 +1548,7 @@ function adminLabAttemptsPanel({ pendingRows = [], gradedRows = [], supersededRo
     if (!hasScore && adminGradingLabMeta(row).kind === 'PRACTICE IT') return { label: 'Completed', tone: 'bg-blue-50 text-[var(--mn-mission-blue-dark)] border-blue-200', dot: 'bg-[var(--mn-mission-blue)]' };
     return autograded.has(row.id) && hasScore && !passing
       ? { label: 'Failed', tone: 'bg-red-50 text-red-700 border-red-200', dot: 'bg-red-500' }
-      // Approved work with no recorded score is not a scored pass.
-      : { label: !hasScore && row.result && row.result.kind === 'soc-prove' ? 'Approved' : 'Passed', tone: 'bg-green-50 text-green-800 border-green-200', dot: 'bg-green-500' };
+      : { label: 'Passed', tone: 'bg-green-50 text-green-800 border-green-200', dot: 'bg-green-500' };
   };
   const outcomePill = (row) => (legacy.has(row.id)
     ? pill('Legacy · not gradable here', 'bg-gray-100 text-gray-600')
@@ -3542,7 +3652,7 @@ async function fetchStudentProgressBundle(userId, trackCode) {
     mntSupabase.from('lab_attempts').select('*').eq('user_id', userId).eq('track_code', trackCode),
     mntSupabase.from('capstone_submissions').select('*').eq('user_id', userId).eq('track_code', trackCode).order('stage', { ascending: true }),
     mntSupabase.from('capstone_scorecard').select('*').eq('user_id', userId).eq('track_code', trackCode).maybeSingle(),
-    mntSupabase.from('portfolio_artifacts').select(PORTFOLIO_ARTIFACT_COLUMNS).eq('user_id', userId).eq('track_code', trackCode).order('submitted_at', { ascending: false }),
+    mntSupabase.from('portfolio_artifacts').select('*').eq('user_id', userId).eq('track_code', trackCode).order('submitted_at', { ascending: false }),
     mntSupabase.from('capstone_reviews').select('*').eq('user_id', userId).eq('track_code', trackCode).order('created_at', { ascending: false }),
     mntSupabase.from('students').select('is_enrolled, enrollment_date, withdrawal_date, scheduled_start_date, completion_date').eq('user_id', userId).maybeSingle(),
     // Added by the local-only fixed-credit migration. Keep a missing, not-yet-
@@ -3715,9 +3825,8 @@ const CAPSTONE_WITHDRAWN_LABEL = 'Withdrawn (returned after approval)';
 const capstonePassRow = (rows) => (rows || []).find((c) => c.stage === 12 && !(c.answers && c.answers.withdrawn === true)) || null;
 
 /* Capstone: Module 12's real data when this track has a capstone module.
- * The database writes a capstone_submissions row only when an instructor
- * approves a pass (SOC: *_soc_prove_release_and_capstone.sql; older SOC rows
- * came from the student's browser) — capstone_submissions has
+ * recordCapstoneSubmission() only ever writes a capstone_submissions row on
+ * an actual pass (70%+ AND zero critical errors) — capstone_submissions has
  * no `state` column, so a row's mere existence already means "passed." The
  * critical-error gate itself is not a boolean column anywhere in the schema;
  * the rubric engine's criticalErrors array rides inside jsonb on
@@ -3769,9 +3878,8 @@ function computeCapstoneRecord(program, labAttemptRows, capstoneSubmissionRows, 
     // A Help Desk capstone takes an official grade, and a returned one is a
     // withdrawn grade: with no standing pass the record shows no score. SOC keeps
     // its latest-attempt fallback.
-    // An approved pass with no recorded score shows none, not 0.
     score: passingSubmission
-      ? (passingSubmission.score === null || passingSubmission.score === undefined ? null : Number(passingSubmission.score))
+      ? Number(passingSubmission.score)
       : (labTakesOfficialGrade(capstoneLabKey) ? null : latestCapstoneAttempt &&latestCapstoneAttempt.score !== null && latestCapstoneAttempt.score !== undefined ? Number(latestCapstoneAttempt.score) : null),
     submittedAt: passingSubmission ? passingSubmission.submitted_at : null,
     scorecard: (isSocCapstone && scorecardRow) ? {
@@ -4817,136 +4925,6 @@ async function persistModuleCaseState(user, moduleKey, labId, state) {
   const queueKey = `${user.userId}:${user.trackCode}:${moduleKey}`;
   const previous = moduleCaseStateQueues.get(queueKey) || Promise.resolve();
   const write = previous.catch(() => {}).then(async () => {
-    if (!caseStateRpcMissing) {
-      const viaRpc = await persistCaseLabViaRpc(user, moduleKey, labId, state, queueKey);
-      if (viaRpc !== CASE_RPC_UNAVAILABLE) return viaRpc;
-    }
-    return persistCaseStateLegacy(user, moduleKey, labId, state);
-  }).catch((err) => { console.error('module case_state persistence threw', moduleKey, labId, err); return false; });
-  moduleCaseStateQueues.set(queueKey, write);
-  return write;
-}
-
-/* Three-way merge of one lab's saved state (CR-172-5). base is the copy this
- * session last saw on the server, mine is what this session wants to save,
- * theirs is the server's copy now. Plain objects merge key by key; anything
- * else (scalars, arrays) takes mine when this session changed it, otherwise
- * theirs. A key in base but missing from mine is a deliberate undo and stays
- * deleted; a key missing from theirs that mine did not touch was deleted by
- * the other session and stays deleted. No tombstones are stored. */
-function caseStateIsPlain(value) { return value !== null && typeof value === 'object' && !Array.isArray(value); }
-function caseStateEqual(a, b) {
-  if (a === b) return true;
-  if (caseStateIsPlain(a) && caseStateIsPlain(b)) {
-    const keys = Object.keys(a);
-    return keys.length === Object.keys(b).length && keys.every((k) => Object.prototype.hasOwnProperty.call(b, k) && caseStateEqual(a[k], b[k]));
-  }
-  if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((v, i) => caseStateEqual(v, b[i]));
-  return false;
-}
-function mergeCaseLabState(base, mine, theirs) {
-  if (!caseStateIsPlain(mine) || !caseStateIsPlain(theirs)) return caseStateEqual(mine, base) ? theirs : mine;
-  const has = (o, k) => caseStateIsPlain(o) && Object.prototype.hasOwnProperty.call(o, k);
-  const out = {};
-  const keys = new Set([...Object.keys(mine), ...Object.keys(theirs)]);
-  keys.forEach((key) => {
-    const inMine = has(mine, key); const inTheirs = has(theirs, key); const inBase = has(base, key);
-    const b = inBase ? base[key] : undefined;
-    if (inMine && inTheirs) {
-      out[key] = (caseStateIsPlain(mine[key]) && caseStateIsPlain(theirs[key]))
-        ? mergeCaseLabState(b, mine[key], theirs[key])
-        : (caseStateEqual(mine[key], theirs[key]) || !caseStateEqual(mine[key], b) ? mine[key] : theirs[key]);
-    } else if (inMine) {
-      // Gone from the server copy: keep it only when this session added or changed it.
-      if (!inBase || !caseStateEqual(mine[key], b)) out[key] = mine[key];
-    } else if (!inBase) {
-      out[key] = theirs[key]; // added by the other session
-    } // else: in base, missing from mine = this session undid it; stays deleted
-  });
-  return out;
-}
-
-/* Last server copy this browser saw, per module row: the revision and, per
- * lab, the state it last saved or first loaded (the merge base). Seeded when
- * the account's rows load (fetchUserDetails); never overwritten there, only
- * once a refresh is on screen (adoptRefreshedCaseStateBases). */
-const caseStateBases = new Map();
-const CASE_RPC_UNAVAILABLE = Symbol('case-state-rpc-unavailable');
-const CASE_SAVE_ATTEMPTS = 4;
-let caseStateRpcMissing = false;
-function caseStateClone(value) { return value === undefined ? undefined : JSON.parse(JSON.stringify(value)); }
-function seedCaseStateBases(userId, trackCode, progressRows) {
-  (progressRows || []).forEach((row) => {
-    const key = `${userId}:${trackCode}:${row.module_key}`;
-    const entry = caseStateBases.get(key) || { rev: null, labs: {} };
-    const labs = caseStateIsPlain(row.case_state) ? row.case_state : {};
-    Object.keys(labs).forEach((labId) => { if (!(labId in entry.labs)) entry.labs[labId] = caseStateClone(labs[labId]); });
-    caseStateBases.set(key, entry);
-  });
-}
-
-/* The learner now sees the refreshed rows, so they become the merge base:
- * undoing another session's reading must count as an undo. A lab whose last
- * save is unconfirmed keeps its old base, because that work is sent again. */
-function adoptRefreshedCaseStateBases(user) {
-  Object.entries(user.remoteCaseState || {}).forEach(([moduleKey, labs]) => {
-    const entry = caseStateBases.get(`${user.userId}:${user.trackCode}:${moduleKey}`);
-    if (!entry || !caseStateIsPlain(labs)) return;
-    new Set([...Object.keys(entry.labs), ...Object.keys(labs)]).forEach((labId) => {
-      if (LabRuntime.isCaseStateUnsynced(labId, user)) return;
-      if (labId in labs) entry.labs[labId] = caseStateClone(labs[labId]);
-      else delete entry.labs[labId];
-    });
-  });
-}
-
-// True/false when the RPC answered; CASE_RPC_UNAVAILABLE when it isn't deployed
-// (so the old read-merge-write path runs and client and migration ship in any order).
-async function persistCaseLabViaRpc(user, moduleKey, labId, state, queueKey) {
-  const entry = caseStateBases.get(queueKey) || { rev: null, labs: {} };
-  caseStateBases.set(queueKey, entry);
-  const mine = caseStateClone(state);
-  // The revision covers every lab. Keep its server snapshot separate from
-  // this tab’s last input, which can still lack another tab’s edits.
-  for (let attempt = 0; attempt < CASE_SAVE_ATTEMPTS; attempt += 1) {
-    const toSend = entry.server ? mergeCaseLabState(entry.labs[labId], mine, entry.server[labId]) : mine;
-    let response;
-    try {
-      response = await mntSupabase.rpc('save_module_case_lab', {
-        p_track_code: user.trackCode, p_module_key: moduleKey, p_lab_id: labId,
-        p_state: toSend, p_expected_rev: entry.rev,
-      });
-    } catch (err) { console.error('module case_state rpc threw', moduleKey, labId, err); return false; }
-    const { data, error } = response || {};
-    if (error) {
-      // A missing column or other database error must not disable concurrency checks.
-      if (error.code === 'PGRST202' || error.code === '42883' || (!error.code && error.status === 404)) {
-        caseStateRpcMissing = true;
-        return CASE_RPC_UNAVAILABLE;
-      }
-      console.error('module case_state rpc failed', moduleKey, labId, error);
-      return false;
-    }
-    if (!data || data.error || !Number.isSafeInteger(data.rev) || data.rev < 0) return false;
-    if (data.ok === true) {
-      entry.rev = data.rev;
-      entry.labs[labId] = mine;
-      entry.server = { ...entry.server, [labId]: toSend };
-      const live = user.remoteCaseState && user.remoteCaseState[moduleKey];
-      const liveLabs = live && typeof live === 'object' && !live.labId ? live : {};
-      user.remoteCaseState = { ...(user.remoteCaseState || {}), [moduleKey]: { ...entry.server, ...liveLabs } };
-      return true;
-    }
-    if (data.conflict !== true || !caseStateIsPlain(data.case_state)) return false;
-    entry.server = data.case_state;
-    entry.rev = data.rev;
-  }
-  console.error('module case_state kept conflicting; save abandoned', moduleKey, labId);
-  return false;
-}
-
-async function persistCaseStateLegacy(user, moduleKey, labId, state) {
-  {
     const { data, error: readError } = await mntSupabase.from('module_progress')
       .select('case_state').eq('user_id', user.userId).eq('track_code', user.trackCode)
       .eq('module_key', moduleKey).maybeSingle();
@@ -4990,7 +4968,9 @@ async function persistCaseStateLegacy(user, moduleKey, labId, state) {
     const liveLabs = live && typeof live === 'object' && !live.labId ? live : {};
     user.remoteCaseState = { ...(user.remoteCaseState || {}), [moduleKey]: { ...caseState, ...liveLabs } };
     return true;
-  }
+  }).catch((err) => { console.error('module case_state persistence threw', moduleKey, labId, err); return false; });
+  moduleCaseStateQueues.set(queueKey, write);
+  return write;
 }
 
 /* Only ever writes 'in_progress', and only when this module's row isn't
@@ -5306,6 +5286,52 @@ function persistPortfolioArtifact(user, { moduleKey, labKey, kind, title, conten
     if (error) { console.error('portfolio_artifacts insert failed', error); return null; }
     return data;
   }).catch((err) => { console.error('portfolio_artifacts insert threw', err); return null; });
+}
+
+/* --------------------------------------------------------- capstone_submissions (Supabase) */
+/* docs/specs/architecture.md §3 Sprint 4, scope confirmed against docs/specs/CURRICULUM_ALIGNMENT_ARCHITECTURE.md
+ * §5 ("12 stages remain one Prove assessment"): there is no 12-stage capstone
+ * flow, and none is being built here. Module 12 (portal/soc-analyst-module-12.js) IS the
+ * capstone, graded once by its own moduleTwelveScore(). `stage` in the schema
+ * is a 1-12 check constraint left over from an earlier per-stage design, but
+ * since the capstone is always module 12, this always writes stage = 12 — a
+ * constant, not a loop variable.
+ *
+ * Like recordLabAttempt(), this inserts a new immutable row per attempt.
+ * Re-submissions are retained as separate evidence; the learner-facing
+ * scorecard uses only the latest submission per stage. Official outcomes are
+ * recorded separately in admin-only capstone_reviews.
+ *
+ * Same fire-and-forget/guard/error-logging convention as upsertModuleProgress
+ * and recordLabAttempt: no session or no track_code silently skips the write;
+ * errors are logged, never swallowed; never awaited by the caller. Call this
+ * only on an actual pass — capstone_submissions has no `state` column to mark
+ * an in-progress/failed attempt, so a failed submit is not written here (it is
+ * still captured by soc-analyst-module-12.js's existing recordLabAttempt() call for
+ * lab_key 'lab-capstone', which does log every attempt, pass or fail). */
+function recordCapstoneSubmission(user, { score, answers = {}, criticalErrorCount = 0, rubricVersion = 'soc-analyst-capstone-v1' } = {}) {
+  if (!user || !user.userId || !user.trackCode) return;
+  mntSupabase
+    .from('capstone_submissions')
+    .insert(
+      {
+        user_id: user.userId,
+        track_code: user.trackCode,
+        stage: 12,
+        score,
+        answers,
+        critical_error_count: criticalErrorCount,
+        passed_critical_error_gate: criticalErrorCount === 0,
+        rubric_version: rubricVersion,
+        scoring_engine_version: 'portal-client-scorer-v1',
+        pass_threshold: 70,
+        submitted_at: new Date().toISOString(),
+      }
+    )
+    .then(({ error }) => {
+      if (error) console.error('capstone_submissions insert failed', user.trackCode, error);
+    })
+    .catch((err) => console.error('capstone_submissions insert threw', user.trackCode, err));
 }
 
 // An instructor-requested redo keeps the module incomplete until the learner
@@ -9044,6 +9070,14 @@ async function render(options = {}) {
     startLiveRefreshForRoute(null, hash);
     return;
   }
+  // A link to sign out (M360's pages), with the same warning as the buttons.
+  // Replaced, so neither Back nor a re-render signs out again.
+  if (hash === '#/signout') {
+    history.replaceState(null, '', '#/portal');
+    hash = '#/portal';
+    await requestSignOut();
+    if (!isCurrentRouteRender(renderGeneration)) return;
+  }
   // Names beside account numbers: wait briefly (never fail) so the first
   // paint already carries them; an unavailable/slow directory just means none.
   await Promise.race([loadAccountNames(), new Promise((resolve) => setTimeout(resolve, 2500))]);
@@ -9069,7 +9103,6 @@ async function render(options = {}) {
     const refreshedDetails = await fetchUserDetails(user.userId, user.trackCode);
     if (!isCurrentRouteRender(renderGeneration)) return;
     Object.assign(user, refreshedDetails);
-    adoptRefreshedCaseStateBases(user);
     _cachedUser = user;
   }
 
@@ -9185,9 +9218,6 @@ async function render(options = {}) {
       const gradingResult = await gradingQuery;
       if (gradingResult.error) console.error('admin_grading_queue fetch failed', gradingResult.error);
       gradingQueueRows = gradingResult.data || [];
-      if (typeof SocReview !== 'undefined' && (!selectedAdminTrack || selectedAdminTrack === 'SOCAN')) {
-        await SocReview.load(mntSupabase);
-      }
 
       // A sent-back attempt is deliberately absent from the pending queue, but
       // it remains the learner's active state until another attempt replaces
@@ -9629,15 +9659,18 @@ function wireHeaderMenus() {
 function wireCommon() {
   collapseCourseCardsByDefault();
   wireLessonCardAccordion();
-  // Not `signOut` directly: addEventListener calls the handler with the
-  // click Event as its first argument, which would land in signOut's
-  // `reason` param instead of the default 'user_signed_out' string — the
+  // requestSignOut() asks first when simulator drafts would be lost, then calls
+  // signOut() with no argument. Never pass signOut the click Event: it would
+  // land in its `reason` param instead of the default 'user_signed_out' — the
   // DB then rejects the site_sessions close (ended_reason check constraint
   // wants one of a fixed set of strings), leaving the old row open to trip
   // the next sign-in's concurrency cap.
   // The wide row and the phone menu each have a Sign Out button; wire both.
   document.querySelectorAll('[data-action="signout"]').forEach((signout) => {
-    signout.addEventListener('click', () => signOut());
+    // From the Menu, focus goes back to its button: the panel is hidden by then.
+    const panel = signout.closest('[data-menu-panel]');
+    const menuToggle = panel ? document.querySelector(`[data-menu-toggle][aria-controls="${panel.id}"]`) : null;
+    signout.addEventListener('click', () => requestSignOut(menuToggle || signout, signout));
   });
   wireHeaderMenus();
 
@@ -10942,16 +10975,6 @@ Track:      ${esc(account.track_code)}${instructor ? `\nDashboard:  ${esc(trackS
     buttons.forEach((b) => { b.disabled = true; });
     if (statusEl) statusEl.textContent = redo ? 'Sending back…' : 'Approving…';
     try {
-      // SOC Prove It: say so before approving work the server scored below the
-      // pass mark, flagged, or could not score. The instructor still decides.
-      if (!redo && typeof socProveApprovalWarning === 'function') {
-        const warning = await socProveApprovalWarning((gradingQueueRows || []).filter((row) => attemptIds.includes(String(row.id))));
-        if (warning && !window.confirm(`${warning}\n\nApprove this submission?`)) {
-          buttons.forEach((b) => { b.disabled = false; });
-          if (statusEl) statusEl.textContent = 'Not approved. Nothing was saved.';
-          return;
-        }
-      }
       const { data: { session } } = await mntSupabase.auth.getSession();
       const adminUserId = session && session.user && session.user.id;
       if (!adminUserId) throw new Error('No active admin session. Sign in again and retry.');

@@ -15,7 +15,7 @@ const SocM12AssessmentState = (() => {
       case 'review-alert': state.alertReviews[d.alertId]={disposition:d.disposition,reason:d.reason}; state.dispositions[d.alertId]=d.disposition; break;
       case 'intel-decision': state.intelligence[d.indicatorId]={decision:d.decision,rationale:d.rationale}; break;
       case 'hypothesis': state.hypotheses.push(d); break;
-      case 'query-run': state.queryRuns.push(d); if(['correlated','broad'].includes(d.outcome)) { const related=[...new Set(d.matchedEvidence.flatMap(id=>fixture.scenario.evidence.find(e=>e.id===id)?.entityIds||[]))]; state.generatedAlerts.push({id:`M12-QALERT-${String(action.sequence).padStart(3,'0')}`,severity:d.outcome==='correlated'?'High':'Low',title:d.outcome==='correlated'?'Correlated behavior observed in query results':'Broad query returned excess activity',entities:related,ruleId:'Learner-tested query',outcome:d.outcome,matchedEvidence:[...d.matchedEvidence]}); } break;
+      case 'query-run': state.queryRuns.push(d); if(['correlated','broad'].includes(d.outcome)) { const related=[...new Set(d.matchedEvidence.flatMap(id=>fixture.scenario.evidence.find(e=>e.id===id)?.entityIds||[]))]; state.generatedAlerts.push({id:`M12-QALERT-${String(action.sequence).padStart(3,'0')}`,severity:d.outcome==='correlated'?'High':'Low',title:d.outcome==='correlated'?'Correlated behavior observed in query results':'Broad query returned excess activity',entities:related,ruleId:'Learner-tested query',outcome:d.outcome}); } break;
       case 'rule-save': state.rules.push(d); break;
       case 'rule-schedule': state.schedules.push(d); break;
       case 'alert-disposition': state.dispositions[d.alertId]=d.disposition; break;
@@ -85,8 +85,7 @@ const SocM12AssessmentState = (() => {
       d.resultCount=evaluated.rows.length;
     }
     if(type==='rule-save' && d.sourceRef?.startsWith('m04:') && typeof SocM12AssessmentConsole!=='undefined') {
-      const evaluated=SocM12AssessmentConsole.evaluateQuery(d.query);
-      d.outcome=evaluated.outcome; d.matchedEvidence=evaluated.matchedEvidence;
+      d.outcome=SocM12AssessmentConsole.evaluateQuery(d.query).outcome;
     }
     if(type==='execute') {
       const safeTargets={'isolate':'ws-204','revoke-session':'acct-204','block-indicator':'203.0.113.72','preserve':'ws-204'};
