@@ -1,0 +1,33 @@
+/* Module 12 practice exams and their Resources (2027-01-02). Scoped to .its12-shell. */
+.its12-shell .px-panel { display: flex; flex-direction: column; gap: 16px; padding: 24px; color: var(--mn-steel-gray); font-size: 16px; }
+.its12-shell .px-panel h1 { margin: 0; color: var(--mn-mission-blue-dark); font-family: var(--mn-font-heading); font-size: 24px; font-weight: 800; line-height: 1.25; }
+.its12-shell .px-panel h2 { margin: 0; color: var(--mn-mission-blue-dark); font-family: var(--mn-font-heading); font-size: 18px; font-weight: 700; }
+.its12-shell .px-panel ul { margin: 0; padding-left: 24px; list-style: disc; }
+.its12-shell .px-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.its12-shell .px-clock { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; color: var(--mn-mission-blue-dark); font-weight: 700; font-variant-numeric: tabular-nums; }
+.its12-shell .px-panel fieldset { display: flex; flex-direction: column; gap: 12px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.its12-shell .px-panel legend { margin-bottom: 16px; padding: 0; color: var(--mn-mission-blue-dark); font-size: 18px; font-weight: 700; line-height: 1.45; }
+.its12-shell .px-choice { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 12px 16px; border: 2px solid #cbd5e1; border-radius: 12px; cursor: pointer; }
+.its12-shell .px-choice:has(input:checked) { border-color: var(--mn-mission-blue); background: var(--mn-light-slate); color: var(--mn-mission-blue-dark); font-weight: 700; }
+.its12-shell .px-choice input { flex: none; width: 24px; height: 24px; accent-color: var(--mn-mission-blue); }
+.its12-shell .px-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 18rem); align-items: center; gap: 8px 16px; }
+.its12-shell .px-row select { width: 100%; min-height: 44px; padding: 8px 12px; border: 2px solid var(--mn-mission-blue); border-radius: 8px; background: #fff; color: var(--mn-steel-gray); font: inherit; }
+.its12-shell .px-nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.its12-shell .px-nav .hdl-back { display: inline-flex; align-items: center; }
+.its12-shell .px-nav :disabled { opacity: .5; cursor: default; }
+.its12-shell .px-score { margin: 0; color: var(--mn-mission-blue-dark); font-family: var(--mn-font-heading); font-size: 48px; font-weight: 700; line-height: 1.1; }
+.its12-shell .px-domains { width: 100%; border-collapse: collapse; text-align: left; }
+.its12-shell .px-domains caption { padding-bottom: 8px; color: var(--mn-mission-blue-dark); font-weight: 700; text-align: left; }
+.its12-shell .px-domains th, .its12-shell .px-domains td { padding: 8px; border-bottom: 1px solid #cbd5e1; vertical-align: top; }
+.its12-shell .px-resources { color: var(--mn-steel-gray); font-size: 16px; }
+.its12-shell .px-resources h3 { margin: 24px 0 8px; color: var(--mn-mission-blue-dark); font-family: var(--mn-font-heading); font-size: 18px; font-weight: 700; }
+.its12-shell .px-exams { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 12px; }
+.its12-shell .px-exam { display: flex; flex-direction: column; gap: 4px; padding: 16px 24px; border: 2px solid var(--mn-mission-blue); color: var(--mn-steel-gray); font-size: 16px; text-align: left; cursor: pointer; }
+.its12-shell .px-exam:hover { background: var(--mn-light-slate); }
+.its12-shell .px-exam strong { color: var(--mn-mission-blue-dark); }
+.its12-shell .px-decks { margin: 8px 0 0; padding: 0; list-style: none; }
+.its12-shell .px-decks a { display: flex; align-items: center; min-height: 44px; color: var(--mn-mission-blue); font-weight: 700; text-decoration: underline; }
+@media (max-width: 480px) {
+  .its12-shell .px-panel { padding: 16px; }
+  .its12-shell .px-row { grid-template-columns: minmax(0, 1fr); }
+}
