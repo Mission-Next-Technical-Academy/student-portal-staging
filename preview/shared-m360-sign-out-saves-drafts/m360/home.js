@@ -158,6 +158,8 @@
     link.className = 'topbar-link';
     link.href = '../index.html#/signout';
     link.textContent = 'Sign Out';
+    // replace(): Back must not return to this signed-in page.
+    link.addEventListener('click', (event) => { event.preventDefault(); location.replace(link.href); });
     const myPrograms = Array.from(actions.querySelectorAll('a')).find(item => item.textContent.trim() === 'My Programs');
     if (myPrograms) myPrograms.insertAdjacentElement('afterend', link);
     else actions.prepend(link);

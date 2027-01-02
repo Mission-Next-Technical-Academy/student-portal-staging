@@ -82,6 +82,8 @@
     signOut.id = 'm360TopbarSignOut';
     signOut.href = signOutUrl;
     signOut.textContent = 'Sign Out';
+    // replace(): Back must not return to this signed-in page.
+    signOut.addEventListener('click', (event) => { event.preventDefault(); location.replace(signOutUrl); });
     actions.appendChild(signOut);
 
     const pill = inner.querySelector('.preview-pill');
