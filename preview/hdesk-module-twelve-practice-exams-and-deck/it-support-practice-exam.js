@@ -16,6 +16,7 @@ const HdPracticeExam = (() => {
   let open = null; // 'core1' or 'core2' while an exam screen is showing
   let held = {};
   let warned = false;
+  let warnedAt = 0;
   let timer = null;
 
   const keyOf = (id) => `its12-exam-${id}`;
@@ -311,8 +312,8 @@ ${moduleTopbar(current, program, { variant: 'hdesk-v2', moduleNumber: 12 })}
     else if (name === 'back') a.at = Math.max(0, a.at - 1);
     else if (name === 'next') a.at = Math.min(items.length - 1, a.at + 1);
     else if (name === 'find') a.at = Math.max(0, missing());
-    // With gaps, only Submit Anyway finishes: a double click on Submit Exam can't.
-    else if (name === 'submit' && missing() !== -1) warned = true;
+    // With gaps, only Submit Anyway finishes.
+    else if (name === 'submit' && missing() !== -1) { warned = true; warnedAt = Date.now(); }
     else if (name === 'submit' || name === 'finish') a.done = true;
     keep(open);
     const stays = { clock: '[data-px-act="clock"]', submit: a.done ? '[data-px-focus]' : '[data-px-act="find"]' };
@@ -327,7 +328,11 @@ ${moduleTopbar(current, program, { variant: 'hdesk-v2', moduleNumber: 12 })}
     // The address already says Module 12, so these links close the exam.
     if (event.target.closest(`a[href="${HASH}"]`)) { event.preventDefault(); leave(); return; }
     const control = event.target.closest('[data-px-act]');
-    if (control && !control.disabled) act(control.dataset.pxAct);
+    if (!control || control.disabled) return;
+    // The second click or tap of a double on Submit Exam: the scroll to the
+    // warning can put Submit Anyway under the pointer.
+    if (control.dataset.pxAct === 'finish' && Date.now() - warnedAt < 700) return;
+    act(control.dataset.pxAct);
   }
 
   function change(event) {
