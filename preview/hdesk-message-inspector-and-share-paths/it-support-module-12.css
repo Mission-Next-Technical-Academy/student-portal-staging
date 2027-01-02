@@ -1,8 +1,0 @@
-/* Module 12 (IT Help Desk capstone, key its-12). The page is drawn by the
- * shared Learn It engine (it-support-learn-engine.css), and its diagrams use
- * Module 1's its01-dg classes. Only what those have no class for lives here. */
-
-/* Diagrams: the red safety band and the grey side note, each with a dashed
-   outline so neither relies on colour alone. */
-.its01-dg-box.its12-dg-gone { fill: #fef2f2; stroke: #dc2626; stroke-width: 2; stroke-dasharray: 6 4; }
-.its01-dg-box.its12-dg-grey { fill: #e2e8f0; stroke: #94a3b8; stroke-width: 1.5; stroke-dasharray: 6 4; }
