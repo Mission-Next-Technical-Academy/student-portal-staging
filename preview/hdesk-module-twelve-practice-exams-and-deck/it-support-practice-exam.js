@@ -166,7 +166,7 @@ const HdPracticeExam = (() => {
     const index = a.order[a.at];
     const missing = items.filter((item, i) => !answered(item, a.answers[i])).length;
     return `<div class="its01-section px-panel">
-<div class="px-bar"><h1>${ITS12_EXAMS[id].title} · Question ${a.at + 1} of ${items.length}</h1>
+<div class="px-bar"><h1>${ITS12_EXAMS[id].title}\u00a0· Question ${a.at + 1} of ${items.length}</h1>
 <div class="px-clock"><span data-px-clock${a.hidden ? ' hidden' : ''}>${clockText(a.startedAt)}</span>${button('clock', a.hidden ? 'Show Clock' : 'Hide Clock', 'hdl-find')}</div></div>
 <fieldset><legend tabindex="-1" data-px-focus>${esc(items[index].q)}</legend>${choicesHtml(a, index, items[index])}</fieldset>
 <div class="px-nav">${button('back', 'Back', 'hdl-back', a.at === 0)}${a.at < items.length - 1 ? button('next', 'Next', 'hdl-continue') : ''}${button('submit', 'Submit Exam', a.at < items.length - 1 ? 'hdl-back' : 'hdl-continue')}</div>
@@ -199,7 +199,7 @@ ${warned && missing ? `<div class="its01-note" role="alert"><p>${missing === 1 ?
     const s = score(id, a);
     const weak = s.domains.filter((d) => d.weak);
     return `<div class="its01-section px-panel">
-<h1 tabindex="-1" data-px-focus>${ITS12_EXAMS[id].title} · Results</h1>
+<h1 tabindex="-1" data-px-focus>${ITS12_EXAMS[id].title}\u00a0· Results</h1>
 <p class="px-score">${s.percent}%</p><p>${s.got} of ${s.of} right.</p>
 <table class="px-domains"><caption>Score by Domain</caption><thead><tr><th scope="col">Domain</th><th scope="col">Right</th><th scope="col">Score</th></tr></thead>
 <tbody>${s.domains.map((d) => `<tr><th scope="row">${d.name}</th><td>${d.got} of ${d.of}</td><td>${d.percent}%</td></tr>`).join('')}</tbody></table>
