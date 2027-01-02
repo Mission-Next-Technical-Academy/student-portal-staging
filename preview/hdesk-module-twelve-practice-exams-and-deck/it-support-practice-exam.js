@@ -167,14 +167,16 @@ const HdPracticeExam = (() => {
 <div class="px-bar"><h1>${ITS12_EXAMS[id].title} · Question ${a.at + 1} of ${items.length}</h1>
 <div class="px-clock"><span data-px-clock${a.hidden ? ' hidden' : ''}>${clockText(a.startedAt)}</span>${button('clock', a.hidden ? 'Show Clock' : 'Hide Clock', 'hdl-find')}</div></div>
 <fieldset><legend tabindex="-1" data-px-focus>${esc(items[index].q)}</legend>${choicesHtml(a, index, items[index])}</fieldset>
-${warned && missing ? `<div class="its01-note" role="alert"><p>${missing === 1 ? '1 question has' : `${missing} questions have`} no answer. An unanswered question counts as wrong.</p><div class="px-nav">${button('find', 'Go to the First One')}${button('finish', 'Submit Anyway')}</div></div>` : ''}
 <div class="px-nav">${button('back', 'Back', 'hdl-back', a.at === 0)}${a.at < items.length - 1 ? button('next', 'Next', 'hdl-continue') : ''}${button('submit', 'Submit Exam', a.at < items.length - 1 ? 'hdl-back' : 'hdl-continue')}</div>
+${warned && missing ? `<div class="its01-note" role="alert"><p>${missing === 1 ? '1 question has' : `${missing} questions have`} no answer. An unanswered question counts as wrong.</p><div class="px-nav">${button('find', 'Go to the First One')}${button('finish', 'Submit Anyway')}</div></div>` : ''}
 </div>`;
   }
 
   function resultHtml(a, index, item, number) {
     const given = a.answers[index];
-    const state = !answered(item, given) ? ['Not Answered', 'ri-indeterminate-circle-line'] : right(item, given) ? ['Right', 'ri-check-line'] : ['Wrong', 'ri-close-line'];
+    // A partly filled performance question was answered, and is wrong.
+    const blank = item.prompts ? !given || !Object.keys(given).length : given === undefined;
+    const state = blank ? ['Not Answered', 'ri-indeterminate-circle-line'] : right(item, given) ? ['Right', 'ri-check-line'] : ['Wrong', 'ri-close-line'];
     let detail;
     if (item.prompts) {
       detail = `<ul>${item.prompts.map((prompt, i) => {
@@ -182,7 +184,7 @@ ${warned && missing ? `<div class="its01-note" role="alert"><p>${missing === 1 ?
         return `<li>${esc(prompt)}: <strong>${esc(item.options[i])}</strong>${given && given[i] === i ? '' : ` (you chose ${esc(yours)})`}</li>`;
       }).join('')}</ul>`;
     } else {
-      detail = `${given !== undefined && given !== item.answer ? `<p>Your answer: ${esc(item.choices[given])} — ${esc(item.ifWrong[given])}</p>` : ''}<p class="hdl-result-answer">Right answer: <strong>${esc(item.choices[item.answer])}</strong> — ${esc(item.why)}</p>`;
+      detail = `${given !== undefined && given !== item.answer ? `<p>Your answer: ${esc(item.choices[given])} — ${esc(item.ifWrong[given])}</p>` : ''}<p>Right answer: <strong>${esc(item.choices[item.answer])}</strong> — ${esc(item.why)}</p>`;
     }
     return `<li class="hdl-result${state[0] === 'Right' ? '' : ' is-wrong'}"><p class="hdl-result-q">Question ${number}. ${esc(item.q)}</p>
 <span class="hdl-result-chip"><i class="${state[1]}" aria-hidden="true"></i> ${state[0]}</span>${detail}
@@ -262,7 +264,8 @@ ${moduleTopbar(current, program, { variant: 'hdesk-v2', moduleNumber: 12 })}
     if (!main) return;
     main.innerHTML = body();
     const target = main.querySelector(focus);
-    if (target) target.focus({ preventScroll: true });
+    // Staying on the question, focusing scrolls the warning into view if it is below the fold.
+    if (target) target.focus({ preventScroll: toTop });
     if (toTop && typeof window.scrollTo === 'function') window.scrollTo(0, 0);
     startClock();
   }
@@ -308,7 +311,8 @@ ${moduleTopbar(current, program, { variant: 'hdesk-v2', moduleNumber: 12 })}
     else if (name === 'back') a.at = Math.max(0, a.at - 1);
     else if (name === 'next') a.at = Math.min(items.length - 1, a.at + 1);
     else if (name === 'find') a.at = Math.max(0, missing());
-    else if (name === 'submit' && missing() !== -1 && !warned) warned = true;
+    // With gaps, only Submit Anyway finishes: a double click on Submit Exam can't.
+    else if (name === 'submit' && missing() !== -1) warned = true;
     else if (name === 'submit' || name === 'finish') a.done = true;
     keep(open);
     const stays = { clock: '[data-px-act="clock"]', submit: a.done ? '[data-px-focus]' : '[data-px-act="find"]' };
