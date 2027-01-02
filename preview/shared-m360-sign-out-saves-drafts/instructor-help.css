@@ -1,0 +1,41 @@
+/* Instructor dashboard help (instructor-help.js): "Take the tour" button and "?" panel popovers.
+ * The tour card itself uses the orientation styles (orientation.css). Scoped to .mnt-ih-*. */
+
+.mnt-ih-tour-btn {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  min-height: 2.25rem; padding: 0 0.9rem;
+  font: inherit; font-size: 0.875rem; font-weight: 600;
+  color: var(--mn-mission-blue-dark); background: #ffffff;
+  border: 1px solid var(--mn-mission-blue-dark); border-radius: 999px; cursor: pointer;
+}
+.mnt-ih-tour-btn:hover { background: #eef4fa; }
+.mnt-ih-tour-btn:focus-visible, .mnt-ih-help:focus-visible, .mnt-ih-guide-link:focus-visible {
+  outline: 3px solid var(--mn-mission-blue-dark); outline-offset: 2px;
+}
+
+.mnt-ih-head { display: flex; align-items: flex-start; gap: 0.6rem; }
+.mnt-ih-head > h2 { min-width: 0; }
+.mnt-ih-help {
+  flex: 0 0 auto; width: 1.75rem; height: 1.75rem; margin-top: 0.2rem;
+  display: inline-grid; place-items: center;
+  font: inherit; font-size: 0.9rem; font-weight: 700; line-height: 1;
+  color: var(--mn-mission-blue-dark); background: #eef4fa;
+  border: 1px solid var(--mn-mission-blue-dark); border-radius: 999px; cursor: pointer;
+}
+.mnt-ih-help:hover, .mnt-ih-help[aria-expanded="true"] { background: var(--mn-mission-blue-dark); color: #ffffff; }
+@media (max-width: 767px) { .mnt-ih-help { width: 2.75rem; height: 2.75rem; } }
+
+.mnt-ih-pop {
+  max-width: 32rem; margin: 0 0 1rem; padding: 1rem 1.1rem;
+  font-size: 0.875rem; line-height: 1.5; color: #374151;
+  background: #ffffff; border: 1px solid #cbd5e1; border-left: 4px solid #f97316;
+  border-radius: 0.75rem; box-shadow: 0 8px 24px rgba(10, 22, 40, 0.12);
+}
+.mnt-ih-pop[hidden] { display: none; }
+.mnt-ih-pop p { margin: 0 0 0.5rem; }
+.mnt-ih-pop-title { font-weight: 700; font-size: 1rem; color: var(--mn-mission-blue-dark); }
+.mnt-ih-guide-link {
+  margin-top: 0.25rem; padding: 0.35rem 0.8rem; font: inherit; font-size: 0.8125rem; font-weight: 600;
+  color: #ffffff; background: var(--mn-mission-blue-dark); border: 0; border-radius: 0.5rem; cursor: pointer;
+}
+.mnt-ih-guide-link:hover { background: var(--mn-mission-blue); }
